@@ -297,7 +297,8 @@
 
 <span class="sd">    Request this metric with a bracketed peak limit, such as</span>
 <span class="sd">    ``output_types=["peaks[5]"]``. Outputs ``n`` columns per variable</span>
-<span class="sd">    (``peaks_1`` through ``peaks_n``), with ``0`` in unused slots when</span>
+<span class="sd">    (keyed ``"peaks"`` when ``n == 1``, or ``"peaks_1"`` through</span>
+<span class="sd">    ``"peaks_n"`` when ``n &gt; 1``), with ``0`` in unused slots when</span>
 <span class="sd">    fewer than ``n`` local maxima occur.</span>
 
 <span class="sd">    Notes</span>

@@ -297,8 +297,10 @@
 
 <span class="sd">    Request this metric with a bracketed peak limit, such as</span>
 <span class="sd">    ``output_types=["negative_peaks[5]"]``. Outputs ``n`` columns per</span>
-<span class="sd">    variable (``negative_peaks_1`` through ``negative_peaks_n``), with</span>
-<span class="sd">    ``0`` in unused slots when fewer than ``n`` local minima occur.</span>
+<span class="sd">    variable (keyed ``"negative_peaks"`` when ``n == 1``, or</span>
+<span class="sd">    ``"negative_peaks_1"`` through ``"negative_peaks_n"`` when</span>
+<span class="sd">    ``n &gt; 1``), with ``0`` in unused slots when fewer than ``n`` local</span>
+<span class="sd">    minima occur.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>

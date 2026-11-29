@@ -361,10 +361,12 @@ units, and estimates first and second derivatives by finite differences
 between consecutive samples.</p>
 <p>For <code class="docutils literal notranslate"><span class="pre">&quot;peaks[n]&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;negative_peaks[n]&quot;</span></code>, replace <code class="docutils literal notranslate"><span class="pre">n</span></code> with the
 maximum number of peaks to record per window—for example, <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>.
-Cubie returns <code class="docutils literal notranslate"><span class="pre">n</span></code> columns per variable (keyed <code class="docutils literal notranslate"><span class="pre">peaks_1</span></code> through
-<code class="docutils literal notranslate"><span class="pre">peaks_n</span></code> in <code class="docutils literal notranslate"><span class="pre">as_numpy_per_summary</span></code>), each holding the 0-based sample
-index of a detected local extremum, or <code class="docutils literal notranslate"><span class="pre">0</span></code> if fewer than <code class="docutils literal notranslate"><span class="pre">n</span></code> peaks
-occurred.</p>
+Cubie returns <code class="docutils literal notranslate"><span class="pre">n</span></code> columns per variable, each holding the 0-based sample
+index of a detected local extremum (or <code class="docutils literal notranslate"><span class="pre">0</span></code> if fewer than <code class="docutils literal notranslate"><span class="pre">n</span></code> peaks
+occurred). In <code class="docutils literal notranslate"><span class="pre">as_numpy_per_summary</span></code>, cubie keys a single peak
+(<code class="docutils literal notranslate"><span class="pre">n=1</span></code>) as <code class="docutils literal notranslate"><span class="pre">&quot;peaks&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;negative_peaks&quot;</span></code>, and multiple peaks
+(<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">&gt;</span> <span class="pre">1</span></code>) as <code class="docutils literal notranslate"><span class="pre">peaks_1</span></code> through <code class="docutils literal notranslate"><span class="pre">peaks_n</span></code> (or <code class="docutils literal notranslate"><span class="pre">negative_peaks_1</span></code>
+through <code class="docutils literal notranslate"><span class="pre">negative_peaks_n</span></code>).</p>
 <p>You can request combined metrics directly (such as <code class="docutils literal notranslate"><span class="pre">&quot;extrema&quot;</span></code> or
 <code class="docutils literal notranslate"><span class="pre">&quot;mean_std_rms&quot;</span></code>) or list their individual names (such as
 <code class="docutils literal notranslate"><span class="pre">[&quot;max&quot;,</span> <span class="pre">&quot;min&quot;]</span></code>). Cubie automatically combines matching individual

@@ -275,7 +275,8 @@
 <p>Record the sample indices of up to <code class="docutils literal notranslate"><span class="pre">n</span></code> local maxima per window.</p>
 <p>Request this metric with a bracketed peak limit, such as
 <code class="docutils literal notranslate"><span class="pre">output_types=[&quot;peaks[5]&quot;]</span></code>. Outputs <code class="docutils literal notranslate"><span class="pre">n</span></code> columns per variable
-(<code class="docutils literal notranslate"><span class="pre">peaks_1</span></code> through <code class="docutils literal notranslate"><span class="pre">peaks_n</span></code>), with <code class="docutils literal notranslate"><span class="pre">0</span></code> in unused slots when
+(keyed <code class="docutils literal notranslate"><span class="pre">&quot;peaks&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">==</span> <span class="pre">1</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;peaks_1&quot;</span></code> through
+<code class="docutils literal notranslate"><span class="pre">&quot;peaks_n&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">&gt;</span> <span class="pre">1</span></code>), with <code class="docutils literal notranslate"><span class="pre">0</span></code> in unused slots when
 fewer than <code class="docutils literal notranslate"><span class="pre">n</span></code> local maxima occur.</p>
 <p class="rubric">Notes</p>
 <p>Uses <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">+</span> <span class="pre">n</span></code> buffer slots per variable: <code class="docutils literal notranslate"><span class="pre">[prev,</span> <span class="pre">last_different,</span>
