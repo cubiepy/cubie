@@ -22,7 +22,7 @@
     <link rel="index" title="Index" href="../../../../genindex.html" />
     <link rel="search" title="Search" href="../../../../search.html" />
     <link rel="next" title="D2xdt2Min" href="d2xdt2_min.html" />
-    <link rel="prev" title="DxdtExtrema" href="dxdt_extrema.html" /> 
+    <link rel="prev" title="DxdtMin" href="dxdt_min.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/pr-1133/_static/version_switcher.js" data-version="pr-1133" data-versions="/cubie/versions.json" defer></script>
 </head>
@@ -205,17 +205,17 @@
 <li class="toctree-l4"><a class="reference internal" href="rms.html">RMS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="extrema.html">Extrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="negative_peaks.html">NegativePeaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dxdt_max.html">DxdtMax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dxdt_min.html">DxdtMin</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">D2xdt2Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="extrema.html">Extrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="mean_std.html">MeanStd</a></li>
 <li class="toctree-l4"><a class="reference internal" href="std_rms.html">StdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="mean_std_rms.html">MeanStdRms</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dxdt_max.html">DxdtMax</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dxdt_min.html">DxdtMin</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dxdt_extrema.html">DxdtExtrema</a></li>
-<li class="toctree-l4 current"><a class="current reference internal" href="#">D2xdt2Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="d2xdt2_min.html">D2xdt2Min</a></li>
 <li class="toctree-l4"><a class="reference internal" href="d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -271,7 +271,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.d2xdt2_max.D2xdt2Max">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.summarymetrics.d2xdt2_max.</span></span><span class="sig-name descname"><span class="pre">D2xdt2Max</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/d2xdt2_max.html#D2xdt2Max"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.d2xdt2_max.D2xdt2Max" title="Link to this definition"></a></dt>
-<dd><p>Bases: <a class="reference internal" href="summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric" title="cubie.outputhandling.summarymetrics.metrics.SummaryMetric"><code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></a></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></p>
 <p>Track the maximum finite-difference second derivative per window.</p>
 <p>Request this metric with <code class="docutils literal notranslate"><span class="pre">output_types=[&quot;d2xdt2_max&quot;]</span></code>. Estimates
 <code class="docutils literal notranslate"><span class="pre">d²x/dt²</span></code> using the central difference
@@ -293,14 +293,14 @@ boundaries and resets <code class="docutils literal notranslate"><span class="pr
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.d2xdt2_max.D2xdt2Max.build">
-<span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="metric_func_cache.html#cubie.outputhandling.summarymetrics.metrics.MetricFuncCache" title="cubie.outputhandling.summarymetrics.metrics.MetricFuncCache"><span class="pre">MetricFuncCache</span></a></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/d2xdt2_max.html#D2xdt2Max.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.d2xdt2_max.D2xdt2Max.build" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MetricFuncCache</span></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/d2xdt2_max.html#D2xdt2Max.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.d2xdt2_max.D2xdt2Max.build" title="Link to this definition"></a></dt>
 <dd><p>Compile CUDA device functions for maximum second derivative.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Container with compiled <code class="docutils literal notranslate"><span class="pre">update_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">save_fn</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="metric_func_cache.html#cubie.outputhandling.summarymetrics.metrics.MetricFuncCache" title="cubie.outputhandling.summarymetrics.metrics.MetricFuncCache">MetricFuncCache</a></p>
+<dd class="field-even"><p>MetricFuncCache</p>
 </dd>
 </dl>
 </dd></dl>
@@ -313,7 +313,7 @@ boundaries and resets <code class="docutils literal notranslate"><span class="pr
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="dxdt_extrema.html" class="btn btn-neutral float-left" title="DxdtExtrema" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dxdt_min.html" class="btn btn-neutral float-left" title="DxdtMin" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="d2xdt2_min.html" class="btn btn-neutral float-right" title="D2xdt2Min" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

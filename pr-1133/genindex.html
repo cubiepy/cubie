@@ -202,17 +202,17 @@
 <li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
-<li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
-<li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
-<li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -342,8 +342,6 @@
 </li>
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html#cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms.__init__">(cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms method)</a>
 </li>
-        <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric.__init__">(cubie.outputhandling.summarymetrics.metrics.SummaryMetric method)</a>
-</li>
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/min.html#cubie.outputhandling.summarymetrics.min.Min.__init__">(cubie.outputhandling.summarymetrics.min.Min method)</a>
 </li>
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html#cubie.outputhandling.summarymetrics.negative_peaks.NegativePeaks.__init__">(cubie.outputhandling.summarymetrics.negative_peaks.NegativePeaks method)</a>
@@ -413,10 +411,10 @@
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._dynamic_shared_for_blocks">_dynamic_shared_for_blocks() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel static method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._ensure_host_arrays">_ensure_host_arrays() (cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult._error_run_indices">_error_run_indices() (cubie.batchsolving.solveresult.SolveResult method)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._evict_idle_owners">_evict_idle_owners() (cubie.memory.mem_manager.MemoryManager method)</a>
@@ -699,8 +697,6 @@
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.buffer_offsets">buffer_offsets() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
-      <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric.buffer_size">buffer_size (cubie.outputhandling.summarymetrics.metrics.SummaryMetric attribute)</a>
-</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.buffer_sizes">buffer_sizes() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       <li><a href="API_reference/outputhandling/output_config.html#cubie.outputhandling.OutputConfig.buffer_sizes_dict">buffer_sizes_dict (cubie.outputhandling.OutputConfig property)</a>
@@ -751,8 +747,6 @@
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/mean_std.html#cubie.outputhandling.summarymetrics.mean_std.MeanStd.build">(cubie.outputhandling.summarymetrics.mean_std.MeanStd method)</a>
 </li>
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html#cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms.build">(cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms method)</a>
-</li>
-        <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric.build">(cubie.outputhandling.summarymetrics.metrics.SummaryMetric method)</a>
 </li>
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/min.html#cubie.outputhandling.summarymetrics.min.Min.build">(cubie.outputhandling.summarymetrics.min.Min method)</a>
 </li>
@@ -1731,14 +1725,14 @@
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html#cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms">MeanStdRms (class in cubie.outputhandling.summarymetrics.mean_std_rms)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.mem_proportion">mem_proportion (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 
       <ul>
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.mem_proportion">(cubie.batchsolving.solver.Solver property)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.memory_manager">memory_manager (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 
       <ul>
@@ -1756,10 +1750,6 @@
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.merge_variable_inputs">merge_variable_inputs() (cubie.batchsolving.SystemInterface.SystemInterface method)</a>
 </li>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.merge_variable_labels_and_idxs">merge_variable_labels_and_idxs() (cubie.batchsolving.SystemInterface.SystemInterface method)</a>
-</li>
-      <li><a href="API_reference/outputhandling/summarymetrics/metrics/metric_config.html#cubie.outputhandling.summarymetrics.metrics.MetricConfig">MetricConfig (class in cubie.outputhandling.summarymetrics.metrics)</a>
-</li>
-      <li><a href="API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html#cubie.outputhandling.summarymetrics.metrics.MetricFuncCache">MetricFuncCache (class in cubie.outputhandling.summarymetrics.metrics)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/min.html#cubie.outputhandling.summarymetrics.min.Min">Min (class in cubie.outputhandling.summarymetrics.min)</a>
 </li>
@@ -1835,11 +1825,7 @@
       <li><a href="API_reference/outputhandling/output_config.html#cubie.outputhandling.OutputConfig.n_summarised_states">n_summarised_states (cubie.outputhandling.OutputConfig property)</a>
 </li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.Variable.name">name (cubie.odesystems.variables.Variable attribute)</a>
-
-      <ul>
-        <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric.name">(cubie.outputhandling.summarymetrics.metrics.SummaryMetric attribute)</a>
 </li>
-      </ul></li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.names">names (cubie.odesystems.variables.VariableSet property)</a>
 </li>
       <li><a href="API_reference/batchsolving/managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.needs_chunked_transfer">needs_chunked_transfer (cubie.batchsolving.arrays.BaseArrayManager.ManagedArray property)</a>
@@ -1850,10 +1836,10 @@
 </li>
       <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.newton_max_iters">newton_max_iters (cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.newton_nonlinear_solver_fn">newton_nonlinear_solver_fn (cubie.integrators.ImplicitStepConfig attribute)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.newton_rtol">newton_rtol (cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.newton_solves_per_step">newton_solves_per_step (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
@@ -2012,10 +1998,10 @@
         <li><a href="API_reference/odesystems/ode_data.html#cubie.odesystems.ODEData.operation_ordering">(cubie.odesystems.ODEData attribute)</a>, <a href="API_reference/odesystems/ode_data.html#id1">[1]</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.operator_beta">operator_beta (cubie.integrators.ImplicitStepConfig property)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.operator_beta">operator_beta (cubie.integrators.ImplicitStepConfig property)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.operator_gamma">operator_gamma (cubie.integrators.ImplicitStepConfig property)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.optimisation_candidates">optimisation_candidates (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
@@ -2072,11 +2058,7 @@
       </ul></li>
       <li><a href="API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.output_length">output_length() (cubie.integrators.SingleIntegratorRun method)</a>
 </li>
-      <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric.output_names">output_names (cubie.outputhandling.summarymetrics.metrics.SummaryMetric attribute)</a>
-</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.output_offsets">output_offsets() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
-</li>
-      <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric.output_size">output_size (cubie.outputhandling.summarymetrics.metrics.SummaryMetric attribute)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.output_sizes">output_sizes() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
@@ -2178,10 +2160,10 @@
       </ul></li>
       <li><a href="API_reference/integrators/step_control/pid_step_control_config.html#cubie.integrators.step_control.adaptive_PID_controller.PIDStepControlConfig">PIDStepControlConfig (class in cubie.integrators.step_control.adaptive_PID_controller)</a>
 </li>
-      <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.pinned_budget_bytes">pinned_budget_bytes (cubie.memory.mem_manager.MemoryManager property)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.pinned_budget_bytes">pinned_budget_bytes (cubie.memory.mem_manager.MemoryManager property)</a>
+</li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.pinned_idle_bytes">pinned_idle_bytes (cubie.memory.mem_manager.MemoryManager property)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.pinned_live_bytes">pinned_live_bytes (cubie.memory.mem_manager.MemoryManager property)</a>
@@ -2198,8 +2180,6 @@
         <li><a href="API_reference/integrators/step_control/fixed_step_control_config.html#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.precision">(cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig attribute)</a>
 </li>
         <li><a href="API_reference/odesystems/ode_data.html#cubie.odesystems.ODEData.precision">(cubie.odesystems.ODEData attribute)</a>
-</li>
-        <li><a href="API_reference/outputhandling/summarymetrics/metrics/metric_config.html#cubie.outputhandling.summarymetrics.metrics.MetricConfig.precision">(cubie.outputhandling.summarymetrics.metrics.MetricConfig attribute)</a>
 </li>
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.precision">(cubie.outputhandling.summarymetrics.metrics.SummaryMetrics attribute)</a>, <a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#id0">[1]</a>
 </li>
@@ -2377,10 +2357,6 @@
 </li>
         <li><a href="API_reference/outputhandling/output_config.html#cubie.outputhandling.OutputConfig.sample_summaries_every">(cubie.outputhandling.OutputConfig property)</a>
 </li>
-        <li><a href="API_reference/outputhandling/summarymetrics/metrics/metric_config.html#cubie.outputhandling.summarymetrics.metrics.MetricConfig.sample_summaries_every">(cubie.outputhandling.summarymetrics.metrics.MetricConfig attribute)</a>
-</li>
-        <li><a href="API_reference/outputhandling/summarymetrics/metrics/metric_config.html#id0">(cubie.outputhandling.summarymetrics.metrics.MetricConfig property)</a>
-</li>
       </ul></li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.save_counters">save_counters (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 
@@ -2404,14 +2380,6 @@
         <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop.save_every">(cubie.integrators.IVPLoop property)</a>
 </li>
         <li><a href="API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.save_every">(cubie.integrators.SingleIntegratorRun property)</a>
-</li>
-      </ul></li>
-      <li><a href="API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html#cubie.outputhandling.summarymetrics.metrics.MetricFuncCache.save_fn">save_fn (cubie.outputhandling.summarymetrics.metrics.MetricFuncCache attribute)</a>, <a href="API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html#id0">[1]</a>
-
-      <ul>
-        <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric.save_fn">(cubie.outputhandling.summarymetrics.metrics.SummaryMetric attribute)</a>
-</li>
-        <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#id0">(cubie.outputhandling.summarymetrics.metrics.SummaryMetric property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.save_functions">save_functions() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
@@ -2644,10 +2612,10 @@
         <li><a href="API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.state">(cubie.batchsolving.solveresult.SolveResult property)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.state_indices">state_indices() (cubie.batchsolving.SystemInterface.SystemInterface method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.state_labels">state_labels() (cubie.batchsolving.SystemInterface.SystemInterface method)</a>
 </li>
       <li><a href="API_reference/odesystems/layout.html#cubie.odesystems.layout.SystemLayout.state_names">state_names (cubie.odesystems.layout.SystemLayout property)</a>
@@ -2868,8 +2836,6 @@
         <li><a href="API_reference/outputhandling/output_functions.html#cubie.outputhandling.OutputFunctions.summary_unit_modifications">(cubie.outputhandling.OutputFunctions property)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric">SummaryMetric (class in cubie.outputhandling.summarymetrics.metrics)</a>
-</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics">SummaryMetrics (class in cubie.outputhandling.summarymetrics.metrics)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau.supports_smoothed_error">supports_smoothed_error (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau property)</a>
@@ -3026,8 +2992,6 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.Variable.unit">unit (cubie.odesystems.variables.Variable attribute)</a>
 </li>
-      <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric.unit_modification">unit_modification (cubie.outputhandling.summarymetrics.metrics.SummaryMetric attribute)</a>
-</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.unit_modifications">unit_modifications() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.units">units (cubie.odesystems.variables.VariableSet property)</a>
@@ -3046,24 +3010,16 @@
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update">(cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html#cubie.outputhandling.summarymetrics.metrics.MetricFuncCache.update_fn">update_fn (cubie.outputhandling.summarymetrics.metrics.MetricFuncCache attribute)</a>, <a href="API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html#id1">[1]</a>
-
-      <ul>
-        <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric.update_fn">(cubie.outputhandling.summarymetrics.metrics.SummaryMetric attribute)</a>
-</li>
-        <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#id1">(cubie.outputhandling.summarymetrics.metrics.SummaryMetric property)</a>
-</li>
-      </ul></li>
       <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.update_from_solver">update_from_solver() (cubie.batchsolving.arrays.BatchInputArrays.InputArrays method)</a>
 
       <ul>
         <li><a href="API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.update_from_solver">(cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update_functions">update_functions() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update_host_arrays">update_host_arrays() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 </li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update_memory_settings">update_memory_settings() (cubie.batchsolving.solver.Solver method)</a>

@@ -205,17 +205,17 @@
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -359,19 +359,11 @@ out, cubie calculates one summary over the whole integration. See
 <code class="docutils literal notranslate"><span class="pre">&quot;rms&quot;</span></code> from the values sampled every <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> time
 units, and estimates first and second derivatives by finite differences
 between consecutive samples.</p>
-<p>For <code class="docutils literal notranslate"><span class="pre">&quot;peaks[n]&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;negative_peaks[n]&quot;</span></code>, replace <code class="docutils literal notranslate"><span class="pre">n</span></code> with the
-maximum number of peaks to record per window—for example, <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>.
-Cubie returns <code class="docutils literal notranslate"><span class="pre">n</span></code> columns per variable, each holding the 0-based sample
-index of a detected local extremum (or <code class="docutils literal notranslate"><span class="pre">0</span></code> if fewer than <code class="docutils literal notranslate"><span class="pre">n</span></code> peaks
-occurred). In <code class="docutils literal notranslate"><span class="pre">as_numpy_per_summary</span></code>, cubie keys a single peak
-(<code class="docutils literal notranslate"><span class="pre">n=1</span></code>) as <code class="docutils literal notranslate"><span class="pre">&quot;peaks&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;negative_peaks&quot;</span></code>, and multiple peaks
-(<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">&gt;</span> <span class="pre">1</span></code>) as <code class="docutils literal notranslate"><span class="pre">peaks_1</span></code> through <code class="docutils literal notranslate"><span class="pre">peaks_n</span></code> (or <code class="docutils literal notranslate"><span class="pre">negative_peaks_1</span></code>
-through <code class="docutils literal notranslate"><span class="pre">negative_peaks_n</span></code>).</p>
-<p>You can request combined metrics directly (such as <code class="docutils literal notranslate"><span class="pre">&quot;extrema&quot;</span></code> or
-<code class="docutils literal notranslate"><span class="pre">&quot;mean_std_rms&quot;</span></code>) or list their individual names (such as
-<code class="docutils literal notranslate"><span class="pre">[&quot;max&quot;,</span> <span class="pre">&quot;min&quot;]</span></code>). Cubie automatically combines matching individual
-metrics into one pass, and always labels the output columns by their
-individual names (<code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code>).</p>
+<p>Some summary metrics can hold multiple values, such as the sample indices
+of peaks inside a window. Give these a count in brackets, such as
+<code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>, and cubie adds a numbered suffix such as <code class="docutils literal notranslate"><span class="pre">peaks_1</span></code>
+through <code class="docutils literal notranslate"><span class="pre">peaks_5</span></code> when you request more than one (unused slots hold
+<code class="docutils literal notranslate"><span class="pre">0</span></code>).</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 25.0%" />
@@ -398,44 +390,26 @@ individual names (<code class="docutils literal notranslate"><span class="pre">&
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code></p></td>
 <td><p>Minimum sampled value.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;extrema&quot;</span></code></p></td>
-<td><p>Maximum and minimum (<code class="docutils literal notranslate"><span class="pre">max</span></code>, <code class="docutils literal notranslate"><span class="pre">min</span></code>).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;max_magnitude&quot;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;max_magnitude&quot;</span></code></p></td>
 <td><p>Maximum absolute value.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;peaks[n]&quot;</span></code></p></td>
-<td><p>Sample indices of up to <code class="docutils literal notranslate"><span class="pre">n</span></code> local maxima.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;peaks[n]&quot;</span></code></p></td>
+<td><p>Sample indices of up to <code class="docutils literal notranslate"><span class="pre">n</span></code> positive peaks.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;negative_peaks[n]&quot;</span></code></p></td>
-<td><p>Sample indices of up to <code class="docutils literal notranslate"><span class="pre">n</span></code> local minima.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;negative_peaks[n]&quot;</span></code></p></td>
+<td><p>Sample indices of up to <code class="docutils literal notranslate"><span class="pre">n</span></code> negative peaks.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dxdt_max&quot;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dxdt_max&quot;</span></code></p></td>
 <td><p>Maximum first derivative (finite difference).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dxdt_min&quot;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dxdt_min&quot;</span></code></p></td>
 <td><p>Minimum first derivative (finite difference).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dxdt_extrema&quot;</span></code></p></td>
-<td><p>Maximum and minimum first derivative (<code class="docutils literal notranslate"><span class="pre">dxdt_max</span></code>, <code class="docutils literal notranslate"><span class="pre">dxdt_min</span></code>).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;d2xdt2_max&quot;</span></code></p></td>
 <td><p>Maximum second derivative (central finite difference).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;d2xdt2_min&quot;</span></code></p></td>
 <td><p>Minimum second derivative (central finite difference).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;d2xdt2_extrema&quot;</span></code></p></td>
-<td><p>Maximum and minimum second derivative (<code class="docutils literal notranslate"><span class="pre">d2xdt2_max</span></code>, <code class="docutils literal notranslate"><span class="pre">d2xdt2_min</span></code>).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;mean_std&quot;</span></code></p></td>
-<td><p>Mean and standard deviation (<code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">std</span></code>).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;std_rms&quot;</span></code></p></td>
-<td><p>Standard deviation and RMS (<code class="docutils literal notranslate"><span class="pre">std</span></code>, <code class="docutils literal notranslate"><span class="pre">rms</span></code>).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;mean_std_rms&quot;</span></code></p></td>
-<td><p>Mean, standard deviation and RMS (<code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">std</span></code>, <code class="docutils literal notranslate"><span class="pre">rms</span></code>).</p></td>
 </tr>
 </tbody>
 </table>

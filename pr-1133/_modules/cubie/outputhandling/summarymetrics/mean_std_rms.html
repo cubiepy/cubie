@@ -202,17 +202,17 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -291,12 +291,12 @@
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html#cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms">[docs]</a>
 <span class="nd">@register_metric</span><span class="p">(</span><span class="n">summary_metrics</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MeanStdRms</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Compute mean, population standard deviation, and RMS in one pass.</span>
+<span class="w">    </span><span class="sd">"""Internal combined implementation for mean, std, and RMS.</span>
 
-<span class="sd">    Request this metric with ``output_types=["mean_std_rms"]``, or</span>
-<span class="sd">    request ``"mean"``, ``"std"``, and ``"rms"`` together and cubie</span>
-<span class="sd">    substitutes it automatically. Outputs ``[mean, std, rms]`` under</span>
-<span class="sd">    the headings ``"mean"``, ``"std"``, and ``"rms"``.</span>
+<span class="sd">    Cubie substitutes this class automatically when you request</span>
+<span class="sd">    ``"mean"``, ``"std"``, and ``"rms"`` together, sharing the</span>
+<span class="sd">    shifted-data buffer and writing ``[mean, std, rms]`` under those</span>
+<span class="sd">    headings.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>

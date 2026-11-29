@@ -205,17 +205,17 @@
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -267,11 +267,12 @@
   <section id="adding-summary-metrics">
 <h1>Adding Summary Metrics<a class="headerlink" href="#adding-summary-metrics" title="Link to this heading"></a></h1>
 <p>You can add a custom summary metric to cubie by subclassing
-<a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric" title="cubie.outputhandling.summarymetrics.metrics.SummaryMetric"><code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></a> and
+<code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code> and
 decorating your class with
 <a class="reference internal" href="../API_reference/outputhandling/register_metric.html#cubie.outputhandling.summarymetrics.register_metric" title="cubie.outputhandling.summarymetrics.register_metric"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_metric()</span></code></a>.  Register a
 metric in your own script before creating a solver, or add it as a
-built-in module under <code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/</span></code>.</p>
+built-in module under <code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/</span></code> and
+open a pull request.</p>
 <section id="defining-and-registering-a-metric">
 <h2>Defining and registering a metric<a class="headerlink" href="#defining-and-registering-a-metric" title="Link to this heading"></a></h2>
 <p>Subclass <code class="docutils literal notranslate"><span class="pre">SummaryMetric</span></code>, pass its metadata to <code class="docutils literal notranslate"><span class="pre">super().__init__</span></code>,
@@ -328,7 +329,7 @@ replaces <code class="docutils literal notranslate"><span class="pre">&quot;unit
 <code class="docutils literal notranslate"><span class="pre">&quot;[unit]*s^-1&quot;</span></code>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code></dt><dd><p>Optional default sampling interval stored on the metric’s
-<a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/metric_config.html#cubie.outputhandling.summarymetrics.metrics.MetricConfig" title="cubie.outputhandling.summarymetrics.metrics.MetricConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">MetricConfig</span></code></a>
+<code class="xref py py-class docutils literal notranslate"><span class="pre">MetricConfig</span></code>
 (defaults to <code class="docutils literal notranslate"><span class="pre">0.01</span></code>).  Read
 <code class="docutils literal notranslate"><span class="pre">self.compile_settings.sample_summaries_every</span></code> inside <code class="docutils literal notranslate"><span class="pre">build()</span></code> if
 your metric scales results by the sampling interval.</p>
@@ -345,7 +346,7 @@ metrics.</p>
 <section id="implementing-build">
 <h2>Implementing <code class="docutils literal notranslate"><span class="pre">build()</span></code><a class="headerlink" href="#implementing-build" title="Link to this heading"></a></h2>
 <p>Implement <code class="docutils literal notranslate"><span class="pre">build()</span></code> to compile and return a
-<a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html#cubie.outputhandling.summarymetrics.metrics.MetricFuncCache" title="cubie.outputhandling.summarymetrics.metrics.MetricFuncCache"><code class="xref py py-class docutils literal notranslate"><span class="pre">MetricFuncCache</span></code></a>
+<code class="xref py py-class docutils literal notranslate"><span class="pre">MetricFuncCache</span></code>
 with two CUDA device functions, <code class="docutils literal notranslate"><span class="pre">update_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">save_fn</span></code>, each
 decorated with <code class="docutils literal notranslate"><span class="pre">&#64;cuda.jit(device=True,</span> <span class="pre">inline=True,</span> <span class="pre">**self.jit_kwargs)</span></code>.
 Import <code class="docutils literal notranslate"><span class="pre">cuda</span></code> from <code class="docutils literal notranslate"><span class="pre">cubie._cudasim_extensions</span></code> so the metric runs on
@@ -446,10 +447,11 @@ on a linear ODE:</p>
 <li><p>Import that module in
 <code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/__init__.py</span></code> so cubie
 registers it when the package loads.</p></li>
-<li><p>If your metric combines several individual metrics into a single
-pass, set <code class="docutils literal notranslate"><span class="pre">output_names</span></code> to the individual names and add a
-<code class="docutils literal notranslate"><span class="pre">frozenset</span></code> mapping in
-<code class="docutils literal notranslate"><span class="pre">SummaryMetrics._combined_metrics</span></code> (in
+<li><p>If your new metric can share buffer space or work with other metrics
+when a user requests them together, add a combined
+<code class="docutils literal notranslate"><span class="pre">SummaryMetric</span></code> subclass (with <code class="docutils literal notranslate"><span class="pre">output_names</span></code> set to the
+individual metric names) and register the <code class="docutils literal notranslate"><span class="pre">frozenset</span></code> of
+individual names in <code class="docutils literal notranslate"><span class="pre">SummaryMetrics._combined_metrics</span></code> (in
 <code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/metrics.py</span></code>).</p></li>
 <li><p>Add an API reference page under
 <code class="docutils literal notranslate"><span class="pre">docs/source/API_reference/outputhandling/summarymetrics/metrics/</span></code>

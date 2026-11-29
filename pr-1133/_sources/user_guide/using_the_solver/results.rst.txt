@@ -107,20 +107,11 @@ Cubie computes ``"mean"``, ``"std"`` (population standard deviation) and
 units, and estimates first and second derivatives by finite differences
 between consecutive samples.
 
-For ``"peaks[n]"`` and ``"negative_peaks[n]"``, replace ``n`` with the
-maximum number of peaks to record per window—for example, ``"peaks[5]"``.
-Cubie returns ``n`` columns per variable, each holding the 0-based sample
-index of a detected local extremum (or ``0`` if fewer than ``n`` peaks
-occurred). In ``as_numpy_per_summary``, cubie keys a single peak
-(``n=1``) as ``"peaks"`` or ``"negative_peaks"``, and multiple peaks
-(``n > 1``) as ``peaks_1`` through ``peaks_n`` (or ``negative_peaks_1``
-through ``negative_peaks_n``).
-
-You can request combined metrics directly (such as ``"extrema"`` or
-``"mean_std_rms"``) or list their individual names (such as
-``["max", "min"]``). Cubie automatically combines matching individual
-metrics into one pass, and always labels the output columns by their
-individual names (``"max"`` and ``"min"``).
+Some summary metrics can hold multiple values, such as the sample indices
+of peaks inside a window. Give these a count in brackets, such as
+``"peaks[5]"``, and cubie adds a numbered suffix such as ``peaks_1``
+through ``peaks_5`` when you request more than one (unused slots hold
+``0``).
 
 .. list-table::
    :header-rows: 1
@@ -138,32 +129,20 @@ individual names (``"max"`` and ``"min"``).
      - Maximum sampled value.
    * - ``"min"``
      - Minimum sampled value.
-   * - ``"extrema"``
-     - Maximum and minimum (``max``, ``min``).
    * - ``"max_magnitude"``
      - Maximum absolute value.
    * - ``"peaks[n]"``
-     - Sample indices of up to ``n`` local maxima.
+     - Sample indices of up to ``n`` positive peaks.
    * - ``"negative_peaks[n]"``
-     - Sample indices of up to ``n`` local minima.
+     - Sample indices of up to ``n`` negative peaks.
    * - ``"dxdt_max"``
      - Maximum first derivative (finite difference).
    * - ``"dxdt_min"``
      - Minimum first derivative (finite difference).
-   * - ``"dxdt_extrema"``
-     - Maximum and minimum first derivative (``dxdt_max``, ``dxdt_min``).
    * - ``"d2xdt2_max"``
      - Maximum second derivative (central finite difference).
    * - ``"d2xdt2_min"``
      - Minimum second derivative (central finite difference).
-   * - ``"d2xdt2_extrema"``
-     - Maximum and minimum second derivative (``d2xdt2_max``, ``d2xdt2_min``).
-   * - ``"mean_std"``
-     - Mean and standard deviation (``mean``, ``std``).
-   * - ``"std_rms"``
-     - Standard deviation and RMS (``std``, ``rms``).
-   * - ``"mean_std_rms"``
-     - Mean, standard deviation and RMS (``mean``, ``std``, ``rms``).
 
 Selecting variables
 -------------------
