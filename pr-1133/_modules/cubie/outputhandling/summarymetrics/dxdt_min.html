@@ -292,9 +292,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DxdtMin</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Track the minimum finite-difference first derivative per window.</span>
 
-<span class="sd">    Request this metric with ``output_types=["dxdt_min"]``. Estimates</span>
-<span class="sd">    ``dx/dt`` from consecutive summary samples divided by</span>
-<span class="sd">    ``sample_summaries_every``.</span>
+<span class="sd">    You can request this metric by including ``"dxdt_min"`` in</span>
+<span class="sd">    ``output_types``. Cubie estimates ``dx/dt`` from consecutive</span>
+<span class="sd">    summary samples divided by ``sample_summaries_every``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>

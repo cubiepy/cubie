@@ -269,16 +269,17 @@
 <p>You can add a custom summary metric to cubie by subclassing
 <code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code> and
 decorating your class with
-<a class="reference internal" href="../API_reference/outputhandling/register_metric.html#cubie.outputhandling.summarymetrics.register_metric" title="cubie.outputhandling.summarymetrics.register_metric"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_metric()</span></code></a>.  Register a
-metric in your own script before creating a solver, or add it as a
-built-in module under <code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/</span></code> and
-open a pull request.</p>
+<a class="reference internal" href="../API_reference/outputhandling/register_metric.html#cubie.outputhandling.summarymetrics.register_metric" title="cubie.outputhandling.summarymetrics.register_metric"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_metric()</span></code></a>.  You can
+register a metric in your own script before creating a solver, or add
+it as a built-in module under
+<code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/</span></code> and open a pull request.</p>
 <section id="defining-and-registering-a-metric">
 <h2>Defining and registering a metric<a class="headerlink" href="#defining-and-registering-a-metric" title="Link to this heading"></a></h2>
-<p>Subclass <code class="docutils literal notranslate"><span class="pre">SummaryMetric</span></code>, pass its metadata to <code class="docutils literal notranslate"><span class="pre">super().__init__</span></code>,
-and decorate the class with <code class="docutils literal notranslate"><span class="pre">&#64;register_metric(summary_metrics)</span></code>.  The
-decorator instantiates your class with the registry’s current precision
-and registers it under <code class="docutils literal notranslate"><span class="pre">name</span></code>:</p>
+<p>To define a metric, subclass <code class="docutils literal notranslate"><span class="pre">SummaryMetric</span></code>, pass its metadata to
+<code class="docutils literal notranslate"><span class="pre">super().__init__</span></code>, and decorate the class with
+<code class="docutils literal notranslate"><span class="pre">&#64;register_metric(summary_metrics)</span></code>.  The decorator instantiates your
+class with the registry’s current precision and registers it under
+<code class="docutils literal notranslate"><span class="pre">name</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie._cudasim_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling.summarymetrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">register_metric</span><span class="p">,</span>
@@ -308,21 +309,21 @@ and registers it under <code class="docutils literal notranslate"><span class="p
 <h3><code class="docutils literal notranslate"><span class="pre">__init__</span></code> arguments<a class="headerlink" href="#init-arguments" title="Link to this heading"></a></h3>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">buffer_size</span></code></dt><dd><p>Number of per-variable working slots your metric needs while
-accumulating samples.  Pass an <code class="docutils literal notranslate"><span class="pre">int</span></code>, or pass a callable <code class="docutils literal notranslate"><span class="pre">f(n)</span></code>
-for a parameterised metric requested as <code class="docutils literal notranslate"><span class="pre">&quot;name[n]&quot;</span></code> (for example,
-<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">n:</span> <span class="pre">3</span> <span class="pre">+</span> <span class="pre">n</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>).</p>
+accumulating samples.  You can pass an <code class="docutils literal notranslate"><span class="pre">int</span></code>, or a callable
+<code class="docutils literal notranslate"><span class="pre">f(n)</span></code> for a parameterised metric requested as <code class="docutils literal notranslate"><span class="pre">&quot;name[n]&quot;</span></code> (for
+example, <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">n:</span> <span class="pre">3</span> <span class="pre">+</span> <span class="pre">n</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">output_size</span></code></dt><dd><p>Number of per-variable values your metric writes at the end of each
-window.  Pass an <code class="docutils literal notranslate"><span class="pre">int</span></code> or a callable <code class="docutils literal notranslate"><span class="pre">f(n)</span></code> matching the same
-parameter <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p>
+window.  You can pass an <code class="docutils literal notranslate"><span class="pre">int</span></code> or a callable <code class="docutils literal notranslate"><span class="pre">f(n)</span></code> matching the
+same parameter <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">name</span></code></dt><dd><p>String identifier users pass in <code class="docutils literal notranslate"><span class="pre">output_types</span></code>.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">precision</span></code></dt><dd><p>Floating-point dtype (<code class="docutils literal notranslate"><span class="pre">np.float32</span></code> or <code class="docutils literal notranslate"><span class="pre">np.float64</span></code>).  Accept
-<code class="docutils literal notranslate"><span class="pre">precision</span></code> as the sole argument to your subclass <code class="docutils literal notranslate"><span class="pre">__init__</span></code> and
-forward it to <code class="docutils literal notranslate"><span class="pre">super().__init__</span></code>.  Cubie updates every registered
-metric’s precision and <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> automatically before
-compiling a solver.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">precision</span></code></dt><dd><p>Floating-point dtype (<code class="docutils literal notranslate"><span class="pre">np.float32</span></code> or <code class="docutils literal notranslate"><span class="pre">np.float64</span></code>).  Your
+subclass <code class="docutils literal notranslate"><span class="pre">__init__</span></code> should accept <code class="docutils literal notranslate"><span class="pre">precision</span></code> as its sole
+argument and forward it to <code class="docutils literal notranslate"><span class="pre">super().__init__</span></code>.  Cubie updates
+every registered metric’s precision and <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>
+automatically before compiling a solver.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">unit_modification</span></code></dt><dd><p>Optional legend unit template, defaulting to <code class="docutils literal notranslate"><span class="pre">&quot;[unit]&quot;</span></code>.  Cubie
 replaces <code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;</span></code> with the summarised variable’s unit (for example,
@@ -330,9 +331,9 @@ replaces <code class="docutils literal notranslate"><span class="pre">&quot;unit
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code></dt><dd><p>Optional default sampling interval stored on the metric’s
 <code class="xref py py-class docutils literal notranslate"><span class="pre">MetricConfig</span></code>
-(defaults to <code class="docutils literal notranslate"><span class="pre">0.01</span></code>).  Read
-<code class="docutils literal notranslate"><span class="pre">self.compile_settings.sample_summaries_every</span></code> inside <code class="docutils literal notranslate"><span class="pre">build()</span></code> if
-your metric scales results by the sampling interval.</p>
+(defaults to <code class="docutils literal notranslate"><span class="pre">0.01</span></code>).  If your metric scales results by the
+sampling interval, you can read
+<code class="docutils literal notranslate"><span class="pre">self.compile_settings.sample_summaries_every</span></code> inside <code class="docutils literal notranslate"><span class="pre">build()</span></code>.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">output_names</span></code></dt><dd><p>Optional list of column headings for multi-output metrics (such as
 <code class="docutils literal notranslate"><span class="pre">[&quot;max&quot;,</span> <span class="pre">&quot;min&quot;]</span></code>), matching <code class="docutils literal notranslate"><span class="pre">output_size</span></code> in length.  When you
@@ -345,15 +346,15 @@ metrics.</p>
 </section>
 <section id="implementing-build">
 <h2>Implementing <code class="docutils literal notranslate"><span class="pre">build()</span></code><a class="headerlink" href="#implementing-build" title="Link to this heading"></a></h2>
-<p>Implement <code class="docutils literal notranslate"><span class="pre">build()</span></code> to compile and return a
+<p>Your <code class="docutils literal notranslate"><span class="pre">build()</span></code> method should compile and return a
 <code class="xref py py-class docutils literal notranslate"><span class="pre">MetricFuncCache</span></code>
 with two CUDA device functions, <code class="docutils literal notranslate"><span class="pre">update_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">save_fn</span></code>, each
 decorated with <code class="docutils literal notranslate"><span class="pre">&#64;cuda.jit(device=True,</span> <span class="pre">inline=True,</span> <span class="pre">**self.jit_kwargs)</span></code>.
-Import <code class="docutils literal notranslate"><span class="pre">cuda</span></code> from <code class="docutils literal notranslate"><span class="pre">cubie._cudasim_extensions</span></code> so the metric runs on
-both the GPU and the CUDA simulator.</p>
+If you import <code class="docutils literal notranslate"><span class="pre">cuda</span></code> from <code class="docutils literal notranslate"><span class="pre">cubie._cudasim_extensions</span></code>, your metric
+will run on both the GPU and the CUDA simulator.</p>
 <p>Cubie slices the working and output arrays per variable before calling
-your functions, so always index <code class="docutils literal notranslate"><span class="pre">buffer</span></code> and <code class="docutils literal notranslate"><span class="pre">output_array</span></code> from
-<code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
+your functions, so you should always index <code class="docutils literal notranslate"><span class="pre">buffer</span></code> and
+<code class="docutils literal notranslate"><span class="pre">output_array</span></code> from <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
 <dl>
 <dt><code class="docutils literal notranslate"><span class="pre">update(value,</span> <span class="pre">buffer,</span> <span class="pre">current_index,</span> <span class="pre">customisable_variable)</span></code></dt><dd><p>Called once at each summary sample point.</p>
 <ul class="simple">
@@ -376,12 +377,12 @@ completed window.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">customisable_variable</span></code>: the same parsed integer parameter as in
 <code class="docutils literal notranslate"><span class="pre">update</span></code>.</p></li>
 </ul>
-<p>Write the window’s final result(s) to <code class="docutils literal notranslate"><span class="pre">output_array</span></code> and reset any
-per-window accumulator slots in <code class="docutils literal notranslate"><span class="pre">buffer</span></code> to their sentinel values
-(such as <code class="docutils literal notranslate"><span class="pre">precision(0.0)</span></code> for sums or <code class="docutils literal notranslate"><span class="pre">precision(-1.0e30)</span></code> for
-maxima).  Cast literal constants through
-<code class="docutils literal notranslate"><span class="pre">precision</span> <span class="pre">=</span> <span class="pre">self.compile_settings.precision</span></code> so the device function
-stays in the solver’s precision.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">save</span></code>, you write the window’s final result(s) to
+<code class="docutils literal notranslate"><span class="pre">output_array</span></code> and reset any per-window accumulator slots in
+<code class="docutils literal notranslate"><span class="pre">buffer</span></code> to their sentinel values (such as <code class="docutils literal notranslate"><span class="pre">precision(0.0)</span></code> for
+sums or <code class="docutils literal notranslate"><span class="pre">precision(-1.0e30)</span></code> for maxima).  You should cast literal
+constants through <code class="docutils literal notranslate"><span class="pre">precision</span> <span class="pre">=</span> <span class="pre">self.compile_settings.precision</span></code> so
+the device function stays in the solver’s precision.</p>
 </dd>
 </dl>
 </section>

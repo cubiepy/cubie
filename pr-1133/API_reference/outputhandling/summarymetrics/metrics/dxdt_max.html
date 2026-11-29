@@ -273,9 +273,9 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.summarymetrics.dxdt_max.</span></span><span class="sig-name descname"><span class="pre">DxdtMax</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/dxdt_max.html#DxdtMax"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.dxdt_max.DxdtMax" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></p>
 <p>Track the maximum finite-difference first derivative per window.</p>
-<p>Request this metric with <code class="docutils literal notranslate"><span class="pre">output_types=[&quot;dxdt_max&quot;]</span></code>. Estimates
-<code class="docutils literal notranslate"><span class="pre">dx/dt</span></code> from consecutive summary samples divided by
-<code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>.</p>
+<p>You can request this metric by including <code class="docutils literal notranslate"><span class="pre">&quot;dxdt_max&quot;</span></code> in
+<code class="docutils literal notranslate"><span class="pre">output_types</span></code>. Cubie estimates <code class="docutils literal notranslate"><span class="pre">dx/dt</span></code> from consecutive
+summary samples divided by <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>.</p>
 <p class="rubric">Notes</p>
 <p>Uses two buffer slots per variable: <code class="docutils literal notranslate"><span class="pre">[prev_value,</span> <span class="pre">max_unscaled]</span></code>.
 Keeps <code class="docutils literal notranslate"><span class="pre">prev_value</span></code> across window boundaries and resets

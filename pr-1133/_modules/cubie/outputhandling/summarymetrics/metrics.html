@@ -398,10 +398,10 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SummaryMetric</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Abstract base class for CUDA summary metrics.</span>
 
-<span class="sd">    Subclass this class and implement :meth:`build` to define a metric</span>
-<span class="sd">    that cubie accumulates on the GPU during integration. Decorate the</span>
-<span class="sd">    subclass with :func:`register_metric` to make its ``name``</span>
-<span class="sd">    available in ``output_types``.</span>
+<span class="sd">    You can define a custom GPU summary metric by subclassing this</span>
+<span class="sd">    class, implementing :meth:`build`, and decorating the subclass</span>
+<span class="sd">    with :func:`register_metric` so cubie recognises its ``name`` in</span>
+<span class="sd">    ``output_types``.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -427,8 +427,8 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Implement :meth:`build` to return a :class:`MetricFuncCache` whose</span>
-<span class="sd">    device functions have the signatures</span>
+<span class="sd">    Your :meth:`build` method must return a :class:`MetricFuncCache`</span>
+<span class="sd">    whose device functions have the signatures</span>
 <span class="sd">    ``update(value, buffer, current_index, customisable_variable)`` and</span>
 <span class="sd">    ``save(buffer, output_array, summarise_every,</span>
 <span class="sd">    customisable_variable)``.</span>
@@ -517,7 +517,7 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Decorate both callbacks with</span>
+<span class="sd">        Both callbacks should be decorated with</span>
 <span class="sd">        ``@cuda.jit(device=True, inline=True, **self.jit_kwargs)`` and</span>
 <span class="sd">        use the signatures</span>
 <span class="sd">        ``update(value, buffer, current_index, customisable_variable)``</span>

@@ -335,12 +335,13 @@ struggling.</p>
 <h2>Summary metrics<a class="headerlink" href="#summary-metrics" title="Link to this heading"></a></h2>
 <p>With summary metrics, you can extract statistics such as the mean, the
 maximum or the peaks of a variable without writing its full trajectory
-to VRAM. Cubie updates each metric on the GPU as it integrates. Set how
-often cubie samples the variables with <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> (which
-you must set whenever you ask for summaries) and the length of each
-summary window with <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>. If you leave <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>
-out, cubie calculates one summary over the whole integration. See
-<a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a> for how the two intervals fit together.</p>
+to VRAM. Cubie updates each metric on the GPU as it integrates. You
+control how often cubie samples the variables with
+<code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> (which you must pass whenever you ask for
+summaries) and the length of each summary window with
+<code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>. If you leave <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> out, cubie
+calculates one summary over the whole integration. See <a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a> for
+how the two intervals fit together.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"b"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)},</span>
@@ -360,10 +361,11 @@ out, cubie calculates one summary over the whole integration. See
 units, and estimates first and second derivatives by finite differences
 between consecutive samples.</p>
 <p>Some summary metrics can hold multiple values, such as the sample indices
-of peaks inside a window. Give these a count in brackets, such as
-<code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>, and cubie adds a numbered suffix such as <code class="docutils literal notranslate"><span class="pre">peaks_1</span></code>
-through <code class="docutils literal notranslate"><span class="pre">peaks_5</span></code> when you request more than one (unused slots hold
-<code class="docutils literal notranslate"><span class="pre">0</span></code>).</p>
+of peaks inside a window. When you request these, enter the number of
+results per window in square brackets after the name, like <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>,
+and cubie will create result rows for each one with a numerical suffix
+like <code class="docutils literal notranslate"><span class="pre">peaks_1</span></code> through <code class="docutils literal notranslate"><span class="pre">peaks_5</span></code> (or the bare name when you ask for
+only one; unused slots hold <code class="docutils literal notranslate"><span class="pre">0</span></code>).</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 25.0%" />

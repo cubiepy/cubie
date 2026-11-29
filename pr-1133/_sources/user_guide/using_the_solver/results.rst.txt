@@ -80,12 +80,13 @@ Summary metrics
 
 With summary metrics, you can extract statistics such as the mean, the
 maximum or the peaks of a variable without writing its full trajectory
-to VRAM. Cubie updates each metric on the GPU as it integrates. Set how
-often cubie samples the variables with ``sample_summaries_every`` (which
-you must set whenever you ask for summaries) and the length of each
-summary window with ``summarise_every``. If you leave ``summarise_every``
-out, cubie calculates one summary over the whole integration. See
-:doc:`timing` for how the two intervals fit together.
+to VRAM. Cubie updates each metric on the GPU as it integrates. You
+control how often cubie samples the variables with
+``sample_summaries_every`` (which you must pass whenever you ask for
+summaries) and the length of each summary window with
+``summarise_every``. If you leave ``summarise_every`` out, cubie
+calculates one summary over the whole integration. See :doc:`timing` for
+how the two intervals fit together.
 
 .. code-block:: python
 
@@ -108,10 +109,11 @@ units, and estimates first and second derivatives by finite differences
 between consecutive samples.
 
 Some summary metrics can hold multiple values, such as the sample indices
-of peaks inside a window. Give these a count in brackets, such as
-``"peaks[5]"``, and cubie adds a numbered suffix such as ``peaks_1``
-through ``peaks_5`` when you request more than one (unused slots hold
-``0``).
+of peaks inside a window. When you request these, enter the number of
+results per window in square brackets after the name, like ``"peaks[5]"``,
+and cubie will create result rows for each one with a numerical suffix
+like ``peaks_1`` through ``peaks_5`` (or the bare name when you ask for
+only one; unused slots hold ``0``).
 
 .. list-table::
    :header-rows: 1

@@ -295,11 +295,11 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Peaks</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Record the sample indices of up to ``n`` local maxima per window.</span>
 
-<span class="sd">    Request this metric with a bracketed peak limit, such as</span>
-<span class="sd">    ``output_types=["peaks[5]"]``. Outputs ``n`` columns per variable</span>
-<span class="sd">    (keyed ``"peaks"`` when ``n == 1``, or ``"peaks_1"`` through</span>
-<span class="sd">    ``"peaks_n"`` when ``n &gt; 1``), with ``0`` in unused slots when</span>
-<span class="sd">    fewer than ``n`` local maxima occur.</span>
+<span class="sd">    When you request this metric, pass the maximum number of peaks per</span>
+<span class="sd">    window in square brackets, such as ``output_types=["peaks[5]"]``.</span>
+<span class="sd">    Cubie returns ``n`` columns per variable (``"peaks"`` when</span>
+<span class="sd">    ``n == 1``, or ``"peaks_1"`` through ``"peaks_n"`` when</span>
+<span class="sd">    ``n &gt; 1``), with ``0`` in unused slots.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>

@@ -295,12 +295,12 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">NegativePeaks</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Record the sample indices of up to ``n`` local minima per window.</span>
 
-<span class="sd">    Request this metric with a bracketed peak limit, such as</span>
-<span class="sd">    ``output_types=["negative_peaks[5]"]``. Outputs ``n`` columns per</span>
-<span class="sd">    variable (keyed ``"negative_peaks"`` when ``n == 1``, or</span>
+<span class="sd">    When you request this metric, pass the maximum number of negative</span>
+<span class="sd">    peaks per window in square brackets, such as</span>
+<span class="sd">    ``output_types=["negative_peaks[5]"]``. Cubie returns ``n``</span>
+<span class="sd">    columns per variable (``"negative_peaks"`` when ``n == 1``, or</span>
 <span class="sd">    ``"negative_peaks_1"`` through ``"negative_peaks_n"`` when</span>
-<span class="sd">    ``n &gt; 1``), with ``0`` in unused slots when fewer than ``n`` local</span>
-<span class="sd">    minima occur.</span>
+<span class="sd">    ``n &gt; 1``), with ``0`` in unused slots.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>

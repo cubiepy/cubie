@@ -273,7 +273,8 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.summarymetrics.std.</span></span><span class="sig-name descname"><span class="pre">Std</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/std.html#Std"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.std.Std" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></p>
 <p>Compute the population standard deviation in each summary window.</p>
-<p>Request this metric with <code class="docutils literal notranslate"><span class="pre">output_types=[&quot;std&quot;]</span></code>.</p>
+<p>You can request this metric by including <code class="docutils literal notranslate"><span class="pre">&quot;std&quot;</span></code> in
+<code class="docutils literal notranslate"><span class="pre">output_types</span></code>.</p>
 <p class="rubric">Notes</p>
 <p>Uses three buffer slots per variable: <code class="docutils literal notranslate"><span class="pre">[shift,</span> <span class="pre">sum_shifted,</span>
 <span class="pre">sum_sq_shifted]</span></code>. Subtracting a shift before accumulating sums

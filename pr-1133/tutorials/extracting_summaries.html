@@ -271,7 +271,7 @@ tutorial shows you how to compute those statistics on the GPU as cubie
 integrates, so cubie never stores the full trajectories.</p>
 <section id="step-1-a-system-worth-summarising">
 <h2>Step 1: A system worth summarising<a class="headerlink" href="#step-1-a-system-worth-summarising" title="Link to this heading"></a></h2>
-<p>Start with the same Lotka–Volterra system from <a class="reference internal" href="first_sweep.html"><span class="doc">Tutorial 1: Your First Parameter Sweep</span></a>.
+<p>We’ll use the same Lotka–Volterra system from <a class="reference internal" href="first_sweep.html"><span class="doc">Tutorial 1: Your First Parameter Sweep</span></a>.
 Both populations oscillate, which makes per-run statistics useful:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
@@ -290,8 +290,8 @@ Both populations oscillate, which makes per-run statistics useful:</p>
 </section>
 <section id="step-2-ask-for-statistics-not-trajectories">
 <h2>Step 2: Ask for statistics, not trajectories<a class="headerlink" href="#step-2-ask-for-statistics-not-trajectories" title="Link to this heading"></a></h2>
-<p>List the summary metrics you want in <code class="docutils literal notranslate"><span class="pre">output_types</span></code> and leave
-<code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code> out, so cubie skips saving the trajectories:</p>
+<p>When you list summary metrics in <code class="docutils literal notranslate"><span class="pre">output_types</span></code> and leave <code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code>
+out, cubie skips saving the trajectories:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
@@ -308,17 +308,17 @@ Both populations oscillate, which makes per-run statistics useful:</p>
 </div>
 <p>Cubie samples the variables every <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> time
 units, and computes and saves the summaries at the end of each
-<code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> window.  Think of <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> as the width
-of each summary window and <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> as the spacing
-between samples.  With <code class="docutils literal notranslate"><span class="pre">summarise_every=10.0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> window.  You can think of <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> as
+the width of each summary window and <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> as the
+spacing between samples.  With <code class="docutils literal notranslate"><span class="pre">summarise_every=10.0</span></code> and
 <code class="docutils literal notranslate"><span class="pre">sample_summaries_every=1.0</span></code>, cubie computes the first <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code>
 from the samples at t = 1, 2, …, 10, the second from t = 11 through
 20, and so on.</p>
 <p>If you leave <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> out, cubie computes a single summary
 over the whole integration.  You still need to pass
 <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> whenever you ask for summaries, so cubie
-knows how often to sample.  Set a shorter <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> when you
-want one statistic per window—for example, to track slow drift.</p>
+knows how often to sample.  If you want one statistic per window—for
+example, to track slow drift—you can set a shorter <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>.</p>
 <p>Cubie provides 12 built-in metrics, including <code class="docutils literal notranslate"><span class="pre">&quot;rms&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;std&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;peaks[n]&quot;</span></code>, and first- and second-derivative extrema.  See
 <a class="reference internal" href="../user_guide/using_the_solver/results.html"><span class="doc">Working with Results</span></a> for the full list.</p>
@@ -326,9 +326,9 @@ want one statistic per window—for example, to track slow drift.</p>
 <section id="step-3-read-the-summaries">
 <h2>Step 3: Read the summaries<a class="headerlink" href="#step-3-read-the-summaries" title="Link to this heading"></a></h2>
 <p>Cubie returns the summaries as a 3-D array indexed
-<code class="docutils literal notranslate"><span class="pre">[window,</span> <span class="pre">summary,</span> <span class="pre">run]</span></code>.  To work with one metric at a time, read
-<code class="docutils literal notranslate"><span class="pre">result.as_numpy_per_summary</span></code>, which gives you a dict with one
-<code class="docutils literal notranslate"><span class="pre">[window,</span> <span class="pre">variable,</span> <span class="pre">run]</span></code> array per metric:</p>
+<code class="docutils literal notranslate"><span class="pre">[window,</span> <span class="pre">summary,</span> <span class="pre">run]</span></code>.  If you want to work with one metric at a
+time, you can read <code class="docutils literal notranslate"><span class="pre">result.as_numpy_per_summary</span></code>, which gives you a
+dict with one <code class="docutils literal notranslate"><span class="pre">[window,</span> <span class="pre">variable,</span> <span class="pre">run]</span></code> array per metric:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">per_metric</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">as_numpy_per_summary</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">per_metric</span><span class="p">[</span><span class="s2">"max"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>           <span class="c1"># (1, 2, 400)</span>
 <span class="n">peak_prey</span> <span class="o">=</span> <span class="n">per_metric</span><span class="p">[</span><span class="s2">"max"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">:]</span>   <span class="c1"># window 0, x, all runs</span>
@@ -356,19 +356,19 @@ variables you care about and skipping the initial transient:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Pass <code class="docutils literal notranslate"><span class="pre">summarise_variables</span></code> (or <code class="docutils literal notranslate"><span class="pre">save_variables</span></code> for time-domain
-trajectories) to record only the variables you name.  With
-<code class="docutils literal notranslate"><span class="pre">settling_time=20.0</span></code>, cubie integrates for 20 time units before it
-starts sampling, so start-up transients don’t affect your statistics.
+<p>When you pass <code class="docutils literal notranslate"><span class="pre">summarise_variables</span></code> (or <code class="docutils literal notranslate"><span class="pre">save_variables</span></code> for
+time-domain trajectories), cubie records only the variables you name.
+With <code class="docutils literal notranslate"><span class="pre">settling_time=20.0</span></code>, cubie integrates for 20 time units before
+it starts sampling, so start-up transients don’t affect your statistics.
 Cubie adds <code class="docutils literal notranslate"><span class="pre">settling_time</span></code> onto <code class="docutils literal notranslate"><span class="pre">duration</span></code>—here it integrates for
 70 time units in total and computes the summary over t = 20 to 70.</p>
 </section>
 <section id="when-to-use-which-output">
 <h2>When to use which output<a class="headerlink" href="#when-to-use-which-output" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><strong>Full trajectories</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code>): use these when exploring,
+<li><p><strong>Full trajectories</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code>): best when you’re exploring,
 debugging, or plotting a handful of runs.</p></li>
-<li><p><strong>Summaries</strong>: use these for large sweeps, likelihood-free inference,
+<li><p><strong>Summaries</strong>: best for large sweeps, likelihood-free inference,
 or any problem where you reduce each run to a few features.  You
 store a handful of values per run instead of
 <code class="docutils literal notranslate"><span class="pre">n_saves</span> <span class="pre">x</span> <span class="pre">n_variables</span></code>.</p></li>
