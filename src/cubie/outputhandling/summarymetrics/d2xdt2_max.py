@@ -27,8 +27,9 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class D2xdt2Max(SummaryMetric):
     """Track the maximum finite-difference second derivative per window.
 
-    Request this metric with ``output_types=["d2xdt2_max"]``. Estimates
-    ``d²x/dt²`` using the central difference
+    You can request this metric by including ``"d2xdt2_max"`` in
+    ``output_types``. Cubie estimates ``d²x/dt²`` using the central
+    difference
     ``(x[k] - 2*x[k-1] + x[k-2]) / sample_summaries_every**2``.
 
     Notes

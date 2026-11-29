@@ -29,7 +29,8 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class MaxMagnitude(SummaryMetric):
     """Track the maximum absolute value in each summary window.
 
-    Request this metric with ``output_types=["max_magnitude"]``.
+    You can request this metric by including ``"max_magnitude"`` in
+    ``output_types``.
 
     Notes
     -----

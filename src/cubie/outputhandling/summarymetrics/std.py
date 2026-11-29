@@ -28,7 +28,8 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Std(SummaryMetric):
     """Compute the population standard deviation in each summary window.
 
-    Request this metric with ``output_types=["std"]``.
+    You can request this metric by including ``"std"`` in
+    ``output_types``.
 
     Notes
     -----

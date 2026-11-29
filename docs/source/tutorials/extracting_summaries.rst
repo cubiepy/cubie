@@ -11,7 +11,7 @@ integrates, so cubie never stores the full trajectories.
 Step 1: A system worth summarising
 ----------------------------------
 
-Start with the same Lotka--Volterra system from :doc:`first_sweep`.
+We'll use the same Lotka--Volterra system from :doc:`first_sweep`.
 Both populations oscillate, which makes per-run statistics useful:
 
 .. code-block:: python
@@ -32,8 +32,8 @@ Both populations oscillate, which makes per-run statistics useful:
 Step 2: Ask for statistics, not trajectories
 --------------------------------------------
 
-List the summary metrics you want in ``output_types`` and leave
-``"state"`` out, so cubie skips saving the trajectories:
+When you list summary metrics in ``output_types`` and leave ``"state"``
+out, cubie skips saving the trajectories:
 
 .. code-block:: python
 
@@ -52,9 +52,9 @@ List the summary metrics you want in ``output_types`` and leave
 
 Cubie samples the variables every ``sample_summaries_every`` time
 units, and computes and saves the summaries at the end of each
-``summarise_every`` window.  Think of ``summarise_every`` as the width
-of each summary window and ``sample_summaries_every`` as the spacing
-between samples.  With ``summarise_every=10.0`` and
+``summarise_every`` window.  You can think of ``summarise_every`` as
+the width of each summary window and ``sample_summaries_every`` as the
+spacing between samples.  With ``summarise_every=10.0`` and
 ``sample_summaries_every=1.0``, cubie computes the first ``"mean"``
 from the samples at t = 1, 2, ..., 10, the second from t = 11 through
 20, and so on.
@@ -62,8 +62,8 @@ from the samples at t = 1, 2, ..., 10, the second from t = 11 through
 If you leave ``summarise_every`` out, cubie computes a single summary
 over the whole integration.  You still need to pass
 ``sample_summaries_every`` whenever you ask for summaries, so cubie
-knows how often to sample.  Set a shorter ``summarise_every`` when you
-want one statistic per window—for example, to track slow drift.
+knows how often to sample.  If you want one statistic per window—for
+example, to track slow drift—you can set a shorter ``summarise_every``.
 
 Cubie provides 12 built-in metrics, including ``"rms"``, ``"std"``,
 ``"peaks[n]"``, and first- and second-derivative extrema.  See
@@ -73,9 +73,9 @@ Step 3: Read the summaries
 --------------------------
 
 Cubie returns the summaries as a 3-D array indexed
-``[window, summary, run]``.  To work with one metric at a time, read
-``result.as_numpy_per_summary``, which gives you a dict with one
-``[window, variable, run]`` array per metric:
+``[window, summary, run]``.  If you want to work with one metric at a
+time, you can read ``result.as_numpy_per_summary``, which gives you a
+dict with one ``[window, variable, run]`` array per metric:
 
 .. code-block:: python
 
@@ -107,19 +107,19 @@ variables you care about and skipping the initial transient:
        summarise_variables=["x"],         # only summarise prey
    )
 
-Pass ``summarise_variables`` (or ``save_variables`` for time-domain
-trajectories) to record only the variables you name.  With
-``settling_time=20.0``, cubie integrates for 20 time units before it
-starts sampling, so start-up transients don't affect your statistics.
+When you pass ``summarise_variables`` (or ``save_variables`` for
+time-domain trajectories), cubie records only the variables you name.
+With ``settling_time=20.0``, cubie integrates for 20 time units before
+it starts sampling, so start-up transients don't affect your statistics.
 Cubie adds ``settling_time`` onto ``duration``—here it integrates for
 70 time units in total and computes the summary over t = 20 to 70.
 
 When to use which output
 ------------------------
 
-- **Full trajectories** (``"state"``): use these when exploring,
+- **Full trajectories** (``"state"``): best when you're exploring,
   debugging, or plotting a handful of runs.
-- **Summaries**: use these for large sweeps, likelihood-free inference,
+- **Summaries**: best for large sweeps, likelihood-free inference,
   or any problem where you reduce each run to a few features.  You
   store a handful of values per run instead of
   ``n_saves x n_variables``.

@@ -28,7 +28,8 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class RMS(SummaryMetric):
     """Compute the root mean square of sampled values in each window.
 
-    Request this metric with ``output_types=["rms"]``.
+    You can request this metric by including ``"rms"`` in
+    ``output_types``.
 
     Notes
     -----

@@ -27,9 +27,9 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class DxdtMax(SummaryMetric):
     """Track the maximum finite-difference first derivative per window.
 
-    Request this metric with ``output_types=["dxdt_max"]``. Estimates
-    ``dx/dt`` from consecutive summary samples divided by
-    ``sample_summaries_every``.
+    You can request this metric by including ``"dxdt_max"`` in
+    ``output_types``. Cubie estimates ``dx/dt`` from consecutive
+    summary samples divided by ``sample_summaries_every``.
 
     Notes
     -----

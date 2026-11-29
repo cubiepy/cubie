@@ -28,7 +28,8 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Max(SummaryMetric):
     """Track the maximum sampled value in each summary window.
 
-    Request this metric with ``output_types=["max"]``.
+    You can request this metric by including ``"max"`` in
+    ``output_types``.
 
     Notes
     -----

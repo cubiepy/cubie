@@ -30,11 +30,11 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Peaks(SummaryMetric):
     """Record the sample indices of up to ``n`` local maxima per window.
 
-    Request this metric with a bracketed peak limit, such as
-    ``output_types=["peaks[5]"]``. Outputs ``n`` columns per variable
-    (keyed ``"peaks"`` when ``n == 1``, or ``"peaks_1"`` through
-    ``"peaks_n"`` when ``n > 1``), with ``0`` in unused slots when
-    fewer than ``n`` local maxima occur.
+    When you request this metric, pass the maximum number of peaks per
+    window in square brackets, such as ``output_types=["peaks[5]"]``.
+    Cubie returns ``n`` columns per variable (``"peaks"`` when
+    ``n == 1``, or ``"peaks_1"`` through ``"peaks_n"`` when
+    ``n > 1``), with ``0`` in unused slots.
 
     Notes
     -----

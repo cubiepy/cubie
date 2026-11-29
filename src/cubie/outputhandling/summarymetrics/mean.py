@@ -28,7 +28,8 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Mean(SummaryMetric):
     """Compute the arithmetic mean of sampled values in each window.
 
-    Request this metric with ``output_types=["mean"]``.
+    You can request this metric by including ``"mean"`` in
+    ``output_types``.
 
     Notes
     -----

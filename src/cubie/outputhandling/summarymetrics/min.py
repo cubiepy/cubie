@@ -27,7 +27,8 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Min(SummaryMetric):
     """Track the minimum sampled value in each summary window.
 
-    Request this metric with ``output_types=["min"]``.
+    You can request this metric by including ``"min"`` in
+    ``output_types``.
 
     Notes
     -----

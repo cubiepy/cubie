@@ -4,18 +4,19 @@ Adding Summary Metrics
 You can add a custom summary metric to cubie by subclassing
 :class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric` and
 decorating your class with
-:func:`~cubie.outputhandling.summarymetrics.register_metric`.  Register a
-metric in your own script before creating a solver, or add it as a
-built-in module under ``src/cubie/outputhandling/summarymetrics/`` and
-open a pull request.
+:func:`~cubie.outputhandling.summarymetrics.register_metric`.  You can
+register a metric in your own script before creating a solver, or add
+it as a built-in module under
+``src/cubie/outputhandling/summarymetrics/`` and open a pull request.
 
 Defining and registering a metric
 ---------------------------------
 
-Subclass ``SummaryMetric``, pass its metadata to ``super().__init__``,
-and decorate the class with ``@register_metric(summary_metrics)``.  The
-decorator instantiates your class with the registry's current precision
-and registers it under ``name``:
+To define a metric, subclass ``SummaryMetric``, pass its metadata to
+``super().__init__``, and decorate the class with
+``@register_metric(summary_metrics)``.  The decorator instantiates your
+class with the registry's current precision and registers it under
+``name``:
 
 .. code-block:: python
 
@@ -48,24 +49,24 @@ and registers it under ``name``:
 
 ``buffer_size``
    Number of per-variable working slots your metric needs while
-   accumulating samples.  Pass an ``int``, or pass a callable ``f(n)``
-   for a parameterised metric requested as ``"name[n]"`` (for example,
-   ``lambda n: 3 + n`` for ``"peaks[5]"``).
+   accumulating samples.  You can pass an ``int``, or a callable
+   ``f(n)`` for a parameterised metric requested as ``"name[n]"`` (for
+   example, ``lambda n: 3 + n`` for ``"peaks[5]"``).
 
 ``output_size``
    Number of per-variable values your metric writes at the end of each
-   window.  Pass an ``int`` or a callable ``f(n)`` matching the same
-   parameter ``n``.
+   window.  You can pass an ``int`` or a callable ``f(n)`` matching the
+   same parameter ``n``.
 
 ``name``
    String identifier users pass in ``output_types``.
 
 ``precision``
-   Floating-point dtype (``np.float32`` or ``np.float64``).  Accept
-   ``precision`` as the sole argument to your subclass ``__init__`` and
-   forward it to ``super().__init__``.  Cubie updates every registered
-   metric's precision and ``sample_summaries_every`` automatically before
-   compiling a solver.
+   Floating-point dtype (``np.float32`` or ``np.float64``).  Your
+   subclass ``__init__`` should accept ``precision`` as its sole
+   argument and forward it to ``super().__init__``.  Cubie updates
+   every registered metric's precision and ``sample_summaries_every``
+   automatically before compiling a solver.
 
 ``unit_modification``
    Optional legend unit template, defaulting to ``"[unit]"``.  Cubie
@@ -75,9 +76,9 @@ and registers it under ``name``:
 ``sample_summaries_every``
    Optional default sampling interval stored on the metric's
    :class:`~cubie.outputhandling.summarymetrics.metrics.MetricConfig`
-   (defaults to ``0.01``).  Read
-   ``self.compile_settings.sample_summaries_every`` inside ``build()`` if
-   your metric scales results by the sampling interval.
+   (defaults to ``0.01``).  If your metric scales results by the
+   sampling interval, you can read
+   ``self.compile_settings.sample_summaries_every`` inside ``build()``.
 
 ``output_names``
    Optional list of column headings for multi-output metrics (such as
@@ -89,16 +90,16 @@ and registers it under ``name``:
 Implementing ``build()``
 ------------------------
 
-Implement ``build()`` to compile and return a
+Your ``build()`` method should compile and return a
 :class:`~cubie.outputhandling.summarymetrics.metrics.MetricFuncCache`
 with two CUDA device functions, ``update_fn`` and ``save_fn``, each
 decorated with ``@cuda.jit(device=True, inline=True, **self.jit_kwargs)``.
-Import ``cuda`` from ``cubie._cudasim_extensions`` so the metric runs on
-both the GPU and the CUDA simulator.
+If you import ``cuda`` from ``cubie._cudasim_extensions``, your metric
+will run on both the GPU and the CUDA simulator.
 
 Cubie slices the working and output arrays per variable before calling
-your functions, so always index ``buffer`` and ``output_array`` from
-``0``.
+your functions, so you should always index ``buffer`` and
+``output_array`` from ``0``.
 
 ``update(value, buffer, current_index, customisable_variable)``
    Called once at each summary sample point.
@@ -122,12 +123,12 @@ your functions, so always index ``buffer`` and ``output_array`` from
    - ``customisable_variable``: the same parsed integer parameter as in
      ``update``.
 
-   Write the window's final result(s) to ``output_array`` and reset any
-   per-window accumulator slots in ``buffer`` to their sentinel values
-   (such as ``precision(0.0)`` for sums or ``precision(-1.0e30)`` for
-   maxima).  Cast literal constants through
-   ``precision = self.compile_settings.precision`` so the device function
-   stays in the solver's precision.
+   In ``save``, you write the window's final result(s) to
+   ``output_array`` and reset any per-window accumulator slots in
+   ``buffer`` to their sentinel values (such as ``precision(0.0)`` for
+   sums or ``precision(-1.0e30)`` for maxima).  You should cast literal
+   constants through ``precision = self.compile_settings.precision`` so
+   the device function stays in the solver's precision.
 
 Complete example: counting samples
 ----------------------------------

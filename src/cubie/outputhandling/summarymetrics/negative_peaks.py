@@ -30,12 +30,12 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class NegativePeaks(SummaryMetric):
     """Record the sample indices of up to ``n`` local minima per window.
 
-    Request this metric with a bracketed peak limit, such as
-    ``output_types=["negative_peaks[5]"]``. Outputs ``n`` columns per
-    variable (keyed ``"negative_peaks"`` when ``n == 1``, or
+    When you request this metric, pass the maximum number of negative
+    peaks per window in square brackets, such as
+    ``output_types=["negative_peaks[5]"]``. Cubie returns ``n``
+    columns per variable (``"negative_peaks"`` when ``n == 1``, or
     ``"negative_peaks_1"`` through ``"negative_peaks_n"`` when
-    ``n > 1``), with ``0`` in unused slots when fewer than ``n`` local
-    minima occur.
+    ``n > 1``), with ``0`` in unused slots.
 
     Notes
     -----

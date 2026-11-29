@@ -124,10 +124,10 @@ def register_metric(registry: "SummaryMetrics") -> Callable:
 class SummaryMetric(CUDAFactory):
     """Abstract base class for CUDA summary metrics.
 
-    Subclass this class and implement :meth:`build` to define a metric
-    that cubie accumulates on the GPU during integration. Decorate the
-    subclass with :func:`register_metric` to make its ``name``
-    available in ``output_types``.
+    You can define a custom GPU summary metric by subclassing this
+    class, implementing :meth:`build`, and decorating the subclass
+    with :func:`register_metric` so cubie recognises its ``name`` in
+    ``output_types``.
 
     Attributes
     ----------
@@ -153,8 +153,8 @@ class SummaryMetric(CUDAFactory):
 
     Notes
     -----
-    Implement :meth:`build` to return a :class:`MetricFuncCache` whose
-    device functions have the signatures
+    Your :meth:`build` method must return a :class:`MetricFuncCache`
+    whose device functions have the signatures
     ``update(value, buffer, current_index, customisable_variable)`` and
     ``save(buffer, output_array, summarise_every,
     customisable_variable)``.
@@ -238,7 +238,7 @@ class SummaryMetric(CUDAFactory):
 
         Notes
         -----
-        Decorate both callbacks with
+        Both callbacks should be decorated with
         ``@cuda.jit(device=True, inline=True, **self.jit_kwargs)`` and
         use the signatures
         ``update(value, buffer, current_index, customisable_variable)``
