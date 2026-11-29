@@ -26,12 +26,11 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class Extrema(SummaryMetric):
-    """Track both maximum and minimum sampled values in one pass.
+    """Internal combined implementation for ``"max"`` and ``"min"``.
 
-    Request this metric with ``output_types=["extrema"]``, or request
-    both ``"max"`` and ``"min"`` and cubie substitutes it
-    automatically. Outputs ``[max, min]`` under the headings ``"max"``
-    and ``"min"``.
+    Cubie substitutes this class automatically when you request both
+    ``"max"`` and ``"min"`` together, sharing one pass and writing
+    ``[max, min]`` under those headings.
 
     Notes
     -----

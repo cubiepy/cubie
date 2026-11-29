@@ -26,12 +26,12 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class D2xdt2Extrema(SummaryMetric):
-    """Track maximum and minimum second derivative in one pass.
+    """Internal combined implementation for second-derivative extrema.
 
-    Request this metric with ``output_types=["d2xdt2_extrema"]``, or
-    request both ``"d2xdt2_max"`` and ``"d2xdt2_min"`` and cubie
-    substitutes it automatically. Outputs
-    ``[d2xdt2_max, d2xdt2_min]`` under those headings.
+    Cubie substitutes this class automatically when you request both
+    ``"d2xdt2_max"`` and ``"d2xdt2_min"`` together, sharing the
+    history slots and writing ``[d2xdt2_max, d2xdt2_min]`` under those
+    headings.
 
     Notes
     -----

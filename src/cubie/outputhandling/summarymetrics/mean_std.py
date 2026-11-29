@@ -27,12 +27,11 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class MeanStd(SummaryMetric):
-    """Compute mean and population standard deviation in one pass.
+    """Internal combined implementation for ``"mean"`` and ``"std"``.
 
-    Request this metric with ``output_types=["mean_std"]``, or request
-    both ``"mean"`` and ``"std"`` and cubie substitutes it
-    automatically. Outputs ``[mean, std]`` under the headings
-    ``"mean"`` and ``"std"``.
+    Cubie substitutes this class automatically when you request both
+    ``"mean"`` and ``"std"`` together, sharing the shifted-data buffer
+    and writing ``[mean, std]`` under those headings.
 
     Notes
     -----

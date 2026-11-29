@@ -6,14 +6,15 @@
 Provides the extensible registry of CUDA summary metrics accumulated per thread over each
 summary window. Each metric subclasses `SummaryMetric(CUDAFactory)` and compiles two device
 functions (`update` per sample, `save` per window). Importing the package creates the
-module-level `summary_metrics` singleton and imports 18 built-in metric modules, each of
-which registers itself through `@register_metric`.
+module-level `summary_metrics` singleton and imports 12 user-facing built-in metric modules
+plus 6 internal combined metric implementations, each of which registers itself through
+`@register_metric`.
 
 ## Key Files
 | File | Description |
 |------|-------------|
 | `metrics.py` | Infrastructure: `MetricFuncCache(update_fn, save_fn)`, `MetricConfig` (adds `sample_summaries_every`, default `0.01`), `SummaryMetric` (abstract `CUDAFactory` base), `SummaryMetrics` (registry and dispatcher), and `register_metric` decorator. |
-| `__init__.py` | Creates the `summary_metrics` singleton (`precision=float32` as an import-time placeholder that `OutputFunctions.build()` overwrites via `summary_metrics.update(...)`), imports all 18 metric modules to register them, and exports `summary_metrics` and `register_metric`. |
+| `__init__.py` | Creates the `summary_metrics` singleton (`precision=float32` as an import-time placeholder that `OutputFunctions.build()` overwrites via `summary_metrics.update(...)`), imports all 12 built-in and 6 internal combined metric modules to register them, and exports `summary_metrics` and `register_metric`. |
 
 ### Built-in metrics (buffer_size / output_size)
 | Metric | Sizes | Notes |
@@ -24,14 +25,21 @@ which registers itself through `@register_metric`.
 | `std` | 3 / 1 | population std via shifted-data sums (`[shift, Σ, Σ²]`). |
 | `max_magnitude` | 1 / 1 | max `fabs(value)`; sentinel `0.0`. |
 | `peaks` / `negative_peaks` | `3+n` / `n` | 0-based sample indices of local maxima/minima; request `"peaks[5]"`. |
-| `extrema` | 2 / 2 | substitutes `{max, min}`; `output_names=["max", "min"]`. |
-| `mean_std` | 3 / 2 | substitutes `{mean, std}`; `output_names=["mean", "std"]`. |
-| `mean_std_rms` | 3 / 3 | substitutes `{mean, std, rms}`; `output_names=["mean", "std", "rms"]`. |
-| `std_rms` | 3 / 2 | substitutes `{std, rms}`; `output_names=["std", "rms"]`. |
 | `dxdt_max` / `dxdt_min` | 2 / 1 | first derivative (backward difference `value - prev`), scaled by `sample_summaries_every`; unit `[unit]*s^-1`. |
-| `dxdt_extrema` | 3 / 2 | substitutes `{dxdt_max, dxdt_min}`; `output_names=["dxdt_max", "dxdt_min"]`. |
 | `d2xdt2_max` / `d2xdt2_min` | 3 / 1 | second derivative (central difference `value - 2*prev + prev_prev`), scaled by `sample_summaries_every²`; unit `[unit]*s^-2`. |
-| `d2xdt2_extrema` | 4 / 2 | substitutes `{d2xdt2_max, d2xdt2_min}`; `output_names=["d2xdt2_max", "d2xdt2_min"]`. |
+
+### Internal combined implementations (buffer_size / output_size)
+Substituted automatically by `SummaryMetrics._apply_combined_metrics` to share buffers and
+compute matching individual metrics in one pass; not user-facing.
+
+| Metric | Sizes | Substitutes |
+|--------|-------|-------------|
+| `extrema` | 2 / 2 | `{max, min}`; `output_names=["max", "min"]`. |
+| `mean_std` | 3 / 2 | `{mean, std}`; `output_names=["mean", "std"]`. |
+| `mean_std_rms` | 3 / 3 | `{mean, std, rms}`; `output_names=["mean", "std", "rms"]`. |
+| `std_rms` | 3 / 2 | `{std, rms}`; `output_names=["std", "rms"]`. |
+| `dxdt_extrema` | 3 / 2 | `{dxdt_max, dxdt_min}`; `output_names=["dxdt_max", "dxdt_min"]`. |
+| `d2xdt2_extrema` | 4 / 2 | `{d2xdt2_max, d2xdt2_min}`; `output_names=["d2xdt2_max", "d2xdt2_min"]`. |
 
 ## Metric device contract
 Implement `build()` to return `MetricFuncCache(update_fn=update, save_fn=save)`, with both

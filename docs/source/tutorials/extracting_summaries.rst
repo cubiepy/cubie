@@ -65,7 +65,7 @@ over the whole integration.  You still need to pass
 knows how often to sample.  Set a shorter ``summarise_every`` when you
 want one statistic per window—for example, to track slow drift.
 
-Cubie provides 18 built-in metrics, including ``"rms"``, ``"std"``,
+Cubie provides 12 built-in metrics, including ``"rms"``, ``"std"``,
 ``"peaks[n]"``, and first- and second-derivative extrema.  See
 :doc:`/user_guide/using_the_solver/results` for the full list.
 
@@ -83,10 +83,6 @@ Cubie returns the summaries as a 3-D array indexed
    print(per_metric["max"].shape)           # (1, 2, 400)
    peak_prey = per_metric["max"][0, 0, :]   # window 0, x, all runs
    mean_prey = per_metric["mean"][0, 0, :]
-
-Cubie computes related metrics together in one pass—asking for both
-``"max"`` and ``"min"``, or ``"mean"`` and ``"std"``, costs no extra
-work, and you still read each result under the name you requested.
 
 Step 4: Trim what you don't need
 --------------------------------

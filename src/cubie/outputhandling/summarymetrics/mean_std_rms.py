@@ -26,12 +26,12 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class MeanStdRms(SummaryMetric):
-    """Compute mean, population standard deviation, and RMS in one pass.
+    """Internal combined implementation for mean, std, and RMS.
 
-    Request this metric with ``output_types=["mean_std_rms"]``, or
-    request ``"mean"``, ``"std"``, and ``"rms"`` together and cubie
-    substitutes it automatically. Outputs ``[mean, std, rms]`` under
-    the headings ``"mean"``, ``"std"``, and ``"rms"``.
+    Cubie substitutes this class automatically when you request
+    ``"mean"``, ``"std"``, and ``"rms"`` together, sharing the
+    shifted-data buffer and writing ``[mean, std, rms]`` under those
+    headings.
 
     Notes
     -----

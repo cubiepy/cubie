@@ -26,12 +26,12 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class DxdtExtrema(SummaryMetric):
-    """Track maximum and minimum first derivative in one pass.
+    """Internal combined implementation for first-derivative extrema.
 
-    Request this metric with ``output_types=["dxdt_extrema"]``, or
-    request both ``"dxdt_max"`` and ``"dxdt_min"`` and cubie
-    substitutes it automatically. Outputs ``[dxdt_max, dxdt_min]``
-    under those headings.
+    Cubie substitutes this class automatically when you request both
+    ``"dxdt_max"`` and ``"dxdt_min"`` together, sharing the prior
+    sample slot and writing ``[dxdt_max, dxdt_min]`` under those
+    headings.
 
     Notes
     -----

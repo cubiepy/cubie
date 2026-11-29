@@ -6,7 +6,8 @@ You can add a custom summary metric to cubie by subclassing
 decorating your class with
 :func:`~cubie.outputhandling.summarymetrics.register_metric`.  Register a
 metric in your own script before creating a solver, or add it as a
-built-in module under ``src/cubie/outputhandling/summarymetrics/``.
+built-in module under ``src/cubie/outputhandling/summarymetrics/`` and
+open a pull request.
 
 Defining and registering a metric
 ---------------------------------
@@ -193,10 +194,11 @@ To add a new metric to cubie itself:
 2. Import that module in
    ``src/cubie/outputhandling/summarymetrics/__init__.py`` so cubie
    registers it when the package loads.
-3. If your metric combines several individual metrics into a single
-   pass, set ``output_names`` to the individual names and add a
-   ``frozenset`` mapping in
-   ``SummaryMetrics._combined_metrics`` (in
+3. If your new metric can share buffer space or work with other metrics
+   when a user requests them together, add a combined
+   ``SummaryMetric`` subclass (with ``output_names`` set to the
+   individual metric names) and register the ``frozenset`` of
+   individual names in ``SummaryMetrics._combined_metrics`` (in
    ``src/cubie/outputhandling/summarymetrics/metrics.py``).
 4. Add an API reference page under
    ``docs/source/API_reference/outputhandling/summarymetrics/metrics/``

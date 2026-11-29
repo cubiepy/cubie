@@ -20,8 +20,9 @@ See Also
 Notes
 -----
 Importing this package creates :data:`summary_metrics` and registers
-all 18 built-in metrics. Decorate custom metric classes with
-:func:`register_metric` to add them to the registry.
+the built-in metrics and their internal combined implementations.
+Decorate custom metric classes with :func:`register_metric` to add
+them to the registry.
 """
 
 from cubie.outputhandling.summarymetrics.metrics import (
