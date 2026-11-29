@@ -270,7 +270,7 @@ class SummaryMetrics:
     combined metrics when matching individual metrics are requested
     together, and supply buffer layouts and compiled device functions.
 
-    Attributes
+    Parameters
     ----------
     precision
         Floating-point dtype used when registering new metrics and
