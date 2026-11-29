@@ -32,7 +32,8 @@ class Peaks(SummaryMetric):
 
     Request this metric with a bracketed peak limit, such as
     ``output_types=["peaks[5]"]``. Outputs ``n`` columns per variable
-    (``peaks_1`` through ``peaks_n``), with ``0`` in unused slots when
+    (keyed ``"peaks"`` when ``n == 1``, or ``"peaks_1"`` through
+    ``"peaks_n"`` when ``n > 1``), with ``0`` in unused slots when
     fewer than ``n`` local maxima occur.
 
     Notes

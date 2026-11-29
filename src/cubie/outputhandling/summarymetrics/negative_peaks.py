@@ -32,8 +32,10 @@ class NegativePeaks(SummaryMetric):
 
     Request this metric with a bracketed peak limit, such as
     ``output_types=["negative_peaks[5]"]``. Outputs ``n`` columns per
-    variable (``negative_peaks_1`` through ``negative_peaks_n``), with
-    ``0`` in unused slots when fewer than ``n`` local minima occur.
+    variable (keyed ``"negative_peaks"`` when ``n == 1``, or
+    ``"negative_peaks_1"`` through ``"negative_peaks_n"`` when
+    ``n > 1``), with ``0`` in unused slots when fewer than ``n`` local
+    minima occur.
 
     Notes
     -----

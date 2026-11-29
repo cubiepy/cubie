@@ -109,10 +109,12 @@ between consecutive samples.
 
 For ``"peaks[n]"`` and ``"negative_peaks[n]"``, replace ``n`` with the
 maximum number of peaks to record per window—for example, ``"peaks[5]"``.
-Cubie returns ``n`` columns per variable (keyed ``peaks_1`` through
-``peaks_n`` in ``as_numpy_per_summary``), each holding the 0-based sample
-index of a detected local extremum, or ``0`` if fewer than ``n`` peaks
-occurred.
+Cubie returns ``n`` columns per variable, each holding the 0-based sample
+index of a detected local extremum (or ``0`` if fewer than ``n`` peaks
+occurred). In ``as_numpy_per_summary``, cubie keys a single peak
+(``n=1``) as ``"peaks"`` or ``"negative_peaks"``, and multiple peaks
+(``n > 1``) as ``peaks_1`` through ``peaks_n`` (or ``negative_peaks_1``
+through ``negative_peaks_n``).
 
 You can request combined metrics directly (such as ``"extrema"`` or
 ``"mean_std_rms"``) or list their individual names (such as

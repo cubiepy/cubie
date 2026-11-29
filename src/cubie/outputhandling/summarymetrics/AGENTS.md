@@ -67,8 +67,9 @@ parses `[param]` suffixes, substitutes larger combinations first when all consti
 names are present, and drops unregistered names with a `UserWarning`.
 
 Every built-in combined metric declares `output_names`, so `legend` returns the individual
-column names (such as `["max", "min"]`). For multi-output metrics without `output_names`
-(such as `peaks[n]`), `legend` returns numbered headings (`peaks_1`, `peaks_2`, ...).
+column names (such as `["max", "min"]`). For metrics without `output_names` (such as
+`peaks[n]`), `legend` returns the metric name when `output_size == 1` (`"peaks"`) and
+numbered headings (`peaks_1`, `peaks_2`, ...) when `output_size > 1`.
 
 ## Buffers and sizing
 - `buffer_size` and `output_size` are either an `int` or a `callable(n)` evaluated with
