@@ -26,16 +26,26 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class Extrema(SummaryMetric):
-    """Summary metric that tracks both maximum and minimum values.
+    """Track both maximum and minimum sampled values in one pass.
+
+    Request this metric with ``output_types=["extrema"]``, or request
+    both ``"max"`` and ``"min"`` and cubie substitutes it
+    automatically. Outputs ``[max, min]`` under the headings ``"max"``
+    and ``"min"``.
 
     Notes
     -----
-    Uses two buffer slots: buffer[0] for maximum and buffer[1] for minimum.
-    Outputs two values in the same order.
+    Uses two buffer slots per variable: ``[running_max, running_min]``.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the Extrema summary metric."""
+        """Initialise the Extrema summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="extrema",
             precision=precision,
@@ -46,17 +56,12 @@ class Extrema(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for extrema calculation.
+        """Compile CUDA device functions for combined extrema.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback maintains both max and min while the save callback
-        writes both results and resets the buffers.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         precision = self.compile_settings.precision
@@ -77,23 +82,19 @@ class Extrema(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update the running maximum and minimum with a new value.
+            """Update the running maximum and minimum with a sample.
 
             Parameters
             ----------
             value
-                float. New value to compare against current extrema.
+                Sampled state or observable value.
             buffer
-                device array. Storage for [max, min] values.
+                Per-variable working slice storing
+                ``[running_max, running_min]``.
             current_index
-                int. Current integration step index (unused).
+                0-based global summary-sample counter (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Updates ``buffer[0]`` (max) if value exceeds it, and
-            ``buffer[1]`` (min) if value is less than it.
+                Metric parameter placeholder (unused).
             """
             if value > buffer[0]:
                 buffer[0] = value
@@ -115,23 +116,19 @@ class Extrema(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Save both extrema to output and reset the buffers.
+            """Write the window extrema and reset both sentinels.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing [max, min] values.
+                Per-variable working slice storing
+                ``[running_max, running_min]``.
             output_array
-                device array. Output location for [max, min] values.
+                Per-variable output slice for ``[max, min]``.
             summarise_every
-                int. Number of steps between saves (unused).
+                Number of samples collected in the window (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Saves max to ``output_array[0]`` and min to ``output_array[1]``,
-            then resets buffers to their sentinel values.
+                Metric parameter placeholder (unused).
             """
             output_array[0] = buffer[0]
             output_array[1] = buffer[1]

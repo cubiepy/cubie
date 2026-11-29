@@ -1,18 +1,18 @@
 Tutorial 2: Summaries Instead of Trajectories
 =============================================
 
-A million-run batch that saves full trajectories will exhaust your
-GPU memory long before it runs out of compute.  Usually you do not
-want the trajectories anyway; you want a number per run, such as the
-mean, the peak count, or the oscillation amplitude.  This tutorial
-shows how to compute those statistics *on the GPU during
-integration*, so the full time series never exists anywhere.
+If you save full trajectories for a million runs, you will fill your
+GPU's memory long before compute time becomes the limit.  Usually you
+don't want the full time series anyway; you want a few numbers per run,
+such as the mean, the peak count, or the oscillation amplitude.  This
+tutorial shows you how to compute those statistics on the GPU as cubie
+integrates, so cubie never stores the full trajectories.
 
 Step 1: A system worth summarising
 ----------------------------------
 
-The same Lotka--Volterra system as :doc:`first_sweep`.  Its
-populations oscillate, so per-run statistics are meaningful:
+Start with the same Lotka--Volterra system from :doc:`first_sweep`.
+Both populations oscillate, which makes per-run statistics useful:
 
 .. code-block:: python
 
@@ -32,8 +32,8 @@ populations oscillate, so per-run statistics are meaningful:
 Step 2: Ask for statistics, not trajectories
 --------------------------------------------
 
-``output_types`` controls what is recorded.  Skip ``"state"`` and
-list summary metrics instead:
+List the summary metrics you want in ``output_types`` and leave
+``"state"`` out, so cubie skips saving the trajectories:
 
 .. code-block:: python
 
@@ -50,50 +50,49 @@ list summary metrics instead:
        sample_summaries_every=0.5,
    )
 
-Summary metrics sample the variables at a fixed sample period,
-``sample_summaries_every``, and calculate and save the summary at
-every ``summarise_every`` time units.  ``summarise_every`` can be
-thought of as the width of the summary window, and
-``sample_summaries_every`` the inverse of a sample rate.  With
-``summarise_every=10.0`` and ``sample_summaries_every=1.0``, the
-first ``"mean"`` is the mean of the measurements at t = 1, 2, ...,
-10 time-units, the second covers t = 11 through 20, and so on.
+Cubie samples the variables every ``sample_summaries_every`` time
+units, and computes and saves the summaries at the end of each
+``summarise_every`` window.  Think of ``summarise_every`` as the width
+of each summary window and ``sample_summaries_every`` as the spacing
+between samples.  With ``summarise_every=10.0`` and
+``sample_summaries_every=1.0``, cubie computes the first ``"mean"``
+from the samples at t = 1, 2, ..., 10, the second from t = 11 through
+20, and so on.
 
-If ``summarise_every`` is left unset, a single summary is calculated
-at the end of the integration (when ``t == duration``).  When you've
-enabled summaries but left ``summarise_every`` unset, you still need
-to provide a ``sample_summaries_every`` period to tell the loop how
-often it should stop and measure the states.  Shorter windows give a
-statistic per window instead, which is handy for tracking slow drift.
+If you leave ``summarise_every`` out, cubie computes a single summary
+over the whole integration.  You still need to pass
+``sample_summaries_every`` whenever you ask for summaries, so cubie
+knows how often to sample.  Set a shorter ``summarise_every`` when you
+want one statistic per window—for example, to track slow drift.
 
-There are 18 built-in metrics, including ``"rms"``, ``"std"``,
-``"peaks"``, and first/second-derivative extrema; the full table is
-in :doc:`/user_guide/using_the_solver/results`.
+Cubie provides 18 built-in metrics, including ``"rms"``, ``"std"``,
+``"peaks[n]"``, and first- and second-derivative extrema.  See
+:doc:`/user_guide/using_the_solver/results` for the full list.
 
 Step 3: Read the summaries
 --------------------------
 
-Summaries come out as a 3-D array indexed
-``[window, summary, run]``.  The friendliest accessor is
-``as_numpy_per_summary``, which splits it into one array per metric,
-each indexed ``[window, variable, run]``:
+Cubie returns the summaries as a 3-D array indexed
+``[window, summary, run]``.  To work with one metric at a time, read
+``result.as_numpy_per_summary``, which gives you a dict with one
+``[window, variable, run]`` array per metric:
 
 .. code-block:: python
 
    per_metric = result.as_numpy_per_summary
-   print(per_metric["max"].shape)      # (1, 2, 400)
+   print(per_metric["max"].shape)           # (1, 2, 400)
    peak_prey = per_metric["max"][0, 0, :]   # window 0, x, all runs
    mean_prey = per_metric["mean"][0, 0, :]
 
-Metrics that share an accumulator are computed together on the GPU:
-requesting both ``"max"`` and ``"min"`` runs one combined pass over
-the data instead of two.  This fusion is transparent — the result
-keys are always the metric names you requested.
+Cubie computes related metrics together in one pass—asking for both
+``"max"`` and ``"min"``, or ``"mean"`` and ``"std"``, costs no extra
+work, and you still read each result under the name you requested.
 
 Step 4: Trim what you don't need
 --------------------------------
 
-Two more levers cut memory and time further:
+You can cut memory and run time further by summarising only the
+variables you care about and skipping the initial transient:
 
 .. code-block:: python
 
@@ -112,25 +111,25 @@ Two more levers cut memory and time further:
        summarise_variables=["x"],         # only summarise prey
    )
 
-``summarise_variables`` (and its time-domain sibling
-``save_variables``) restricts recording to the variables you name.
-``settling_time`` integrates for 20 time-units *before* recording
-starts, so start-up transients do not pollute your statistics.
-Settling extends the run rather than eating into it: the solver
-integrates for ``settling_time + duration`` in total, so the
-recorded window is still the full 50 time-units and a single summary
-is saved over the 20-70 time-unit window.
+Pass ``summarise_variables`` (or ``save_variables`` for time-domain
+trajectories) to record only the variables you name.  With
+``settling_time=20.0``, cubie integrates for 20 time units before it
+starts sampling, so start-up transients don't affect your statistics.
+Cubie adds ``settling_time`` onto ``duration``—here it integrates for
+70 time units in total and computes the summary over t = 20 to 70.
 
 When to use which output
 ------------------------
 
-- **Full trajectories** (``"state"``): exploring, debugging, and
-  plotting a handful of runs.
-- **Summaries**: large sweeps, likelihood-free inference, and
-  anything where each run reduces to features.  Memory per run drops
-  from ``n_saves x n_variables`` values to a handful.
-- **Both at once** works too; the two records run at independent
-  cadences (see :doc:`/user_guide/using_the_solver/timing`).
+- **Full trajectories** (``"state"``): use these when exploring,
+  debugging, or plotting a handful of runs.
+- **Summaries**: use these for large sweeps, likelihood-free inference,
+  or any problem where you reduce each run to a few features.  You
+  store a handful of values per run instead of
+  ``n_saves x n_variables``.
+- **Both at once**: you can ask for trajectories and summaries in the
+  same solve with separate ``save_every`` and ``summarise_every``
+  intervals (see :doc:`/user_guide/using_the_solver/timing`).
 
 The next tutorial, :doc:`stiff_systems`, covers systems that need
 implicit methods and time-dependent forcing.

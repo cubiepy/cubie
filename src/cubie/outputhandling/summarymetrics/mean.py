@@ -26,17 +26,24 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class Mean(SummaryMetric):
-    """Summary metric that calculates the arithmetic mean of a variable.
+    """Compute the arithmetic mean of sampled values in each window.
+
+    Request this metric with ``output_types=["mean"]``.
 
     Notes
     -----
-    The metric uses a single buffer slot per variable to accumulate the sum
-    of values and divides by the number of integration steps when the results
-    are saved.
+    Uses one buffer slot per variable to accumulate the running sum,
+    then divides by the sample count when saving each window.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the Mean summary metric with fixed buffer sizes."""
+        """Initialise the Mean summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="mean",
             precision=precision,
@@ -46,17 +53,12 @@ class Mean(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for mean value calculation.
+        """Compile CUDA device functions for the arithmetic mean.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback accumulates the running sum while the save
-        callback divides by ``summarise_every`` and resets the buffer.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         precision = self.compile_settings.precision
@@ -77,22 +79,18 @@ class Mean(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update the running sum with a new value.
+            """Add a sample value to the running sum.
 
             Parameters
             ----------
             value
-                float. New value to add to the running sum.
+                Sampled state or observable value.
             buffer
-                device array. Location containing the running sum.
+                Per-variable working slice storing ``[running_sum]``.
             current_index
-                int. Current integration step index (unused for mean).
+                0-based global summary-sample counter (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused for mean).
-
-            Notes
-            -----
-            Adds the new value to ``buffer[0]`` to maintain the running sum.
+                Metric parameter placeholder (unused).
             """
             buffer[0] += value
 
@@ -111,23 +109,18 @@ class Mean(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Calculate the mean and reset the buffer.
+            """Write the window mean and reset the running sum.
 
             Parameters
             ----------
             buffer
-                device array. Location containing the running sum of values.
+                Per-variable working slice storing ``[running_sum]``.
             output_array
-                device array. Location for saving the mean value.
+                Per-variable output slice for the mean.
             summarise_every
-                int. Number of integration steps contributing to each summary.
+                Number of samples collected in the window.
             customisable_variable
-                int. Metric parameter placeholder (unused for mean).
-
-            Notes
-            -----
-            Divides the accumulated sum by ``summarise_every`` and saves the
-            result to ``output_array[0]`` before resetting ``buffer[0]``.
+                Metric parameter placeholder (unused).
             """
             output_array[0] = buffer[0] / summarise_every
             buffer[0] = precision(0.0)

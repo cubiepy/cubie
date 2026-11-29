@@ -6,12 +6,12 @@ Every call to :func:`~cubie.solve_ivp` or
 :class:`~cubie.batchsolving.solveresult.SolveResult`.
 
 When integrating large batches, you end up with large data. Unless you're
-checking the method against some known reference as a sanity check, you probably
+checking the method against a known reference as a sanity check, you probably
 don't need the full time-domain series across the whole integration. To
-cut down the output data, and speed up the solver, you can save only certain
-variables, at only certain times, or you can never save the time-domain signals
-and instead calculate summary variables (like averages, or peak times) on the GPU
-while integrating.
+cut down the output data and speed up the solver, you can save only certain
+variables at only certain times, or skip time-domain trajectories altogether
+and calculate summary metrics (such as averages or peaks) on the GPU while
+cubie integrates.
 
 We use the Lotka-Volterra system with one observable in the examples on
 this page:
@@ -79,14 +79,13 @@ Summary metrics
 ---------------
 
 With summary metrics, you can extract statistics such as the mean, the
-maximum or the peaks of a variable without ever writing its full
-trajectory to VRAM.
-cubie updates each metric on the GPU as it integrates. Set how often cubie
-samples the variables with ``sample_summaries_every``, which you must set
-whenever you ask for summaries, and the length of each summary window
-with ``summarise_every``. If you leave ``summarise_every`` out, cubie calculates
-one summary over the whole integration. See :doc:`timing` for how the two
-intervals fit together.
+maximum or the peaks of a variable without writing its full trajectory
+to VRAM. Cubie updates each metric on the GPU as it integrates. Set how
+often cubie samples the variables with ``sample_summaries_every`` (which
+you must set whenever you ask for summaries) and the length of each
+summary window with ``summarise_every``. If you leave ``summarise_every``
+out, cubie calculates one summary over the whole integration. See
+:doc:`timing` for how the two intervals fit together.
 
 .. code-block:: python
 
@@ -103,6 +102,24 @@ intervals fit together.
    mean_prey = per_summary["mean"][0, 0, :]   # window 0, x, every run
    peak_prey = per_summary["max"][0, 0, :]
 
+Cubie computes ``"mean"``, ``"std"`` (population standard deviation) and
+``"rms"`` from the values sampled every ``sample_summaries_every`` time
+units, and estimates first and second derivatives by finite differences
+between consecutive samples.
+
+For ``"peaks[n]"`` and ``"negative_peaks[n]"``, replace ``n`` with the
+maximum number of peaks to record per window—for example, ``"peaks[5]"``.
+Cubie returns ``n`` columns per variable (keyed ``peaks_1`` through
+``peaks_n`` in ``as_numpy_per_summary``), each holding the 0-based sample
+index of a detected local extremum, or ``0`` if fewer than ``n`` peaks
+occurred.
+
+You can request combined metrics directly (such as ``"extrema"`` or
+``"mean_std_rms"``) or list their individual names (such as
+``["max", "min"]``). Cubie automatically combines matching individual
+metrics into one pass, and always labels the output columns by their
+individual names (``"max"`` and ``"min"``).
+
 .. list-table::
    :header-rows: 1
    :widths: 25 75
@@ -110,41 +127,41 @@ intervals fit together.
    * - Metric
      - Description
    * - ``"mean"``
-     - Time-averaged value.
+     - Arithmetic mean of the sampled values.
    * - ``"std"``
-     - Standard deviation over time.
+     - Population standard deviation of the sampled values.
    * - ``"rms"``
-     - Root-mean-square value.
+     - Root-mean-square of the sampled values.
    * - ``"max"``
-     - Maximum value.
+     - Maximum sampled value.
    * - ``"min"``
-     - Minimum value.
+     - Minimum sampled value.
    * - ``"extrema"``
-     - Both max and min.
+     - Maximum and minimum (``max``, ``min``).
    * - ``"max_magnitude"``
      - Maximum absolute value.
-   * - ``"peaks"``
-     - Positive peaks (local maxima).
-   * - ``"negative_peaks"``
-     - Negative peaks (local minima).
+   * - ``"peaks[n]"``
+     - Sample indices of up to ``n`` local maxima.
+   * - ``"negative_peaks[n]"``
+     - Sample indices of up to ``n`` local minima.
    * - ``"dxdt_max"``
-     - Maximum of the first derivative.
+     - Maximum first derivative (finite difference).
    * - ``"dxdt_min"``
-     - Minimum of the first derivative.
+     - Minimum first derivative (finite difference).
    * - ``"dxdt_extrema"``
-     - Both max and min of the first derivative.
+     - Maximum and minimum first derivative (``dxdt_max``, ``dxdt_min``).
    * - ``"d2xdt2_max"``
-     - Maximum of the second derivative.
+     - Maximum second derivative (central finite difference).
    * - ``"d2xdt2_min"``
-     - Minimum of the second derivative.
+     - Minimum second derivative (central finite difference).
    * - ``"d2xdt2_extrema"``
-     - Both max and min of the second derivative.
+     - Maximum and minimum second derivative (``d2xdt2_max``, ``d2xdt2_min``).
    * - ``"mean_std"``
-     - Mean and standard deviation combined.
+     - Mean and standard deviation (``mean``, ``std``).
    * - ``"std_rms"``
-     - Standard deviation and RMS combined.
+     - Standard deviation and RMS (``std``, ``rms``).
    * - ``"mean_std_rms"``
-     - Mean, standard deviation, and RMS combined.
+     - Mean, standard deviation and RMS (``mean``, ``std``, ``rms``).
 
 Selecting variables
 -------------------
@@ -243,7 +260,7 @@ Keep these points in mind:
   synchronise that stream first and then copy them, for example with
   ``result.state.copy_to_host()``.
 - Cubie overwrites the arrays on the next ``solve()`` on the same solver.
-- cubie skips the host-side work, so you get no output legends and no NaN
+- Cubie skips the host-side work, so you get no output legends and no NaN
   masking of failed runs.
 - Keep the batch small enough to fit on the GPU in one chunk; otherwise
   cubie raises ``ValueError``.

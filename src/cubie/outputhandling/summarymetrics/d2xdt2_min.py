@@ -25,18 +25,27 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class D2xdt2Min(SummaryMetric):
-    """Summary metric that tracks minimum second derivative values.
+    """Track the minimum finite-difference second derivative per window.
+
+    Request this metric with ``output_types=["d2xdt2_min"]``. Estimates
+    ``d²x/dt²`` using the central difference
+    ``(x[k] - 2*x[k-1] + x[k-2]) / sample_summaries_every**2``.
 
     Notes
     -----
-    Uses three buffer slots: buffer[0] for previous value, buffer[1] for
-    previous-previous value, and buffer[2] for minimum unscaled second
-    derivative. The derivative is computed using central differences and
-    scaled by sample_summaries_every² in the save function.
+    Uses three buffer slots per variable: ``[prev_value,
+    prev_prev_value, min_unscaled]``. Keeps history slots across window
+    boundaries and resets ``min_unscaled`` to ``1.0e30``.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the D2xdt2Min summary metric."""
+        """Initialise the D2xdt2Min summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="d2xdt2_min",
             precision=precision,
@@ -46,18 +55,12 @@ class D2xdt2Min(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for minimum second derivative.
+        """Compile CUDA device functions for minimum second derivative.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback computes central finite differences and tracks
-        the minimum unscaled second derivative. The save callback scales
-        by sample_summaries_every² and resets the buffers.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         sample_summaries_every = self.compile_settings.sample_summaries_every
@@ -79,29 +82,20 @@ class D2xdt2Min(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update the minimum second derivative with a new value.
+            """Update the running minimum unscaled second difference.
 
             Parameters
             ----------
             value
-                float. New value to compute second derivative from.
+                Sampled state or observable value.
             buffer
-                device array. Storage for [prev_value, prev_prev_value,
-                min_unscaled].
+                Per-variable working slice storing
+                ``[prev_value, prev_prev_value, min_unscaled]``.
             current_index
-                int. Monotonic summary-sample counter; gates updates until
-                two previous values exist.
+                0-based global summary-sample counter; skips the first
+                two samples until two prior samples exist.
             customisable_variable
-                int. Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Computes unscaled second derivative using central difference
-            formula (value - 2*buffer[0] + buffer[1]) and updates buffer[2] if
-            smaller. Uses predicated commit pattern to avoid warp divergence.
-            The current_index guard skips samples with incomplete history
-            rather than testing buffer[1] against zero, so exact-zero samples
-            are handled correctly.
+                Metric parameter placeholder (unused).
             """
             second_derivative_unscaled = (
                 value - precision(2.0) * buffer[0] + buffer[1]
@@ -130,25 +124,26 @@ class D2xdt2Min(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Save scaled minimum second derivative and reset buffers.
+            """Write the scaled minimum second derivative and reset.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing [prev_value, prev_prev_value,
-                min_unscaled].
+                Per-variable working slice storing
+                ``[prev_value, prev_prev_value, min_unscaled]``.
             output_array
-                device array. Output location for minimum second derivative.
+                Per-variable output slice for the minimum second
+                derivative.
             summarise_every
-                int. Number of steps between saves (unused).
+                Number of samples collected in the window (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused).
+                Metric parameter placeholder (unused).
 
             Notes
             -----
-            Scales the minimum unscaled second derivative by
-            sample_summaries_every² and saves to output_array[0], then resets
-            buffers to sentinel values.
+            Divides ``buffer[2]`` by ``sample_summaries_every**2`` and
+            resets ``buffer[2]`` to ``1.0e30``, leaving ``buffer[0:2]``
+            intact for the next window.
             """
             sample_interval_sq = (precision(sample_summaries_every)
                                   * precision(sample_summaries_every))

@@ -28,18 +28,28 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class NegativePeaks(SummaryMetric):
-    """Summary metric that records the indices of detected negative peaks.
+    """Record the sample indices of up to ``n`` local minima per window.
+
+    Request this metric with a bracketed peak limit, such as
+    ``output_types=["negative_peaks[5]"]``. Outputs ``n`` columns per
+    variable (``negative_peaks_1`` through ``negative_peaks_n``), with
+    ``0`` in unused slots when fewer than ``n`` local minima occur.
 
     Notes
     -----
-    The buffer stores the previous value, the last different value, a
-    peak counter, and slots for the recorded negative peak indices. The
-    algorithm assumes ``0.0`` does not occur in valid data so it can
-    serve as an initial sentinel.
+    Uses ``3 + n`` buffer slots per variable: ``[prev, last_different,
+    peak_counter, peak_1, ..., peak_n]``. History slots ``prev`` and
+    ``last_different`` are kept across window boundaries.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the NegativePeaks summary metric."""
+        """Initialise the NegativePeaks summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="negative_peaks",
             precision=precision,
@@ -49,18 +59,12 @@ class NegativePeaks(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for negative peak detection.
+        """Compile CUDA device functions for negative peak detection.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback compares the current value against stored history
-        to identify negative peaks (local minima), while the save callback
-        copies stored indices and resets the buffer for the next period.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         precision = self.compile_settings.precision
@@ -85,25 +89,25 @@ class NegativePeaks(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update negative peak detection with a new value.
+            """Check for a local minimum and record its sample index.
 
             Parameters
             ----------
             value
-                float. New value to analyse for negative peak detection.
+                Sampled state or observable value.
             buffer
-                device array. Layout ``[prev, last_different, counter,
-                times...]``.
+                Per-variable working slice storing
+                ``[prev, last_different, counter, indices...]``.
             current_index
-                int. Current integration step index, used to record peaks.
+                0-based global summary-sample counter.
             customisable_variable
-                int. Maximum number of negative peaks to detect.
+                Maximum number of negative peaks to record per window.
 
             Notes
             -----
-            Records the prior index when the prior value is below both
-            the current value and the last different value. Peak indices
-            are stored after the counter.
+            Records ``current_index - 1`` when the previous sample is
+            strictly less than both ``value`` and the last different
+            sample before it.
             """
             npeaks = customisable_variable
             prev = buffer[0]
@@ -141,23 +145,25 @@ class NegativePeaks(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Save detected negative peak time indices and reset the buffer.
+            """Write detected negative peak indices and clear slots.
 
             Parameters
             ----------
             buffer
-                device array. Buffer with detected negative peak time indices.
+                Per-variable working slice storing
+                ``[prev, last_different, counter, indices...]``.
             output_array
-                device array. Output array for saving peak time indices.
+                Per-variable output slice receiving ``n`` peak indices.
             summarise_every
-                int. Number of steps between saves (unused).
+                Number of samples collected in the window (unused).
             customisable_variable
-                int. Maximum number of negative peaks to detect.
+                Maximum number of negative peaks to write per window.
 
             Notes
             -----
-            Copies peak indices to the output array then clears the
-            storage for the next summary interval.
+            Zeroes the peak counter and recorded peak slots while
+            leaving the history slots ``buffer[0:2]`` intact for the
+            next window.
             """
             n_peaks = int32(customisable_variable)
             if use_int_view:

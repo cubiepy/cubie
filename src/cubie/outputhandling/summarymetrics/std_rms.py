@@ -26,19 +26,27 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class StdRms(SummaryMetric):
-    """Composite metric that calculates std and rms together.
+    """Compute population standard deviation and RMS in one pass.
+
+    Request this metric with ``output_types=["std_rms"]``, or request
+    both ``"std"`` and ``"rms"`` and cubie substitutes it
+    automatically. Outputs ``[std, rms]`` under the headings ``"std"``
+    and ``"rms"``.
 
     Notes
     -----
-    Uses three buffer slots: shift (first value), sum of shifted values, and
-    sum of squares of shifted values. The shift technique improves numerical
-    stability for the variance calculation.
-
-    The output array contains [std, rms] in that order.
+    Uses three buffer slots per variable: ``[shift, sum_shifted,
+    sum_sq_shifted]``.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the StdRms composite metric."""
+        """Initialise the StdRms combined metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="std_rms",
             precision=precision,
@@ -49,18 +57,12 @@ class StdRms(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for composite calculation.
+        """Compile CUDA device functions for combined std and RMS.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback accumulates sum and sum_of_squares while the
-        save callback computes both metrics from these running sums
-        and clears the buffer.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         precision = self.compile_settings.precision
@@ -82,25 +84,20 @@ class StdRms(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update running sums with a new value using shifted data.
+            """Accumulate shifted sum and sum of squares for a sample.
 
             Parameters
             ----------
             value
-                float. New value to add to the running statistics.
+                Sampled state or observable value.
             buffer
-                device array. Storage containing [shift, sum_shifted,
-                sum_sq_shifted].
+                Per-variable working slice storing
+                ``[shift, sum_shifted, sum_sq_shifted]``.
             current_index
-                int. Current integration step index within summary period.
+                0-based global summary-sample counter; sets the initial
+                shift on sample ``0``.
             customisable_variable
-                int. Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            On first sample (current_index == 0), stores value as shift.
-            Computes shifted_value = value - shift and adds it to buffer[1]
-            (sum) and shifted_value^2 to buffer[2] (sum of squares).
+                Metric parameter placeholder (unused).
             """
             if current_index == 0:
                 buffer[0] = value
@@ -126,29 +123,24 @@ class StdRms(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Calculate std and rms from shifted running sums.
+            """Write standard deviation and RMS, then reset sums.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing [shift, sum_shifted,
-                sum_sq_shifted].
+                Per-variable working slice storing
+                ``[shift, sum_shifted, sum_sq_shifted]``.
             output_array
-                device array. Output location for [std, rms].
+                Per-variable output slice for ``[std, rms]``.
             summarise_every
-                int. Number of steps contributing to each summary window.
+                Number of samples collected in the window.
             customisable_variable
-                int. Metric parameter placeholder (unused).
+                Metric parameter placeholder (unused).
 
             Notes
             -----
-            Calculates:
-            - variance = (sum_sq_shifted/n) - (sum_shifted/n)^2
-            - std = sqrt(variance)
-            - rms = sqrt((sum_sq_shifted + 2*shift*sum_shifted
-              + n*shift^2) / n)
-
-            Saves to output_array[0:2] and resets buffer for next period.
+            Stores the window mean in ``buffer[0]`` as the shift for
+            the next window and zeroes ``buffer[1]`` and ``buffer[2]``.
             """
             shift = buffer[0]
             mean_shifted = buffer[1] / summarise_every

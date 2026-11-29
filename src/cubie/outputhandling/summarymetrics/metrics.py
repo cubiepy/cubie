@@ -1,20 +1,20 @@
-"""Infrastructure for registering CUDA summary metrics.
+"""Infrastructure for registering and dispatching CUDA summary metrics.
 
 Published Classes
 -----------------
 :class:`MetricFuncCache`
-    Cache container for compiled metric update and save functions.
+    Cache container holding compiled update and save device functions.
 
 :class:`MetricConfig`
-    Configuration for summary metric compilation.
+    Compile configuration for summary metrics.
 
 :class:`SummaryMetric`
     Abstract base class for summary metrics. Subclasses implement
-    :meth:`build` to provide CUDA device callbacks.
+    :meth:`build` to return compiled CUDA device functions.
 
 :class:`SummaryMetrics`
-    Registry and dispatcher coordinating buffer sizing, function
-    dispatch, and combined metric substitution.
+    Registry and dispatcher for buffer sizing, legends, combined
+    metric substitution, and compiled device functions.
 
     >>> from numpy import float32
     >>> registry = SummaryMetrics(precision=float32)
@@ -29,10 +29,10 @@ Module-Level Functions
 See Also
 --------
 :class:`~cubie.CUDAFactory.CUDAFactory`
-    Base factory providing compilation and cache management.
+    Base factory for compilation and cache management.
 :mod:`~cubie.outputhandling.summarymetrics`
-    Package that creates the global registry and imports built-in
-    metrics.
+    Package that creates :data:`summary_metrics` and registers
+    built-in metrics.
 """
 
 from typing import Any, Callable, Optional, Union
@@ -56,14 +56,14 @@ from cubie.CUDAFactory import (
 
 @define
 class MetricFuncCache(CUDADispatcherCache):
-    """Cache container for compiled metric functions.
+    """Hold compiled update and save CUDA device functions for a metric.
 
     Attributes
     ----------
-    update
-        Callable update device function.
-    save
-        Callable save device function.
+    update_fn
+        Compiled CUDA device function called at each summary sample.
+    save_fn
+        Compiled CUDA device function called at the end of each window.
     """
 
     update_fn: Callable = field(default=None)
@@ -72,17 +72,15 @@ class MetricFuncCache(CUDADispatcherCache):
 
 @frozen
 class MetricConfig(CUDAFactoryConfig):
-    """Configuration for summary metric compilation.
+    """Store compile-time settings for a summary metric.
 
     Attributes
     ----------
     sample_summaries_every
-        Time interval between summary metric samples. Used by
-        derivative metrics to scale finite differences. Defaults
-        to 0.01.
+        Time spacing between summary samples, used by derivative
+        metrics to scale finite differences. Defaults to ``0.01``.
     precision
-        Numerical precision for metric calculations. Defaults to
-        np.float32.
+        Floating-point dtype for metric calculations.
     """
 
     _sample_summaries_every: float = field(
@@ -91,27 +89,28 @@ class MetricConfig(CUDAFactoryConfig):
 
     @property
     def sample_summaries_every(self) -> float:
-        """Time interval between summary metric samples."""
+        """Return the time interval between summary samples."""
         return self._sample_summaries_every
 
 
 def register_metric(registry: "SummaryMetrics") -> Callable:
-    """Create a decorator that registers a metric on instantiation.
+    """Return a decorator that instantiates and registers a metric.
 
     Parameters
     ----------
     registry
-        SummaryMetrics instance that accepts the metric.
+        Registry to add the metric to.
 
     Returns
     -------
     Callable
-        Decorator that instantiates and registers the wrapped metric class.
+        Decorator that instantiates the wrapped :class:`SummaryMetric`
+        subclass with ``registry.precision`` and registers it.
 
     Notes
     -----
-    The decorator immediately instantiates the class so that registration
-    occurs when the module importing the metric executes.
+    The decorator instantiates the class immediately when the class
+    definition runs, so importing the metric's module registers it.
     """
 
     def decorator(cls):
@@ -123,40 +122,42 @@ def register_metric(registry: "SummaryMetrics") -> Callable:
 
 
 class SummaryMetric(CUDAFactory):
-    """Abstract base class for summary metrics.
+    """Abstract base class for CUDA summary metrics.
+
+    Subclass this class and implement :meth:`build` to define a metric
+    that cubie accumulates on the GPU during integration. Decorate the
+    subclass with :func:`register_metric` to make its ``name``
+    available in ``output_types``.
 
     Attributes
     ----------
     buffer_size
-        int or Callable. Memory required per metric buffer entry. Parameterised
-        metrics should supply a callable that accepts the metric parameter.
+        Number of working buffer slots per variable, or a callable
+        ``f(n)`` for a parameterised metric requested as ``name[n]``.
     output_size
-        int or Callable. Memory required for persisted metric results.
+        Number of output elements per variable, or a callable ``f(n)``
+        for a parameterised metric requested as ``name[n]``.
     name
-        str. Identifier used in registries and configuration strings.
+        String identifier used in ``output_types`` and the registry.
     unit_modification
-        str. Format string for unit modification in legends.
+        Unit template for summary legends, using ``"[unit]"`` as the
+        variable-unit placeholder.
     output_names
-        Optional[list[str]]. Declared column headings for each output
-        element, in output order. ``None`` falls back to the registry's
-        default naming (the metric name for a single output, or
-        ``{name}_{i+1}`` for each element of a multi-output metric).
+        Column headings for each output element in output order, or
+        ``None`` to use ``name`` (single output) or numbered headings
+        ``{name}_1``, ``{name}_2``, ... (multiple outputs).
     update_fn
-        Callable. Compiled CUDA device update function for the metric.
+        Compiled CUDA device function called at each summary sample.
     save_fn
-        Callable. Compiled CUDA device save function for the metric.
-    sample_summaries_every
-        Time interval between summary metric samples. Defaults to 0.01.
-    precision
-        Numerical precision for metric calculations. Defaults to np.float32.
+        Compiled CUDA device function called at the end of each window.
 
     Notes
     -----
-    Subclasses must implement :meth:`build` to provide CUDA device callbacks
-    with the signatures ``update(value, buffer, current_index,
-    customisable_variable)`` and ``save(buffer, output_array, summarise_every,
-    customisable_variable)``. Metrics need to be imported only after the global
-    registry has been created so that decoration registers the implementation.
+    Implement :meth:`build` to return a :class:`MetricFuncCache` whose
+    device functions have the signatures
+    ``update(value, buffer, current_index, customisable_variable)`` and
+    ``save(buffer, output_array, summarise_every,
+    customisable_variable)``.
     """
 
     def __init__(
@@ -169,31 +170,36 @@ class SummaryMetric(CUDAFactory):
         sample_summaries_every: float = 0.01,
         output_names: Optional[list] = None,
     ) -> None:
-        """Initialise core metadata for a summary metric.
+        """Initialise metadata and compile settings for a metric.
 
         Parameters
         ----------
         buffer_size
-            int or Callable. Buffer footprint or callable that accepts the
-            metric parameter.
+            Number of per-variable working slots, or a callable
+            accepting the integer metric parameter.
         output_size
-            int or Callable. Output footprint or callable that accepts the
-            metric parameter.
+            Number of per-variable output elements, or a callable
+            accepting the integer metric parameter.
         name
-            str. Identifier used for registration.
-        unit_modification
-            str. Format string for unit modification in legends.
-            Use "[unit]" as placeholder. Defaults to "[unit]".
-        sample_summaries_every
-            float. Time interval between summary metric samples. Defaults
-            to 0.01.
+            String identifier used for registration and
+            ``output_types``.
         precision
-            PrecisionDType. Numerical precision for metric calculations.
-            Defaults to np.float32.
+            Floating-point dtype for metric calculations.
+        unit_modification
+            Unit template for summary legends, with ``"[unit]"`` as
+            placeholder. Defaults to ``"[unit]"``.
+        sample_summaries_every
+            Time interval between summary samples. Defaults to
+            ``0.01``.
         output_names
-            Optional[list[str]]. Column headings for each output element,
-            in output order. ``None`` (the default) falls back to the
-            registry's default naming.
+            Column headings for each output element in output order, or
+            ``None`` to use default naming.
+
+        Raises
+        ------
+        ValueError
+            If ``output_names`` is provided with a fixed integer
+            ``output_size`` and their lengths differ.
         """
 
         super().__init__()
@@ -223,62 +229,52 @@ class SummaryMetric(CUDAFactory):
 
     @abstractmethod
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for the metric.
+        """Compile and return the metric's CUDA device functions.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing device update and save functions compiled for
-            CUDA execution.
+            Container holding ``update_fn`` and ``save_fn``.
 
         Notes
         -----
-        Implementations must return functions with the signatures
-        ``update(value, buffer, current_index, customisable_variable)`` and
-        ``save(buffer, output_array, summarise_every, customisable_variable)``.
-        Each callback needs ``@cuda.jit(..., device=True, inline=True)``
-        decoration supporting both single- and double-precision input.
+        Decorate both callbacks with
+        ``@cuda.jit(device=True, inline=True, **self.jit_kwargs)`` and
+        use the signatures
+        ``update(value, buffer, current_index, customisable_variable)``
+        and ``save(buffer, output_array, summarise_every,
+        customisable_variable)``.
         """
 
         pass
 
     @property
     def update_fn(self) -> Callable:
-        """CUDA device update function for the metric."""
+        """Return the compiled CUDA device update function."""
 
         return self.get_cached_output("update_fn")
 
     @property
     def save_fn(self) -> Callable:
-        """CUDA device save function for the metric."""
+        """Return the compiled CUDA device save function."""
 
         return self.get_cached_output("save_fn")
 
 
 @define
 class SummaryMetrics:
-    """Registry and dispatcher for summary metrics.
+    """Register metrics and dispatch sizing, legends, and callbacks.
+
+    Cubie uses this registry to parse requested metric strings
+    (including bracketed parameters such as ``"peaks[5]"``), substitute
+    combined metrics when matching individual metrics are requested
+    together, and supply buffer layouts and compiled device functions.
 
     Attributes
     ----------
-    _names
-        list[str]. Registered metric names.
-    _buffer_sizes
-        dict[str, int | Callable]. Buffer size requirements keyed by name.
-    _output_sizes
-        dict[str, int | Callable]. Output size requirements keyed by name.
-    _output_names
-        dict[str, Optional[list[str]]]. Declared output column headings
-        keyed by name, or ``None`` when a metric uses default naming.
-    _metric_objects
-        dict[str, SummaryMetric]. Registered metric instances.
-    _params
-        dict[str, Any]. Parameters parsed from configuration strings.
-
-    Notes
-    -----
-    Methods only report information for metrics explicitly requested so the
-    caller can compile device functions tailored to the active configuration.
+    precision
+        Floating-point dtype used when registering new metrics and
+        propagated via :meth:`update`.
     """
 
     precision: PrecisionDType = field(
@@ -317,7 +313,7 @@ class SummaryMetrics:
     )
 
     def __attrs_post_init__(self) -> None:
-        """Reset the parsed parameter cache and define combined metrics."""
+        """Initialise the parameter cache and combined-metric map."""
 
         self._params = {}
         # Define combined metrics registry:
@@ -334,22 +330,23 @@ class SummaryMetrics:
         }
 
     def update(self, **kwargs) -> set[str]:
-        """Update compile settings for all registered metrics.
+        """Update compile settings on every registered metric.
 
         Parameters
         ----------
         **kwargs
-            Compile settings to update (e.g., sample_summaries_every=0.02,
-            precision=np.float64).
+            Compile settings to forward to each registered metric (for
+            example, ``sample_summaries_every=0.02``,
+            ``precision=np.float64``).
 
         Returns
         -------
         set[str]
-            Names some registered metric recognised.
+            Setting names recognised by at least one registered metric.
 
         Notes
         -----
-        Every metric is updated with ``silent=True``.
+        Updates each registered metric with ``silent=True``.
         """
         if "precision" in kwargs:
             self.precision = kwargs["precision"]
@@ -359,22 +356,17 @@ class SummaryMetrics:
         return recognised
 
     def register_metric(self, metric: SummaryMetric) -> None:
-        """Register a new summary metric with the system.
+        """Add a summary metric to the registry.
 
         Parameters
         ----------
         metric
-            SummaryMetric instance to register.
+            Metric instance to register under ``metric.name``.
 
         Raises
         ------
         ValueError
             If a metric with the same name is already registered.
-
-        Notes
-        -----
-        Registration makes the metric available for summary buffer planning
-        and function dispatch during integration.
         """
 
         if metric.name in self._names:
@@ -388,24 +380,18 @@ class SummaryMetrics:
         self._params[metric.name] = 0
 
     def _apply_combined_metrics(self, request: list[str]) -> list[str]:
-        """Substitute individual metrics with combined metrics when beneficial.
+        """Replace matching groups of metrics with combined metrics.
 
         Parameters
         ----------
         request
-            List of metric names to check for substitution.
+            Parsed metric names to check for combined substitutions.
 
         Returns
         -------
         list[str]
-            Modified list with combined metrics substituted where applicable.
-
-        Notes
-        -----
-        Checks if subsets of requested metrics match any combined metric
-        patterns and substitutes them with the more efficient combined version.
-        Prioritizes larger combinations (more metrics combined).
-        Preserves the original order of metrics in the request.
+            Metric names with larger matching combinations substituted
+            first, preserving the order of first appearance.
         """
         result = []
         used = set()
@@ -448,25 +434,23 @@ class SummaryMetrics:
         return result
 
     def preprocess_request(self, request: list[str]) -> list[str]:
-        """Parse parameters from metric specifications and validate.
+        """Parse parameters, substitute combined metrics, and validate.
 
         Parameters
         ----------
         request
-            List of metric specification strings that may include
-            ``[parameter]`` suffixes.
+            Metric specification strings, optionally with ``[param]``
+            suffixes.
 
         Returns
         -------
         list[str]
-            Validated metric names after parameter parsing and combined
-            metric substitution.
+            Registered metric names after parameter parsing and
+            combined-metric substitution.
 
         Notes
         -----
-        Invalid metric names trigger a warning and are removed from the
-        returned list. Combined metrics are automatically substituted when
-        multiple individual metrics can be computed more efficiently together.
+        Warns and skips any metric name that is not registered.
         """
         clean_request = self.parse_string_for_params(request)
 
@@ -487,7 +471,7 @@ class SummaryMetrics:
 
     @property
     def implemented_metrics(self) -> list[str]:
-        """Registered summary metric names."""
+        """Return the names of all registered summary metrics."""
 
         return self._names
 
@@ -495,17 +479,18 @@ class SummaryMetrics:
         self,
         output_types_requested: list[str],
     ) -> int:
-        """Calculate total buffer size for requested summary metrics.
+        """Return the total working-buffer slots needed per variable.
 
         Parameters
         ----------
         output_types_requested
-            Metric names used to determine buffer requirements.
+            Requested metric strings.
 
         Returns
         -------
         int
-            Total buffer size needed for the requested metrics.
+            Total working-buffer slots per variable across the
+            requested metrics.
         """
         parsed_request = self.preprocess_request(output_types_requested)
 
@@ -519,17 +504,17 @@ class SummaryMetrics:
         self,
         output_types_requested: list[str],
     ) -> tuple[int, ...]:
-        """Get buffer starting offsets for requested summary metrics.
+        """Return starting working-buffer offsets for requested metrics.
 
         Parameters
         ----------
         output_types_requested
-            Metric names to generate offsets for.
+            Requested metric strings.
 
         Returns
         -------
         tuple[int, ...]
-            Buffer starting offsets in the order requested.
+            Starting buffer offset for each resolved metric, in order.
         """
         parsed_request = self.preprocess_request(output_types_requested)
 
@@ -545,17 +530,17 @@ class SummaryMetrics:
         self,
         output_types_requested: list[str],
     ) -> tuple[int, ...]:
-        """Get buffer sizes for requested summary metrics.
+        """Return working-buffer slot counts for requested metrics.
 
         Parameters
         ----------
         output_types_requested
-            Metric names to generate sizes for.
+            Requested metric strings.
 
         Returns
         -------
         tuple[int, ...]
-            Buffer sizes for the requested metrics.
+            Working-buffer size for each resolved metric, in order.
         """
         parsed_request = self.preprocess_request(output_types_requested)
         return tuple(
@@ -567,17 +552,17 @@ class SummaryMetrics:
         self,
         output_types_requested: list[str],
     ) -> tuple[int, ...]:
-        """Get output array starting offsets for requested summary metrics.
+        """Return starting output-array offsets for requested metrics.
 
         Parameters
         ----------
         output_types_requested
-            Metric names to generate offsets for.
+            Requested metric strings.
 
         Returns
         -------
         tuple[int, ...]
-            Output array starting offsets in the order requested.
+            Starting output offset for each resolved metric, in order.
         """
         parsed_request = self.preprocess_request(output_types_requested)
 
@@ -593,17 +578,18 @@ class SummaryMetrics:
         self,
         output_types_requested: list[str],
     ) -> int:
-        """Calculate total output size for requested summary metrics.
+        """Return the total output elements needed per variable.
 
         Parameters
         ----------
         output_types_requested
-            Metric names used to determine output requirements.
+            Requested metric strings.
 
         Returns
         -------
         int
-            Total output size needed for the requested metrics.
+            Total output elements per variable across the requested
+            metrics.
         """
         parsed_request = self.preprocess_request(output_types_requested)
 
@@ -618,24 +604,26 @@ class SummaryMetrics:
         metric_name: str,
         size_dict: dict[str, Union[int, Callable]],
     ) -> int:
-        """Calculate size based on parameters if needed.
+        """Evaluate a fixed or parameterised metric size.
 
         Parameters
         ----------
         metric_name
-            Name of the metric to look up.
+            Registered name of the metric to look up.
         size_dict
-            Dictionary containing size specifications for metrics.
+            Mapping from metric name to an integer size or a callable
+            of the parsed integer parameter.
 
         Returns
         -------
         int
-            Calculated size for the metric.
+            Resolved size for the metric.
 
         Warnings
         --------
         UserWarning
-            Issued when a callable size is provided without a parameter value.
+            Issued when a callable size is evaluated with parameter
+            ``0``.
         """
         size = size_dict.get(metric_name)
         if callable(size):
@@ -653,24 +641,24 @@ class SummaryMetrics:
         return size
 
     def legend(self, output_types_requested: list[str]) -> list[str]:
-        """Generate column headings for requested summary metrics.
+        """Return column headings for requested summary metrics.
 
         Parameters
         ----------
         output_types_requested
-            Metric names to generate headings for.
+            Requested metric strings.
 
         Returns
         -------
         list[str]
-            Column headings for the metrics in order.
+            Column headings for each output element, in order.
 
         Notes
         -----
-        Metrics that declare ``output_names`` use those headings directly.
-        Otherwise, a single-element output uses the metric name, and a
-        multi-element output produces numbered headings such as
-        ``{name}_1`` and ``{name}_2``.
+        Uses ``output_names`` directly when a metric declares them.
+        Otherwise, uses the metric name for a single output, and
+        numbered headings (``{name}_1``, ``{name}_2``, ...) for
+        multiple outputs.
         """
         parsed_request = self.preprocess_request(output_types_requested)
         headings = []
@@ -692,22 +680,19 @@ class SummaryMetrics:
     def unit_modifications(
         self, output_types_requested: list[str]
     ) -> list[str]:
-        """Generate unit modification strings for requested summary metrics.
+        """Return unit-modification templates for requested metrics.
 
         Parameters
         ----------
         output_types_requested
-            Metric names to generate unit modifications for.
+            Requested metric strings.
 
         Returns
         -------
         list[str]
-            Unit modification strings for the metrics in order.
-
-        Notes
-        -----
-        Returns one unit modification per output element. For multi-element
-        outputs, the same unit modification is repeated for each element.
+            One unit-modification string per output element, in order.
+            For multi-output metrics, repeats the metric's template for
+            each element.
         """
         parsed_request = self.preprocess_request(output_types_requested)
         modifications = []
@@ -725,17 +710,17 @@ class SummaryMetrics:
         self,
         output_types_requested: list[str],
     ) -> tuple[int, ...]:
-        """Get output array sizes for requested summary metrics.
+        """Return output element counts for requested metrics.
 
         Parameters
         ----------
         output_types_requested
-            Metric names to generate sizes for.
+            Requested metric strings.
 
         Returns
         -------
         tuple[int, ...]
-            Output array sizes for the requested metrics.
+            Output size for each resolved metric, in order.
         """
         parsed_request = self.preprocess_request(output_types_requested)
         return tuple(
@@ -747,17 +732,18 @@ class SummaryMetrics:
         self,
         output_types_requested: list[str],
     ) -> tuple[Callable, ...]:
-        """Get save functions for requested summary metrics.
+        """Return compiled CUDA save functions for requested metrics.
 
         Parameters
         ----------
         output_types_requested
-            Metric names to get save functions for.
+            Requested metric strings.
 
         Returns
         -------
         tuple[Callable, ...]
-            CUDA device save functions for the requested metrics.
+            Compiled CUDA device save function for each resolved
+            metric, in order.
         """
         parsed_request = self.preprocess_request(output_types_requested)
         # Retrieve device functions from metric objects at call time
@@ -770,17 +756,18 @@ class SummaryMetrics:
         self,
         output_types_requested: list[str],
     ) -> tuple[Callable, ...]:
-        """Get update functions for requested summary metrics.
+        """Return compiled CUDA update functions for requested metrics.
 
         Parameters
         ----------
         output_types_requested
-            Metric names to get update functions for.
+            Requested metric strings.
 
         Returns
         -------
         tuple[Callable, ...]
-            CUDA device update functions for the requested metrics.
+            Compiled CUDA device update function for each resolved
+            metric, in order.
         """
         parsed_request = self.preprocess_request(output_types_requested)
         # Retrieve device functions from metric objects at call time
@@ -790,38 +777,40 @@ class SummaryMetrics:
         )
 
     def params(self, output_types_requested: list[str]) -> tuple[Any, ...]:
-        """Get parameters for requested summary metrics.
+        """Return parsed integer parameters for requested metrics.
 
         Parameters
         ----------
         output_types_requested
-            Metric names to get parameters for.
+            Requested metric strings.
 
         Returns
         -------
         tuple[Any, ...]
-            Parameter values for the requested metrics.
+            Parsed parameter for each resolved metric, or ``0`` for
+            metrics without a bracketed parameter.
         """
         parsed_request = self.preprocess_request(output_types_requested)
         return tuple(self._params[metric] for metric in parsed_request)
 
     def parse_string_for_params(self, dirty_request: list[str]) -> list[str]:
-        """Extract parameters from metric specification strings.
+        """Strip ``[param]`` suffixes and store parsed values.
 
         Parameters
         ----------
         dirty_request
-            Metric specifications that may contain ``[param]`` suffixes.
+            Metric specifications that may include integer ``[param]``
+            suffixes such as ``"peaks[5]"``.
 
         Returns
         -------
         list[str]
-            Metrics with any parameter notation removed.
+            Metric names with any bracketed parameter removed.
 
-        Notes
-        -----
-        Parsed parameter values are cached in ``self._params`` keyed by metric
-        name.
+        Raises
+        ------
+        ValueError
+            If a bracketed parameter cannot be parsed as an integer.
         """
         clean_request = []
         self._params = {}

@@ -26,18 +26,25 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class Std(SummaryMetric):
-    """Summary metric that calculates the standard deviation of a variable.
+    """Compute the population standard deviation in each summary window.
+
+    Request this metric with ``output_types=["std"]``.
 
     Notes
     -----
-    The metric uses three buffer slots: one for the shift value (first sample),
-    one for the sum of shifted values, and one for the sum of squares of
-    shifted values. The standard deviation is calculated using a numerically
-    stable shifted-data algorithm to avoid catastrophic cancellation.
+    Uses three buffer slots per variable: ``[shift, sum_shifted,
+    sum_sq_shifted]``. Subtracting a shift before accumulating sums
+    reduces cancellation error in the variance calculation.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the Std summary metric with fixed buffer sizes."""
+        """Initialise the Std summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="std",
             precision=precision,
@@ -47,17 +54,12 @@ class Std(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for standard deviation calculation.
+        """Compile CUDA device functions for standard deviation.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback accumulates both sum and sum of squares while the
-        save callback computes the standard deviation and clears the buffer.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         precision = self.compile_settings.precision
@@ -79,27 +81,20 @@ class Std(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update the running sum and sum of squares with shifted values.
+            """Accumulate shifted sum and sum of squares for a sample.
 
             Parameters
             ----------
             value
-                float. New value to add to the running statistics.
+                Sampled state or observable value.
             buffer
-                device array. Storage containing [shift, sum_shifted,
-                sum_sq_shifted].
+                Per-variable working slice storing
+                ``[shift, sum_shifted, sum_sq_shifted]``.
             current_index
-                int. Current integration step index within the summary period.
+                0-based global summary-sample counter; sets the initial
+                shift on sample ``0``.
             customisable_variable
-                int. Metric parameter placeholder (unused for std).
-
-            Notes
-            -----
-            On first sample (current_index == 0), stores the value as shift
-            and resets accumulators. For all samples including the first,
-            computes shifted_value = value - shift and adds it to buffer[1]
-            (sum) and shifted_value^2 to buffer[2] (sum of squares). This
-            shifting improves numerical stability.
+                Metric parameter placeholder (unused).
             """
             if current_index == 0:
                 buffer[0] = value  # Store shift value
@@ -125,27 +120,24 @@ class Std(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Calculate the standard deviation from shifted running
-            statistics.
+            """Write the population standard deviation and reset sums.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing [shift, sum_shifted,
-                sum_sq_shifted].
+                Per-variable working slice storing
+                ``[shift, sum_shifted, sum_sq_shifted]``.
             output_array
-                device array. Output array location for saving the std value.
+                Per-variable output slice for the standard deviation.
             summarise_every
-                int. Number of steps contributing to each summary window.
+                Number of samples collected in the window.
             customisable_variable
-                int. Metric parameter placeholder (unused for std).
+                Metric parameter placeholder (unused).
 
             Notes
             -----
-            Calculates variance using the shifted data algorithm:
-            variance = (sum_sq_shifted/n) - (sum_shifted/n)^2
-            Then computes std = sqrt(variance) and saves to output_array[0].
-            Resets buffer for the next summary period.
+            Stores the window mean in ``buffer[0]`` as the shift for
+            the next window and zeroes ``buffer[1]`` and ``buffer[2]``.
             """
             mean_shifted = buffer[1] / summarise_every
             mean_of_squares_shifted = buffer[2] / summarise_every

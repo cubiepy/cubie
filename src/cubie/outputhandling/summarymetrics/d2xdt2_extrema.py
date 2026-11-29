@@ -1,11 +1,10 @@
-"""Combined maximum and minimum second derivative via central finite
-differences.
+"""Combined second-derivative extrema via central finite differences.
 
 Published Classes
 -----------------
 :class:`D2xdt2Extrema`
-    Combined maximum and minimum second derivative via central finite
-    differences.
+    Combined maximum and minimum second derivative via central
+    finite differences.
 
 See Also
 --------
@@ -27,18 +26,28 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class D2xdt2Extrema(SummaryMetric):
-    """Summary metric that tracks maximum and minimum second derivative values.
+    """Track maximum and minimum second derivative in one pass.
+
+    Request this metric with ``output_types=["d2xdt2_extrema"]``, or
+    request both ``"d2xdt2_max"`` and ``"d2xdt2_min"`` and cubie
+    substitutes it automatically. Outputs
+    ``[d2xdt2_max, d2xdt2_min]`` under those headings.
 
     Notes
     -----
-    Uses four buffer slots: buffer[0] for previous value, buffer[1] for
-    previous-previous value, buffer[2] for maximum unscaled second derivative,
-    and buffer[3] for minimum unscaled second derivative. Outputs two values:
-    maximum second derivative followed by minimum second derivative.
+    Uses four buffer slots per variable: ``[prev_value,
+    prev_prev_value, max_unscaled, min_unscaled]``. Keeps history slots
+    across window boundaries.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the D2xdt2Extrema summary metric."""
+        """Initialise the D2xdt2Extrema combined metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="d2xdt2_extrema",
             precision=precision,
@@ -49,18 +58,12 @@ class D2xdt2Extrema(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for second derivative extrema.
+        """Compile CUDA device functions for second-derivative extrema.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback computes central finite differences and tracks
-        both maximum and minimum unscaled second derivatives. The save
-        callback scales by sample_summaries_every² and resets the buffers.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         sample_summaries_every = self.compile_settings.sample_summaries_every
@@ -82,29 +85,21 @@ class D2xdt2Extrema(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update maximum and minimum second derivatives with a new value.
+            """Update running maximum and minimum second differences.
 
             Parameters
             ----------
             value
-                float. New value to compute second derivative from.
+                Sampled state or observable value.
             buffer
-                device array. Storage for [prev_value, prev_prev_value,
-                max_unscaled, min_unscaled].
+                Per-variable working slice storing
+                ``[prev_value, prev_prev_value, max_unscaled,
+                min_unscaled]``.
             current_index
-                int. Monotonic summary-sample counter; gates updates until
-                two previous values exist.
+                0-based global summary-sample counter; skips the first
+                two samples until two prior samples exist.
             customisable_variable
-                int. Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Computes unscaled second derivative using central difference
-            formula (value - 2*buffer[0] + buffer[1]) and updates buffer[2] if
-            larger and buffer[3] if smaller. Uses predicated commit pattern to
-            avoid warp divergence. The current_index guard skips samples with
-            incomplete history rather than testing buffer[1] against zero, so
-            exact-zero samples are handled correctly.
+                Metric parameter placeholder (unused).
             """
             second_derivative_unscaled = (
                 value - precision(2.0) * buffer[0] + buffer[1]
@@ -140,26 +135,28 @@ class D2xdt2Extrema(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Save scaled second derivative extrema and reset buffers.
+            """Write scaled second-derivative extrema and reset slots.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing [prev_value, prev_prev_value,
-                max_unscaled, min_unscaled].
+                Per-variable working slice storing
+                ``[prev_value, prev_prev_value, max_unscaled,
+                min_unscaled]``.
             output_array
-                device array. Output location for [max_second_derivative,
-                min_second_derivative].
+                Per-variable output slice for
+                ``[d2xdt2_max, d2xdt2_min]``.
             summarise_every
-                int. Number of steps between saves (unused).
+                Number of samples collected in the window (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused).
+                Metric parameter placeholder (unused).
 
             Notes
             -----
-            Scales the extrema by sample_summaries_every² and saves to
-            output_array[0] (max) and output_array[1] (min), then resets
-            buffers to sentinel values.
+            Divides ``buffer[2:4]`` by ``sample_summaries_every**2``
+            and resets ``buffer[2]`` and ``buffer[3]`` to their
+            sentinels, leaving ``buffer[0:2]`` intact for the next
+            window.
             """
             sample_interval_sq = (precision(sample_summaries_every)
                                   * precision(sample_summaries_every))

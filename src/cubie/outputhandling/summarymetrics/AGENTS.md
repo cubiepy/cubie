@@ -3,91 +3,102 @@
 # summarymetrics
 
 ## Purpose
-The extensible registry of CUDA summary metrics accumulated per thread over each summary
-window. Each metric is a `SummaryMetric(CUDAFactory)` subclass compiling two device
-functions (`update` per step, `save` per window). A module-level `summary_metrics`
-singleton auto-registers 18 built-ins at import time via the `@register_metric` decorator,
-and dispatches buffer sizing, offsets, and device functions for a requested metric set.
+Provides the extensible registry of CUDA summary metrics accumulated per thread over each
+summary window. Each metric subclasses `SummaryMetric(CUDAFactory)` and compiles two device
+functions (`update` per sample, `save` per window). Importing the package creates the
+module-level `summary_metrics` singleton and imports 18 built-in metric modules, each of
+which registers itself through `@register_metric`.
 
 ## Key Files
 | File | Description |
 |------|-------------|
-| `metrics.py` | Infrastructure: `MetricFuncCache(update, save)`, `MetricConfig` (adds `sample_summaries_every`, default 0.01), `SummaryMetric` (abstract `CUDAFactory` base), `SummaryMetrics` (registry/dispatcher), `register_metric` decorator. |
-| `__init__.py` | Creates the `summary_metrics` singleton (`precision=float32` as a bootstrap placeholder — the singleton is built at import time before precision is known; `OutputFunctions.build()` overwrites it via `summary_metrics.update(precision=…)`) then imports every metric module to register it. Exports `summary_metrics`, `register_metric`. |
+| `metrics.py` | Infrastructure: `MetricFuncCache(update_fn, save_fn)`, `MetricConfig` (adds `sample_summaries_every`, default `0.01`), `SummaryMetric` (abstract `CUDAFactory` base), `SummaryMetrics` (registry and dispatcher), and `register_metric` decorator. |
+| `__init__.py` | Creates the `summary_metrics` singleton (`precision=float32` as an import-time placeholder that `OutputFunctions.build()` overwrites via `summary_metrics.update(...)`), imports all 18 metric modules to register them, and exports `summary_metrics` and `register_metric`. |
 
 ### Built-in metrics (buffer_size / output_size)
 | Metric | Sizes | Notes |
 |--------|-------|-------|
-| `mean` | 1 / 1 | running sum → `sum/summarise_every`. |
-| `max` / `min` | 1 / 1 | running extremum; sentinel `-1e30` / `+1e30`. |
-| `rms` | 1 / 1 | sum of squares → `sqrt(sum/summarise_every)`. |
-| `std` | 3 / 1 | shifted-data algorithm (`[shift, Σ, Σ²]`). |
-| `max_magnitude` | 1 / 1 | max `abs(value)`; sentinel `0.0`. |
-| `peaks` / `negative_peaks` | `3+n` / `n` | local maxima/minima step indices; request `"peaks[5]"`. |
-| `extrema` | 2 / 2 | max+min; substitutes `{max,min}`. |
-| `mean_std` | 3 / 2 | substitutes `{mean,std}`. |
-| `mean_std_rms` | 3 / 3 | substitutes `{mean,std,rms}`. |
-| `std_rms` | 3 / 2 | substitutes `{std,rms}`. |
-| `dxdt_max` / `dxdt_min` | 2 / 1 | first derivative (forward diff), scaled by `sample_summaries_every`; unit `[unit]*s^-1`. |
-| `dxdt_extrema` | 3 / 2 | substitutes `{dxdt_max,dxdt_min}`. |
-| `d2xdt2_max` / `d2xdt2_min` | 3 / 1 | second derivative (central diff), scaled by `sample_summaries_every²`; unit `[unit]*s^-2`. |
-| `d2xdt2_extrema` | 4 / 2 | substitutes `{d2xdt2_max,d2xdt2_min}`. |
+| `mean` | 1 / 1 | running sum → `sum / summarise_every`. |
+| `max` / `min` | 1 / 1 | running extremum; sentinels `-1e30` / `+1e30`. |
+| `rms` | 1 / 1 | sum of squares → `sqrt(sum / summarise_every)`. |
+| `std` | 3 / 1 | population std via shifted-data sums (`[shift, Σ, Σ²]`). |
+| `max_magnitude` | 1 / 1 | max `fabs(value)`; sentinel `0.0`. |
+| `peaks` / `negative_peaks` | `3+n` / `n` | 0-based sample indices of local maxima/minima; request `"peaks[5]"`. |
+| `extrema` | 2 / 2 | substitutes `{max, min}`; `output_names=["max", "min"]`. |
+| `mean_std` | 3 / 2 | substitutes `{mean, std}`; `output_names=["mean", "std"]`. |
+| `mean_std_rms` | 3 / 3 | substitutes `{mean, std, rms}`; `output_names=["mean", "std", "rms"]`. |
+| `std_rms` | 3 / 2 | substitutes `{std, rms}`; `output_names=["std", "rms"]`. |
+| `dxdt_max` / `dxdt_min` | 2 / 1 | first derivative (backward difference `value - prev`), scaled by `sample_summaries_every`; unit `[unit]*s^-1`. |
+| `dxdt_extrema` | 3 / 2 | substitutes `{dxdt_max, dxdt_min}`; `output_names=["dxdt_max", "dxdt_min"]`. |
+| `d2xdt2_max` / `d2xdt2_min` | 3 / 1 | second derivative (central difference `value - 2*prev + prev_prev`), scaled by `sample_summaries_every²`; unit `[unit]*s^-2`. |
+| `d2xdt2_extrema` | 4 / 2 | substitutes `{d2xdt2_max, d2xdt2_min}`; `output_names=["d2xdt2_max", "d2xdt2_min"]`. |
 
 ## Metric device contract
-A metric's `build()` returns `MetricFuncCache(update, save)`, both
-`@cuda.jit(device=True, inline=True)`:
-- `update(value, buffer, current_index, customisable_variable)`: one sample.
-- `save(buffer, output_array, summarise_every, customisable_variable)`: one window;
-  writes the result(s) to `output_array` and resets `buffer` to its sentinel.
+Implement `build()` to return `MetricFuncCache(update_fn=update, save_fn=save)`, with both
+functions decorated with `@cuda.jit(device=True, inline=True, **self.jit_kwargs)`:
+- `update(value, buffer, current_index, customisable_variable)`: called once per sample.
+- `save(buffer, output_array, summarise_every, customisable_variable)`: called once per
+  window; writes results to `output_array` and resets per-window buffer slots to their
+  sentinels.
 
-Both receive per-variable slices starting at offset 0; the registry owns the offsets.
-`customisable_variable` is the parsed request parameter (`n` for `peaks[n]`), `0` for
-fixed metrics. `current_index` is a global summary-sample counter that does not reset
-per window.
+Cubie passes per-variable slices starting at offset `0`; `SummaryMetrics` computes the
+offsets. `customisable_variable` is the parsed integer parameter (`n` for `peaks[n]`, `0`
+for fixed metrics). `current_index` is a 0-based global summary-sample counter that does
+not reset per window. `summarise_every` is the integer number of samples in the window.
 
 ## Registry
-- `summary_metrics` (the singleton) answers everything for a requested metric-name
-  list: `buffer_sizes`/`buffer_offsets`/`summaries_buffer_height`, the output
-  equivalents, `legend`, `unit_modifications`, `params`, and
-  `update_functions`/`save_functions` (pulled lazily from each metric's cache).
-- `@register_metric(summary_metrics)` instantiates the class
-  (`cls(registry.precision)`) and registers it at import; `__init__.py` creates the
-  singleton before importing the metrics.
-- `summary_metrics.update(precision=…, sample_summaries_every=…)` updates every
-  registered metric with `silent=True`.
+- Query `summary_metrics` for a requested list of metric strings: `buffer_sizes`,
+  `buffer_offsets`, `summaries_buffer_height`, `output_sizes`, `output_offsets`,
+  `summaries_output_height`, `legend`, `unit_modifications`, `params`,
+  `update_functions`, and `save_functions` (device functions are retrieved lazily from
+  each metric's cache).
+- `@register_metric(summary_metrics)` instantiates `cls(registry.precision)` and calls
+  `registry.register_metric(instance)` at import time; `__init__.py` creates the singleton
+  before importing the metric modules.
+- `summary_metrics.update(precision=..., sample_summaries_every=..., lineinfo=...)`
+  updates every registered metric with `silent=True`.
 
 ## Combined metrics
-`_combined_metrics` (`metrics.py`) maps a `frozenset` of names to one combined metric:
-`{mean,std,rms}`→`mean_std_rms`, `{mean,std}`→`mean_std`, `{std,rms}`→`std_rms`,
-`{max,min}`→`extrema`, `{dxdt_max,dxdt_min}`→`dxdt_extrema`,
-`{d2xdt2_max,d2xdt2_min}`→`d2xdt2_extrema`. `preprocess_request` parses parameters,
-substitutes larger combinations first when the whole set is present, then drops
-unregistered names with a `UserWarning`. `legend` numbers multi-output columns
-(`extrema_1`, `extrema_2`).
+`SummaryMetrics._combined_metrics` (`metrics.py`) maps a `frozenset` of individual metric
+names to a combined metric: `{mean, std, rms}` → `mean_std_rms`, `{mean, std}` →
+`mean_std`, `{std, rms}` → `std_rms`, `{max, min}` → `extrema`, `{dxdt_max, dxdt_min}` →
+`dxdt_extrema`, `{d2xdt2_max, d2xdt2_min}` → `d2xdt2_extrema`. `preprocess_request`
+parses `[param]` suffixes, substitutes larger combinations first when all constituent
+names are present, and drops unregistered names with a `UserWarning`.
+
+Every built-in combined metric declares `output_names`, so `legend` returns the individual
+column names (such as `["max", "min"]`). For multi-output metrics without `output_names`
+(such as `peaks[n]`), `legend` returns numbered headings (`peaks_1`, `peaks_2`, ...).
 
 ## Buffers and sizing
-- `buffer_size`/`output_size` are an `int` or a `callable(n)` resolved from the parsed
-  parameter; a callable size with parameter `0` warns and yields 0.
-- `peaks`/`negative_peaks`: `buffer_size = 3 + n`, `output_size = n`.
-- `dxdt_*`/`d2xdt2_*` capture `sample_summaries_every` (or its square) at build and scale
-  the finite difference in `save`, committing the extremum with `selp`.
-- `save` restores each slot's sentinel (`-1e30` max/dxdt-max, `+1e30` min, `0.0`
-  magnitude/sums), which is also the required initial state. Peak and derivative history
-  slots are not reset, so history carries across windows.
-- `std`/`mean_std`/`mean_std_rms`/`std_rms` shift the data by `buffer[0]`, the window's
-  first sample, set when `current_index == 0`.
+- `buffer_size` and `output_size` are either an `int` or a `callable(n)` evaluated with
+  the parsed integer parameter; a callable size with parameter `0` issues a `UserWarning`
+  and evaluates `size(0)`.
+- `peaks` and `negative_peaks` use `buffer_size = 3 + n` and `output_size = n`, storing
+  the peak counter and recorded indices in an `int32` view of `buffer[2:]` when the
+  precision itemsize is at least 4 bytes.
+- `dxdt_*` and `d2xdt2_*` capture `sample_summaries_every` (or its square) at build time,
+  commit extrema with `cuda.selp`, and divide in `save`.
+- `save` resets per-window accumulator slots to their sentinels (`-1e30` for maxima,
+  `+1e30` for minima, `0.0` for sums, magnitudes, and peak counters). Peak and derivative
+  history slots are not reset, so finite differences and peak detection continue across
+  window boundaries.
+- `std`, `mean_std`, `std_rms`, and `mean_std_rms` store the first sample (`current_index
+  == 0`) as the shift in `buffer[0]`; each `save` writes the completed window's mean into
+  `buffer[0]` as the shift for the next window and zeroes `buffer[1]` and `buffer[2]`.
 
 ## Adding a metric
-Subclass `SummaryMetric` (set `name`, `buffer_size`, `output_size`,
-`unit_modification`), implement `build()` returning `MetricFuncCache(update, save)`,
-decorate with `@register_metric(summary_metrics)` and import the module in
-`__init__.py`. To combine with others, add a `frozenset` entry to `_combined_metrics`.
+Subclass `SummaryMetric` (pass `name`, `precision`, `buffer_size`, `output_size`, and
+optionally `unit_modification`, `sample_summaries_every`, and `output_names`), implement
+`build()` returning `MetricFuncCache(update_fn=update, save_fn=save)`, decorate with
+`@register_metric(summary_metrics)`, and import the module in `__init__.py`. To substitute
+a combined metric automatically, add a `frozenset` entry to `SummaryMetrics._combined_metrics`.
 
 ## Dependencies
 ### Internal
 - `cubie.CUDAFactory` (`CUDAFactory`, `CUDAFactoryConfig`, `CUDADispatcherCache`);
   `cubie._utils` (`gttype_validator`, `PrecisionDType`, `precision_converter`,
-  `precision_validator`); `cubie._cudasim_extensions` (`cuda`); `cubie.backend.jit` (`compile_kwargs`).
+  `precision_validator`); `cubie._cudasim_extensions` (`cuda`).
 ### External
-- `numba` (`cuda.jit`, `int32`); `numpy` (`float32`, `floating`); `attrs`; `math`
-  (`sqrt`, `fabs`).
+- `numba_cuda_mlir` (`types.int32`); `numpy` (`dtype`, `float32`, `int32`); `attrs`;
+  `math` (`sqrt`, `fabs`).
