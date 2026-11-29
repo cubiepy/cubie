@@ -30,7 +30,8 @@ dependencies = [
     # are its runtime dependencies. Pint>=0.24 is the first release that
     # supports numpy 2 and provides the pint.facets.plain API the
     # vendored units.py imports.
-    "lxml",
+    # Pin lxml to a release with wheels for every platform and Python.
+    "lxml==6.2.0",
     "networkx",
     "Pint>=0.24",
     "rdflib",
