@@ -310,8 +310,8 @@ The kernel cache lives inside the <code class="docutils literal notranslate"><sp
 </section>
 <section id="cache-settings">
 <h2>Cache Settings<a class="headerlink" href="#cache-settings" title="Link to this heading"></a></h2>
-<p>Pass these settings to the <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>, to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>, or to <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code>:</p>
+<p>You can pass these settings to <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>,
+<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>, or <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code>:</p>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">cache_enabled=True</span></code> (default)</dt><dd><p>Load compiled kernels from the disk cache and save new ones to it.</p>
 </dd>
@@ -339,12 +339,10 @@ variable and is <code class="docutils literal notranslate"><span class="pre">0</
 </section>
 <section id="clearing-caches">
 <h2>Clearing Caches<a class="headerlink" href="#clearing-caches" title="Link to this heading"></a></h2>
-<p>Delete the <code class="docutils literal notranslate"><span class="pre">generated/</span></code> directory to clear both caches: it holds the
-generated source files and, in the <code class="docutils literal notranslate"><span class="pre">CUDA_cache_*</span></code> subdirectories, the
-compiled kernels.  To skip the kernel cache for a single solver, pass
-<code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code>.  If you have edited CuBIE’s own code-generation
-internals, clear <code class="docutils literal notranslate"><span class="pre">generated/</span></code> manually — the kernel cache key does
-not account for package-code changes.</p>
+<p>You can clear both caches by deleting the <code class="docutils literal notranslate"><span class="pre">generated/</span></code> directory,
+which holds the generated source files and, in its <code class="docutils literal notranslate"><span class="pre">CUDA_cache_*</span></code>
+subdirectories, the compiled kernels. If you want to skip the kernel
+cache for a single solver, pass <code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code>.</p>
 </section>
 </section>
 

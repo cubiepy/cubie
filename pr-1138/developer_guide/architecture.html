@@ -283,8 +283,9 @@ components.</p>
         └── StartingStepEstimator
 </pre></div>
 </div>
-<p>Each component is a <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code> subclass that
-generates CUDA device functions.</p>
+<p><code class="docutils literal notranslate"><span class="pre">BatchSolverKernel</span></code> and every component beneath it is a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code> subclass that generates CUDA
+device functions (<code class="docutils literal notranslate"><span class="pre">Solver</span></code> is the host-side API wrapper).</p>
 </section>
 <section id="the-cudafactory-lifecycle">
 <h2>The CUDAFactory Lifecycle<a class="headerlink" href="#the-cudafactory-lifecycle" title="Link to this heading"></a></h2>

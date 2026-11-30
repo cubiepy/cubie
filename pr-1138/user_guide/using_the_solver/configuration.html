@@ -355,11 +355,11 @@ copy to the host (see <a class="reference internal" href="results.html"><span cl
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>tableau</strong> — the Butcher tableau for a bare family name.</dt><dd><p>If you select an algorithm with <code class="docutils literal notranslate"><span class="pre">erk</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code> or
-<code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>, pass a tableau of that family here to use it in
-place of the family’s default tableau.</p>
+<dt><strong>tableau</strong> — the Butcher tableau for a general algorithm name.</dt><dd><p>If you select an algorithm with <code class="docutils literal notranslate"><span class="pre">erk</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code> or
+<code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>, you can pass a matching tableau here to use it in
+place of the default tableau.</p>
 <ul class="simple">
-<li><p>Default: the family’s default tableau</p></li>
+<li><p>Default: the default tableau for that algorithm group</p></li>
 </ul>
 </dd>
 </dl>
@@ -593,8 +593,8 @@ system and algorithm. Cubie rejects <code class="docutils literal notranslate"><
 </dd>
 <dt><strong>preconditioner_order</strong> — the number of terms in the preconditioner’s series.</dt><dd><p>Cubie computes one Jacobian product per term each time it applies
 the preconditioner. You save linear iterations with extra terms
-only while the series converges, so use a low order on a system
-with large off-diagonal Jacobian entries. When you choose
+only while the series converges, so you will want a low order on a
+system with large off-diagonal Jacobian entries. When you choose
 <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, you need at least one term. With <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> at
 order zero, cubie does a plain diagonal solve.</p>
 <ul class="simple">

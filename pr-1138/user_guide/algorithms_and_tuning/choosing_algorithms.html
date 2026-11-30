@@ -267,9 +267,9 @@
              
   <section id="choosing-an-algorithm">
 <h1>Choosing an Algorithm<a class="headerlink" href="#choosing-an-algorithm" title="Link to this heading"></a></h1>
-<p>CuBIE ships several integration algorithm families.  This page helps you
-pick the right one.  Pass the algorithm name as <code class="docutils literal notranslate"><span class="pre">method=</span></code> to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> or <code class="docutils literal notranslate"><span class="pre">algorithm=</span></code> to <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>;
+<p>Cubie includes several groups of integration algorithms. This page helps
+you pick the right one. You can pass the algorithm name as <code class="docutils literal notranslate"><span class="pre">method=</span></code>
+to <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> or <code class="docutils literal notranslate"><span class="pre">algorithm=</span></code> to <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>;
 names are case-insensitive.</p>
 <section id="decision-guide">
 <h2>Decision Guide<a class="headerlink" href="#decision-guide" title="Link to this heading"></a></h2>
@@ -281,7 +281,7 @@ names are case-insensitive.</p>
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Problem type</p></th>
-<th class="head"><p>Recommended family</p></th>
+<th class="head"><p>Recommended algorithms</p></th>
 <th class="head"><p>Notes</p></th>
 </tr>
 </thead>
@@ -297,14 +297,14 @@ methods are fast.</p></td>
 </tr>
 <tr class="row-even"><td><p>Very stiff</p></td>
 <td><p>FIRK</p></td>
-<td><p>Use FIRK algorithms like <code class="docutils literal notranslate"><span class="pre">radau_iia_5</span></code> for extreme stiffness.</p></td>
+<td><p>FIRK methods such as <code class="docutils literal notranslate"><span class="pre">radau_iia_5</span></code> handle extreme stiffness.</p></td>
 </tr>
 </tbody>
 </table>
-<p>The bare family names <code class="docutils literal notranslate"><span class="pre">erk</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code>, and <code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>
-are also accepted and select each family’s default tableau
-(<code class="docutils literal notranslate"><span class="pre">tsit5</span></code>, <code class="docutils literal notranslate"><span class="pre">l_stable_dirk_3</span></code>, <code class="docutils literal notranslate"><span class="pre">firk_gauss_legendre_2</span></code>,
-and <code class="docutils literal notranslate"><span class="pre">ros3p</span></code> respectively).</p>
+<p>You can also pass the general names <code class="docutils literal notranslate"><span class="pre">erk</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>, and cubie selects each group’s default tableau
+(<code class="docutils literal notranslate"><span class="pre">tsit5</span></code>, <code class="docutils literal notranslate"><span class="pre">l_stable_dirk_3</span></code>, <code class="docutils literal notranslate"><span class="pre">firk_gauss_legendre_2</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">ros3p</span></code> respectively).</p>
 </section>
 <section id="adaptive-or-fixed">
 <h2>Adaptive or fixed?<a class="headerlink" href="#adaptive-or-fixed" title="Link to this heading"></a></h2>
@@ -373,8 +373,8 @@ if you pair one with an adaptive controller, cubie warns with a
 <td><p>5(4)</p></td>
 <td><p>Yes</p></td>
 <td><p>Tsitouras 5(4); often slightly more efficient than
-Dormand–Prince. The default algorithm and the ERK family
-default.</p></td>
+Dormand–Prince. The default algorithm and the default ERK
+method.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vern7</span></code></p></td>
 <td><p>7(6)</p></td>
@@ -487,7 +487,7 @@ because it estimates the error with a second-order method.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">radau_iia_3</span></code></p></td>
 <td><p>3(1)</p></td>
 <td><p>Yes</p></td>
-<td><p>2-stage Radau IIA; the cheapest of the family.</p></td>
+<td><p>2-stage Radau IIA; the cheapest FIRK method.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">radau_iia_5</span></code> / <code class="docutils literal notranslate"><span class="pre">radau</span></code></p></td>
 <td><p>5(3)</p></td>
