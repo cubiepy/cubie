@@ -40,13 +40,13 @@ It's the fastest parallel integrator I've found. Similar work has been done in p
 ### Solve huge batches
 
 - When you give Cubie the ranges you want to explore, it builds and runs every combination of them. Cubie is most comfortable in the hundreds of thousands, or millions, of trajectories.
-- Calculate summary metrics during integration (averages, statistics, derivatives, etc)
+- You can calculate summary metrics during integration (averages, statistics, derivatives, etc)
 and discard the trajectories, so you keep only what you need and fit more
 runs into each solve.
-- Save only the variables you need at the times you want them.
+- You can save only the variables you need at the times you want them.
 - If the results you want are still bigger than your computer's RAM or GPU's VRAM, Cubie chops it up into batches and gets it done without complaining.
-- Rerun solvers cheaply - compiled kernels are cached for future use.
-- Get results as NumPy arrays or pandas DataFrames.
+- Cubie caches compiled kernels so you can rerun solvers cheaply.
+- You can read results as NumPy arrays or pandas DataFrames.
 
 ### Bring your model
 

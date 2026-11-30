@@ -51,8 +51,8 @@ The kernel cache lives inside the ``generated/`` directory, under
 Cache Settings
 --------------
 
-Pass these settings to the :class:`~cubie.Solver`, to
-:func:`~cubie.solve_ivp`, or to :meth:`~cubie.Solver.update`:
+You can pass these settings to :class:`~cubie.Solver`,
+:func:`~cubie.solve_ivp`, or :meth:`~cubie.Solver.update`:
 
 ``cache_enabled=True`` (default)
    Load compiled kernels from the disk cache and save new ones to it.
@@ -84,9 +84,7 @@ Pass these settings to the :class:`~cubie.Solver`, to
 Clearing Caches
 ---------------
 
-Delete the ``generated/`` directory to clear both caches: it holds the
-generated source files and, in the ``CUDA_cache_*`` subdirectories, the
-compiled kernels.  To skip the kernel cache for a single solver, pass
-``cache_enabled=False``.  If you have edited CuBIE's own code-generation
-internals, clear ``generated/`` manually — the kernel cache key does
-not account for package-code changes.
+You can clear both caches by deleting the ``generated/`` directory,
+which holds the generated source files and, in its ``CUDA_cache_*``
+subdirectories, the compiled kernels. If you want to skip the kernel
+cache for a single solver, pass ``cache_enabled=False``.

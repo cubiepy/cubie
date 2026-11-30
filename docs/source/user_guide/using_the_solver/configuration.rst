@@ -76,12 +76,12 @@ Choosing the algorithm
 
     - Default: ``"tsit5"``
 
-**tableau** — the Butcher tableau for a bare family name.
+**tableau** — the Butcher tableau for a general algorithm name.
     If you select an algorithm with ``erk``, ``dirk``, ``firk`` or
-    ``rosenbrock``, pass a tableau of that family here to use it in
-    place of the family's default tableau.
+    ``rosenbrock``, you can pass a matching tableau here to use it in
+    place of the default tableau.
 
-    - Default: the family's default tableau
+    - Default: the default tableau for that algorithm group
 
 Controlling accuracy
 --------------------
@@ -303,8 +303,8 @@ Linear solver options:
 **preconditioner_order** — the number of terms in the preconditioner's series.
     Cubie computes one Jacobian product per term each time it applies
     the preconditioner. You save linear iterations with extra terms
-    only while the series converges, so use a low order on a system
-    with large off-diagonal Jacobian entries. When you choose
+    only while the series converges, so you will want a low order on a
+    system with large off-diagonal Jacobian entries. When you choose
     ``"neumann"``, you need at least one term. With ``"jacobi"`` at
     order zero, cubie does a plain diagonal solve.
 
