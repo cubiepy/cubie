@@ -530,11 +530,11 @@ class BatchSolverKernel(CUDAFactory):
         Notes
         -----
         Cubie prepares array views, queues allocations, and executes the
-        device loop on each chunked workload. Shared-memory demand may
-        reduce the block size automatically, emitting a warning when the
-        limit drops below a warp. Every launch and transfer runs on this
-        kernel's memory-manager stream (:attr:`stream`); there is no
-        per-run stream selection.
+        device loop on each chunked workload. When a kernel needs more
+        shared memory, cubie may reduce the block size automatically,
+        warning when the limit drops below a warp. Every launch and
+        transfer runs on this kernel's memory-manager stream
+        (:attr:`stream`); there is no per-run stream selection.
 
         Raises
         ------

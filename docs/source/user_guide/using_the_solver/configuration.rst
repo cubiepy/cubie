@@ -78,12 +78,12 @@ Choosing the algorithm
 
     - Default: ``"tsit5"``
 
-**tableau** — the Butcher tableau for a general method family.
-    If you select an algorithm with ``"erk"``, ``"dirk"``, ``"firk"`` or
-    ``"rosenbrock"``, you can pass a tableau of that family here to use
-    it instead of the family's default tableau.
+**tableau** — the Butcher tableau for a general method name.
+    If you choose a general method name (``"erk"``, ``"dirk"``,
+    ``"firk"`` or ``"rosenbrock"``), you can pass a matching tableau
+    here to override its default tableau.
 
-    - Default: the family's default tableau
+    - Default: the default tableau for the chosen method
 
 Controlling accuracy
 --------------------

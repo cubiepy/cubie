@@ -35,16 +35,18 @@ value can change which states the equations keep.
 ``BatchInputHandler.__call__`` builds the arrays from three arguments:
 
 ``states``
-    Mapping or array containing state values only. One-dimensional
-    inputs override defaults for every run, while two-dimensional inputs
-    are treated as pre-built grids in (variable, run) format.
+    Mapping or array containing state values only. When you pass a
+    one-dimensional array, cubie overrides the defaults for every run;
+    when you pass a two-dimensional array, cubie treats it as a
+    pre-built grid in (variable, run) format.
 ``params``
     Mapping or array of values for the swept parameters. Cubie reads
     them as it reads ``states``, except that it takes each value of a
     1D array as one run when the system sweeps one parameter.
 ``kind``
-    Controls how inputs are combined. ``"combinatorial"`` builds the
-    Cartesian product, while ``"verbatim"`` preserves column-wise groupings.
+    How cubie combines dict inputs. With ``"combinatorial"``, cubie
+    builds the Cartesian product; with ``"verbatim"``, cubie pairs
+    them run for run.
 
 When arrays are supplied directly they are treated as fully specified grids
 in (variable, run) format where each column represents a run configuration.
