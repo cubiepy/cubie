@@ -25,16 +25,25 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class Min(SummaryMetric):
-    """Summary metric that tracks the minimum value of a variable.
+    """Track the minimum sampled value in each summary window.
+
+    You can request this metric by including ``"min"`` in
+    ``output_types``.
 
     Notes
     -----
-    A single buffer slot stores the running minimum. The buffer resets to
-    ``1.0e30`` after each save so any new value can replace it.
+    Uses one buffer slot per variable and resets it to ``1.0e30``
+    after each window.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the Min summary metric with fixed buffer sizes."""
+        """Initialise the Min summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="min",
             precision=precision,
@@ -44,17 +53,12 @@ class Min(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for minimum value calculation.
+        """Compile CUDA device functions for the minimum value.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback keeps the running minimum while the save callback
-        writes the result and resets the buffer sentinel.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         precision = self.compile_settings.precision
@@ -76,23 +80,18 @@ class Min(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update the running minimum with a new value.
+            """Update the running minimum with a new sample.
 
             Parameters
             ----------
             value
-                float. New value to compare against the current minimum.
+                Sampled state or observable value.
             buffer
-                device array. Storage for the current minimum value.
+                Per-variable working slice storing ``[running_min]``.
             current_index
-                int. Current integration step index (unused for this metric).
+                0-based global summary-sample counter (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused for min).
-
-            Notes
-            -----
-            Updates ``buffer[0]`` if the new value is less than the current
-            minimum.
+                Metric parameter placeholder (unused).
             """
             if value < buffer[0]:
                 buffer[0] = value
@@ -112,23 +111,18 @@ class Min(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Save the minimum value to output and reset the buffer.
+            """Write the window minimum and reset the sentinel.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing the current minimum value.
+                Per-variable working slice storing ``[running_min]``.
             output_array
-                device array. Output location for saving the minimum value.
+                Per-variable output slice for the minimum.
             summarise_every
-                int. Number of steps between saves (unused for min).
+                Number of samples collected in the window (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused for min).
-
-            Notes
-            -----
-            Copies ``buffer[0]`` to ``output_array[0]`` and resets the buffer
-            sentinel to ``1.0e30`` for the next period.
+                Metric parameter placeholder (unused).
             """
             output_array[0] = buffer[0]
             buffer[0] = precision(1.0e30)

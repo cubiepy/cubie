@@ -27,16 +27,25 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class MaxMagnitude(SummaryMetric):
-    """Summary metric that tracks the maximum absolute value of a variable.
+    """Track the maximum absolute value in each summary window.
+
+    You can request this metric by including ``"max_magnitude"`` in
+    ``output_types``.
 
     Notes
     -----
-    A single buffer slot stores the running maximum magnitude. The buffer
-    resets to ``0.0`` after each save.
+    Uses one buffer slot per variable and resets it to ``0.0`` after
+    each window.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the MaxMagnitude summary metric."""
+        """Initialise the MaxMagnitude summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="max_magnitude",
             precision=precision,
@@ -46,17 +55,12 @@ class MaxMagnitude(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for maximum magnitude calculation.
+        """Compile CUDA device functions for maximum magnitude.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback keeps the running maximum of absolute values while
-        the save callback writes the result and resets the buffer.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         precision = self.compile_settings.precision
@@ -77,23 +81,19 @@ class MaxMagnitude(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update the running maximum magnitude with a new value.
+            """Update the running maximum magnitude with a new sample.
 
             Parameters
             ----------
             value
-                float. New value whose absolute value is compared.
+                Sampled state or observable value.
             buffer
-                device array. Storage for the current maximum magnitude.
+                Per-variable working slice storing
+                ``[running_max_abs]``.
             current_index
-                int. Current integration step index (unused).
+                0-based global summary-sample counter (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Updates ``buffer[0]`` if ``abs(value)`` exceeds the current
-            maximum magnitude.
+                Metric parameter placeholder (unused).
             """
             abs_value = fabs(value)
             if abs_value > buffer[0]:
@@ -114,23 +114,19 @@ class MaxMagnitude(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Save the maximum magnitude to output and reset the buffer.
+            """Write the maximum magnitude and reset the buffer.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing the current max magnitude.
+                Per-variable working slice storing
+                ``[running_max_abs]``.
             output_array
-                device array. Output location for saving the max magnitude.
+                Per-variable output slice for the maximum magnitude.
             summarise_every
-                int. Number of steps between saves (unused).
+                Number of samples collected in the window (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Copies ``buffer[0]`` to ``output_array[0]`` and resets the buffer
-            to ``0.0`` for the next period.
+                Metric parameter placeholder (unused).
             """
             output_array[0] = buffer[0]
             buffer[0] = precision(0.0)

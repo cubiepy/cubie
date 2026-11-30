@@ -25,17 +25,27 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class DxdtMax(SummaryMetric):
-    """Summary metric that tracks maximum first derivative values.
+    """Track the maximum finite-difference first derivative per window.
+
+    You can request this metric by including ``"dxdt_max"`` in
+    ``output_types``. Cubie estimates ``dx/dt`` from consecutive
+    summary samples divided by ``sample_summaries_every``.
 
     Notes
     -----
-    Uses two buffer slots: buffer[0] for previous value and buffer[1] for
-    maximum unscaled derivative. The derivative is computed using finite
-    differences and scaled by sample_summaries_every in the save function.
+    Uses two buffer slots per variable: ``[prev_value, max_unscaled]``.
+    Keeps ``prev_value`` across window boundaries and resets
+    ``max_unscaled`` to ``-1.0e30`` after each window.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the DxdtMax summary metric."""
+        """Initialise the DxdtMax summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="dxdt_max",
             precision=precision,
@@ -45,18 +55,12 @@ class DxdtMax(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for maximum derivative calculation.
+        """Compile CUDA device functions for maximum first derivative.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback computes finite differences and tracks the
-        maximum unscaled derivative. The save callback scales by
-        sample_summaries_every and resets the buffers.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         sample_summaries_every = self.compile_settings.sample_summaries_every
@@ -78,27 +82,20 @@ class DxdtMax(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update the maximum first derivative with a new value.
+            """Update the running maximum unscaled first difference.
 
             Parameters
             ----------
             value
-                float. New value to compute derivative from.
+                Sampled state or observable value.
             buffer
-                device array. Storage for [prev_value, max_unscaled].
+                Per-variable working slice storing
+                ``[prev_value, max_unscaled]``.
             current_index
-                int. Monotonic summary-sample counter; gates the first
-                update until one previous value exists.
+                0-based global summary-sample counter; skips the first
+                sample until one prior sample exists.
             customisable_variable
-                int. Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Computes unscaled derivative as (value - buffer[0]) and updates
-            buffer[1] if larger. Uses predicated commit pattern to avoid
-            warp divergence. The current_index guard skips the sample with
-            no history rather than testing the value against zero, so
-            exact-zero samples are handled correctly.
+                Metric parameter placeholder (unused).
             """
             derivative_unscaled = value - buffer[0]
             update_flag = (derivative_unscaled > buffer[1]) and (
@@ -122,24 +119,25 @@ class DxdtMax(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Save scaled maximum derivative and reset buffers.
+            """Write the scaled maximum derivative and reset its slot.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing [prev_value, max_unscaled].
+                Per-variable working slice storing
+                ``[prev_value, max_unscaled]``.
             output_array
-                device array. Output location for maximum derivative.
+                Per-variable output slice for the maximum derivative.
             summarise_every
-                int. Number of steps between saves (unused).
+                Number of samples collected in the window (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused).
+                Metric parameter placeholder (unused).
 
             Notes
             -----
-            Scales the maximum unscaled derivative by sample_summaries_every
-            and saves to output_array[0], then resets buffers to sentinel
-            values.
+            Divides ``buffer[1]`` by ``sample_summaries_every`` and
+            resets ``buffer[1]`` to ``-1.0e30``, leaving ``buffer[0]``
+            intact for the next window.
             """
             output_array[0] = buffer[1] / precision(sample_summaries_every)
             buffer[1] = precision(-1.0e30)

@@ -147,18 +147,20 @@ point includes the current time, state values, and observable values
 summarise_every
 ~~~~~~~~~~~~~~~
 
-Length of each summary window. CuBIE uses **fixed, non-overlapping windows**
-for summary statistics. At the end of each window, metrics (mean, max, RMS,
-etc.) are computed from all samples taken during that window, written to
-output, and the accumulator resets for the next window.
+Length of each summary window. Cubie splits the recorded integration into
+**fixed, non-overlapping windows**. At the end of each window, cubie
+computes the requested metrics from the samples taken during that window,
+writes them to the output, and resets the window statistics for the next
+window.
 
-- **Default**: If not specified but summary outputs are requested, one
-  summary is calculated and saved at the end of the integration.
-- **Type**: ``float`` (seconds of simulation time)
+- **Default**: If you leave ``summarise_every`` out when requesting
+  summaries, cubie computes and saves one summary at the end of the
+  integration.
+- **Type**: ``float`` (simulation time units)
 
 .. code-block:: python
 
-   # Summarise over 10 windows, each 1 second long
+   # Summarise over 10 windows, each 1 time unit long
    result = solve_ivp(
        LV,
        parameters={"b": b_values},
@@ -182,22 +184,21 @@ output, and the accumulator resets for the next window.
 sample_summaries_every
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Sampling interval within each summary window. This controls how many
-samples contribute to each summary calculation. At each sample point,
-the current state/observable values are fed into the running accumulator
-(e.g., added to a running sum for mean calculation, compared against
-current max, etc.).
+Spacing between samples within each summary window. At each sample time,
+cubie reads the summarised states and observables and updates every
+requested metric (for example, adding to a running sum for ``"mean"`` or
+updating the running maximum for ``"max"``).
 
-- **Required** whenever summary outputs are requested; a solve without
-  it raises ``ValueError``.
-- **Type**: ``float`` (seconds of simulation time)
-- **Constraint**: ``summarise_every``, when set, must be an integer
-  multiple of ``sample_summaries_every``; ``sample_summaries_every``
+- **Required** whenever you request summary outputs; cubie raises
+  ``ValueError`` if you omit it.
+- **Type**: ``float`` (simulation time units)
+- **Constraint**: When you set ``summarise_every``, it must be an integer
+  multiple of ``sample_summaries_every``, and ``sample_summaries_every``
   must fit inside ``duration``.
 
 .. code-block:: python
 
-   # Take 100 samples in each 1-second window
+   # Take 100 samples in each 1-unit window
    result = solve_ivp(
        LV,
        parameters={"b": b_values},
@@ -208,31 +209,33 @@ current max, etc.).
        output_types=["mean", "max"],
    )
 
-Higher sampling rates give more accurate summaries but increase
-computational overhead.
+Smaller values of ``sample_summaries_every`` give finer summaries and
+more accurate finite-difference derivatives, at the cost of extra solver
+stops and updates.
 
 Summary Window Behaviour
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-The summary system uses fixed, non-overlapping windows:
+Cubie computes summaries over fixed, non-overlapping windows rather than
+sliding windows:
 
-1. At each ``sample_summaries_every`` interval, current values are sampled
-   and fed into accumulators (running sum, running max, etc.)
-2. At each ``summarise_every`` interval, final metrics are computed from
-   the accumulators, written to output, and accumulators reset
-3. The next window starts fresh with no memory of previous windows
-
-This differs from sliding-window approaches where windows overlap.
+1. Every ``sample_summaries_every`` time units, cubie samples the
+   variables and updates each metric.
+2. Every ``summarise_every`` time units, cubie finalises the metrics for
+   the completed window, writes the results, and resets each window's
+   statistics. Derivative and peak metrics keep the last one or two
+   samples across the boundary so finite differences and peak checks stay
+   continuous between windows.
 
 .. code-block:: text
 
-   Timeline with summarise_every=1.0, sample_summaries_every=0.25:
+   Timeline with summarise_every=1.0, sample_summaries_every=0.25 (t0=0):
 
    t=0.0   t=0.25  t=0.5   t=0.75  t=1.0   t=1.25  ...
      |       |       |       |       |       |
-     S       S       S       S      S+W      S      ...
+             S       S       S      S+W      S      ...
 
-   S = sample taken, W = window closes (summary written, reset)
+   S = sample taken, W = window closes (summary written, window reset)
 
 You can set ``save_every`` independently of the summary intervals, so
 you can save states often while you summarise over long windows, or the

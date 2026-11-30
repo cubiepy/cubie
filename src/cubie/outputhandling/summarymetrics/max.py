@@ -26,16 +26,25 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class Max(SummaryMetric):
-    """Summary metric that tracks the maximum value of a variable.
+    """Track the maximum sampled value in each summary window.
+
+    You can request this metric by including ``"max"`` in
+    ``output_types``.
 
     Notes
     -----
-    A single buffer slot stores the running maximum. The buffer resets to
-    ``-1.0e30`` after each save so any new value can replace it.
+    Uses one buffer slot per variable and resets it to ``-1.0e30``
+    after each window.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the Max summary metric with fixed buffer sizes."""
+        """Initialise the Max summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="max",
             precision=precision,
@@ -45,17 +54,12 @@ class Max(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for maximum value calculation.
+        """Compile CUDA device functions for the maximum value.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback keeps the running maximum while the save callback
-        writes the result and resets the buffer sentinel.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         precision = self.compile_settings.precision
@@ -76,22 +80,18 @@ class Max(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update the running maximum with a new value.
+            """Update the running maximum with a new sample.
 
             Parameters
             ----------
             value
-                float. New value to compare against the current maximum.
+                Sampled state or observable value.
             buffer
-                device array. Storage for the current maximum value.
+                Per-variable working slice storing ``[running_max]``.
             current_index
-                int. Current integration step index (unused for this metric).
+                0-based global summary-sample counter (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused for max).
-
-            Notes
-            -----
-            Updates ``buffer[0]`` if the new value exceeds the current maximum.
+                Metric parameter placeholder (unused).
             """
             if value > buffer[0]:
                 buffer[0] = value
@@ -111,23 +111,18 @@ class Max(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Save the maximum value to output and reset the buffer.
+            """Write the window maximum and reset the sentinel.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing the current maximum value.
+                Per-variable working slice storing ``[running_max]``.
             output_array
-                device array. Output location for saving the maximum value.
+                Per-variable output slice for the maximum.
             summarise_every
-                int. Number of steps between saves (unused for max).
+                Number of samples collected in the window (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused for max).
-
-            Notes
-            -----
-            Copies ``buffer[0]`` to ``output_array[0]`` and resets the buffer
-            sentinel to ``-1.0e30`` for the next period.
+                Metric parameter placeholder (unused).
             """
             output_array[0] = buffer[0]
             buffer[0] = precision(-1.0e30)

@@ -3,7 +3,8 @@
 Published Classes
 -----------------
 :class:`DxdtExtrema`
-    Combined maximum and minimum first derivative via finite differences.
+    Combined maximum and minimum first derivative via finite
+    differences.
 
 See Also
 --------
@@ -25,17 +26,27 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class DxdtExtrema(SummaryMetric):
-    """Summary metric that tracks both maximum and minimum derivative values.
+    """Internal combined implementation for first-derivative extrema.
+
+    Cubie substitutes this class automatically when you request both
+    ``"dxdt_max"`` and ``"dxdt_min"`` together, sharing the prior
+    sample slot and writing ``[dxdt_max, dxdt_min]`` under those
+    headings.
 
     Notes
     -----
-    Uses three buffer slots: buffer[0] for previous value, buffer[1] for
-    maximum unscaled derivative, and buffer[2] for minimum unscaled derivative.
-    Outputs two values: maximum derivative followed by minimum derivative.
+    Uses three buffer slots per variable: ``[prev_value, max_unscaled,
+    min_unscaled]``. Keeps ``prev_value`` across window boundaries.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the DxdtExtrema summary metric."""
+        """Initialise the DxdtExtrema combined metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="dxdt_extrema",
             precision=precision,
@@ -46,18 +57,12 @@ class DxdtExtrema(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for derivative extrema calculation.
+        """Compile CUDA device functions for first-derivative extrema.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback computes finite differences and tracks both
-        maximum and minimum unscaled derivatives. The save callback scales
-        by sample_summaries_every and resets the buffers.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         sample_summaries_every = self.compile_settings.sample_summaries_every
@@ -79,29 +84,20 @@ class DxdtExtrema(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update maximum and minimum first derivatives with a new value.
+            """Update running maximum and minimum unscaled differences.
 
             Parameters
             ----------
             value
-                float. New value to compute derivative from.
+                Sampled state or observable value.
             buffer
-                device array. Storage for [prev_value, max_unscaled,
-                min_unscaled].
+                Per-variable working slice storing
+                ``[prev_value, max_unscaled, min_unscaled]``.
             current_index
-                int. Monotonic summary-sample counter; gates the first
-                update until one previous value exists.
+                0-based global summary-sample counter; skips the first
+                sample until one prior sample exists.
             customisable_variable
-                int. Metric parameter placeholder (unused).
-
-            Notes
-            -----
-            Computes unscaled derivative as (value - buffer[0]) and updates
-            buffer[1] if larger and buffer[2] if smaller. Uses predicated
-            commit pattern to avoid warp divergence. The current_index
-            guard skips the sample with no history rather than testing the
-            value against zero, so exact-zero samples are handled
-            correctly.
+                Metric parameter placeholder (unused).
             """
             derivative_unscaled = value - buffer[0]
             history_primed = current_index >= 1
@@ -130,26 +126,26 @@ class DxdtExtrema(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Save scaled derivative extrema and reset buffers.
+            """Write scaled derivative extrema and reset extremum slots.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing [prev_value, max_unscaled,
-                min_unscaled].
+                Per-variable working slice storing
+                ``[prev_value, max_unscaled, min_unscaled]``.
             output_array
-                device array. Output location for [max_derivative,
-                min_derivative].
+                Per-variable output slice for
+                ``[dxdt_max, dxdt_min]``.
             summarise_every
-                int. Number of steps between saves (unused).
+                Number of samples collected in the window (unused).
             customisable_variable
-                int. Metric parameter placeholder (unused).
+                Metric parameter placeholder (unused).
 
             Notes
             -----
-            Scales the extrema by sample_summaries_every and saves to
-            output_array[0] (max) and output_array[1] (min), then resets
-            buffers to sentinel values.
+            Divides ``buffer[1:3]`` by ``sample_summaries_every`` and
+            resets ``buffer[1]`` and ``buffer[2]`` to their sentinels,
+            leaving ``buffer[0]`` intact for the next window.
             """
             output_array[0] = buffer[1] / precision(sample_summaries_every)
             output_array[1] = buffer[2] / precision(sample_summaries_every)

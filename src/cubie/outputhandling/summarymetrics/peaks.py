@@ -28,18 +28,29 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class Peaks(SummaryMetric):
-    """Summary metric that records the indices of detected peaks.
+    """Record the sample indices of up to ``n`` local maxima per window.
+
+    When you request this metric, pass the maximum number of peaks per
+    window in square brackets, such as ``output_types=["peaks[5]"]``.
+    Cubie returns ``n`` columns per variable (``"peaks"`` when
+    ``n == 1``, or ``"peaks_1"`` through ``"peaks_n"`` when
+    ``n > 1``), with ``0`` in unused slots.
 
     Notes
     -----
-    The buffer stores the previous value, the last different value, a
-    peak counter, and slots for the recorded peak indices. The algorithm
-    assumes ``0.0`` does not occur in valid data so it can serve as an
-    initial sentinel.
+    Uses ``3 + n`` buffer slots per variable: ``[prev, last_different,
+    peak_counter, peak_1, ..., peak_n]``. History slots ``prev`` and
+    ``last_different`` are kept across window boundaries.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the Peaks summary metric with parameterised sizes."""
+        """Initialise the Peaks summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="peaks",
             precision=precision,
@@ -49,18 +60,12 @@ class Peaks(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for peak detection.
+        """Compile CUDA device functions for peak detection.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback compares the current value against stored history
-        to identify peaks, while the save callback copies stored indices and
-        resets the buffer for the next period.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         precision = self.compile_settings.precision
@@ -85,25 +90,25 @@ class Peaks(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update peak detection with a new value.
+            """Check for a local maximum and record its sample index.
 
             Parameters
             ----------
             value
-                float. New value to analyse for peak detection.
+                Sampled state or observable value.
             buffer
-                device array. Layout ``[prev, last_different, counter,
-                times...]``.
+                Per-variable working slice storing
+                ``[prev, last_different, counter, indices...]``.
             current_index
-                int. Current integration step index, used to record peaks.
+                0-based global summary-sample counter.
             customisable_variable
-                int. Maximum number of peaks to detect.
+                Maximum number of peaks to record per window.
 
             Notes
             -----
-            Records the prior index when the prior value is above both
-            the current value and the last different value. Peak indices
-            are stored after the counter.
+            Records ``current_index - 1`` when the previous sample is
+            strictly greater than both ``value`` and the last different
+            sample before it.
             """
             npeaks = customisable_variable
             prev = buffer[0]
@@ -142,23 +147,25 @@ class Peaks(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Save detected peak time indices and reset the buffer.
+            """Write detected peak indices and clear the peak slots.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing detected peak time indices.
+                Per-variable working slice storing
+                ``[prev, last_different, counter, indices...]``.
             output_array
-                device array. Output array for saving peak time indices.
+                Per-variable output slice receiving ``n`` peak indices.
             summarise_every
-                int. Number of steps between saves (unused for peak detection).
+                Number of samples collected in the window (unused).
             customisable_variable
-                int. Maximum number of peaks to detect.
+                Maximum number of peaks to write per window.
 
             Notes
             -----
-            Copies peak indices to the output array then clears the
-            storage for the next summary interval.
+            Zeroes the peak counter and recorded peak slots while
+            leaving the history slots ``buffer[0:2]`` intact for the
+            next window.
             """
             n_peaks = int32(customisable_variable)
             if use_int_view:

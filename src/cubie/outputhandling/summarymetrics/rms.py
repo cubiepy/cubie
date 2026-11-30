@@ -2,7 +2,7 @@
 
 Published Classes
 -----------------
-:class:`Rms`
+:class:`RMS`
     Root mean square over a summary interval.
 
 See Also
@@ -26,16 +26,26 @@ from cubie.outputhandling.summarymetrics.metrics import (
 
 @register_metric(summary_metrics)
 class RMS(SummaryMetric):
-    """Summary metric that calculates the root mean square of a variable.
+    """Compute the root mean square of sampled values in each window.
+
+    You can request this metric by including ``"rms"`` in
+    ``output_types``.
 
     Notes
     -----
-    The metric keeps a running sum of squares in a single buffer slot and
-    evaluates ``sqrt(sum_of_squares / summarise_every)`` when saving results.
+    Uses one buffer slot per variable to accumulate the sum of squares,
+    then evaluates ``sqrt(sum_of_squares / summarise_every)`` when
+    saving each window.
     """
 
     def __init__(self, precision) -> None:
-        """Initialise the RMS summary metric with fixed buffer sizes."""
+        """Initialise the RMS summary metric.
+
+        Parameters
+        ----------
+        precision
+            Floating-point dtype for metric calculations.
+        """
         super().__init__(
             name="rms",
             precision=precision,
@@ -45,17 +55,12 @@ class RMS(SummaryMetric):
         )
 
     def build(self) -> MetricFuncCache:
-        """Generate CUDA device functions for RMS value calculation.
+        """Compile CUDA device functions for the root mean square.
 
         Returns
         -------
         MetricFuncCache
-            Cache containing the device update and save callbacks.
-
-        Notes
-        -----
-        The update callback accumulates the running sum of squares while the
-        save callback computes the RMS and clears the buffer.
+            Container with compiled ``update_fn`` and ``save_fn``.
         """
 
         precision = self.compile_settings.precision
@@ -77,23 +82,20 @@ class RMS(SummaryMetric):
             current_index,
             customisable_variable,
         ):
-            """Update the running sum of squares with a new value.
+            """Add a squared sample to the running sum of squares.
 
             Parameters
             ----------
             value
-                float. New value to square and add to the running sum.
+                Sampled state or observable value.
             buffer
-                device array. Storage containing the running sum of squares.
+                Per-variable working slice storing
+                ``[sum_of_squares]``.
             current_index
-                int. Current integration step index, used to reset the sum.
+                0-based global summary-sample counter; zeroes the
+                accumulator on sample ``0``.
             customisable_variable
-                int. Metric parameter placeholder (unused for RMS).
-
-            Notes
-            -----
-            Resets ``buffer[0]`` on the first step of a period before adding
-            the squared value.
+                Metric parameter placeholder (unused).
             """
             sum_of_squares = buffer[0]
             if current_index == 0:
@@ -116,23 +118,19 @@ class RMS(SummaryMetric):
             summarise_every,
             customisable_variable,
         ):
-            """Calculate the RMS from the running sum of squares.
+            """Write the window RMS and reset the sum of squares.
 
             Parameters
             ----------
             buffer
-                device array. Buffer containing the running sum of squares.
+                Per-variable working slice storing
+                ``[sum_of_squares]``.
             output_array
-                device array. Output array location for saving the RMS value.
+                Per-variable output slice for the RMS value.
             summarise_every
-                int. Number of steps contributing to each summary window.
+                Number of samples collected in the window.
             customisable_variable
-                int. Metric parameter placeholder (unused for RMS).
-
-            Notes
-            -----
-            Saves ``sqrt(buffer[0] / summarise_every)`` to ``output_array[0]``
-            and resets ``buffer[0]`` for the next summary period.
+                Metric parameter placeholder (unused).
             """
 
             output_array[0] = sqrt(buffer[0] / summarise_every)
