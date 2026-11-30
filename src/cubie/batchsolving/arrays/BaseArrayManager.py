@@ -74,8 +74,8 @@ def staging_blocks(
 ) -> Iterator[tuple[DeviceNDArrayBase, NDArray]]:
     """Yield contiguous ``(device_block, host_block)`` slice pairs.
 
-    Cuts along the leading axis over the extent shared by both arrays
-    so each block fits within ``budget_bytes``, descending into
+    Cubie cuts along the leading axis over the extent shared by both
+    arrays so each block fits within ``budget_bytes``, descending into
     individual rows when a single row exceeds ``budget_bytes``.
 
     Parameters
@@ -133,8 +133,8 @@ class ManagedArray:
     is_chunked
         Whether cubie may split this array along the ``"run"`` axis.
     array
-        Initial array reference, or ``None`` to start with a
-        placeholder array of zeros.
+        Array slot attribute (defaults to ``None``); cubie attaches
+        backing arrays through the :attr:`array` property.
     chunked_shape
         Per-chunk array shape assigned after GPU allocation, or
         ``None``.
@@ -702,9 +702,9 @@ class BaseArrayManager(ABC):
 
         Notes
         -----
-        Requests are queued under this manager's stream group so the
-        memory manager can size and chunk all arrays in the group
-        together when it processes the queue.
+        Cubie queues each request under this manager's stream group so
+        the memory manager can size and chunk all arrays in that group
+        together.
         """
         self._memory_manager.queue_request(self, request)
 
@@ -734,10 +734,12 @@ class BaseArrayManager(ABC):
         arr2
             Second array or ``None``.
         check_type
-            When ``True``, also require matching dtypes.
+            When ``True``, cubie also checks that both arrays have the
+            same dtype.
         shape_only
-            When ``True``, compare shape (and dtype if ``check_type``)
-            without comparing elements.
+            When ``True``, cubie compares only the shape (and dtype
+            when ``check_type`` is ``True``) without comparing
+            elements.
 
         Returns
         -------
@@ -821,9 +823,9 @@ class BaseArrayManager(ABC):
         -------
         Dict[str, bool]
             Mapping indicating whether each array exists on the target
-            container and matches its expected shape. ``None``
-            dimensions in the configured shape accept any length, and
-            zero-size arrays match when their rank agrees.
+            container and matches its expected shape. Cubie accepts any
+            length for ``None`` dimensions and accepts zero-size arrays
+            when their rank matches.
 
         Raises
         ------
@@ -936,9 +938,9 @@ class BaseArrayManager(ABC):
         When ``new_array`` matches the slot dtype, cubie attaches it
         directly without copying and records its backing type. When its
         dtype differs, cubie casts it once into a new array. Because
-        cubie reads attached input arrays when a solve runs, modifying
-        a submitted array between solves changes what the next solve
-        integrates.
+        cubie reads attached input arrays when you run a solve, if you
+        modify a submitted array between solves, cubie uses the updated
+        values on the next solve.
         """
         if new_array is None:
             raise ValueError("New array is None")
@@ -1003,10 +1005,10 @@ class BaseArrayManager(ABC):
         """Reclaim loaned host buffers if ``owner`` was collected.
 
         When the loan owner is still alive, cubie drops the loan record
-        so the owner keeps its arrays exclusively and the next transfer
-        allocates fresh host buffers. When the owner has been garbage
-        collected, cubie returns the buffers to their host slots for
-        reuse.
+        so the owner keeps its arrays exclusively, and cubie allocates
+        fresh host buffers on the next transfer. When the owner has
+        been garbage collected, cubie returns the buffers to their host
+        slots for reuse.
         """
         if self._loan is None:
             return
@@ -1088,8 +1090,8 @@ class BaseArrayManager(ABC):
 
         Notes
         -----
-        Builds ``ArrayRequest`` objects for every slot queued for
-        reallocation, drops each slot's old device reference, and
+        Cubie builds an ``ArrayRequest`` for every slot queued for
+        reallocation, drops each slot's previous device reference, and
         submits the requests to the memory manager.
         """
         requests = {}

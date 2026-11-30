@@ -134,7 +134,7 @@ class OutputArrayContainer(ArrayContainer):
         ----------
         memory_type
             Backing memory label applied to each slot (``"pinned"``,
-            ``"host"``, or ``"memmap"``). Defaults to ``"pinned"``.
+            ``"host"``, or ``"memmap"``); the default is ``"pinned"``.
 
         Returns
         -------
@@ -171,7 +171,7 @@ class OutputArrays(BaseArrayManager):
     After a host solve completes, cubie hands the host output arrays to
     the returned :class:`~cubie.batchsolving.solveresult.SolveResult`.
     Those arrays remain intact for as long as you keep that result, so
-    later solves will not overwrite data you are still using.
+    cubie will not overwrite data you are still using on a later solve.
 
     When you run a solve with ``on_device=True``
     (``transfer_outputs=False``), cubie keeps the outputs on the GPU
@@ -337,8 +337,8 @@ class OutputArrays(BaseArrayManager):
     ) -> "OutputArrays":
         """Create an ``OutputArrays`` manager configured from a solver.
 
-        Sets expected output array shapes from the solver without
-        allocating GPU buffers.
+        Cubie reads the expected output array shapes from
+        ``solver_instance`` without allocating GPU buffers.
 
         Parameters
         ----------
@@ -491,10 +491,9 @@ class OutputArrays(BaseArrayManager):
         Notes
         -----
         On chunk 0, cubie ensures host output buffers exist before
-        copying. Only outputs active for the current solve are
-        transferred; when cubie splits a batch into chunks, each
-        transfer writes the slice for ``chunk_index`` along the run
-        axis.
+        copying. Cubie transfers only the outputs active for the
+        current solve; when cubie splits a batch into chunks, cubie
+        writes the slice for ``chunk_index`` along the run axis.
         """
         from_ = []
         to_ = []
@@ -538,13 +537,11 @@ class OutputArrays(BaseArrayManager):
 
         Because the host target may be a strided view (a chunk slice or
         a memmap), cubie writes completed blocks through strided
-        assignment rather than flattening. ``staging_blocks`` supplies
-        the block pairs, and the watcher trims each buffer to the host
-        block's shape because the device array may have extra run-axis
-        padding on the final chunk. Each block is submitted to the
-        writeback watcher with its own event so the watcher copies it
-        into the host target and releases the buffer once the transfer
-        lands.
+        assignment rather than flattening. Cubie iterates over block
+        pairs from ``staging_blocks`` and submits each block with its
+        CUDA event to the writeback watcher, which trims any extra
+        run-axis padding, copies the data to the host target, and
+        releases the buffer once the transfer completes.
         """
         dtype = host_array.dtype
         for device_block, host_block in staging_blocks(
@@ -578,7 +575,7 @@ class OutputArrays(BaseArrayManager):
                 raise
 
     def wait_pending(self, timeout: Optional[float] = None) -> None:
-        """Wait for pending staged host writebacks to finish.
+        """Wait for pending background host output copies to finish.
 
         Parameters
         ----------
@@ -587,9 +584,9 @@ class OutputArrays(BaseArrayManager):
 
         Notes
         -----
-        Waits only for background writeback tasks from staged
-        transfers. Synchronize the CUDA stream separately to wait for
-        direct pinned transfers.
+        Cubie waits only for background host copies here. If you also
+        want to wait for direct GPU stream copies, you should
+        synchronise the CUDA stream separately.
         """
         self._watcher.wait_all(timeout=timeout)
 

@@ -103,7 +103,7 @@ class InputArrayContainer(ArrayContainer):
         ----------
         memory_type
             Backing memory label applied to each slot (``"pinned"``,
-            ``"host"``, or ``"memmap"``). Defaults to ``"pinned"``.
+            ``"host"``, or ``"memmap"``); the default is ``"pinned"``.
 
         Returns
         -------
@@ -140,13 +140,14 @@ class InputArrays(BaseArrayManager):
     shape and precision, cubie reads from it directly without making a
     copy. If the dtype, memory layout, or shape does not match, cubie
     copies or casts the array before solving. Because cubie reads from
-    your attached input arrays when a solve runs, modifying an array
-    you already passed changes what the next solve integrates.
+    your attached input arrays when you run a solve, if you modify an
+    array you already passed, cubie uses the updated values on the next
+    solve.
 
     When you pass a CUDA device array whose shape and dtype match the
     solver's expectations, cubie runs on it directly on the GPU without
-    copying from the host. Device inputs require the batch to fit on
-    the GPU in a single chunk.
+    copying from the host. You can use device inputs only when your
+    batch fits on the GPU in a single chunk.
 
     Parameters
     ----------
@@ -248,8 +249,9 @@ class InputArrays(BaseArrayManager):
 
         When you pass a CUDA device array, cubie attaches it directly
         as the kernel input without allocating a managed device buffer
-        or copying from the host. Supplying a slot's own managed device
-        buffer back leaves it in place without re-uploading.
+        or copying from the host. If you pass a slot's own managed
+        device buffer back, cubie leaves it in place without
+        re-uploading it.
         """
         self.update_from_solver(solver_instance)
         if self._fast_path_update(
@@ -372,8 +374,9 @@ class InputArrays(BaseArrayManager):
     def initial_values(self) -> ArrayTypes:
         """Return the initial-value array used in the last run.
 
-        Returns the caller's CUDA device array when initial values were
-        supplied on the device, or the host array otherwise.
+        When you pass initial values as a CUDA device array, cubie
+        returns that device array; otherwise cubie returns the host
+        array.
         """
         return self._device_inputs.get(
             "initial_values", self.host.initial_values.array
@@ -383,8 +386,8 @@ class InputArrays(BaseArrayManager):
     def parameters(self) -> ArrayTypes:
         """Return the parameter array used in the last run.
 
-        Returns the caller's CUDA device array when parameters were
-        supplied on the device, or the host array otherwise.
+        When you pass parameters as a CUDA device array, cubie returns
+        that device array; otherwise cubie returns the host array.
         """
         return self._device_inputs.get(
             "parameters", self.host.parameters.array
@@ -418,9 +421,9 @@ class InputArrays(BaseArrayManager):
     ) -> "InputArrays":
         """Create an ``InputArrays`` manager configured from a solver.
 
-        Imports expected shapes for initial values, parameters, and
-        driver coefficients from the solver without allocating GPU
-        buffers.
+        Cubie reads the expected shapes for initial values, parameters,
+        and driver coefficients from ``solver_instance`` without
+        allocating GPU buffers.
 
         Parameters
         ----------
@@ -496,8 +499,9 @@ class InputArrays(BaseArrayManager):
 
         Notes
         -----
-        Skips empty host arrays. When cubie splits a batch into chunks,
-        copies the slice for ``chunk_index`` along the run axis.
+        Cubie skips empty host arrays. When cubie splits a batch into
+        chunks, cubie copies only the slice for ``chunk_index`` along
+        the run axis.
         """
         if stream is None:
             stream = self._memory_manager.get_stream(self)
@@ -546,13 +550,12 @@ class InputArrays(BaseArrayManager):
     ) -> None:
         """Stage one non-pinned input through pooled pinned buffers.
 
-        The host source may be a strided view (a chunk slice or a
-        memmap) whose run extent is smaller than the device array's on
-        the final chunk, so each block is copied into its buffer with
-        shape-aware indexing; a flat copy would misalign the runs.
-        Blocks come from ``staging_blocks``. Each block's buffer is
-        handed to the transfer watcher with its own event, so it
-        returns to the pool as soon as its copy lands on the device.
+        Because a chunk slice or memmap view can have fewer runs than
+        the device array on the final chunk, cubie copies each block
+        from ``staging_blocks`` with shape-aware indexing rather than
+        flattening. Cubie submits each block and its CUDA event to the
+        transfer watcher, which releases the buffer back to the pool
+        once the copy finishes.
         """
         dtype = host_array.dtype
         for device_block, host_block in staging_blocks(
@@ -588,7 +591,7 @@ class InputArrays(BaseArrayManager):
                 raise
 
     def wait_pending(self, timeout: Optional[float] = None) -> None:
-        """Wait for pending staged transfer releases to finish.
+        """Wait for pending background input copies to finish.
 
         Parameters
         ----------
@@ -597,8 +600,9 @@ class InputArrays(BaseArrayManager):
 
         Notes
         -----
-        Waits only for background staging-buffer releases. Synchronize
-        the CUDA stream separately to wait for direct pinned transfers.
+        Cubie waits only for background copies here. If you also want
+        to wait for direct GPU stream copies, you should synchronise
+        the CUDA stream separately.
         """
         self._transfer_watcher.wait_all(timeout=timeout)
 
