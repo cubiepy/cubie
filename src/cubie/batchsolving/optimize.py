@@ -281,7 +281,7 @@ def _multiprocessors_filled(
     blocksize
         Threads per block.
     runs
-        Runs in the launch; pass ``None`` to count every SM.
+        Runs in the launch; ``None`` counts every SM.
     hardware
         The device's SM count.
     """
@@ -317,7 +317,7 @@ def default_launch(
     hardware
         The device's L2 size, SM count and instruction cache.
     runs
-        Runs in the launch; pass ``None`` to count every SM as filled.
+        Runs in the launch; ``None`` counts every SM as filled.
 
     Returns
     -------

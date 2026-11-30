@@ -178,21 +178,17 @@ Cubie returns each output in the ``SolveResult`` as a NumPy array, indexed
 by time (or summary window) first, then variable, then run:
 
 ``state`` and ``observables``
-   The state and observable trajectories. When ``"time"`` is also in
-   ``output_types``, ``state`` includes a trailing time column; use
-   ``time_domain_array`` when you want the state and observable values
-   without the time column.
+   The state and observable trajectories.
 
 ``time_domain_array``
-   The states (without the time column) followed by the observables, in
-   one array. Read ``time_domain_legend`` for the label of each variable
-   index.
+   The states followed by the observables, in one array. You can read
+   ``time_domain_legend`` for the label of each variable index.
 
 ``time``
    The time of each saved point, one column per run.
 
 ``summaries_array``
-   Every summary metric, one row per summary window. Read
+   Every summary metric, one row per summary window. You can read
    ``summaries_legend`` for the label of each summary index, such as
    ``"x mean"``.
 
@@ -200,13 +196,13 @@ by time (or summary window) first, then variable, then run:
    The solver work between saved points, as described above.
 
 ``status_codes`` and ``status_messages``
-   One status word per run, ``0`` for success. Look up a failed run's
-   index in ``status_messages`` to see the names of its status codes; see
-   :doc:`/troubleshooting`.
+   One status word per run, ``0`` for success. You can look up a failed
+   run's index in ``status_messages`` to see the names of its status
+   codes; see :doc:`/troubleshooting`.
 
 ``parameter_legend`` and ``fixed_parameter_values``
    Cubie sorts the swept parameters by name, so the same row number can
-   belong to different parameters in two batches. Read
+   belong to different parameters in two batches. You can read
    ``parameter_legend`` for the name of the parameter in each row, and
    ``fixed_parameter_values`` for the value of each parameter that cubie
    held constant across the batch.
@@ -242,7 +238,7 @@ arrays instead:
    result.stream.synchronize()      # the outputs are ready after this
    device_state = result.state      # GPU array, no host copy made
 
-Keep these points in mind:
+A few points to keep in mind:
 
 - Cubie returns from the solve without waiting for the GPU. You can queue more work
   on ``result.stream`` straight away; to read the outputs on the host,

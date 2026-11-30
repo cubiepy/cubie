@@ -115,8 +115,9 @@ Step 4: Add a forcing signal (driver)
 
 Real experiments force their systems. A *driver* is a time-dependent
 input; here we drive the oscillator with a sampled signal, as if
-replaying a measurement. Pass a :class:`~cubie.DriverSamples` mapping
-each driver name to its array of samples, along with the sample times:
+replaying a measurement. You can pass a :class:`~cubie.DriverSamples`
+mapping each driver name to its array of samples, along with the sample
+times:
 
 .. code-block:: python
 

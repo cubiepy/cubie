@@ -40,8 +40,8 @@ keyed by name:
        duration=100.0,
    )
 
-Use a single value for anything that stays the same across every run, and
-a list or array of values for anything you want to vary. If you already
+You can give a single value for anything that stays the same across
+every run, and a list or array of values for anything you want to vary. If you already
 gave a default value when you created the system and don't want to change
 it, you can leave it out, like ``y`` above. If you want to start every
 trajectory from the system's defaults, you can omit ``initial_values`` or
@@ -59,8 +59,8 @@ Arrays
 
 If you want to skip the overhead of building grids from dicts or are
 generating values programmatically, you can pass NumPy arrays instead.
-Arrange each array with shape ``(n_variables, n_runs)`` and its rows in
-alphabetical order by variable name. If you build the array with
+You lay out each array with shape ``(n_variables, n_runs)`` and its rows
+in alphabetical order by variable name. If you build the array with
 ``dtype=solver.precision``, cubie uses it without converting its data
 type first.
 
@@ -125,7 +125,7 @@ Device arrays
 
 If you are already working on the GPU and want to skip copying inputs
 from host memory, you can pass GPU arrays (Numba or CuPy device arrays)
-directly. Give them the same ``(n_variables, n_runs)`` layout as host
+directly. You give them the same ``(n_variables, n_runs)`` layout as host
 arrays and match ``solver.precision``. Your batch must fit on the GPU in
 one chunk when you pass device inputs. You can pair device inputs with
 ``on_device=True`` to keep an entire solve and post-processing pipeline
@@ -144,7 +144,10 @@ Combining values into runs
 --------------------------
 
 When you pass arrays of values in dicts, cubie builds the batch of runs
-in one of two ways, controlled by ``grid_type``.
+in one of two ways, controlled by ``grid_type``. When you pass NumPy
+arrays directly instead of dicts, cubie always pairs their columns run
+for run regardless of ``grid_type``, and repeats a single-column array
+across every run.
 
 Combinatorial grids
 ~~~~~~~~~~~~~~~~~~~

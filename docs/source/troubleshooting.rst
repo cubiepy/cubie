@@ -20,12 +20,12 @@ Failed Runs
 -----------
 
 When a run fails, cubie stops integrating it, fills its output with NaN,
-and records why in ``result.status_messages``. Look up the failed run's
-index in that dict to see the status codes cubie set for it; cubie can
-set more than one for a run. In an adaptive solve, cubie retries a failed
-implicit solve with a smaller step, so you will usually see the Newton and
-linear-solver codes together with ``STEP_TOO_SMALL``. In a fixed-step
-solve, cubie ends the run at the first failed step.
+and records why in ``result.status_messages``. You can look up the failed
+run's index in that dict to see the status codes cubie set for it; cubie
+can set more than one for a run. In an adaptive solve, cubie retries a
+failed implicit solve with a smaller step, so you will usually see the
+Newton and linear-solver codes together with ``STEP_TOO_SMALL``. In a
+fixed-step solve, cubie ends the run at the first failed step.
 
 ``STEP_TOO_SMALL``
 ~~~~~~~~~~~~~~~~~~
@@ -39,7 +39,7 @@ Cubie needed a step smaller than ``dt_min`` to meet your tolerances.
 - Loosen ``rtol`` and ``atol``; see :doc:`/user_guide/using_the_solver/configuration`.
 - Use double precision for tolerances much below ``1e-6``. In single
   precision, cubie works with about seven significant digits, so it cannot
-  meet tighter tolerances. Pass ``precision=np.float64`` to
+  meet tighter tolerances; you can pass ``precision=np.float64`` to
   ``create_ODE_system``, or to ``solve_ivp`` when you give it the equations
   directly.
 
@@ -86,9 +86,9 @@ settings.
 ~~~~~~~~~~~~~~~~~~~~~~
 
 Cubie stopped a BiCGSTAB linear solve before it converged, because of a
-numerical breakdown in BiCGSTAB. Use a different
-``linear_correction_type``, such as ``"lu"``; see
-:doc:`/user_guide/using_the_solver/configuration`.
+numerical breakdown in BiCGSTAB. You can switch to a different
+``linear_correction_type``, such as ``"lu"`` (see
+:doc:`/user_guide/using_the_solver/configuration`).
 
 ``DAE_INITIALISATION_FAILED``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

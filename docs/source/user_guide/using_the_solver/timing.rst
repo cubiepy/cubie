@@ -281,8 +281,7 @@ If you give an adaptive controller only some of ``dt``, ``dt_min`` and
 values you set:
 
 - If you give ``dt`` without one or both bounds, cubie sets a wide
-  window around ``dt`` (six orders of magnitude below for ``dt_min``,
-  three orders of magnitude above for ``dt_max``).
+  window around ``dt`` for the missing bounds.
 - If you give only ``dt_min`` or only ``dt_max``, cubie keeps the
   default for the other bound unless your value crosses it, in which
   case cubie widens the other bound to stay clear of yours.

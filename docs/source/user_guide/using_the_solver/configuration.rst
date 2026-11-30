@@ -134,7 +134,7 @@ together, and how cubie fills in the ones you leave out.
     mean of ``dt_min`` and ``dt_max`` when the state or its derivative
     has a norm of ``starting_step_zero_norm`` or less. Cubie caps the
     refined estimate at ``starting_step_max_growth`` times that first
-    guess. If you want a smaller starting step estimate, lower
+    guess. If you want a smaller starting step estimate, you can lower
     ``starting_step_target``.
 
     - Defaults: ``starting_step_state_fraction=0.01``,
@@ -153,7 +153,8 @@ Tuning the step controller
       error estimate)
 
 Cubie sets its own defaults for the options below per algorithm, so
-treat them as expert tuning.
+you can leave them unset unless you are tuning a method for your
+problem.
 
 **min_step_shrink** / **max_step_growth** — bounds on how much cubie changes the step size from one step to the next.
 
@@ -199,7 +200,7 @@ treat them as expert tuning.
     Newton solve takes more iterations than this. Cubie doesn't stop
     the Newton solve at this count.
 
-    - Default: ``20``
+    - Default: ``5``
 
 Tuning the implicit solvers
 ---------------------------
@@ -298,10 +299,10 @@ Linear solver options:
 **preconditioner_order** — the number of terms in the preconditioner's series.
     Cubie computes one Jacobian product per term each time it applies
     the preconditioner. Extra terms save linear iterations only while
-    the series converges, so use a low order on a system with large
-    off-diagonal Jacobian entries. If you choose ``"neumann"``, set
-    ``preconditioner_order`` to at least ``1``. With ``"jacobi"`` at
-    order ``0``, cubie performs a plain diagonal solve.
+    the series converges, so you should use a low order on a system with
+    large off-diagonal Jacobian entries. If you choose ``"neumann"``,
+    you need to set ``preconditioner_order`` to at least ``1``. With
+    ``"jacobi"`` at order ``0``, cubie performs a plain diagonal solve.
 
     - Default: ``2`` for ``"neumann"``, ``0`` for ``"jacobi"``
 
@@ -407,12 +408,12 @@ Precision and compilation
       you haven't set it
 
 **nsz** / **contract** / **arcp** / **afn** / **reassoc** / **ftz** — the compiler's fast-math flags.
-    Enable ``nsz`` to let the compiler ignore the sign of zero,
-    ``contract`` to let it fuse multiplies and adds, ``arcp`` to let it
+    When enabled, ``nsz`` lets the compiler ignore the sign of zero,
+    ``contract`` lets it fuse multiplies and adds, ``arcp`` lets it
     replace a division with a multiplication by the reciprocal, ``afn``
-    to let it use approximate ``log``, ``exp`` and ``pow``, ``reassoc``
-    to let it regroup chains of additions and multiplications, and
-    ``ftz`` to let it flush subnormal numbers to zero.
+    lets it use approximate ``log``, ``exp`` and ``pow``, ``reassoc``
+    lets it regroup chains of additions and multiplications, and ``ftz``
+    lets it flush subnormal numbers to zero.
 
     - Defaults: ``reassoc=False``; every other flag ``True``
 
@@ -474,12 +475,12 @@ See :doc:`/user_guide/advanced/memory` and
 :doc:`/user_guide/advanced/caching` for these options.
 
 **mem_proportion** — the share of VRAM this solver may use.
-    You can pass a number between ``0.0`` and ``1.0``. Proportions are
-    enforced when the memory manager is in ``"active"`` mode (call
-    ``cubie.default_memmgr.set_limit_mode("active")``, which applies to
-    every solver sharing ``default_memmgr``). With ``None``, cubie puts
-    the solver in the automatic pool and divides the remaining VRAM
-    equally between the solvers in that pool.
+    You can pass a number between ``0.0`` and ``1.0``. Cubie enforces
+    proportions when the memory manager is in ``"active"`` mode (you can
+    switch modes with ``cubie.default_memmgr.set_limit_mode("active")``,
+    which applies to every solver sharing ``default_memmgr``). With
+    ``None``, cubie puts the solver in the automatic pool and divides
+    the remaining VRAM equally between the solvers in that pool.
 
     - Default: ``None``
 
@@ -502,7 +503,7 @@ See :doc:`/user_guide/advanced/memory` and
       the shared cache root if you haven't set it
 
 **max_cache_entries** — the number of compiled kernels cubie keeps in each cache directory before it removes the least recently used one.
-    Set it to ``0`` to keep every kernel.
+    When set to ``0``, cubie keeps every kernel.
 
     - Default: the ``CUBIE_MAX_CACHE_ENTRIES`` environment variable, or
       ``0`` if you haven't set it

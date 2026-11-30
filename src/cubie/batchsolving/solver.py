@@ -236,9 +236,9 @@ def solve_ivp(
         parameter in alphabetical order by name (compiling every other
         parameter at its default). For a dict or a full-height array,
         cubie compiles any constant parameter directly into the GPU
-        code; see ``fix_constant_parameters``. Use ``None``, an empty
-        dict, or an empty 1D array to use the default parameters for
-        all runs.
+        code; see ``fix_constant_parameters``. With ``None``, an empty
+        dict, or an empty 1D array, cubie uses the default parameters
+        for all runs.
     drivers
         The :class:`~cubie.array_interpolator.DriverSamples` to
         interpolate during integration.
@@ -278,13 +278,13 @@ def solve_ivp(
     fix_constant_parameters : bool, default=True
         When ``True`` (default), cubie compiles parameters that stay
         constant across a batch directly into the GPU code so the
-        solve runs faster. Set to ``False`` to keep them in the GPU
+        solve runs faster. When ``False``, cubie keeps them in the GPU
         parameter array instead, avoiding recompilation when a
         constant value changes frequently between batches.
     **kwargs
         Additional keyword arguments passed to :class:`Solver`. Any
         system parameters passed as keyword arguments raise
-        ``KeyError``; pass them in ``parameters`` instead.
+        ``KeyError``; you should pass them in ``parameters`` instead.
 
     Returns
     -------
@@ -385,11 +385,11 @@ class Solver(DerivedValues):
         ``"verbose"``, ``"debug"``, ``None``, or ``"None"`` to disable
         timing.
     auto_performance : bool, default=True
-        Choose buffer locations, loop unrolling and launch residency
-        automatically for your system and GPU. Cubie never overrides
-        explicit ``unroll_*``, ``*_location`` or ``blocksize``
-        arguments. Turning this off returns those settings to their
-        declared defaults.
+        When ``True`` (default), cubie chooses buffer locations, loop
+        unrolling and launch residency automatically for your system
+        and GPU. Cubie never overrides explicit ``unroll_*``,
+        ``*_location`` or ``blocksize`` arguments. Turning this off
+        returns those settings to their declared defaults.
     **kwargs
         Any setting named in
         :class:`~cubie.batchsolving.solver_settings.SolverSettings`.
@@ -619,32 +619,33 @@ class Solver(DerivedValues):
             status codes with NaN. When ``False``, all trajectories are
             returned unchanged. Ignored when ``on_device=True``.
         on_device
-            When ``True``, skip the device-to-host copy of the output
-            arrays and return a :class:`DeviceSolveResult` holding the
-            solver's device output buffers plus the CUDA stream the
-            solve ran on; see Notes. Default ``False``.
+            When ``True``, cubie skips the device-to-host copy of the
+            output arrays and returns a :class:`DeviceSolveResult`
+            holding the solver's device output buffers plus the CUDA
+            stream the solve ran on; see Notes. Default ``False``.
         fix_constant_parameters
             When ``True`` (default), cubie compiles parameters that
             stay constant across a batch directly into the GPU code so
-            the solve runs faster. Set to ``False`` to keep them in the
-            GPU parameter array instead.
+            the solve runs faster. When ``False``, cubie keeps them in
+            the GPU parameter array instead.
         **kwargs
             Additional options forwarded to :meth:`update`. See
             :doc:`/user_guide/using_the_solver/configuration` for all
             options. Any system parameters passed as keyword arguments
-            raise ``KeyError``; pass them in ``parameters`` instead.
+            raise ``KeyError``; you should pass them in ``parameters``
+            instead.
 
         Returns
         -------
         SolveResult or DeviceSolveResult
             ``SolveResult`` owning the solve's host output buffers —
-            nothing is copied. Keep it alive while its data is needed:
-            once it is garbage collected the solver reuses the buffers
-            on its next run. ``as_numpy``, ``as_numpy_per_summary``,
-            and ``as_pandas`` build RAM representations on demand;
-            disk-backed results release their spill files on
-            ``close()`` or context exit. ``DeviceSolveResult`` when
-            ``on_device`` is ``True``.
+            nothing is copied. You must keep it alive while its data is
+            needed: once it is garbage collected, cubie reuses the
+            buffers on its next run. ``as_numpy``,
+            ``as_numpy_per_summary``, and ``as_pandas`` build RAM
+            representations on demand; disk-backed results release
+            their spill files on ``close()`` or context exit.
+            ``DeviceSolveResult`` when ``on_device`` is ``True``.
 
         Notes
         -----
@@ -763,14 +764,15 @@ class Solver(DerivedValues):
         Parameters
         ----------
         parameters
-            Parameter values as in :meth:`solve`. Compile the kernel
-            that a solve with the same parameters would use.
+            Parameter values as in :meth:`solve`. Cubie compiles the
+            kernel that a solve with the same parameters would use.
         fix_constant_parameters
             When ``True`` (default), cubie compiles constant parameters
-            directly into the GPU code. Set to ``False`` to keep them
-            in the GPU parameter array instead.
+            directly into the GPU code. When ``False``, cubie keeps
+            them in the GPU parameter array instead.
         optimize_candidates
-            Also compile the candidate kernels for :meth:`optimize`.
+            When ``True``, cubie also compiles the candidate kernels
+            for :meth:`optimize`.
         max_parallel
             Maximum compilations to run in parallel.
         **kwargs
@@ -848,11 +850,12 @@ class Solver(DerivedValues):
     def set_swept_parameters(self, names: Sequence[str]) -> None:
         """Set which parameters will change over the runs of a batch.
 
-        Call this before you pass :meth:`solve` an array that holds only
-        the varying parameters; a dict or a full-height array sets the
-        swept parameters itself. Names can be in any order, but the
-        array you pass must have its rows in parameter-name order. The
-        solver compiles every other parameter in at its default.
+        You can call this before passing :meth:`solve` an array that
+        holds only the varying parameters; a dict or a full-height
+        array sets the swept parameters automatically. Names can be in
+        any order, but the array you pass must have its rows in
+        parameter-name order. Cubie compiles every other parameter in
+        at its default.
 
         Parameters
         ----------
@@ -918,14 +921,16 @@ class Solver(DerivedValues):
             inputs. Only used when dict inputs trigger grid
             construction.
         apply
-            When ``True`` (default), apply the winner's configuration
-            to this solver. Set to ``False`` to return the report
-            without modifying the solver.
+            When ``True`` (default), cubie applies the winner's
+            configuration to this solver. When ``False``, cubie returns
+            the report without modifying the solver.
         verbose
-            Print per-candidate progress lines. Default ``True``.
+            When ``True`` (default), cubie prints per-candidate
+            progress lines.
         auto_size
-            Race a batch sized for ``target_ms`` solves at your
-            duration; ``False`` races your batch. Default ``True``.
+            When ``True`` (default), cubie races a batch sized for
+            ``target_ms`` solves at your duration; when ``False``,
+            cubie races your batch.
         waves
             Waves of the most concurrent candidate the batch starts
             at. Default ``5``.
@@ -935,10 +940,10 @@ class Solver(DerivedValues):
         max_parallel
             Maximum compilations to run in parallel.
         fix_constant_parameters
-            Compile in every dict entry and every row of a full-height
-            parameter array that holds one value, as :meth:`solve`
-            does, so the candidates race the kernel your solves use.
-            Default ``True``.
+            When ``True`` (default), cubie compiles in every dict entry
+            and every row of a full-height parameter array that holds
+            one value, as :meth:`solve` does, so the candidates race
+            the kernel your solves use.
 
         Returns
         -------
@@ -1015,15 +1020,19 @@ class Solver(DerivedValues):
         grid_type
             Grid strategy when dict inputs build a grid.
         apply
-            Apply the fastest settings to this solver. Default ``True``.
+            When ``True`` (default), cubie applies the fastest settings
+            to this solver.
         verbose
-            Print per-launch progress lines. Default ``True``.
+            When ``True`` (default), cubie prints per-launch progress
+            lines.
         force
-            Vary the settings you gave or applied earlier too.
+            When ``True``, cubie also varies the settings you gave or
+            applied earlier.
         auto_size
-            ``True`` optimizes at an automatically selected batch size
-            and duration to reduce runtime; ``False`` optimizes at your
-            given batch size and duration. Default ``True``.
+            When ``True`` (default), cubie optimizes at an
+            automatically selected batch size and duration to reduce
+            runtime; when ``False``, cubie optimizes at your given
+            batch size and duration.
         waves
             Waves of the launch with the most concurrent runs the
             ``auto_size`` batch starts at. Default ``5``.
@@ -1033,10 +1042,10 @@ class Solver(DerivedValues):
         max_parallel
             Maximum compilations to run in parallel.
         fix_constant_parameters
-            Compile in every dict entry and every row of a full-height
-            parameter array that holds one value, as :meth:`solve`
-            does, so the candidates race the kernel your solves use.
-            Default ``True``.
+            When ``True`` (default), cubie compiles in every dict entry
+            and every row of a full-height parameter array that holds
+            one value, as :meth:`solve` does, so the candidates race
+            the kernel your solves use.
 
         Returns
         -------
@@ -1574,7 +1583,8 @@ class Solver(DerivedValues):
 
         Notes
         -----
-        Updates the global time logger verbosity across cubie.
+        Cubie updates the global time logger verbosity across the
+        package.
         """
         self.update(time_logging_level=verbosity)
 

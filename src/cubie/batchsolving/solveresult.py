@@ -20,8 +20,8 @@ Published Classes
 Ownership
 ---------
 A :class:`SolveResult` takes ownership of the host buffers the solve
-wrote — nothing is copied. Keep the result object alive for as long as
-its data is needed: once it is garbage collected, the solver reuses
+wrote — nothing is copied. You must keep the result object alive for as
+long as its data is needed: once it is garbage collected, cubie reuses
 the buffers on its next run. Arrays extracted from a result are only
 valid while the result lives. Disk-backed (spilled) results release
 their files on :meth:`SolveResult.close`, on context-manager exit, or

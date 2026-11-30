@@ -225,8 +225,8 @@ class SolverSettings(_CubieConfigBase):
 class EffectiveSettings(SolverSettings):
     """Hold every setting in effect for a :class:`~cubie.Solver`.
 
-    Includes every value from :class:`SolverSettings` together with the
-    defaults and loop flags cubie resolved from them.
+    This record includes every value from :class:`SolverSettings`
+    together with the defaults and loop flags cubie resolved from them.
     """
 
     is_adaptive: Optional[bool] = None

@@ -55,27 +55,27 @@ passes them by matching their name to a key in ``parameters=``.
        output_types=["state", "time"],
    )
    t = result.time
-   y = result.time_domain_array
+   y = result.state
 
 Key changes:
 
-- Parameters by name: give the parameter values in a dict in
+- Parameters by name: you pass parameter values in a dict in
   ``parameters=``, keyed by your function's argument names, instead of in
   ``args=``. Cubie runs once for each value in the array.
-- Named starting values: give ``y0`` as a dict with an entry for each
-  state. Cubie sorts the state columns by name, so name the states ``y1``
-  and ``y2`` to keep SciPy's order.
-- Time: instead of ``t_span``, give the total integration time as
+- Named starting values: you pass ``y0`` as a dict with an entry for each
+  state. Cubie sorts the state columns by name, so you can name the states
+  ``y1`` and ``y2`` to keep SciPy's order.
+- Time: instead of ``t_span``, you give the total integration time as
   ``duration``, and a start time as ``t0`` if it isn't 0. Instead of
-  ``t_eval``, give the time between saved points as ``save_every``.
+  ``t_eval``, you give the time between saved points as ``save_every``.
   Without ``save_every``, cubie saves only the first and last points.
-- Cubie returns every run's results in one array, inside a
-  ``SolveResult``. Index the array by time first, then state, then run; see
-  :doc:`/user_guide/using_the_solver/results`. Add ``"time"`` to ``output_types`` to get
-  the time points.
-- If you supply arrays for several parameters or initial values, cubie runs
-  every combination of the supplied values by default. See
-  :doc:`/user_guide/using_the_solver/inputs` for the other options.
+- Results: cubie returns every run's results in one array, inside a
+  ``SolveResult``. You index the array by time first, then state, then run
+  (see :doc:`/user_guide/using_the_solver/results`). You can add ``"time"``
+  to ``output_types`` to record the time points.
+- Grid expansion: if you supply arrays for several parameters or initial
+  values, cubie runs every combination of the supplied values by default
+  (see :doc:`/user_guide/using_the_solver/inputs` for the other options).
 
 .. note::
 
@@ -96,10 +96,10 @@ only use arithmetic, maths functions such as ``np.sin`` or ``math.exp``,
 use:
 
 - ``while`` loops or list comprehensions.
-- NumPy array functions such as ``np.array`` or ``np.zeros``. Return the
-  derivatives as a list or a tuple.
-- Variables defined outside your function. Add them as arguments and give
-  their values in ``parameters=``.
+- NumPy array functions such as ``np.array`` or ``np.zeros``. Your
+  function should return the derivatives as a list or a tuple.
+- Variables defined outside your function. Instead, you add them as
+  arguments and pass their values in ``parameters=``.
 - Anything that isn't maths, such as printing or reading files.
 
 Method names
