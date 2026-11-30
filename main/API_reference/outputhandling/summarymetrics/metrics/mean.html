@@ -197,22 +197,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../../register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4 current"><a class="current reference internal" href="#">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -269,32 +272,35 @@
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.mean.Mean">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.summarymetrics.mean.</span></span><span class="sig-name descname"><span class="pre">Mean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/mean.html#Mean"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.mean.Mean" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></p>
-<p>Summary metric that calculates the arithmetic mean of a variable.</p>
+<p>Compute the arithmetic mean of sampled values in each window.</p>
+<p>You can request this metric by including <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> in
+<code class="docutils literal notranslate"><span class="pre">output_types</span></code>.</p>
 <p class="rubric">Notes</p>
-<p>The metric uses a single buffer slot per variable to accumulate the sum
-of values and divides by the number of integration steps when the results
-are saved.</p>
+<p>Uses one buffer slot per variable to accumulate the running sum,
+then divides by the sample count when saving each window.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.mean.Mean.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/mean.html#Mean.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.mean.Mean.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialise the Mean summary metric with fixed buffer sizes.</p>
+<dd><p>Initialise the Mean summary metric.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>precision</strong> – Floating-point dtype for metric calculations.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.mean.Mean.build">
 <span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MetricFuncCache</span></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/mean.html#Mean.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.mean.Mean.build" title="Link to this definition"></a></dt>
-<dd><p>Generate CUDA device functions for mean value calculation.</p>
+<dd><p>Compile CUDA device functions for the arithmetic mean.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Cache containing the device update and save callbacks.</p>
+<dd class="field-odd"><p>Container with compiled <code class="docutils literal notranslate"><span class="pre">update_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">save_fn</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>MetricFuncCache</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>The update callback accumulates the running sum while the save
-callback divides by <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> and resets the buffer.</p>
 </dd></dl>
 
 </dd></dl>

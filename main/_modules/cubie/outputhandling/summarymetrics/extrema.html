@@ -194,22 +194,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -288,18 +291,27 @@
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html#cubie.outputhandling.summarymetrics.extrema.Extrema">[docs]</a>
 <span class="nd">@register_metric</span><span class="p">(</span><span class="n">summary_metrics</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Extrema</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Summary metric that tracks both maximum and minimum values.</span>
+<span class="w">    </span><span class="sd">"""Internal combined implementation for ``"max"`` and ``"min"``.</span>
+
+<span class="sd">    Cubie substitutes this class automatically when you request both</span>
+<span class="sd">    ``"max"`` and ``"min"`` together, sharing one pass and writing</span>
+<span class="sd">    ``[max, min]`` under those headings.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Uses two buffer slots: buffer[0] for maximum and buffer[1] for minimum.</span>
-<span class="sd">    Outputs two values in the same order.</span>
+<span class="sd">    Uses two buffer slots per variable: ``[running_max, running_min]``.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="Extrema.__init__">
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html#cubie.outputhandling.summarymetrics.extrema.Extrema.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the Extrema summary metric."""</span>
+<span class="w">        </span><span class="sd">"""Initialise the Extrema summary metric.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        precision</span>
+<span class="sd">            Floating-point dtype for metric calculations.</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">name</span><span class="o">=</span><span class="s2">"extrema"</span><span class="p">,</span>
             <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
@@ -313,17 +325,12 @@
 <div class="viewcode-block" id="Extrema.build">
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html#cubie.outputhandling.summarymetrics.extrema.Extrema.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MetricFuncCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Generate CUDA device functions for extrema calculation.</span>
+<span class="w">        </span><span class="sd">"""Compile CUDA device functions for combined extrema.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        MetricFuncCache</span>
-<span class="sd">            Cache containing the device update and save callbacks.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        The update callback maintains both max and min while the save callback</span>
-<span class="sd">        writes both results and resets the buffers.</span>
+<span class="sd">            Container with compiled ``update_fn`` and ``save_fn``.</span>
 <span class="sd">        """</span>
 
         <span class="n">precision</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">precision</span>
@@ -344,23 +351,19 @@
             <span class="n">current_index</span><span class="p">,</span>
             <span class="n">customisable_variable</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Update the running maximum and minimum with a new value.</span>
+<span class="w">            </span><span class="sd">"""Update the running maximum and minimum with a sample.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            value</span>
-<span class="sd">                float. New value to compare against current extrema.</span>
+<span class="sd">                Sampled state or observable value.</span>
 <span class="sd">            buffer</span>
-<span class="sd">                device array. Storage for [max, min] values.</span>
+<span class="sd">                Per-variable working slice storing</span>
+<span class="sd">                ``[running_max, running_min]``.</span>
 <span class="sd">            current_index</span>
-<span class="sd">                int. Current integration step index (unused).</span>
+<span class="sd">                0-based global summary-sample counter (unused).</span>
 <span class="sd">            customisable_variable</span>
-<span class="sd">                int. Metric parameter placeholder (unused).</span>
-
-<span class="sd">            Notes</span>
-<span class="sd">            -----</span>
-<span class="sd">            Updates ``buffer[0]`` (max) if value exceeds it, and</span>
-<span class="sd">            ``buffer[1]`` (min) if value is less than it.</span>
+<span class="sd">                Metric parameter placeholder (unused).</span>
 <span class="sd">            """</span>
             <span class="k">if</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
                 <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
@@ -382,23 +385,19 @@
             <span class="n">summarise_every</span><span class="p">,</span>
             <span class="n">customisable_variable</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Save both extrema to output and reset the buffers.</span>
+<span class="w">            </span><span class="sd">"""Write the window extrema and reset both sentinels.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            buffer</span>
-<span class="sd">                device array. Buffer containing [max, min] values.</span>
+<span class="sd">                Per-variable working slice storing</span>
+<span class="sd">                ``[running_max, running_min]``.</span>
 <span class="sd">            output_array</span>
-<span class="sd">                device array. Output location for [max, min] values.</span>
+<span class="sd">                Per-variable output slice for ``[max, min]``.</span>
 <span class="sd">            summarise_every</span>
-<span class="sd">                int. Number of steps between saves (unused).</span>
+<span class="sd">                Number of samples collected in the window (unused).</span>
 <span class="sd">            customisable_variable</span>
-<span class="sd">                int. Metric parameter placeholder (unused).</span>
-
-<span class="sd">            Notes</span>
-<span class="sd">            -----</span>
-<span class="sd">            Saves max to ``output_array[0]`` and min to ``output_array[1]``,</span>
-<span class="sd">            then resets buffers to their sentinel values.</span>
+<span class="sd">                Metric parameter placeholder (unused).</span>
 <span class="sd">            """</span>
             <span class="n">output_array</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
             <span class="n">output_array</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>

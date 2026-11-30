@@ -197,22 +197,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../../register_metric.html">register_metric</a></li>
 <li class="toctree-l4 current"><a class="current reference internal" href="#">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -269,93 +272,89 @@
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.summarymetrics.metrics.</span></span><span class="sig-name descname"><span class="pre">SummaryMetric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buffer_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit_modification</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'[unit]'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_summaries_every</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/metrics.html#SummaryMetric"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code></p>
-<p>Abstract base class for summary metrics.</p>
+<p>Abstract base class for CUDA summary metrics.</p>
+<p>You can define a custom GPU summary metric by subclassing this
+class, implementing <code class="xref py py-meth docutils literal notranslate"><span class="pre">build()</span></code>, and decorating the subclass
+with <code class="xref py py-func docutils literal notranslate"><span class="pre">register_metric()</span></code> so cubie recognises its <code class="docutils literal notranslate"><span class="pre">name</span></code> in
+<code class="docutils literal notranslate"><span class="pre">output_types</span></code>.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">buffer_size</span></span></dt>
-<dd><p>int or Callable. Memory required per metric buffer entry. Parameterised
-metrics should supply a callable that accepts the metric parameter.</p>
+<dd><p>Number of working buffer slots per variable, or a callable
+<code class="docutils literal notranslate"><span class="pre">f(n)</span></code> for a parameterised metric requested as <code class="docutils literal notranslate"><span class="pre">name[n]</span></code>.</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">output_size</span></span></dt>
-<dd><p>int or Callable. Memory required for persisted metric results.</p>
+<dd><p>Number of output elements per variable, or a callable <code class="docutils literal notranslate"><span class="pre">f(n)</span></code>
+for a parameterised metric requested as <code class="docutils literal notranslate"><span class="pre">name[n]</span></code>.</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">name</span></span></dt>
-<dd><p>str. Identifier used in registries and configuration strings.</p>
+<dd><p>String identifier used in <code class="docutils literal notranslate"><span class="pre">output_types</span></code> and the registry.</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">unit_modification</span></span></dt>
-<dd><p>str. Format string for unit modification in legends.</p>
+<dd><p>Unit template for summary legends, using <code class="docutils literal notranslate"><span class="pre">&quot;[unit]&quot;</span></code> as the
+variable-unit placeholder.</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">output_names</span></span></dt>
-<dd><p>Optional[list[str]]. Declared column headings for each output
-element, in output order. <code class="docutils literal notranslate"><span class="pre">None</span></code> falls back to the registry’s
-default naming (the metric name for a single output, or
-<code class="docutils literal notranslate"><span class="pre">{name}_{i+1}</span></code> for each element of a multi-output metric).</p>
+<dd><p>Column headings for each output element in output order, or
+<code class="docutils literal notranslate"><span class="pre">None</span></code> to use <code class="docutils literal notranslate"><span class="pre">name</span></code> (single output) or numbered headings
+<code class="docutils literal notranslate"><span class="pre">{name}_1</span></code>, <code class="docutils literal notranslate"><span class="pre">{name}_2</span></code>, … (multiple outputs).</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">update_fn</span></span></dt>
-<dd><p>Callable. Compiled CUDA device update function for the metric.</p>
+<dd><p>Compiled CUDA device function called at each summary sample.</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">save_fn</span></span></dt>
-<dd><p>Callable. Compiled CUDA device save function for the metric.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">sample_summaries_every</span></span></dt>
-<dd><p>Time interval between summary metric samples. Defaults to 0.01.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">precision</span></span></dt>
-<dd><p>Numerical precision for metric calculations. Defaults to np.float32.</p>
+<dd><p>Compiled CUDA device function called at the end of each window.</p>
 </dd></dl>
 
 <p class="rubric">Notes</p>
-<p>Subclasses must implement <code class="xref py py-meth docutils literal notranslate"><span class="pre">build()</span></code> to provide CUDA device callbacks
-with the signatures <code class="docutils literal notranslate"><span class="pre">update(value,</span> <span class="pre">buffer,</span> <span class="pre">current_index,</span>
-<span class="pre">customisable_variable)</span></code> and <code class="docutils literal notranslate"><span class="pre">save(buffer,</span> <span class="pre">output_array,</span> <span class="pre">summarise_every,</span>
-<span class="pre">customisable_variable)</span></code>. Metrics need to be imported only after the global
-registry has been created so that decoration registers the implementation.</p>
+<p>Your <code class="xref py py-meth docutils literal notranslate"><span class="pre">build()</span></code> method must return a <code class="xref py py-class docutils literal notranslate"><span class="pre">MetricFuncCache</span></code>
+whose device functions have the signatures
+<code class="docutils literal notranslate"><span class="pre">update(value,</span> <span class="pre">buffer,</span> <span class="pre">current_index,</span> <span class="pre">customisable_variable)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">save(buffer,</span> <span class="pre">output_array,</span> <span class="pre">summarise_every,</span>
+<span class="pre">customisable_variable)</span></code>.</p>
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buffer_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit_modification</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'[unit]'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_summaries_every</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/metrics.html#SummaryMetric.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Initialise core metadata for a summary metric.</p>
+<dd><p>Initialise metadata and compile settings for a metric.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>buffer_size</strong> – int or Callable. Buffer footprint or callable that accepts the
-metric parameter.</p></li>
-<li><p><strong>output_size</strong> – int or Callable. Output footprint or callable that accepts the
-metric parameter.</p></li>
-<li><p><strong>name</strong> – str. Identifier used for registration.</p></li>
-<li><p><strong>unit_modification</strong> – str. Format string for unit modification in legends.
-Use “[unit]” as placeholder. Defaults to “[unit]”.</p></li>
-<li><p><strong>sample_summaries_every</strong> – float. Time interval between summary metric samples. Defaults
-to 0.01.</p></li>
-<li><p><strong>precision</strong> – PrecisionDType. Numerical precision for metric calculations.
-Defaults to np.float32.</p></li>
-<li><p><strong>output_names</strong> – Optional[list[str]]. Column headings for each output element,
-in output order. <code class="docutils literal notranslate"><span class="pre">None</span></code> (the default) falls back to the
-registry’s default naming.</p></li>
+<li><p><strong>buffer_size</strong> – Number of per-variable working slots, or a callable
+accepting the integer metric parameter.</p></li>
+<li><p><strong>output_size</strong> – Number of per-variable output elements, or a callable
+accepting the integer metric parameter.</p></li>
+<li><p><strong>name</strong> – String identifier used for registration and
+<code class="docutils literal notranslate"><span class="pre">output_types</span></code>.</p></li>
+<li><p><strong>precision</strong> – Floating-point dtype for metric calculations.</p></li>
+<li><p><strong>unit_modification</strong> – Unit template for summary legends, with <code class="docutils literal notranslate"><span class="pre">&quot;[unit]&quot;</span></code> as
+placeholder. Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;[unit]&quot;</span></code>.</p></li>
+<li><p><strong>sample_summaries_every</strong> – Time interval between summary samples. Defaults to
+<code class="docutils literal notranslate"><span class="pre">0.01</span></code>.</p></li>
+<li><p><strong>output_names</strong> – Column headings for each output element in output order, or
+<code class="docutils literal notranslate"><span class="pre">None</span></code> to use default naming.</p></li>
 </ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">output_names</span></code> is provided with a fixed integer
+    <code class="docutils literal notranslate"><span class="pre">output_size</span></code> and their lengths differ.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -363,34 +362,34 @@ registry’s default naming.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MetricFuncCache</span></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/metrics.html#SummaryMetric.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Generate CUDA device functions for the metric.</p>
+<dd><p>Compile and return the metric’s CUDA device functions.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Cache containing device update and save functions compiled for
-CUDA execution.</p>
+<dd class="field-odd"><p>Container holding <code class="docutils literal notranslate"><span class="pre">update_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">save_fn</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>MetricFuncCache</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Implementations must return functions with the signatures
-<code class="docutils literal notranslate"><span class="pre">update(value,</span> <span class="pre">buffer,</span> <span class="pre">current_index,</span> <span class="pre">customisable_variable)</span></code> and
-<code class="docutils literal notranslate"><span class="pre">save(buffer,</span> <span class="pre">output_array,</span> <span class="pre">summarise_every,</span> <span class="pre">customisable_variable)</span></code>.
-Each callback needs <code class="docutils literal notranslate"><span class="pre">&#64;cuda.jit(...,</span> <span class="pre">device=True,</span> <span class="pre">inline=True)</span></code>
-decoration supporting both single- and double-precision input.</p>
+<p>Both callbacks should be decorated with
+<code class="docutils literal notranslate"><span class="pre">&#64;cuda.jit(device=True,</span> <span class="pre">inline=True,</span> <span class="pre">**self.jit_kwargs)</span></code> and
+use the signatures
+<code class="docutils literal notranslate"><span class="pre">update(value,</span> <span class="pre">buffer,</span> <span class="pre">current_index,</span> <span class="pre">customisable_variable)</span></code>
+and <code class="docutils literal notranslate"><span class="pre">save(buffer,</span> <span class="pre">output_array,</span> <span class="pre">summarise_every,</span>
+<span class="pre">customisable_variable)</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></dt>
-<dd><p>CUDA device save function for the metric.</p>
+<dd><p>Return the compiled CUDA device save function.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></dt>
-<dd><p>CUDA device update function for the metric.</p>
+<dd><p>Return the compiled CUDA device update function.</p>
 </dd></dl>
 
 </dd></dl>

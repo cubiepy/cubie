@@ -194,22 +194,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -290,20 +293,32 @@
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html#cubie.outputhandling.summarymetrics.negative_peaks.NegativePeaks">[docs]</a>
 <span class="nd">@register_metric</span><span class="p">(</span><span class="n">summary_metrics</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">NegativePeaks</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Summary metric that records the indices of detected negative peaks.</span>
+<span class="w">    </span><span class="sd">"""Record the sample indices of up to ``n`` local minima per window.</span>
+
+<span class="sd">    When you request this metric, pass the maximum number of negative</span>
+<span class="sd">    peaks per window in square brackets, such as</span>
+<span class="sd">    ``output_types=["negative_peaks[5]"]``. Cubie returns ``n``</span>
+<span class="sd">    columns per variable (``"negative_peaks"`` when ``n == 1``, or</span>
+<span class="sd">    ``"negative_peaks_1"`` through ``"negative_peaks_n"`` when</span>
+<span class="sd">    ``n &gt; 1``), with ``0`` in unused slots.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The buffer stores the previous value, the last different value, a</span>
-<span class="sd">    peak counter, and slots for the recorded negative peak indices. The</span>
-<span class="sd">    algorithm assumes ``0.0`` does not occur in valid data so it can</span>
-<span class="sd">    serve as an initial sentinel.</span>
+<span class="sd">    Uses ``3 + n`` buffer slots per variable: ``[prev, last_different,</span>
+<span class="sd">    peak_counter, peak_1, ..., peak_n]``. History slots ``prev`` and</span>
+<span class="sd">    ``last_different`` are kept across window boundaries.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="NegativePeaks.__init__">
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html#cubie.outputhandling.summarymetrics.negative_peaks.NegativePeaks.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the NegativePeaks summary metric."""</span>
+<span class="w">        </span><span class="sd">"""Initialise the NegativePeaks summary metric.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        precision</span>
+<span class="sd">            Floating-point dtype for metric calculations.</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">name</span><span class="o">=</span><span class="s2">"negative_peaks"</span><span class="p">,</span>
             <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
@@ -316,18 +331,12 @@
 <div class="viewcode-block" id="NegativePeaks.build">
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html#cubie.outputhandling.summarymetrics.negative_peaks.NegativePeaks.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MetricFuncCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Generate CUDA device functions for negative peak detection.</span>
+<span class="w">        </span><span class="sd">"""Compile CUDA device functions for negative peak detection.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        MetricFuncCache</span>
-<span class="sd">            Cache containing the device update and save callbacks.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        The update callback compares the current value against stored history</span>
-<span class="sd">        to identify negative peaks (local minima), while the save callback</span>
-<span class="sd">        copies stored indices and resets the buffer for the next period.</span>
+<span class="sd">            Container with compiled ``update_fn`` and ``save_fn``.</span>
 <span class="sd">        """</span>
 
         <span class="n">precision</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">precision</span>
@@ -352,25 +361,25 @@
             <span class="n">current_index</span><span class="p">,</span>
             <span class="n">customisable_variable</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Update negative peak detection with a new value.</span>
+<span class="w">            </span><span class="sd">"""Check for a local minimum and record its sample index.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            value</span>
-<span class="sd">                float. New value to analyse for negative peak detection.</span>
+<span class="sd">                Sampled state or observable value.</span>
 <span class="sd">            buffer</span>
-<span class="sd">                device array. Layout ``[prev, last_different, counter,</span>
-<span class="sd">                times...]``.</span>
+<span class="sd">                Per-variable working slice storing</span>
+<span class="sd">                ``[prev, last_different, counter, indices...]``.</span>
 <span class="sd">            current_index</span>
-<span class="sd">                int. Current integration step index, used to record peaks.</span>
+<span class="sd">                0-based global summary-sample counter.</span>
 <span class="sd">            customisable_variable</span>
-<span class="sd">                int. Maximum number of negative peaks to detect.</span>
+<span class="sd">                Maximum number of negative peaks to record per window.</span>
 
 <span class="sd">            Notes</span>
 <span class="sd">            -----</span>
-<span class="sd">            Records the prior index when the prior value is below both</span>
-<span class="sd">            the current value and the last different value. Peak indices</span>
-<span class="sd">            are stored after the counter.</span>
+<span class="sd">            Records ``current_index - 1`` when the previous sample is</span>
+<span class="sd">            strictly less than both ``value`` and the last different</span>
+<span class="sd">            sample before it.</span>
 <span class="sd">            """</span>
             <span class="n">npeaks</span> <span class="o">=</span> <span class="n">customisable_variable</span>
             <span class="n">prev</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -408,23 +417,25 @@
             <span class="n">summarise_every</span><span class="p">,</span>
             <span class="n">customisable_variable</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Save detected negative peak time indices and reset the buffer.</span>
+<span class="w">            </span><span class="sd">"""Write detected negative peak indices and clear slots.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            buffer</span>
-<span class="sd">                device array. Buffer with detected negative peak time indices.</span>
+<span class="sd">                Per-variable working slice storing</span>
+<span class="sd">                ``[prev, last_different, counter, indices...]``.</span>
 <span class="sd">            output_array</span>
-<span class="sd">                device array. Output array for saving peak time indices.</span>
+<span class="sd">                Per-variable output slice receiving ``n`` peak indices.</span>
 <span class="sd">            summarise_every</span>
-<span class="sd">                int. Number of steps between saves (unused).</span>
+<span class="sd">                Number of samples collected in the window (unused).</span>
 <span class="sd">            customisable_variable</span>
-<span class="sd">                int. Maximum number of negative peaks to detect.</span>
+<span class="sd">                Maximum number of negative peaks to write per window.</span>
 
 <span class="sd">            Notes</span>
 <span class="sd">            -----</span>
-<span class="sd">            Copies peak indices to the output array then clears the</span>
-<span class="sd">            storage for the next summary interval.</span>
+<span class="sd">            Zeroes the peak counter and recorded peak slots while</span>
+<span class="sd">            leaving the history slots ``buffer[0:2]`` intact for the</span>
+<span class="sd">            next window.</span>
 <span class="sd">            """</span>
             <span class="n">n_peaks</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="n">customisable_variable</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">use_int_view</span><span class="p">:</span>

@@ -197,22 +197,25 @@
 <li class="toctree-l4"><a class="reference internal" href="register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -268,49 +271,57 @@
 <h2><code class="docutils literal notranslate"><span class="pre">cubie.outputhandling.summarymetrics</span></code><a class="headerlink" href="#cubie-outputhandling-summarymetrics" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">summarymetrics</span></code> package houses the summary metric registry used by output
-handling to accumulate reductions during integration. Importing the package
-creates <a class="reference internal" href="summary_metrics.html#cubie.outputhandling.summarymetrics.summary_metrics" title="cubie.outputhandling.summarymetrics.summary_metrics"><code class="xref py py-data docutils literal notranslate"><span class="pre">summary_metrics</span></code></a> and eagerly imports the built-in metrics so that
-each registers its CUDA device update and save functions. External packages
-extend the system by decorating new metric classes with <a class="reference internal" href="register_metric.html#cubie.outputhandling.summarymetrics.register_metric" title="cubie.outputhandling.summarymetrics.register_metric"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_metric()</span></code></a>.</p>
+<p>Cubie uses <code class="docutils literal notranslate"><span class="pre">cubie.outputhandling.summarymetrics</span></code> to register, size, and
+compile the CUDA device functions that compute summary statistics during
+integration. When you import the package, cubie creates the shared
+<a class="reference internal" href="summary_metrics.html#cubie.outputhandling.summarymetrics.summary_metrics" title="cubie.outputhandling.summarymetrics.summary_metrics"><code class="xref py py-data docutils literal notranslate"><span class="pre">summary_metrics</span></code></a> registry and registers the 12 built-in metrics
+along with their internal combined implementations. You can add custom
+metrics by subclassing
+<code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code> and
+decorating the class with <a class="reference internal" href="register_metric.html#cubie.outputhandling.summarymetrics.register_metric" title="cubie.outputhandling.summarymetrics.register_metric"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_metric()</span></code></a>; see
+<a class="reference internal" href="../../developer_guide/adding_metrics.html"><span class="doc">Adding Summary Metrics</span></a>.</p>
 </section>
 <section id="public-interface">
 <h2>Public interface<a class="headerlink" href="#public-interface" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="summary_metrics.html"><span class="doc">summary_metrics</span></a> – registry storing metric factories and compiled device callables.</p></li>
-<li><p><a class="reference internal" href="register_metric.html"><span class="doc">register_metric</span></a> – decorator used by metric modules to register implementations.</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/summary_metric.html"><span class="doc">SummaryMetric</span></a> – base class describing summary metric interfaces.</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/summary_metrics.html"><span class="doc">SummaryMetrics</span></a> – registry container that stores metrics and compiled functions.</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/metric_func_cache.html"><span class="doc">MetricFuncCache</span></a> – caches compiled CUDA functions per metric.</p></li>
+<li><p><a class="reference internal" href="summary_metrics.html"><span class="doc">summary_metrics</span></a> – shared registry instance storing metric factories and compiled device functions.</p></li>
+<li><p><a class="reference internal" href="register_metric.html"><span class="doc">register_metric</span></a> – decorator that instantiates and registers a metric class.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/summary_metric.html"><span class="doc">SummaryMetric</span></a> – abstract base class for summary metrics.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/summary_metrics.html"><span class="doc">SummaryMetrics</span></a> – registry and dispatcher for buffer sizing, legends, and compiled callbacks.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/metric_config.html"><span class="doc">MetricConfig</span></a> – compile configuration storing precision and sampling interval for a metric.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/metric_func_cache.html"><span class="doc">MetricFuncCache</span></a> – cache container for a metric’s compiled <code class="docutils literal notranslate"><span class="pre">update_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">save_fn</span></code>.</p></li>
 </ul>
 <section id="built-in-metrics">
 <h3>Built-in metrics<a class="headerlink" href="#built-in-metrics" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p><a class="reference internal" href="summarymetrics/metrics/mean.html"><span class="doc">Mean</span></a> – arithmetic average.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/mean.html"><span class="doc">Mean</span></a> – arithmetic mean.</p></li>
 <li><p><a class="reference internal" href="summarymetrics/metrics/max.html"><span class="doc">Max</span></a> – maximum value.</p></li>
 <li><p><a class="reference internal" href="summarymetrics/metrics/min.html"><span class="doc">Min</span></a> – minimum value.</p></li>
 <li><p><a class="reference internal" href="summarymetrics/metrics/rms.html"><span class="doc">RMS</span></a> – root-mean-square.</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/std.html"><span class="doc">Std</span></a> – standard deviation.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/std.html"><span class="doc">Std</span></a> – population standard deviation.</p></li>
 <li><p><a class="reference internal" href="summarymetrics/metrics/max_magnitude.html"><span class="doc">MaxMagnitude</span></a> – maximum absolute value.</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/extrema.html"><span class="doc">Extrema</span></a> – both maximum and minimum.</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/peaks.html"><span class="doc">Peaks</span></a> – peak detection (local maxima).</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/negative_peaks.html"><span class="doc">NegativePeaks</span></a> – negative peak detection (local minima).</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/mean_std_rms.html"><span class="doc">MeanStdRms</span></a> – composite metric computing mean, std, and rms efficiently.</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/dxdt_max.html"><span class="doc">DxdtMax</span></a> – maximum first derivative (slope).</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/dxdt_min.html"><span class="doc">DxdtMin</span></a> – minimum first derivative (slope).</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/dxdt_extrema.html"><span class="doc">DxdtExtrema</span></a> – both maximum and minimum first derivative.</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/d2xdt2_max.html"><span class="doc">D2xdt2Max</span></a> – maximum second derivative (acceleration).</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/d2xdt2_min.html"><span class="doc">D2xdt2Min</span></a> – minimum second derivative (acceleration).</p></li>
-<li><p><a class="reference internal" href="summarymetrics/metrics/d2xdt2_extrema.html"><span class="doc">D2xdt2Extrema</span></a> – both maximum and minimum second derivative.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/peaks.html"><span class="doc">Peaks</span></a> – positive peak sample indices.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/negative_peaks.html"><span class="doc">NegativePeaks</span></a> – negative peak sample indices.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/dxdt_max.html"><span class="doc">DxdtMax</span></a> – maximum first derivative (finite difference).</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/dxdt_min.html"><span class="doc">DxdtMin</span></a> – minimum first derivative (finite difference).</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/d2xdt2_max.html"><span class="doc">D2xdt2Max</span></a> – maximum second derivative (central finite difference).</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/d2xdt2_min.html"><span class="doc">D2xdt2Min</span></a> – minimum second derivative (central finite difference).</p></li>
 </ul>
 </section>
-</section>
-<section id="dependencies">
-<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
+<section id="combined-metric-implementations">
+<h3>Combined metric implementations<a class="headerlink" href="#combined-metric-implementations" title="Link to this heading"></a></h3>
+<p>Cubie substitutes these internal classes automatically when you request
+their matching individual metrics together so they share buffer space and
+run in one pass; you don’t request them directly.</p>
 <ul class="simple">
-<li><p>Compiles device functions via <code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code> and <code class="xref py py-mod docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda</span></code>.</p></li>
-<li><p>Consumes save/update cadence configuration from <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.outputhandling</span></code>.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/extrema.html"><span class="doc">Extrema</span></a> – <code class="docutils literal notranslate"><span class="pre">max</span></code> and <code class="docutils literal notranslate"><span class="pre">min</span></code>.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/mean_std.html"><span class="doc">MeanStd</span></a> – <code class="docutils literal notranslate"><span class="pre">mean</span></code> and <code class="docutils literal notranslate"><span class="pre">std</span></code>.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/std_rms.html"><span class="doc">StdRms</span></a> – <code class="docutils literal notranslate"><span class="pre">std</span></code> and <code class="docutils literal notranslate"><span class="pre">rms</span></code>.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/mean_std_rms.html"><span class="doc">MeanStdRms</span></a> – <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">std</span></code>, and <code class="docutils literal notranslate"><span class="pre">rms</span></code>.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/dxdt_extrema.html"><span class="doc">DxdtExtrema</span></a> – <code class="docutils literal notranslate"><span class="pre">dxdt_max</span></code> and <code class="docutils literal notranslate"><span class="pre">dxdt_min</span></code>.</p></li>
+<li><p><a class="reference internal" href="summarymetrics/metrics/d2xdt2_extrema.html"><span class="doc">D2xdt2Extrema</span></a> – <code class="docutils literal notranslate"><span class="pre">d2xdt2_max</span></code> and <code class="docutils literal notranslate"><span class="pre">d2xdt2_min</span></code>.</p></li>
 </ul>
+</section>
 </section>
 </section>
 

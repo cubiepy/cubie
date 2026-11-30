@@ -197,22 +197,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -397,16 +400,18 @@ integration (“save_last” mode).</p></li>
 </section>
 <section id="summarise-every">
 <h3>summarise_every<a class="headerlink" href="#summarise-every" title="Link to this heading"></a></h3>
-<p>Length of each summary window. CuBIE uses <strong>fixed, non-overlapping windows</strong>
-for summary statistics. At the end of each window, metrics (mean, max, RMS,
-etc.) are computed from all samples taken during that window, written to
-output, and the accumulator resets for the next window.</p>
+<p>Length of each summary window. Cubie splits the recorded integration into
+<strong>fixed, non-overlapping windows</strong>. At the end of each window, cubie
+computes the requested metrics from the samples taken during that window,
+writes them to the output, and resets the window statistics for the next
+window.</p>
 <ul class="simple">
-<li><p><strong>Default</strong>: If not specified but summary outputs are requested, one
-summary is calculated and saved at the end of the integration.</p></li>
-<li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code> (seconds of simulation time)</p></li>
+<li><p><strong>Default</strong>: If you leave <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> out when requesting
+summaries, cubie computes and saves one summary at the end of the
+integration.</p></li>
+<li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code> (simulation time units)</p></li>
 </ul>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Summarise over 10 windows, each 1 second long</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Summarise over 10 windows, each 1 time unit long</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"b"</span><span class="p">:</span> <span class="n">b_values</span><span class="p">},</span>
@@ -431,20 +436,19 @@ summary is calculated and saved at the end of the integration.</p></li>
 </section>
 <section id="sample-summaries-every">
 <h3>sample_summaries_every<a class="headerlink" href="#sample-summaries-every" title="Link to this heading"></a></h3>
-<p>Sampling interval within each summary window. This controls how many
-samples contribute to each summary calculation. At each sample point,
-the current state/observable values are fed into the running accumulator
-(e.g., added to a running sum for mean calculation, compared against
-current max, etc.).</p>
+<p>Spacing between samples within each summary window. At each sample time,
+cubie reads the summarised states and observables and updates every
+requested metric (for example, adding to a running sum for <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> or
+updating the running maximum for <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code>).</p>
 <ul class="simple">
-<li><p><strong>Required</strong> whenever summary outputs are requested; a solve without
-it raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
-<li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code> (seconds of simulation time)</p></li>
-<li><p><strong>Constraint</strong>: <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>, when set, must be an integer
-multiple of <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>; <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>
+<li><p><strong>Required</strong> whenever you request summary outputs; cubie raises
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if you omit it.</p></li>
+<li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code> (simulation time units)</p></li>
+<li><p><strong>Constraint</strong>: When you set <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>, it must be an integer
+multiple of <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>, and <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>
 must fit inside <code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p></li>
 </ul>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Take 100 samples in each 1-second window</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Take 100 samples in each 1-unit window</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"b"</span><span class="p">:</span> <span class="n">b_values</span><span class="p">},</span>
@@ -456,27 +460,30 @@ must fit inside <code class="docutils literal notranslate"><span class="pre">dur
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Higher sampling rates give more accurate summaries but increase
-computational overhead.</p>
+<p>Smaller values of <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> give finer summaries and
+more accurate finite-difference derivatives, at the cost of extra solver
+stops and updates.</p>
 </section>
 <section id="summary-window-behaviour">
 <h3>Summary Window Behaviour<a class="headerlink" href="#summary-window-behaviour" title="Link to this heading"></a></h3>
-<p>The summary system uses fixed, non-overlapping windows:</p>
+<p>Cubie computes summaries over fixed, non-overlapping windows rather than
+sliding windows:</p>
 <ol class="arabic simple">
-<li><p>At each <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> interval, current values are sampled
-and fed into accumulators (running sum, running max, etc.)</p></li>
-<li><p>At each <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> interval, final metrics are computed from
-the accumulators, written to output, and accumulators reset</p></li>
-<li><p>The next window starts fresh with no memory of previous windows</p></li>
+<li><p>Every <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> time units, cubie samples the
+variables and updates each metric.</p></li>
+<li><p>Every <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> time units, cubie finalises the metrics for
+the completed window, writes the results, and resets each window’s
+statistics. Derivative and peak metrics keep the last one or two
+samples across the boundary so finite differences and peak checks stay
+continuous between windows.</p></li>
 </ol>
-<p>This differs from sliding-window approaches where windows overlap.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Timeline with summarise_every=1.0, sample_summaries_every=0.25:
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Timeline with summarise_every=1.0, sample_summaries_every=0.25 (t0=0):
 
 t=0.0   t=0.25  t=0.5   t=0.75  t=1.0   t=1.25  ...
   |       |       |       |       |       |
-  S       S       S       S      S+W      S      ...
+          S       S       S      S+W      S      ...
 
-S = sample taken, W = window closes (summary written, reset)
+S = sample taken, W = window closes (summary written, window reset)
 </pre></div>
 </div>
 <p>You can set <code class="docutils literal notranslate"><span class="pre">save_every</span></code> independently of the summary intervals, so

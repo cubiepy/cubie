@@ -197,22 +197,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -263,109 +266,199 @@
              
   <section id="adding-summary-metrics">
 <h1>Adding Summary Metrics<a class="headerlink" href="#adding-summary-metrics" title="Link to this heading"></a></h1>
-<p>CuBIE’s summary metrics system is extensible via the
-<code class="docutils literal notranslate"><span class="pre">&#64;register_metric</span></code> decorator.  This page walks through implementing a
-custom metric.</p>
-<section id="file-location">
-<h2>File Location<a class="headerlink" href="#file-location" title="Link to this heading"></a></h2>
-<p>Built-in metrics live in
-<code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/</span></code>.  Each metric is a
-separate module.</p>
-</section>
-<section id="the-register-metric-decorator">
-<h2>The <code class="docutils literal notranslate"><span class="pre">&#64;register_metric</span></code> Decorator<a class="headerlink" href="#the-register-metric-decorator" title="Link to this heading"></a></h2>
-<p>Register a new metric by subclassing <code class="docutils literal notranslate"><span class="pre">SummaryMetric</span></code> and decorating
-with <code class="docutils literal notranslate"><span class="pre">&#64;register_metric</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling.summarymetrics.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">SummaryMetric</span><span class="p">,</span>
-    <span class="n">MetricFuncCache</span><span class="p">,</span>
+<p>You can add a custom summary metric to cubie by subclassing
+<code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code> and
+decorating your class with
+<a class="reference internal" href="../API_reference/outputhandling/register_metric.html#cubie.outputhandling.summarymetrics.register_metric" title="cubie.outputhandling.summarymetrics.register_metric"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_metric()</span></code></a>.  You can
+register a metric in your own script before creating a solver, or add
+it as a built-in module under
+<code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/</span></code> and open a pull request.</p>
+<section id="defining-and-registering-a-metric">
+<h2>Defining and registering a metric<a class="headerlink" href="#defining-and-registering-a-metric" title="Link to this heading"></a></h2>
+<p>To define a metric, subclass <code class="docutils literal notranslate"><span class="pre">SummaryMetric</span></code>, pass its metadata to
+<code class="docutils literal notranslate"><span class="pre">super().__init__</span></code>, and decorate the class with
+<code class="docutils literal notranslate"><span class="pre">&#64;register_metric(summary_metrics)</span></code>.  The decorator instantiates your
+class with the registry’s current precision and registers it under
+<code class="docutils literal notranslate"><span class="pre">name</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie._cudasim_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling.summarymetrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">register_metric</span><span class="p">,</span>
     <span class="n">summary_metrics</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling.summarymetrics.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MetricFuncCache</span><span class="p">,</span>
+    <span class="n">SummaryMetric</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="nd">@register_metric</span><span class="p">(</span><span class="n">summary_metrics</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MyCustomMetric</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-            <span class="n">buffer_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-            <span class="n">output_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
             <span class="n">name</span><span class="o">=</span><span class="s2">"my_custom"</span><span class="p">,</span>
             <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
-            <span class="n">unit_modification</span><span class="o">=</span><span class="s2">"[custom]"</span><span class="p">,</span>
-            <span class="n">sample_summaries_every</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+            <span class="n">buffer_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+            <span class="n">output_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+            <span class="n">unit_modification</span><span class="o">=</span><span class="s2">"[unit]"</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MetricFuncCache</span><span class="p">:</span>
-        <span class="c1"># Return a MetricFuncCache with update and save callables</span>
         <span class="o">...</span>
 </pre></div>
 </div>
-<section id="init-parameters">
-<h3><code class="docutils literal notranslate"><span class="pre">__init__</span></code> Parameters<a class="headerlink" href="#init-parameters" title="Link to this heading"></a></h3>
+<section id="init-arguments">
+<h3><code class="docutils literal notranslate"><span class="pre">__init__</span></code> arguments<a class="headerlink" href="#init-arguments" title="Link to this heading"></a></h3>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">buffer_size</span></code></dt><dd><p>Number of scratch elements per variable needed during accumulation.
-Can be an <code class="docutils literal notranslate"><span class="pre">int</span></code> or a callable that receives the number of
-summarised variables.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">buffer_size</span></code></dt><dd><p>Number of per-variable working slots your metric needs while
+accumulating samples.  You can pass an <code class="docutils literal notranslate"><span class="pre">int</span></code>, or a callable
+<code class="docutils literal notranslate"><span class="pre">f(n)</span></code> for a parameterised metric requested as <code class="docutils literal notranslate"><span class="pre">&quot;name[n]&quot;</span></code> (for
+example, <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">n:</span> <span class="pre">3</span> <span class="pre">+</span> <span class="pre">n</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>).</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">output_size</span></code></dt><dd><p>Number of output elements per variable written to the result.  Can
-also be a callable.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">output_size</span></code></dt><dd><p>Number of per-variable values your metric writes at the end of each
+window.  You can pass an <code class="docutils literal notranslate"><span class="pre">int</span></code> or a callable <code class="docutils literal notranslate"><span class="pre">f(n)</span></code> matching the
+same parameter <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">name</span></code></dt><dd><p>String identifier used in <code class="docutils literal notranslate"><span class="pre">output_types</span></code> lists.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">name</span></code></dt><dd><p>String identifier users pass in <code class="docutils literal notranslate"><span class="pre">output_types</span></code>.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">unit_modification</span></code></dt><dd><p>Label suffix appended to variable names in the summary legend
-(e.g. <code class="docutils literal notranslate"><span class="pre">&quot;[mean]&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;[max]&quot;</span></code>).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">precision</span></code></dt><dd><p>Floating-point dtype (<code class="docutils literal notranslate"><span class="pre">np.float32</span></code> or <code class="docutils literal notranslate"><span class="pre">np.float64</span></code>).  Your
+subclass <code class="docutils literal notranslate"><span class="pre">__init__</span></code> should accept <code class="docutils literal notranslate"><span class="pre">precision</span></code> as its sole
+argument and forward it to <code class="docutils literal notranslate"><span class="pre">super().__init__</span></code>.  Cubie updates
+every registered metric’s precision and <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>
+automatically before compiling a solver.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code></dt><dd><p>If not <code class="docutils literal notranslate"><span class="pre">None</span></code>, the metric requests sub-step sampling at this
-interval.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">unit_modification</span></code></dt><dd><p>Optional legend unit template, defaulting to <code class="docutils literal notranslate"><span class="pre">&quot;[unit]&quot;</span></code>.  Cubie
+replaces <code class="docutils literal notranslate"><span class="pre">&quot;unit&quot;</span></code> with the summarised variable’s unit (for example,
+<code class="docutils literal notranslate"><span class="pre">&quot;[unit]*s^-1&quot;</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code></dt><dd><p>Optional default sampling interval stored on the metric’s
+<code class="xref py py-class docutils literal notranslate"><span class="pre">MetricConfig</span></code>
+(defaults to <code class="docutils literal notranslate"><span class="pre">0.01</span></code>).  If your metric scales results by the
+sampling interval, you can read
+<code class="docutils literal notranslate"><span class="pre">self.compile_settings.sample_summaries_every</span></code> inside <code class="docutils literal notranslate"><span class="pre">build()</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">output_names</span></code></dt><dd><p>Optional list of column headings for multi-output metrics (such as
+<code class="docutils literal notranslate"><span class="pre">[&quot;max&quot;,</span> <span class="pre">&quot;min&quot;]</span></code>), matching <code class="docutils literal notranslate"><span class="pre">output_size</span></code> in length.  When you
+leave <code class="docutils literal notranslate"><span class="pre">output_names</span></code> as <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie uses <code class="docutils literal notranslate"><span class="pre">name</span></code> for a
+single-output metric and <code class="docutils literal notranslate"><span class="pre">f&quot;{name}_{i</span> <span class="pre">+</span> <span class="pre">1}&quot;</span></code> for multi-output
+metrics.</p>
 </dd>
 </dl>
 </section>
 </section>
-<section id="the-build-method">
-<h2>The <code class="docutils literal notranslate"><span class="pre">build()</span></code> Method<a class="headerlink" href="#the-build-method" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">build()</span></code> must return a <code class="docutils literal notranslate"><span class="pre">MetricFuncCache</span></code> containing two Numba CUDA
-device functions:</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">update(buffer,</span> <span class="pre">value,</span> <span class="pre">t,</span> <span class="pre">dt)</span></code></dt><dd><p>Called at every summary sample point during integration.  Accumulates
-data into <code class="docutils literal notranslate"><span class="pre">buffer</span></code>.</p>
+<section id="implementing-build">
+<h2>Implementing <code class="docutils literal notranslate"><span class="pre">build()</span></code><a class="headerlink" href="#implementing-build" title="Link to this heading"></a></h2>
+<p>Your <code class="docutils literal notranslate"><span class="pre">build()</span></code> method should compile and return a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">MetricFuncCache</span></code>
+with two CUDA device functions, <code class="docutils literal notranslate"><span class="pre">update_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">save_fn</span></code>, each
+decorated with <code class="docutils literal notranslate"><span class="pre">&#64;cuda.jit(device=True,</span> <span class="pre">inline=True,</span> <span class="pre">**self.jit_kwargs)</span></code>.
+If you import <code class="docutils literal notranslate"><span class="pre">cuda</span></code> from <code class="docutils literal notranslate"><span class="pre">cubie._cudasim_extensions</span></code>, your metric
+will run on both the GPU and the CUDA simulator.</p>
+<p>Cubie slices the working and output arrays per variable before calling
+your functions, so you should always index <code class="docutils literal notranslate"><span class="pre">buffer</span></code> and
+<code class="docutils literal notranslate"><span class="pre">output_array</span></code> from <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
+<dl>
+<dt><code class="docutils literal notranslate"><span class="pre">update(value,</span> <span class="pre">buffer,</span> <span class="pre">current_index,</span> <span class="pre">customisable_variable)</span></code></dt><dd><p>Called once at each summary sample point.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">value</span></code>: the sampled state or observable value.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">buffer</span></code>: this metric’s per-variable working slice.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">current_index</span></code>: 0-based global summary-sample counter.  This
+counter increments across the whole recorded integration and does
+not reset at window boundaries.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">customisable_variable</span></code>: the integer <code class="docutils literal notranslate"><span class="pre">n</span></code> parsed from
+<code class="docutils literal notranslate"><span class="pre">&quot;name[n]&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">0</span></code> for fixed-size metrics.</p></li>
+</ul>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">save(buffer,</span> <span class="pre">output,</span> <span class="pre">n_samples)</span></code></dt><dd><p>Called at the end of the solve.  Finalises the accumulated data and
-writes to <code class="docutils literal notranslate"><span class="pre">output</span></code>.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">save(buffer,</span> <span class="pre">output_array,</span> <span class="pre">summarise_every,</span> <span class="pre">customisable_variable)</span></code></dt><dd><p>Called once at the end of each summary window (and once before
+stepping to seed initial buffer sentinels).</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">buffer</span></code>: this metric’s per-variable working slice.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output_array</span></code>: this metric’s per-variable output slice.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>: integer number of samples collected in the
+completed window.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">customisable_variable</span></code>: the same parsed integer parameter as in
+<code class="docutils literal notranslate"><span class="pre">update</span></code>.</p></li>
+</ul>
+<p>In <code class="docutils literal notranslate"><span class="pre">save</span></code>, you write the window’s final result(s) to
+<code class="docutils literal notranslate"><span class="pre">output_array</span></code> and reset any per-window accumulator slots in
+<code class="docutils literal notranslate"><span class="pre">buffer</span></code> to their sentinel values (such as <code class="docutils literal notranslate"><span class="pre">precision(0.0)</span></code> for
+sums or <code class="docutils literal notranslate"><span class="pre">precision(-1.0e30)</span></code> for maxima).  You should cast literal
+constants through <code class="docutils literal notranslate"><span class="pre">precision</span> <span class="pre">=</span> <span class="pre">self.compile_settings.precision</span></code> so
+the device function stays in the solver’s precision.</p>
 </dd>
 </dl>
-<p>Both functions operate on per-variable slices and must be compatible with
-Numba’s CUDA compilation.</p>
 </section>
-<section id="example-implementing-a-count-metric">
-<h2>Example: Implementing a “Count” Metric<a class="headerlink" href="#example-implementing-a-count-metric" title="Link to this heading"></a></h2>
-<p>A metric that counts how many samples were accumulated:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">numba</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
+<section id="complete-example-counting-samples">
+<h2>Complete example: counting samples<a class="headerlink" href="#complete-example-counting-samples" title="Link to this heading"></a></h2>
+<p>This self-contained script registers a <code class="docutils literal notranslate"><span class="pre">&quot;sample_count&quot;</span></code> metric that
+counts how many samples cubie takes in each summary window, then runs it
+on a linear ODE:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie._cudasim_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling.summarymetrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">register_metric</span><span class="p">,</span>
+    <span class="n">summary_metrics</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling.summarymetrics.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MetricFuncCache</span><span class="p">,</span>
+    <span class="n">SummaryMetric</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="nd">@register_metric</span><span class="p">(</span><span class="n">summary_metrics</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">CountMetric</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleCount</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="s2">"sample_count"</span><span class="p">,</span>
+            <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
             <span class="n">buffer_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
             <span class="n">output_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-            <span class="n">name</span><span class="o">=</span><span class="s2">"count"</span><span class="p">,</span>
-            <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
             <span class="n">unit_modification</span><span class="o">=</span><span class="s2">"[count]"</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MetricFuncCache</span><span class="p">:</span>
-        <span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">dt</span><span class="p">):</span>
-            <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">1.0</span>
+        <span class="n">precision</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">precision</span>
 
-        <span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="n">output</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">):</span>
-            <span class="n">output</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">inline</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">jit_kwargs</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">current_index</span><span class="p">,</span> <span class="n">customisable_variable</span><span class="p">):</span>
+            <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="n">precision</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
 
-        <span class="k">return</span> <span class="n">MetricFuncCache</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="n">update</span><span class="p">,</span> <span class="n">save</span><span class="o">=</span><span class="n">save</span><span class="p">)</span>
+        <span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">inline</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">jit_kwargs</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="n">output_array</span><span class="p">,</span> <span class="n">summarise_every</span><span class="p">,</span> <span class="n">customisable_variable</span><span class="p">):</span>
+            <span class="n">output_array</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">precision</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">MetricFuncCache</span><span class="p">(</span><span class="n">update_fn</span><span class="o">=</span><span class="n">update</span><span class="p">,</span> <span class="n">save_fn</span><span class="o">=</span><span class="n">save</span><span class="p">)</span>
+
+<span class="n">system</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span><span class="s2">"dx = 1.0"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">})</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
+    <span class="n">system</span><span class="p">,</span>
+    <span class="n">duration</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>
+    <span class="n">summarise_every</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>
+    <span class="n">sample_summaries_every</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">output_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"sample_count"</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">as_numpy_per_summary</span><span class="p">[</span><span class="s2">"sample_count"</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># [5. 5.]</span>
 </pre></div>
 </div>
-<p>After adding the file, the metric is available as
-<code class="docutils literal notranslate"><span class="pre">output_types=[&quot;count&quot;]</span></code>.</p>
+</section>
+<section id="contributing-a-built-in-metric">
+<h2>Contributing a built-in metric<a class="headerlink" href="#contributing-a-built-in-metric" title="Link to this heading"></a></h2>
+<p>To add a new metric to cubie itself:</p>
+<ol class="arabic simple">
+<li><p>Place the metric class in its own module under
+<code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/</span></code>.</p></li>
+<li><p>Import that module in
+<code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/__init__.py</span></code> so cubie
+registers it when the package loads.</p></li>
+<li><p>If your new metric can share buffer space or work with other metrics
+when a user requests them together, add a combined
+<code class="docutils literal notranslate"><span class="pre">SummaryMetric</span></code> subclass (with <code class="docutils literal notranslate"><span class="pre">output_names</span></code> set to the
+individual metric names) and register the <code class="docutils literal notranslate"><span class="pre">frozenset</span></code> of
+individual names in <code class="docutils literal notranslate"><span class="pre">SummaryMetrics._combined_metrics</span></code> (in
+<code class="docutils literal notranslate"><span class="pre">src/cubie/outputhandling/summarymetrics/metrics.py</span></code>).</p></li>
+<li><p>Add an API reference page under
+<code class="docutils literal notranslate"><span class="pre">docs/source/API_reference/outputhandling/summarymetrics/metrics/</span></code>
+and list it in
+<code class="docutils literal notranslate"><span class="pre">docs/source/API_reference/outputhandling/summarymetrics.rst</span></code>.</p></li>
+</ol>
 </section>
 </section>
 

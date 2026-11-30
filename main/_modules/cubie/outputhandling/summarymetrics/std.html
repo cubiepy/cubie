@@ -194,22 +194,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -288,20 +291,28 @@
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html#cubie.outputhandling.summarymetrics.std.Std">[docs]</a>
 <span class="nd">@register_metric</span><span class="p">(</span><span class="n">summary_metrics</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Std</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Summary metric that calculates the standard deviation of a variable.</span>
+<span class="w">    </span><span class="sd">"""Compute the population standard deviation in each summary window.</span>
+
+<span class="sd">    You can request this metric by including ``"std"`` in</span>
+<span class="sd">    ``output_types``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The metric uses three buffer slots: one for the shift value (first sample),</span>
-<span class="sd">    one for the sum of shifted values, and one for the sum of squares of</span>
-<span class="sd">    shifted values. The standard deviation is calculated using a numerically</span>
-<span class="sd">    stable shifted-data algorithm to avoid catastrophic cancellation.</span>
+<span class="sd">    Uses three buffer slots per variable: ``[shift, sum_shifted,</span>
+<span class="sd">    sum_sq_shifted]``. Subtracting a shift before accumulating sums</span>
+<span class="sd">    reduces cancellation error in the variance calculation.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="Std.__init__">
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html#cubie.outputhandling.summarymetrics.std.Std.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the Std summary metric with fixed buffer sizes."""</span>
+<span class="w">        </span><span class="sd">"""Initialise the Std summary metric.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        precision</span>
+<span class="sd">            Floating-point dtype for metric calculations.</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">name</span><span class="o">=</span><span class="s2">"std"</span><span class="p">,</span>
             <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
@@ -314,17 +325,12 @@
 <div class="viewcode-block" id="Std.build">
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html#cubie.outputhandling.summarymetrics.std.Std.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MetricFuncCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Generate CUDA device functions for standard deviation calculation.</span>
+<span class="w">        </span><span class="sd">"""Compile CUDA device functions for standard deviation.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        MetricFuncCache</span>
-<span class="sd">            Cache containing the device update and save callbacks.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        The update callback accumulates both sum and sum of squares while the</span>
-<span class="sd">        save callback computes the standard deviation and clears the buffer.</span>
+<span class="sd">            Container with compiled ``update_fn`` and ``save_fn``.</span>
 <span class="sd">        """</span>
 
         <span class="n">precision</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">precision</span>
@@ -346,27 +352,20 @@
             <span class="n">current_index</span><span class="p">,</span>
             <span class="n">customisable_variable</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Update the running sum and sum of squares with shifted values.</span>
+<span class="w">            </span><span class="sd">"""Accumulate shifted sum and sum of squares for a sample.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            value</span>
-<span class="sd">                float. New value to add to the running statistics.</span>
+<span class="sd">                Sampled state or observable value.</span>
 <span class="sd">            buffer</span>
-<span class="sd">                device array. Storage containing [shift, sum_shifted,</span>
-<span class="sd">                sum_sq_shifted].</span>
+<span class="sd">                Per-variable working slice storing</span>
+<span class="sd">                ``[shift, sum_shifted, sum_sq_shifted]``.</span>
 <span class="sd">            current_index</span>
-<span class="sd">                int. Current integration step index within the summary period.</span>
+<span class="sd">                0-based global summary-sample counter; sets the initial</span>
+<span class="sd">                shift on sample ``0``.</span>
 <span class="sd">            customisable_variable</span>
-<span class="sd">                int. Metric parameter placeholder (unused for std).</span>
-
-<span class="sd">            Notes</span>
-<span class="sd">            -----</span>
-<span class="sd">            On first sample (current_index == 0), stores the value as shift</span>
-<span class="sd">            and resets accumulators. For all samples including the first,</span>
-<span class="sd">            computes shifted_value = value - shift and adds it to buffer[1]</span>
-<span class="sd">            (sum) and shifted_value^2 to buffer[2] (sum of squares). This</span>
-<span class="sd">            shifting improves numerical stability.</span>
+<span class="sd">                Metric parameter placeholder (unused).</span>
 <span class="sd">            """</span>
             <span class="k">if</span> <span class="n">current_index</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
                 <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>  <span class="c1"># Store shift value</span>
@@ -392,27 +391,24 @@
             <span class="n">summarise_every</span><span class="p">,</span>
             <span class="n">customisable_variable</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Calculate the standard deviation from shifted running</span>
-<span class="sd">            statistics.</span>
+<span class="w">            </span><span class="sd">"""Write the population standard deviation and reset sums.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            buffer</span>
-<span class="sd">                device array. Buffer containing [shift, sum_shifted,</span>
-<span class="sd">                sum_sq_shifted].</span>
+<span class="sd">                Per-variable working slice storing</span>
+<span class="sd">                ``[shift, sum_shifted, sum_sq_shifted]``.</span>
 <span class="sd">            output_array</span>
-<span class="sd">                device array. Output array location for saving the std value.</span>
+<span class="sd">                Per-variable output slice for the standard deviation.</span>
 <span class="sd">            summarise_every</span>
-<span class="sd">                int. Number of steps contributing to each summary window.</span>
+<span class="sd">                Number of samples collected in the window.</span>
 <span class="sd">            customisable_variable</span>
-<span class="sd">                int. Metric parameter placeholder (unused for std).</span>
+<span class="sd">                Metric parameter placeholder (unused).</span>
 
 <span class="sd">            Notes</span>
 <span class="sd">            -----</span>
-<span class="sd">            Calculates variance using the shifted data algorithm:</span>
-<span class="sd">            variance = (sum_sq_shifted/n) - (sum_shifted/n)^2</span>
-<span class="sd">            Then computes std = sqrt(variance) and saves to output_array[0].</span>
-<span class="sd">            Resets buffer for the next summary period.</span>
+<span class="sd">            Stores the window mean in ``buffer[0]`` as the shift for</span>
+<span class="sd">            the next window and zeroes ``buffer[1]`` and ``buffer[2]``.</span>
 <span class="sd">            """</span>
             <span class="n">mean_shifted</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">summarise_every</span>
             <span class="n">mean_of_squares_shifted</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="n">summarise_every</span>

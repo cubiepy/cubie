@@ -197,22 +197,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -268,12 +271,12 @@
 <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> returns a
 <a class="reference internal" href="../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>.</p>
 <p>When integrating large batches, you end up with large data. Unless you’re
-checking the method against some known reference as a sanity check, you probably
+checking the method against a known reference as a sanity check, you probably
 don’t need the full time-domain series across the whole integration. To
-cut down the output data, and speed up the solver, you can save only certain
-variables, at only certain times, or you can never save the time-domain signals
-and instead calculate summary variables (like averages, or peak times) on the GPU
-while integrating.</p>
+cut down the output data and speed up the solver, you can save only certain
+variables at only certain times, or skip time-domain trajectories altogether
+and calculate summary metrics (such as averages or peaks) on the GPU while
+cubie integrates.</p>
 <p>We use the Lotka-Volterra system with one observable in the examples on
 this page:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -331,14 +334,14 @@ struggling.</p>
 <section id="summary-metrics">
 <h2>Summary metrics<a class="headerlink" href="#summary-metrics" title="Link to this heading"></a></h2>
 <p>With summary metrics, you can extract statistics such as the mean, the
-maximum or the peaks of a variable without ever writing its full
-trajectory to VRAM.
-cubie updates each metric on the GPU as it integrates. Set how often cubie
-samples the variables with <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>, which you must set
-whenever you ask for summaries, and the length of each summary window
-with <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>. If you leave <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> out, cubie calculates
-one summary over the whole integration. See <a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a> for how the two
-intervals fit together.</p>
+maximum or the peaks of a variable without writing its full trajectory
+to VRAM. Cubie updates each metric on the GPU as it integrates. You
+control how often cubie samples the variables with
+<code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> (which you must pass whenever you ask for
+summaries) and the length of each summary window with
+<code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>. If you leave <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> out, cubie
+calculates one summary over the whole integration. See <a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a> for
+how the two intervals fit together.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"b"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)},</span>
@@ -353,6 +356,16 @@ intervals fit together.</p>
 <span class="n">peak_prey</span> <span class="o">=</span> <span class="n">per_summary</span><span class="p">[</span><span class="s2">"max"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">:]</span>
 </pre></div>
 </div>
+<p>Cubie computes <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;std&quot;</span></code> (population standard deviation) and
+<code class="docutils literal notranslate"><span class="pre">&quot;rms&quot;</span></code> from the values sampled every <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> time
+units, and estimates first and second derivatives by finite differences
+between consecutive samples.</p>
+<p>Some summary metrics can hold multiple values, such as the sample indices
+of peaks inside a window. When you request these, enter the number of
+results per window in square brackets after the name, like <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>,
+and cubie will create result rows for each one with a numerical suffix
+like <code class="docutils literal notranslate"><span class="pre">peaks_1</span></code> through <code class="docutils literal notranslate"><span class="pre">peaks_5</span></code> (or the bare name when you ask for
+only one; unused slots hold <code class="docutils literal notranslate"><span class="pre">0</span></code>).</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 25.0%" />
@@ -365,58 +378,40 @@ intervals fit together.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code></p></td>
-<td><p>Time-averaged value.</p></td>
+<td><p>Arithmetic mean of the sampled values.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;std&quot;</span></code></p></td>
-<td><p>Standard deviation over time.</p></td>
+<td><p>Population standard deviation of the sampled values.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;rms&quot;</span></code></p></td>
-<td><p>Root-mean-square value.</p></td>
+<td><p>Root-mean-square of the sampled values.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code></p></td>
-<td><p>Maximum value.</p></td>
+<td><p>Maximum sampled value.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code></p></td>
-<td><p>Minimum value.</p></td>
+<td><p>Minimum sampled value.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;extrema&quot;</span></code></p></td>
-<td><p>Both max and min.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;max_magnitude&quot;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;max_magnitude&quot;</span></code></p></td>
 <td><p>Maximum absolute value.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;peaks&quot;</span></code></p></td>
-<td><p>Positive peaks (local maxima).</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;peaks[n]&quot;</span></code></p></td>
+<td><p>Sample indices of up to <code class="docutils literal notranslate"><span class="pre">n</span></code> positive peaks.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;negative_peaks&quot;</span></code></p></td>
-<td><p>Negative peaks (local minima).</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;negative_peaks[n]&quot;</span></code></p></td>
+<td><p>Sample indices of up to <code class="docutils literal notranslate"><span class="pre">n</span></code> negative peaks.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dxdt_max&quot;</span></code></p></td>
-<td><p>Maximum of the first derivative.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dxdt_max&quot;</span></code></p></td>
+<td><p>Maximum first derivative (finite difference).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dxdt_min&quot;</span></code></p></td>
-<td><p>Minimum of the first derivative.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dxdt_extrema&quot;</span></code></p></td>
-<td><p>Both max and min of the first derivative.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dxdt_min&quot;</span></code></p></td>
+<td><p>Minimum first derivative (finite difference).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;d2xdt2_max&quot;</span></code></p></td>
-<td><p>Maximum of the second derivative.</p></td>
+<td><p>Maximum second derivative (central finite difference).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;d2xdt2_min&quot;</span></code></p></td>
-<td><p>Minimum of the second derivative.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;d2xdt2_extrema&quot;</span></code></p></td>
-<td><p>Both max and min of the second derivative.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;mean_std&quot;</span></code></p></td>
-<td><p>Mean and standard deviation combined.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;std_rms&quot;</span></code></p></td>
-<td><p>Standard deviation and RMS combined.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;mean_std_rms&quot;</span></code></p></td>
-<td><p>Mean, standard deviation, and RMS combined.</p></td>
+<td><p>Minimum second derivative (central finite difference).</p></td>
 </tr>
 </tbody>
 </table>
@@ -505,7 +500,7 @@ on <code class="docutils literal notranslate"><span class="pre">result.stream</s
 synchronise that stream first and then copy them, for example with
 <code class="docutils literal notranslate"><span class="pre">result.state.copy_to_host()</span></code>.</p></li>
 <li><p>Cubie overwrites the arrays on the next <code class="docutils literal notranslate"><span class="pre">solve()</span></code> on the same solver.</p></li>
-<li><p>cubie skips the host-side work, so you get no output legends and no NaN
+<li><p>Cubie skips the host-side work, so you get no output legends and no NaN
 masking of failed runs.</p></li>
 <li><p>Keep the batch small enough to fit on the GPU in one chunk; otherwise
 cubie raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>

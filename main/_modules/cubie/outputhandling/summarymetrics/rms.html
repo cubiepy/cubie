@@ -194,22 +194,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -262,7 +265,7 @@
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
-<span class="sd">:class:`Rms`</span>
+<span class="sd">:class:`RMS`</span>
 <span class="sd">    Root mean square over a summary interval.</span>
 
 <span class="sd">See Also</span>
@@ -288,18 +291,28 @@
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html#cubie.outputhandling.summarymetrics.rms.RMS">[docs]</a>
 <span class="nd">@register_metric</span><span class="p">(</span><span class="n">summary_metrics</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RMS</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Summary metric that calculates the root mean square of a variable.</span>
+<span class="w">    </span><span class="sd">"""Compute the root mean square of sampled values in each window.</span>
+
+<span class="sd">    You can request this metric by including ``"rms"`` in</span>
+<span class="sd">    ``output_types``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The metric keeps a running sum of squares in a single buffer slot and</span>
-<span class="sd">    evaluates ``sqrt(sum_of_squares / summarise_every)`` when saving results.</span>
+<span class="sd">    Uses one buffer slot per variable to accumulate the sum of squares,</span>
+<span class="sd">    then evaluates ``sqrt(sum_of_squares / summarise_every)`` when</span>
+<span class="sd">    saving each window.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="RMS.__init__">
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html#cubie.outputhandling.summarymetrics.rms.RMS.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the RMS summary metric with fixed buffer sizes."""</span>
+<span class="w">        </span><span class="sd">"""Initialise the RMS summary metric.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        precision</span>
+<span class="sd">            Floating-point dtype for metric calculations.</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">name</span><span class="o">=</span><span class="s2">"rms"</span><span class="p">,</span>
             <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
@@ -312,17 +325,12 @@
 <div class="viewcode-block" id="RMS.build">
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html#cubie.outputhandling.summarymetrics.rms.RMS.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MetricFuncCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Generate CUDA device functions for RMS value calculation.</span>
+<span class="w">        </span><span class="sd">"""Compile CUDA device functions for the root mean square.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        MetricFuncCache</span>
-<span class="sd">            Cache containing the device update and save callbacks.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        The update callback accumulates the running sum of squares while the</span>
-<span class="sd">        save callback computes the RMS and clears the buffer.</span>
+<span class="sd">            Container with compiled ``update_fn`` and ``save_fn``.</span>
 <span class="sd">        """</span>
 
         <span class="n">precision</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">precision</span>
@@ -344,23 +352,20 @@
             <span class="n">current_index</span><span class="p">,</span>
             <span class="n">customisable_variable</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Update the running sum of squares with a new value.</span>
+<span class="w">            </span><span class="sd">"""Add a squared sample to the running sum of squares.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            value</span>
-<span class="sd">                float. New value to square and add to the running sum.</span>
+<span class="sd">                Sampled state or observable value.</span>
 <span class="sd">            buffer</span>
-<span class="sd">                device array. Storage containing the running sum of squares.</span>
+<span class="sd">                Per-variable working slice storing</span>
+<span class="sd">                ``[sum_of_squares]``.</span>
 <span class="sd">            current_index</span>
-<span class="sd">                int. Current integration step index, used to reset the sum.</span>
+<span class="sd">                0-based global summary-sample counter; zeroes the</span>
+<span class="sd">                accumulator on sample ``0``.</span>
 <span class="sd">            customisable_variable</span>
-<span class="sd">                int. Metric parameter placeholder (unused for RMS).</span>
-
-<span class="sd">            Notes</span>
-<span class="sd">            -----</span>
-<span class="sd">            Resets ``buffer[0]`` on the first step of a period before adding</span>
-<span class="sd">            the squared value.</span>
+<span class="sd">                Metric parameter placeholder (unused).</span>
 <span class="sd">            """</span>
             <span class="n">sum_of_squares</span> <span class="o">=</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
             <span class="k">if</span> <span class="n">current_index</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -383,23 +388,19 @@
             <span class="n">summarise_every</span><span class="p">,</span>
             <span class="n">customisable_variable</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Calculate the RMS from the running sum of squares.</span>
+<span class="w">            </span><span class="sd">"""Write the window RMS and reset the sum of squares.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            buffer</span>
-<span class="sd">                device array. Buffer containing the running sum of squares.</span>
+<span class="sd">                Per-variable working slice storing</span>
+<span class="sd">                ``[sum_of_squares]``.</span>
 <span class="sd">            output_array</span>
-<span class="sd">                device array. Output array location for saving the RMS value.</span>
+<span class="sd">                Per-variable output slice for the RMS value.</span>
 <span class="sd">            summarise_every</span>
-<span class="sd">                int. Number of steps contributing to each summary window.</span>
+<span class="sd">                Number of samples collected in the window.</span>
 <span class="sd">            customisable_variable</span>
-<span class="sd">                int. Metric parameter placeholder (unused for RMS).</span>
-
-<span class="sd">            Notes</span>
-<span class="sd">            -----</span>
-<span class="sd">            Saves ``sqrt(buffer[0] / summarise_every)`` to ``output_array[0]``</span>
-<span class="sd">            and resets ``buffer[0]`` for the next summary period.</span>
+<span class="sd">                Metric parameter placeholder (unused).</span>
 <span class="sd">            """</span>
 
             <span class="n">output_array</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">summarise_every</span><span class="p">)</span>

@@ -194,22 +194,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -258,14 +261,13 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.outputhandling.summarymetrics.d2xdt2_extrema</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Combined maximum and minimum second derivative via central finite</span>
-<span class="sd">differences.</span>
+<span></span><span class="sd">"""Combined second-derivative extrema via central finite differences.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`D2xdt2Extrema`</span>
-<span class="sd">    Combined maximum and minimum second derivative via central finite</span>
-<span class="sd">    differences.</span>
+<span class="sd">    Combined maximum and minimum second derivative via central</span>
+<span class="sd">    finite differences.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -289,20 +291,30 @@
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html#cubie.outputhandling.summarymetrics.d2xdt2_extrema.D2xdt2Extrema">[docs]</a>
 <span class="nd">@register_metric</span><span class="p">(</span><span class="n">summary_metrics</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">D2xdt2Extrema</span><span class="p">(</span><span class="n">SummaryMetric</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Summary metric that tracks maximum and minimum second derivative values.</span>
+<span class="w">    </span><span class="sd">"""Internal combined implementation for second-derivative extrema.</span>
+
+<span class="sd">    Cubie substitutes this class automatically when you request both</span>
+<span class="sd">    ``"d2xdt2_max"`` and ``"d2xdt2_min"`` together, sharing the</span>
+<span class="sd">    history slots and writing ``[d2xdt2_max, d2xdt2_min]`` under those</span>
+<span class="sd">    headings.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Uses four buffer slots: buffer[0] for previous value, buffer[1] for</span>
-<span class="sd">    previous-previous value, buffer[2] for maximum unscaled second derivative,</span>
-<span class="sd">    and buffer[3] for minimum unscaled second derivative. Outputs two values:</span>
-<span class="sd">    maximum second derivative followed by minimum second derivative.</span>
+<span class="sd">    Uses four buffer slots per variable: ``[prev_value,</span>
+<span class="sd">    prev_prev_value, max_unscaled, min_unscaled]``. Keeps history slots</span>
+<span class="sd">    across window boundaries.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="D2xdt2Extrema.__init__">
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html#cubie.outputhandling.summarymetrics.d2xdt2_extrema.D2xdt2Extrema.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the D2xdt2Extrema summary metric."""</span>
+<span class="w">        </span><span class="sd">"""Initialise the D2xdt2Extrema combined metric.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        precision</span>
+<span class="sd">            Floating-point dtype for metric calculations.</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">name</span><span class="o">=</span><span class="s2">"d2xdt2_extrema"</span><span class="p">,</span>
             <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
@@ -316,18 +328,12 @@
 <div class="viewcode-block" id="D2xdt2Extrema.build">
 <a class="viewcode-back" href="../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html#cubie.outputhandling.summarymetrics.d2xdt2_extrema.D2xdt2Extrema.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MetricFuncCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Generate CUDA device functions for second derivative extrema.</span>
+<span class="w">        </span><span class="sd">"""Compile CUDA device functions for second-derivative extrema.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        MetricFuncCache</span>
-<span class="sd">            Cache containing the device update and save callbacks.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        The update callback computes central finite differences and tracks</span>
-<span class="sd">        both maximum and minimum unscaled second derivatives. The save</span>
-<span class="sd">        callback scales by sample_summaries_every² and resets the buffers.</span>
+<span class="sd">            Container with compiled ``update_fn`` and ``save_fn``.</span>
 <span class="sd">        """</span>
 
         <span class="n">sample_summaries_every</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">sample_summaries_every</span>
@@ -349,29 +355,21 @@
             <span class="n">current_index</span><span class="p">,</span>
             <span class="n">customisable_variable</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Update maximum and minimum second derivatives with a new value.</span>
+<span class="w">            </span><span class="sd">"""Update running maximum and minimum second differences.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            value</span>
-<span class="sd">                float. New value to compute second derivative from.</span>
+<span class="sd">                Sampled state or observable value.</span>
 <span class="sd">            buffer</span>
-<span class="sd">                device array. Storage for [prev_value, prev_prev_value,</span>
-<span class="sd">                max_unscaled, min_unscaled].</span>
+<span class="sd">                Per-variable working slice storing</span>
+<span class="sd">                ``[prev_value, prev_prev_value, max_unscaled,</span>
+<span class="sd">                min_unscaled]``.</span>
 <span class="sd">            current_index</span>
-<span class="sd">                int. Monotonic summary-sample counter; gates updates until</span>
-<span class="sd">                two previous values exist.</span>
+<span class="sd">                0-based global summary-sample counter; skips the first</span>
+<span class="sd">                two samples until two prior samples exist.</span>
 <span class="sd">            customisable_variable</span>
-<span class="sd">                int. Metric parameter placeholder (unused).</span>
-
-<span class="sd">            Notes</span>
-<span class="sd">            -----</span>
-<span class="sd">            Computes unscaled second derivative using central difference</span>
-<span class="sd">            formula (value - 2*buffer[0] + buffer[1]) and updates buffer[2] if</span>
-<span class="sd">            larger and buffer[3] if smaller. Uses predicated commit pattern to</span>
-<span class="sd">            avoid warp divergence. The current_index guard skips samples with</span>
-<span class="sd">            incomplete history rather than testing buffer[1] against zero, so</span>
-<span class="sd">            exact-zero samples are handled correctly.</span>
+<span class="sd">                Metric parameter placeholder (unused).</span>
 <span class="sd">            """</span>
             <span class="n">second_derivative_unscaled</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="n">value</span> <span class="o">-</span> <span class="n">precision</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
@@ -407,26 +405,28 @@
             <span class="n">summarise_every</span><span class="p">,</span>
             <span class="n">customisable_variable</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Save scaled second derivative extrema and reset buffers.</span>
+<span class="w">            </span><span class="sd">"""Write scaled second-derivative extrema and reset slots.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            buffer</span>
-<span class="sd">                device array. Buffer containing [prev_value, prev_prev_value,</span>
-<span class="sd">                max_unscaled, min_unscaled].</span>
+<span class="sd">                Per-variable working slice storing</span>
+<span class="sd">                ``[prev_value, prev_prev_value, max_unscaled,</span>
+<span class="sd">                min_unscaled]``.</span>
 <span class="sd">            output_array</span>
-<span class="sd">                device array. Output location for [max_second_derivative,</span>
-<span class="sd">                min_second_derivative].</span>
+<span class="sd">                Per-variable output slice for</span>
+<span class="sd">                ``[d2xdt2_max, d2xdt2_min]``.</span>
 <span class="sd">            summarise_every</span>
-<span class="sd">                int. Number of steps between saves (unused).</span>
+<span class="sd">                Number of samples collected in the window (unused).</span>
 <span class="sd">            customisable_variable</span>
-<span class="sd">                int. Metric parameter placeholder (unused).</span>
+<span class="sd">                Metric parameter placeholder (unused).</span>
 
 <span class="sd">            Notes</span>
 <span class="sd">            -----</span>
-<span class="sd">            Scales the extrema by sample_summaries_every² and saves to</span>
-<span class="sd">            output_array[0] (max) and output_array[1] (min), then resets</span>
-<span class="sd">            buffers to sentinel values.</span>
+<span class="sd">            Divides ``buffer[2:4]`` by ``sample_summaries_every**2``</span>
+<span class="sd">            and resets ``buffer[2]`` and ``buffer[3]`` to their</span>
+<span class="sd">            sentinels, leaving ``buffer[0:2]`` intact for the next</span>
+<span class="sd">            window.</span>
 <span class="sd">            """</span>
             <span class="n">sample_interval_sq</span> <span class="o">=</span> <span class="p">(</span><span class="n">precision</span><span class="p">(</span><span class="n">sample_summaries_every</span><span class="p">)</span>
                                   <span class="o">*</span> <span class="n">precision</span><span class="p">(</span><span class="n">sample_summaries_every</span><span class="p">))</span>

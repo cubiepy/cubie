@@ -21,8 +21,8 @@
     <script src="../../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../../genindex.html" />
     <link rel="search" title="Search" href="../../../../search.html" />
-    <link rel="next" title="DxdtMax" href="dxdt_max.html" />
-    <link rel="prev" title="NegativePeaks" href="negative_peaks.html" /> 
+    <link rel="next" title="DxdtExtrema" href="dxdt_extrema.html" />
+    <link rel="prev" title="StdRms" href="std_rms.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/version_switcher.js" data-version="main" data-versions="/cubie/versions.json" defer></script>
 </head>
@@ -197,22 +197,25 @@
 <li class="toctree-l4"><a class="reference internal" href="../../register_metric.html">register_metric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summary_metric.html">SummaryMetric</a></li>
 <li class="toctree-l4"><a class="reference internal" href="summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_config.html">MetricConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="metric_func_cache.html">MetricFuncCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="mean.html">Mean</a></li>
 <li class="toctree-l4"><a class="reference internal" href="max.html">Max</a></li>
-<li class="toctree-l4"><a class="reference internal" href="rms.html">RMS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="peaks.html">Peaks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="std.html">Std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="max_magnitude.html">MaxMagnitude</a></li>
-<li class="toctree-l4"><a class="reference internal" href="extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="peaks.html">Peaks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="negative_peaks.html">NegativePeaks</a></li>
-<li class="toctree-l4 current"><a class="current reference internal" href="#">MeanStdRms</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dxdt_max.html">DxdtMax</a></li>
 <li class="toctree-l4"><a class="reference internal" href="dxdt_min.html">DxdtMin</a></li>
-<li class="toctree-l4"><a class="reference internal" href="dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="d2xdt2_max.html">D2xdt2Max</a></li>
 <li class="toctree-l4"><a class="reference internal" href="d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="std_rms.html">StdRms</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dxdt_extrema.html">DxdtExtrema</a></li>
 <li class="toctree-l4"><a class="reference internal" href="d2xdt2_extrema.html">D2xdt2Extrema</a></li>
 </ul>
 </li>
@@ -269,34 +272,37 @@
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.summarymetrics.mean_std_rms.</span></span><span class="sig-name descname"><span class="pre">MeanStdRms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/mean_std_rms.html#MeanStdRms"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></p>
-<p>Composite metric that calculates mean, std, and rms together.</p>
+<p>Internal combined implementation for mean, std, and RMS.</p>
+<p>Cubie substitutes this class automatically when you request
+<code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;std&quot;</span></code>, and <code class="docutils literal notranslate"><span class="pre">&quot;rms&quot;</span></code> together, sharing the
+shifted-data buffer and writing <code class="docutils literal notranslate"><span class="pre">[mean,</span> <span class="pre">std,</span> <span class="pre">rms]</span></code> under those
+headings.</p>
 <p class="rubric">Notes</p>
-<p>Uses three buffer slots: shift (first value), sum of shifted values, and
-sum of squares of shifted values. The shift technique improves numerical
-stability for the variance calculation.</p>
-<p>The output array contains [mean, std, rms] in that order.</p>
+<p>Uses three buffer slots per variable: <code class="docutils literal notranslate"><span class="pre">[shift,</span> <span class="pre">sum_shifted,</span>
+<span class="pre">sum_sq_shifted]</span></code>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/mean_std_rms.html#MeanStdRms.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialise the MeanStdRms composite metric.</p>
+<dd><p>Initialise the MeanStdRms combined metric.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>precision</strong> – Floating-point dtype for metric calculations.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms.build">
 <span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MetricFuncCache</span></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/mean_std_rms.html#MeanStdRms.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.mean_std_rms.MeanStdRms.build" title="Link to this definition"></a></dt>
-<dd><p>Generate CUDA device functions for composite calculation.</p>
+<dd><p>Compile CUDA device functions for mean, std, and RMS.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Cache containing the device update and save callbacks.</p>
+<dd class="field-odd"><p>Container with compiled <code class="docutils literal notranslate"><span class="pre">update_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">save_fn</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>MetricFuncCache</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>The update callback accumulates sum and sum_of_squares while the
-save callback computes all three metrics from these running sums
-and clears the buffer.</p>
 </dd></dl>
 
 </dd></dl>
@@ -307,8 +313,8 @@ and clears the buffer.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="negative_peaks.html" class="btn btn-neutral float-left" title="NegativePeaks" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="dxdt_max.html" class="btn btn-neutral float-right" title="DxdtMax" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="std_rms.html" class="btn btn-neutral float-left" title="StdRms" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dxdt_extrema.html" class="btn btn-neutral float-right" title="DxdtExtrema" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
