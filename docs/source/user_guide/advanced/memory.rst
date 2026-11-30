@@ -22,9 +22,11 @@ Numba device array waits for all work on the GPU.
 VRAM Limits
 -----------
 
-Cubie checks how much VRAM is free and sizes each batch accordingly. If
-other processes share the GPU, you can cap the share of VRAM a solver
-may use with ``mem_proportion``:
+By default, cubie runs its memory manager in ``"passive"`` mode: it
+checks how much VRAM is free and chunks a batch only when it doesn't fit.
+If other processes share the GPU and you want to cap the share of VRAM
+a solver may use, switch the shared memory manager to ``"active"`` mode
+and set ``mem_proportion``:
 
 .. code-block:: python
 
@@ -39,9 +41,12 @@ may use with ``mem_proportion``:
        states={"x": 0.5, "y": 0.3},
    )
 
+   qb.default_memmgr.set_limit_mode("active")
    solver = qb.Solver(LV, algorithm="ode45", mem_proportion=0.7)
 
-When you leave ``mem_proportion=None`` (the default), cubie divides the
+Calling ``qb.default_memmgr.set_limit_mode("active")`` affects every
+solver registered with ``default_memmgr``. In ``"active"`` mode, when
+you leave ``mem_proportion=None`` (the default), cubie divides the
 remaining VRAM equally among every solver that doesn't set its own
 proportion. If another solver needs VRAM while an older solver is idle,
 cubie frees the idle solver's completed device buffers and reallocates

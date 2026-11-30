@@ -469,11 +469,13 @@ smoothed-error and stage-predictor options. Cubie times each candidate
 over repeated full-length solves and records its solve times and
 failed-run count. By default, cubie resizes the batch so each solve
 takes roughly ``target_ms`` (default ``20.0`` ms); if you want to time
-your exact batch instead, pass ``auto_size=False``. Cubie ranks the
-candidates that match the best success rate first, ordered by speed, and
-lists candidates with more failed runs below them. By default, cubie
-applies the winning configuration to your solver in place; if you only
-want the report, pass ``apply=False``.
+your exact batch instead, pass ``auto_size=False``. Cubie ranks
+candidates that stay close to the best success rate first, ordered by
+speed (so a faster candidate with slightly more failed runs can beat a
+slower one with none), and lists candidates with substantially higher
+failure rates below them. By default, cubie applies the winning
+configuration to your solver in place; if you only want the report, pass
+``apply=False``.
 
 Because ``calibrate`` compiles many kernels, allow up to half an hour
 for a large system.

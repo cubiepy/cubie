@@ -111,8 +111,11 @@ old :class:`~cubie.Solver` instances are still holding buffers.
 
 - Call :meth:`~cubie.Solver.close` (or use ``with Solver(...) as solver:``)
   when you finish with a solver to release its GPU memory immediately.
-- Lower ``mem_proportion`` (for example, ``mem_proportion=0.5``) if
-  other processes share the GPU; see :doc:`/user_guide/advanced/memory`.
+- Switch the shared memory manager to active limiting
+  (``cubie.default_memmgr.set_limit_mode("active")``) and lower
+  ``mem_proportion`` (for example, ``mem_proportion=0.5``) if other
+  processes share the GPU; this mode affects every solver using
+  ``default_memmgr`` (see :doc:`/user_guide/advanced/memory`).
 - Reduce the output size per run with ``save_variables``, a larger
   ``save_every``, or summary metrics instead of full trajectories; see
   :doc:`/user_guide/using_the_solver/results`.

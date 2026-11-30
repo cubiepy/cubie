@@ -474,10 +474,12 @@ See :doc:`/user_guide/advanced/memory` and
 :doc:`/user_guide/advanced/caching` for these options.
 
 **mem_proportion** — the share of VRAM this solver may use.
-    You can pass a number between ``0.0`` and ``1.0``. With ``None``,
-    cubie puts the solver in the automatic pool and divides the VRAM
-    left after every solver with a set proportion equally between the
-    solvers in that pool.
+    You can pass a number between ``0.0`` and ``1.0``. Proportions are
+    enforced when the memory manager is in ``"active"`` mode (call
+    ``cubie.default_memmgr.set_limit_mode("active")``, which applies to
+    every solver sharing ``default_memmgr``). With ``None``, cubie puts
+    the solver in the automatic pool and divides the remaining VRAM
+    equally between the solvers in that pool.
 
     - Default: ``None``
 
