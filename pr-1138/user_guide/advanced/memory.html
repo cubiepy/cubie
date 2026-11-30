@@ -283,9 +283,16 @@ on the GPU.</p>
 </section>
 <section id="vram-limits">
 <h2>VRAM Limits<a class="headerlink" href="#vram-limits" title="Link to this heading"></a></h2>
-<p>CuBIE estimates the available VRAM and sizes the batch accordingly.  You
-can override the proportion of VRAM that CuBIE is allowed to use:</p>
+<p>Cubie estimates the available VRAM and sizes the batch accordingly. You
+can set the share of VRAM a solver may use with <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code>.
+Because <code class="docutils literal notranslate"><span class="pre">cubie.default_memmgr</span></code> runs in <code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code> mode by default
+(computing limits without enforcing them), call
+<code class="docutils literal notranslate"><span class="pre">default_memmgr.set_limit_mode(&quot;active&quot;)</span></code> when you want cubie to
+enforce <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code> across every solver sharing the default
+memory manager:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+
+<span class="n">qb</span><span class="o">.</span><span class="n">default_memmgr</span><span class="o">.</span><span class="n">set_limit_mode</span><span class="p">(</span><span class="s2">"active"</span><span class="p">)</span>
 
 <span class="n">system</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
     <span class="s2">"dx = -k * x"</span><span class="p">,</span>
@@ -295,24 +302,21 @@ can override the proportion of VRAM that CuBIE is allowed to use:</p>
 <span class="n">solver</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">mem_proportion</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Set a lower proportion if other processes share the GPU.</p>
+<p>If other processes share the GPU, you can choose a lower proportion.</p>
 </section>
 <section id="automatic-chunking">
 <h2>Automatic Chunking<a class="headerlink" href="#automatic-chunking" title="Link to this heading"></a></h2>
-<p>When a batch is too large to fit in VRAM in one go, CuBIE automatically
-splits it into <em>chunks</em> and processes them sequentially.  The results are
-concatenated transparently—you always get a single
-<a class="reference internal" href="../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>.</p>
-<p>Chunking is triggered automatically when the estimated memory requirement
-exceeds the available VRAM.</p>
+<p>When a batch is too large to fit in VRAM in one go, cubie automatically
+splits it into <em>chunks</em> and processes them sequentially. You always get
+a single <a class="reference internal" href="../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a> back.</p>
 </section>
 <section id="stream-groups">
 <h2>Stream Groups<a class="headerlink" href="#stream-groups" title="Link to this heading"></a></h2>
-<p>Every solver runs its launches and memory transfers on the CUDA stream
-assigned to its <code class="docutils literal notranslate"><span class="pre">stream_group</span></code> (default <code class="docutils literal notranslate"><span class="pre">&quot;solver&quot;</span></code>). Solvers in the
-same stream group share one CUDA stream and run in order; if you want
-two solvers to overlap their GPU work, give them different
-<code class="docutils literal notranslate"><span class="pre">stream_group</span></code> names when you create them.</p>
+<p>Cubie runs a solver’s launches and memory transfers on the CUDA stream
+assigned to its <code class="docutils literal notranslate"><span class="pre">stream_group</span></code> (default <code class="docutils literal notranslate"><span class="pre">&quot;solver&quot;</span></code>). When two
+solvers share a <code class="docutils literal notranslate"><span class="pre">stream_group</span></code>, cubie runs their GPU work in order on
+that stream; if you want two solvers to overlap their GPU work, you can
+give them different <code class="docutils literal notranslate"><span class="pre">stream_group</span></code> names when you create them.</p>
 </section>
 </section>
 

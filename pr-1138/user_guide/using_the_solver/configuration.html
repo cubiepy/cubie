@@ -412,9 +412,10 @@ derivatives. Cubie first guesses the step that changes the state by
 <code class="docutils literal notranslate"><span class="pre">starting_step_state_fraction</span></code> of its norm, or uses a fallback
 step between <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> if the state or derivative
 norm is at or below <code class="docutils literal notranslate"><span class="pre">starting_step_zero_norm</span></code>. Cubie then refines
-the step against <code class="docutils literal notranslate"><span class="pre">starting_step_target</span></code> (lower it for a smaller
-estimate) and caps the final estimate at
-<code class="docutils literal notranslate"><span class="pre">starting_step_max_growth</span></code> times the first guess.</p>
+the step against <code class="docutils literal notranslate"><span class="pre">starting_step_target</span></code> and caps the final
+estimate at <code class="docutils literal notranslate"><span class="pre">starting_step_max_growth</span></code> times the first guess. If
+you want a smaller starting-step estimate, lower
+<code class="docutils literal notranslate"><span class="pre">starting_step_target</span></code>.</p>
 <ul class="simple">
 <li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">starting_step_state_fraction=0.01</span></code>,
 <code class="docutils literal notranslate"><span class="pre">starting_step_zero_norm=1e-5</span></code>, <code class="docutils literal notranslate"><span class="pre">starting_step_target=0.01</span></code>,
@@ -426,8 +427,8 @@ estimate) and caps the final estimate at
 <section id="tuning-the-step-controller">
 <h2>Tuning the step controller<a class="headerlink" href="#tuning-the-step-controller" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><strong>step_controller</strong> — the step-size controller.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code>
-(see <a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html#choosing-a-controller"><span class="std std-ref">Choosing a Controller</span></a>).</p>
+<dt><strong>step_controller</strong> — the step-size controller.</dt><dd><p>You can choose <code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code> (see <a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html#choosing-a-controller"><span class="std std-ref">Choosing a Controller</span></a>).</p>
 <ul class="simple">
 <li><p>Default: tuned for each algorithm (<code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code> for methods without
 an error estimate; otherwise <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code> for ERK, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> for DIRK,
@@ -437,8 +438,9 @@ with per-tableau overrides noted in
 </ul>
 </dd>
 </dl>
-<p>Cubie sets its own defaults for the options below for each algorithm
-family, so treat them as expert tuning.</p>
+<p>Cubie sets its own defaults for the options below for each group of
+algorithms, so you can usually leave them alone unless you are tuning a
+specific problem.</p>
 <p><strong>min_step_shrink</strong> / <strong>max_step_growth</strong> — bounds on how much cubie changes the step size from one step to the next.</p>
 <blockquote>
 <div><ul class="simple">
@@ -455,7 +457,8 @@ speed.</p>
 </ul>
 </dd>
 <dt><strong>deadband_min</strong> / <strong>deadband_max</strong> — a band of step ratios that cubie ignores.</dt><dd><p>If cubie would change the step size by a ratio inside this band, it
-keeps the current step. Set both to 1.0 to turn the band off.</p>
+keeps the current step. If you want to turn the band off, set both
+to <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p>
 <ul class="simple">
 <li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">deadband_min=1.0</span></code>, <code class="docutils literal notranslate"><span class="pre">deadband_max=1.0</span></code> (off)</p></li>
 </ul>
@@ -469,7 +472,7 @@ divides each gain by <code class="docutils literal notranslate"><span class="pre
 and <code class="docutils literal notranslate"><span class="pre">pid</span></code>; <code class="docutils literal notranslate"><span class="pre">proportional_gain=0.4</span></code>; <code class="docutils literal notranslate"><span class="pre">derivative_gain=0.0</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>filter_coefficients</strong> — the exponents of the step law.</dt><dd><p>Pass a <code class="docutils literal notranslate"><span class="pre">(beta1,</span> <span class="pre">beta2,</span> <span class="pre">beta3)</span></code> triple for the step law
+<dt><strong>filter_coefficients</strong> — the exponents of the step law.</dt><dd><p>You can pass a <code class="docutils literal notranslate"><span class="pre">(beta1,</span> <span class="pre">beta2,</span> <span class="pre">beta3)</span></code> triple for the step law
 <code class="docutils literal notranslate"><span class="pre">dt</span> <span class="pre">*</span> <span class="pre">error^-beta1</span> <span class="pre">*</span> <span class="pre">error_prev^-beta2</span> <span class="pre">*</span> <span class="pre">error_prev2^-beta3</span></code>, or
 the name of a published controller: <code class="docutils literal notranslate"><span class="pre">&quot;basic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;PI42&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;PI33&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;PI34&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;H211PI&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;H312PID&quot;</span></code>. Cubie
@@ -541,8 +544,9 @@ prediction.</p>
 </dl>
 <p>Linear solver options:</p>
 <dl>
-<dt><strong>linear_correction_type</strong> — the linear solver.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> to factorise the matrix and solve it directly, which
-is faster for stiff problems and slower for easy ones.</p>
+<dt><strong>linear_correction_type</strong> — the linear solver.</dt><dd><p>You can choose <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> to factorise the matrix and solve it
+directly, which is faster for stiff problems and slower for easy
+ones.</p>
 <p><code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;steepest_descent&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code>
 are iterative solvers. <code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> is usually the
 fastest, but the least robust. With <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code>, cubie applies
@@ -579,7 +583,7 @@ Rosenbrock-W methods), or machine epsilon for a fixed controller;
 <code class="docutils literal notranslate"><span class="pre">krylov_residual_floor</span></code> is the square root of machine epsilon</p></li>
 </ul>
 </dd>
-<dt><strong>preconditioner_type</strong> — the preconditioner.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>. With no
+<dt><strong>preconditioner_type</strong> — the preconditioner.</dt><dd><p>You can choose <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>. With no
 preconditioner, cubie is fastest on easy systems. Between
 <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, the faster one depends on the
 system and algorithm. Cubie rejects <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> on DAE systems.</p>
@@ -590,9 +594,9 @@ system and algorithm. Cubie rejects <code class="docutils literal notranslate"><
 <dt><strong>preconditioner_order</strong> — the number of terms in the preconditioner’s series.</dt><dd><p>Cubie computes one Jacobian product per term each time it applies
 the preconditioner. You save linear iterations with extra terms
 only while the series converges, so use a low order on a system
-with large off-diagonal Jacobian entries. Give <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> at
-least one term. With <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> at order zero, cubie does a plain
-diagonal solve.</p>
+with large off-diagonal Jacobian entries. When you choose
+<code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, you need at least one term. With <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> at
+order zero, cubie does a plain diagonal solve.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">2</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">0</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code></p></li>
 </ul>

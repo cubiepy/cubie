@@ -281,11 +281,10 @@ shared linear and nonlinear solver stack.</p>
 </section>
 <section id="default-settings">
 <span id="algorithm-defaults"></span><h2>Default settings<a class="headerlink" href="#default-settings" title="Link to this heading"></a></h2>
-<p>Each algorithm ships with a default scheme and a default step
-controller. Requesting an algorithm by family name
-(<code class="docutils literal notranslate"><span class="pre">algorithm=&quot;erk&quot;</span></code>) uses the defaults below; requesting a specific
-tableau alias (<code class="docutils literal notranslate"><span class="pre">algorithm=&quot;radau&quot;</span></code>) selects that scheme within the
-same family.</p>
+<p>When you request a general algorithm name such as <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;erk&quot;</span></code>,
+cubie uses the default method and step controller listed below. When you
+request a specific tableau alias such as <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;radau&quot;</span></code>, cubie
+selects that method instead.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 20.0%" />
@@ -295,7 +294,7 @@ same family.</p>
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Name</p></th>
-<th class="head"><p>Default scheme</p></th>
+<th class="head"><p>Default method</p></th>
 <th class="head"><p>Order</p></th>
 <th class="head"><p>Default step control</p></th>
 </tr>
@@ -348,32 +347,34 @@ stages)</p></td>
 <section id="how-the-step-controller-is-chosen">
 <h3>How the step controller is chosen<a class="headerlink" href="#how-the-step-controller-is-chosen" title="Link to this heading"></a></h3>
 <p>Adaptive step control needs an embedded error estimate. When you name an
-algorithm or tableau without setting <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie selects
-the family’s tuned controller if the method provides an estimate — an
-integral controller for explicit Runge–Kutta, a PI controller for DIRK,
-and the Gustafsson predictive controller for FIRK, Rosenbrock-W, and
-Crank–Nicolson — and a fixed-step controller if it does not.
-This is why <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and <code class="docutils literal notranslate"><span class="pre">firk</span></code> run fixed-step out of the box: their
-default tableaus have no embedded estimate. Aliases that provide one
-(<code class="docutils literal notranslate"><span class="pre">radau</span></code>, for example) enable the family’s adaptive defaults
-automatically. Pairing an adaptive controller with an estimate-free
-method falls back to fixed stepping with a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code>. If you pass
-gains or <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code> without a <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie
-selects the smallest of <code class="docutils literal notranslate"><span class="pre">i</span></code>/<code class="docutils literal notranslate"><span class="pre">pi</span></code>/<code class="docutils literal notranslate"><span class="pre">pid</span></code> that uses every nonzero
-gain you gave.</p>
-<p>No family enables a step-freeze deadband by default; pass
-<code class="docutils literal notranslate"><span class="pre">deadband_min</span></code>/<code class="docutils literal notranslate"><span class="pre">deadband_max</span></code> to hold <code class="docutils literal notranslate"><span class="pre">dt</span></code> for gains inside a
-band. Every value can be overridden per solve — see
-<a class="reference internal" href="../../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a> for the full parameter list.</p>
+algorithm or tableau without setting <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie picks
+the default controller for that method if it provides an error estimate
+— an integral controller for explicit Runge–Kutta, a PI controller for
+DIRK, and the Gustafsson predictive controller for FIRK, Rosenbrock-W,
+and Crank–Nicolson — and a fixed-step controller if it does not. This
+is why <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and <code class="docutils literal notranslate"><span class="pre">firk</span></code> run fixed-step out of the box: their
+default tableaus have no embedded error estimate, whereas aliases that
+provide one (such as <code class="docutils literal notranslate"><span class="pre">radau</span></code>) use adaptive stepping automatically. If
+you pair an adaptive controller with a method that has no error
+estimate, cubie falls back to fixed stepping and raises a
+<code class="docutils literal notranslate"><span class="pre">UserWarning</span></code>. If you pass gains or <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code> without a
+<code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie selects the smallest of <code class="docutils literal notranslate"><span class="pre">i</span></code>/<code class="docutils literal notranslate"><span class="pre">pi</span></code>/<code class="docutils literal notranslate"><span class="pre">pid</span></code>
+that uses every nonzero gain you gave.</p>
+<p>Cubie leaves the step-freeze deadband off by default. If you want cubie
+to hold <code class="docutils literal notranslate"><span class="pre">dt</span></code> steady for step ratios inside a band, set
+<code class="docutils literal notranslate"><span class="pre">deadband_min</span></code> and <code class="docutils literal notranslate"><span class="pre">deadband_max</span></code>. You can override any of these
+defaults per solve — see
+<a class="reference internal" href="../../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a> for the full parameter
+list.</p>
 </section>
 <section id="implicit-solver-defaults">
 <h3>Implicit solver defaults<a class="headerlink" href="#implicit-solver-defaults" title="Link to this heading"></a></h3>
-<p>Implicit algorithms (<code class="docutils literal notranslate"><span class="pre">backwards_euler</span></code>, <code class="docutils literal notranslate"><span class="pre">backwards_euler_pc</span></code>,
-<code class="docutils literal notranslate"><span class="pre">crank_nicolson</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code>) solve their stage equations
-with a matrix-free Newton–Krylov iteration. <code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code> is
-linearly implicit: it performs one linear solve per stage, so only
-the Krylov and preconditioner settings below apply to it and the
-<code class="docutils literal notranslate"><span class="pre">newton_*</span></code> parameters do not.</p>
+<p>For implicit algorithms (<code class="docutils literal notranslate"><span class="pre">backwards_euler</span></code>, <code class="docutils literal notranslate"><span class="pre">backwards_euler_pc</span></code>,
+<code class="docutils literal notranslate"><span class="pre">crank_nicolson</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code>), cubie solves the stage
+equations with a matrix-free Newton–Krylov iteration. For <code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>
+methods, cubie performs one linear solve per stage instead of Newton
+iteration, so only the Krylov and preconditioner settings below apply
+and the <code class="docutils literal notranslate"><span class="pre">newton_*</span></code> parameters do not.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 45.0%" />
@@ -405,8 +406,8 @@ default tolerances)</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> / <code class="docutils literal notranslate"><span class="pre">prefactored</span></code></p></td>
 <td><p>both <code class="docutils literal notranslate"><span class="pre">True</span></code> for <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and <code class="docutils literal notranslate"><span class="pre">firk</span></code> when using <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>
 (a few tableaus default to exact Newton); <code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code>
-defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code> with iterative linear solvers.
-Rosenbrock-W always prefactors.</p></td>
+defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code> with iterative linear solvers. Cubie always
+prefactors Rosenbrock-W methods.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code></p></td>
@@ -443,9 +444,9 @@ Rosenbrock-W always prefactors.</p></td>
 <li><p><a class="reference internal" href="algorithms/backwards_euler_step.html"><span class="doc">BackwardsEulerStep</span></a> – backward Euler implicit algorithm.</p></li>
 <li><p><a class="reference internal" href="algorithms/backwards_euler_pc_step.html"><span class="doc">BackwardsEulerPCStep</span></a> – predictor-corrector backward Euler variant.</p></li>
 <li><p><a class="reference internal" href="algorithms/crank_nicolson_step.html"><span class="doc">CrankNicolsonStep</span></a> – Crank–Nicolson implicit algorithm.</p></li>
-<li><p><a class="reference internal" href="algorithms/generic_dirk_step.html"><span class="doc">DIRKStep</span></a> – diagonally implicit Runge–Kutta family with embedded error estimates.</p></li>
+<li><p><a class="reference internal" href="algorithms/generic_dirk_step.html"><span class="doc">DIRKStep</span></a> – diagonally implicit Runge–Kutta methods with embedded error estimates.</p></li>
 <li><p><a class="reference internal" href="algorithms/generic_dirk_tableaus.html"><span class="doc">DIRK tableau registry</span></a> – named diagonally implicit Runge–Kutta tableaus and references.</p></li>
-<li><p><a class="reference internal" href="algorithms/generic_firk_step.html"><span class="doc">FIRKStep</span></a> – fully implicit Runge–Kutta family (Gauss–Legendre, Radau IIA).</p></li>
+<li><p><a class="reference internal" href="algorithms/generic_firk_step.html"><span class="doc">FIRKStep</span></a> – fully implicit Runge–Kutta methods (Gauss–Legendre, Radau IIA).</p></li>
 <li><p><a class="reference internal" href="algorithms/generic_firk_tableaus.html"><span class="doc">FIRK tableau registry</span></a> – named fully implicit Runge–Kutta tableaus and references.</p></li>
 <li><p><a class="reference internal" href="algorithms/generic_rosenbrock_step.html"><span class="doc">GenericRosenbrockWStep</span></a> – linearly implicit Rosenbrock-W methods.</p></li>
 <li><p><a class="reference internal" href="algorithms/generic_rosenbrock_tableaus.html"><span class="doc">Rosenbrock tableau registry</span></a> – named Rosenbrock-W tableaus and references.</p></li>

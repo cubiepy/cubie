@@ -269,11 +269,11 @@
              
   <section id="dirk-tableau-registry">
 <h1>DIRK tableau registry<a class="headerlink" href="#dirk-tableau-registry" title="Link to this heading"></a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">DIRK_TABLEAU_REGISTRY</span></code> exposes diagonally implicit Runge–Kutta schemes as
-<code class="xref py py-class docutils literal notranslate"><span class="pre">DIRKTableau</span></code> instances.
-Aliases in the registry integrate with <code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code> so callers can
-select stiffly accurate SDIRK and ESDIRK families without repeating
-coefficients.</p>
+<p><code class="docutils literal notranslate"><span class="pre">DIRK_TABLEAU_REGISTRY</span></code> maps algorithm names to
+<code class="xref py py-class docutils literal notranslate"><span class="pre">DIRKTableau</span></code>
+instances so you can select stiffly accurate SDIRK, ESDIRK, and ELDIRK
+methods through <code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code> without specifying the
+coefficients by hand.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.DIRK_TABLEAU_REGISTRY">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">DIRK_TABLEAU_REGISTRY</span></span><span class="property"><span class="w"> </span><span class="pre">Dict[str,</span> <span class="pre">DIRKTableau]</span></span><a class="headerlink" href="#cubie.integrators.algorithms.DIRK_TABLEAU_REGISTRY" title="Link to this definition"></a></dt>
@@ -294,9 +294,9 @@ for k, v in iterable:</p>
 </dl>
 </dd></dl>
 
-<p>The <a class="reference internal" href="generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep" title="cubie.integrators.algorithms.DIRKStep"><code class="xref py py-class docutils literal notranslate"><span class="pre">DIRKStep</span></code></a> factory defaults to <code class="docutils literal notranslate"><span class="pre">&quot;l_stable_dirk_3&quot;</span></code>—a
-three-stage, third-order L-stable, stiffly accurate DIRK scheme with no
-embedded error estimate, so the default runs fixed-step.</p>
+<p>By default, <a class="reference internal" href="generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep" title="cubie.integrators.algorithms.DIRKStep"><code class="xref py py-class docutils literal notranslate"><span class="pre">DIRKStep</span></code></a> uses <code class="docutils literal notranslate"><span class="pre">&quot;l_stable_dirk_3&quot;</span></code> — a
+three-stage, third-order L-stable, stiffly accurate DIRK method with no
+embedded error estimate, so cubie runs it with a fixed step.</p>
 <section id="available-aliases">
 <h2>Available aliases<a class="headerlink" href="#available-aliases" title="Link to this heading"></a></h2>
 <table class="docutils align-default" id="id13">

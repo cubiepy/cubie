@@ -3,11 +3,10 @@ Rosenbrock tableau registry
 
 .. currentmodule:: cubie.integrators.algorithms
 
-``ROSENBROCK_TABLEAUS`` maps human-friendly identifiers to
+``ROSENBROCK_TABLEAUS`` maps algorithm names to
 :class:`~cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau`
-instances. The registry powers :func:`get_algorithm_step` aliases and allows
-callers to select Rosenbrock-W schemes without manually specifying the
-coefficients.
+instances so you can select Rosenbrock-W methods through
+:func:`get_algorithm_step` without specifying the coefficients by hand.
 
 .. autodata:: ROSENBROCK_TABLEAUS
     :annotation: Dict[str, RosenbrockTableau]

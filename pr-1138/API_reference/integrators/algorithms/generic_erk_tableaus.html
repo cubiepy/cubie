@@ -268,11 +268,10 @@
              
   <section id="erk-tableau-registry">
 <h1>ERK tableau registry<a class="headerlink" href="#erk-tableau-registry" title="Link to this heading"></a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">ERK_TABLEAU_REGISTRY</span></code> maps human-friendly identifiers to
-<code class="xref py py-class docutils literal notranslate"><span class="pre">ERKTableau</span></code> instances. The
-registry powers <code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code> aliases and allows callers to select
-well-known explicit Runge–Kutta schemes without manually specifying the
-coefficients.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ERK_TABLEAU_REGISTRY</span></code> maps algorithm names to
+<code class="xref py py-class docutils literal notranslate"><span class="pre">ERKTableau</span></code> instances
+so you can select standard explicit Runge–Kutta methods through
+<code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code> without specifying the coefficients by hand.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ERK_TABLEAU_REGISTRY">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">ERK_TABLEAU_REGISTRY</span></span><span class="property"><span class="w"> </span><span class="pre">Dict[str,</span> <span class="pre">ERKTableau]</span></span><a class="headerlink" href="#cubie.integrators.algorithms.ERK_TABLEAU_REGISTRY" title="Link to this definition"></a></dt>
@@ -316,7 +315,7 @@ Tsitouras 5(4) pair (<code class="docutils literal notranslate"><span class="pre
 <td><p><a class="reference internal" href="#ralston1962" id="id4"><span>[Ralston1962]</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;bogacki-shampine-32&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rk23&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ode23&quot;</span></code></p></td>
-<td><p>Bogacki–Shampine embedded 3(2) pair with FSAL property.</p></td>
+<td><p>Bogacki–Shampine embedded 3(2) pair.</p></td>
 <td><p><a class="reference internal" href="#bogackishampine1989" id="id5"><span>[BogackiShampine1989]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;classical-rk4&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rk4&quot;</span></code></p></td>
@@ -328,16 +327,15 @@ Tsitouras 5(4) pair (<code class="docutils literal notranslate"><span class="pre
 <td><p><a class="reference internal" href="#fehlberg1969" id="id7"><span>[Fehlberg1969]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;cash-karp-54&quot;</span></code></p></td>
-<td><p>Cash–Karp embedded 5(4) pair with adaptive control weights.</p></td>
+<td><p>Cash–Karp embedded 5(4) pair.</p></td>
 <td><p><a class="reference internal" href="#cashkarp1990" id="id8"><span>[CashKarp1990]</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dormand-prince-54&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dopri54&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rk45&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ode45&quot;</span></code></p></td>
-<td><p>Dormand–Prince embedded 5(4) pair with FSAL property.</p></td>
+<td><p>Dormand–Prince embedded 5(4) pair.</p></td>
 <td><p><a class="reference internal" href="#dormandprince1980" id="id9"><span>[DormandPrince1980]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code></p></td>
-<td><p>Tsitouras embedded 5(4) pair with FSAL property (default ERK
-tableau).</p></td>
+<td><p>Tsitouras embedded 5(4) pair (default ERK tableau).</p></td>
 <td><p><a class="reference internal" href="#tsitouras2011" id="id10"><span>[Tsitouras2011]</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;vern7&quot;</span></code></p></td>

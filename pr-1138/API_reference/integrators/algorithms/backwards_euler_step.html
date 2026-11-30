@@ -270,10 +270,10 @@
 <h1>BackwardsEulerStep<a class="headerlink" href="#backwardseulerstep" title="Link to this heading"></a></h1>
 <section id="defaults">
 <h2>Defaults<a class="headerlink" href="#defaults" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">algorithm=&quot;backwards_euler&quot;</span></code> performs a single-stage, order-1
-backward-Euler update under fixed-step control; the method has
-no embedded error estimate, so adaptive control is unavailable. Each
-step solves the implicit stage equation with the shared
+<p>When you select <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;backwards_euler&quot;</span></code>, cubie performs a
+single-stage, order-1 backward-Euler update under fixed-step control.
+Because this method has no embedded error estimate, adaptive control is
+unavailable. Cubie solves each implicit stage equation with the shared
 Newton–Krylov defaults listed in <a class="reference internal" href="../algorithms.html#algorithm-defaults"><span class="std std-ref">Default settings</span></a>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.integrators.BackwardsEulerStep">

@@ -268,11 +268,10 @@
              
   <section id="rosenbrock-tableau-registry">
 <h1>Rosenbrock tableau registry<a class="headerlink" href="#rosenbrock-tableau-registry" title="Link to this heading"></a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">ROSENBROCK_TABLEAUS</span></code> maps human-friendly identifiers to
+<p><code class="docutils literal notranslate"><span class="pre">ROSENBROCK_TABLEAUS</span></code> maps algorithm names to
 <a class="reference internal" href="#cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau" title="cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau"><code class="xref py py-class docutils literal notranslate"><span class="pre">RosenbrockTableau</span></code></a>
-instances. The registry powers <code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code> aliases and allows
-callers to select Rosenbrock-W schemes without manually specifying the
-coefficients.</p>
+instances so you can select Rosenbrock-W methods through
+<code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code> without specifying the coefficients by hand.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ROSENBROCK_TABLEAUS">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">ROSENBROCK_TABLEAUS</span></span><span class="property"><span class="w"> </span><span class="pre">Dict[str,</span> <span class="pre">RosenbrockTableau]</span></span><a class="headerlink" href="#cubie.integrators.algorithms.ROSENBROCK_TABLEAUS" title="Link to this definition"></a></dt>

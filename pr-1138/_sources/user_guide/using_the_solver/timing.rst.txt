@@ -118,9 +118,8 @@ Time interval between saved state and observable snapshots. Each saved
 point includes the current time, state values, and observable values
 (depending on your ``output_types`` setting).
 
-- **Default**: If you leave ``save_every`` out when requesting states or
-  observables, cubie saves at the end of the recording period, and also
-  saves the initial state at ``t0`` when ``settling_time=0``.
+- **Default**: If you leave ``save_every`` out, cubie saves only the
+  start and end of the recorded period.
 - **Type**: ``float`` (simulation time units)
 
 .. code-block:: python

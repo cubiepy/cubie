@@ -3,18 +3,18 @@ DIRK tableau registry
 
 .. currentmodule:: cubie.integrators.algorithms
 
-``DIRK_TABLEAU_REGISTRY`` exposes diagonally implicit Runge--Kutta schemes as
-:class:`~cubie.integrators.algorithms.generic_dirk.DIRKTableau` instances.
-Aliases in the registry integrate with :func:`get_algorithm_step` so callers can
-select stiffly accurate SDIRK and ESDIRK families without repeating
-coefficients.
+``DIRK_TABLEAU_REGISTRY`` maps algorithm names to
+:class:`~cubie.integrators.algorithms.generic_dirk.DIRKTableau`
+instances so you can select stiffly accurate SDIRK, ESDIRK, and ELDIRK
+methods through :func:`get_algorithm_step` without specifying the
+coefficients by hand.
 
 .. autodata:: DIRK_TABLEAU_REGISTRY
     :annotation: Dict[str, DIRKTableau]
 
-The :class:`DIRKStep` factory defaults to ``"l_stable_dirk_3"``—a
-three-stage, third-order L-stable, stiffly accurate DIRK scheme with no
-embedded error estimate, so the default runs fixed-step.
+By default, :class:`DIRKStep` uses ``"l_stable_dirk_3"`` — a
+three-stage, third-order L-stable, stiffly accurate DIRK method with no
+embedded error estimate, so cubie runs it with a fixed step.
 
 Available aliases
 -----------------
