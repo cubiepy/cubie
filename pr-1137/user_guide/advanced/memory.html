@@ -286,9 +286,11 @@ Numba device array waits for all work on the GPU.</p>
 </section>
 <section id="vram-limits">
 <h2>VRAM Limits<a class="headerlink" href="#vram-limits" title="Link to this heading"></a></h2>
-<p>Cubie checks how much VRAM is free and sizes each batch accordingly. If
-other processes share the GPU, you can cap the share of VRAM a solver
-may use with <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code>:</p>
+<p>By default, cubie runs its memory manager in <code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code> mode: it
+checks how much VRAM is free and chunks a batch only when it doesn’t fit.
+If other processes share the GPU and you want to cap the share of VRAM
+a solver may use, switch the shared memory manager to <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode
+and set <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
 
 <span class="n">LV</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
@@ -300,10 +302,13 @@ may use with <code class="docutils literal notranslate"><span class="pre">mem_pr
     <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
 <span class="p">)</span>
 
+<span class="n">qb</span><span class="o">.</span><span class="n">default_memmgr</span><span class="o">.</span><span class="n">set_limit_mode</span><span class="p">(</span><span class="s2">"active"</span><span class="p">)</span>
 <span class="n">solver</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">mem_proportion</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>When you leave <code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code> (the default), cubie divides the
+<p>Calling <code class="docutils literal notranslate"><span class="pre">qb.default_memmgr.set_limit_mode(&quot;active&quot;)</span></code> affects every
+solver registered with <code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code>. In <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode, when
+you leave <code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code> (the default), cubie divides the
 remaining VRAM equally among every solver that doesn’t set its own
 proportion. If another solver needs VRAM while an older solver is idle,
 cubie frees the idle solver’s completed device buffers and reallocates

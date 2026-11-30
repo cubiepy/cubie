@@ -783,10 +783,12 @@ location.</p>
 <p>See <a class="reference internal" href="../advanced/memory.html"><span class="doc">GPU Memory Management</span></a> and
 <a class="reference internal" href="../advanced/caching.html"><span class="doc">Caching and Recompilation</span></a> for these options.</p>
 <dl class="simple">
-<dt><strong>mem_proportion</strong> — the share of VRAM this solver may use.</dt><dd><p>You can pass a number between <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0</span></code>. With <code class="docutils literal notranslate"><span class="pre">None</span></code>,
-cubie puts the solver in the automatic pool and divides the VRAM
-left after every solver with a set proportion equally between the
-solvers in that pool.</p>
+<dt><strong>mem_proportion</strong> — the share of VRAM this solver may use.</dt><dd><p>You can pass a number between <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0</span></code>. Proportions are
+enforced when the memory manager is in <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode (call
+<code class="docutils literal notranslate"><span class="pre">cubie.default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>, which applies to
+every solver sharing <code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code>). With <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie puts
+the solver in the automatic pool and divides the remaining VRAM
+equally between the solvers in that pool.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">None</span></code></p></li>
 </ul>

@@ -373,8 +373,11 @@ old <code class="xref py py-class docutils literal notranslate"><span class="pre
 <ul class="simple">
 <li><p>Call <code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code> (or use <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">Solver(...)</span> <span class="pre">as</span> <span class="pre">solver:</span></code>)
 when you finish with a solver to release its GPU memory immediately.</p></li>
-<li><p>Lower <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code> (for example, <code class="docutils literal notranslate"><span class="pre">mem_proportion=0.5</span></code>) if
-other processes share the GPU; see <a class="reference internal" href="user_guide/advanced/memory.html"><span class="doc">GPU Memory Management</span></a>.</p></li>
+<li><p>Switch the shared memory manager to active limiting
+(<code class="docutils literal notranslate"><span class="pre">cubie.default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>) and lower
+<code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code> (for example, <code class="docutils literal notranslate"><span class="pre">mem_proportion=0.5</span></code>) if other
+processes share the GPU; this mode affects every solver using
+<code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code> (see <a class="reference internal" href="user_guide/advanced/memory.html"><span class="doc">GPU Memory Management</span></a>).</p></li>
 <li><p>Reduce the output size per run with <code class="docutils literal notranslate"><span class="pre">save_variables</span></code>, a larger
 <code class="docutils literal notranslate"><span class="pre">save_every</span></code>, or summary metrics instead of full trajectories; see
 <a class="reference internal" href="user_guide/using_the_solver/results.html"><span class="doc">Working with Results</span></a>.</p></li>
