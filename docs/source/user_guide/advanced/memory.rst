@@ -26,8 +26,14 @@ can override the proportion of VRAM that CuBIE is allowed to use:
 
 .. code-block:: python
 
-   solver = qb.Solver(system, algorithm="dormand-prince-54",
-                       memory_settings={"mem_proportion": 0.7})
+   import cubie as qb
+
+   system = qb.create_ODE_system(
+       "dx = -k * x",
+       states={"x": 1.0},
+       parameters={"k": 0.5},
+   )
+   solver = qb.Solver(system, mem_proportion=0.7)
 
 Set a lower proportion if other processes share the GPU.
 
@@ -45,7 +51,8 @@ exceeds the available VRAM.
 Stream Groups
 -------------
 
-For advanced use, CuBIE supports running multiple chunks concurrently on
-different CUDA streams via *stream groups*.  This can hide data-transfer
-latency behind compute.  Configure via
-``memory_settings={"stream_group": ...}`` on the ``Solver``.
+Every solver runs its launches and memory transfers on the CUDA stream
+assigned to its ``stream_group`` (default ``"solver"``). Solvers in the
+same stream group share one CUDA stream and run in order; if you want
+two solvers to overlap their GPU work, give them different
+``stream_group`` names when you create them.

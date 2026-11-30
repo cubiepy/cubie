@@ -29,7 +29,7 @@ These numbers were obtained running the same batch of parameters on the same ODE
 
 Under the hood, cubie uses [`numba-cuda-mlir`](https://github.com/NVIDIA/numba-cuda-mlir) to compile
 the integration algorithms and your provided ODE/DAE systems into GPU code
-and ferry your data in between your computer and GPU. It goes fast because it strips as much data from the GPUs memory as it can, instead compiling it into the code that the GPU runs.
+and ferry your data in between your computer and GPU. It goes fast because it strips as much data from the GPU's memory as it can, instead compiling it into the code that the GPU runs.
 
 ![Cubie against other GPU integrators: figures coming soon](https://raw.githubusercontent.com/cubiepy/cubie/main/docs/source/_static/readme/gpu_comparison_placeholder.png)
 
@@ -39,7 +39,7 @@ It's the fastest parallel integrator I've found. Similar work has been done in p
 
 ### Solve huge batches
 
-- Give Cubie the ranges you want to explore, and it will build and run every combination of them. Cubie is most comfortable in the hundreds of thousands, or millions, of trajectories.
+- When you give Cubie the ranges you want to explore, it builds and runs every combination of them. Cubie is most comfortable in the hundreds of thousands, or millions, of trajectories.
 - Calculate summary metrics during integration (averages, statistics, derivatives, etc)
 and discard the trajectories, so you keep only what you need and fit more
 runs into each solve.
@@ -72,8 +72,8 @@ tearing before Cubie generates solver code.
     - Rosenbrock and Rosenbrock-W: choose from 37 methods, including `rosenbrock23`,
       `ros3p`, `rodas4`, `rodas4p`, `rodas5p`, `rodas6p` and the
       `ros34pw` family.
-- Pass MATLAB and SciPy names such as `ode45`, `ode23s` or `Radau` and
-  Cubie picks the matching method. Read the
+- You can use MATLAB and SciPy names such as `ode45`, `ode23s` or `Radau`,
+  and Cubie picks the matching method. Read the
   [algorithm guide](https://cubiepy.github.io/cubie/main/user_guide/algorithms_and_tuning/choosing_algorithms.html)
   for help choosing one.
 
@@ -144,12 +144,12 @@ batching, solver configuration, outputs, and performance.
 — SciML's differential equations ecosystem was the main reference for every
 correctness, step-control, algorithm detail, or default constant question I
 ran into when building Cubie. Cubie's implementation differs a lot, mostly
-due to it's GPU-first nature, but almost every piece of math and many default
+due to its GPU-first nature, but almost every piece of math and many default
 settings values were either drawn from or rigorously checked against a SciML
 implementation.
 The DAE initialiser is ported directly from OrdinaryDiffEq.jl under an MIT
 license, as was some code in the DAE structural simplification pipeline.
-. Any solving of DAEs through Cubie should cite them directly: See
+Any solving of DAEs through Cubie should cite them directly: see
 [Rackauckas and Nie (2017)](https://doi.org/10.5334/jors.151).
 If you want to explore numerical integration further, head to their docs,
 where they have many accessibly-written explanations of which algorithms

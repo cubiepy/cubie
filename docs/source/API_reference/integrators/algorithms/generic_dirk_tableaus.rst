@@ -28,15 +28,22 @@ Available aliases
    * - ``"implicit_midpoint"``
      - Single-stage implicit midpoint rule with symplectic structure.
      - [SanzSerna1988]_
-   * - ``"trapezoidal_dirk"``
-     - Two-stage trapezoidal (Crank--Nicolson) ESDIRK scheme.
+   * - ``"trapezoidal_dirk"``, ``"ode23t"``
+     - Two-stage trapezoidal (Crank--Nicolson) ESDIRK method.
      - [CrankNicolson1947]_
    * - ``"sdirk_2_2"``
-     - Alexander's L-stable SDIRK pair with embedded error weights.
+     - Alexander's two-stage, second-order L-stable SDIRK method
+       (fixed-step; no embedded estimate).
      - [Alexander1977]_
    * - ``"l_stable_dirk_3"``
-     - Three-stage, third-order L-stable SDIRK scheme with stiff accuracy.
+     - Three-stage, third-order L-stable SDIRK method with stiff accuracy.
      - [MOOSELStableDirk3]_
+   * - ``"kvaerno3"``
+     - Four-stage, 3(2) A-L stable ESDIRK method.
+     - [Kvaerno2004]_
+   * - ``"kvaerno5"``
+     - Seven-stage, 5(4) A-L stable ESDIRK method.
+     - [Kvaerno2004]_
    * - ``"l_stable_sdirk_4"``
      - Hairer--Wanner five-stage, fourth-order L-stable SDIRK tableau.
      - [HairerWanner1996]_
@@ -73,6 +80,8 @@ References
 .. [MOOSELStableDirk3] Idaho National Laboratory. "LStableDirk3 time integrator."
    *MOOSE Framework Documentation*. https://mooseframework.inl.gov/source/
    timeintegrators/LStableDirk3.html.
+.. [Kvaerno2004] A. Kværnø. "Singly diagonally implicit Runge-Kutta methods
+   with an explicit first stage." *BIT Numerical Mathematics* 44(3), 2004.
 .. [HairerWanner1996] E. Hairer and G. Wanner. *Solving Ordinary Differential
    Equations II: Stiff and Differential-Algebraic Problems* (2nd ed.). Springer,
    1996.

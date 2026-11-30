@@ -89,26 +89,26 @@ same family.
      - Fixed step — the default tableau has no error estimate
    * - ``rosenbrock``
      - ``ros3p`` (linearly implicit, three stages)
-     - 3
+     - 3(2)
      - Gustafsson predictive: step-ratio clamp 0.2–8.0
 
 How the step controller is chosen
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Adaptive step control needs an embedded error estimate. When an
-algorithm or tableau is named without setting ``step_controller``,
-CuBIE selects the family's tuned controller if the scheme provides
-an estimate — an integral controller for explicit Runge–Kutta, the
-Gustafsson predictive controller for the implicit families — and a
-fixed-step controller if it does not.
-This is why ``dirk`` and ``firk`` run fixed-step out of the box:
-their default tableaus carry no embedded estimate. Aliases that do
+Adaptive step control needs an embedded error estimate. When you name an
+algorithm or tableau without setting ``step_controller``, cubie selects
+the family's tuned controller if the method provides an estimate — an
+integral controller for explicit Runge–Kutta, a PI controller for DIRK,
+and the Gustafsson predictive controller for FIRK, Rosenbrock-W, and
+Crank–Nicolson — and a fixed-step controller if it does not.
+This is why ``dirk`` and ``firk`` run fixed-step out of the box: their
+default tableaus have no embedded estimate. Aliases that provide one
 (``radau``, for example) enable the family's adaptive defaults
-automatically. Explicitly pairing an adaptive controller with an
-estimate-free scheme falls back to fixed stepping with a
-``UserWarning``. Gains or ``filter_coefficients`` passed without a
-``step_controller`` select the smallest of ``i``/``pi``/``pid`` that
-carries every nonzero gain given.
+automatically. Pairing an adaptive controller with an estimate-free
+method falls back to fixed stepping with a ``UserWarning``. If you pass
+gains or ``filter_coefficients`` without a ``step_controller``, cubie
+selects the smallest of ``i``/``pi``/``pid`` that uses every nonzero
+gain you gave.
 
 No family enables a step-freeze deadband by default; pass
 ``deadband_min``/``deadband_max`` to hold ``dt`` for gains inside a
@@ -132,20 +132,22 @@ the Krylov and preconditioner settings below apply to it and the
    * - Parameter
      - Default
    * - ``newton_atol`` / ``newton_rtol``
-     - ``1e-6``
+     - step controller ``atol`` / ``rtol`` divided by 10 (``1e-7`` at
+       default tolerances)
    * - ``newton_max_iters``
      - ``8``
    * - ``krylov_atol`` / ``krylov_rtol``
-     - ``1e-6``
+     - step controller ``atol`` / ``rtol`` (``1e-6`` by default)
    * - ``krylov_max_iters``
      - ``ceil(1.5 * solver width)``
    * - ``linear_correction_type``
-     - ``"lu"`` for ``dirk``, ``firk``, and ``rosenbrock``;
+     - ``"lu"`` for ``dirk``, ``firk``, ``rosenbrock``, and every DAE;
        ``"minimal_residual"`` otherwise
    * - ``inexact_newton`` / ``prefactored``
-     - both ``True`` for ``dirk`` and ``firk`` (frozen step-start LU
-       factors); dropped when ``linear_correction_type`` is set
-       explicitly
+     - both ``True`` for ``dirk`` and ``firk`` when using ``"lu"``
+       (a few tableaus default to exact Newton); ``inexact_newton``
+       defaults to ``False`` with iterative linear solvers.
+       Rosenbrock-W always prefactors.
    * - ``preconditioner_type``
      - ``"jacobi"``
    * - ``preconditioner_order``

@@ -146,7 +146,9 @@ Combining values into runs
 --------------------------
 
 When you give arrays of values in dicts, cubie builds the batch of runs
-from them in one of two ways, set by ``grid_type``.
+from them in one of two ways, set by ``grid_type``. When you pass NumPy
+arrays directly, cubie always pairs their columns run for run regardless
+of ``grid_type`` (or repeats a single-column array across every run).
 
 Combinatorial grids
 ~~~~~~~~~~~~~~~~~~~

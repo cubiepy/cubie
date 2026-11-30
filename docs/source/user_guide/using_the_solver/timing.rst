@@ -118,10 +118,10 @@ Time interval between saved state and observable snapshots. Each saved
 point includes the current time, state values, and observable values
 (depending on your ``output_types`` setting).
 
-- **Default**: If not specified but state/observable outputs are requested,
-  CuBIE saves only at the start (t=0 or t=settling_time) and end of the
-  integration ("save_last" mode).
-- **Type**: ``float`` (seconds of simulation time)
+- **Default**: If you leave ``save_every`` out when requesting states or
+  observables, cubie saves only at the start (``t0 + settling_time``)
+  and end of the recording period.
+- **Type**: ``float`` (simulation time units)
 
 .. code-block:: python
 
@@ -271,78 +271,25 @@ cubie's estimate.
 Default Behaviour
 ~~~~~~~~~~~~~~~~~
 
-When you don't specify any step size parameters, CuBIE uses these defaults:
+When you leave out the step size parameters, cubie uses ``dt_min=1e-9``
+and ``dt_max=1.0`` for adaptive controllers, and estimates a starting
+``dt`` for each run automatically. Fixed-step controllers default to
+``dt=1e-3``.
 
-.. list-table::
-   :header-rows: 1
-   :widths: 20 25 55
-
-   * - Controller
-     - Parameter
-     - Default Value
-   * - Adaptive
-     - ``dt_min``
-     - ``1e-9``
-   * - Adaptive
-     - ``dt_max``
-     - ``1.0``
-   * - Adaptive
-     - ``dt``
-     - Estimated for each run
-   * - Fixed
-     - ``dt``
-     - ``1e-3``
-
-When you give an adaptive controller no ``dt``, CuBIE estimates each
-run's starting step with Hairer's method, which is the best choice in
-most cases.
-
-Derivation Rules
-~~~~~~~~~~~~~~~~
-
-When you provide some parameters but not others, CuBIE derives the
-missing values. The rules differ for adaptive and fixed controllers:
-
-**Adaptive controllers:**
-
-.. list-table::
-   :header-rows: 1
-   :widths: 35 65
-
-   * - You Provide
-     - CuBIE Derives
-   * - ``dt`` only
-     - ``dt_min = dt / 1e6``, ``dt_max = dt * 1000``
-   * - ``dt_min`` only
-     - ``dt_max = 1.0`` (default, or ``dt_min * 1000`` if ``dt_min``
-       is above it)
-   * - ``dt_max`` only
-     - ``dt_min = 1e-9`` (default, or ``dt_max / 1000`` if ``dt_max``
-       is below it)
-   * - ``dt_min`` and ``dt_max``
-     - Nothing derived
-   * - ``dt`` and ``dt_min``
-     - ``dt_max = dt * 1000``
-   * - ``dt`` and ``dt_max``
-     - ``dt_min = dt / 1e6``
-   * - All three
-     - Nothing derived (all values used as given)
-
-**Fixed-step controllers:**
-
-A fixed controller uses ``dt`` as its step, or ``1e-3`` if you don't give
-one.
-
-Build a ``Solver`` to read the step sizes cubie derives:
+When you give only some of the adaptive step parameters, cubie fills in
+the rest: if you give ``dt`` without bounds, cubie derives wide
+``dt_min`` and ``dt_max`` bounds around it; if you give only one bound,
+cubie uses the default for the other (or shifts it so that
+``dt_min <= dt_max``) and still estimates each run's starting step. You
+can inspect the resulting values on a ``Solver``:
 
 .. code-block:: python
 
-   # Give an adaptive controller dt, and cubie derives the bounds
+   # When you give an adaptive controller dt, cubie derives the bounds
    solver = Solver(LV, algorithm="ode45", dt=0.01)
    print(solver.dt_min, solver.dt, solver.dt_max)
-   # cubie derives dt_min=1e-8 and dt_max=10.0
 
-   # Give the bounds, and cubie estimates each run's starting step
+   # When you give only the bounds, cubie estimates each run's starting step
    solver = Solver(LV, algorithm="ode45", dt_min=1e-5, dt_max=0.1)
    print(solver.dt_min, solver.dt_max)
 
@@ -354,17 +301,16 @@ Update Behaviour
 ~~~~~~~~~~~~~~~~
 
 When you call ``solver.update()`` to change step parameters mid-session,
-CuBIE tracks which values you originally set versus which were derived:
+cubie tracks which values you set yourself and which it derived:
 
-- **User-set values** are preserved and never automatically adjusted
-- **Derived values** may be adjusted if they become inconsistent with
-  your changes
+- **User-set values** stay fixed and are never adjusted automatically.
+- **Derived values** are re-derived if you update the parameters they
+  depend on.
 
-For example, if you give only ``dt=0.01``, cubie derives ``dt_min=1e-8``
-and ``dt_max=10.0``. If you then update ``dt=0.001``, cubie derives the
-bounds again from your new ``dt``, as ``1e-9`` and ``1.0``. If you had also
-given ``dt_min=1e-4`` yourself, cubie keeps it at ``1e-4`` and derives only
-``dt_max``.
+For example, if you set only ``dt=0.01`` and later update to
+``dt=0.001``, cubie derives ``dt_min`` and ``dt_max`` again around your
+new ``dt``. If you had also set ``dt_min=1e-4`` yourself, cubie keeps it
+at ``1e-4`` and re-derives only ``dt_max``.
 
 Complete Example
 ----------------
@@ -390,7 +336,7 @@ This example shows all timing parameters working together:
        sample_summaries_every=0.05,  # Sample for summaries every 0.05 units
 
        # Step size (adaptive controller)
-       dt=0.01,               # Start at 0.01; cubie derives bounds of 1e-8 to 10.0
+       dt=0.01,               # Start at 0.01; cubie derives dt_min and dt_max
 
        # What to save
        output_types=["state", "mean", "max"],

@@ -14,8 +14,7 @@ coefficients.
 
 The default :class:`ERKStep` configuration uses
 :data:`cubie.integrators.algorithms.generic_erk.DEFAULT_ERK_TABLEAU`, the
-Tsitouras 5(4) pair. The ``"dopri54"`` alias mirrors the longer
-``"dormand-prince-54"`` key so existing controller presets continue to work.
+Tsitouras 5(4) pair (``"tsit5"``).
 
 Available aliases
 -----------------
@@ -32,21 +31,31 @@ Available aliases
    * - ``"ralston-33"``
      - Ralston's third-order method with minimized error constants.
      - [Ralston1962]_
-   * - ``"bogacki-shampine-32"``
+   * - ``"bogacki-shampine-32"``, ``"rk23"``, ``"ode23"``
      - Bogacki--Shampine embedded 3(2) pair with FSAL property.
-     - [BogackiShampine1993]_
-   * - ``"dormand-prince-54"`` and ``"dopri54"``
-     - Dormand--Prince embedded 5(4) pair with FSAL property.
-     - [DormandPrince1980]_
-   * - ``"classical-rk4"``
-     - Classical fourth-order Runge--Kutta scheme.
+     - [BogackiShampine1989]_
+   * - ``"classical-rk4"``, ``"rk4"``
+     - Classical fourth-order Runge--Kutta method.
      - [Kutta1901]_
-   * - ``"cash-karp-54"``
-     - Cash--Karp embedded 5(4) pair with adaptive control weights.
-     - [CashKarp1990]_
    * - ``"fehlberg-45"``
      - Runge--Kutta--Fehlberg embedded 5(4) pair.
      - [Fehlberg1969]_
+   * - ``"cash-karp-54"``
+     - Cash--Karp embedded 5(4) pair with adaptive control weights.
+     - [CashKarp1990]_
+   * - ``"dormand-prince-54"``, ``"dopri54"``, ``"rk45"``, ``"ode45"``
+     - Dormand--Prince embedded 5(4) pair with FSAL property.
+     - [DormandPrince1980]_
+   * - ``"tsit5"``
+     - Tsitouras embedded 5(4) pair with FSAL property (default ERK
+       tableau).
+     - [Tsitouras2011]_
+   * - ``"vern7"``
+     - Verner's 10-stage embedded 7(6) pair.
+     - [Verner2010]_
+   * - ``"dormand-prince-853"``, ``"dop853"``
+     - Dormand--Prince 12-stage embedded 8(5,3) pair.
+     - [HairerNorsettWanner1993]_
 
 Tableau container
 -----------------
@@ -63,8 +72,8 @@ References
    45, 1900.
 .. [Ralston1962] A. Ralston. "Runge-Kutta methods with minimum error bounds." *Math.
    Comp.* 16 (1962).
-.. [BogackiShampine1993] P. Bogacki and L. F. Shampine. "An efficient Runge-Kutta (4,5)
-   pair." *J. Comput. Appl. Math.* 46(1), 1993.
+.. [BogackiShampine1989] P. Bogacki and L. F. Shampine. "A 3(2) pair of
+   Runge-Kutta formulas." *Appl. Math. Lett.* 2(4), 1989.
 .. [DormandPrince1980] J. R. Dormand and P. J. Prince. "A family of embedded
    Runge-Kutta formulae." *J. Comput. Appl. Math.* 6(1), 1980.
 .. [Kutta1901] W. Kutta. "Beitrag zur näherungsweisen Integration totaler
@@ -75,3 +84,11 @@ References
 .. [Fehlberg1969] E. Fehlberg. *Low-order classical Runge-Kutta formulas with
    stepsize control and their application to some heat transfer problems.* NASA
    Technical Report 315, 1969.
+.. [Tsitouras2011] Ch. Tsitouras. "Runge-Kutta pairs of order 5(4) satisfying
+   only the first column simplifying assumption." *Comput. Math. Appl.*
+   62(2), 2011.
+.. [Verner2010] J. H. Verner. "Numerically optimal Runge-Kutta pairs with
+   interpolants." *Numer. Algorithms* 53, 2010.
+.. [HairerNorsettWanner1993] E. Hairer, S. P. Nørsett, and G. Wanner.
+   *Solving Ordinary Differential Equations I: Nonstiff Problems* (2nd ed.).
+   Springer, 1993.

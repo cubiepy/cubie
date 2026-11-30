@@ -418,12 +418,25 @@ Select one by name with the ``step_controller`` keyword argument:
    ratio.  Widely used with implicit methods; useful when step
    rejections are frequent.
 
-Each algorithm family picks a default controller (``i`` for ERK,
-``pi`` for DIRK, ``gustafsson`` for FIRK and Rosenbrock, ``fixed``
-without an error estimate); some tableaus override it.  To choose a
-different controller, pass its name:
+Cubie chooses a default controller tuned for each algorithm (``fixed``
+when the method has no error estimate; otherwise ``i`` for ERK, ``pi``
+for DIRK, and ``gustafsson`` for FIRK, Rosenbrock-W, and
+Crank--Nicolson, with a few per-tableau overrides listed in the tables
+above).  To use a different controller, pass its name:
 
 .. code-block:: python
+
+   import numpy as np
+   import cubie as qb
+
+   LV = qb.create_ODE_system(
+       """
+       dx = a*x - b*x*y
+       dy = -c*y + d*x*y
+       """,
+       parameters={"a": 0.1, "b": 0.02, "c": 0.3, "d": 0.01},
+       states={"x": 0.5, "y": 0.3},
+   )
 
    solver = qb.Solver(
        LV,
@@ -436,14 +449,17 @@ Automatic calibration
 
 The fastest algorithm order, linear solver type, preconditioner, and
 Newton variant depend on the system.  Given a representative batch,
-the solver can measure them directly:
+the solver can measure them directly (reusing ``LV`` from above):
 
 .. code-block:: python
+
+   x0_values = np.linspace(0.1, 2.0, 64)
+   b_values = np.linspace(0.01, 0.05, 64)
 
    solver = qb.Solver(LV, algorithm="ros3p", atol=1e-6, rtol=1e-6)
    report = solver.calibrate(
        {"x": x0_values},
-       {"alpha": alpha_values},
+       {"b": b_values},
        duration=10.0,
    )
    print(report.summary())
@@ -477,7 +493,7 @@ fastest configuration for your system:
 
    report = solver.optimize(
        {"x": x0_values},
-       {"alpha": alpha_values},
+       {"b": b_values},
        duration=10.0,
    )
    print(report.summary())

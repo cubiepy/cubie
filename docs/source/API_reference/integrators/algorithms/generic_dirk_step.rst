@@ -17,11 +17,10 @@ Defaults
 (L-stable, stiffly accurate, three stages, order 3). That tableau has
 no embedded error estimate, so the default is fixed-step control;
 choosing a DIRK tableau that provides an estimate enables the
-family's Gustafsson predictive defaults (step-size growth clamped
-to 0.2–8.0×). Each stage runs one Newton–Krylov
-solve with the shared defaults listed in
-:ref:`algorithm-defaults`. The implicit-midpoint, SDIRK, and
-Hairer–Wanner L-stable schemes on the
+family's adaptive PI defaults (step-size growth clamped to 0.2–10.0×).
+Each stage runs one Newton–Krylov solve with the shared defaults listed
+in :ref:`algorithm-defaults`. The implicit-midpoint, SDIRK, ESDIRK, and
+ELDIRK methods on the
 :doc:`DIRK tableau registry <generic_dirk_tableaus>` page resolve
 to this class.
 

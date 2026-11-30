@@ -9,7 +9,7 @@ Published Classes
 Constants
 ---------
 :data:`ROS3P_TABLEAU`
-    Three-stage, third-order ROS3P tableau (Rang & Angermann 2005).
+    Three-stage, third-order ROS3P tableau (Lang & Verwer 2001).
 
 :data:`RODAS3P_TABLEAU`
     Five-stage, third-order RODAS3P tableau (Kaps–Rentrop).

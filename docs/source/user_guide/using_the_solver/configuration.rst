@@ -126,13 +126,16 @@ together, and how cubie fills in the ones you leave out.
 
     - Defaults: ``dt_min=1e-9``, ``dt_max=1.0``
 
-**starting_step_state_fraction** / **starting_step_zero_norm** / **starting_step_target** / **starting_step_max_growth** — the constants cubie uses to estimate the starting step.
-    Cubie first guesses the step that changes the state by
-    ``starting_step_state_fraction`` of its norm, or the geometric mean
-    of ``dt_min`` and ``dt_max`` when the state or its derivative has a
-    norm of ``starting_step_zero_norm`` or less. Cubie returns at most
-    ``starting_step_max_growth`` first guesses. Lower
-    ``starting_step_target`` for a smaller estimate.
+**starting_step_state_fraction** / **starting_step_zero_norm** / **starting_step_target** / **starting_step_max_growth** — constants for the automatic starting-step estimate.
+    When you omit ``dt`` on an adaptive algorithm, cubie estimates each
+    run's first step from the initial state and its first two
+    derivatives. Cubie first guesses the step that changes the state by
+    ``starting_step_state_fraction`` of its norm, or uses a fallback
+    step between ``dt_min`` and ``dt_max`` if the state or derivative
+    norm is at or below ``starting_step_zero_norm``. Cubie then refines
+    the step against ``starting_step_target`` (lower it for a smaller
+    estimate) and caps the final estimate at
+    ``starting_step_max_growth`` times the first guess.
 
     - Defaults: ``starting_step_state_fraction=0.01``,
       ``starting_step_zero_norm=1e-5``, ``starting_step_target=0.01``,
@@ -145,10 +148,11 @@ Tuning the step controller
     Pass ``"fixed"``, ``"i"``, ``"pi"``, ``"pid"`` or ``"gustafsson"``
     (see :ref:`choosing-a-controller`).
 
-    - Default: ``"fixed"`` for algorithms without an error estimate;
-      otherwise ``"i"`` for ERK, ``"pi"`` for DIRK and
-      ``"gustafsson"`` for FIRK and Rosenbrock-W. Cubie uses a
-      different default for some tableaus.
+    - Default: tuned for each algorithm (``"fixed"`` for methods without
+      an error estimate; otherwise ``"i"`` for ERK, ``"pi"`` for DIRK,
+      and ``"gustafsson"`` for FIRK, Rosenbrock-W and Crank--Nicolson,
+      with per-tableau overrides noted in
+      :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`)
 
 Cubie sets its own defaults for the options below for each algorithm
 family, so treat them as expert tuning.
@@ -196,7 +200,7 @@ family, so treat them as expert tuning.
     Newton solve takes more iterations than this. Cubie doesn't stop
     the Newton solve at this count.
 
-    - Default: ``20``
+    - Default: ``5``
 
 Tuning the implicit solvers
 ---------------------------
@@ -228,10 +232,9 @@ Newton options:
     Newton iteration. Cubie ignores this option for Rosenbrock-W
     algorithms.
 
-    - Default: ``True`` for DIRK and FIRK, except the tableaus marked
-      as defaulting to exact Newton in
-      :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`;
-      ``False`` otherwise
+    - Default: ``True`` for most DIRK and FIRK methods (see
+      :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms` for the
+      methods that default to exact Newton), and ``False`` otherwise
 
 **prefactored** — keep the LU factors from the start of each step.
     With ``inexact_newton`` and ``linear_correction_type="lu"``, cubie
@@ -280,8 +283,9 @@ Linear solver options:
     cubie doesn't solve the early Newton updates more accurately than it
     needs to.
 
-    - Defaults: ``krylov_residual_reduction`` is the smallest ``rtol``
-      of an adaptive controller, or machine epsilon for a fixed one;
+    - Defaults: ``krylov_residual_reduction`` is derived from the
+      smallest ``rtol`` of an adaptive controller (tighter for
+      Rosenbrock-W methods), or machine epsilon for a fixed controller;
       ``krylov_residual_floor`` is the square root of machine epsilon
 
 **preconditioner_type** — the preconditioner.

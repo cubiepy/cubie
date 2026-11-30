@@ -118,7 +118,7 @@ arrays; device arrays must be allocated through `allocate_queue` first.
   byte scale pass `allocation_granule_bytes=0`.
 - `ArrayRequest.dtype` must be exactly `float64`/`float32`/`int32` and `memory` one of
   `device`/`pinned`; `chunk_axis_index` defaults to `2` (the run axis of the 3-D output
-  layout); `total_runs ≥ 1` sizes the chunks. `ArrayResponse` carries `arr`, `chunks`,
+  layout); `total_runs ≥ 1` sizes the chunks. `ArrayResponse` holds `arr`, `chunks`,
   `chunk_length`, `chunked_shapes`.
 
 ## Stream groups

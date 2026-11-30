@@ -72,8 +72,14 @@ Pass these settings to the :class:`~cubie.Solver`, to
 
 .. code-block:: python
 
-   solver = qb.Solver(system, algorithm="dormand-prince-54",
-                       cache_dir="/tmp/cubie_cache")
+   import cubie as qb
+
+   system = qb.create_ODE_system(
+       "dx = -k * x",
+       states={"x": 1.0},
+       parameters={"k": 0.5},
+   )
+   solver = qb.Solver(system, cache_dir="/tmp/cubie_cache")
 
 Clearing Caches
 ---------------

@@ -201,7 +201,7 @@ class StartingStepConfig(CUDAFactoryConfig):
 
     @property
     def starting_step_max_growth(self) -> float:
-        """Return the cap on the estimate, in first guesses."""
+        """Return the maximum ratio of the estimate to the first guess."""
         return self.precision(self._starting_step_max_growth)
 
 
