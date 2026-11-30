@@ -144,12 +144,12 @@ batching, solver configuration, outputs, and performance.
 — SciML's differential equations ecosystem was the main reference for every
 correctness, step-control, algorithm detail, or default constant question I
 ran into when building Cubie. Cubie's implementation differs a lot, mostly
-due to it's GPU-first nature, but almost every piece of math and many default
+due to its GPU-first nature, but almost every piece of math and many default
 settings values were either drawn from or rigorously checked against a SciML
 implementation.
 The DAE initialiser is ported directly from OrdinaryDiffEq.jl under an MIT
 license, as was some code in the DAE structural simplification pipeline.
-. Any solving of DAEs through Cubie should cite them directly: See
+Any solving of DAEs through Cubie should cite them directly: see
 [Rackauckas and Nie (2017)](https://doi.org/10.5334/jors.151).
 If you want to explore numerical integration further, head to their docs,
 where they have many accessibly-written explanations of which algorithms

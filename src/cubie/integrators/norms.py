@@ -1,4 +1,17 @@
-"""CUDA factories for scaled norms."""
+"""CUDA factories for scaled vector and error norms.
+
+Provide factories that compile mean-squared scaled norms for step-error
+estimation, iterative linear solvers, and implicit Newton updates:
+
+- :class:`ScaledNorm`: whole-vector scaled norm using
+  ``atol + rtol * |reference|``.
+- :class:`TiledScaledNorm`: stage-tiled scaled norm for coupled FIRK
+  vectors.
+- :class:`DIRKCorrectionNorm` and :class:`FIRKCorrectionNorm`: Newton
+  correction norms scaled against stage and step-start states.
+- :class:`TwoRefMaskedScaledNorm`: two-reference scaled norm restricted
+  to flagged (differential) states.
+"""
 
 from typing import Callable, Optional, Tuple
 from warnings import warn
@@ -38,7 +51,23 @@ def _floored(tolerance: ndarray, floor: float, mask: ndarray) -> ndarray:
 
 
 def atol_floor_converter(value, self_) -> ndarray:
-    """Convert atol, flooring every component at ``ATOL_FLOOR``."""
+    """Convert ``atol`` and raise entries below ``ATOL_FLOOR``.
+
+    Parameters
+    ----------
+    value
+        Scalar or array of absolute tolerances.
+    self_
+        Configuration instance providing ``precision`` and
+        ``tol_length``.
+
+    Returns
+    -------
+    numpy.ndarray
+        Read-only tolerance array with entries below
+        :data:`ATOL_FLOOR` raised to that floor (emitting a
+        ``UserWarning``).
+    """
     tolerance = tol_converter(value, self_)
     below = (tolerance >= 0.0) & (tolerance < ATOL_FLOOR)
     if below.any():
@@ -52,7 +81,22 @@ def atol_floor_converter(value, self_) -> ndarray:
 
 
 def rtol_floor_converter(value, self_) -> ndarray:
-    """Convert rtol, flooring nonzero components at 4 ULPs."""
+    """Convert ``rtol`` and floor nonzero entries at 4 ULPs.
+
+    Parameters
+    ----------
+    value
+        Scalar or array of relative tolerances.
+    self_
+        Configuration instance providing ``precision`` and
+        ``tol_length``.
+
+    Returns
+    -------
+    numpy.ndarray
+        Read-only tolerance array with positive entries below four
+        units in the last place raised to ``4 * eps``.
+    """
     tolerance = tol_converter(value, self_)
     floor = 4.0 * float(finfo(self_.precision).eps)
     below = (tolerance > 0.0) & (tolerance < floor)
@@ -61,27 +105,28 @@ def rtol_floor_converter(value, self_) -> ndarray:
 
 @frozen
 class ScaledNormConfig(MultipleInstanceCUDAFactoryConfig):
-    """Configure a scaled norm.
+    """Store compile settings for a scaled norm.
 
-    Attributes
+    Parameters
     ----------
-    solver_width : int
+    solver_width
         Length of the solver vectors the norm reduces over.
-    n : int
+    n_states
         Number of physical states per stage.
-    atol : ndarray
-        Absolute tolerance array of shape (n,), every entry floored at
-        ``ATOL_FLOOR``.
-    rtol : ndarray
-        Relative tolerance array of shape (n,).
+    atol
+        Absolute tolerance array of shape ``(n_states,)``, with every
+        entry floored at :data:`ATOL_FLOOR`.
+    rtol
+        Relative tolerance array of shape ``(n_states,)``.
 
     Notes
     -----
-    Every snapshot re-runs :func:`cubie._utils.tol_converter`, which
-    broadcasts scalar or uniform-array tolerances to shape ``(n,)``.
-    A non-uniform array of another length raises, so change ``n`` and
-    the tolerance arrays in one call. ``n`` is declared before the
-    tolerance fields because the converter reads it.
+    Updating the configuration re-runs
+    :func:`cubie._utils.tol_converter` to broadcast scalar or
+    uniform-array tolerances to shape ``(n_states,)``. Passing a
+    non-uniform array whose length differs from ``n_states`` raises
+    ``ValueError``, so update ``n_states`` and the tolerance arrays
+    together.
     """
 
     solver_width: int = field(
@@ -130,7 +175,12 @@ class ScaledNormConfig(MultipleInstanceCUDAFactoryConfig):
 
 @frozen
 class CorrectionNormConfig(ScaledNormConfig):
-    """Newton correction norm config; ``rtol`` floors at 4 ULPs."""
+    """Configure a Newton correction norm with nonzero ``rtol`` floored.
+
+    Nonzero ``rtol`` entries are raised to at least four ULPs of the
+    configured precision so Newton convergence checks remain attainable
+    in floating-point arithmetic.
+    """
 
     rtol: ndarray = field(
         default=asarray([1e-6]),
@@ -142,15 +192,15 @@ class CorrectionNormConfig(ScaledNormConfig):
 
 @frozen
 class FIRKCorrectionNormConfig(CorrectionNormConfig):
-    """Configure a coupled FIRK correction norm.
+    """Store compile settings for a coupled FIRK correction norm.
 
-    Attributes
+    Parameters
     ----------
-    n : int
-        Number of physical states per stage. The tolerance arrays hold
-        one entry per physical state, reused for every stage block.
-    tableau : ButcherTableau
-        The tableau whose ``a`` matrix weights the stage increments.
+    n_states
+        Number of physical states per stage. Cubie reuses one tolerance
+        entry per physical state across every stage block.
+    tableau
+        Runge--Kutta tableau providing the stage weights ``a``.
     """
 
     tableau: Optional[object] = field(default=None)
@@ -170,13 +220,20 @@ class FIRKCorrectionNormConfig(CorrectionNormConfig):
 
 @define
 class ScaledNormCache(CUDADispatcherCache):
-    """Hold a scaled norm device function."""
+    """Hold a compiled scaled-norm device function.
+
+    Parameters
+    ----------
+    norm_fn
+        Compiled CUDA device function returning a mean-squared scaled
+        norm.
+    """
 
     norm_fn: Callable = field(validator=is_device_validator)
 
 
 class ScaledNorm(MultipleInstanceCUDAFactory):
-    """Compile a mean squared scaled norm."""
+    """Compile a mean-squared scaled vector norm device function."""
 
     config_type = ScaledNormConfig
 
@@ -188,22 +245,23 @@ class ScaledNorm(MultipleInstanceCUDAFactory):
         instance_label: str = "",
         **kwargs,
     ) -> None:
-        """Initialize ScaledNorm factory.
+        """Initialise the scaled-norm factory.
 
         Parameters
         ----------
-        precision : PrecisionDType
-            Numerical precision for computations.
-        solver_width : int
+        precision
+            Floating-point precision for computations.
+        solver_width
             Length of the solver vectors the norm reduces over.
-        n_states : int
+        n_states
             Number of physical states per stage.
-        instance_label : str, optional
-            Prefix label for parameter names when used as a nested factory.
+        instance_label
+            Prefix label for parameter names when used as a nested
+            factory.
         **kwargs
-            Optional parameters passed to ScaledNormConfig including
-            atol and rtol. None values are ignored. ``atol`` and
-            ``rtol`` hold one entry per physical state.
+            Optional settings for :class:`ScaledNormConfig`, including
+            ``atol`` and ``rtol`` (scalar or per-state arrays). ``None``
+            values are ignored.
         """
         super().__init__(instance_label=instance_label)
 
@@ -280,14 +338,13 @@ class ScaledNorm(MultipleInstanceCUDAFactory):
 
 @frozen
 class TiledScaledNormConfig(ScaledNormConfig):
-    """Configure a scaled norm with a stage-tiled reference.
+    """Store compile settings for a stage-tiled scaled norm.
 
-    Attributes
+    Parameters
     ----------
-    n : int
-        Number of physical states per stage. The reference and
-        tolerance vectors hold one entry per physical state, reused
-        for every stage block.
+    n_states
+        Number of physical states per stage. Cubie reuses one reference
+        and tolerance entry per physical state for every stage block.
     """
 
     def _check_widths(self) -> None:
@@ -299,12 +356,12 @@ class TiledScaledNormConfig(ScaledNormConfig):
 
 
 class TiledScaledNorm(ScaledNorm):
-    """Compile a scaled norm whose reference tiles across stages.
+    """Compile a scaled norm that tiles its reference across stages.
 
-    Coupled FIRK solves stack ``solver_width = stage_count * n``
-    values. The compiled function reads the reference and tolerance
-    entries for value ``i`` at ``i mod n``, so callers pass the
-    single-stage reference and the per-state tolerances directly.
+    For coupled FIRK solves with ``solver_width = stage_count *
+    n_states`` stacked stage entries, the compiled function indexes the
+    reference and tolerance arrays by ``i mod n_states``. Pass a
+    single-stage reference vector and per-state tolerances directly.
     """
 
     config_type = TiledScaledNormConfig
@@ -350,11 +407,12 @@ class TiledScaledNorm(ScaledNorm):
 class CorrectionNorm(ScaledNorm):
     """Base factory for Newton correction norms.
 
-    Correction norms scale the Newton update against the physical
-    stage state and the step-start state, matching the reference
-    scaling ``atol + rtol * max(|stage_value|, |step_start|)``. The
-    compiled function takes ``(values, stage_increment, stage_base,
-    step_start, a_ij)`` in place of the two-argument scaled norm.
+    Scale the Newton update against both the physical stage state and
+    the step-start state using
+    ``atol + rtol * max(|stage_value|, |step_start|)``. The compiled
+    device function takes
+    ``(values, stage_increment, stage_base, step_start, a_ij)`` instead
+    of the two-argument scaled norm signature.
     """
 
     config_type = CorrectionNormConfig
@@ -461,7 +519,7 @@ class FIRKCorrectionNorm(CorrectionNorm):
 
 @frozen
 class TwoRefMaskedScaledNormConfig(ScaledNormConfig):
-    """Scaled-norm config with one ``mass_flags`` entry per state."""
+    """Store settings for a two-reference masked scaled norm."""
 
     _mass_flags: Optional[Tuple[bool, ...]] = field(
         default=None,
@@ -485,26 +543,32 @@ class TwoRefMaskedScaledNormConfig(ScaledNormConfig):
 
     @property
     def mass_flags(self) -> Tuple[bool, ...]:
-        """Return the per-row mass flags; every row when unset."""
+        """Return per-row boolean mass flags, all ``True`` if unset."""
         if self._mass_flags is None:
             return (True,) * self.n_states
         return self._mass_flags
 
     @property
     def flagged_indices(self) -> Tuple[int, ...]:
-        """Return the indices of the rows whose flag is set."""
+        """Return indices of rows whose mass flag is ``True``."""
         return tuple(
             index for index, flag in enumerate(self.mass_flags) if flag
         )
 
     @property
     def inv_n(self) -> float:
-        """Return 1/(number of flagged rows) in configured precision."""
+        """Return ``1 / count`` of flagged rows in run precision."""
         return self.precision(1.0 / max(1, len(self.flagged_indices)))
 
 
 class TwoRefMaskedScaledNorm(ScaledNorm):
-    """Compile ``norm(values, ref_a, ref_b)`` over the flagged rows."""
+    """Compile a two-reference scaled norm over flagged state rows.
+
+    Scale each included component by
+    ``atol + rtol * max(|reference_a|, |reference_b|)`` and average
+    only over rows where ``mass_flags`` is ``True`` (differential
+    states on DAE systems).
+    """
 
     config_type = TwoRefMaskedScaledNormConfig
 

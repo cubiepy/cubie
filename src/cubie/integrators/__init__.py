@@ -1,36 +1,30 @@
-"""Numerical integration algorithms and settings for ODE solving.
+"""Single-trajectory ODE and DAE integration components.
 
-``SingleIntegratorRun`` is the primary entry point. It composes a device
-loop callable from controller, algorithm, and loop factories based on the
-provided
-:class:`cubie.integrators.IntegratorRunSettings.IntegratorRunSettings`.
-
-This package collects CUDA-oriented integration components, including
-algorithm factories, solver helpers, loop builders, and controller
-utilities that orchestrate initial value problem (IVP) integrations.
+:class:`SingleIntegratorRun` assembles a CUDA integration loop from an
+algorithm step, step controller, output handler, DAE initialiser, and
+starting-step estimator configured through
+:class:`~cubie.integrators.IntegratorRunSettings.IntegratorRunSettings`.
 
 Subpackages
 -----------
 algorithms
-    Explicit and implicit step factories that share configuration helpers
-    and provide Euler, backward Euler, predictor-corrector, and
-    Crank--Nicolson implementations.
+    Explicit, diagonally implicit, fully implicit, and Rosenbrock-W
+    step factories and their Butcher tableaus.
 loops
-    CUDA loop factories that assemble device functions and manage shared
-    and local memory layouts for IVP execution.
+    CUDA loop factories that drive integration steps, manage working
+    memory layouts, and invoke output callbacks.
 matrix_free_solvers
-    Matrix-free Newton--Krylov and linear solver factories consumed by the
-    implicit algorithms.
+    Direct and matrix-free linear and nonlinear solver factories used
+    by implicit algorithms.
 step_control
-    Adaptive and fixed-step controller factories used to update step sizes
-    on device.
+    Fixed and adaptive step-size controller factories.
 
 Notes
 -----
-``CUBIE_RESULT_CODES`` (re-exported here and from :mod:`cubie`) is the single
-status-code vocabulary; device functions OR its values into the per-run status
-word. Iteration counts are returned separately through the ``counters`` array,
-not packed into the status word.
+:class:`~cubie.result_codes.CUBIE_RESULT_CODES` (re-exported here and
+from :mod:`cubie`) defines the per-run status flags that device
+functions OR into the status word. Cubie reports iteration counts
+separately through the ``counters`` output array.
 """
 
 from cubie.result_codes import CUBIE_RESULT_CODES

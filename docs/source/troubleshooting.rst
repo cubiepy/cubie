@@ -30,7 +30,7 @@ solve, cubie ends the run at the first failed step.
 ``STEP_TOO_SMALL``
 ~~~~~~~~~~~~~~~~~~
 
-cubie needed a step smaller than ``dt_min`` to meet your tolerances.
+Cubie needed a step smaller than ``dt_min`` to meet your tolerances.
 
 - Lower ``dt_min`` if it is not much smaller than the fastest change in your system; see
   :doc:`/user_guide/using_the_solver/timing`.
@@ -46,13 +46,13 @@ cubie needed a step smaller than ``dt_min`` to meet your tolerances.
 ``STAGNATION``
 ~~~~~~~~~~~~~~
 
-cubie took steps too small to move time forward. Check the same things as for
+Cubie took steps too small to move time forward. Check the same things as for
 ``STEP_TOO_SMALL``.
 
 ``MAX_NEWTON_ITERATIONS_EXCEEDED``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-cubie could not converge the Newton iteration of an implicit method within
+Cubie could not converge the Newton iteration of an implicit method within
 ``newton_max_iters`` iterations.
 
 - Choose a method that suits how stiff your problem is; see
@@ -63,7 +63,7 @@ cubie could not converge the Newton iteration of an implicit method within
 ``NEWTON_DIVERGENCE``
 ~~~~~~~~~~~~~~~~~~~~~
 
-cubie moved further from the solution with each Newton update of an
+Cubie moved further from the solution with each Newton update of an
 implicit method, instead of closer.
 
 - Choose a method that suits how stiff your problem is; see
@@ -74,7 +74,7 @@ implicit method, instead of closer.
 ``MAX_LINEAR_ITERATIONS_EXCEEDED``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-cubie could not converge an iterative linear solve within
+Cubie could not converge an iterative linear solve within
 ``krylov_max_iters`` iterations. See :doc:`/user_guide/using_the_solver/configuration` for each of these
 settings.
 
@@ -85,7 +85,7 @@ settings.
 ``BICGSTAB_BREAKDOWN``
 ~~~~~~~~~~~~~~~~~~~~~~
 
-cubie stopped a BiCGSTAB linear solve before it converged, because of a
+Cubie stopped a BiCGSTAB linear solve before it converged, because of a
 numerical breakdown in BiCGSTAB. Use a different
 ``linear_correction_type``, such as ``"lu"``; see
 :doc:`/user_guide/using_the_solver/configuration`.
@@ -93,7 +93,7 @@ numerical breakdown in BiCGSTAB. Use a different
 ``DAE_INITIALISATION_FAILED``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-cubie could not make the algebraic states of a DAE consistent with the
+Cubie could not make the algebraic states of a DAE consistent with the
 equations at the start of the run, so cubie ended the run at ``t0`` with
 your starting values. See :doc:`/user_guide/using_the_solver/configuration`.
 

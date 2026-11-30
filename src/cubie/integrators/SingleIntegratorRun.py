@@ -1,19 +1,19 @@
-"""Read-only property aggregation for single integrator runs.
+"""Read-only interface for inspecting a single-trajectory integrator.
 
 Published Classes
 -----------------
 :class:`SingleIntegratorRun`
     Subclass of
     :class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`
-    that exposes compiled loop artifacts, controller settings, and
-    algorithm step metadata as read-only properties.
+    that exposes compiled loop artifacts, memory sizing, controller
+    settings, and output metadata as read-only properties.
 
 See Also
 --------
 :class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`
-    Parent class providing initialisation, update, and compilation.
+    Base class providing component wiring, updates, and compilation.
 :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
-    Primary consumer of these properties.
+    Batch kernel factory that consumes these properties.
 """
 
 from typing import TYPE_CHECKING, Any, Callable, Dict, Optional
@@ -38,16 +38,16 @@ if TYPE_CHECKING:  # pragma: no cover - type checking import only
 def regular_event_count(
     duration: float, interval: float, precision: type
 ) -> int:
-    """Count the events of ``interval`` in ``duration`` at ``precision``.
+    """Count scheduled events of ``interval`` within ``duration``.
 
     Parameters
     ----------
     duration
-        Integration duration in time units.
+        Integration duration in simulation time units.
     interval
-        Scheduling interval in time units.
+        Spacing between scheduled events in simulation time units.
     precision
-        Working float type of the run.
+        Working floating-point dtype of the run.
 
     Returns
     -------
@@ -64,14 +64,11 @@ def regular_event_count(
 
 
 class SingleIntegratorRun(SingleIntegratorRunCore):
-    """Expose aggregated read-only properties for integrator runs.
+    """Build a single-trajectory integrator and expose its metadata.
 
-    Notes
-    -----
-    Instantiation, updates, and compilation are provided by
-    :class:`SingleIntegratorRunCore`. This subclass intentionally limits
-    itself to property-based access so that front-end utilities can inspect
-    compiled CUDA components without mutating internal state.
+    Inherits component assembly, setting updates, and compilation from
+    :class:`SingleIntegratorRunCore` and adds read-only properties for
+    memory sizing, step bounds, tolerances, and output layout.
     """
 
     # ------------------------------------------------------------------
@@ -79,19 +76,19 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
     # ------------------------------------------------------------------
     @property
     def algorithm(self) -> str:
-        """Return the configured algorithm identifier."""
+        """Return the configured algorithm name."""
 
         return self.compile_settings.algorithm
 
     @property
     def step_controller(self) -> str:
-        """Return the configured step-controller identifier."""
+        """Return the configured step-controller name."""
 
         return self.compile_settings.step_controller
 
     @property
     def solver_diagnostics(self) -> Dict[str, Any]:
-        """Return the step's solver settings reported when runs fail."""
+        """Return the algorithm step's diagnostic settings."""
 
         return self._algo_step.solver_diagnostics
 
@@ -113,8 +110,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
 
     @property
     def persistent_local_elements(self) -> int:
-        """Return total persistent local-memory elements required by the loop.
-        """
+        """Return persistent local-memory elements for the loop."""
         return self._loop.persistent_local_buffer_size
 
     @property
@@ -149,7 +145,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
 
     @property
     def dxdt_fn(self) -> Callable:
-        """Return the derivative function used by the integration step."""
+        """Return the derivative device function for the step."""
 
         return self._algo_step.dxdt_fn
 
@@ -158,56 +154,55 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
     # ------------------------------------------------------------------
     @property
     def save_every(self) -> Optional[float]:
-        """Return the loop save interval, or None if not configured."""
+        """Return the save interval, or ``None`` if unset."""
 
         return self._loop.save_every
 
     @property
     def summarise_every(self) -> Optional[float]:
-        """Return the loop summary interval, or None if not configured."""
+        """Return the summary window length, or ``None`` if unset."""
 
         return self._loop.summarise_every
 
     @property
     def sample_summaries_every(self) -> Optional[float]:
-        """Return the loop sample summaries interval, or None if not
-        configured.
-        """
+        """Return the summary sample interval, or ``None`` if unset."""
 
         return self._loop.sample_summaries_every
 
     @property
     def save_last(self) -> bool:
-        """Return True if end-of-run-only state saving is configured."""
+        """Return ``True`` if cubie saves only first and last points."""
         return self._loop.compile_settings.save_last
 
     @property
     def save_regularly(self) -> bool:
-        """Return True if states save every ``save_every``."""
+        """Return ``True`` if cubie saves every ``save_every`` units."""
         return self._loop.compile_settings.save_regularly
 
     @property
     def summarise_last(self) -> bool:
-        """Return True if one summary over the whole run is configured."""
+        """Return ``True`` when cubie writes one summary for the run."""
         return self._loop.compile_settings.summarise_last
 
     @property
     def summarise_regularly(self) -> bool:
-        """Return True if a summary is written every ``summarise_every``."""
+        """Return ``True`` when cubie writes a summary each window."""
         return self._loop.compile_settings.summarise_regularly
 
     def output_length(self, duration: float) -> int:
-        """Calculate number of time-domain output samples for a duration.
+        """Calculate the number of time-domain rows for ``duration``.
 
         Parameters
         ----------
         duration
-            Integration duration in time units.
+            Integration duration in simulation time units.
 
         Returns
         -------
         int
-            Number of output samples including initial and optionally final.
+            Number of saved time points, including the initial point
+            and the final point when ``save_last`` is enabled.
         """
         regular_samples = 0
         final_samples = 1 if self.save_last else 0
@@ -219,7 +214,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
         return regular_samples + initial_sample + final_samples
 
     def save_event_count(self, duration: float) -> int:
-        """Return the number of scheduled save rows, initial included."""
+        """Return scheduled save row count, initial point included."""
         if not self.save_regularly:
             return 1
         return regular_event_count(
@@ -235,27 +230,22 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
         )
 
     def summaries_length(self, duration: float) -> int:
-        """Calculate number of summary output rows for a duration.
+        """Calculate the number of summary output rows for ``duration``.
 
-        ``summarise_last`` is one row. Otherwise the device writes one
-        summary row after every
-        ``samples_per_summary`` summary measurements. The number of
-        measurements in a run follows the same counting rule as
-        saves (:func:`regular_event_count`), and only a complete
-        window produces a row, so the row count is the measurement
-        count divided by the measurements per window, rounded down.
-        The measurements-per-window value is read from the loop
-        configuration, the same place the device code gets it.
+        When cubie summarises only at the end of the run, return ``1``.
+        Otherwise, count scheduled summary samples with
+        :func:`regular_event_count` and return one row for each
+        complete window of ``samples_per_summary`` samples.
 
         Parameters
         ----------
         duration
-            Integration duration in time units.
+            Integration duration in simulation time units.
 
         Returns
         -------
         int
-            Number of summary rows.
+            Number of summary rows written over ``duration``.
         """
         if self.summarise_last:
             return 1
@@ -274,7 +264,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
 
     @property
     def compile_flags(self) -> Any:
-        """Return loop compile flags."""
+        """Return the loop compile flags."""
 
         return self._loop.compile_flags
 
@@ -283,21 +273,21 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
     # ------------------------------------------------------------------
     @property
     def atol(self) -> Optional[Any]:
-        """Return the absolute tolerance array."""
+        """Return the absolute tolerance array, or ``None``."""
 
         controller = self._step_controller
         return controller.atol if hasattr(controller, "atol") else None
 
     @property
     def rtol(self) -> Optional[Any]:
-        """Return the relative tolerance array."""
+        """Return the relative tolerance array, or ``None``."""
 
         controller = self._step_controller
         return controller.rtol if hasattr(controller, "rtol") else None
 
     @property
     def dt(self) -> Optional[float]:
-        """Return the first step, or ``None`` when each run estimates it."""
+        """Return the initial step size, or ``None`` if estimated."""
         return self._step_controller.dt
 
     # ------------------------------------------------------------------
@@ -305,7 +295,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
     # ------------------------------------------------------------------
     @property
     def threads_per_step(self) -> int:
-        """Return the number of threads required by the step function."""
+        """Return the thread count required by the step function."""
 
         return self._algo_step.threads_per_step
 

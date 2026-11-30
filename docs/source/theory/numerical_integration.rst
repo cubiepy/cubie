@@ -116,17 +116,19 @@ Adaptive Stepping
 -----------------
 
 Adaptive methods adjust :math:`h` at every step to keep the estimated
-local error within user-specified tolerances.  The error is measured as:
+local error within user-specified tolerances.  Cubie measures the error
+as a root-mean-square across states (differential states only on DAEs):
 
 .. math::
 
    \text{err} = \left\|
        \frac{x^{(p)} - x^{(p-1)}}
-            {\text{atol} + \text{rtol} \cdot |x^{(p)}|}
-   \right\|
+            {\text{atol} + \text{rtol} \cdot \max(|x_n|, |x_{n+1}|)}
+   \right\|_{\text{RMS}}
 
 where :math:`x^{(p)}` and :math:`x^{(p-1)}` are the higher- and
-lower-order solutions from the embedded pair.
+lower-order solutions from the embedded pair, and :math:`x_n`,
+:math:`x_{n+1}` are the states at the start and end of the step.
 
 A *controller* uses this error to propose the next step size.  CuBIE
 supports PI, PID, and Gustafsson controllers, each offering different

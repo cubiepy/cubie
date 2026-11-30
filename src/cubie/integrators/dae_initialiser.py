@@ -1,28 +1,31 @@
 """Consistent-initialisation solver factory for DAE systems.
 
-Compiles a one-shot device function that solves for a consistent
-state at ``t0``, called by the loop before the first step and the
-t0 save. Mode ``"brown"`` corrects only the zero-mass components
-through the ``init_residual``/``init_lu_solve`` helpers;
-``"shampine"`` commits one backward-Euler solve of the initial step
-size through the standard residual; ``"none"`` (and any system
-without algebraic rows) compiles a no-op. Uses a damped Newton
-solver with a direct LU inner. Ported from OrdinaryDiffEq.jl's
-``BrownFullBasicInit`` and ``ShampineCollocationInit``: Copyright
-(c) 2016-2020 ChrisRackauckas, Yingbo Ma, Julia Computing Inc, and
-other contributors. MIT; see THIRD_PARTY_LICENSES.
+Compile a one-shot device function that solves for a consistent state
+at ``t0`` before the first integration step and initial save. In
+``"brown"`` mode, cubie holds the differential states fixed and solves
+for the algebraic states using the ``init_residual`` and
+``init_lu_solve`` helpers. In ``"shampine"`` mode, cubie takes one
+backward-Euler solve of the initial step size, adjusting all states.
+In ``"none"`` mode, or for systems without algebraic constraints, cubie
+compiles a no-op function. Active modes use a damped Newton solver with
+a direct LU linear solver.
+
+Ported from OrdinaryDiffEq.jl's ``BrownFullBasicInit`` and
+``ShampineCollocationInit``: Copyright (c) 2016-2020 ChrisRackauckas,
+Yingbo Ma, Julia Computing Inc, and other contributors. MIT; see
+THIRD_PARTY_LICENSES.
 
 Published Classes
 -----------------
 :class:`DAEInitialiserConfig`
-    Attrs configuration for the initialiser factory.
+    Frozen configuration for the initialiser factory.
 
 :class:`DAEInitialiserCache`
-    Cache container holding the compiled device function.
+    Cache container holding the compiled initialisation function.
 
 :class:`DAEInitialiser`
     CUDAFactory owning a direct LU linear solver and a correction
-    norm, compiling the initialisation device function.
+    norm, compiling the consistent-initialisation device function.
 """
 
 from typing import Any, Callable, Dict, Optional, Set, Tuple
@@ -147,7 +150,7 @@ class DAEInitialiserConfig(CUDAFactoryConfig):
 
     @property
     def initial_step(self) -> float:
-        """Return the given ``dt``, else the bounds' geometric mean."""
+        """Return ``dt``, or geometric mean of ``dt_min``/``dt_max``."""
         if self._dt is not None:
             return self.precision(self._dt)
         return self.precision(
@@ -156,7 +159,7 @@ class DAEInitialiserConfig(CUDAFactoryConfig):
 
     @property
     def is_noop(self) -> bool:
-        """Return whether the solve compiles to a no-op."""
+        """Return ``True`` when the initialiser compiles to a no-op."""
         return self.dae_initialisation == "none" or all(
             self.mass_flags
         )
@@ -164,12 +167,12 @@ class DAEInitialiserConfig(CUDAFactoryConfig):
 
 @define
 class DAEInitialiserCache(CUDADispatcherCache):
-    """Cache container for the compiled initialisation function.
+    """Hold the compiled consistent-initialisation device function.
 
-    Attributes
+    Parameters
     ----------
     initialise_state_fn
-        Compiled CUDA device function correcting the state in place.
+        Compiled CUDA device function that corrects the state in place.
     """
 
     initialise_state_fn: Callable = field(validator=is_device_validator)
@@ -585,26 +588,26 @@ class DAEInitialiser(CUDAFactory):
         return DAEInitialiserCache(initialise_state_fn=initialise_state_fn)
 
     def _update(self, updates: Dict[str, Any], silent: bool) -> Set[str]:
-        """Update the owned solver and norm, then the initialiser.
+        """Update the linear solver, norm, and initialiser settings.
 
         Parameters
         ----------
         updates
-            Setting names to new values.
+            Mapping of setting names to new values.
         silent
             Whether :meth:`update` ignores unrecognised names.
 
         Returns
         -------
         set[str]
-            Names the solver, norm, initialiser settings and buffer
-            registry recognised.
+            Setting names recognised by the linear solver, norm,
+            initialiser configuration, and buffer registry.
 
         Notes
         -----
-        Children skip ``newton_max_iters`` and
-        ``linear_correction_type`` and take ``n_states`` as
-        ``solver_width``; a recognised update rebuilds the helpers.
+        Omit ``newton_max_iters`` and ``linear_correction_type`` when
+        updating child factories, map ``n_states`` to ``solver_width``,
+        and rebuild solver helpers whenever any setting is recognised.
         """
         # Drop max iters and correction type; the initialiser is always LU.
         child_updates = {

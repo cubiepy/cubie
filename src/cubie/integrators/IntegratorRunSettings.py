@@ -1,11 +1,11 @@
-"""Compile settings of a single integrator run.
+"""Compile settings for a single integrator run.
 
 Published Classes
 -----------------
 :class:`IntegratorRunSettings`
-    Attrs container holding the algorithm and step controller names,
-    the driver device functions and the captured loop device function
-    alongside the inherited precision and compile flags.
+    Frozen configuration holding the algorithm and step-controller
+    names, driver device functions, captured loop device function, and
+    inherited precision and compile flags.
 
     >>> from numpy import float32
     >>> settings = IntegratorRunSettings(
@@ -17,11 +17,11 @@ Published Classes
 See Also
 --------
 :class:`~cubie.CUDAFactory.CUDAFactoryConfig`
-    Parent class providing precision, compile flags and numba type
+    Base class providing precision, compile flags, and Numba type
     conversion.
 :class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`
-    Consumer that uses these settings to select algorithm and
-    controller factories.
+    Factory that reads these settings to build the algorithm step,
+    step controller, and loop.
 """
 
 from typing import Callable, Optional
@@ -35,22 +35,24 @@ from cubie.CUDAFactory import CUDAFactoryConfig
 
 @attrs.frozen
 class IntegratorRunSettings(CUDAFactoryConfig):
-    """Container for the run and controller settings used by IVP loops.
+    """Store top-level compile settings for a single integrator run.
 
-    Attributes
+    Parameters
     ----------
     precision
-        Numerical precision used for timing comparisons.
+        Floating-point precision used for integration.
     algorithm
-        Name of the integration step algorithm.
+        Name of the integration algorithm.
     step_controller
         Name of the step-size controller.
     drivers_fn
-        Device function evaluating the drivers at a time.
+        Device function evaluating time-dependent drivers, or ``None``
+        when the system has no drivers.
     driver_derivative_fn
-        Device function evaluating the drivers' time derivative.
+        Device function evaluating driver time derivatives, or ``None``
+        when not needed.
     loop_fn
-        The loop device function captured after every update.
+        Compiled loop device function captured after each update.
     """
 
     algorithm: str = field(
