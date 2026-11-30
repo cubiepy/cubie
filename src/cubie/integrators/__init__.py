@@ -1,8 +1,9 @@
 """Single-trajectory ODE and DAE integration components.
 
-:class:`SingleIntegratorRun` assembles a CUDA integration loop from an
-algorithm step, step controller, output handler, DAE initialiser, and
-starting-step estimator configured through
+:class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`
+assembles a CUDA integration loop from an algorithm step, step
+controller, output handler, DAE initialiser, and starting-step
+estimator configured through
 :class:`~cubie.integrators.IntegratorRunSettings.IntegratorRunSettings`.
 
 Subpackages

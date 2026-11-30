@@ -288,8 +288,9 @@ class StartingStepEstimator(CUDAFactory):
         Returns
         -------
         StartingStepCache
-            Cache holding the compiled device function, or ``None``
-            when the controller is fixed-step or ``dt`` is set.
+            Cache whose ``starting_step_fn`` holds the compiled device
+            function, or is ``None`` when the controller is fixed-step
+            or ``dt`` is set.
         """
         config = self.compile_settings
         if not config.estimates_dt:
