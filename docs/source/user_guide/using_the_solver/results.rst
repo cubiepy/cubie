@@ -35,8 +35,8 @@ this page:
 Output types
 ------------
 
-Choose what cubie records with the ``output_types`` list. If you leave it
-out, cubie records ``["state"]``.
+You can choose what cubie records with the ``output_types`` list. If you
+leave it out, cubie records ``["state"]``.
 
 ``"state"``
    Time-domain state trajectories.
@@ -51,9 +51,9 @@ out, cubie records ``["state"]``.
    The solver's work between saved points: Newton iterations, Krylov
    iterations, accepted steps and rejected steps.
 
-Add any summary metric name, such as ``"mean"`` or ``"max"``, to record
-that metric; see `Summary metrics`_ below. Set how often cubie saves a
-time-domain point with ``save_every``; see :doc:`timing`.
+You can add any summary metric name, such as ``"mean"`` or ``"max"``, to
+record that metric; see `Summary metrics`_ below. You can set how often
+cubie saves a time-domain point with ``save_every``; see :doc:`timing`.
 
 .. code-block:: python
 
@@ -72,8 +72,8 @@ time-domain point with ``save_every``; see :doc:`timing`.
    accepted_steps = counters[:, 2, :]
    rejected_steps = counters[:, 3, :]
 
-Use the iteration counters to spot runs where an implicit algorithm is
-struggling.
+You can inspect the iteration counters to spot runs where an implicit
+algorithm is struggling.
 
 Summary metrics
 ---------------
@@ -178,18 +178,23 @@ Cubie returns each output in the ``SolveResult`` as a NumPy array, indexed
 by time (or summary window) first, then variable, then run:
 
 ``state`` and ``observables``
-   The state and observable trajectories.
+   The state and observable trajectories. When ``"time"`` is also in
+   ``output_types``, ``state`` includes a trailing time column; use
+   ``time_domain_array`` when you want the state and observable values
+   without the time column.
 
 ``time_domain_array``
-   The states followed by the observables, in one array. Read
-   ``time_domain_legend`` for the name of each column.
+   The states (without the time column) followed by the observables, in
+   one array. Read ``time_domain_legend`` for the label of each variable
+   index.
 
 ``time``
    The time of each saved point, one column per run.
 
 ``summaries_array``
    Every summary metric, one row per summary window. Read
-   ``summaries_legend`` for the name of each column, such as ``"x mean"``.
+   ``summaries_legend`` for the label of each summary index, such as
+   ``"x mean"``.
 
 ``iteration_counters``
    The solver work between saved points, as described above.
@@ -208,11 +213,12 @@ by time (or summary window) first, then variable, then run:
 
 You can also convert the result:
 
-- ``result.as_numpy`` returns a dict of the arrays and legends.
-- ``result.as_numpy_per_summary`` returns the same, with the summaries
-  split into one array per metric.
-- ``result.as_pandas`` returns pandas DataFrames of the time-domain output
-  and the summaries.
+- ``result.as_numpy`` returns a dict of in-RAM NumPy copies of the
+  arrays, legends, and ``fixed_parameter_values``.
+- ``result.as_numpy_per_summary`` returns a dict with the time-domain
+  arrays and one separate array per summary metric.
+- ``result.as_pandas`` returns pandas DataFrames for ``time_domain`` and
+  ``summaries`` plus a Series for ``fixed_parameter_values``.
 
 Device-resident results
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -243,9 +249,9 @@ Keep these points in mind:
   synchronise that stream first and then copy them, for example with
   ``result.state.copy_to_host()``.
 - Cubie overwrites the arrays on the next ``solve()`` on the same solver.
-- Cubie skips the host-side work, so you get no output legends and no NaN
-  masking of failed runs.
-- Keep the batch small enough to fit on the GPU in one chunk; otherwise
-  cubie raises ``ValueError``.
+- Cubie skips the host-side work, so you get no time-domain or summary
+  legends and no NaN masking of failed runs.
+- Your batch must fit on the GPU in one chunk; otherwise cubie raises
+  ``ValueError``.
 - ``solve_ivp`` closes its solver before it returns, so it has no
   ``on_device`` option.

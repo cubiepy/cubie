@@ -113,12 +113,10 @@ need attention.
 Step 4: Add a forcing signal (driver)
 -------------------------------------
 
-Real experiments force their systems.  A *driver* is a time-dependent
+Real experiments force their systems. A *driver* is a time-dependent
 input; here we drive the oscillator with a sampled signal, as if
-replaying a measurement.  In the ``drivers`` dict, ``"time"`` is a
-reserved key holding the timestamps the signals are sampled at; every
-other entry names a driver whose array must match ``"time"`` in
-length:
+replaying a measurement. Pass a :class:`~cubie.DriverSamples` mapping
+each driver name to its array of samples, along with the sample times:
 
 .. code-block:: python
 
@@ -185,16 +183,15 @@ recorded measurements or stochastic inputs.
 Recap
 -----
 
-- A stiff system is solved by passing ``method="radau"``; step down
-  to ``"rosenbrock"`` or a DIRK method if radau proves more power
-  than the problem needs.
-- Runs that fail with ``STEP_TOO_SMALL`` are fixed by loosening
-  ``atol``/``rtol`` (or supplying a per-state ``atol`` vector), and
-  by lowering ``dt_min`` if the dynamics truly need smaller steps.
-- Sampled forcing data is defined using a ``DriverSamples`` object.
-  It takes a ``dict`` of ``"[driver name]": [sampled data]`` pairs,
-  with either the sample time vector given as ``time``, or a starting
-  time and sample spacing given as ``t0`` and
-  ``driver_sample_period``. Alternatively, if you can define your
-  forcing term as a function of time, just include it in the system's
-  equations with time as the variable ``t`` and CuBIE will handle it.
+- For a stiff system, start with ``method="radau"``, and step down to
+  ``"rosenbrock"`` or a DIRK method if you don't need that much
+  stiffness handling.
+- When runs fail with ``STEP_TOO_SMALL``, loosen ``atol``/``rtol`` (or
+  supply a per-state ``atol`` vector), and lower ``dt_min`` if the
+  dynamics genuinely need smaller steps.
+- Define sampled forcing data with a :class:`~cubie.DriverSamples`
+  object, passing a dict of ``{name: samples}`` together with either a
+  ``time`` vector or a starting time ``t0`` and sample spacing
+  ``driver_sample_period``. When your forcing term has a closed form,
+  write it directly into the equations with ``t`` and cubie will
+  evaluate it for you.

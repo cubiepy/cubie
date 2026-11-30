@@ -287,7 +287,7 @@ class SolveResult:
     stride_order
         Order of axes in the host arrays.
     save_time
-        Whether the state buffer carries a trailing time column.
+        Whether the state buffer includes a trailing time column.
     memory_manager
         Manager used to release disk-backed buffers.
     """
@@ -1078,5 +1078,5 @@ class DeviceSolveResult:
 
     @property
     def save_time(self) -> bool:
-        """Whether the state buffer carries a trailing time column."""
+        """Whether the state buffer includes a trailing time column."""
         return self._save_time

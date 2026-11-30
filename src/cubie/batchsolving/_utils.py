@@ -33,7 +33,7 @@ def name_and_compile_kernel(
     Returns
     -------
     Callable
-        Compiled kernel dispatcher carrying ``kernel_name``.
+        Compiled kernel dispatcher named ``kernel_name``.
 
     Notes
     -----

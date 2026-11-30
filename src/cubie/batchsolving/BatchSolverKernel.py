@@ -574,7 +574,7 @@ class BatchSolverKernel(CUDAFactory):
             self._memory_manager.end_work(self, stream)
 
     def compile(self) -> None:
-        """Compile the kernel; ``RuntimeError`` once closed."""
+        """Compile the kernel, raising ``RuntimeError`` when closed."""
         if self._closed:
             raise RuntimeError(
                 "This solver has been closed and its GPU resources "
@@ -1471,6 +1471,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def device_function(self):
+        """Return the compiled integration kernel."""
         return self.get_cached_output("solver_kernel")
 
     def build(self) -> BatchSolverCache:
@@ -1708,9 +1709,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def save_every(self) -> Optional[float]:
-        """Interval between saved samples from the loop, or None if save_last
-        only.
-        """
+        """Interval between saved samples, or ``None`` for start/end."""
         return self.single_integrator.save_every
 
     @property

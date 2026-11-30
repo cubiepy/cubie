@@ -100,15 +100,14 @@ that a GPU handles comfortably:
        save_every=0.5,
    )
 
-Initial values accept plain floats; pass an array only when you want
-to sweep the initial state as well.  ``method`` selects the
+You can pass plain floats for initial values, and pass an array only
+when you want to sweep an initial state as well. ``method`` selects the
 integration algorithm, and ``"ode45"`` selects the adaptive 5th-order
 Dormand--Prince pair, the same method behind MATLAB's ``ode45`` and a
-good default for non-stiff problems.  ``save_every=0.5`` records a
-snapshot every half time-unit.  If the batch outgrows GPU memory,
-CuBIE splits it into chunks along the run axis and solves the chunks
-in sequence, so batch size is limited by host memory rather than
-device memory.
+good default for non-stiff problems. ``save_every=0.5`` records a
+snapshot every half time-unit. If your batch is too large to fit on the
+GPU at once, cubie splits it into smaller chunks automatically and
+combines the outputs into a single result.
 
 Step 3: Look at the results
 ---------------------------
@@ -134,9 +133,9 @@ Before trusting the numbers, check that every run integrated cleanly:
 Step 4: Map runs back to parameters
 -----------------------------------
 
-Combinatorial runs are laid out in C-order: the *last* parameter you
-passed (``d``) varies fastest.  A ``reshape`` therefore recovers the
-2-D parameter grid directly:
+Cubie lays combinatorial runs out in C-order with swept parameters
+sorted alphabetically, so ``d`` varies fastest. You can reshape the
+results straight back into the 2-D parameter grid:
 
 .. code-block:: python
 

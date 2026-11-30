@@ -418,12 +418,23 @@ Select one by name with the ``step_controller`` keyword argument:
    ratio.  Widely used with implicit methods; useful when step
    rejections are frequent.
 
-Each algorithm family picks a default controller (``i`` for ERK,
-``pi`` for DIRK, ``gustafsson`` for FIRK and Rosenbrock, ``fixed``
-without an error estimate); some tableaus override it.  To choose a
-different controller, pass its name:
+Cubie chooses a default step controller tuned for each algorithm (and
+always uses ``"fixed"`` for methods without an error estimate), which
+you can override for your problem:
 
 .. code-block:: python
+
+   import numpy as np
+   import cubie as qb
+
+   LV = qb.create_ODE_system(
+       """
+       dx = a*x - b*x*y
+       dy = -c*y + d*x*y
+       """,
+       parameters={"a": 0.1, "b": 0.02, "c": 0.3, "d": 0.01},
+       states={"x": 0.5, "y": 0.3},
+   )
 
    solver = qb.Solver(
        LV,
@@ -434,56 +445,56 @@ different controller, pass its name:
 Automatic calibration
 ---------------------
 
-The fastest algorithm order, linear solver type, preconditioner, and
-Newton variant depend on the system.  Given a representative batch,
-the solver can measure them directly:
+The fastest algorithm order, linear solver, preconditioner, and Newton
+variant depend on your system. When you pass a representative batch,
+:meth:`Solver.calibrate <cubie.batchsolving.solver.Solver.calibrate>`
+can race them directly on your GPU:
 
 .. code-block:: python
+
+   x0_values = np.linspace(0.2, 1.0, 64)
+   b_values = np.linspace(0.01, 0.05, 64)
 
    solver = qb.Solver(LV, algorithm="ros3p", atol=1e-6, rtol=1e-6)
    report = solver.calibrate(
        {"x": x0_values},
-       {"alpha": alpha_values},
+       {"b": b_values},
        duration=10.0,
    )
    print(report.summary())
 
-:meth:`Solver.calibrate <cubie.batchsolving.solver.Solver.calibrate>`
-races different solver configurations on your problem: it compares a
-few orders of each algorithm family and, for the implicit families,
-the preconditioner, linear-solver, Newton-variant, smoothed-error,
-and dense-predictor settings.  Every candidate is timed on a few
-full-length solves and reported with its solve times and failed-run
-count.  Cubie resizes the batch it times so that a solve takes about
-20 ms where it can; pass ``auto_size=False`` to time your exact batch
-instead.  Cubie ranks candidates whose trajectories succeed (runs that
-don't end in a step-size or convergence error) at a rate at least 95%
-of the best candidate's rate by time.  Candidates below that threshold
-are ranked afterward, also by time, with their failure rates shown.
-By default cubie applies the winning configuration to the solver in
-place; pass ``apply=False`` to get the results of the race without
-modifying the solver.
+Cubie compares several orders from each algorithm family and, for
+implicit families, races the preconditioner, linear-solver, Newton,
+smoothed-error and stage-predictor options. Cubie times each candidate
+over repeated full-length solves and records its solve times and
+failed-run count. By default, cubie resizes the batch so each solve
+takes roughly ``target_ms`` (default ``20.0`` ms); if you want to time
+your exact batch instead, pass ``auto_size=False``. Cubie ranks the
+candidates that match the best success rate first, ordered by speed, and
+lists candidates with more failed runs below them. By default, cubie
+applies the winning configuration to your solver in place; if you only
+want the report, pass ``apply=False``.
 
-``calibrate`` compiles a large number of kernels, so allow half an
-hour for a bigger system.
+Because ``calibrate`` compiles many kernels, allow up to half an hour
+for a large system.
 
-With the algorithm settled, :meth:`Solver.optimize
-<cubie.batchsolving.solver.Solver.optimize>` tries a few different
-configurations of where buffers sit in memory, which loops get
-unrolled, and how many threads run at once on the GPU to find the
-fastest configuration for your system:
+Once you settle on an algorithm,
+:meth:`Solver.optimize <cubie.batchsolving.solver.Solver.optimize>`
+races different combinations of buffer locations, loop unrolling, and
+launch sizes to find the fastest layout for your system and GPU:
 
 .. code-block:: python
 
    report = solver.optimize(
        {"x": x0_values},
-       {"alpha": alpha_values},
+       {"b": b_values},
        duration=10.0,
    )
    print(report.summary())
 
-Settings you gave explicitly, or ones that were set by an earlier
-``optimize``, stay fixed unless ``force=True``. Like ``calibrate()``,
-the fastest configuration is applied in place unless ``apply=False``,
-and batches are autosized for a 20ms runtime unless ``auto_size=False``.
+Cubie keeps any settings you gave explicitly—and any settings an earlier
+``optimize`` call already set—unless you pass ``force=True``. As with
+``calibrate``, cubie applies the fastest configuration in place unless
+you pass ``apply=False``, and resizes the batch toward ``target_ms``
+unless you pass ``auto_size=False``.
 

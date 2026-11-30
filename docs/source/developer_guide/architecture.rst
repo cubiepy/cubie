@@ -1,73 +1,83 @@
 Architecture Overview
 =====================
 
-This page describes CuBIE's internal design patterns.  Understanding
-these is essential for contributing new algorithms, metrics, or other
-components.
+This page describes cubie's internal design patterns so you can add new
+algorithms, metrics, or other components cleanly.
 
 Component Ownership Tree
 ------------------------
 
-A typical solve involves the following hierarchy::
+When you construct a :class:`~cubie.Solver`, cubie builds the following
+ownership hierarchy::
 
    Solver
-   └── BatchSolverKernel
-       └── SingleIntegratorRun
-           ├── IVPLoop
-           ├── OutputFunctions
-           ├── Algorithm step (e.g. ERKStep, FIRKStep)
-           └── Controller (PI, PID, Gustafsson)
+   ├── SystemInterface
+   ├── BatchInputHandler
+   └── BatchSolverKernel  (CUDAFactory)
+       ├── ArrayInterpolator  (CUDAFactory)
+       ├── InputArrays / OutputArrays
+       └── SingleIntegratorRun  (CUDAFactory)
+           ├── IVPLoop  (CUDAFactory)
+           ├── OutputFunctions  (CUDAFactory)
+           ├── Algorithm step (e.g. ERKStep, FIRKStep)  (CUDAFactory)
+           └── Controller (PI, PID, Gustafsson)  (CUDAFactory)
 
-Each component is a :class:`~cubie.CUDAFactory.CUDAFactory` subclass that
-generates CUDA device functions.
+:class:`~cubie.Solver` is the plain Python entry point that resolves
+user settings, builds input grids and returns results. Every
+CUDA-generating component beneath it subclasses
+:class:`~cubie.CUDAFactory.CUDAFactory`.
 
 The CUDAFactory Lifecycle
 -------------------------
 
-Every CUDA-generating component follows the same pattern:
+When you implement a CUDA-generating component, follow this four-step
+lifecycle:
 
-1. **Configuration.**  An ``attrs``-based config class
-   (subclass of ``CUDAFactoryConfig``) holds compile-time settings.
-   The config is set via ``setup_compile_settings()``.
+1. **Configuration.** Define an ``attrs``-based config class
+   (subclassing ``CUDAFactoryConfig``) that holds compile-time settings,
+   and register it with ``setup_compile_settings()``.
 
-2. **Build.**  The ``build()`` method generates and returns compiled
-   device functions.  Subclasses override this method.
+2. **Build.** Override ``build()`` to generate and return the compiled
+   device functions (or cache object).
 
-3. **Cache.**  The result of ``build()`` is cached.  Subsequent accesses
-   via the ``device_function`` property return the cached result without
-   rebuilding.
+3. **Cache.** Read compiled functions through cached properties (such as
+   ``device_function`` or ``kernel``) rather than calling ``build()``
+   yourself; the base factory caches the build result automatically.
 
-4. **Invalidation.**  When ``update_compile_settings()`` is called with
-   changed values, the cache is invalidated and the next property access
-   triggers a rebuild.
+4. **Invalidation.** When you call ``update_compile_settings()`` with
+   changed values, cubie invalidates the cache so the next property
+   access rebuilds it.
 
 .. important::
 
-   Never call ``build()`` directly.  Always access compiled functions
-   through properties (e.g. ``device_function``), which handle caching.
+   Never call ``build()`` directly. Always access compiled functions
+   through cached properties (such as ``device_function``), which handle
+   caching.
 
 Config Hashing and Change Detection
-------------------------------------
+-----------------------------------
 
-``_CubieConfigBase`` provides ``values_hash`` (a hex digest of the frozen
-config) and ``values_tuple`` for comparison.  ``update()`` returns two
-sets: the names of fields that were *requested* to change and those that
-*actually* changed.  Only actual changes invalidate the cache.
+``_CubieConfigBase`` exposes ``values_hash`` (a hex digest of the
+compile-critical fields) and ``values_tuple`` for comparison. When you
+call ``update()``, cubie returns the names of recognised fields and
+invalidates the build cache only when a compile-critical value actually
+changes.
 
 ``MultipleInstanceCUDAFactory``
 -------------------------------
 
-Some components appear multiple times in the tree (e.g. one algorithm
-step per stage in a multi-stage method).  ``MultipleInstanceCUDAFactory``
-manages a collection of identically-typed factories distinguished by a
-prefix string, so their buffers and settings don't collide.
+When a component appears more than once in the tree (for example,
+several linear solvers inside one step), subclass
+``MultipleInstanceCUDAFactory`` so each instance gets a distinct prefix
+and its buffers and settings don't collide.
 
 Attrs Conventions
 -----------------
 
-- Float attributes are stored with an underscore prefix (e.g. ``_atol``)
-  and exposed via a property that casts through ``self.precision``.
-- ``__init__`` signatures use the *public* name (no underscore).
-- Validators from ``cubie._utils`` accept both Python floats and NumPy
-  scalar dtypes.
+- Store float attributes with an underscore prefix (for example,
+  ``_atol``) and expose them through a property that casts to
+  ``self.precision``.
+- Use the public name (no underscore) in ``__init__`` signatures.
+- Use validators from ``cubie._utils`` so fields accept both Python
+  floats and NumPy scalar dtypes.
 - Never add ``alias`` to underscored fields.

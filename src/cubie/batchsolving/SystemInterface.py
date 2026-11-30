@@ -134,12 +134,14 @@ class SystemInterface:
             Observable names, indices, or a mix of both. ``None`` returns all
             observable indices.
         silent
-            If ``True``, suppresses warnings for unrecognized keys or indices.
+            If ``True``, suppress warnings for unrecognized keys or
+            indices.
+
         Returns
         -------
         ndarray
-            Array of integer indices corresponding to the provided identifiers.
-
+            Array of integer indices corresponding to the provided
+            identifiers.
         """
         if keys_or_indices is None:
             keys_or_indices = self.observables.names

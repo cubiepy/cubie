@@ -46,7 +46,7 @@ in parallel on the GPU.
        output_types=["state", "time"],
    )
    t = result.time    # read run i's time points as t[:, i]
-   y = result.state   # read run i as y[:, :, i], like results{i}
+   y = result.time_domain_array   # read run i as y[:, :, i], like results{i}
 
 Key changes:
 
@@ -55,9 +55,9 @@ Key changes:
 - Parameters as arguments: cubie can't capture variables from your script
   the way a MATLAB anonymous function does. Add each parameter as an
   argument of your function, and give its values in ``parameters=`` when
-  you call ``solve_ivp``. cubie runs once for each value in the array.
+  you call ``solve_ivp``. Cubie runs once for each value in the array.
 - Return a list: return the derivatives as a Python list, ``[dy1, dy2]``,
-  or a tuple, instead of a column vector. cubie does not accept a NumPy
+  or a tuple, instead of a column vector. Cubie does not accept a NumPy
   array here.
 - Time: instead of a time span, give the total integration time as
   ``duration``, a start time as ``t0`` if it isn't 0, and the time between
@@ -66,10 +66,10 @@ Key changes:
 - Pass the ``odeset`` options as keyword arguments of ``solve_ivp``: write
   ``rtol`` and ``atol`` for ``RelTol`` and ``AbsTol``, and ``dt_max`` for
   ``MaxStep``. See :doc:`/user_guide/using_the_solver/configuration`.
-- cubie returns every run's results in one array, inside a
+- Cubie returns every run's results in one array, inside a
   ``SolveResult``. Index the array by time first, then state, then run; see
   :doc:`/user_guide/using_the_solver/results`. Add ``"time"`` to ``output_types`` to get
-  the time points. cubie sorts the
+  the time points. Cubie sorts the
   state columns by name, so name the states ``y1`` and ``y2`` to keep
   MATLAB's order.
 - If you supply arrays for several parameters or initial values, cubie runs

@@ -191,32 +191,31 @@ class BatchSolverConfig(CUDAFactoryConfig):
     compile_flags
         Boolean compile-time controls for output features.
     max_registers
-        Per-thread register cap passed to ``cuda.jit``. ``None`` leaves
-        allocation to ptxas (currently 255 for large systems, limiting
-        occupancy to one block per SM); capping trades spill traffic
-        for more resident warps.
+        Per-thread register cap passed to ``cuda.jit``. When ``None``,
+        the CUDA compiler chooses register allocation; setting a cap
+        trades register spills for higher occupancy.
     coefficients_shape
         Driver-coefficient layout ``(num_segments, num_drivers,
-        order + 1)`` baked into the compiled driver evaluators as
-        closure constants. The Solver keeps it aligned with
-        ``ArrayInterpolator.coefficients_shape``; input sizing and
-        device-array validation check supplied coefficient arrays
-        against it. The zero default marks kernels never given driver
-        metadata (sizing floors it to a unit placeholder).
+        order + 1)`` compiled into the driver evaluators. The solver
+        keeps this shape aligned with
+        ``ArrayInterpolator.coefficients_shape`` and checks supplied
+        coefficient arrays against it. The zero default marks kernels
+        with no driver data.
     kernel_name
-        Name of the compiled kernel function, shown in profiler and
-        disassembly output. ``None`` derives
-        ``{algorithm}_{system name}``; the LTO state is appended as
-        ``_ltoon``/``_ltooff`` either way.
+        Name of the compiled kernel function shown in profiler and
+        disassembly output. When ``None``, cubie derives
+        ``{algorithm}_{system name}`` and appends ``_ltoon`` or
+        ``_ltooff``.
     cache
-        :class:`CacheSettings`, which ``update`` changes through the
-        loose ``cache_enabled``, ``max_cache_entries`` and
-        ``cache_dir`` keys.
+        :class:`CacheSettings` updated through the ``cache_enabled``,
+        ``max_cache_entries`` and ``cache_dir`` settings.
     blocksize
-        Threads per block; ``None`` = the kernel picks under
-        ``auto_performance``, else ``DEFAULT_BLOCKSIZE``.
+        Threads per CUDA block. When ``None``, the kernel chooses a
+        block size under ``auto_performance`` and otherwise uses
+        ``DEFAULT_BLOCKSIZE``.
     auto_performance
-        Pick the launch's block size and residency.
+        When ``True``, choose the launch block size and residency
+        automatically.
     """
 
     loop_fn: Optional[Callable] = device_function_field()
