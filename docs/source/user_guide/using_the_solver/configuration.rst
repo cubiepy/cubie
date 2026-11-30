@@ -133,9 +133,10 @@ together, and how cubie fills in the ones you leave out.
     ``starting_step_state_fraction`` of its norm, or uses a fallback
     step between ``dt_min`` and ``dt_max`` if the state or derivative
     norm is at or below ``starting_step_zero_norm``. Cubie then refines
-    the step against ``starting_step_target`` (lower it for a smaller
-    estimate) and caps the final estimate at
-    ``starting_step_max_growth`` times the first guess.
+    the step against ``starting_step_target`` and caps the final
+    estimate at ``starting_step_max_growth`` times the first guess. If
+    you want a smaller starting-step estimate, lower
+    ``starting_step_target``.
 
     - Defaults: ``starting_step_state_fraction=0.01``,
       ``starting_step_zero_norm=1e-5``, ``starting_step_target=0.01``,
@@ -145,8 +146,8 @@ Tuning the step controller
 --------------------------
 
 **step_controller** — the step-size controller.
-    Pass ``"fixed"``, ``"i"``, ``"pi"``, ``"pid"`` or ``"gustafsson"``
-    (see :ref:`choosing-a-controller`).
+    You can choose ``"fixed"``, ``"i"``, ``"pi"``, ``"pid"``, or
+    ``"gustafsson"`` (see :ref:`choosing-a-controller`).
 
     - Default: tuned for each algorithm (``"fixed"`` for methods without
       an error estimate; otherwise ``"i"`` for ERK, ``"pi"`` for DIRK,
@@ -154,8 +155,9 @@ Tuning the step controller
       with per-tableau overrides noted in
       :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`)
 
-Cubie sets its own defaults for the options below for each algorithm
-family, so treat them as expert tuning.
+Cubie sets its own defaults for the options below for each group of
+algorithms, so you can usually leave them alone unless you are tuning a
+specific problem.
 
 **min_step_shrink** / **max_step_growth** — bounds on how much cubie changes the step size from one step to the next.
 
@@ -171,7 +173,8 @@ family, so treat them as expert tuning.
 
 **deadband_min** / **deadband_max** — a band of step ratios that cubie ignores.
     If cubie would change the step size by a ratio inside this band, it
-    keeps the current step. Set both to 1.0 to turn the band off.
+    keeps the current step. If you want to turn the band off, set both
+    to ``1.0``.
 
     - Defaults: ``deadband_min=1.0``, ``deadband_max=1.0`` (off)
 
@@ -185,7 +188,7 @@ family, so treat them as expert tuning.
       and ``pid``; ``proportional_gain=0.4``; ``derivative_gain=0.0``
 
 **filter_coefficients** — the exponents of the step law.
-    Pass a ``(beta1, beta2, beta3)`` triple for the step law
+    You can pass a ``(beta1, beta2, beta3)`` triple for the step law
     ``dt * error^-beta1 * error_prev^-beta2 * error_prev2^-beta3``, or
     the name of a published controller: ``"basic"``, ``"PI42"``,
     ``"PI33"``, ``"PI34"``, ``"H211PI"`` or ``"H312PID"``. Cubie
@@ -256,8 +259,9 @@ Newton options:
 Linear solver options:
 
 **linear_correction_type** — the linear solver.
-    Pass ``"lu"`` to factorise the matrix and solve it directly, which
-    is faster for stiff problems and slower for easy ones.
+    You can choose ``"lu"`` to factorise the matrix and solve it
+    directly, which is faster for stiff problems and slower for easy
+    ones.
 
     ``"minimal_residual"``, ``"steepest_descent"`` and ``"bicgstab"``
     are iterative solvers. ``"minimal_residual"`` is usually the
@@ -289,7 +293,7 @@ Linear solver options:
       ``krylov_residual_floor`` is the square root of machine epsilon
 
 **preconditioner_type** — the preconditioner.
-    Pass ``"jacobi"``, ``"neumann"`` or ``"none"``. With no
+    You can choose ``"jacobi"``, ``"neumann"``, or ``"none"``. With no
     preconditioner, cubie is fastest on easy systems. Between
     ``"jacobi"`` and ``"neumann"``, the faster one depends on the
     system and algorithm. Cubie rejects ``"neumann"`` on DAE systems.
@@ -300,9 +304,9 @@ Linear solver options:
     Cubie computes one Jacobian product per term each time it applies
     the preconditioner. You save linear iterations with extra terms
     only while the series converges, so use a low order on a system
-    with large off-diagonal Jacobian entries. Give ``"neumann"`` at
-    least one term. With ``"jacobi"`` at order zero, cubie does a plain
-    diagonal solve.
+    with large off-diagonal Jacobian entries. When you choose
+    ``"neumann"``, you need at least one term. With ``"jacobi"`` at
+    order zero, cubie does a plain diagonal solve.
 
     - Default: ``2`` for ``"neumann"``, ``0`` for ``"jacobi"``
 

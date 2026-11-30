@@ -12,14 +12,15 @@ and observable callbacks.
 Defaults
 --------
 
-``algorithm="erk"`` integrates with the ``tsit5`` tableau — explicit
-Tsitouras 5(4), seven stages, with an embedded fourth-order error
-estimate — under adaptive integral control (``integral_gain=1.2``,
-``safety=0.9``, step-size growth clamped to 0.2–10.0×). The other named
-methods in the :doc:`ERK tableau registry <generic_erk_tableaus>`
-resolve to this class too, falling back to fixed-step control when a
-tableau has no error estimate (:ref:`algorithm-defaults`). Explicit
-methods need no nonlinear or linear solver.
+When you select ``algorithm="erk"``, cubie integrates with the
+``tsit5`` tableau — explicit Tsitouras 5(4), seven stages, with an
+embedded fourth-order error estimate — under adaptive integral control
+(``integral_gain=1.2``, ``safety=0.9``, step-size growth clamped to
+0.2–10.0×). Cubie also runs every other named method in the
+:doc:`ERK tableau registry <generic_erk_tableaus>` through this class,
+and uses fixed-step control when a tableau has no error estimate
+(:ref:`algorithm-defaults`). Explicit methods need no nonlinear or
+linear solver.
 
 .. autoclass:: ERKStep
     :members:

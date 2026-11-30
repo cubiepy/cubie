@@ -6,10 +6,10 @@ BackwardsEulerStep
 Defaults
 --------
 
-``algorithm="backwards_euler"`` performs a single-stage, order-1
-backward-Euler update under fixed-step control; the method has
-no embedded error estimate, so adaptive control is unavailable. Each
-step solves the implicit stage equation with the shared
+When you select ``algorithm="backwards_euler"``, cubie performs a
+single-stage, order-1 backward-Euler update under fixed-step control.
+Because this method has no embedded error estimate, adaptive control is
+unavailable. Cubie solves each implicit stage equation with the shared
 Newton–Krylov defaults listed in :ref:`algorithm-defaults`.
 
 .. autoclass:: BackwardsEulerStep

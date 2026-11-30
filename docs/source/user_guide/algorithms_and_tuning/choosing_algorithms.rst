@@ -422,7 +422,7 @@ Cubie chooses a default controller tuned for each algorithm (``fixed``
 when the method has no error estimate; otherwise ``i`` for ERK, ``pi``
 for DIRK, and ``gustafsson`` for FIRK, Rosenbrock-W, and
 Crank--Nicolson, with a few per-tableau overrides listed in the tables
-above).  To use a different controller, pass its name:
+above). You can choose a different controller by passing its name:
 
 .. code-block:: python
 
@@ -448,8 +448,8 @@ Automatic calibration
 ---------------------
 
 The fastest algorithm order, linear solver type, preconditioner, and
-Newton variant depend on the system.  Given a representative batch,
-the solver can measure them directly (reusing ``LV`` from above):
+Newton variant depend on the system. Given a representative batch,
+cubie can measure them directly (reusing ``LV`` from above):
 
 .. code-block:: python
 
@@ -465,28 +465,26 @@ the solver can measure them directly (reusing ``LV`` from above):
    print(report.summary())
 
 :meth:`Solver.calibrate <cubie.batchsolving.solver.Solver.calibrate>`
-races different solver configurations on your problem: it compares a
-few orders of each algorithm family and, for the implicit families,
-the preconditioner, linear-solver, Newton-variant, smoothed-error,
-and dense-predictor settings.  Every candidate is timed on a few
-full-length solves and reported with its solve times and failed-run
-count.  Cubie resizes the batch it times so that a solve takes about
-20 ms where it can; pass ``auto_size=False`` to time your exact batch
-instead.  Cubie ranks candidates whose trajectories succeed (runs that
-don't end in a step-size or convergence error) at a rate at least 95%
-of the best candidate's rate by time.  Candidates below that threshold
-are ranked afterward, also by time, with their failure rates shown.
-By default cubie applies the winning configuration to the solver in
-place; pass ``apply=False`` to get the results of the race without
-modifying the solver.
+races different solver configurations on your problem. Cubie compares
+several orders across its explicit, implicit, and Rosenbrock-W methods
+and, for implicit methods, tests preconditioner, linear-solver, Newton,
+smoothed-error, and dense-prediction options. For each candidate, cubie
+times a few full-length solves and records both the solve time and how
+many runs failed. By default cubie resizes the timed batch so each solve
+takes about 20 ms where it can; if you want to time your exact batch
+instead, pass ``auto_size=False``. Cubie ranks the most reliable
+candidates first by solve time, and lists candidates with noticeably
+more failed runs after them (also ordered by time, with their failure
+rates shown). By default cubie applies the winning configuration to the
+solver in place; if you want to inspect the race results without
+changing the solver, pass ``apply=False``.
 
-``calibrate`` compiles a large number of kernels, so allow half an
-hour for a bigger system.
+Because ``calibrate`` compiles many kernels, expect it to take up to
+half an hour on a larger system.
 
 With the algorithm settled, :meth:`Solver.optimize
-<cubie.batchsolving.solver.Solver.optimize>` tries a few different
-configurations of where buffers sit in memory, which loops get
-unrolled, and how many threads run at once on the GPU to find the
+<cubie.batchsolving.solver.Solver.optimize>` tries different buffer
+locations, loop-unrolling choices, and GPU thread counts to find the
 fastest configuration for your system:
 
 .. code-block:: python
@@ -498,8 +496,9 @@ fastest configuration for your system:
    )
    print(report.summary())
 
-Settings you gave explicitly, or ones that were set by an earlier
-``optimize``, stay fixed unless ``force=True``. Like ``calibrate()``,
-the fastest configuration is applied in place unless ``apply=False``,
-and batches are autosized for a 20ms runtime unless ``auto_size=False``.
+Cubie leaves settings you gave explicitly, and settings applied by an
+earlier ``optimize`` call, unchanged unless you pass ``force=True``. As
+with ``calibrate()``, cubie applies the fastest configuration in place
+unless you pass ``apply=False``, and resizes the batch for a 20 ms
+runtime unless you pass ``auto_size=False``.
 

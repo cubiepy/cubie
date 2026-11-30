@@ -21,12 +21,19 @@ on the GPU.
 VRAM Limits
 -----------
 
-CuBIE estimates the available VRAM and sizes the batch accordingly.  You
-can override the proportion of VRAM that CuBIE is allowed to use:
+Cubie estimates the available VRAM and sizes the batch accordingly. You
+can set the share of VRAM a solver may use with ``mem_proportion``.
+Because ``cubie.default_memmgr`` runs in ``"passive"`` mode by default
+(computing limits without enforcing them), call
+``default_memmgr.set_limit_mode("active")`` when you want cubie to
+enforce ``mem_proportion`` across every solver sharing the default
+memory manager:
 
 .. code-block:: python
 
    import cubie as qb
+
+   qb.default_memmgr.set_limit_mode("active")
 
    system = qb.create_ODE_system(
        "dx = -k * x",
@@ -35,24 +42,20 @@ can override the proportion of VRAM that CuBIE is allowed to use:
    )
    solver = qb.Solver(system, mem_proportion=0.7)
 
-Set a lower proportion if other processes share the GPU.
+If other processes share the GPU, you can choose a lower proportion.
 
 Automatic Chunking
 ------------------
 
-When a batch is too large to fit in VRAM in one go, CuBIE automatically
-splits it into *chunks* and processes them sequentially.  The results are
-concatenated transparently---you always get a single
-:class:`~cubie.batchsolving.solveresult.SolveResult`.
-
-Chunking is triggered automatically when the estimated memory requirement
-exceeds the available VRAM.
+When a batch is too large to fit in VRAM in one go, cubie automatically
+splits it into *chunks* and processes them sequentially. You always get
+a single :class:`~cubie.batchsolving.solveresult.SolveResult` back.
 
 Stream Groups
 -------------
 
-Every solver runs its launches and memory transfers on the CUDA stream
-assigned to its ``stream_group`` (default ``"solver"``). Solvers in the
-same stream group share one CUDA stream and run in order; if you want
-two solvers to overlap their GPU work, give them different
-``stream_group`` names when you create them.
+Cubie runs a solver's launches and memory transfers on the CUDA stream
+assigned to its ``stream_group`` (default ``"solver"``). When two
+solvers share a ``stream_group``, cubie runs their GPU work in order on
+that stream; if you want two solvers to overlap their GPU work, you can
+give them different ``stream_group`` names when you create them.

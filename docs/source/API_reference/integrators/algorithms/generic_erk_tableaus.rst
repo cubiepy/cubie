@@ -3,11 +3,10 @@ ERK tableau registry
 
 .. currentmodule:: cubie.integrators.algorithms
 
-``ERK_TABLEAU_REGISTRY`` maps human-friendly identifiers to
-:class:`~cubie.integrators.algorithms.generic_erk.ERKTableau` instances. The
-registry powers :func:`get_algorithm_step` aliases and allows callers to select
-well-known explicit Runge--Kutta schemes without manually specifying the
-coefficients.
+``ERK_TABLEAU_REGISTRY`` maps algorithm names to
+:class:`~cubie.integrators.algorithms.generic_erk.ERKTableau` instances
+so you can select standard explicit Runge--Kutta methods through
+:func:`get_algorithm_step` without specifying the coefficients by hand.
 
 .. autodata:: ERK_TABLEAU_REGISTRY
     :annotation: Dict[str, ERKTableau]
@@ -32,7 +31,7 @@ Available aliases
      - Ralston's third-order method with minimized error constants.
      - [Ralston1962]_
    * - ``"bogacki-shampine-32"``, ``"rk23"``, ``"ode23"``
-     - Bogacki--Shampine embedded 3(2) pair with FSAL property.
+     - Bogacki--Shampine embedded 3(2) pair.
      - [BogackiShampine1989]_
    * - ``"classical-rk4"``, ``"rk4"``
      - Classical fourth-order Runge--Kutta method.
@@ -41,14 +40,13 @@ Available aliases
      - Runge--Kutta--Fehlberg embedded 5(4) pair.
      - [Fehlberg1969]_
    * - ``"cash-karp-54"``
-     - Cash--Karp embedded 5(4) pair with adaptive control weights.
+     - Cash--Karp embedded 5(4) pair.
      - [CashKarp1990]_
    * - ``"dormand-prince-54"``, ``"dopri54"``, ``"rk45"``, ``"ode45"``
-     - Dormand--Prince embedded 5(4) pair with FSAL property.
+     - Dormand--Prince embedded 5(4) pair.
      - [DormandPrince1980]_
    * - ``"tsit5"``
-     - Tsitouras embedded 5(4) pair with FSAL property (default ERK
-       tableau).
+     - Tsitouras embedded 5(4) pair (default ERK tableau).
      - [Tsitouras2011]_
    * - ``"vern7"``
      - Verner's 10-stage embedded 7(6) pair.
