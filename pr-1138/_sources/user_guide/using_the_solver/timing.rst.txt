@@ -119,8 +119,8 @@ point includes the current time, state values, and observable values
 (depending on your ``output_types`` setting).
 
 - **Default**: If you leave ``save_every`` out when requesting states or
-  observables, cubie saves only at the start (``t0 + settling_time``)
-  and end of the recording period.
+  observables, cubie saves at the end of the recording period, and also
+  saves the initial state at ``t0`` when ``settling_time=0``.
 - **Type**: ``float`` (simulation time units)
 
 .. code-block:: python

@@ -373,8 +373,8 @@ point includes the current time, state values, and observable values
 (depending on your <code class="docutils literal notranslate"><span class="pre">output_types</span></code> setting).</p>
 <ul class="simple">
 <li><p><strong>Default</strong>: If you leave <code class="docutils literal notranslate"><span class="pre">save_every</span></code> out when requesting states or
-observables, cubie saves only at the start (<code class="docutils literal notranslate"><span class="pre">t0</span> <span class="pre">+</span> <span class="pre">settling_time</span></code>)
-and end of the recording period.</p></li>
+observables, cubie saves at the end of the recording period, and also
+saves the initial state at <code class="docutils literal notranslate"><span class="pre">t0</span></code> when <code class="docutils literal notranslate"><span class="pre">settling_time=0</span></code>.</p></li>
 <li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code> (simulation time units)</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Save state every 0.1 seconds of simulation time</span>
