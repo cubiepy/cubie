@@ -573,8 +573,9 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        StartingStepCache</span>
-<span class="sd">            Cache holding the compiled device function, or ``None``</span>
-<span class="sd">            when the controller is fixed-step or ``dt`` is set.</span>
+<span class="sd">            Cache whose ``starting_step_fn`` holds the compiled device</span>
+<span class="sd">            function, or is ``None`` when the controller is fixed-step</span>
+<span class="sd">            or ``dt`` is set.</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">config</span><span class="o">.</span><span class="n">estimates_dt</span><span class="p">:</span>
