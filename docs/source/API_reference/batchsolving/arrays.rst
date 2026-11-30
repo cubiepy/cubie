@@ -28,13 +28,13 @@ solver to hold the arrays you pass in and the arrays cubie returns.
 How cubie handles your arrays
 -----------------------------
 
-* **Host input arrays:** When you pass a NumPy array for initial values,
-  parameters, or driver coefficients whose dtype matches the solver's
-  precision, cubie reads from it directly without making a copy. If the
-  dtype does not match the solver's precision, cubie casts the array
-  once to match. Because cubie reads your attached input arrays when a
-  solve runs, modifying an array you already passed changes what the
-  next solve integrates.
+* **Host input arrays:** When you pass a C-contiguous NumPy array in the
+  solver's expected shape and precision for initial values, parameters,
+  or driver coefficients, cubie reads from it directly without making a
+  copy. If the dtype, memory layout, or shape does not match, cubie
+  copies or casts the array before solving. Because cubie reads your
+  attached input arrays when a solve runs, modifying an array you
+  already passed changes what the next solve integrates.
 * **Device input arrays:** When you pass a CUDA device array for initial
   values or parameters that already matches the solver's expected shape
   and precision, cubie runs on it directly on the GPU without copying

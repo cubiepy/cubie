@@ -136,12 +136,12 @@ class InputArrays(BaseArrayManager):
     for each solver via :meth:`from_solver` to hold your initial
     values, parameters, and driver coefficients.
 
-    When you pass a NumPy array whose dtype matches the solver's
-    precision, cubie reads from it directly without making a copy. If
-    the dtype differs, cubie casts the array once to the solver's
-    precision. Because cubie reads from your attached input arrays when
-    a solve runs, modifying an array you already passed changes what
-    the next solve integrates.
+    When you pass a C-contiguous NumPy array in the solver's expected
+    shape and precision, cubie reads from it directly without making a
+    copy. If the dtype, memory layout, or shape does not match, cubie
+    copies or casts the array before solving. Because cubie reads from
+    your attached input arrays when a solve runs, modifying an array
+    you already passed changes what the next solve integrates.
 
     When you pass a CUDA device array whose shape and dtype match the
     solver's expectations, cubie runs on it directly on the GPU without
@@ -588,12 +588,17 @@ class InputArrays(BaseArrayManager):
                 raise
 
     def wait_pending(self, timeout: Optional[float] = None) -> None:
-        """Wait for pending host-to-device transfers to finish.
+        """Wait for pending staged transfer releases to finish.
 
         Parameters
         ----------
         timeout
             Maximum seconds to wait, or ``None`` to wait indefinitely.
+
+        Notes
+        -----
+        Waits only for background staging-buffer releases. Synchronize
+        the CUDA stream separately to wait for direct pinned transfers.
         """
         self._transfer_watcher.wait_all(timeout=timeout)
 

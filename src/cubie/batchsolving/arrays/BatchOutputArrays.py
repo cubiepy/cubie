@@ -578,12 +578,18 @@ class OutputArrays(BaseArrayManager):
                 raise
 
     def wait_pending(self, timeout: Optional[float] = None) -> None:
-        """Wait for all pending host output transfers to finish.
+        """Wait for pending staged host writebacks to finish.
 
         Parameters
         ----------
         timeout
             Maximum seconds to wait, or ``None`` to wait indefinitely.
+
+        Notes
+        -----
+        Waits only for background writeback tasks from staged
+        transfers. Synchronize the CUDA stream separately to wait for
+        direct pinned transfers.
         """
         self._watcher.wait_all(timeout=timeout)
 
