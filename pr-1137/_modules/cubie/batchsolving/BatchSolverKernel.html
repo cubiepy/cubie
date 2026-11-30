@@ -814,11 +814,11 @@
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        Cubie prepares array views, queues allocations, and executes the</span>
-<span class="sd">        device loop on each chunked workload. Shared-memory demand may</span>
-<span class="sd">        reduce the block size automatically, emitting a warning when the</span>
-<span class="sd">        limit drops below a warp. Every launch and transfer runs on this</span>
-<span class="sd">        kernel's memory-manager stream (:attr:`stream`); there is no</span>
-<span class="sd">        per-run stream selection.</span>
+<span class="sd">        device loop on each chunked workload. When a kernel needs more</span>
+<span class="sd">        shared memory, cubie may reduce the block size automatically,</span>
+<span class="sd">        warning when the limit drops below a warp. Every launch and</span>
+<span class="sd">        transfer runs on this kernel's memory-manager stream</span>
+<span class="sd">        (:attr:`stream`); there is no per-run stream selection.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>

@@ -1,8 +1,8 @@
 Choosing an Algorithm
 =====================
 
-CuBIE ships several integration algorithm families.  This page helps you
-pick the right one.  You pass the algorithm name as ``method=`` to
+CuBIE ships several integration methods.  This page helps you pick the
+right one.  You pass the algorithm name as ``method=`` to
 :func:`~cubie.solve_ivp` or ``algorithm=`` to :class:`~cubie.Solver`;
 names are case-insensitive.
 
@@ -14,7 +14,7 @@ Decision Guide
    :widths: 30 30 40
 
    * - Problem type
-     - Recommended family
+     - Recommended methods
      - Notes
    * - Non-stiff
      - ERK
@@ -25,12 +25,12 @@ Decision Guide
        methods are fast.
    * - Very stiff
      - FIRK
-     - Use FIRK algorithms like ``radau_iia_5`` for extreme stiffness.
+     - FIRK methods like ``radau_iia_5`` handle extreme stiffness well.
 
-The bare family names ``erk``, ``dirk``, ``firk``, and ``rosenbrock``
-are also accepted and select each family's default tableau
-(``tsit5``, ``l_stable_dirk_3``, ``firk_gauss_legendre_2``,
-and ``ros3p`` respectively).
+The general names ``erk``, ``dirk``, ``firk``, and ``rosenbrock`` are
+also accepted and select the default tableau for each type of method
+(``tsit5``, ``l_stable_dirk_3``, ``firk_gauss_legendre_2``, and
+``ros3p`` respectively).
 
 Adaptive or fixed?
 ------------------
@@ -88,8 +88,8 @@ Available Algorithms
      - 5(4)
      - Yes
      - Tsitouras 5(4); often slightly more efficient than
-       Dormand--Prince. The default algorithm and the ERK family
-       default.
+       Dormand--Prince. The default algorithm and the default for
+       ``"erk"``.
    * - ``vern7``
      - 7(6)
      - Yes
@@ -173,7 +173,7 @@ Available Algorithms
    * - ``radau_iia_3``
      - 3(1)
      - Yes
-     - 2-stage Radau IIA; the cheapest of the family.
+     - 2-stage Radau IIA; the cheapest Radau method.
    * - ``radau_iia_5`` / ``radau``
      - 5(3)
      - Yes
@@ -381,8 +381,9 @@ Choosing a Controller
 ---------------------
 
 Adaptive algorithms use an error controller to adjust the step size.
-Select one by name with the ``step_controller`` keyword argument:
-``"fixed"``, ``"i"``, ``"pi"``, ``"pid"``, or ``"gustafsson"``.
+You can select one by name with the ``step_controller`` keyword
+argument: ``"fixed"``, ``"i"``, ``"pi"``, ``"pid"``, or
+``"gustafsson"``.
 
 **fixed**
    Constant step size; no error control.  Used automatically for
@@ -463,22 +464,23 @@ can race them directly on your GPU:
    )
    print(report.summary())
 
-Cubie compares several orders from each algorithm family and, for
-implicit families, races the preconditioner, linear-solver, Newton,
-smoothed-error and stage-predictor options. Cubie times each candidate
-over repeated full-length solves and records its solve times and
-failed-run count. By default, cubie resizes the batch so each solve
-takes roughly ``target_ms`` (default ``20.0`` ms); if you want to time
-your exact batch instead, pass ``auto_size=False``. Cubie ranks
-candidates that stay close to the best success rate first, ordered by
-speed (so a faster candidate with slightly more failed runs can beat a
-slower one with none), and lists candidates with substantially higher
-failure rates below them. By default, cubie applies the winning
-configuration to your solver in place; if you only want the report, pass
+Cubie compares several orders across explicit, implicit, and
+Rosenbrock-W methods and, for implicit methods, races the
+preconditioner, linear-solver, Newton, smoothed-error and
+stage-predictor options. Cubie times each candidate over repeated
+full-length solves and records its solve times and failed-run count. By
+default, cubie resizes the batch so each solve takes roughly
+``target_ms`` (default ``20.0`` ms); if you want to time your exact
+batch instead, you can pass ``auto_size=False``. Cubie ranks candidates
+that stay close to the best success rate first, ordered by speed (so a
+faster candidate with slightly more failed runs can beat a slower one
+with none), and lists candidates with substantially higher failure rates
+below them. By default, cubie applies the winning configuration to your
+solver in place; if you only want the report, you can pass
 ``apply=False``.
 
-Because ``calibrate`` compiles many kernels, allow up to half an hour
-for a large system.
+Because ``calibrate`` compiles many kernels, it can take up to half an
+hour on a large system.
 
 Once you settle on an algorithm,
 :meth:`Solver.optimize <cubie.batchsolving.solver.Solver.optimize>`

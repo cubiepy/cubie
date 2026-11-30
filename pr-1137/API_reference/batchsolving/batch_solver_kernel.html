@@ -895,11 +895,11 @@ buffer; the run must fit in a single chunk.</p></li>
 </dl>
 <p class="rubric">Notes</p>
 <p>Cubie prepares array views, queues allocations, and executes the
-device loop on each chunked workload. Shared-memory demand may
-reduce the block size automatically, emitting a warning when the
-limit drops below a warp. Every launch and transfer runs on this
-kernel’s memory-manager stream (<a class="reference internal" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stream</span></code></a>); there is no
-per-run stream selection.</p>
+device loop on each chunked workload. When a kernel needs more
+shared memory, cubie may reduce the block size automatically,
+warning when the limit drops below a warp. Every launch and
+transfer runs on this kernel’s memory-manager stream
+(<a class="reference internal" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stream</span></code></a>); there is no per-run stream selection.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

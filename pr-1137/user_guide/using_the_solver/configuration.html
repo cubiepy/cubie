@@ -359,11 +359,11 @@ device arrays without copying them to the host (see
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>tableau</strong> — the Butcher tableau for a general method family.</dt><dd><p>If you select an algorithm with <code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dirk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;firk&quot;</span></code> or
-<code class="docutils literal notranslate"><span class="pre">&quot;rosenbrock&quot;</span></code>, you can pass a tableau of that family here to use
-it instead of the family’s default tableau.</p>
+<dt><strong>tableau</strong> — the Butcher tableau for a general method name.</dt><dd><p>If you choose a general method name (<code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dirk&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;firk&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;rosenbrock&quot;</span></code>), you can pass a matching tableau
+here to override its default tableau.</p>
 <ul class="simple">
-<li><p>Default: the family’s default tableau</p></li>
+<li><p>Default: the default tableau for the chosen method</p></li>
 </ul>
 </dd>
 </dl>
