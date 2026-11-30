@@ -3,116 +3,161 @@
 # arrays
 
 ## Purpose
-Host/device array coordination for batch solves. Owns the NumPy host arrays and Numba CUDA
-device arrays the batch kernel reads and writes, brokering their sizing, allocation,
-host↔device transfer, and run-axis chunking through the shared `MemoryManager`.
-`BatchSolverKernel` owns one `InputArrays` and one `OutputArrays` (both `BaseArrayManager`
-subclasses); each holds a `host` and a `device` `ArrayContainer` of `ManagedArray` metadata
-wrappers — one per logical array, matched across containers by field name.
+This subpackage coordinates host and device arrays for batch solves. It
+owns the NumPy host arrays and Numba CUDA device arrays that the batch
+kernel reads and writes, brokering sizing, allocation, host-device
+transfers, and run-axis chunking through the shared `MemoryManager`.
+`BatchSolverKernel` owns one `InputArrays` instance and one
+`OutputArrays` instance (both `BaseArrayManager` subclasses). Each
+manager holds a `host` container and a `device` container of
+`ManagedArray` metadata wrappers, one per logical array, matched across
+containers by field name.
 
-See `CUDAFactory` (root) for the `ArraySizingClass`/`.nonzero` pattern and attrs conventions.
-Allocation, streams, and chunk math live in `cubie.memory`.
+See `CUDAFactory` (root) for the `ArraySizingClass`/`.nonzero` pattern
+and attrs conventions. Allocation, streams, and chunk sizing live in
+`cubie.memory`.
 
 ## Key Files
 | File | Description |
 |------|-------------|
-| `BaseArrayManager.py` | `ManagedArray` (per-array metadata: dtype, `stride_order`, shapes, chunk axis/length, backing array), `ArrayContainer` (ABC), `BaseArrayManager` (ABC: registration, size/dtype checks, host updates, allocation, chunk-aware transfer). |
-| `BatchInputArrays.py` | `InputArrayContainer` (`initial_values`, `parameters`, `driver_coefficients`) + `InputArrays` — sizes from `BatchInputSizes`; `initialise` stages H2D for the queued slots, skipping zero-size host data; `update` with `driver_coefficients=None` leaves the attached table in place. |
-| `BatchOutputArrays.py` | `OutputArrayContainer` (`state`, `observables`, `state_summaries`, `observable_summaries`, `status_codes`, `iteration_counters`) + `OutputArrays` — sizes from `BatchOutputSizes`; `finalise` does D2H + async writeback. |
-| `__init__.py` | Empty — managers are imported from their modules. |
+| `BaseArrayManager.py` | `staging_blocks` (bounded contiguous `(device_block, host_block)` slicer), `ManagedArray` (per-array metadata: dtype, `stride_order`, shapes, chunk axis/length, backing array), `ArrayContainer` (ABC), `BaseArrayManager` (ABC: registration, size/dtype checks, host updates, loans, allocation, chunk-aware transfer). |
+| `BatchInputArrays.py` | `InputArrayContainer` (`initial_values`, `parameters`, `driver_coefficients`) and `InputArrays` — sizes from `BatchInputSizes`; `initialise` transfers queued slots H2D, skipping zero-size host data; `update` with `driver_coefficients=None` leaves the attached table in place. |
+| `BatchOutputArrays.py` | `OutputArrayContainer` (`state`, `observables`, `state_summaries`, `observable_summaries`, `status_codes`, `iteration_counters`) and `OutputArrays` — sizes from `BatchOutputSizes`; `finalise` copies active outputs D2H with async writeback when staged. |
+| `__init__.py` | Empty — import managers from their modules directly. |
 
 ## Containers
-Each manager owns a `host` and a `device` container of the same type; arrays match by
-field name. `_iter_managed_arrays` iterates both (device then host);
-`container.iter_managed_arrays()` iterates one. Containers are `@define(slots=False)` and
-find their `ManagedArray`s by scanning `__dict__`; `attach` warns on an unknown label.
-Host slot types record the attached array's backing (`pinned`/`host`/`memmap`); device
-slots are `"device"`.
+Each manager owns a `host` container and a `device` container of the
+same subtype, with arrays matched by field name. `_iter_managed_arrays`
+yields device slots then host slots; `container.iter_managed_arrays()`
+yields one container's slots. Containers use `@define(slots=False)` and
+build a cached label map (`_managed_map()`) by scanning `__dict__` for
+`ManagedArray` instances. `set_array` raises `AttributeError` on an
+unknown label, while `attach` emits a `UserWarning` and ignores it.
+Host slot `memory_type` records the attached array's backing
+(`"pinned"`, `"host"`, or `"memmap"`); device slots use `"device"`.
 
 ## ManagedArray and chunking
-- A `ManagedArray` starts with a `np_zeros` backing; an output host slot is `None` after
-  a loan or a device-only run until the next transfer backs it.
-- Chunking is along the `"run"` axis (`stride_order.index("run")`). Arrays without
-  `"run"` or with `is_chunked=False` (`driver_coefficients`) are never chunked;
-  `needs_chunked_transfer` is true only when `shape` differs from `chunked_shape`.
-- `status_codes` is `int32`/`("run",)`; `iteration_counters` is
-  `int32`/`(time, variable, run)`. Float arrays take the solver precision in
-  `update_from_solver`; integer arrays keep their dtype.
+- `ManagedArray.__attrs_post_init__` initializes `_array` with a
+  `np_zeros` placeholder; `OutputArrays` clears host slots to `None`
+  after a loan or a device-only run until the next transfer backs them.
+- Cubie chunks along the `"run"` axis (`stride_order.index("run")`).
+  Cubie does not chunk arrays without `"run"` or with `is_chunked=False`
+  (`driver_coefficients`). `needs_chunked_transfer` returns `True` only
+  when `shape` differs from `chunked_shape`.
+- `status_codes` uses `int32` with `("run",)`; `iteration_counters`
+  uses `int32` with `("time", "variable", "run")`. `update_from_solver`
+  updates floating-point slots to the solver precision and leaves
+  integer slots unchanged.
 
 ## Lifecycle
-- `from_solver(...)` builds a manager with sizes only.
-- `InputArrays.update(...)` refreshes sizes, precision and run count, attaches host
-  arrays verbatim with their backing recorded (the only copy is a dtype cast; same
-  shape queues `_needs_overwrite`, a new shape also queues reallocation) and calls
-  `allocate()`.
-- `OutputArrays.update(solver, transfer_outputs)` refreshes the sizes; when they
-  changed it drops host buffers of another shape and queues every device output.
-- `allocate()` queues `ArrayRequest`s shaped by `_request_shape(label)` and drops the
-  device reference of every requested slot. The memory manager then calls
-  `_on_allocation_complete(response)`: attach device arrays, record
-  `chunked_shape`/`chunk_length`/`num_chunks`, then run `_after_allocation`.
-  `_invalidate_hook` drops device references and queues everything again.
-- Output host buffers exist only for transferring runs:
-  `OutputArrays._ensure_host_arrays` (from `_after_allocation` and `finalise(0)`) keeps
-  a buffer only with the sized shape and dtype and a backing the partition accepts
-  (pinned only unchunked, pageable only when the policy would not pin it, memmap
-  always).
-- Device-array inputs (`_utils.is_device_array`) go to `_attach_device_inputs`:
-  exact shape and dtype or raise, attached as the kernel-facing array, tracked in
-  `_device_inputs`, with no allocation or H2D. A slot's own device buffer supplied back
-  queues nothing; a slot that reverts to host input is queued for reallocation.
-  `BatchSolverKernel._execute_run` enforces single-chunk for device inputs.
-  `has_device_inputs` reports the state; the `initial_values`/`parameters` properties
-  return the attached device array.
+- `from_solver(solver_instance)` builds a manager with sizes only and no
+  device buffers (`InputArrays.from_solver` takes raw `BatchInputSizes`;
+  `OutputArrays.from_solver` applies `.nonzero` immediately).
+- `InputArrays.update(solver_instance, initial_values, parameters,
+  driver_coefficients)` refreshes sizes, precision, and run count,
+  attaches host arrays verbatim with their actual backing recorded (only
+  casting once on a dtype mismatch; same shape queues
+  `_needs_overwrite`, a new shape also queues `_needs_reallocation`),
+  and calls `allocate()`. When the caller re-supplies the exact
+  attached host arrays with matching dtypes and no device inputs are
+  active, `_fast_path_update` queues overwrites directly.
+- `OutputArrays.update(solver_instance, transfer_outputs=True)` records
+  active output names from `compile_flags` and `transfer_outputs`,
+  refreshes sizes via `update_from_solver`, drops host buffers whose
+  shape or dtype does not match, queues every device output when sizes
+  changed, and calls `allocate()`.
+- `allocate()` builds `ArrayRequest` objects shaped by
+  `_request_shape(label)`, drops the device reference of every requested
+  slot, and queues them with `MemoryManager.queue_request`. When the
+  memory manager calls `_on_allocation_complete(response)`, the manager
+  attaches the device arrays, records `chunked_shape`, `chunk_length`,
+  and `num_chunks` on both containers, and runs `_after_allocation()`.
+  `_invalidate_hook()` drops device references, clears `_size_sig`, and
+  marks every device slot for reallocation (in `InputArrays`, it also
+  clears `_device_inputs` and marks all host slots for overwrite).
+- `OutputArrays` allocates host output buffers only for transferring
+  runs: `_ensure_host_arrays()` (called from `_after_allocation()` and
+  `finalise(0)`) keeps an existing buffer only when its shape, dtype,
+  and backing match the run partition (pinned only when unchunked,
+  pageable only when the policy does not pin it, memmap always).
+- `InputArrays` routes device-array inputs (`_utils.is_device_array`)
+  to `_attach_device_inputs`: cubie verifies exact shape (via
+  `ensure_nonzero_size`) and dtype (raising `ValueError` or
+  `TypeError`), attaches the array directly as the kernel-facing device
+  input, and records it in `_device_inputs` with no allocation or H2D
+  transfer. Supplying a slot's own managed device buffer back queues
+  nothing; reverting a slot to a host array queues reallocation.
+  `BatchSolverKernel._execute_run` enforces single-chunk execution when
+  `has_device_inputs` is `True`. `initial_values` and `parameters`
+  return the attached device array when supplied on device;
+  `driver_coefficients` returns the host slot array.
 
 ## Per-chunk hooks
-- `initialise(chunk_index)` (pre-launch, `InputArrays`): H2D for the queued slots.
-  Pinned contiguous sources transfer directly; everything else stages block by block
-  through `ChunkBufferPool` buffers, each handed to the transfer watcher with its own
-  event.
-- `finalise(chunk_index)` (post-launch, `OutputArrays`): D2H for the enabled outputs;
-  pinned slots transfer directly, the rest stage block by block through the
-  `WritebackWatcher`, which copies each block into the host target and releases it.
-- Neither hook blocks the host on the stream. The pool's depth, RAM headroom and pinned
-  budget pace the pipeline, so chunk N+1 stages while kernel N runs.
-- `staging_blocks(device_array, host_array, budget)` cuts blocks along the leading axis
-  (into rows when over budget), each a contiguous device region within
-  `HOST_STAGING_BYTES`.
+- `InputArrays.initialise(chunk_index, stream=None)` (pre-launch)
+  transfers queued slots H2D, skipping zero-size host data. Pinned
+  contiguous sources transfer directly; chunked or non-pinned sources
+  stage block by block through `ChunkBufferPool` buffers, each handed to
+  `_transfer_watcher` with its own CUDA event.
+- `OutputArrays.finalise(chunk_index, stream=None)` (post-launch)
+  transfers active outputs D2H. Pinned unchunked slots transfer
+  directly; chunked or non-pinned slots stage block by block through
+  `_watcher` (`WritebackWatcher`), which copies each block into the host
+  target and releases the buffer.
+- Neither hook blocks the host on the CUDA stream; `wait_pending()`
+  drains pending watcher tasks on either manager. The pool depth, RAM
+  headroom, and pinned budget pace the pipeline so chunk N+1 can stage
+  while chunk N runs.
+- `staging_blocks(device_array, host_array, budget_bytes)` yields
+  contiguous `(device_block, host_block)` pairs of at most
+  `budget_bytes` (capped at `HOST_STAGING_BYTES`), cutting along the
+  leading axis and descending into oversized rows over the shared extent
+  of both arrays.
 
 ## Host memory types and loans
-Output host arrays are created after the chunk decision with the backing
-`choose_host_memory_type` picks: `"memmap"` above the spill threshold, pinned for
-unchunked arrays within the cumulative pinned budget, else pageable (staged through the
-pool). The grid handler writes inputs directly into buffers chosen by the kernel's host
-backing policy. Staging blocks are capped by `HOST_STAGING_BYTES` and charged to the
-pinned budget.
+After allocation establishes the chunk partition, `OutputArrays` creates
+host buffers using the backing selected by
+`MemoryManager.choose_host_memory_type`: `"memmap"` above the spill
+threshold, `"pinned"` for unchunked arrays within the pinned budget, and
+`"host"` (pageable, staged through the pool) otherwise. Staging blocks
+are capped by `HOST_STAGING_BYTES` and charged to the pinned budget.
 
-`loan_host_arrays(result)` empties every host slot into the returned `SolveResult`.
-`reclaim_or_release_loan()` (in `update_from_solver` for a transferring run, and in
-`SolveResult.from_solver`) returns a collected owner's buffers to their slots; a live
-owner keeps them and the next transfer builds fresh host backing.
+`loan_host_arrays(owner)` moves every host buffer reference into a
+weakref-tracked loan for the returned `SolveResult` and empties the host
+slots. `reclaim_or_release_loan()` (called in
+`OutputArrays.update_from_solver` for transferring runs and in
+`SolveResult.from_solver`) returns buffers to their slots when the owner
+has been garbage collected; when the owner is still alive, cubie drops
+the loan record so the owner keeps the buffers and the next transfer
+allocates fresh backing.
 
 ## Writeback and teardown
-Transfer watchers release pinned buffers once their CUDA event completes; output tasks
-also copy the staged data into the result arrays. Every acquired buffer reaches a
-release: a failed writeback copy, a failed stager or a failed event query frees the
-buffer and stores the error, which `wait_all` raises once the queue drains. Close
-drains the watchers, then clears the staging pools and device registrations; a failed
-close leaves resources attached for a retry. Finalizers do not capture the manager.
+The transfer and writeback watchers release pinned buffers once each
+CUDA event completes; output tasks also copy staged data into the host
+target arrays. On a failed writeback copy, staging failure, or event
+query error, the managers and watchers release acquired buffers and
+store the error so `wait_all` raises it once the queue drains. `close()`
+runs `_teardown_cleanups()` (draining watchers, clearing staging pools,
+and clearing device references), releases the memory-manager
+registration, calls `BaseArrayManager.reset(self)`, and detaches
+`_finalizer`. Finalizers do not capture the manager instance.
 
 ## Sizes
-`_sizes` is a `BatchInputSizes`/`BatchOutputSizes`; `update_sizes` raises `TypeError` for
-another subtype, and `.nonzero` is applied in `update_from_solver`.
-`BatchInputSizes.driver_coefficients` comes from `kernel.coefficients_shape`, so every
+`_sizes` holds a `BatchInputSizes` or `BatchOutputSizes` instance.
+`update_sizes` raises `TypeError` when given a different subtype, and
+`update_from_solver` applies `.nonzero`. `BatchInputSizes` takes
+`driver_coefficients` from `kernel.coefficients_shape`, so every
 dimension is concrete.
 
 ## Dependencies
 ### Internal
-- `cubie.memory` (`default_memmgr`, `MemoryManager`, `ArrayRequest`/`ArrayResponse`,
-  `chunk_buffer_pool.ChunkBufferPool`/`PinnedBuffer`); `cubie.outputhandling.output_sizes`
-  (`ArraySizingClass`, `BatchInputSizes`, `BatchOutputSizes`); `cubie.batchsolving`
-  (`ArrayTypes`); `cubie.batchsolving.writeback_watcher` (`WritebackWatcher`);
-  `cubie._cudasim_extensions` (`cuda`, `DeviceNDArrayBase`); `cubie.memory.driver_memory`
-  (`is_pinned_array`); `cubie._utils` (validators).
+- `cubie.memory` (`default_memmgr`, `MemoryManager`, `ArrayRequest`,
+  `ArrayResponse`, `HOST_STAGING_BYTES`, `defer_instance_teardown`,
+  `ChunkBufferPool`, `is_pinned_array`)
+- `cubie.outputhandling.output_sizes` (`ArraySizingClass`,
+  `BatchInputSizes`, `BatchOutputSizes`)
+- `cubie.batchsolving` (`ArrayTypes`, `WritebackWatcher`)
+- `cubie._cudasim_extensions` (`cuda`, `DeviceNDArrayBase`)
+- `cubie._utils` (`ensure_nonzero_size`, `is_device_array`, validators)
+
 ### External
-- `numpy`; `attrs`; numba-cuda-mlir (events in `OutputArrays.finalise`).
+- `numpy`, `attrs`, `numba-cuda-mlir` (CUDA events in staging paths)

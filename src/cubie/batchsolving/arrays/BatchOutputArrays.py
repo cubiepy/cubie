@@ -1,14 +1,16 @@
-"""Manage output array lifecycles for batch solver executions.
+"""Host and device output array containers and manager for batch solves.
 
 Published Classes
 -----------------
 :class:`OutputArrayContainer`
-    Attrs container holding :class:`ManagedArray` fields for state,
-    observables, summaries, status codes, and iteration counters.
+    Container grouping ``state``, ``observables``, ``state_summaries``,
+    ``observable_summaries``, ``status_codes``, and
+    ``iteration_counters`` slots.
 
 :class:`OutputArrays`
-    Concrete :class:`BaseArrayManager` subclass coordinating device-to-host
-    transfers and async writeback for batch output data.
+    Concrete :class:`BaseArrayManager` subclass that holds output
+    arrays for a solver, transfers requested outputs to the host, and
+    hands ownership to each result object.
 
 See Also
 --------
@@ -16,10 +18,8 @@ See Also
     Abstract base providing allocation and transfer infrastructure.
 :class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`
     Counterpart managing input arrays.
-:class:`~cubie.batchsolving.writeback_watcher.WritebackWatcher`
-    Background thread handling async writeback for chunked transfers.
 :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
-    Primary consumer that owns output array instances.
+    Solver kernel that owns output array managers.
 """
 
 from typing import TYPE_CHECKING, Optional, Union
@@ -59,7 +59,27 @@ ChunkIndices = Union[slice, NDArray[np_integer]]
 
 @define(slots=False)
 class OutputArrayContainer(ArrayContainer):
-    """Container for batch output arrays."""
+    """Group host or device output array slots for a solver.
+
+    Cubie creates one host container and one device container inside
+    each :class:`OutputArrays` manager. You do not instantiate this
+    container directly.
+
+    Parameters
+    ----------
+    state
+        Slot holding the state trajectory array and its metadata.
+    observables
+        Slot holding the observables array and its metadata.
+    state_summaries
+        Slot holding the state summary array and its metadata.
+    observable_summaries
+        Slot holding the observable summary array and its metadata.
+    status_codes
+        Slot holding the per-run status code array and its metadata.
+    iteration_counters
+        Slot holding the iteration counter array and its metadata.
+    """
 
     state: ManagedArray = field(
         factory=lambda: ManagedArray(
@@ -108,26 +128,18 @@ class OutputArrayContainer(ArrayContainer):
     def host_factory(
         cls, memory_type: str = "pinned"
     ) -> "OutputArrayContainer":
-        """
-        Create a new host memory container.
+        """Create a container configured for host memory.
 
         Parameters
         ----------
         memory_type
-            Memory type for host arrays: "pinned" or "host".
-            Default is "pinned" for non-chunked operation.
+            Backing memory label applied to each slot (``"pinned"``,
+            ``"host"``, or ``"memmap"``). Defaults to ``"pinned"``.
 
         Returns
         -------
         OutputArrayContainer
-            A new container configured for the specified memory type.
-
-        Notes
-        -----
-        Uses pinned (page-locked) memory to enable asynchronous
-        device-to-host transfers with CUDA streams. Using ``"host"``
-        memory type instead would result in pageable memory that blocks
-        async transfers due to required intermediate buffering.
+            Host-side container instance.
         """
         container = cls()
         container.set_memory_type(memory_type)
@@ -135,13 +147,12 @@ class OutputArrayContainer(ArrayContainer):
 
     @classmethod
     def device_factory(cls) -> "OutputArrayContainer":
-        """
-        Create a new device memory container.
+        """Create a container configured for device memory.
 
         Returns
         -------
         OutputArrayContainer
-            A new container configured for device memory.
+            Device-side container instance.
         """
         container = cls()
         container.set_memory_type("device")
@@ -150,29 +161,44 @@ class OutputArrayContainer(ArrayContainer):
 
 @define
 class OutputArrays(BaseArrayManager):
-    """
-    Manage batch integration output arrays between host and device.
+    """Hold host and device output arrays for a batch solver.
 
-    This class manages the allocation, transfer, and synchronization of output
-    arrays generated during batch integration operations. It handles state
-    trajectories, observables, summary statistics, and per-run status codes.
+    You do not construct ``OutputArrays`` directly; cubie creates one
+    for each solver via :meth:`from_solver` to hold state trajectories,
+    observables, summary statistics, per-run status codes, and
+    iteration counters.
+
+    After a host solve completes, cubie hands the host output arrays to
+    the returned :class:`~cubie.batchsolving.solveresult.SolveResult`.
+    Those arrays remain intact for as long as you keep that result, so
+    later solves will not overwrite data you are still using.
+
+    When you run a solve with ``on_device=True``
+    (``transfer_outputs=False``), cubie keeps the outputs on the GPU
+    and skips allocating host output buffers.
 
     Parameters
     ----------
-    _sizes
-        Size specifications for the output arrays.
+    sizes
+        Expected shapes for the output arrays.
     host
-        Container for host-side arrays.
-    device
-        Container for device-side arrays.
-
-    Notes
-    -----
-    This class is initialized with a BatchOutputSizes instance (which is drawn
-    from a solver instance using the from_solver factory method), which sets
-    the allowable 3D array sizes from the ODE system's data and run settings.
-    Once initialized, the object can be updated with a solver instance to
-    update the expected sizes, check the cache, and allocate if required.
+        Container holding host-side output array slots.
+    precision
+        Floating-point dtype used for floating-point output arrays.
+    chunks
+        Number of chunks along the run axis.
+    stream_group
+        Stream group name used for CUDA allocation and transfers.
+    memory_proportion
+        Fraction of available GPU memory reserved for this manager, or
+        ``None`` to use the memory manager's default.
+    memory_manager
+        Memory manager used to allocate GPU buffers and streams.
+    memory_owner
+        Owner object grouping memory registrations for eviction, or
+        ``None`` to register under this manager.
+    num_runs
+        Total number of integration runs in the batch.
     """
 
     _sizes: BatchOutputSizes = field(
@@ -206,14 +232,7 @@ class OutputArrays(BaseArrayManager):
     _transfer: bool = field(default=True, init=False)
 
     def __attrs_post_init__(self) -> None:
-        """
-        Configure default memory types after initialization.
-
-        Notes
-        -----
-        Host containers use pinned memory to enable asynchronous
-        device-to-host transfers with CUDA streams.
-        """
+        """Register this manager and initialize memory type labels."""
         super().__attrs_post_init__()
         self.host.set_memory_type("pinned")
         self.device.set_memory_type("device")
@@ -223,16 +242,17 @@ class OutputArrays(BaseArrayManager):
         solver_instance: "BatchSolverKernel",
         transfer_outputs: bool = True,
     ) -> None:
-        """
-        Size the device outputs for a run and queue their allocation.
+        """Size device outputs for a solve and queue GPU allocation.
 
         Parameters
         ----------
         solver_instance
-            The solver instance providing configuration and sizing information.
+            Solver kernel providing compile flags, sizes, precision,
+            and run count.
         transfer_outputs
-            Whether the run copies its outputs to host buffers.
-
+            When ``True``, cubie prepares host buffers and copies
+            active outputs back after the solve. When ``False``, cubie
+            leaves outputs on the GPU without allocating host buffers.
         """
         cf = solver_instance.compile_flags
         active = {"status_codes"}  # always written by the kernel
@@ -253,82 +273,83 @@ class OutputArrays(BaseArrayManager):
 
     @property
     def state(self) -> ArrayTypes:
-        """Host state output array."""
+        """Return the host state trajectory array, or ``None``."""
         return self.host.state.array
 
     @property
     def observables(self) -> ArrayTypes:
-        """Host observables output array."""
+        """Return the host observables array, or ``None``."""
         return self.host.observables.array
 
     @property
     def state_summaries(self) -> ArrayTypes:
-        """Host state summary output array."""
+        """Return the host state summary array, or ``None``."""
         return self.host.state_summaries.array
 
     @property
     def observable_summaries(self) -> ArrayTypes:
-        """Host observable summary output array."""
+        """Return the host observable summary array, or ``None``."""
         return self.host.observable_summaries.array
 
     @property
     def device_state(self) -> ArrayTypes:
-        """Device state output array."""
+        """Return the device state trajectory array, or ``None``."""
         return self.device.state.array
 
     @property
     def device_observables(self) -> ArrayTypes:
-        """Device observables output array."""
+        """Return the device observables array, or ``None``."""
         return self.device.observables.array
 
     @property
     def device_state_summaries(self) -> ArrayTypes:
-        """Device state summary output array."""
+        """Return the device state summary array, or ``None``."""
         return self.device.state_summaries.array
 
     @property
     def device_observable_summaries(self) -> ArrayTypes:
-        """Device observable summary output array."""
+        """Return the device observable summary array, or ``None``."""
         return self.device.observable_summaries.array
 
     @property
     def status_codes(self) -> ArrayTypes:
-        """Host status code output array."""
+        """Return the host status code array, or ``None``."""
         return self.host.status_codes.array
 
     @property
     def device_status_codes(self) -> ArrayTypes:
-        """Device status code output array."""
+        """Return the device status code array, or ``None``."""
         return self.device.status_codes.array
 
     @property
     def iteration_counters(self) -> ArrayTypes:
-        """Host iteration counters output array."""
+        """Return the host iteration counter array, or ``None``."""
         return self.host.iteration_counters.array
 
     @property
     def device_iteration_counters(self) -> ArrayTypes:
-        """Device iteration counters output array."""
+        """Return the device iteration counter array, or ``None``."""
         return self.device.iteration_counters.array
 
     @classmethod
     def from_solver(
         cls, solver_instance: "BatchSolverKernel"
     ) -> "OutputArrays":
-        """
-        Create an OutputArrays instance from a solver.
+        """Create an ``OutputArrays`` manager configured from a solver.
 
-        Does not allocate arrays, just sets up size specifications.
+        Sets expected output array shapes from the solver without
+        allocating GPU buffers.
 
         Parameters
         ----------
         solver_instance
-            The solver instance to extract configuration from.
+            Solver kernel providing output sizes, precision, and memory
+            settings.
 
         Returns
         -------
         OutputArrays
-            A new OutputArrays instance configured for the solver.
+            New output array manager configured for ``solver_instance``.
         """
         sizes = BatchOutputSizes.from_solver(solver_instance).nonzero
         return cls(
@@ -342,19 +363,19 @@ class OutputArrays(BaseArrayManager):
     def update_from_solver(
         self, solver_instance: "BatchSolverKernel"
     ) -> Optional[bool]:
-        """
-        Refresh sizes and precision from the solver.
+        """Refresh expected shapes, precision, and run count.
 
         Parameters
         ----------
         solver_instance
-            The solver instance to update from.
+            Solver kernel providing updated configuration.
 
         Returns
         -------
         bool or None
-            ``True`` when the sizes changed and every device output is
-            queued for reallocation, ``None`` when they are unchanged.
+            ``True`` when sizes changed and cubie queued every device
+            output for reallocation, or ``None`` when sizes were
+            unchanged.
         """
         # Only a transferring run takes a dead result's buffers back.
         if self._transfer:
@@ -399,11 +420,11 @@ class OutputArrays(BaseArrayManager):
         return True
 
     def _request_shape(self, label: str) -> tuple:
-        """Device shape of ``label`` from the sizes, never a host array."""
+        """Return the configured device shape for ``label``."""
         return tuple(getattr(self._sizes, label))
 
     def _host_fits(self, label: str, slot: ManagedArray) -> bool:
-        """Whether the slot's host array has the sized shape and dtype."""
+        """Return whether ``slot`` has the expected shape and dtype."""
         array = slot.array
         return (
             array is not None
@@ -412,18 +433,18 @@ class OutputArrays(BaseArrayManager):
         )
 
     def _after_allocation(self) -> None:
-        """Back the host outputs once the run is known to transfer."""
+        """Prepare host output buffers when the solve transfers."""
         if self._transfer:
             self._ensure_host_arrays()
 
     def _ensure_host_arrays(self) -> None:
-        """Give every output a host buffer the transfer can land in.
+        """Ensure every output slot has a host buffer for transfers.
 
-        A buffer is kept when it has the sized shape and dtype and a
-        backing the run partition accepts: pinned only unchunked,
-        pageable only when the policy would not pin it, memmap always.
-        A new pinned buffer is zeroed only for an output no transfer
-        writes.
+        Cubie keeps an existing buffer when its shape, dtype, and
+        backing fit the run partition (pinned only when unchunked,
+        pageable only when the policy does not pin it, memmap always).
+        Cubie zeroes a new pinned buffer only for outputs that the
+        kernel does not write.
         """
         allow_pinned = not self.is_chunked
         manager = self._memory_manager
@@ -457,21 +478,23 @@ class OutputArrays(BaseArrayManager):
             slot.memory_type = backing
 
     def finalise(self, chunk_index: int, stream=None) -> None:
-        """Queue device-to-host transfers for a chunk.
+        """Copy active device outputs for a chunk back to the host.
 
         Parameters
         ----------
         chunk_index
-            Indices for the chunk being finalized.
+            Zero-based index of the chunk that finished on the device.
+        stream
+            CUDA stream for the transfers, or ``None`` to use this
+            manager's stream.
 
         Notes
         -----
-        Host slices are made contiguous before transfer to ensure
-        compatible strides with device arrays. For chunked mode, data
-        is transferred to pooled pinned buffers and submitted to the
-        watcher thread for async writeback. For non-chunked mode,
-        the writeback call is made immediately (but will happen
-        asynchronously).
+        On chunk 0, cubie ensures host output buffers exist before
+        copying. Only outputs active for the current solve are
+        transferred; when cubie splits a batch into chunks, each
+        transfer writes the slice for ``chunk_index`` along the run
+        axis.
         """
         from_ = []
         to_ = []
@@ -513,17 +536,15 @@ class OutputArrays(BaseArrayManager):
     ) -> None:
         """Stage one device output through pooled pinned buffers.
 
-        The host target may be a strided view (a chunk slice or a
-        memmap), so completed blocks are written through strided
-        assignment; flattening such a view would silently copy it and
-        discard the writeback. Blocks come from :func:`staging_blocks`,
-        and the buffer is trimmed to the host block's shape because the
-        device array can carry extra run-axis padding on the final
-        chunk. Each block is handed to the writeback watcher with its
-        own event: the watcher copies it to the host target and
-        releases the buffer as soon as its transfer lands, so this
-        method never blocks on the stream and the drain of one chunk
-        overlaps the next chunk's kernel.
+        Because the host target may be a strided view (a chunk slice or
+        a memmap), cubie writes completed blocks through strided
+        assignment rather than flattening. ``staging_blocks`` supplies
+        the block pairs, and the watcher trims each buffer to the host
+        block's shape because the device array may have extra run-axis
+        padding on the final chunk. Each block is submitted to the
+        writeback watcher with its own event so the watcher copies it
+        into the host target and releases the buffer once the transfer
+        lands.
         """
         dtype = host_array.dtype
         for device_block, host_block in staging_blocks(
@@ -557,32 +578,24 @@ class OutputArrays(BaseArrayManager):
                 raise
 
     def wait_pending(self, timeout: Optional[float] = None) -> None:
-        """Wait for all pending async writebacks to complete.
+        """Wait for all pending host output transfers to finish.
 
         Parameters
         ----------
         timeout
-            Maximum seconds to wait. None waits indefinitely.
-
-        Notes
-        -----
-        Only applies to chunked mode with watcher-based writebacks.
+            Maximum seconds to wait, or ``None`` to wait indefinitely.
         """
         self._watcher.wait_all(timeout=timeout)
 
     def initialise(self, chunk_index: int, stream=None) -> None:
-        """
-        Initialize device arrays before kernel execution.
+        """Prepare device output arrays before a chunk (no-op).
 
         Parameters
         ----------
         chunk_index
-            Indices for the chunk being initialized.
-
-        Notes
-        -----
-        No initialization to zeros is needed unless chunk calculations in time
-        leave a dangling sample at the end, which is possible but not expected.
+            Zero-based index of the chunk about to run on the device.
+        stream
+            CUDA stream associated with the chunk, or ``None``.
         """
         pass
 
