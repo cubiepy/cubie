@@ -276,12 +276,12 @@
 <p>You do not construct <code class="docutils literal notranslate"><span class="pre">InputArrays</span></code> directly; cubie creates one
 for each solver via <a class="reference internal" href="#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.from_solver" title="cubie.batchsolving.arrays.BatchInputArrays.InputArrays.from_solver"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_solver()</span></code></a> to hold your initial
 values, parameters, and driver coefficients.</p>
-<p>When you pass a NumPy array whose dtype matches the solver’s
-precision, cubie reads from it directly without making a copy. If
-the dtype differs, cubie casts the array once to the solver’s
-precision. Because cubie reads from your attached input arrays when
-a solve runs, modifying an array you already passed changes what
-the next solve integrates.</p>
+<p>When you pass a C-contiguous NumPy array in the solver’s expected
+shape and precision, cubie reads from it directly without making a
+copy. If the dtype, memory layout, or shape does not match, cubie
+copies or casts the array before solving. Because cubie reads from
+your attached input arrays when a solve runs, modifying an array
+you already passed changes what the next solve integrates.</p>
 <p>When you pass a CUDA device array whose shape and dtype match the
 solver’s expectations, cubie runs on it directly on the GPU without
 copying from the host. Device inputs require the batch to fit on
@@ -522,12 +522,15 @@ buffer back leaves it in place without re-uploading.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchInputArrays.InputArrays.wait_pending">
 <span class="sig-name descname"><span class="pre">wait_pending</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchInputArrays.html#InputArrays.wait_pending"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.wait_pending" title="Link to this definition"></a></dt>
-<dd><p>Wait for pending host-to-device transfers to finish.</p>
+<dd><p>Wait for pending staged transfer releases to finish.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>timeout</strong> – Maximum seconds to wait, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to wait indefinitely.</p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>Waits only for background staging-buffer releases. Synchronize
+the CUDA stream separately to wait for direct pinned transfers.</p>
 </dd></dl>
 
 </dd></dl>

@@ -881,12 +881,18 @@
 <div class="viewcode-block" id="OutputArrays.wait_pending">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.wait_pending">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">wait_pending</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Wait for all pending host output transfers to finish.</span>
+<span class="w">        </span><span class="sd">"""Wait for pending staged host writebacks to finish.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        timeout</span>
 <span class="sd">            Maximum seconds to wait, or ``None`` to wait indefinitely.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Waits only for background writeback tasks from staged</span>
+<span class="sd">        transfers. Synchronize the CUDA stream separately to wait for</span>
+<span class="sd">        direct pinned transfers.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 

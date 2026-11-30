@@ -410,12 +410,12 @@
 <span class="sd">    for each solver via :meth:`from_solver` to hold your initial</span>
 <span class="sd">    values, parameters, and driver coefficients.</span>
 
-<span class="sd">    When you pass a NumPy array whose dtype matches the solver's</span>
-<span class="sd">    precision, cubie reads from it directly without making a copy. If</span>
-<span class="sd">    the dtype differs, cubie casts the array once to the solver's</span>
-<span class="sd">    precision. Because cubie reads from your attached input arrays when</span>
-<span class="sd">    a solve runs, modifying an array you already passed changes what</span>
-<span class="sd">    the next solve integrates.</span>
+<span class="sd">    When you pass a C-contiguous NumPy array in the solver's expected</span>
+<span class="sd">    shape and precision, cubie reads from it directly without making a</span>
+<span class="sd">    copy. If the dtype, memory layout, or shape does not match, cubie</span>
+<span class="sd">    copies or casts the array before solving. Because cubie reads from</span>
+<span class="sd">    your attached input arrays when a solve runs, modifying an array</span>
+<span class="sd">    you already passed changes what the next solve integrates.</span>
 
 <span class="sd">    When you pass a CUDA device array whose shape and dtype match the</span>
 <span class="sd">    solver's expectations, cubie runs on it directly on the GPU without</span>
@@ -891,12 +891,17 @@
 <div class="viewcode-block" id="InputArrays.wait_pending">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.wait_pending">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">wait_pending</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Wait for pending host-to-device transfers to finish.</span>
+<span class="w">        </span><span class="sd">"""Wait for pending staged transfer releases to finish.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        timeout</span>
 <span class="sd">            Maximum seconds to wait, or ``None`` to wait indefinitely.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Waits only for background staging-buffer releases. Synchronize</span>
+<span class="sd">        the CUDA stream separately to wait for direct pinned transfers.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_transfer_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 
