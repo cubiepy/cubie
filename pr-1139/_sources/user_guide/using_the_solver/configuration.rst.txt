@@ -136,9 +136,9 @@ together, and how cubie fills in the ones you leave out.
     ``starting_step_zero_norm``. Cubie then refines that guess using
     one test Euler step, targeting a local error of
     ``starting_step_target``, and caps the returned step at
-    ``starting_step_max_growth`` times the first guess. Choose a
-    smaller ``starting_step_target`` for a more conservative starting
-    step.
+    ``starting_step_max_growth`` times the first guess. If you want a
+    smaller starting-step estimate, you can lower
+    ``starting_step_target``.
 
     - Defaults: ``starting_step_state_fraction=0.01``,
       ``starting_step_zero_norm=1e-5``, ``starting_step_target=0.01``,

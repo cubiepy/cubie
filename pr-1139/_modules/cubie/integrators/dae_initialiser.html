@@ -269,11 +269,11 @@
   <h1>Source code for cubie.integrators.dae_initialiser</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Consistent-initialisation solver factory for DAE systems.</span>
 
-<span class="sd">Compile a one-shot device function that solves for a consistent state</span>
-<span class="sd">at ``t0`` before the first integration step and initial save. In</span>
-<span class="sd">``"brown"`` mode, cubie holds the differential states fixed and solves</span>
-<span class="sd">for the algebraic states using the ``init_residual`` and</span>
-<span class="sd">``init_lu_solve`` helpers. In ``"shampine"`` mode, cubie takes one</span>
+<span class="sd">:class:`DAEInitialiser` compiles a one-shot device function that solves</span>
+<span class="sd">for a consistent state at ``t0`` before the first integration step and</span>
+<span class="sd">initial save. In ``"brown"`` mode, cubie holds the differential states</span>
+<span class="sd">fixed and solves for the algebraic states using the ``init_residual``</span>
+<span class="sd">and ``init_lu_solve`` helpers. In ``"shampine"`` mode, cubie takes one</span>
 <span class="sd">backward-Euler solve of the initial step size, adjusting all states.</span>
 <span class="sd">In ``"none"`` mode, or for systems without algebraic constraints, cubie</span>
 <span class="sd">compiles a no-op function. Active modes use a damped Newton solver with</span>
@@ -458,9 +458,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DAEInitialiser</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Factory for the consistent-initialisation device function.</span>
 
-<span class="sd">    Owns a direct LU linear solver and a correction norm, and</span>
-<span class="sd">    compiles a one-shot damped-Newton device function correcting the</span>
-<span class="sd">    state at ``t0`` in place.</span>
+<span class="sd">    This factory owns a direct LU linear solver and a correction norm,</span>
+<span class="sd">    and compiles a one-shot damped-Newton device function that corrects</span>
+<span class="sd">    the state at ``t0`` in place.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -896,9 +896,10 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Omit ``newton_max_iters`` and ``linear_correction_type`` when</span>
-<span class="sd">        updating child factories, map ``n_states`` to ``solver_width``,</span>
-<span class="sd">        and rebuild solver helpers whenever any setting is recognised.</span>
+<span class="sd">        This factory omits ``newton_max_iters`` and</span>
+<span class="sd">        ``linear_correction_type`` when updating child factories, maps</span>
+<span class="sd">        ``n_states`` to ``solver_width``, and rebuilds solver helpers</span>
+<span class="sd">        whenever it recognises any setting.</span>
 <span class="sd">        """</span>
         <span class="c1"># Drop max iters and correction type; the initialiser is always LU.</span>
         <span class="n">child_updates</span> <span class="o">=</span> <span class="p">{</span>

@@ -421,9 +421,9 @@ initial state or its derivative has a norm at or below
 <code class="docutils literal notranslate"><span class="pre">starting_step_zero_norm</span></code>. Cubie then refines that guess using
 one test Euler step, targeting a local error of
 <code class="docutils literal notranslate"><span class="pre">starting_step_target</span></code>, and caps the returned step at
-<code class="docutils literal notranslate"><span class="pre">starting_step_max_growth</span></code> times the first guess. Choose a
-smaller <code class="docutils literal notranslate"><span class="pre">starting_step_target</span></code> for a more conservative starting
-step.</p>
+<code class="docutils literal notranslate"><span class="pre">starting_step_max_growth</span></code> times the first guess. If you want a
+smaller starting-step estimate, you can lower
+<code class="docutils literal notranslate"><span class="pre">starting_step_target</span></code>.</p>
 <ul class="simple">
 <li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">starting_step_state_fraction=0.01</span></code>,
 <code class="docutils literal notranslate"><span class="pre">starting_step_zero_norm=1e-5</span></code>, <code class="docutils literal notranslate"><span class="pre">starting_step_target=0.01</span></code>,

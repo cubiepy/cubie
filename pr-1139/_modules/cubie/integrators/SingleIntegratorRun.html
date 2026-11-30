@@ -340,9 +340,10 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SingleIntegratorRun</span><span class="p">(</span><span class="n">SingleIntegratorRunCore</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Build a single-trajectory integrator and expose its metadata.</span>
 
-<span class="sd">    Inherits component assembly, setting updates, and compilation from</span>
-<span class="sd">    :class:`SingleIntegratorRunCore` and adds read-only properties for</span>
-<span class="sd">    memory sizing, step bounds, tolerances, and output layout.</span>
+<span class="sd">    This class inherits component assembly, setting updates, and</span>
+<span class="sd">    compilation from :class:`SingleIntegratorRunCore` and adds</span>
+<span class="sd">    read-only properties for memory sizing, step bounds, tolerances,</span>
+<span class="sd">    and output layout.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># ------------------------------------------------------------------</span>
@@ -517,9 +518,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">summaries_length</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Calculate the number of summary output rows for ``duration``.</span>
 
-<span class="sd">        When cubie summarises only at the end of the run, return ``1``.</span>
-<span class="sd">        Otherwise, count scheduled summary samples with</span>
-<span class="sd">        :func:`regular_event_count` and return one row for each</span>
+<span class="sd">        When cubie summarises only at the end of the run, cubie returns</span>
+<span class="sd">        ``1``. Otherwise, cubie counts scheduled summary samples with</span>
+<span class="sd">        :func:`regular_event_count` and returns one row for each</span>
 <span class="sd">        complete window of ``samples_per_summary`` samples.</span>
 
 <span class="sd">        Parameters</span>

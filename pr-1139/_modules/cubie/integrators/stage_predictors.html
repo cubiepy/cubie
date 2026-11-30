@@ -448,13 +448,14 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the dense extrapolation matrix for ``tableau``.</span>
 
-<span class="sd">    Map the previous step's converged stage increments to a starting</span>
-<span class="sd">    guess for the next step's stage increments by extrapolating the</span>
-<span class="sd">    derivative curve through the tableau's stage nodes and rescaling by</span>
-<span class="sd">    ``step_ratio``. For collocation tableaus this matches extrapolating</span>
-<span class="sd">    the collocation polynomial. When stages share a node, cubie samples</span>
-<span class="sd">    only the last stage at that node and assigns the same predicted</span>
-<span class="sd">    value to every stage sharing it.</span>
+<span class="sd">    This function builds a matrix that maps the previous step's</span>
+<span class="sd">    converged stage increments to a starting guess for the next step's</span>
+<span class="sd">    stage increments by extrapolating the derivative curve through the</span>
+<span class="sd">    tableau's stage nodes and rescaling by ``step_ratio``. For</span>
+<span class="sd">    collocation tableaus this matches extrapolating the collocation</span>
+<span class="sd">    polynomial. When stages share a node, cubie samples only the last</span>
+<span class="sd">    stage at that node and assigns the same predicted value to every</span>
+<span class="sd">    stage sharing it.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -491,9 +492,9 @@
 
 <span class="sd">    Each entry of the predictor matrix is a polynomial in the</span>
 <span class="sd">    step-size ratio with no constant term and degree equal to the</span>
-<span class="sd">    number of distinct stage nodes. Expanding each stage-value weight</span>
-<span class="sd">    about the end of the previous step yields those polynomial</span>
-<span class="sd">    coefficients directly.</span>
+<span class="sd">    number of distinct stage nodes. Cubie computes those polynomial</span>
+<span class="sd">    coefficients directly by expanding each stage-value weight about</span>
+<span class="sd">    the end of the previous step.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -563,9 +564,10 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return ``True`` if ``tableau`` supports dense stage prediction.</span>
 
-<span class="sd">    Check that extrapolating through the tableau's distinct stage nodes</span>
-<span class="sd">    does not exceed :data:`MAX_NODE_AMPLIFICATION_RATIO` times the</span>
-<span class="sd">    amplification of Gauss--Legendre nodes of the same count.</span>
+<span class="sd">    This function verifies that extrapolating through the tableau's</span>
+<span class="sd">    distinct stage nodes does not exceed</span>
+<span class="sd">    :data:`MAX_NODE_AMPLIFICATION_RATIO` times the amplification of</span>
+<span class="sd">    Gauss--Legendre nodes of the same count.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -700,14 +702,15 @@
 <span class="sd">        predict(stage_increment, step_ratio, apply_flag, shared,</span>
 <span class="sd">                persistent_local)</span>
 
-<span class="sd">    Pass the previous step's converged stage increments in stage-major</span>
-<span class="sd">    layout as ``stage_increment`` and ``next dt / previous dt`` as</span>
-<span class="sd">    ``step_ratio``. When ``apply_flag`` is ``True``, cubie replaces the</span>
-<span class="sd">    implicit stage entries in place with the extrapolated Newton guess;</span>
-<span class="sd">    otherwise cubie leaves ``stage_increment`` unchanged. Because</span>
-<span class="sd">    cubie commits via predicated selection, ``apply_flag`` may vary</span>
-<span class="sd">    across warp lanes. Cubie leaves an explicit first stage untouched</span>
-<span class="sd">    while still using its value to extrapolate the remaining stages.</span>
+<span class="sd">    The calling step supplies the previous step's converged stage</span>
+<span class="sd">    increments in stage-major layout as ``stage_increment`` and</span>
+<span class="sd">    ``next dt / previous dt`` as ``step_ratio``. When ``apply_flag`` is</span>
+<span class="sd">    ``True``, cubie replaces the implicit stage entries in place with</span>
+<span class="sd">    the extrapolated Newton guess; otherwise cubie leaves</span>
+<span class="sd">    ``stage_increment`` unchanged. Because cubie commits via predicated</span>
+<span class="sd">    selection, ``apply_flag`` may vary across warp lanes. Cubie leaves</span>
+<span class="sd">    an explicit first stage untouched while still using its value to</span>
+<span class="sd">    extrapolate the remaining stages.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="DenseStagePredictor.__init__">

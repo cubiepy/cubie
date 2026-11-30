@@ -22,9 +22,9 @@ Integrators
 
 Cubie uses ``cubie.integrators`` to assemble and compile the CUDA device
 functions that integrate a single ODE or DAE trajectory. To run batch
-integrations directly, use :class:`~cubie.batchsolving.solver.Solver` or
-:func:`~cubie.batchsolving.solve_ivp.solve_ivp`; those interfaces build
-and manage a :doc:`SingleIntegratorRun <single_integrator_run>` for you.
+integrations directly, you can call :class:`~cubie.Solver` or
+:func:`~cubie.solve_ivp`, which build and manage a
+:doc:`SingleIntegratorRun <single_integrator_run>` for you.
 
 .. toctree::
    :maxdepth: 2
