@@ -66,9 +66,10 @@ def regular_event_count(
 class SingleIntegratorRun(SingleIntegratorRunCore):
     """Build a single-trajectory integrator and expose its metadata.
 
-    Inherits component assembly, setting updates, and compilation from
-    :class:`SingleIntegratorRunCore` and adds read-only properties for
-    memory sizing, step bounds, tolerances, and output layout.
+    This class inherits component assembly, setting updates, and
+    compilation from :class:`SingleIntegratorRunCore` and adds
+    read-only properties for memory sizing, step bounds, tolerances,
+    and output layout.
     """
 
     # ------------------------------------------------------------------
@@ -232,9 +233,9 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
     def summaries_length(self, duration: float) -> int:
         """Calculate the number of summary output rows for ``duration``.
 
-        When cubie summarises only at the end of the run, return ``1``.
-        Otherwise, count scheduled summary samples with
-        :func:`regular_event_count` and return one row for each
+        When cubie summarises only at the end of the run, cubie returns
+        ``1``. Otherwise, cubie counts scheduled summary samples with
+        :func:`regular_event_count` and returns one row for each
         complete window of ``samples_per_summary`` samples.
 
         Parameters

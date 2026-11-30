@@ -177,13 +177,14 @@ def dense_predictor_matrix(
 ) -> np_ndarray:
     """Return the dense extrapolation matrix for ``tableau``.
 
-    Map the previous step's converged stage increments to a starting
-    guess for the next step's stage increments by extrapolating the
-    derivative curve through the tableau's stage nodes and rescaling by
-    ``step_ratio``. For collocation tableaus this matches extrapolating
-    the collocation polynomial. When stages share a node, cubie samples
-    only the last stage at that node and assigns the same predicted
-    value to every stage sharing it.
+    This function builds a matrix that maps the previous step's
+    converged stage increments to a starting guess for the next step's
+    stage increments by extrapolating the derivative curve through the
+    tableau's stage nodes and rescaling by ``step_ratio``. For
+    collocation tableaus this matches extrapolating the collocation
+    polynomial. When stages share a node, cubie samples only the last
+    stage at that node and assigns the same predicted value to every
+    stage sharing it.
 
     Parameters
     ----------
@@ -217,9 +218,9 @@ def dense_predictor_ratio_coefficients(
 
     Each entry of the predictor matrix is a polynomial in the
     step-size ratio with no constant term and degree equal to the
-    number of distinct stage nodes. Expanding each stage-value weight
-    about the end of the previous step yields those polynomial
-    coefficients directly.
+    number of distinct stage nodes. Cubie computes those polynomial
+    coefficients directly by expanding each stage-value weight about
+    the end of the previous step.
 
     Parameters
     ----------
@@ -286,9 +287,10 @@ def tableau_supports_dense_prediction(
 ) -> bool:
     """Return ``True`` if ``tableau`` supports dense stage prediction.
 
-    Check that extrapolating through the tableau's distinct stage nodes
-    does not exceed :data:`MAX_NODE_AMPLIFICATION_RATIO` times the
-    amplification of Gauss--Legendre nodes of the same count.
+    This function verifies that extrapolating through the tableau's
+    distinct stage nodes does not exceed
+    :data:`MAX_NODE_AMPLIFICATION_RATIO` times the amplification of
+    Gauss--Legendre nodes of the same count.
 
     Parameters
     ----------
@@ -414,14 +416,15 @@ class DenseStagePredictor(CUDAFactory):
         predict(stage_increment, step_ratio, apply_flag, shared,
                 persistent_local)
 
-    Pass the previous step's converged stage increments in stage-major
-    layout as ``stage_increment`` and ``next dt / previous dt`` as
-    ``step_ratio``. When ``apply_flag`` is ``True``, cubie replaces the
-    implicit stage entries in place with the extrapolated Newton guess;
-    otherwise cubie leaves ``stage_increment`` unchanged. Because
-    cubie commits via predicated selection, ``apply_flag`` may vary
-    across warp lanes. Cubie leaves an explicit first stage untouched
-    while still using its value to extrapolate the remaining stages.
+    The calling step supplies the previous step's converged stage
+    increments in stage-major layout as ``stage_increment`` and
+    ``next dt / previous dt`` as ``step_ratio``. When ``apply_flag`` is
+    ``True``, cubie replaces the implicit stage entries in place with
+    the extrapolated Newton guess; otherwise cubie leaves
+    ``stage_increment`` unchanged. Because cubie commits via predicated
+    selection, ``apply_flag`` may vary across warp lanes. Cubie leaves
+    an explicit first stage untouched while still using its value to
+    extrapolate the remaining stages.
     """
 
     def __init__(

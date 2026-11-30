@@ -1,10 +1,10 @@
 """Consistent-initialisation solver factory for DAE systems.
 
-Compile a one-shot device function that solves for a consistent state
-at ``t0`` before the first integration step and initial save. In
-``"brown"`` mode, cubie holds the differential states fixed and solves
-for the algebraic states using the ``init_residual`` and
-``init_lu_solve`` helpers. In ``"shampine"`` mode, cubie takes one
+:class:`DAEInitialiser` compiles a one-shot device function that solves
+for a consistent state at ``t0`` before the first integration step and
+initial save. In ``"brown"`` mode, cubie holds the differential states
+fixed and solves for the algebraic states using the ``init_residual``
+and ``init_lu_solve`` helpers. In ``"shampine"`` mode, cubie takes one
 backward-Euler solve of the initial step size, adjusting all states.
 In ``"none"`` mode, or for systems without algebraic constraints, cubie
 compiles a no-op function. Active modes use a damped Newton solver with
@@ -181,9 +181,9 @@ class DAEInitialiserCache(CUDADispatcherCache):
 class DAEInitialiser(CUDAFactory):
     """Factory for the consistent-initialisation device function.
 
-    Owns a direct LU linear solver and a correction norm, and
-    compiles a one-shot damped-Newton device function correcting the
-    state at ``t0`` in place.
+    This factory owns a direct LU linear solver and a correction norm,
+    and compiles a one-shot damped-Newton device function that corrects
+    the state at ``t0`` in place.
 
     Parameters
     ----------
@@ -605,9 +605,10 @@ class DAEInitialiser(CUDAFactory):
 
         Notes
         -----
-        Omit ``newton_max_iters`` and ``linear_correction_type`` when
-        updating child factories, map ``n_states`` to ``solver_width``,
-        and rebuild solver helpers whenever any setting is recognised.
+        This factory omits ``newton_max_iters`` and
+        ``linear_correction_type`` when updating child factories, maps
+        ``n_states`` to ``solver_width``, and rebuilds solver helpers
+        whenever it recognises any setting.
         """
         # Drop max iters and correction type; the initialiser is always LU.
         child_updates = {

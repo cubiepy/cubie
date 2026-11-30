@@ -1,7 +1,8 @@
 """CUDA factories for scaled vector and error norms.
 
-Provide factories that compile mean-squared scaled norms for step-error
-estimation, iterative linear solvers, and implicit Newton updates:
+Cubie uses these factories to compile mean-squared scaled norms for
+step-error estimation, iterative linear solvers, and implicit Newton
+updates:
 
 - :class:`ScaledNorm`: whole-vector scaled norm using
   ``atol + rtol * |reference|``.
@@ -121,12 +122,12 @@ class ScaledNormConfig(MultipleInstanceCUDAFactoryConfig):
 
     Notes
     -----
-    Updating the configuration re-runs
+    When you update this configuration, cubie re-runs
     :func:`cubie._utils.tol_converter` to broadcast scalar or
-    uniform-array tolerances to shape ``(n_states,)``. Passing a
-    non-uniform array whose length differs from ``n_states`` raises
-    ``ValueError``, so update ``n_states`` and the tolerance arrays
-    together.
+    uniform-array tolerances to shape ``(n_states,)``. If you pass a
+    non-uniform array whose length differs from ``n_states``, cubie
+    raises ``ValueError``, so you should update ``n_states`` and the
+    tolerance arrays in the same call.
     """
 
     solver_width: int = field(
@@ -360,8 +361,9 @@ class TiledScaledNorm(ScaledNorm):
 
     For coupled FIRK solves with ``solver_width = stage_count *
     n_states`` stacked stage entries, the compiled function indexes the
-    reference and tolerance arrays by ``i mod n_states``. Pass a
-    single-stage reference vector and per-state tolerances directly.
+    reference and tolerance arrays by ``i mod n_states``, so you can
+    pass a single-stage reference vector and per-state tolerances
+    directly.
     """
 
     config_type = TiledScaledNormConfig
@@ -407,8 +409,8 @@ class TiledScaledNorm(ScaledNorm):
 class CorrectionNorm(ScaledNorm):
     """Base factory for Newton correction norms.
 
-    Scale the Newton update against both the physical stage state and
-    the step-start state using
+    Subclasses compile norms that scale the Newton update against both
+    the physical stage state and the step-start state using
     ``atol + rtol * max(|stage_value|, |step_start|)``. The compiled
     device function takes
     ``(values, stage_increment, stage_base, step_start, a_ij)`` instead
@@ -564,8 +566,8 @@ class TwoRefMaskedScaledNormConfig(ScaledNormConfig):
 class TwoRefMaskedScaledNorm(ScaledNorm):
     """Compile a two-reference scaled norm over flagged state rows.
 
-    Scale each included component by
-    ``atol + rtol * max(|reference_a|, |reference_b|)`` and average
+    The compiled function scales each included component by
+    ``atol + rtol * max(|reference_a|, |reference_b|)`` and averages
     only over rows where ``mass_flags`` is ``True`` (differential
     states on DAE systems).
     """

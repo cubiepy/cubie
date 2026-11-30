@@ -20,8 +20,10 @@ A typical solve involves the following hierarchy::
            ├── DAEInitialiser
            └── StartingStepEstimator
 
-Each component is a :class:`~cubie.CUDAFactory.CUDAFactory` subclass that
-generates CUDA device functions.
+:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel` and every
+component beneath it is a :class:`~cubie.CUDAFactory.CUDAFactory` subclass
+that compiles CUDA device functions; :class:`~cubie.Solver` orchestrates
+the host-side solve around them.
 
 The CUDAFactory Lifecycle
 -------------------------

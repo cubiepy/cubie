@@ -1,11 +1,12 @@
 """Starting-step estimation for adaptive integrations.
 
-Compile a device function that estimates a run's initial step size with
-Hairer's method. Cubie evaluates the step controller's scaled error
-norm on the initial state, its derivative, and the derivative change
-across one test explicit Euler step, then computes a starting step from
-those norms and the algorithm's order. On a mass-matrix system, cubie
-evaluates the norms over differential rows only.
+:class:`StartingStepEstimator` compiles a device function that
+estimates a run's initial step size with Hairer's method. Cubie
+evaluates the step controller's scaled error norm on the initial state,
+its derivative, and the derivative change across one test explicit
+Euler step, then computes a starting step from those norms and the
+algorithm's order. On a mass-matrix system, cubie evaluates the norms
+over differential rows only.
 
 Cubie compares an RMS norm against Hairer's thresholds, matching
 SciPy's ``select_initial_step``. Because Hairer's Fortran code uses a
@@ -347,8 +348,9 @@ class StartingStepEstimator(CUDAFactory):
         ):
             """Return the starting step estimated at ``state``.
 
-            Overwrite ``proposed_state``, ``proposed_drivers``,
-            ``proposed_observables`` and ``error``.
+            This function overwrites ``proposed_state``,
+            ``proposed_drivers``, ``proposed_observables``, and
+            ``error``.
             """
             derivative = alloc_derivative(shared, persistent_local)
             dxdt_fn(

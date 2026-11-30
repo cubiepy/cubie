@@ -158,9 +158,9 @@ class SingleIntegratorRunCore(CUDAFactory):
 
         Notes
         -----
-        Rebuild the algorithm step when ``algorithm``, ``tableau``, or
-        the state count changes, and replace the step controller when
-        ``step_controller`` changes.
+        This factory rebuilds the algorithm step when ``algorithm``,
+        ``tableau``, or the state count changes, and replaces the step
+        controller when ``step_controller`` changes.
         """
         system = self._system
         recognised = self.update_compile_settings(updates, silent=True)
@@ -429,8 +429,8 @@ class SingleIntegratorRunCore(CUDAFactory):
     def time_domain_outputs_requested(self) -> bool:
         """Return ``True`` if ``output_types`` asks for trajectories.
 
-        Unlike :attr:`has_time_domain_outputs`, this checks only
-        ``output_types`` and ignores loop save scheduling.
+        Unlike :attr:`has_time_domain_outputs`, this property checks
+        only ``output_types`` and ignores loop save scheduling.
         """
         return self._output_functions.has_time_domain_outputs
 
@@ -438,7 +438,7 @@ class SingleIntegratorRunCore(CUDAFactory):
     def summary_outputs_requested(self) -> bool:
         """Return ``True`` if ``output_types`` requests summary metrics.
 
-        Unlike :attr:`has_summary_outputs`, this checks only
+        Unlike :attr:`has_summary_outputs`, this property checks only
         ``output_types`` and ignores loop summary scheduling.
         """
         return self._output_functions.has_summary_outputs
@@ -447,8 +447,9 @@ class SingleIntegratorRunCore(CUDAFactory):
     def has_time_domain_outputs(self) -> bool:
         """Return ``True`` when the loop will write time-domain outputs.
 
-        Requires both :attr:`time_domain_outputs_requested` and active
-        loop saving (``save_regularly`` or ``save_last``).
+        This property is ``True`` only when
+        :attr:`time_domain_outputs_requested` is ``True`` and cubie has
+        active loop saving (``save_regularly`` or ``save_last``).
         """
         config = self._loop.compile_settings
         return self.time_domain_outputs_requested and (
@@ -459,8 +460,10 @@ class SingleIntegratorRunCore(CUDAFactory):
     def has_summary_outputs(self) -> bool:
         """Return ``True`` when the loop will write summary outputs.
 
-        Requires both :attr:`summary_outputs_requested` and active loop
-        summarising (``summarise_regularly`` or ``summarise_last``).
+        This property is ``True`` only when
+        :attr:`summary_outputs_requested` is ``True`` and cubie has
+        active loop summarising (``summarise_regularly`` or
+        ``summarise_last``).
         """
         config = self._loop.compile_settings
         return self.summary_outputs_requested and (

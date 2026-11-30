@@ -130,8 +130,9 @@ where :math:`x^{(p)}` and :math:`x^{(p-1)}` are the higher- and
 lower-order solutions from the embedded pair, and :math:`x_n`,
 :math:`x_{n+1}` are the states at the start and end of the step.
 
-A *controller* uses this error to propose the next step size.  CuBIE
-supports PI, PID, and Gustafsson controllers, each offering different
-trade-offs between responsiveness and smoothness of the step-size
-sequence.  See :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms` for practical
+Cubie uses this error in a step-size *controller* to propose the next
+step size.  Cubie supports I, PI, PID, and Gustafsson adaptive
+controllers, letting you trade responsiveness against smoothness in the
+step-size sequence.  See
+:doc:`/user_guide/algorithms_and_tuning/choosing_algorithms` for practical
 guidance.
