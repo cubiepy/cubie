@@ -33,18 +33,18 @@ How cubie handles your arrays
   or driver coefficients, cubie reads from it directly without making a
   copy. If the dtype, memory layout, or shape does not match, cubie
   copies or casts the array before solving. Because cubie reads your
-  attached input arrays when a solve runs, modifying an array you
-  already passed changes what the next solve integrates.
+  attached input arrays when you run a solve, if you modify an array you
+  already passed, cubie uses the updated values on the next solve.
 * **Device input arrays:** When you pass a CUDA device array for initial
   values or parameters that already matches the solver's expected shape
   and precision, cubie runs on it directly on the GPU without copying
-  from the host. Device inputs require the batch to fit on the GPU in a
-  single chunk.
+  from the host. You can use device inputs only when your batch fits on
+  the GPU in a single chunk.
 * **Output arrays and lifetime:** After a host solve completes, cubie
   hands the host output arrays to the returned
   :class:`~cubie.batchsolving.solveresult.SolveResult`. Those arrays
-  remain intact for as long as you keep that result, so later solves
-  will not overwrite data you are still using.
+  remain intact for as long as you keep that result, so cubie will not
+  overwrite data you are still using on a later solve.
 * **Large batches and device-only runs:** If your batch is too large to
   fit on the GPU at once, cubie splits it along the run axis
   automatically. When you run a solve with ``on_device=True``, cubie

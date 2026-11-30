@@ -315,9 +315,11 @@ allocation, run-axis chunking, and host output lifetime.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>arr1</strong> – First array or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p><strong>arr2</strong> – Second array or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-<li><p><strong>check_type</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, also require matching dtypes.</p></li>
-<li><p><strong>shape_only</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, compare shape (and dtype if <code class="docutils literal notranslate"><span class="pre">check_type</span></code>)
-without comparing elements.</p></li>
+<li><p><strong>check_type</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie also checks that both arrays have the
+same dtype.</p></li>
+<li><p><strong>shape_only</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie compares only the shape (and dtype
+when <code class="docutils literal notranslate"><span class="pre">check_type</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>) without comparing
+elements.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -394,9 +396,9 @@ from a non-empty response.</p>
 <p>When <code class="docutils literal notranslate"><span class="pre">new_array</span></code> matches the slot dtype, cubie attaches it
 directly without copying and records its backing type. When its
 dtype differs, cubie casts it once into a new array. Because
-cubie reads attached input arrays when a solve runs, modifying
-a submitted array between solves changes what the next solve
-integrates.</p>
+cubie reads attached input arrays when you run a solve, if you
+modify a submitted array between solves, cubie uses the updated
+values on the next solve.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -404,8 +406,8 @@ integrates.</p>
 <span class="sig-name descname"><span class="pre">allocate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#BaseArrayManager.allocate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.allocate" title="Link to this definition"></a></dt>
 <dd><p>Queue GPU allocation requests for slots marked for update.</p>
 <p class="rubric">Notes</p>
-<p>Builds <code class="docutils literal notranslate"><span class="pre">ArrayRequest</span></code> objects for every slot queued for
-reallocation, drops each slot’s old device reference, and
+<p>Cubie builds an <code class="docutils literal notranslate"><span class="pre">ArrayRequest</span></code> for every slot queued for
+reallocation, drops each slot’s previous device reference, and
 submits the requests to the memory manager.</p>
 </dd></dl>
 
@@ -444,9 +446,9 @@ names to validate against.</p></li>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Mapping indicating whether each array exists on the target
-container and matches its expected shape. <code class="docutils literal notranslate"><span class="pre">None</span></code>
-dimensions in the configured shape accept any length, and
-zero-size arrays match when their rank agrees.</p>
+container and matches its expected shape. Cubie accepts any
+length for <code class="docutils literal notranslate"><span class="pre">None</span></code> dimensions and accepts zero-size arrays
+when their rank matches.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Dict[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a>]</p>
@@ -566,10 +568,10 @@ solve.</p>
 <span class="sig-name descname"><span class="pre">reclaim_or_release_loan</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#BaseArrayManager.reclaim_or_release_loan"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.reclaim_or_release_loan" title="Link to this definition"></a></dt>
 <dd><p>Reclaim loaned host buffers if <code class="docutils literal notranslate"><span class="pre">owner</span></code> was collected.</p>
 <p>When the loan owner is still alive, cubie drops the loan record
-so the owner keeps its arrays exclusively and the next transfer
-allocates fresh host buffers. When the owner has been garbage
-collected, cubie returns the buffers to their host slots for
-reuse.</p>
+so the owner keeps its arrays exclusively, and cubie allocates
+fresh host buffers on the next transfer. When the owner has
+been garbage collected, cubie returns the buffers to their host
+slots for reuse.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -588,9 +590,9 @@ reuse.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Requests are queued under this manager’s stream group so the
-memory manager can size and chunk all arrays in the group
-together when it processes the queue.</p>
+<p>Cubie queues each request under this manager’s stream group so
+the memory manager can size and chunk all arrays in that group
+together.</p>
 </dd></dl>
 
 <dl class="py method">

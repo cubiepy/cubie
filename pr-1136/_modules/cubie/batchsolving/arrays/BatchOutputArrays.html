@@ -401,7 +401,7 @@
 <span class="sd">        ----------</span>
 <span class="sd">        memory_type</span>
 <span class="sd">            Backing memory label applied to each slot (``"pinned"``,</span>
-<span class="sd">            ``"host"``, or ``"memmap"``). Defaults to ``"pinned"``.</span>
+<span class="sd">            ``"host"``, or ``"memmap"``); the default is ``"pinned"``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -445,7 +445,7 @@
 <span class="sd">    After a host solve completes, cubie hands the host output arrays to</span>
 <span class="sd">    the returned :class:`~cubie.batchsolving.solveresult.SolveResult`.</span>
 <span class="sd">    Those arrays remain intact for as long as you keep that result, so</span>
-<span class="sd">    later solves will not overwrite data you are still using.</span>
+<span class="sd">    cubie will not overwrite data you are still using on a later solve.</span>
 
 <span class="sd">    When you run a solve with ``on_device=True``</span>
 <span class="sd">    (``transfer_outputs=False``), cubie keeps the outputs on the GPU</span>
@@ -616,8 +616,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"OutputArrays"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create an ``OutputArrays`` manager configured from a solver.</span>
 
-<span class="sd">        Sets expected output array shapes from the solver without</span>
-<span class="sd">        allocating GPU buffers.</span>
+<span class="sd">        Cubie reads the expected output array shapes from</span>
+<span class="sd">        ``solver_instance`` without allocating GPU buffers.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -788,10 +788,9 @@
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        On chunk 0, cubie ensures host output buffers exist before</span>
-<span class="sd">        copying. Only outputs active for the current solve are</span>
-<span class="sd">        transferred; when cubie splits a batch into chunks, each</span>
-<span class="sd">        transfer writes the slice for ``chunk_index`` along the run</span>
-<span class="sd">        axis.</span>
+<span class="sd">        copying. Cubie transfers only the outputs active for the</span>
+<span class="sd">        current solve; when cubie splits a batch into chunks, cubie</span>
+<span class="sd">        writes the slice for ``chunk_index`` along the run axis.</span>
 <span class="sd">        """</span>
         <span class="n">from_</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">to_</span> <span class="o">=</span> <span class="p">[]</span>
@@ -838,13 +837,11 @@
 
 <span class="sd">        Because the host target may be a strided view (a chunk slice or</span>
 <span class="sd">        a memmap), cubie writes completed blocks through strided</span>
-<span class="sd">        assignment rather than flattening. ``staging_blocks`` supplies</span>
-<span class="sd">        the block pairs, and the watcher trims each buffer to the host</span>
-<span class="sd">        block's shape because the device array may have extra run-axis</span>
-<span class="sd">        padding on the final chunk. Each block is submitted to the</span>
-<span class="sd">        writeback watcher with its own event so the watcher copies it</span>
-<span class="sd">        into the host target and releases the buffer once the transfer</span>
-<span class="sd">        lands.</span>
+<span class="sd">        assignment rather than flattening. Cubie iterates over block</span>
+<span class="sd">        pairs from ``staging_blocks`` and submits each block with its</span>
+<span class="sd">        CUDA event to the writeback watcher, which trims any extra</span>
+<span class="sd">        run-axis padding, copies the data to the host target, and</span>
+<span class="sd">        releases the buffer once the transfer completes.</span>
 <span class="sd">        """</span>
         <span class="n">dtype</span> <span class="o">=</span> <span class="n">host_array</span><span class="o">.</span><span class="n">dtype</span>
         <span class="k">for</span> <span class="n">device_block</span><span class="p">,</span> <span class="n">host_block</span> <span class="ow">in</span> <span class="n">staging_blocks</span><span class="p">(</span>
@@ -881,7 +878,7 @@
 <div class="viewcode-block" id="OutputArrays.wait_pending">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.wait_pending">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">wait_pending</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Wait for pending staged host writebacks to finish.</span>
+<span class="w">        </span><span class="sd">"""Wait for pending background host output copies to finish.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -890,9 +887,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Waits only for background writeback tasks from staged</span>
-<span class="sd">        transfers. Synchronize the CUDA stream separately to wait for</span>
-<span class="sd">        direct pinned transfers.</span>
+<span class="sd">        Cubie waits only for background host copies here. If you also</span>
+<span class="sd">        want to wait for direct GPU stream copies, you should</span>
+<span class="sd">        synchronise the CUDA stream separately.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 

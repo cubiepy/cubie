@@ -337,8 +337,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">DeviceNDArrayBase</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Yield contiguous ``(device_block, host_block)`` slice pairs.</span>
 
-<span class="sd">    Cuts along the leading axis over the extent shared by both arrays</span>
-<span class="sd">    so each block fits within ``budget_bytes``, descending into</span>
+<span class="sd">    Cubie cuts along the leading axis over the extent shared by both</span>
+<span class="sd">    arrays so each block fits within ``budget_bytes``, descending into</span>
 <span class="sd">    individual rows when a single row exceeds ``budget_bytes``.</span>
 
 <span class="sd">    Parameters</span>
@@ -398,8 +398,8 @@
 <span class="sd">    is_chunked</span>
 <span class="sd">        Whether cubie may split this array along the ``"run"`` axis.</span>
 <span class="sd">    array</span>
-<span class="sd">        Initial array reference, or ``None`` to start with a</span>
-<span class="sd">        placeholder array of zeros.</span>
+<span class="sd">        Array slot attribute (defaults to ``None``); cubie attaches</span>
+<span class="sd">        backing arrays through the :attr:`array` property.</span>
 <span class="sd">    chunked_shape</span>
 <span class="sd">        Per-chunk array shape assigned after GPU allocation, or</span>
 <span class="sd">        ``None``.</span>
@@ -1029,9 +1029,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Requests are queued under this manager's stream group so the</span>
-<span class="sd">        memory manager can size and chunk all arrays in the group</span>
-<span class="sd">        together when it processes the queue.</span>
+<span class="sd">        Cubie queues each request under this manager's stream group so</span>
+<span class="sd">        the memory manager can size and chunk all arrays in that group</span>
+<span class="sd">        together.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">queue_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">)</span></div>
 
@@ -1067,10 +1067,12 @@
 <span class="sd">        arr2</span>
 <span class="sd">            Second array or ``None``.</span>
 <span class="sd">        check_type</span>
-<span class="sd">            When ``True``, also require matching dtypes.</span>
+<span class="sd">            When ``True``, cubie also checks that both arrays have the</span>
+<span class="sd">            same dtype.</span>
 <span class="sd">        shape_only</span>
-<span class="sd">            When ``True``, compare shape (and dtype if ``check_type``)</span>
-<span class="sd">            without comparing elements.</span>
+<span class="sd">            When ``True``, cubie compares only the shape (and dtype</span>
+<span class="sd">            when ``check_type`` is ``True``) without comparing</span>
+<span class="sd">            elements.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1163,9 +1165,9 @@
 <span class="sd">        -------</span>
 <span class="sd">        Dict[str, bool]</span>
 <span class="sd">            Mapping indicating whether each array exists on the target</span>
-<span class="sd">            container and matches its expected shape. ``None``</span>
-<span class="sd">            dimensions in the configured shape accept any length, and</span>
-<span class="sd">            zero-size arrays match when their rank agrees.</span>
+<span class="sd">            container and matches its expected shape. Cubie accepts any</span>
+<span class="sd">            length for ``None`` dimensions and accepts zero-size arrays</span>
+<span class="sd">            when their rank matches.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1290,9 +1292,9 @@
 <span class="sd">        When ``new_array`` matches the slot dtype, cubie attaches it</span>
 <span class="sd">        directly without copying and records its backing type. When its</span>
 <span class="sd">        dtype differs, cubie casts it once into a new array. Because</span>
-<span class="sd">        cubie reads attached input arrays when a solve runs, modifying</span>
-<span class="sd">        a submitted array between solves changes what the next solve</span>
-<span class="sd">        integrates.</span>
+<span class="sd">        cubie reads attached input arrays when you run a solve, if you</span>
+<span class="sd">        modify a submitted array between solves, cubie uses the updated</span>
+<span class="sd">        values on the next solve.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">new_array</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"New array is None"</span><span class="p">)</span>
@@ -1363,10 +1365,10 @@
 <span class="w">        </span><span class="sd">"""Reclaim loaned host buffers if ``owner`` was collected.</span>
 
 <span class="sd">        When the loan owner is still alive, cubie drops the loan record</span>
-<span class="sd">        so the owner keeps its arrays exclusively and the next transfer</span>
-<span class="sd">        allocates fresh host buffers. When the owner has been garbage</span>
-<span class="sd">        collected, cubie returns the buffers to their host slots for</span>
-<span class="sd">        reuse.</span>
+<span class="sd">        so the owner keeps its arrays exclusively, and cubie allocates</span>
+<span class="sd">        fresh host buffers on the next transfer. When the owner has</span>
+<span class="sd">        been garbage collected, cubie returns the buffers to their host</span>
+<span class="sd">        slots for reuse.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loan</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -1460,8 +1462,8 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Builds ``ArrayRequest`` objects for every slot queued for</span>
-<span class="sd">        reallocation, drops each slot's old device reference, and</span>
+<span class="sd">        Cubie builds an ``ArrayRequest`` for every slot queued for</span>
+<span class="sd">        reallocation, drops each slot's previous device reference, and</span>
 <span class="sd">        submits the requests to the memory manager.</span>
 <span class="sd">        """</span>
         <span class="n">requests</span> <span class="o">=</span> <span class="p">{}</span>

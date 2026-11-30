@@ -370,7 +370,7 @@
 <span class="sd">        ----------</span>
 <span class="sd">        memory_type</span>
 <span class="sd">            Backing memory label applied to each slot (``"pinned"``,</span>
-<span class="sd">            ``"host"``, or ``"memmap"``). Defaults to ``"pinned"``.</span>
+<span class="sd">            ``"host"``, or ``"memmap"``); the default is ``"pinned"``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -414,13 +414,14 @@
 <span class="sd">    shape and precision, cubie reads from it directly without making a</span>
 <span class="sd">    copy. If the dtype, memory layout, or shape does not match, cubie</span>
 <span class="sd">    copies or casts the array before solving. Because cubie reads from</span>
-<span class="sd">    your attached input arrays when a solve runs, modifying an array</span>
-<span class="sd">    you already passed changes what the next solve integrates.</span>
+<span class="sd">    your attached input arrays when you run a solve, if you modify an</span>
+<span class="sd">    array you already passed, cubie uses the updated values on the next</span>
+<span class="sd">    solve.</span>
 
 <span class="sd">    When you pass a CUDA device array whose shape and dtype match the</span>
 <span class="sd">    solver's expectations, cubie runs on it directly on the GPU without</span>
-<span class="sd">    copying from the host. Device inputs require the batch to fit on</span>
-<span class="sd">    the GPU in a single chunk.</span>
+<span class="sd">    copying from the host. You can use device inputs only when your</span>
+<span class="sd">    batch fits on the GPU in a single chunk.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -524,8 +525,9 @@
 
 <span class="sd">        When you pass a CUDA device array, cubie attaches it directly</span>
 <span class="sd">        as the kernel input without allocating a managed device buffer</span>
-<span class="sd">        or copying from the host. Supplying a slot's own managed device</span>
-<span class="sd">        buffer back leaves it in place without re-uploading.</span>
+<span class="sd">        or copying from the host. If you pass a slot's own managed</span>
+<span class="sd">        device buffer back, cubie leaves it in place without</span>
+<span class="sd">        re-uploading it.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">update_from_solver</span><span class="p">(</span><span class="n">solver_instance</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fast_path_update</span><span class="p">(</span>
@@ -658,8 +660,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the initial-value array used in the last run.</span>
 
-<span class="sd">        Returns the caller's CUDA device array when initial values were</span>
-<span class="sd">        supplied on the device, or the host array otherwise.</span>
+<span class="sd">        When you pass initial values as a CUDA device array, cubie</span>
+<span class="sd">        returns that device array; otherwise cubie returns the host</span>
+<span class="sd">        array.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="s2">"initial_values"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">initial_values</span><span class="o">.</span><span class="n">array</span>
@@ -669,8 +672,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the parameter array used in the last run.</span>
 
-<span class="sd">        Returns the caller's CUDA device array when parameters were</span>
-<span class="sd">        supplied on the device, or the host array otherwise.</span>
+<span class="sd">        When you pass parameters as a CUDA device array, cubie returns</span>
+<span class="sd">        that device array; otherwise cubie returns the host array.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="s2">"parameters"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">array</span>
@@ -706,9 +709,9 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"InputArrays"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create an ``InputArrays`` manager configured from a solver.</span>
 
-<span class="sd">        Imports expected shapes for initial values, parameters, and</span>
-<span class="sd">        driver coefficients from the solver without allocating GPU</span>
-<span class="sd">        buffers.</span>
+<span class="sd">        Cubie reads the expected shapes for initial values, parameters,</span>
+<span class="sd">        and driver coefficients from ``solver_instance`` without</span>
+<span class="sd">        allocating GPU buffers.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -793,8 +796,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Skips empty host arrays. When cubie splits a batch into chunks,</span>
-<span class="sd">        copies the slice for ``chunk_index`` along the run axis.</span>
+<span class="sd">        Cubie skips empty host arrays. When cubie splits a batch into</span>
+<span class="sd">        chunks, cubie copies only the slice for ``chunk_index`` along</span>
+<span class="sd">        the run axis.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">stream</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">stream</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">get_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
@@ -846,13 +850,12 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Stage one non-pinned input through pooled pinned buffers.</span>
 
-<span class="sd">        The host source may be a strided view (a chunk slice or a</span>
-<span class="sd">        memmap) whose run extent is smaller than the device array's on</span>
-<span class="sd">        the final chunk, so each block is copied into its buffer with</span>
-<span class="sd">        shape-aware indexing; a flat copy would misalign the runs.</span>
-<span class="sd">        Blocks come from ``staging_blocks``. Each block's buffer is</span>
-<span class="sd">        handed to the transfer watcher with its own event, so it</span>
-<span class="sd">        returns to the pool as soon as its copy lands on the device.</span>
+<span class="sd">        Because a chunk slice or memmap view can have fewer runs than</span>
+<span class="sd">        the device array on the final chunk, cubie copies each block</span>
+<span class="sd">        from ``staging_blocks`` with shape-aware indexing rather than</span>
+<span class="sd">        flattening. Cubie submits each block and its CUDA event to the</span>
+<span class="sd">        transfer watcher, which releases the buffer back to the pool</span>
+<span class="sd">        once the copy finishes.</span>
 <span class="sd">        """</span>
         <span class="n">dtype</span> <span class="o">=</span> <span class="n">host_array</span><span class="o">.</span><span class="n">dtype</span>
         <span class="k">for</span> <span class="n">device_block</span><span class="p">,</span> <span class="n">host_block</span> <span class="ow">in</span> <span class="n">staging_blocks</span><span class="p">(</span>
@@ -891,7 +894,7 @@
 <div class="viewcode-block" id="InputArrays.wait_pending">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.wait_pending">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">wait_pending</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Wait for pending staged transfer releases to finish.</span>
+<span class="w">        </span><span class="sd">"""Wait for pending background input copies to finish.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -900,8 +903,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Waits only for background staging-buffer releases. Synchronize</span>
-<span class="sd">        the CUDA stream separately to wait for direct pinned transfers.</span>
+<span class="sd">        Cubie waits only for background copies here. If you also want</span>
+<span class="sd">        to wait for direct GPU stream copies, you should synchronise</span>
+<span class="sd">        the CUDA stream separately.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_transfer_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 
