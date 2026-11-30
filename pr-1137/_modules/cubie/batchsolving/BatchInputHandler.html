@@ -277,26 +277,26 @@
 <span class="sd">sets the system's swept parameters and fixed values to match it, and</span>
 <span class="sd">returns the values that vary between runs:</span>
 
-<span class="sd">- For a dict, the handler compiles in every entry that holds one value</span>
-<span class="sd">  and sweeps the others. Parameters left out keep their defaults.</span>
-<span class="sd">- For an array with a row for every parameter, the handler compiles in</span>
-<span class="sd">  every row that holds one value and sweeps the others.</span>
-<span class="sd">- For an array with a row per currently swept parameter, the handler</span>
-<span class="sd">  keeps those parameters swept, compiles every other parameter in at its</span>
+<span class="sd">- For a dict, cubie compiles in every entry that holds one value and</span>
+<span class="sd">  sweeps the others. Parameters left out keep their defaults.</span>
+<span class="sd">- For an array with a row for every parameter, cubie compiles in every</span>
+<span class="sd">  row that holds one value and sweeps the others.</span>
+<span class="sd">- For an array with a row per currently swept parameter, cubie keeps</span>
+<span class="sd">  those parameters swept, compiles every other parameter in at its</span>
 <span class="sd">  default and takes the rows as the batch values.</span>
-<span class="sd">- For a 1D array while the system sweeps one parameter, the handler</span>
-<span class="sd">  takes each value as one run of that parameter. It raises</span>
-<span class="sd">  ``ValueError`` for a 1D array the same length as the total number of</span>
-<span class="sd">  parameters in the system, because it cannot tell whether you meant</span>
-<span class="sd">  one run or a sweep.</span>
-<span class="sd">- With ``fix_constant_parameters=False``, the handler sweeps every dict</span>
-<span class="sd">  entry and every row of a full-height array.</span>
-<span class="sd">- For ``None``, an empty dict, or an empty 1D array, the handler</span>
-<span class="sd">  compiles every parameter in at its default.</span>
+<span class="sd">- For a 1D array while the system sweeps one parameter, cubie takes</span>
+<span class="sd">  each value as one run of that parameter. Cubie raises ``ValueError``</span>
+<span class="sd">  for a 1D array the same length as the total number of parameters in</span>
+<span class="sd">  the system, because it cannot tell whether you meant one run or a</span>
+<span class="sd">  sweep.</span>
+<span class="sd">- With ``fix_constant_parameters=False``, cubie sweeps every dict entry</span>
+<span class="sd">  and every row of a full-height array.</span>
+<span class="sd">- For ``None``, an empty dict, or an empty 1D array, cubie compiles</span>
+<span class="sd">  every parameter in at its default.</span>
 
-<span class="sd">The handler raises ``ValueError`` for an array of any other height. It</span>
-<span class="sd">sets the system's parameters before it builds the arrays, because a</span>
-<span class="sd">fixed value can change which states the equations keep.</span>
+<span class="sd">Cubie raises ``ValueError`` for an array of any other height, and sets</span>
+<span class="sd">the system's parameters before building the arrays because a fixed</span>
+<span class="sd">value can change which states the equations keep.</span>
 <span class="sd">``BatchInputHandler.__call__`` builds the arrays from three arguments:</span>
 
 <span class="sd">``states``</span>
@@ -304,9 +304,9 @@
 <span class="sd">    inputs override defaults for every run, while two-dimensional inputs</span>
 <span class="sd">    are treated as pre-built grids in (variable, run) format.</span>
 <span class="sd">``params``</span>
-<span class="sd">    Mapping or array of values for the swept parameters. The handler</span>
-<span class="sd">    reads them as it reads ``states``, except that it takes each value</span>
-<span class="sd">    of a 1D array as one run when the system sweeps one parameter.</span>
+<span class="sd">    Mapping or array of values for the swept parameters. Cubie reads</span>
+<span class="sd">    them as it reads ``states``, except that it takes each value of a</span>
+<span class="sd">    1D array as one run when the system sweeps one parameter.</span>
 <span class="sd">``kind``</span>
 <span class="sd">    Controls how inputs are combined. ``"combinatorial"`` builds the</span>
 <span class="sd">    Cartesian product, while ``"verbatim"`` preserves column-wise groupings.</span>
@@ -801,16 +801,16 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    system</span>
-<span class="sd">        The system the handler sets the swept parameters of and reads</span>
-<span class="sd">        the defaults from.</span>
+<span class="sd">        The system whose swept parameters cubie sets and whose defaults</span>
+<span class="sd">        cubie reads.</span>
 <span class="sd">    memory_manager</span>
 <span class="sd">        Manager that allocates materialised input arrays.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    system</span>
-<span class="sd">        The system the handler sets the swept parameters of and reads</span>
-<span class="sd">        the defaults from.</span>
+<span class="sd">        The system whose swept parameters cubie sets and whose defaults</span>
+<span class="sd">        cubie reads.</span>
 <span class="sd">    precision</span>
 <span class="sd">        Floating-point precision for returned arrays.</span>
 <span class="sd">    memory_manager</span>
@@ -878,9 +878,9 @@
 <span class="sd">            every combination of dict values, while ``"verbatim"``</span>
 <span class="sd">            pairs them run for run.</span>
 <span class="sd">        fix_constant_parameters</span>
-<span class="sd">            When ``True`` (default), compile in every dict entry and</span>
-<span class="sd">            every row of a full-height parameter array that holds one</span>
-<span class="sd">            value. When ``False``, sweep them instead.</span>
+<span class="sd">            When ``True`` (default), cubie compiles in every dict entry</span>
+<span class="sd">            and every row of a full-height parameter array that holds</span>
+<span class="sd">            one value. When ``False``, cubie sweeps them instead.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -896,9 +896,10 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        If you already have (variable, run) arrays, pass both inputs as</span>
-<span class="sd">        arrays to skip grid construction. To build a Cartesian product,</span>
-<span class="sd">        pass dict inputs with ``kind="combinatorial"``.</span>
+<span class="sd">        If you already have (variable, run) arrays, you can pass both</span>
+<span class="sd">        inputs as arrays to skip grid construction. To build a</span>
+<span class="sd">        Cartesian product, you can pass dict inputs with</span>
+<span class="sd">        ``kind="combinatorial"``.</span>
 
 <span class="sd">        Device arrays are used as prebuilt (variable, run) grids with</span>
 <span class="sd">        no processing; they must already match the system precision</span>
@@ -936,9 +937,9 @@
 <span class="sd">        parameters</span>
 <span class="sd">            A dict, a host or device array, or ``None``.</span>
 <span class="sd">        fix_constant_parameters</span>
-<span class="sd">            When ``True`` (default), compile in every dict entry and</span>
-<span class="sd">            every row of a full-height host array that holds one value.</span>
-<span class="sd">            When ``False``, sweep them instead.</span>
+<span class="sd">            When ``True`` (default), cubie compiles in every dict entry</span>
+<span class="sd">            and every row of a full-height host array that holds one</span>
+<span class="sd">            value. When ``False``, cubie sweeps them instead.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -951,10 +952,10 @@
 <span class="sd">        ValueError</span>
 <span class="sd">            If an array's row count matches neither the swept</span>
 <span class="sd">            parameters nor every parameter, or it has more than two</span>
-<span class="sd">            dimensions. Also if the system sweeps one parameter and you</span>
+<span class="sd">            dimensions, or if the system sweeps one parameter and you</span>
 <span class="sd">            pass a 1D array with the same number of values as the</span>
-<span class="sd">            system has parameters, because the handler cannot tell one</span>
-<span class="sd">            run from a sweep.</span>
+<span class="sd">            system has parameters (because cubie cannot tell one run</span>
+<span class="sd">            from a sweep).</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">precision</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">precision</span>
         <span class="n">system</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">system</span>

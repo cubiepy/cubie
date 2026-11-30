@@ -285,12 +285,12 @@ toolkit included: <code class="docutils literal notranslate"><span class="pre">p
 <section id="failed-runs">
 <h2>Failed Runs<a class="headerlink" href="#failed-runs" title="Link to this heading"></a></h2>
 <p>When a run fails, cubie stops integrating it, fills its output with NaN,
-and records why in <code class="docutils literal notranslate"><span class="pre">result.status_messages</span></code>. Look up the failed run’s
-index in that dict to see the status codes cubie set for it; cubie can
-set more than one for a run. In an adaptive solve, cubie retries a failed
-implicit solve with a smaller step, so you will usually see the Newton and
-linear-solver codes together with <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code>. In a fixed-step
-solve, cubie ends the run at the first failed step.</p>
+and records why in <code class="docutils literal notranslate"><span class="pre">result.status_messages</span></code>. You can look up the failed
+run’s index in that dict to see the status codes cubie set for it; cubie
+can set more than one for a run. In an adaptive solve, cubie retries a
+failed implicit solve with a smaller step, so you will usually see the
+Newton and linear-solver codes together with <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code>. In a
+fixed-step solve, cubie ends the run at the first failed step.</p>
 <section id="step-too-small">
 <h3><code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code><a class="headerlink" href="#step-too-small" title="Link to this heading"></a></h3>
 <p>Cubie needed a step smaller than <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> to meet your tolerances.</p>
@@ -302,7 +302,7 @@ solve, cubie ends the run at the first failed step.</p>
 <li><p>Loosen <code class="docutils literal notranslate"><span class="pre">rtol</span></code> and <code class="docutils literal notranslate"><span class="pre">atol</span></code>; see <a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p></li>
 <li><p>Use double precision for tolerances much below <code class="docutils literal notranslate"><span class="pre">1e-6</span></code>. In single
 precision, cubie works with about seven significant digits, so it cannot
-meet tighter tolerances. Pass <code class="docutils literal notranslate"><span class="pre">precision=np.float64</span></code> to
+meet tighter tolerances; you can pass <code class="docutils literal notranslate"><span class="pre">precision=np.float64</span></code> to
 <code class="docutils literal notranslate"><span class="pre">create_ODE_system</span></code>, or to <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code> when you give it the equations
 directly.</p></li>
 </ul>
@@ -348,9 +348,9 @@ settings.</p>
 <section id="bicgstab-breakdown">
 <h3><code class="docutils literal notranslate"><span class="pre">BICGSTAB_BREAKDOWN</span></code><a class="headerlink" href="#bicgstab-breakdown" title="Link to this heading"></a></h3>
 <p>Cubie stopped a BiCGSTAB linear solve before it converged, because of a
-numerical breakdown in BiCGSTAB. Use a different
-<code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code>, such as <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>; see
-<a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p>
+numerical breakdown in BiCGSTAB. You can switch to a different
+<code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code>, such as <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> (see
+<a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>).</p>
 </section>
 <section id="dae-initialisation-failed">
 <h3><code class="docutils literal notranslate"><span class="pre">DAE_INITIALISATION_FAILED</span></code><a class="headerlink" href="#dae-initialisation-failed" title="Link to this heading"></a></h3>

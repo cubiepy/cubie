@@ -377,12 +377,14 @@
 <span class="sd">            State names, indices, or a mix of both. ``None`` returns all state</span>
 <span class="sd">            indices.</span>
 <span class="sd">        silent</span>
-<span class="sd">            If ``True``, suppresses warnings for unrecognized keys or indices.</span>
+<span class="sd">            When ``True``, cubie suppresses warnings for unrecognized</span>
+<span class="sd">            keys or indices.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ndarray</span>
-<span class="sd">            Array of integer indices corresponding to the provided identifiers.</span>
+<span class="sd">            Array of integer indices corresponding to the provided</span>
+<span class="sd">            identifiers.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">keys_or_indices</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">keys_or_indices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">names</span>
@@ -403,11 +405,11 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        keys_or_indices</span>
-<span class="sd">            Observable names, indices, or a mix of both. ``None`` returns all</span>
-<span class="sd">            observable indices.</span>
+<span class="sd">            Observable names, indices, or a mix of both. ``None``</span>
+<span class="sd">            returns all observable indices.</span>
 <span class="sd">        silent</span>
-<span class="sd">            If ``True``, suppress warnings for unrecognized keys or</span>
-<span class="sd">            indices.</span>
+<span class="sd">            When ``True``, cubie suppresses warnings for unrecognized</span>
+<span class="sd">            keys or indices.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -434,7 +436,8 @@
 <span class="sd">        keys_or_indices</span>
 <span class="sd">            Parameter names, indices, or a mix of both.</span>
 <span class="sd">        silent</span>
-<span class="sd">            If ``True``, suppresses warnings for unrecognized keys or indices.</span>
+<span class="sd">            When ``True``, cubie suppresses warnings for unrecognized</span>
+<span class="sd">            keys or indices.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -474,8 +477,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        indices</span>
-<span class="sd">            A 1D array of state indices.</span>
-<span class="sd">            If ``None``, return all state labels.</span>
+<span class="sd">            A 1D array of state indices. When ``None``, cubie returns</span>
+<span class="sd">            all state labels.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -497,8 +500,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        indices</span>
-<span class="sd">            A 1D array of observable indices.</span>
-<span class="sd">            If ``None``, return all observable labels.</span>
+<span class="sd">            A 1D array of observable indices. When ``None``, cubie</span>
+<span class="sd">            returns all observable labels.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -518,8 +521,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        indices</span>
-<span class="sd">            A 1D array of parameter indices.</span>
-<span class="sd">            If ``None``, return all parameter labels.</span>
+<span class="sd">            A 1D array of parameter indices. When ``None``, cubie</span>
+<span class="sd">            returns all parameter labels.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -543,11 +546,13 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        labels</span>
-<span class="sd">            Variable names that may be states or observables. If ``None``,</span>
-<span class="sd">            returns ``(None, None)`` to signal "use defaults". If empty</span>
-<span class="sd">            list, returns empty arrays for both.</span>
+<span class="sd">            Variable names that may be states or observables. When</span>
+<span class="sd">            ``None``, cubie returns ``(None, None)`` to signal "use</span>
+<span class="sd">            defaults". With an empty list, cubie returns empty arrays</span>
+<span class="sd">            for both.</span>
 <span class="sd">        silent</span>
-<span class="sd">            If ``True``, suppresses errors for unrecognized labels.</span>
+<span class="sd">            When ``True``, cubie suppresses errors for unrecognized</span>
+<span class="sd">            labels.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

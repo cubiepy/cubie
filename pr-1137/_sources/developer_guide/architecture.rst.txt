@@ -20,7 +20,9 @@ ownership hierarchy::
            ├── IVPLoop  (CUDAFactory)
            ├── OutputFunctions  (CUDAFactory)
            ├── Algorithm step (e.g. ERKStep, FIRKStep)  (CUDAFactory)
-           └── Controller (PI, PID, Gustafsson)  (CUDAFactory)
+           ├── Controller (I, PI, PID, Gustafsson, fixed)  (CUDAFactory)
+           ├── DAEInitialiser  (CUDAFactory)
+           └── StartingStepEstimator  (CUDAFactory)
 
 :class:`~cubie.Solver` is the plain Python entry point that resolves
 user settings, builds input grids and returns results. Every

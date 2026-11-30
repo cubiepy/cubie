@@ -415,7 +415,7 @@ and sets <code class="docutils literal notranslate"><span class="pre">STEP_TOO_S
 mean of <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> when the state or its derivative
 has a norm of <code class="docutils literal notranslate"><span class="pre">starting_step_zero_norm</span></code> or less. Cubie caps the
 refined estimate at <code class="docutils literal notranslate"><span class="pre">starting_step_max_growth</span></code> times that first
-guess. If you want a smaller starting step estimate, lower
+guess. If you want a smaller starting step estimate, you can lower
 <code class="docutils literal notranslate"><span class="pre">starting_step_target</span></code>.</p>
 <ul class="simple">
 <li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">starting_step_state_fraction=0.01</span></code>,
@@ -438,7 +438,8 @@ error estimate)</p></li>
 </dd>
 </dl>
 <p>Cubie sets its own defaults for the options below per algorithm, so
-treat them as expert tuning.</p>
+you can leave them unset unless you are tuning a method for your
+problem.</p>
 <p><strong>min_step_shrink</strong> / <strong>max_step_growth</strong> — bounds on how much cubie changes the step size from one step to the next.</p>
 <blockquote>
 <div><ul class="simple">
@@ -485,7 +486,7 @@ divides the exponents by <code class="docutils literal notranslate"><span class=
 Newton solve takes more iterations than this. Cubie doesn’t stop
 the Newton solve at this count.</p>
 <ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">20</span></code></p></li>
+<li><p>Default: <code class="docutils literal notranslate"><span class="pre">5</span></code></p></li>
 </ul>
 </dd>
 </dl>
@@ -591,10 +592,10 @@ system and algorithm. Cubie rejects <code class="docutils literal notranslate"><
 </dd>
 <dt><strong>preconditioner_order</strong> — the number of terms in the preconditioner’s series.</dt><dd><p>Cubie computes one Jacobian product per term each time it applies
 the preconditioner. Extra terms save linear iterations only while
-the series converges, so use a low order on a system with large
-off-diagonal Jacobian entries. If you choose <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, set
-<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> to at least <code class="docutils literal notranslate"><span class="pre">1</span></code>. With <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> at
-order <code class="docutils literal notranslate"><span class="pre">0</span></code>, cubie performs a plain diagonal solve.</p>
+the series converges, so you should use a low order on a system with
+large off-diagonal Jacobian entries. If you choose <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>,
+you need to set <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> to at least <code class="docutils literal notranslate"><span class="pre">1</span></code>. With
+<code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> at order <code class="docutils literal notranslate"><span class="pre">0</span></code>, cubie performs a plain diagonal solve.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">2</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">0</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code></p></li>
 </ul>
@@ -709,12 +710,12 @@ or <code class="docutils literal notranslate"><span class="pre">&quot;liveness_a
 you haven’t set it</p></li>
 </ul>
 </dd>
-<dt><strong>nsz</strong> / <strong>contract</strong> / <strong>arcp</strong> / <strong>afn</strong> / <strong>reassoc</strong> / <strong>ftz</strong> — the compiler’s fast-math flags.</dt><dd><p>Enable <code class="docutils literal notranslate"><span class="pre">nsz</span></code> to let the compiler ignore the sign of zero,
-<code class="docutils literal notranslate"><span class="pre">contract</span></code> to let it fuse multiplies and adds, <code class="docutils literal notranslate"><span class="pre">arcp</span></code> to let it
+<dt><strong>nsz</strong> / <strong>contract</strong> / <strong>arcp</strong> / <strong>afn</strong> / <strong>reassoc</strong> / <strong>ftz</strong> — the compiler’s fast-math flags.</dt><dd><p>When enabled, <code class="docutils literal notranslate"><span class="pre">nsz</span></code> lets the compiler ignore the sign of zero,
+<code class="docutils literal notranslate"><span class="pre">contract</span></code> lets it fuse multiplies and adds, <code class="docutils literal notranslate"><span class="pre">arcp</span></code> lets it
 replace a division with a multiplication by the reciprocal, <code class="docutils literal notranslate"><span class="pre">afn</span></code>
-to let it use approximate <code class="docutils literal notranslate"><span class="pre">log</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code> and <code class="docutils literal notranslate"><span class="pre">pow</span></code>, <code class="docutils literal notranslate"><span class="pre">reassoc</span></code>
-to let it regroup chains of additions and multiplications, and
-<code class="docutils literal notranslate"><span class="pre">ftz</span></code> to let it flush subnormal numbers to zero.</p>
+lets it use approximate <code class="docutils literal notranslate"><span class="pre">log</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code> and <code class="docutils literal notranslate"><span class="pre">pow</span></code>, <code class="docutils literal notranslate"><span class="pre">reassoc</span></code>
+lets it regroup chains of additions and multiplications, and <code class="docutils literal notranslate"><span class="pre">ftz</span></code>
+lets it flush subnormal numbers to zero.</p>
 <ul class="simple">
 <li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">reassoc=False</span></code>; every other flag <code class="docutils literal notranslate"><span class="pre">True</span></code></p></li>
 </ul>
@@ -783,12 +784,12 @@ location.</p>
 <p>See <a class="reference internal" href="../advanced/memory.html"><span class="doc">GPU Memory Management</span></a> and
 <a class="reference internal" href="../advanced/caching.html"><span class="doc">Caching and Recompilation</span></a> for these options.</p>
 <dl class="simple">
-<dt><strong>mem_proportion</strong> — the share of VRAM this solver may use.</dt><dd><p>You can pass a number between <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0</span></code>. Proportions are
-enforced when the memory manager is in <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode (call
-<code class="docutils literal notranslate"><span class="pre">cubie.default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>, which applies to
-every solver sharing <code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code>). With <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie puts
-the solver in the automatic pool and divides the remaining VRAM
-equally between the solvers in that pool.</p>
+<dt><strong>mem_proportion</strong> — the share of VRAM this solver may use.</dt><dd><p>You can pass a number between <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0</span></code>. Cubie enforces
+proportions when the memory manager is in <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode (you can
+switch modes with <code class="docutils literal notranslate"><span class="pre">cubie.default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>,
+which applies to every solver sharing <code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code>). With
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie puts the solver in the automatic pool and divides
+the remaining VRAM equally between the solvers in that pool.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">None</span></code></p></li>
 </ul>
@@ -819,7 +820,7 @@ the shared cache root if you haven’t set it</p></li>
 </ul>
 </div></blockquote>
 <dl class="simple">
-<dt><strong>max_cache_entries</strong> — the number of compiled kernels cubie keeps in each cache directory before it removes the least recently used one.</dt><dd><p>Set it to <code class="docutils literal notranslate"><span class="pre">0</span></code> to keep every kernel.</p>
+<dt><strong>max_cache_entries</strong> — the number of compiled kernels cubie keeps in each cache directory before it removes the least recently used one.</dt><dd><p>When set to <code class="docutils literal notranslate"><span class="pre">0</span></code>, cubie keeps every kernel.</p>
 <ul class="simple">
 <li><p>Default: the <code class="docutils literal notranslate"><span class="pre">CUBIE_MAX_CACHE_ENTRIES</span></code> environment variable, or
 <code class="docutils literal notranslate"><span class="pre">0</span></code> if you haven’t set it</p></li>

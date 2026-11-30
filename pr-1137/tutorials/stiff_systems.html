@@ -367,8 +367,9 @@ need attention.</p>
 <h2>Step 4: Add a forcing signal (driver)<a class="headerlink" href="#step-4-add-a-forcing-signal-driver" title="Link to this heading"></a></h2>
 <p>Real experiments force their systems. A <em>driver</em> is a time-dependent
 input; here we drive the oscillator with a sampled signal, as if
-replaying a measurement. Pass a <code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code> mapping
-each driver name to its array of samples, along with the sample times:</p>
+replaying a measurement. You can pass a <code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code>
+mapping each driver name to its array of samples, along with the sample
+times:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">forced</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    dx = v</span>

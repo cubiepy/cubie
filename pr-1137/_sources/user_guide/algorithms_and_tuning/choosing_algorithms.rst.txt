@@ -2,7 +2,7 @@ Choosing an Algorithm
 =====================
 
 CuBIE ships several integration algorithm families.  This page helps you
-pick the right one.  Pass the algorithm name as ``method=`` to
+pick the right one.  You pass the algorithm name as ``method=`` to
 :func:`~cubie.solve_ivp` or ``algorithm=`` to :class:`~cubie.Solver`;
 names are case-insensitive.
 

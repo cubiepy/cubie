@@ -445,29 +445,25 @@ you save.</p>
 <p>Cubie returns each output in the <code class="docutils literal notranslate"><span class="pre">SolveResult</span></code> as a NumPy array, indexed
 by time (or summary window) first, then variable, then run:</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">state</span></code> and <code class="docutils literal notranslate"><span class="pre">observables</span></code></dt><dd><p>The state and observable trajectories. When <code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code> is also in
-<code class="docutils literal notranslate"><span class="pre">output_types</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code> includes a trailing time column; use
-<code class="docutils literal notranslate"><span class="pre">time_domain_array</span></code> when you want the state and observable values
-without the time column.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">state</span></code> and <code class="docutils literal notranslate"><span class="pre">observables</span></code></dt><dd><p>The state and observable trajectories.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">time_domain_array</span></code></dt><dd><p>The states (without the time column) followed by the observables, in
-one array. Read <code class="docutils literal notranslate"><span class="pre">time_domain_legend</span></code> for the label of each variable
-index.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">time_domain_array</span></code></dt><dd><p>The states followed by the observables, in one array. You can read
+<code class="docutils literal notranslate"><span class="pre">time_domain_legend</span></code> for the label of each variable index.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">time</span></code></dt><dd><p>The time of each saved point, one column per run.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">summaries_array</span></code></dt><dd><p>Every summary metric, one row per summary window. Read
+<dt><code class="docutils literal notranslate"><span class="pre">summaries_array</span></code></dt><dd><p>Every summary metric, one row per summary window. You can read
 <code class="docutils literal notranslate"><span class="pre">summaries_legend</span></code> for the label of each summary index, such as
 <code class="docutils literal notranslate"><span class="pre">&quot;x</span> <span class="pre">mean&quot;</span></code>.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">iteration_counters</span></code></dt><dd><p>The solver work between saved points, as described above.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">status_codes</span></code> and <code class="docutils literal notranslate"><span class="pre">status_messages</span></code></dt><dd><p>One status word per run, <code class="docutils literal notranslate"><span class="pre">0</span></code> for success. Look up a failed run’s
-index in <code class="docutils literal notranslate"><span class="pre">status_messages</span></code> to see the names of its status codes; see
-<a class="reference internal" href="../../troubleshooting.html"><span class="doc">Troubleshooting</span></a>.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">status_codes</span></code> and <code class="docutils literal notranslate"><span class="pre">status_messages</span></code></dt><dd><p>One status word per run, <code class="docutils literal notranslate"><span class="pre">0</span></code> for success. You can look up a failed
+run’s index in <code class="docutils literal notranslate"><span class="pre">status_messages</span></code> to see the names of its status
+codes; see <a class="reference internal" href="../../troubleshooting.html"><span class="doc">Troubleshooting</span></a>.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">parameter_legend</span></code> and <code class="docutils literal notranslate"><span class="pre">fixed_parameter_values</span></code></dt><dd><p>Cubie sorts the swept parameters by name, so the same row number can
-belong to different parameters in two batches. Read
+belong to different parameters in two batches. You can read
 <code class="docutils literal notranslate"><span class="pre">parameter_legend</span></code> for the name of the parameter in each row, and
 <code class="docutils literal notranslate"><span class="pre">fixed_parameter_values</span></code> for the value of each parameter that cubie
 held constant across the batch.</p>
@@ -501,7 +497,7 @@ arrays instead:</p>
 <span class="n">device_state</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">state</span>      <span class="c1"># GPU array, no host copy made</span>
 </pre></div>
 </div>
-<p>Keep these points in mind:</p>
+<p>A few points to keep in mind:</p>
 <ul class="simple">
 <li><p>Cubie returns from the solve without waiting for the GPU. You can queue more work
 on <code class="docutils literal notranslate"><span class="pre">result.stream</span></code> straight away; to read the outputs on the host,

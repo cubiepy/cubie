@@ -291,10 +291,11 @@ kernel settings as one flat dict.</p></li>
 </dd></dl>
 
 <p class="rubric">Notes</p>
-<p>The kernel delegates integration logic to <code class="xref py py-class docutils literal notranslate"><span class="pre">SingleIntegratorRun</span></code>
-instances and expects upstream APIs to perform batch construction. It
-executes the compiled loop function against kernel-managed memory slices
-and distributes work across GPU threads for each input batch.</p>
+<p>Cubie delegates per-run integration logic to
+<code class="xref py py-class docutils literal notranslate"><span class="pre">SingleIntegratorRun</span></code> and expects upstream APIs to perform
+batch construction. Cubie executes the compiled loop function
+against kernel-managed memory slices and distributes work across GPU
+threads for each input batch.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._auto_defaults">
 <span class="sig-name descname"><span class="pre">_auto_defaults</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">settings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/BatchSolverKernel.html#BatchSolverKernel._auto_defaults"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._auto_defaults" title="Link to this definition"></a></dt>
@@ -328,7 +329,8 @@ and unroll keys <code class="docutils literal notranslate"><span class="pre">set
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The configured launch; call it with the kernel arguments.</p>
+<dd class="field-even"><p>The configured launch callable accepting the kernel
+arguments.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Callable</p>
@@ -892,12 +894,12 @@ buffer; the run must fit in a single chunk.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The kernel prepares array views, queues allocations, and executes the
-device loop on each chunked workload. Shared-memory demand may reduce
-the block size automatically, emitting a warning when the limit drops
-below a warp. Every launch and transfer runs on this kernel’s
-memory-manager stream (<a class="reference internal" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stream</span></code></a>); there is no per-run
-stream selection.</p>
+<p>Cubie prepares array views, queues allocations, and executes the
+device loop on each chunked workload. Shared-memory demand may
+reduce the block size automatically, emitting a warning when the
+limit drops below a warp. Every launch and transfer runs on this
+kernel’s memory-manager stream (<a class="reference internal" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stream</span></code></a>); there is no
+per-run stream selection.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -924,7 +926,8 @@ stream selection.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.save_every">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.save_every" title="Link to this definition"></a></dt>
-<dd><p>Interval between saved samples, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for start/end.</p>
+<dd><p>Interval between saved samples, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for start/end
+only.</p>
 </dd></dl>
 
 <dl class="py property">

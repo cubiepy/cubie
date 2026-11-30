@@ -81,7 +81,7 @@ The keyword arguments sort your symbols into roles:
 Step 2: Sweep two parameters
 ----------------------------
 
-Pass an array for each parameter you want to sweep.  With the default
+You pass an array for each parameter you want to sweep.  With the default
 ``grid_type="combinatorial"``, CuBIE solves every combination.  Here
 that is 1000 x 1000 = 1,000,000 initial value problems, a batch size
 that a GPU handles comfortably:

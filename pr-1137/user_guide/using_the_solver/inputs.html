@@ -301,8 +301,8 @@ keyed by name:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Use a single value for anything that stays the same across every run, and
-a list or array of values for anything you want to vary. If you already
+<p>You can give a single value for anything that stays the same across
+every run, and a list or array of values for anything you want to vary. If you already
 gave a default value when you created the system and don’t want to change
 it, you can leave it out, like <code class="docutils literal notranslate"><span class="pre">y</span></code> above. If you want to start every
 trajectory from the system’s defaults, you can omit <code class="docutils literal notranslate"><span class="pre">initial_values</span></code> or
@@ -318,8 +318,8 @@ the system’s default unchanged.</p>
 <h3>Arrays<a class="headerlink" href="#arrays" title="Link to this heading"></a></h3>
 <p>If you want to skip the overhead of building grids from dicts or are
 generating values programmatically, you can pass NumPy arrays instead.
-Arrange each array with shape <code class="docutils literal notranslate"><span class="pre">(n_variables,</span> <span class="pre">n_runs)</span></code> and its rows in
-alphabetical order by variable name. If you build the array with
+You lay out each array with shape <code class="docutils literal notranslate"><span class="pre">(n_variables,</span> <span class="pre">n_runs)</span></code> and its rows
+in alphabetical order by variable name. If you build the array with
 <code class="docutils literal notranslate"><span class="pre">dtype=solver.precision</span></code>, cubie uses it without converting its data
 type first.</p>
 <div class="admonition note">
@@ -380,7 +380,7 @@ and leave it out of the dict:</p>
 <h3>Device arrays<a class="headerlink" href="#device-arrays" title="Link to this heading"></a></h3>
 <p>If you are already working on the GPU and want to skip copying inputs
 from host memory, you can pass GPU arrays (Numba or CuPy device arrays)
-directly. Give them the same <code class="docutils literal notranslate"><span class="pre">(n_variables,</span> <span class="pre">n_runs)</span></code> layout as host
+directly. You give them the same <code class="docutils literal notranslate"><span class="pre">(n_variables,</span> <span class="pre">n_runs)</span></code> layout as host
 arrays and match <code class="docutils literal notranslate"><span class="pre">solver.precision</span></code>. Your batch must fit on the GPU in
 one chunk when you pass device inputs. You can pair device inputs with
 <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code> to keep an entire solve and post-processing pipeline
@@ -398,7 +398,10 @@ on the GPU (see <a class="reference internal" href="results.html"><span class="d
 <section id="combining-values-into-runs">
 <h2>Combining values into runs<a class="headerlink" href="#combining-values-into-runs" title="Link to this heading"></a></h2>
 <p>When you pass arrays of values in dicts, cubie builds the batch of runs
-in one of two ways, controlled by <code class="docutils literal notranslate"><span class="pre">grid_type</span></code>.</p>
+in one of two ways, controlled by <code class="docutils literal notranslate"><span class="pre">grid_type</span></code>. When you pass NumPy
+arrays directly instead of dicts, cubie always pairs their columns run
+for run regardless of <code class="docutils literal notranslate"><span class="pre">grid_type</span></code>, and repeats a single-column array
+across every run.</p>
 <section id="combinatorial-grids">
 <h3>Combinatorial grids<a class="headerlink" href="#combinatorial-grids" title="Link to this heading"></a></h3>
 <p>With <code class="docutils literal notranslate"><span class="pre">grid_type=&quot;combinatorial&quot;</span></code>, the default, cubie solves every

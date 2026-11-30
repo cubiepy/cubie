@@ -278,8 +278,8 @@ to match them.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> – The system the handler sets the swept parameters of and reads
-the defaults from.</p></li>
+<li><p><strong>system</strong> – The system whose swept parameters cubie sets and whose defaults
+cubie reads.</p></li>
 <li><p><strong>memory_manager</strong> – Manager that allocates materialised input arrays.</p></li>
 </ul>
 </dd>
@@ -287,8 +287,8 @@ the defaults from.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">system</span></span></dt>
-<dd><p>The system the handler sets the swept parameters of and reads
-the defaults from.</p>
+<dd><p>The system whose swept parameters cubie sets and whose defaults
+cubie reads.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -681,9 +681,9 @@ the system sweeps one parameter, you can pass its values as a
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>parameters</strong> – A dict, a host or device array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-<li><p><strong>fix_constant_parameters</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), compile in every dict entry and
-every row of a full-height host array that holds one value.
-When <code class="docutils literal notranslate"><span class="pre">False</span></code>, sweep them instead.</p></li>
+<li><p><strong>fix_constant_parameters</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie compiles in every dict entry
+and every row of a full-height host array that holds one
+value. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie sweeps them instead.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -696,10 +696,10 @@ row per swept parameter, or <code class="docutils literal notranslate"><span cla
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If an array’s row count matches neither the swept
     parameters nor every parameter, or it has more than two
-    dimensions. Also if the system sweeps one parameter and you
+    dimensions, or if the system sweeps one parameter and you
     pass a 1D array with the same number of values as the
-    system has parameters, because the handler cannot tell one
-    run from a sweep.</p>
+    system has parameters (because cubie cannot tell one run
+    from a sweep).</p>
 </dd>
 </dl>
 </dd></dl>

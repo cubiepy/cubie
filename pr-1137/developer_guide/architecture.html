@@ -284,7 +284,9 @@ ownership hierarchy:</p>
         ├── IVPLoop  (CUDAFactory)
         ├── OutputFunctions  (CUDAFactory)
         ├── Algorithm step (e.g. ERKStep, FIRKStep)  (CUDAFactory)
-        └── Controller (PI, PID, Gustafsson)  (CUDAFactory)
+        ├── Controller (I, PI, PID, Gustafsson, fixed)  (CUDAFactory)
+        ├── DAEInitialiser  (CUDAFactory)
+        └── StartingStepEstimator  (CUDAFactory)
 </pre></div>
 </div>
 <p><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> is the plain Python entry point that resolves

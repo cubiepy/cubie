@@ -298,9 +298,9 @@ one row per parameter in the system, or one row per swept
 parameter in alphabetical order by name (compiling every other
 parameter at its default). For a dict or a full-height array,
 cubie compiles any constant parameter directly into the GPU
-code; see <code class="docutils literal notranslate"><span class="pre">fix_constant_parameters</span></code>. Use <code class="docutils literal notranslate"><span class="pre">None</span></code>, an empty
-dict, or an empty 1D array to use the default parameters for
-all runs.</p></li>
+code; see <code class="docutils literal notranslate"><span class="pre">fix_constant_parameters</span></code>. With <code class="docutils literal notranslate"><span class="pre">None</span></code>, an empty
+dict, or an empty 1D array, cubie uses the default parameters
+for all runs.</p></li>
 <li><p><strong>drivers</strong> – The <code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code> to
 interpolate during integration.</p></li>
 <li><p><strong>method</strong> – Integration algorithm to use. Default is <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code>.</p></li>
@@ -329,12 +329,12 @@ with nonzero status codes with NaN. When <code class="docutils literal notransla
 trajectories are returned unchanged.</p></li>
 <li><p><strong>fix_constant_parameters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie compiles parameters that stay
 constant across a batch directly into the GPU code so the
-solve runs faster. Set to <code class="docutils literal notranslate"><span class="pre">False</span></code> to keep them in the GPU
+solve runs faster. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie keeps them in the GPU
 parameter array instead, avoiding recompilation when a
 constant value changes frequently between batches.</p></li>
 <li><p><strong>**kwargs</strong> – Additional keyword arguments passed to <a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>. Any
 system parameters passed as keyword arguments raise
-<code class="docutils literal notranslate"><span class="pre">KeyError</span></code>; pass them in <code class="docutils literal notranslate"><span class="pre">parameters</span></code> instead.</p></li>
+<code class="docutils literal notranslate"><span class="pre">KeyError</span></code>; you should pass them in <code class="docutils literal notranslate"><span class="pre">parameters</span></code> instead.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

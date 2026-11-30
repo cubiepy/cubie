@@ -324,8 +324,8 @@ trades register spills for higher occupancy.</p>
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">coefficients_shape</span></span></dt>
 <dd><p>Driver-coefficient layout <code class="docutils literal notranslate"><span class="pre">(num_segments,</span> <span class="pre">num_drivers,</span>
-<span class="pre">order</span> <span class="pre">+</span> <span class="pre">1)</span></code> compiled into the driver evaluators. The solver
-keeps this shape aligned with
+<span class="pre">order</span> <span class="pre">+</span> <span class="pre">1)</span></code> compiled into the driver evaluators. Cubie keeps
+this shape aligned with
 <code class="docutils literal notranslate"><span class="pre">ArrayInterpolator.coefficients_shape</span></code> and checks supplied
 coefficient arrays against it. The zero default marks kernels
 with no driver data.</p>
@@ -365,8 +365,8 @@ disassembly output. When <code class="docutils literal notranslate"><span class=
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">blocksize</span></span></dt>
-<dd><p>Threads per CUDA block. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, the kernel chooses a
-block size under <code class="docutils literal notranslate"><span class="pre">auto_performance</span></code> and otherwise uses
+<dd><p>Threads per CUDA block. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie chooses a block
+size under <code class="docutils literal notranslate"><span class="pre">auto_performance</span></code> and otherwise uses
 <code class="docutils literal notranslate"><span class="pre">DEFAULT_BLOCKSIZE</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -378,8 +378,8 @@ block size under <code class="docutils literal notranslate"><span class="pre">au
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">auto_performance</span></span></dt>
-<dd><p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, choose the launch block size and residency
-automatically.</p>
+<dd><p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie chooses the launch block size and
+residency automatically.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>

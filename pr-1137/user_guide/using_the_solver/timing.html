@@ -528,8 +528,7 @@ run), and <code class="docutils literal notranslate"><span class="pre">dt=1e-3</
 values you set:</p>
 <ul class="simple">
 <li><p>If you give <code class="docutils literal notranslate"><span class="pre">dt</span></code> without one or both bounds, cubie sets a wide
-window around <code class="docutils literal notranslate"><span class="pre">dt</span></code> (six orders of magnitude below for <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>,
-three orders of magnitude above for <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>).</p></li>
+window around <code class="docutils literal notranslate"><span class="pre">dt</span></code> for the missing bounds.</p></li>
 <li><p>If you give only <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> or only <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>, cubie keeps the
 default for the other bound unless your value crosses it, in which
 case cubie widens the other bound to stay clear of yours.</p></li>

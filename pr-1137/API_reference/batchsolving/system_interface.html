@@ -372,10 +372,10 @@ and indices are None.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>keys_or_indices</strong> – Observable names, indices, or a mix of both. <code class="docutils literal notranslate"><span class="pre">None</span></code> returns all
-observable indices.</p></li>
-<li><p><strong>silent</strong> – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, suppress warnings for unrecognized keys or
-indices.</p></li>
+<li><p><strong>keys_or_indices</strong> – Observable names, indices, or a mix of both. <code class="docutils literal notranslate"><span class="pre">None</span></code>
+returns all observable indices.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie suppresses warnings for unrecognized
+keys or indices.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -394,8 +394,8 @@ identifiers.</p>
 <dd><p>Return observable labels corresponding to the provided indices.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>indices</strong> – A 1D array of observable indices.
-If <code class="docutils literal notranslate"><span class="pre">None</span></code>, return all observable labels.</p>
+<dd class="field-odd"><p><strong>indices</strong> – A 1D array of observable indices. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie
+returns all observable labels.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>List of observable labels corresponding to the provided indices.</p>
@@ -420,7 +420,8 @@ If <code class="docutils literal notranslate"><span class="pre">None</span></cod
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>keys_or_indices</strong> – Parameter names, indices, or a mix of both.</p></li>
-<li><p><strong>silent</strong> – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, suppresses warnings for unrecognized keys or indices.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie suppresses warnings for unrecognized
+keys or indices.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -438,8 +439,8 @@ If <code class="docutils literal notranslate"><span class="pre">None</span></cod
 <dd><p>Return parameter labels corresponding to the provided indices.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>indices</strong> – A 1D array of parameter indices.
-If <code class="docutils literal notranslate"><span class="pre">None</span></code>, return all parameter labels.</p>
+<dd class="field-odd"><p><strong>indices</strong> – A 1D array of parameter indices. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie
+returns all parameter labels.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>List of parameter labels corresponding to the provided indices.</p>
@@ -471,10 +472,12 @@ brackets unless it is dimensionless.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>labels</strong> – Variable names that may be states or observables. If <code class="docutils literal notranslate"><span class="pre">None</span></code>,
-returns <code class="docutils literal notranslate"><span class="pre">(None,</span> <span class="pre">None)</span></code> to signal “use defaults”. If empty
-list, returns empty arrays for both.</p></li>
-<li><p><strong>silent</strong> – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, suppresses errors for unrecognized labels.</p></li>
+<li><p><strong>labels</strong> – Variable names that may be states or observables. When
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie returns <code class="docutils literal notranslate"><span class="pre">(None,</span> <span class="pre">None)</span></code> to signal “use
+defaults”. With an empty list, cubie returns empty arrays
+for both.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie suppresses errors for unrecognized
+labels.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -500,11 +503,13 @@ list, returns empty arrays for both.</p></li>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>keys_or_indices</strong> – State names, indices, or a mix of both. <code class="docutils literal notranslate"><span class="pre">None</span></code> returns all state
 indices.</p></li>
-<li><p><strong>silent</strong> – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, suppresses warnings for unrecognized keys or indices.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie suppresses warnings for unrecognized
+keys or indices.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Array of integer indices corresponding to the provided identifiers.</p>
+<dd class="field-even"><p>Array of integer indices corresponding to the provided
+identifiers.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>ndarray</p>
@@ -518,8 +523,8 @@ indices.</p></li>
 <dd><p>Return state labels corresponding to the provided indices.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>indices</strong> – A 1D array of state indices.
-If <code class="docutils literal notranslate"><span class="pre">None</span></code>, return all state labels.</p>
+<dd class="field-odd"><p><strong>indices</strong> – A 1D array of state indices. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie returns
+all state labels.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>List of state labels corresponding to the provided indices.</p>

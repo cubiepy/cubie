@@ -472,8 +472,8 @@
 <span class="sd">        trades register spills for higher occupancy.</span>
 <span class="sd">    coefficients_shape</span>
 <span class="sd">        Driver-coefficient layout ``(num_segments, num_drivers,</span>
-<span class="sd">        order + 1)`` compiled into the driver evaluators. The solver</span>
-<span class="sd">        keeps this shape aligned with</span>
+<span class="sd">        order + 1)`` compiled into the driver evaluators. Cubie keeps</span>
+<span class="sd">        this shape aligned with</span>
 <span class="sd">        ``ArrayInterpolator.coefficients_shape`` and checks supplied</span>
 <span class="sd">        coefficient arrays against it. The zero default marks kernels</span>
 <span class="sd">        with no driver data.</span>
@@ -486,12 +486,12 @@
 <span class="sd">        :class:`CacheSettings` updated through the ``cache_enabled``,</span>
 <span class="sd">        ``max_cache_entries`` and ``cache_dir`` settings.</span>
 <span class="sd">    blocksize</span>
-<span class="sd">        Threads per CUDA block. When ``None``, the kernel chooses a</span>
-<span class="sd">        block size under ``auto_performance`` and otherwise uses</span>
+<span class="sd">        Threads per CUDA block. When ``None``, cubie chooses a block</span>
+<span class="sd">        size under ``auto_performance`` and otherwise uses</span>
 <span class="sd">        ``DEFAULT_BLOCKSIZE``.</span>
 <span class="sd">    auto_performance</span>
-<span class="sd">        When ``True``, choose the launch block size and residency</span>
-<span class="sd">        automatically.</span>
+<span class="sd">        When ``True``, cubie chooses the launch block size and</span>
+<span class="sd">        residency automatically.</span>
 <span class="sd">    """</span>
 
     <span class="n">loop_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
