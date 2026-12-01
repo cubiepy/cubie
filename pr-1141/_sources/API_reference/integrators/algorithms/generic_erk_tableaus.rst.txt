@@ -54,7 +54,8 @@ Available aliases
      - Verner embedded 7(6) pair.
      - [Verner2010]_
    * - ``"dormand-prince-853"``, ``"dop853"``
-     - Dormand--Prince embedded 8(5,3) pair.
+     - Dormand--Prince 8(5,3) coefficients with a fifth-order embedded
+       error estimate.
      - [HairerNorsettWanner1993]_
 
 Tableau container

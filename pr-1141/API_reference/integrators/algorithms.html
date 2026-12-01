@@ -401,9 +401,9 @@ and cubie ignores <code class="docutils literal notranslate"><span class="pre">n
 <td><p><code class="docutils literal notranslate"><span class="pre">ceil(1.5</span> <span class="pre">*</span> <span class="pre">solver</span> <span class="pre">width)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> for <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code>, <code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code> and every DAE
-(<code class="docutils literal notranslate"><span class="pre">radau_iia_9</span></code> overrides to <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code>);
-<code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> otherwise</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> for every DAE. For ODEs, <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code> for
+<code class="docutils literal notranslate"><span class="pre">radau_iia_9</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> for other <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code> and
+<code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code> methods, and <code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> otherwise</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> / <code class="docutils literal notranslate"><span class="pre">prefactored</span></code></p></td>
 <td><p>both <code class="docutils literal notranslate"><span class="pre">True</span></code> for <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and <code class="docutils literal notranslate"><span class="pre">firk</span></code> (except tableaus that

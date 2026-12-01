@@ -143,9 +143,9 @@ and cubie ignores ``newton_*`` options.
    * - ``krylov_max_iters``
      - ``ceil(1.5 * solver width)``
    * - ``linear_correction_type``
-     - ``"lu"`` for ``dirk``, ``firk``, ``rosenbrock`` and every DAE
-       (``radau_iia_9`` overrides to ``"bicgstab"``);
-       ``"minimal_residual"`` otherwise
+     - ``"lu"`` for every DAE. For ODEs, ``"bicgstab"`` for
+       ``radau_iia_9``, ``"lu"`` for other ``dirk``, ``firk`` and
+       ``rosenbrock`` methods, and ``"minimal_residual"`` otherwise
    * - ``inexact_newton`` / ``prefactored``
      - both ``True`` for ``dirk`` and ``firk`` (except tableaus that
        default to exact Newton); dropped when you set
