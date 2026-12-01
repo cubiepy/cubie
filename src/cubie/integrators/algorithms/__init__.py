@@ -156,7 +156,7 @@ def algorithm_is_adaptive(alias: str) -> bool:
 class AlgorithmFacts:
     """Metadata describing an algorithm before cubie builds a step.
 
-    Attributes
+    Parameters
     ----------
     step_class
         Step class for the chosen algorithm.

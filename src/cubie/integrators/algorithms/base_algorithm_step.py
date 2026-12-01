@@ -632,8 +632,8 @@ class BaseStepConfig(CUDAFactoryConfig, ABC):
     Parameters
     ----------
     precision
-        Floating-point dtype for device buffers (``float32`` or
-        ``float64``).
+        Floating-point dtype for device buffers (``float16``,
+        ``float32`` or ``float64``).
     n_states
         Number of state variables advanced on each step.
     n_drivers
