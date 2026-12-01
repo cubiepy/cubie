@@ -319,7 +319,7 @@
 
 
 
-<span class="c1">#: Heun's improved Euler method offering second-order accuracy.</span>
+<span class="c1">#: Heun's improved Euler method of second order.</span>
 <span class="c1">#: Heun, K. "Neue Methoden zur approximativen Integration der</span>
 <span class="c1">#: Differentialgleichungen einer unabhängigen Veränderlichen." *Z.</span>
 <span class="c1">#: Math. Phys.* 45 (1900).</span>
@@ -331,8 +331,8 @@
 <span class="p">)</span>
 
 <span class="c1">#: Ralston's third-order, three-stage explicit Runge--Kutta method.</span>
-<span class="c1">#: Ralston, A. "Runge-Kutta methods with minimum error bounds." *Math. Comp.*</span>
-<span class="c1">#: 16.80 (1962).</span>
+<span class="c1">#: Ralston, A. "Runge-Kutta methods with minimum error bounds."</span>
+<span class="c1">#: *Math. Comp.* 16.80 (1962).</span>
 <span class="n">RALSTON_33_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
     <span class="n">b</span><span class="o">=</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">/</span> <span class="mf">9.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span> <span class="o">/</span> <span class="mf">9.0</span><span class="p">),</span>
@@ -454,9 +454,9 @@
 <span class="p">)</span>
 
 <span class="c1">#: Cash--Karp 5(4) tableau with an embedded error estimate.</span>
-<span class="c1">#: Cash, J. R. and Karp, A. H. "A variable order Runge-Kutta method for initial</span>
-<span class="c1">#: value problems with rapidly varying right-hand sides." *ACM Transactions on</span>
-<span class="c1">#: Mathematical Software* 16.3 (1990).</span>
+<span class="c1">#: Cash, J. R. and Karp, A. H. "A variable order Runge-Kutta method for</span>
+<span class="c1">#: initial value problems with rapidly varying right-hand sides." *ACM</span>
+<span class="c1">#: Transactions on Mathematical Software* 16.3 (1990).</span>
 <span class="n">CASH_KARP_54_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -518,9 +518,9 @@
 <span class="p">)</span>
 
 <span class="c1">#: Runge--Kutta--Fehlberg 5(4) tableau with an embedded error estimate.</span>
-<span class="c1">#: Fehlberg, E. "Low-order classical Runge-Kutta formulas with stepsize control</span>
-<span class="c1">#: and their application to some heat transfer problems." *NASA Technical</span>
-<span class="c1">#: Report* 315 (1969).</span>
+<span class="c1">#: Fehlberg, E. "Low-order classical Runge-Kutta formulas with stepsize</span>
+<span class="c1">#: control and their application to some heat transfer problems." *NASA</span>
+<span class="c1">#: Technical Report* 315 (1969).</span>
 <span class="n">FEHLBERG_45_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -876,8 +876,8 @@
     <span class="n">embedded_order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1">#: Verner 7(6) explicit Runge--Kutta tableau (Vern7) with embedded error</span>
-<span class="c1">#: estimate.</span>
+<span class="c1">#: Verner 7(6) explicit Runge--Kutta tableau (Vern7) with an embedded</span>
+<span class="c1">#: error estimate.</span>
 <span class="c1">#: Constants obtained from Verner's website:</span>
 <span class="c1"># https://www.sfu.ca/~jverner/RKV76.IIa.Efficient.00001675585.240711.CoeffsOnlyRATandRAD</span>
 

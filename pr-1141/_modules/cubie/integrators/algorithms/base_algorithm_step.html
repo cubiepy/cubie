@@ -1075,10 +1075,12 @@
 <span class="sd">    :meth:`build_step`, or override :meth:`compile_step` directly.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Linearly implicit steps own their linear solver directly.</span>
+    <span class="c1">#: ``True`` when cubie uses a linear solver without Newton</span>
+    <span class="c1">#: iteration.</span>
     <span class="n">is_linear</span> <span class="o">=</span> <span class="kc">False</span>
 
-    <span class="c1">#: Default tableau for a bare group alias; ``None`` if tableau-free.</span>
+    <span class="c1">#: Default tableau for a bare group name, or ``None`` for</span>
+    <span class="c1">#: tableau-free steps.</span>
     <span class="n">default_tableau</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="n">settings_keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ALL_ALGORITHM_STEP_PARAMETERS</span><span class="p">)</span>

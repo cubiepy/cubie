@@ -330,7 +330,7 @@ and uses their difference to guide the next step size.</p>
 lower-triangular. Because you only need earlier stages to compute the
 next stage, cubie evaluates them directly one after another.</p>
 <p>With an <em>implicit</em> method, <span class="math notranslate nohighlight">\(A\)</span> has nonzero entries on or above the
-diagonal, so the stages depend on themselves or on later stages. To
+diagonal, so you cannot compute each stage from earlier stages alone. To
 advance one step, cubie has to solve a system of nonlinear equations
 (see <a class="reference internal" href="solvers.html"><span class="doc">Nonlinear Solvers</span></a>). You pay more work per step, and in return you can
 take much larger stable steps on <em>stiff</em> systems.</p>

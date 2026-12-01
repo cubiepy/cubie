@@ -415,7 +415,8 @@ unless <code class="docutils literal notranslate"><span class="pre">silent</span
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.default_tableau">
 <span class="sig-name descname"><span class="pre">default_tableau</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.default_tableau" title="Link to this definition"></a></dt>
-<dd><p>Default tableau for a bare group alias; <code class="docutils literal notranslate"><span class="pre">None</span></code> if tableau-free.</p>
+<dd><p>Default tableau for a bare group name, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for
+tableau-free steps.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -484,7 +485,8 @@ or <code class="docutils literal notranslate"><span class="pre">None</span></cod
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_linear">
 <span class="sig-name descname"><span class="pre">is_linear</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_linear" title="Link to this definition"></a></dt>
-<dd><p>Linearly implicit steps own their linear solver directly.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie uses a linear solver without Newton
+iteration.</p>
 </dd></dl>
 
 <dl class="py property">

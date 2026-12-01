@@ -345,7 +345,8 @@ ignored.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.GenericRosenbrockWStep.default_tableau">
 <span class="sig-name descname"><span class="pre">default_tableau</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">RosenbrockTableau(a=((0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(1.2679491924311228,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(1.2679491924311228,</span> <span class="pre">0.0,</span> <span class="pre">0.0)),</span> <span class="pre">b=(2.0,</span> <span class="pre">0.5773502691896257,</span> <span class="pre">0.42264973081037427),</span> <span class="pre">c=(0.0,</span> <span class="pre">1.0,</span> <span class="pre">1.0),</span> <span class="pre">order=3,</span> <span class="pre">b_hat=(2.113248654051871,</span> <span class="pre">1.0,</span> <span class="pre">0.4226497308103742),</span> <span class="pre">embedded_order=2,</span> <span class="pre">dense_prediction_ratio_float16=0.0,</span> <span class="pre">dense_prediction_ratio_float32=0.0,</span> <span class="pre">dense_prediction_ratio_float64=0.0,</span> <span class="pre">defaults={},</span> <span class="pre">C=((0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(-1.6076951545867364,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(-3.4641016151377553,</span> <span class="pre">-1.7320508075688774,</span> <span class="pre">0.0)),</span> <span class="pre">gamma=0.7886751345948129,</span> <span class="pre">gamma_stages=(0.7886751345948129,</span> <span class="pre">-0.2113248654051871,</span> <span class="pre">-1.0773502691896257))</span></span><a class="headerlink" href="#cubie.integrators.algorithms.GenericRosenbrockWStep.default_tableau" title="Link to this definition"></a></dt>
-<dd><p>Default tableau for a bare group alias; <code class="docutils literal notranslate"><span class="pre">None</span></code> if tableau-free.</p>
+<dd><p>Default tableau for a bare group name, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for
+tableau-free steps.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -369,7 +370,8 @@ ignored.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.GenericRosenbrockWStep.is_linear">
 <span class="sig-name descname"><span class="pre">is_linear</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#cubie.integrators.algorithms.GenericRosenbrockWStep.is_linear" title="Link to this definition"></a></dt>
-<dd><p>Linearly implicit steps own their linear solver directly.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie uses a linear solver without Newton
+iteration.</p>
 </dd></dl>
 
 <dl class="py property">
