@@ -115,9 +115,10 @@ Algorithm Families in CuBIE
 Adaptive Stepping
 -----------------
 
-Adaptive methods adjust :math:`h` at every step to keep the estimated
-local error within user-specified tolerances.  Cubie measures the error
-as a root-mean-square across states (differential states only on DAEs):
+With an adaptive method, cubie adjusts :math:`h` at every step to keep
+the estimated local error within your tolerances.  Cubie measures the
+error as a root-mean-square across states (differential states only on
+DAEs):
 
 .. math::
 

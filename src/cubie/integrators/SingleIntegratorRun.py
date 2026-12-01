@@ -173,7 +173,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
 
     @property
     def save_last(self) -> bool:
-        """Return ``True`` if cubie saves only first and last points."""
+        """Return ``True`` when cubie saves the end-of-run state."""
         return self._loop.compile_settings.save_last
 
     @property
@@ -215,7 +215,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
         return regular_samples + initial_sample + final_samples
 
     def save_event_count(self, duration: float) -> int:
-        """Return scheduled save row count, initial point included."""
+        """Return the number of scheduled saves, including ``t0``."""
         if not self.save_regularly:
             return 1
         return regular_event_count(
@@ -233,8 +233,8 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
     def summaries_length(self, duration: float) -> int:
         """Calculate the number of summary output rows for ``duration``.
 
-        When cubie summarises only at the end of the run, cubie returns
-        ``1``. Otherwise, cubie counts scheduled summary samples with
+        When ``summarise_last`` is ``True``, this method returns ``1``.
+        Otherwise, it counts scheduled summary samples with
         :func:`regular_event_count` and returns one row for each
         complete window of ``samples_per_summary`` samples.
 
@@ -288,7 +288,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
 
     @property
     def dt(self) -> Optional[float]:
-        """Return the initial step size, or ``None`` if estimated."""
+        """Return the step size, or ``None`` when cubie estimates it."""
         return self._step_controller.dt
 
     # ------------------------------------------------------------------

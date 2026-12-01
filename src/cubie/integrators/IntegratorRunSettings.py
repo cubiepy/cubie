@@ -50,7 +50,7 @@ class IntegratorRunSettings(CUDAFactoryConfig):
         when the system has no drivers.
     driver_derivative_fn
         Device function evaluating driver time derivatives, or ``None``
-        when not needed.
+        when the algorithm does not use driver derivatives.
     loop_fn
         Compiled loop device function captured after each update.
     """

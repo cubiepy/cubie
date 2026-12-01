@@ -129,12 +129,12 @@ together, and how cubie fills in the ones you leave out.
 **starting_step_state_fraction** / **starting_step_zero_norm** / **starting_step_target** / **starting_step_max_growth** — tuning constants for cubie's starting-step estimate.
     When you leave ``dt`` unset for an adaptive algorithm, cubie
     estimates a first step from the initial state and its derivative.
-    Cubie starts with a step that changes the state by
-    ``starting_step_state_fraction`` of its scaled norm, or falls back
-    to the geometric mean of ``dt_min`` and ``dt_max`` when either the
+    Cubie first picks a step that changes the initial state by
+    ``starting_step_state_fraction`` of its scaled norm. When the
     initial state or its derivative has a norm at or below
-    ``starting_step_zero_norm``. Cubie then refines that guess using
-    one test Euler step, targeting a local error of
+    ``starting_step_zero_norm``, cubie starts from the geometric mean
+    of ``dt_min`` and ``dt_max`` instead. Cubie then refines that guess
+    using one test Euler step, targeting a local error of
     ``starting_step_target``, and caps the returned step at
     ``starting_step_max_growth`` times the first guess. If you want a
     smaller starting-step estimate, you can lower
@@ -254,7 +254,7 @@ Newton options:
     Cubie ignores this option for methods that don't support stage
     prediction.
 
-    - Default: ``True``, or ``False`` for adaptive DIRK tableaus
+    - Default: ``True``, or ``False`` for adaptive DIRK algorithms
 
 Linear solver options:
 

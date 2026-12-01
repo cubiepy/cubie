@@ -21,11 +21,11 @@ each have their own `AGENTS.md`.
 | File | Description |
 |------|-------------|
 | `SingleIntegratorRun.py` | `SingleIntegratorRun(SingleIntegratorRunCore)`: read-only properties exposing compiled loop artifacts, memory sizing, controller bounds, and output metadata to `BatchSolverKernel`. Also defines `regular_event_count`. No `build()` override. |
-| `SingleIntegratorRunCore.py` | `SingleIntegratorRunCore(CUDAFactory)`: owns `_output_functions`, `_algo_step`, `_step_controller`, `_dae_initialiser`, `_starting_step`, `_loop`; `update` writes the flat settings it is passed into each child with the products that child consumes and recaptures `loop_fn`; `optimisation_candidates` forwards the algorithm step's candidates. Defines `SingleIntegratorRunCache` (holds `loop_fn`). |
+| `SingleIntegratorRunCore.py` | `SingleIntegratorRunCore(CUDAFactory)` owns `_output_functions`, `_algo_step`, `_step_controller`, `_dae_initialiser`, `_starting_step`, and `_loop`. In `update()`, it forwards the flat settings and child inputs to each child factory and recaptures `loop_fn`. Its `optimisation_candidates` property forwards the algorithm step's candidates. Also defines `SingleIntegratorRunCache` (holds `loop_fn`). |
 | `IntegratorRunSettings.py` | `IntegratorRunSettings(CUDAFactoryConfig)`: `algorithm`, `step_controller`, `precision`, `drivers_fn`, `driver_derivative_fn`, and the captured `loop_fn`. |
 | `norms.py` | CUDA factories for mean-squared scaled vector norms (`ScaledNorm`, `TiledScaledNorm`, `CorrectionNorm`, `DIRKCorrectionNorm`, `FIRKCorrectionNorm`, `TwoRefMaskedScaledNorm`); every config floors `atol` at `ATOL_FLOOR` (`1e-16`) per entry on the host with a `UserWarning`, and `CorrectionNormConfig` floors nonzero `rtol` entries at 4 ULPs. |
 | `stage_predictors.py` | `DenseStagePredictor(CUDAFactory)`: compiles an in-place read-ahead of a stage-major increment vector to warm-start the next step's Newton solves; precomputes step-size-ratio polynomials from the tableau on the host. Exposes `dense_predictor_matrix`, `dense_predictor_ratio_coefficients`, `tableau_supports_dense_prediction`, and `MAX_NODE_AMPLIFICATION_RATIO`. FIRK and DIRK own one as a buffer-registry child. |
-| `dae_initialiser.py` | `DAEInitialiser(CUDAFactory)`: one-shot consistent-initialisation solve at loop entry before the `t0` save, a damped Newton solver (fixed cap `INIT_NEWTON_MAX_ITERS=50`, up to `INIT_MAX_BACKTRACKS=12` halvings) over a direct LU linear solver. Always constructed by the core from the algorithm step's `settings_dict`; non-DAE systems and mode `"none"` compile a no-op with zero-size buffers. Modes (`DAE_INITIALISATION_MODES`): `"brown"` (default; corrects only the algebraic components), `"shampine"` (one backward-Euler solve of `initial_step`), `"none"`. A failed solve commits nothing and returns the solver bits with `DAE_INITIALISATION_FAILED` set; the loop ends the run at the `t0` save. |
+| `dae_initialiser.py` | `DAEInitialiser(CUDAFactory)` compiles a one-shot consistent-initialisation solve at loop entry before the `t0` save, running a damped Newton solver (fixed cap `INIT_NEWTON_MAX_ITERS=50`, up to `INIT_MAX_BACKTRACKS=12` halvings) over a direct LU linear solver. `SingleIntegratorRunCore` always constructs it from the algorithm step's `settings_dict`, and `DAEInitialiser` compiles a no-op with zero-size buffers for non-DAE systems or when `dae_initialisation="none"`. Modes (`DAE_INITIALISATION_MODES`): `"brown"` (default, correcting only the algebraic components), `"shampine"` (one backward-Euler solve of `initial_step`), and `"none"`. When initialisation fails, cubie leaves the state unchanged, sets `DAE_INITIALISATION_FAILED` in the status bits, and ends the run at the `t0` save. |
 | `starting_step.py` | `StartingStepEstimator(CUDAFactory)` compiles `starting_step_fn`, Hairer's starting-step estimate, for an adaptive controller given no `dt` (`estimates_dt`); otherwise `starting_step_fn` is `None`. Accepts the Solver settings listed in `ALL_STARTING_STEP_PARAMETERS`. |
 | `__init__.py` | Package API re-exports (`SingleIntegratorRun`, `CUBIE_RESULT_CODES`, `IVPLoop`, `get_algorithm_step`, `get_controller`, and explicit/implicit step, matrix-free solver, and step-controller classes). |
 
@@ -68,10 +68,12 @@ mass flags). Construction order:
    register the step, controller, initialiser and estimator under it and capture
    `loop_fn`.
 
-`update()` updates this config, then updates each child with the same dict plus its inputs, and
-recaptures `loop_fn`. When `algorithm`, `tableau`, or the state count changes, `SingleIntegratorRunCore` rebuilds the step; when `step_controller` changes, it rebuilds the controller from `init_kwargs` plus the update. The
-Solver updates the system before this chain runs. `build()` returns `loop_fn`;
-`settings_dict` merges the settings of every child factory.
+In `update()`, `SingleIntegratorRunCore` updates its own config, forwards the settings and child
+inputs to each child factory, and recaptures `loop_fn`. When `algorithm`, `tableau`, or the state
+count changes, `SingleIntegratorRunCore` rebuilds the step. When `step_controller` changes, it
+rebuilds the controller from `init_kwargs` plus the update. The Solver updates the system before
+this chain runs. `SingleIntegratorRunCore.build()` returns `loop_fn`, and
+`SingleIntegratorRunCore.settings_dict` merges the settings from every child factory.
 
 ## Dependencies
 ### Internal

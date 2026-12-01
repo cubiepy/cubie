@@ -8,15 +8,17 @@ polynomial.
 
 :class:`DenseStagePredictor` compiles that extrapolation as an in-place
 device function over a stage-major increment vector. Cubie precomputes
-the ratio-polynomial coefficients from the tableau on the host so the
-device evaluates one small polynomial in ``next dt / previous dt`` per
-matrix entry and applies one matrix-vector product per state.
+the ratio-polynomial coefficients from the tableau on the host so on
+the GPU cubie evaluates one small polynomial in
+``next dt / previous dt`` per matrix entry and applies one
+matrix-vector product per state.
 
 The calling algorithm tracks the previous step size, checks first-step,
 rejected-step, and step-ratio-ceiling conditions, and passes both the
-step ratio and a boolean flag. The compiled predictor evaluates the
-extrapolation and commits it per lane through predicated selection,
-leaving the vector unchanged when the flag is ``False``.
+step ratio and a boolean flag. When the flag is ``True``, cubie
+extrapolates and updates the stage increments per lane through
+predicated selection, and leaves the vector unchanged when the flag is
+``False``.
 
 Published Functions
 -------------------
@@ -81,9 +83,9 @@ MAX_NODE_AMPLIFICATION_RATIO = 10.0
 Cubie bounds how much extrapolation amplifies solver tolerance errors
 by comparing the worst row sum of absolute weights for a tableau's
 nodes against ideally spread Gauss--Legendre nodes of the same stage
-count. Tableaus with clustered nodes exceed this ratio and fail
-:func:`tableau_supports_dense_prediction` so cubie reuses the previous
-increments unchanged instead.
+count. If a tableau has clustered nodes that exceed this ratio,
+:func:`tableau_supports_dense_prediction` returns ``False`` and cubie
+reuses the previous increments unchanged.
 """
 
 
@@ -177,14 +179,13 @@ def dense_predictor_matrix(
 ) -> np_ndarray:
     """Return the dense extrapolation matrix for ``tableau``.
 
-    This function builds a matrix that maps the previous step's
-    converged stage increments to a starting guess for the next step's
-    stage increments by extrapolating the derivative curve through the
-    tableau's stage nodes and rescaling by ``step_ratio``. For
-    collocation tableaus this matches extrapolating the collocation
-    polynomial. When stages share a node, cubie samples only the last
-    stage at that node and assigns the same predicted value to every
-    stage sharing it.
+    Cubie builds a matrix that maps the previous step's converged stage
+    increments to a starting guess for the next step's stage increments
+    by extrapolating the derivative curve through the tableau's stage
+    nodes and rescaling by ``step_ratio``. For collocation tableaus
+    this matches extrapolating the collocation polynomial. When stages
+    share a node, cubie samples only the last stage at that node and
+    assigns the same predicted value to every stage sharing it.
 
     Parameters
     ----------
@@ -287,10 +288,9 @@ def tableau_supports_dense_prediction(
 ) -> bool:
     """Return ``True`` if ``tableau`` supports dense stage prediction.
 
-    This function verifies that extrapolating through the tableau's
-    distinct stage nodes does not exceed
-    :data:`MAX_NODE_AMPLIFICATION_RATIO` times the amplification of
-    Gauss--Legendre nodes of the same count.
+    Cubie verifies that extrapolating through the tableau's distinct
+    stage nodes does not exceed :data:`MAX_NODE_AMPLIFICATION_RATIO`
+    times the amplification of Gauss--Legendre nodes of the same count.
 
     Parameters
     ----------

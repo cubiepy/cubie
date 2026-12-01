@@ -9,9 +9,9 @@ algorithm's order. On a mass-matrix system, cubie evaluates the norms
 over differential rows only.
 
 Cubie compares an RMS norm against Hairer's thresholds, matching
-SciPy's ``select_initial_step``. Because Hairer's Fortran code uses a
-plain sum-of-squares norm, the thresholds differ by a factor of
-``sqrt(n)`` from the Fortran implementation.
+SciPy's ``select_initial_step``. Because Hairer's Fortran code uses an
+unnormalised root-sum-of-squares norm, the thresholds differ by a
+factor of ``sqrt(n)`` from the Fortran implementation.
 
 Published Classes
 -----------------
@@ -348,9 +348,8 @@ class StartingStepEstimator(CUDAFactory):
         ):
             """Return the starting step estimated at ``state``.
 
-            This function overwrites ``proposed_state``,
-            ``proposed_drivers``, ``proposed_observables``, and
-            ``error``.
+            Cubie overwrites ``proposed_state``, ``proposed_drivers``,
+            ``proposed_observables``, and ``error`` in place.
             """
             derivative = alloc_derivative(shared, persistent_local)
             dxdt_fn(

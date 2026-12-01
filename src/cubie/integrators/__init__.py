@@ -23,9 +23,9 @@ step_control
 Notes
 -----
 :class:`~cubie.result_codes.CUBIE_RESULT_CODES` (re-exported here and
-from :mod:`cubie`) defines the per-run status flags that device
-functions OR into the status word. Cubie reports iteration counts
-separately through the ``counters`` output array.
+from :mod:`cubie`) defines the per-run status flags that cubie ORs into
+each run's status word. Cubie reports iteration counts separately
+through the ``counters`` output array.
 """
 
 from cubie.result_codes import CUBIE_RESULT_CODES

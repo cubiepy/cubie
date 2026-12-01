@@ -94,7 +94,7 @@ class SingleIntegratorRunCore(CUDAFactory):
         ``None`` when the system has no drivers.
     driver_derivative_fn
         Device function giving the drivers' time derivative, or
-        ``None`` when not needed.
+        ``None`` when the algorithm does not use driver derivatives.
     **settings
         Flat mapping of effective settings forwarded to each child
         factory.
@@ -427,29 +427,31 @@ class SingleIntegratorRunCore(CUDAFactory):
 
     @property
     def time_domain_outputs_requested(self) -> bool:
-        """Return ``True`` if ``output_types`` asks for trajectories.
+        """Return ``True`` when you request time-domain outputs.
 
-        Unlike :attr:`has_time_domain_outputs`, this property checks
-        only ``output_types`` and ignores loop save scheduling.
+        Unlike :attr:`has_time_domain_outputs`, this is ``True``
+        whenever you request time-domain outputs in ``output_types``,
+        even if loop save scheduling is disabled.
         """
         return self._output_functions.has_time_domain_outputs
 
     @property
     def summary_outputs_requested(self) -> bool:
-        """Return ``True`` if ``output_types`` requests summary metrics.
+        """Return ``True`` when you request summary metrics.
 
-        Unlike :attr:`has_summary_outputs`, this property checks only
-        ``output_types`` and ignores loop summary scheduling.
+        Unlike :attr:`has_summary_outputs`, this is ``True`` whenever
+        you request summary metrics in ``output_types``, even if loop
+        summary scheduling is disabled.
         """
         return self._output_functions.has_summary_outputs
 
     @property
     def has_time_domain_outputs(self) -> bool:
-        """Return ``True`` when the loop will write time-domain outputs.
+        """Return ``True`` when cubie will write time-domain outputs.
 
-        This property is ``True`` only when
-        :attr:`time_domain_outputs_requested` is ``True`` and cubie has
-        active loop saving (``save_regularly`` or ``save_last``).
+        This is ``True`` only when :attr:`time_domain_outputs_requested`
+        is ``True`` and cubie has active loop saving
+        (``save_regularly`` or ``save_last``).
         """
         config = self._loop.compile_settings
         return self.time_domain_outputs_requested and (
@@ -458,12 +460,11 @@ class SingleIntegratorRunCore(CUDAFactory):
 
     @property
     def has_summary_outputs(self) -> bool:
-        """Return ``True`` when the loop will write summary outputs.
+        """Return ``True`` when cubie will write summary outputs.
 
-        This property is ``True`` only when
-        :attr:`summary_outputs_requested` is ``True`` and cubie has
-        active loop summarising (``summarise_regularly`` or
-        ``summarise_last``).
+        This is ``True`` only when :attr:`summary_outputs_requested` is
+        ``True`` and cubie has active loop summarising
+        (``summarise_regularly`` or ``summarise_last``).
         """
         config = self._loop.compile_settings
         return self.summary_outputs_requested and (

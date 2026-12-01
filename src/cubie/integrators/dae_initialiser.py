@@ -7,8 +7,8 @@ fixed and solves for the algebraic states using the ``init_residual``
 and ``init_lu_solve`` helpers. In ``"shampine"`` mode, cubie takes one
 backward-Euler solve of the initial step size, adjusting all states.
 In ``"none"`` mode, or for systems without algebraic constraints, cubie
-compiles a no-op function. Active modes use a damped Newton solver with
-a direct LU linear solver.
+compiles a no-op function. In both active modes, cubie runs a damped
+Newton solver with a direct LU linear solver.
 
 Ported from OrdinaryDiffEq.jl's ``BrownFullBasicInit`` and
 ``ShampineCollocationInit``: Copyright (c) 2016-2020 ChrisRackauckas,
@@ -150,7 +150,11 @@ class DAEInitialiserConfig(CUDAFactoryConfig):
 
     @property
     def initial_step(self) -> float:
-        """Return ``dt``, or geometric mean of ``dt_min``/``dt_max``."""
+        """Return the starting step for initialisation.
+
+        Cubie uses ``dt`` when you set it, or the geometric mean of
+        ``dt_min`` and ``dt_max`` when ``dt`` is ``None``.
+        """
         if self._dt is not None:
             return self.precision(self._dt)
         return self.precision(
