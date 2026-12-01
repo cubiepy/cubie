@@ -2,7 +2,7 @@
 
 This module provides :class:`ERKStep`, a configurable explicit
 Runge--Kutta integrator. When you supply a tableau with an embedded
-error estimate, cubie selects adaptive step-control defaults; otherwise
+error estimate, cubie selects adaptive step-control defaults. Otherwise
 cubie uses fixed-step defaults.
 
 Published Classes

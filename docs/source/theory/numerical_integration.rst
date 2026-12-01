@@ -79,7 +79,7 @@ lower-triangular. Because you only need earlier stages to compute the
 next stage, cubie evaluates them directly one after another.
 
 With an *implicit* method, :math:`A` has nonzero entries on or above the
-diagonal, so the stages depend on themselves or on later stages. To
+diagonal, so you cannot compute each stage from earlier stages alone. To
 advance one step, cubie has to solve a system of nonlinear equations
 (see :doc:`solvers`). You pay more work per step, and in return you can
 take much larger stable steps on *stiff* systems.

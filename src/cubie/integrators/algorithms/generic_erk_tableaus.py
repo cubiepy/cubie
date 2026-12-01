@@ -46,7 +46,7 @@ class ERKTableau(ButcherTableau):
         self._validate_weight_sums()
 
 
-#: Heun's improved Euler method offering second-order accuracy.
+#: Heun's improved Euler method of second order.
 #: Heun, K. "Neue Methoden zur approximativen Integration der
 #: Differentialgleichungen einer unabhängigen Veränderlichen." *Z.
 #: Math. Phys.* 45 (1900).
@@ -58,8 +58,8 @@ HEUN_21_TABLEAU = ERKTableau(
 )
 
 #: Ralston's third-order, three-stage explicit Runge--Kutta method.
-#: Ralston, A. "Runge-Kutta methods with minimum error bounds." *Math. Comp.*
-#: 16.80 (1962).
+#: Ralston, A. "Runge-Kutta methods with minimum error bounds."
+#: *Math. Comp.* 16.80 (1962).
 RALSTON_33_TABLEAU = ERKTableau(
     a=((0.0, 0.0, 0.0), (0.5, 0.0, 0.0), (0.0, 0.75, 0.0)),
     b=(2.0 / 9.0, 1.0 / 3.0, 4.0 / 9.0),
@@ -181,9 +181,9 @@ CLASSICAL_RK4_TABLEAU = ERKTableau(
 )
 
 #: Cash--Karp 5(4) tableau with an embedded error estimate.
-#: Cash, J. R. and Karp, A. H. "A variable order Runge-Kutta method for initial
-#: value problems with rapidly varying right-hand sides." *ACM Transactions on
-#: Mathematical Software* 16.3 (1990).
+#: Cash, J. R. and Karp, A. H. "A variable order Runge-Kutta method for
+#: initial value problems with rapidly varying right-hand sides." *ACM
+#: Transactions on Mathematical Software* 16.3 (1990).
 CASH_KARP_54_TABLEAU = ERKTableau(
     a=(
         (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
@@ -245,9 +245,9 @@ CASH_KARP_54_TABLEAU = ERKTableau(
 )
 
 #: Runge--Kutta--Fehlberg 5(4) tableau with an embedded error estimate.
-#: Fehlberg, E. "Low-order classical Runge-Kutta formulas with stepsize control
-#: and their application to some heat transfer problems." *NASA Technical
-#: Report* 315 (1969).
+#: Fehlberg, E. "Low-order classical Runge-Kutta formulas with stepsize
+#: control and their application to some heat transfer problems." *NASA
+#: Technical Report* 315 (1969).
 FEHLBERG_45_TABLEAU = ERKTableau(
     a=(
         (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
@@ -603,8 +603,8 @@ TSITOURAS_54_TABLEAU = ERKTableau(
     embedded_order=4,
 )
 
-#: Verner 7(6) explicit Runge--Kutta tableau (Vern7) with embedded error
-#: estimate.
+#: Verner 7(6) explicit Runge--Kutta tableau (Vern7) with an embedded
+#: error estimate.
 #: Constants obtained from Verner's website:
 # https://www.sfu.ca/~jverner/RKV76.IIa.Efficient.00001675585.240711.CoeffsOnlyRATandRAD
 

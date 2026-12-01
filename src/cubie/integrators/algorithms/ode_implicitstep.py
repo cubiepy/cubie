@@ -70,7 +70,8 @@ _VALID_CORRECTION_TYPES = (
     "lu",
 )
 
-#: Correction type used when no algorithm or user setting selects one.
+#: Default linear solver choice when neither you nor the algorithm
+#: sets it.
 DEFAULT_LINEAR_CORRECTION_TYPE = "minimal_residual"
 
 #: Linear solve defaults overlaid on unset keys for mass-matrix systems.

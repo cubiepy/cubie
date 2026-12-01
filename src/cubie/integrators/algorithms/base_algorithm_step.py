@@ -755,10 +755,12 @@ class BaseAlgorithmStep(CUDAFactory):
     :meth:`build_step`, or override :meth:`compile_step` directly.
     """
 
-    #: Linearly implicit steps own their linear solver directly.
+    #: ``True`` when cubie uses a linear solver without Newton
+    #: iteration.
     is_linear = False
 
-    #: Default tableau for a bare group alias; ``None`` if tableau-free.
+    #: Default tableau for a bare group name, or ``None`` for
+    #: tableau-free steps.
     default_tableau = None
 
     settings_keys = frozenset(ALL_ALGORITHM_STEP_PARAMETERS)
