@@ -447,7 +447,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_last</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` if cubie saves only first and last points."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when cubie saves the end-of-run state."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">save_last</span>
 
     <span class="nd">@property</span>
@@ -494,7 +494,7 @@
 <div class="viewcode-block" id="SingleIntegratorRun.save_event_count">
 <a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_event_count">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_event_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return scheduled save row count, initial point included."""</span>
+<span class="w">        </span><span class="sd">"""Return the number of scheduled saves, including ``t0``."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_regularly</span><span class="p">:</span>
             <span class="k">return</span> <span class="mi">1</span>
         <span class="k">return</span> <span class="n">regular_event_count</span><span class="p">(</span>
@@ -518,8 +518,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">summaries_length</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Calculate the number of summary output rows for ``duration``.</span>
 
-<span class="sd">        When cubie summarises only at the end of the run, cubie returns</span>
-<span class="sd">        ``1``. Otherwise, cubie counts scheduled summary samples with</span>
+<span class="sd">        When ``summarise_last`` is ``True``, this method returns ``1``.</span>
+<span class="sd">        Otherwise, it counts scheduled summary samples with</span>
 <span class="sd">        :func:`regular_event_count` and returns one row for each</span>
 <span class="sd">        complete window of ``samples_per_summary`` samples.</span>
 
@@ -574,7 +574,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the initial step size, or ``None`` if estimated."""</span>
+<span class="w">        </span><span class="sd">"""Return the step size, or ``None`` when cubie estimates it."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_step_controller</span><span class="o">.</span><span class="n">dt</span>
 
     <span class="c1"># ------------------------------------------------------------------</span>

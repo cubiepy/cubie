@@ -277,15 +277,17 @@
 
 <span class="sd">:class:`DenseStagePredictor` compiles that extrapolation as an in-place</span>
 <span class="sd">device function over a stage-major increment vector. Cubie precomputes</span>
-<span class="sd">the ratio-polynomial coefficients from the tableau on the host so the</span>
-<span class="sd">device evaluates one small polynomial in ``next dt / previous dt`` per</span>
-<span class="sd">matrix entry and applies one matrix-vector product per state.</span>
+<span class="sd">the ratio-polynomial coefficients from the tableau on the host so on</span>
+<span class="sd">the GPU cubie evaluates one small polynomial in</span>
+<span class="sd">``next dt / previous dt`` per matrix entry and applies one</span>
+<span class="sd">matrix-vector product per state.</span>
 
 <span class="sd">The calling algorithm tracks the previous step size, checks first-step,</span>
 <span class="sd">rejected-step, and step-ratio-ceiling conditions, and passes both the</span>
-<span class="sd">step ratio and a boolean flag. The compiled predictor evaluates the</span>
-<span class="sd">extrapolation and commits it per lane through predicated selection,</span>
-<span class="sd">leaving the vector unchanged when the flag is ``False``.</span>
+<span class="sd">step ratio and a boolean flag. When the flag is ``True``, cubie</span>
+<span class="sd">extrapolates and updates the stage increments per lane through</span>
+<span class="sd">predicated selection, and leaves the vector unchanged when the flag is</span>
+<span class="sd">``False``.</span>
 
 <span class="sd">Published Functions</span>
 <span class="sd">-------------------</span>
@@ -350,9 +352,9 @@
 <span class="sd">Cubie bounds how much extrapolation amplifies solver tolerance errors</span>
 <span class="sd">by comparing the worst row sum of absolute weights for a tableau's</span>
 <span class="sd">nodes against ideally spread Gauss--Legendre nodes of the same stage</span>
-<span class="sd">count. Tableaus with clustered nodes exceed this ratio and fail</span>
-<span class="sd">:func:`tableau_supports_dense_prediction` so cubie reuses the previous</span>
-<span class="sd">increments unchanged instead.</span>
+<span class="sd">count. If a tableau has clustered nodes that exceed this ratio,</span>
+<span class="sd">:func:`tableau_supports_dense_prediction` returns ``False`` and cubie</span>
+<span class="sd">reuses the previous increments unchanged.</span>
 <span class="sd">"""</span>
 
 
@@ -448,14 +450,13 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the dense extrapolation matrix for ``tableau``.</span>
 
-<span class="sd">    This function builds a matrix that maps the previous step's</span>
-<span class="sd">    converged stage increments to a starting guess for the next step's</span>
-<span class="sd">    stage increments by extrapolating the derivative curve through the</span>
-<span class="sd">    tableau's stage nodes and rescaling by ``step_ratio``. For</span>
-<span class="sd">    collocation tableaus this matches extrapolating the collocation</span>
-<span class="sd">    polynomial. When stages share a node, cubie samples only the last</span>
-<span class="sd">    stage at that node and assigns the same predicted value to every</span>
-<span class="sd">    stage sharing it.</span>
+<span class="sd">    Cubie builds a matrix that maps the previous step's converged stage</span>
+<span class="sd">    increments to a starting guess for the next step's stage increments</span>
+<span class="sd">    by extrapolating the derivative curve through the tableau's stage</span>
+<span class="sd">    nodes and rescaling by ``step_ratio``. For collocation tableaus</span>
+<span class="sd">    this matches extrapolating the collocation polynomial. When stages</span>
+<span class="sd">    share a node, cubie samples only the last stage at that node and</span>
+<span class="sd">    assigns the same predicted value to every stage sharing it.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -564,10 +565,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return ``True`` if ``tableau`` supports dense stage prediction.</span>
 
-<span class="sd">    This function verifies that extrapolating through the tableau's</span>
-<span class="sd">    distinct stage nodes does not exceed</span>
-<span class="sd">    :data:`MAX_NODE_AMPLIFICATION_RATIO` times the amplification of</span>
-<span class="sd">    Gauss--Legendre nodes of the same count.</span>
+<span class="sd">    Cubie verifies that extrapolating through the tableau's distinct</span>
+<span class="sd">    stage nodes does not exceed :data:`MAX_NODE_AMPLIFICATION_RATIO`</span>
+<span class="sd">    times the amplification of Gauss--Legendre nodes of the same count.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

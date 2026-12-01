@@ -48,7 +48,7 @@ Core API
 Supporting factories
 --------------------
 
-* :doc:`DAEInitialiser <dae_initialiser>` – compiles consistent-initialisation solves for DAE systems at ``t0``.
-* :doc:`StartingStepEstimator <starting_step>` – compiles Hairer's starting-step estimate for adaptive runs without an explicit ``dt``.
-* :doc:`Scaled norms <norms>` – compiles scaled vector, stage-tiled, correction, and masked norms for error and Newton checks.
-* :doc:`Dense stage prediction <stage_predictors>` – compiles in-place stage extrapolation to warm-start implicit Newton solves.
+* :doc:`DAEInitialiser <dae_initialiser>` – CUDA factory for consistent DAE initialisation at ``t0``.
+* :doc:`StartingStepEstimator <starting_step>` – CUDA factory for Hairer's starting-step estimate when ``dt`` is unset.
+* :doc:`Scaled norms <norms>` – CUDA factories for scaled vector, stage-tiled, correction, and masked norms.
+* :doc:`Dense stage prediction <stage_predictors>` – CUDA factory for in-place stage extrapolation to warm-start implicit Newton solves.

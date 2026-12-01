@@ -289,11 +289,11 @@ components.</p>
         └── StartingStepEstimator
 </pre></div>
 </div>
-<p><a class="reference internal" href="../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel"><code class="xref py py-class docutils literal notranslate"><span class="pre">BatchSolverKernel</span></code></a> and every
-component beneath it is a <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code> subclass
-that compiles CUDA device functions;
-<a class="reference internal" href="../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> orchestrates the host-side solve
-around them.</p>
+<p><a class="reference internal" href="../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> coordinates each batch solve on
+the host.
+<a class="reference internal" href="../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel"><code class="xref py py-class docutils literal notranslate"><span class="pre">BatchSolverKernel</span></code></a> and every
+component beneath it inherit from <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code>
+and compile CUDA device functions.</p>
 </section>
 <section id="the-cudafactory-lifecycle">
 <h2>The CUDAFactory Lifecycle<a class="headerlink" href="#the-cudafactory-lifecycle" title="Link to this heading"></a></h2>

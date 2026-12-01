@@ -304,10 +304,10 @@ integrations directly, you can call
 <section id="supporting-factories">
 <h2>Supporting factories<a class="headerlink" href="#supporting-factories" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="dae_initialiser.html"><span class="doc">DAEInitialiser</span></a> – compiles consistent-initialisation solves for DAE systems at <code class="docutils literal notranslate"><span class="pre">t0</span></code>.</p></li>
-<li><p><a class="reference internal" href="starting_step.html"><span class="doc">StartingStepEstimator</span></a> – compiles Hairer’s starting-step estimate for adaptive runs without an explicit <code class="docutils literal notranslate"><span class="pre">dt</span></code>.</p></li>
-<li><p><a class="reference internal" href="norms.html"><span class="doc">Scaled norms</span></a> – compiles scaled vector, stage-tiled, correction, and masked norms for error and Newton checks.</p></li>
-<li><p><a class="reference internal" href="stage_predictors.html"><span class="doc">Dense stage prediction</span></a> – compiles in-place stage extrapolation to warm-start implicit Newton solves.</p></li>
+<li><p><a class="reference internal" href="dae_initialiser.html"><span class="doc">DAEInitialiser</span></a> – CUDA factory for consistent DAE initialisation at <code class="docutils literal notranslate"><span class="pre">t0</span></code>.</p></li>
+<li><p><a class="reference internal" href="starting_step.html"><span class="doc">StartingStepEstimator</span></a> – CUDA factory for Hairer’s starting-step estimate when <code class="docutils literal notranslate"><span class="pre">dt</span></code> is unset.</p></li>
+<li><p><a class="reference internal" href="norms.html"><span class="doc">Scaled norms</span></a> – CUDA factories for scaled vector, stage-tiled, correction, and masked norms.</p></li>
+<li><p><a class="reference internal" href="stage_predictors.html"><span class="doc">Dense stage prediction</span></a> – CUDA factory for in-place stage extrapolation to warm-start implicit Newton solves.</p></li>
 </ul>
 </section>
 </section>

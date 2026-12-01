@@ -455,14 +455,13 @@ increments in place.</p>
 <dt class="sig sig-object py" id="cubie.integrators.stage_predictors.dense_predictor_matrix">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.stage_predictors.</span></span><span class="sig-name descname"><span class="pre">dense_predictor_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tableau</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ButcherTableau</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_ratio</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/stage_predictors.html#dense_predictor_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.stage_predictors.dense_predictor_matrix" title="Link to this definition"></a></dt>
 <dd><p>Return the dense extrapolation matrix for <code class="docutils literal notranslate"><span class="pre">tableau</span></code>.</p>
-<p>This function builds a matrix that maps the previous step’s
-converged stage increments to a starting guess for the next step’s
-stage increments by extrapolating the derivative curve through the
-tableau’s stage nodes and rescaling by <code class="docutils literal notranslate"><span class="pre">step_ratio</span></code>. For
-collocation tableaus this matches extrapolating the collocation
-polynomial. When stages share a node, cubie samples only the last
-stage at that node and assigns the same predicted value to every
-stage sharing it.</p>
+<p>Cubie builds a matrix that maps the previous step’s converged stage
+increments to a starting guess for the next step’s stage increments
+by extrapolating the derivative curve through the tableau’s stage
+nodes and rescaling by <code class="docutils literal notranslate"><span class="pre">step_ratio</span></code>. For collocation tableaus
+this matches extrapolating the collocation polynomial. When stages
+share a node, cubie samples only the last stage at that node and
+assigns the same predicted value to every stage sharing it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -515,10 +514,9 @@ number of distinct stage nodes.</p>
 <dt class="sig sig-object py" id="cubie.integrators.stage_predictors.tableau_supports_dense_prediction">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.stage_predictors.</span></span><span class="sig-name descname"><span class="pre">tableau_supports_dense_prediction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tableau</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ButcherTableau</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/stage_predictors.html#tableau_supports_dense_prediction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.stage_predictors.tableau_supports_dense_prediction" title="Link to this definition"></a></dt>
 <dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if <code class="docutils literal notranslate"><span class="pre">tableau</span></code> supports dense stage prediction.</p>
-<p>This function verifies that extrapolating through the tableau’s
-distinct stage nodes does not exceed
-<a class="reference internal" href="#cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO" title="cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO"><code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_NODE_AMPLIFICATION_RATIO</span></code></a> times the amplification of
-Gauss–Legendre nodes of the same count.</p>
+<p>Cubie verifies that extrapolating through the tableau’s distinct
+stage nodes does not exceed <a class="reference internal" href="#cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO" title="cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO"><code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_NODE_AMPLIFICATION_RATIO</span></code></a>
+times the amplification of Gauss–Legendre nodes of the same count.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>tableau</strong> – Runge–Kutta tableau to check.</p>
@@ -540,9 +538,9 @@ otherwise.</p>
 <p>Cubie bounds how much extrapolation amplifies solver tolerance errors
 by comparing the worst row sum of absolute weights for a tableau’s
 nodes against ideally spread Gauss–Legendre nodes of the same stage
-count. Tableaus with clustered nodes exceed this ratio and fail
-<a class="reference internal" href="#cubie.integrators.stage_predictors.tableau_supports_dense_prediction" title="cubie.integrators.stage_predictors.tableau_supports_dense_prediction"><code class="xref py py-func docutils literal notranslate"><span class="pre">tableau_supports_dense_prediction()</span></code></a> so cubie reuses the previous
-increments unchanged instead.</p>
+count. If a tableau has clustered nodes that exceed this ratio,
+<a class="reference internal" href="#cubie.integrators.stage_predictors.tableau_supports_dense_prediction" title="cubie.integrators.stage_predictors.tableau_supports_dense_prediction"><code class="xref py py-func docutils literal notranslate"><span class="pre">tableau_supports_dense_prediction()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">False</span></code> and cubie
+reuses the previous increments unchanged.</p>
 </dd></dl>
 
 </section>

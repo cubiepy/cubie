@@ -368,7 +368,7 @@
 <span class="sd">        ``None`` when the system has no drivers.</span>
 <span class="sd">    driver_derivative_fn</span>
 <span class="sd">        Device function giving the drivers' time derivative, or</span>
-<span class="sd">        ``None`` when not needed.</span>
+<span class="sd">        ``None`` when the algorithm does not use driver derivatives.</span>
 <span class="sd">    **settings</span>
 <span class="sd">        Flat mapping of effective settings forwarded to each child</span>
 <span class="sd">        factory.</span>
@@ -746,29 +746,31 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">time_domain_outputs_requested</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` if ``output_types`` asks for trajectories.</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when you request time-domain outputs.</span>
 
-<span class="sd">        Unlike :attr:`has_time_domain_outputs`, this property checks</span>
-<span class="sd">        only ``output_types`` and ignores loop save scheduling.</span>
+<span class="sd">        Unlike :attr:`has_time_domain_outputs`, this is ``True``</span>
+<span class="sd">        whenever you request time-domain outputs in ``output_types``,</span>
+<span class="sd">        even if loop save scheduling is disabled.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output_functions</span><span class="o">.</span><span class="n">has_time_domain_outputs</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_outputs_requested</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` if ``output_types`` requests summary metrics.</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when you request summary metrics.</span>
 
-<span class="sd">        Unlike :attr:`has_summary_outputs`, this property checks only</span>
-<span class="sd">        ``output_types`` and ignores loop summary scheduling.</span>
+<span class="sd">        Unlike :attr:`has_summary_outputs`, this is ``True`` whenever</span>
+<span class="sd">        you request summary metrics in ``output_types``, even if loop</span>
+<span class="sd">        summary scheduling is disabled.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output_functions</span><span class="o">.</span><span class="n">has_summary_outputs</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_time_domain_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the loop will write time-domain outputs.</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when cubie will write time-domain outputs.</span>
 
-<span class="sd">        This property is ``True`` only when</span>
-<span class="sd">        :attr:`time_domain_outputs_requested` is ``True`` and cubie has</span>
-<span class="sd">        active loop saving (``save_regularly`` or ``save_last``).</span>
+<span class="sd">        This is ``True`` only when :attr:`time_domain_outputs_requested`</span>
+<span class="sd">        is ``True`` and cubie has active loop saving</span>
+<span class="sd">        (``save_regularly`` or ``save_last``).</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_domain_outputs_requested</span> <span class="ow">and</span> <span class="p">(</span>
@@ -777,12 +779,11 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_summary_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the loop will write summary outputs.</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when cubie will write summary outputs.</span>
 
-<span class="sd">        This property is ``True`` only when</span>
-<span class="sd">        :attr:`summary_outputs_requested` is ``True`` and cubie has</span>
-<span class="sd">        active loop summarising (``summarise_regularly`` or</span>
-<span class="sd">        ``summarise_last``).</span>
+<span class="sd">        This is ``True`` only when :attr:`summary_outputs_requested` is</span>
+<span class="sd">        ``True`` and cubie has active loop summarising</span>
+<span class="sd">        (``summarise_regularly`` or ``summarise_last``).</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">summary_outputs_requested</span> <span class="ow">and</span> <span class="p">(</span>

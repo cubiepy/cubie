@@ -285,7 +285,7 @@
 <li><p><strong>drivers_fn</strong> – Device function that interpolates time-dependent drivers, or
 <code class="docutils literal notranslate"><span class="pre">None</span></code> when the system has no drivers.</p></li>
 <li><p><strong>driver_derivative_fn</strong> – Device function giving the drivers’ time derivative, or
-<code class="docutils literal notranslate"><span class="pre">None</span></code> when not needed.</p></li>
+<code class="docutils literal notranslate"><span class="pre">None</span></code> when the algorithm does not use driver derivatives.</p></li>
 <li><p><strong>**settings</strong> – Flat mapping of effective settings forwarded to each child
 factory.</p></li>
 </ul>
@@ -413,20 +413,19 @@ controller when <code class="docutils literal notranslate"><span class="pre">ste
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_summary_outputs">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">has_summary_outputs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_summary_outputs" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when the loop will write summary outputs.</p>
-<p>This property is <code class="docutils literal notranslate"><span class="pre">True</span></code> only when
-<a class="reference internal" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.summary_outputs_requested" title="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.summary_outputs_requested"><code class="xref py py-attr docutils literal notranslate"><span class="pre">summary_outputs_requested</span></code></a> is <code class="docutils literal notranslate"><span class="pre">True</span></code> and cubie has
-active loop summarising (<code class="docutils literal notranslate"><span class="pre">summarise_regularly</span></code> or
-<code class="docutils literal notranslate"><span class="pre">summarise_last</span></code>).</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie will write summary outputs.</p>
+<p>This is <code class="docutils literal notranslate"><span class="pre">True</span></code> only when <a class="reference internal" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.summary_outputs_requested" title="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.summary_outputs_requested"><code class="xref py py-attr docutils literal notranslate"><span class="pre">summary_outputs_requested</span></code></a> is
+<code class="docutils literal notranslate"><span class="pre">True</span></code> and cubie has active loop summarising
+(<code class="docutils literal notranslate"><span class="pre">summarise_regularly</span></code> or <code class="docutils literal notranslate"><span class="pre">summarise_last</span></code>).</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_time_domain_outputs">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">has_time_domain_outputs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_time_domain_outputs" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when the loop will write time-domain outputs.</p>
-<p>This property is <code class="docutils literal notranslate"><span class="pre">True</span></code> only when
-<a class="reference internal" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.time_domain_outputs_requested" title="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.time_domain_outputs_requested"><code class="xref py py-attr docutils literal notranslate"><span class="pre">time_domain_outputs_requested</span></code></a> is <code class="docutils literal notranslate"><span class="pre">True</span></code> and cubie has
-active loop saving (<code class="docutils literal notranslate"><span class="pre">save_regularly</span></code> or <code class="docutils literal notranslate"><span class="pre">save_last</span></code>).</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie will write time-domain outputs.</p>
+<p>This is <code class="docutils literal notranslate"><span class="pre">True</span></code> only when <a class="reference internal" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.time_domain_outputs_requested" title="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.time_domain_outputs_requested"><code class="xref py py-attr docutils literal notranslate"><span class="pre">time_domain_outputs_requested</span></code></a>
+is <code class="docutils literal notranslate"><span class="pre">True</span></code> and cubie has active loop saving
+(<code class="docutils literal notranslate"><span class="pre">save_regularly</span></code> or <code class="docutils literal notranslate"><span class="pre">save_last</span></code>).</p>
 </dd></dl>
 
 <dl class="py property">
@@ -456,17 +455,19 @@ active loop saving (<code class="docutils literal notranslate"><span class="pre"
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.summary_outputs_requested">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary_outputs_requested</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.summary_outputs_requested" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if <code class="docutils literal notranslate"><span class="pre">output_types</span></code> requests summary metrics.</p>
-<p>Unlike <a class="reference internal" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_summary_outputs" title="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_summary_outputs"><code class="xref py py-attr docutils literal notranslate"><span class="pre">has_summary_outputs</span></code></a>, this property checks only
-<code class="docutils literal notranslate"><span class="pre">output_types</span></code> and ignores loop summary scheduling.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when you request summary metrics.</p>
+<p>Unlike <a class="reference internal" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_summary_outputs" title="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_summary_outputs"><code class="xref py py-attr docutils literal notranslate"><span class="pre">has_summary_outputs</span></code></a>, this is <code class="docutils literal notranslate"><span class="pre">True</span></code> whenever
+you request summary metrics in <code class="docutils literal notranslate"><span class="pre">output_types</span></code>, even if loop
+summary scheduling is disabled.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.time_domain_outputs_requested">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">time_domain_outputs_requested</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.time_domain_outputs_requested" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if <code class="docutils literal notranslate"><span class="pre">output_types</span></code> asks for trajectories.</p>
-<p>Unlike <a class="reference internal" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_time_domain_outputs" title="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_time_domain_outputs"><code class="xref py py-attr docutils literal notranslate"><span class="pre">has_time_domain_outputs</span></code></a>, this property checks
-only <code class="docutils literal notranslate"><span class="pre">output_types</span></code> and ignores loop save scheduling.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when you request time-domain outputs.</p>
+<p>Unlike <a class="reference internal" href="#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_time_domain_outputs" title="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.has_time_domain_outputs"><code class="xref py py-attr docutils literal notranslate"><span class="pre">has_time_domain_outputs</span></code></a>, this is <code class="docutils literal notranslate"><span class="pre">True</span></code>
+whenever you request time-domain outputs in <code class="docutils literal notranslate"><span class="pre">output_types</span></code>,
+even if loop save scheduling is disabled.</p>
 </dd></dl>
 
 </dd></dl>

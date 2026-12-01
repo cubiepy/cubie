@@ -362,9 +362,10 @@ stiff problems where Newton iteration cost would dominate.</p>
 </section>
 <section id="adaptive-stepping">
 <h2>Adaptive Stepping<a class="headerlink" href="#adaptive-stepping" title="Link to this heading"></a></h2>
-<p>Adaptive methods adjust <span class="math notranslate nohighlight">\(h\)</span> at every step to keep the estimated
-local error within user-specified tolerances.  Cubie measures the error
-as a root-mean-square across states (differential states only on DAEs):</p>
+<p>With an adaptive method, cubie adjusts <span class="math notranslate nohighlight">\(h\)</span> at every step to keep
+the estimated local error within your tolerances.  Cubie measures the
+error as a root-mean-square across states (differential states only on
+DAEs):</p>
 <div class="math notranslate nohighlight">
 \[\text{err} = \left\|
     \frac{x^{(p)} - x^{(p-1)}}

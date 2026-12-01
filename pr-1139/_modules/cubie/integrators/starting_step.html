@@ -278,9 +278,9 @@
 <span class="sd">over differential rows only.</span>
 
 <span class="sd">Cubie compares an RMS norm against Hairer's thresholds, matching</span>
-<span class="sd">SciPy's ``select_initial_step``. Because Hairer's Fortran code uses a</span>
-<span class="sd">plain sum-of-squares norm, the thresholds differ by a factor of</span>
-<span class="sd">``sqrt(n)`` from the Fortran implementation.</span>
+<span class="sd">SciPy's ``select_initial_step``. Because Hairer's Fortran code uses an</span>
+<span class="sd">unnormalised root-sum-of-squares norm, the thresholds differ by a</span>
+<span class="sd">factor of ``sqrt(n)`` from the Fortran implementation.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -633,9 +633,8 @@
         <span class="p">):</span>
 <span class="w">            </span><span class="sd">"""Return the starting step estimated at ``state``.</span>
 
-<span class="sd">            This function overwrites ``proposed_state``,</span>
-<span class="sd">            ``proposed_drivers``, ``proposed_observables``, and</span>
-<span class="sd">            ``error``.</span>
+<span class="sd">            Cubie overwrites ``proposed_state``, ``proposed_drivers``,</span>
+<span class="sd">            ``proposed_observables``, and ``error`` in place.</span>
 <span class="sd">            """</span>
             <span class="n">derivative</span> <span class="o">=</span> <span class="n">alloc_derivative</span><span class="p">(</span><span class="n">shared</span><span class="p">,</span> <span class="n">persistent_local</span><span class="p">)</span>
             <span class="n">dxdt_fn</span><span class="p">(</span>

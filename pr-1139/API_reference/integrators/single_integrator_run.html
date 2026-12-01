@@ -303,7 +303,7 @@ and output layout.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dt">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dt" title="Link to this definition"></a></dt>
-<dd><p>Return the initial step size, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if estimated.</p>
+<dd><p>Return the step size, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie estimates it.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -393,7 +393,7 @@ and the final point when <code class="docutils literal notranslate"><span class=
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_event_count">
 <span class="sig-name descname"><span class="pre">save_event_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun.save_event_count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_event_count" title="Link to this definition"></a></dt>
-<dd><p>Return scheduled save row count, initial point included.</p>
+<dd><p>Return the number of scheduled saves, including <code class="docutils literal notranslate"><span class="pre">t0</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -405,7 +405,7 @@ and the final point when <code class="docutils literal notranslate"><span class=
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_last">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_last</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_last" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if cubie saves only first and last points.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie saves the end-of-run state.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -472,8 +472,8 @@ and the final point when <code class="docutils literal notranslate"><span class=
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summaries_length">
 <span class="sig-name descname"><span class="pre">summaries_length</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun.summaries_length"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summaries_length" title="Link to this definition"></a></dt>
 <dd><p>Calculate the number of summary output rows for <code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
-<p>When cubie summarises only at the end of the run, cubie returns
-<code class="docutils literal notranslate"><span class="pre">1</span></code>. Otherwise, cubie counts scheduled summary samples with
+<p>When <code class="docutils literal notranslate"><span class="pre">summarise_last</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, this method returns <code class="docutils literal notranslate"><span class="pre">1</span></code>.
+Otherwise, it counts scheduled summary samples with
 <a class="reference internal" href="#cubie.integrators.SingleIntegratorRun.regular_event_count" title="cubie.integrators.SingleIntegratorRun.regular_event_count"><code class="xref py py-func docutils literal notranslate"><span class="pre">regular_event_count()</span></code></a> and returns one row for each
 complete window of <code class="docutils literal notranslate"><span class="pre">samples_per_summary</span></code> samples.</p>
 <dl class="field-list simple">

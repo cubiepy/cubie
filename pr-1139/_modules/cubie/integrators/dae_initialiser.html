@@ -276,8 +276,8 @@
 <span class="sd">and ``init_lu_solve`` helpers. In ``"shampine"`` mode, cubie takes one</span>
 <span class="sd">backward-Euler solve of the initial step size, adjusting all states.</span>
 <span class="sd">In ``"none"`` mode, or for systems without algebraic constraints, cubie</span>
-<span class="sd">compiles a no-op function. Active modes use a damped Newton solver with</span>
-<span class="sd">a direct LU linear solver.</span>
+<span class="sd">compiles a no-op function. In both active modes, cubie runs a damped</span>
+<span class="sd">Newton solver with a direct LU linear solver.</span>
 
 <span class="sd">Ported from OrdinaryDiffEq.jl's ``BrownFullBasicInit`` and</span>
 <span class="sd">``ShampineCollocationInit``: Copyright (c) 2016-2020 ChrisRackauckas,</span>
@@ -421,7 +421,11 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">initial_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``dt``, or geometric mean of ``dt_min``/``dt_max``."""</span>
+<span class="w">        </span><span class="sd">"""Return the starting step for initialisation.</span>
+
+<span class="sd">        Cubie uses ``dt`` when you set it, or the geometric mean of</span>
+<span class="sd">        ``dt_min`` and ``dt_max`` when ``dt`` is ``None``.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dt</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span>

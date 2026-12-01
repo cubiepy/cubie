@@ -414,12 +414,12 @@ and sets <code class="docutils literal notranslate"><span class="pre">STEP_TOO_S
 </dd>
 <dt><strong>starting_step_state_fraction</strong> / <strong>starting_step_zero_norm</strong> / <strong>starting_step_target</strong> / <strong>starting_step_max_growth</strong> — tuning constants for cubie’s starting-step estimate.</dt><dd><p>When you leave <code class="docutils literal notranslate"><span class="pre">dt</span></code> unset for an adaptive algorithm, cubie
 estimates a first step from the initial state and its derivative.
-Cubie starts with a step that changes the state by
-<code class="docutils literal notranslate"><span class="pre">starting_step_state_fraction</span></code> of its scaled norm, or falls back
-to the geometric mean of <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> when either the
+Cubie first picks a step that changes the initial state by
+<code class="docutils literal notranslate"><span class="pre">starting_step_state_fraction</span></code> of its scaled norm. When the
 initial state or its derivative has a norm at or below
-<code class="docutils literal notranslate"><span class="pre">starting_step_zero_norm</span></code>. Cubie then refines that guess using
-one test Euler step, targeting a local error of
+<code class="docutils literal notranslate"><span class="pre">starting_step_zero_norm</span></code>, cubie starts from the geometric mean
+of <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> instead. Cubie then refines that guess
+using one test Euler step, targeting a local error of
 <code class="docutils literal notranslate"><span class="pre">starting_step_target</span></code>, and caps the returned step at
 <code class="docutils literal notranslate"><span class="pre">starting_step_max_growth</span></code> times the first guess. If you want a
 smaller starting-step estimate, you can lower
@@ -544,7 +544,7 @@ solves from an extrapolation of the previous step’s stages.
 Cubie ignores this option for methods that don’t support stage
 prediction.</p>
 <ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">True</span></code>, or <code class="docutils literal notranslate"><span class="pre">False</span></code> for adaptive DIRK tableaus</p></li>
+<li><p>Default: <code class="docutils literal notranslate"><span class="pre">True</span></code>, or <code class="docutils literal notranslate"><span class="pre">False</span></code> for adaptive DIRK algorithms</p></li>
 </ul>
 </dd>
 </dl>

@@ -299,35 +299,35 @@ solve, cubie ends the run at the first failed step.</p>
 <h3><code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code><a class="headerlink" href="#step-too-small" title="Link to this heading"></a></h3>
 <p>Cubie needed a step smaller than <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> to meet your tolerances.</p>
 <ul class="simple">
-<li><p>You can lower <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> if it is not much smaller than the fastest change
-in your system; see <a class="reference internal" href="user_guide/using_the_solver/timing.html"><span class="doc">Timing Parameters</span></a>.</p></li>
-<li><p>You can choose a method that suits how stiff your problem is; see
-<a class="reference internal" href="user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>.</p></li>
-<li><p>You can loosen <code class="docutils literal notranslate"><span class="pre">rtol</span></code> and <code class="docutils literal notranslate"><span class="pre">atol</span></code>; see
-<a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p></li>
-<li><p>For tolerances much below <code class="docutils literal notranslate"><span class="pre">1e-6</span></code>, you can switch to double precision.
+<li><p>Lower <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> if it is not much smaller than the fastest change in
+your system (see <a class="reference internal" href="user_guide/using_the_solver/timing.html"><span class="doc">Timing Parameters</span></a>).</p></li>
+<li><p>Try a method suited to how stiff your problem is (see
+<a class="reference internal" href="user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>).</p></li>
+<li><p>Loosen <code class="docutils literal notranslate"><span class="pre">rtol</span></code> and <code class="docutils literal notranslate"><span class="pre">atol</span></code> (see
+<a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>).</p></li>
+<li><p>If your tolerances are much below <code class="docutils literal notranslate"><span class="pre">1e-6</span></code>, switch to double precision.
 In single precision, cubie works with about seven significant digits, so it
-cannot meet tighter tolerances. You can pass <code class="docutils literal notranslate"><span class="pre">precision=np.float64</span></code> to
+cannot meet tighter tolerances. Pass <code class="docutils literal notranslate"><span class="pre">precision=np.float64</span></code> to
 <code class="docutils literal notranslate"><span class="pre">create_ODE_system</span></code>, or to <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code> when you give it the equations
 directly.</p></li>
 </ul>
 </section>
 <section id="stagnation">
 <h3><code class="docutils literal notranslate"><span class="pre">STAGNATION</span></code><a class="headerlink" href="#stagnation" title="Link to this heading"></a></h3>
-<p>Cubie took steps too small to move time forward. You can try the same fixes
-as for <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code>.</p>
+<p>Cubie took steps too small to move time forward. Try the same fixes as for
+<code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code>.</p>
 </section>
 <section id="max-newton-iterations-exceeded">
 <h3><code class="docutils literal notranslate"><span class="pre">MAX_NEWTON_ITERATIONS_EXCEEDED</span></code><a class="headerlink" href="#max-newton-iterations-exceeded" title="Link to this heading"></a></h3>
 <p>Cubie could not converge the Newton iteration of an implicit method within
 <code class="docutils literal notranslate"><span class="pre">newton_max_iters</span></code> iterations.</p>
 <ul class="simple">
-<li><p>You can choose a method that suits how stiff your problem is; see
-<a class="reference internal" href="user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>.</p></li>
-<li><p>In a fixed-step solve, you can lower <code class="docutils literal notranslate"><span class="pre">dt</span></code>; see
-<a class="reference internal" href="user_guide/using_the_solver/timing.html"><span class="doc">Timing Parameters</span></a>.</p></li>
-<li><p>You can raise <code class="docutils literal notranslate"><span class="pre">newton_max_iters</span></code>; see
-<a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p></li>
+<li><p>Try a method suited to how stiff your problem is (see
+<a class="reference internal" href="user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>).</p></li>
+<li><p>In a fixed-step solve, lower <code class="docutils literal notranslate"><span class="pre">dt</span></code> (see
+<a class="reference internal" href="user_guide/using_the_solver/timing.html"><span class="doc">Timing Parameters</span></a>).</p></li>
+<li><p>Raise <code class="docutils literal notranslate"><span class="pre">newton_max_iters</span></code> (see
+<a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>).</p></li>
 </ul>
 </section>
 <section id="newton-divergence">
@@ -335,12 +335,12 @@ as for <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMA
 <p>Cubie moved further from the solution with each Newton update of an
 implicit method, instead of closer.</p>
 <ul class="simple">
-<li><p>You can choose a method that suits how stiff your problem is; see
-<a class="reference internal" href="user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>.</p></li>
-<li><p>In a fixed-step solve, you can lower <code class="docutils literal notranslate"><span class="pre">dt</span></code>; see
-<a class="reference internal" href="user_guide/using_the_solver/timing.html"><span class="doc">Timing Parameters</span></a>.</p></li>
-<li><p>You can double-check that your equations and starting values match what
-you intended.</p></li>
+<li><p>Try a method suited to how stiff your problem is (see
+<a class="reference internal" href="user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>).</p></li>
+<li><p>In a fixed-step solve, lower <code class="docutils literal notranslate"><span class="pre">dt</span></code> (see
+<a class="reference internal" href="user_guide/using_the_solver/timing.html"><span class="doc">Timing Parameters</span></a>).</p></li>
+<li><p>Double-check that your equations and starting values match what you
+intended.</p></li>
 </ul>
 </section>
 <section id="max-linear-iterations-exceeded">
@@ -350,29 +350,30 @@ you intended.</p></li>
 <a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a> for each of these
 settings.</p>
 <ul class="simple">
-<li><p>You can switch to the direct solver with <code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code>.</p></li>
-<li><p>You can try a different <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> or
-<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code>.</p></li>
-<li><p>You can raise <code class="docutils literal notranslate"><span class="pre">krylov_max_iters</span></code>.</p></li>
+<li><p>Switch to the direct solver with <code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code>.</p></li>
+<li><p>Try a different <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> or <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code>.</p></li>
+<li><p>Raise <code class="docutils literal notranslate"><span class="pre">krylov_max_iters</span></code>.</p></li>
 </ul>
 </section>
 <section id="bicgstab-breakdown">
 <h3><code class="docutils literal notranslate"><span class="pre">BICGSTAB_BREAKDOWN</span></code><a class="headerlink" href="#bicgstab-breakdown" title="Link to this heading"></a></h3>
 <p>Cubie stopped a BiCGSTAB linear solve before it converged, because of a
-numerical breakdown in BiCGSTAB. You can switch to a different
-<code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code>, such as <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>; see
-<a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p>
+numerical breakdown in BiCGSTAB. Switch to a different
+<code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code>, such as <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> (see
+<a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>).</p>
 </section>
 <section id="dae-initialisation-failed">
 <h3><code class="docutils literal notranslate"><span class="pre">DAE_INITIALISATION_FAILED</span></code><a class="headerlink" href="#dae-initialisation-failed" title="Link to this heading"></a></h3>
 <p>Cubie could not make the algebraic states of a DAE consistent with the
-equations at the start of the run, so cubie ended the run at <code class="docutils literal notranslate"><span class="pre">t0</span></code> with
-your starting values. See <a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p>
+equations at the start of the run, so it ended the run at <code class="docutils literal notranslate"><span class="pre">t0</span></code> with your
+starting values. See <a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p>
 <ul class="simple">
-<li><p>You can give starting values for the algebraic states that are closer to
+<li><p>Give starting values for the algebraic states that are closer to
 consistent.</p></li>
-<li><p>You can set <code class="docutils literal notranslate"><span class="pre">dae_initialisation=&quot;shampine&quot;</span></code> to use the other
-initialisation method, or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code> to skip it.</p></li>
+<li><p>Try <code class="docutils literal notranslate"><span class="pre">dae_initialisation=&quot;shampine&quot;</span></code> so cubie can adjust both
+differential and algebraic starting values, or
+<code class="docutils literal notranslate"><span class="pre">dae_initialisation=&quot;none&quot;</span></code> to skip initialisation when your starting
+values are already consistent.</p></li>
 </ul>
 </section>
 </section>

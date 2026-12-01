@@ -388,7 +388,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    solver_width</span>
-<span class="sd">        Length of the solver vectors the norm reduces over.</span>
+<span class="sd">        Number of entries in each solver vector passed to the norm.</span>
 <span class="sd">    n_states</span>
 <span class="sd">        Number of physical states per stage.</span>
 <span class="sd">    atol</span>
@@ -461,7 +461,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">CorrectionNormConfig</span><span class="p">(</span><span class="n">ScaledNormConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Configure a Newton correction norm with nonzero ``rtol`` floored.</span>
 
-<span class="sd">    Nonzero ``rtol`` entries are raised to at least four ULPs of the</span>
+<span class="sd">    Cubie raises nonzero ``rtol`` entries to at least four ULPs of the</span>
 <span class="sd">    configured precision so Newton convergence checks remain attainable</span>
 <span class="sd">    in floating-point arithmetic.</span>
 <span class="sd">    """</span>
@@ -550,7 +550,7 @@
 <span class="sd">        precision</span>
 <span class="sd">            Floating-point precision for computations.</span>
 <span class="sd">        solver_width</span>
-<span class="sd">            Length of the solver vectors the norm reduces over.</span>
+<span class="sd">            Number of entries in each solver vector passed to the norm.</span>
 <span class="sd">        n_states</span>
 <span class="sd">            Number of physical states per stage.</span>
 <span class="sd">        instance_label</span>
@@ -670,10 +670,9 @@
 <span class="w">    </span><span class="sd">"""Compile a scaled norm that tiles its reference across stages.</span>
 
 <span class="sd">    For coupled FIRK solves with ``solver_width = stage_count *</span>
-<span class="sd">    n_states`` stacked stage entries, the compiled function indexes the</span>
-<span class="sd">    reference and tolerance arrays by ``i mod n_states``, so you can</span>
-<span class="sd">    pass a single-stage reference vector and per-state tolerances</span>
-<span class="sd">    directly.</span>
+<span class="sd">    n_states`` stacked stage entries, cubie indexes the reference and</span>
+<span class="sd">    tolerance arrays by ``i mod n_states``, so you can pass a</span>
+<span class="sd">    single-stage reference vector and per-state tolerances directly.</span>
 <span class="sd">    """</span>
 
     <span class="n">config_type</span> <span class="o">=</span> <span class="n">TiledScaledNormConfig</span>
@@ -725,8 +724,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">CorrectionNorm</span><span class="p">(</span><span class="n">ScaledNorm</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Base factory for Newton correction norms.</span>
 
-<span class="sd">    Subclasses compile norms that scale the Newton update against both</span>
-<span class="sd">    the physical stage state and the step-start state using</span>
+<span class="sd">    Cubie scales each Newton update against both the physical stage</span>
+<span class="sd">    state and the step-start state using</span>
 <span class="sd">    ``atol + rtol * max(|stage_value|, |step_start|)``. The compiled</span>
 <span class="sd">    device function takes</span>
 <span class="sd">    ``(values, stage_increment, stage_base, step_start, a_ij)`` instead</span>
@@ -900,7 +899,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">TwoRefMaskedScaledNorm</span><span class="p">(</span><span class="n">ScaledNorm</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Compile a two-reference scaled norm over flagged state rows.</span>
 
-<span class="sd">    The compiled function scales each included component by</span>
+<span class="sd">    Cubie scales each included component by</span>
 <span class="sd">    ``atol + rtol * max(|reference_a|, |reference_b|)`` and averages</span>
 <span class="sd">    only over rows where ``mass_flags`` is ``True`` (differential</span>
 <span class="sd">    states on DAE systems).</span>
