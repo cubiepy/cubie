@@ -125,7 +125,7 @@ def resolve_alias(
 
 
 def algorithm_is_adaptive(alias: str) -> bool:
-    """Return whether ``alias`` provides an embedded error estimate.
+    """Return whether ``alias`` has an embedded error estimate.
 
     Parameters
     ----------
@@ -166,11 +166,12 @@ class AlgorithmFacts:
         Default controller and solver settings for the algorithm, with
         any tableau-specific overrides applied.
     has_error_estimate
-        Whether the algorithm provides an embedded error estimate.
+        ``True`` when cubie computes an embedded error estimate for the
+        algorithm.
     is_implicit
-        Whether the algorithm solves implicit or linear stage systems.
+        ``True`` when cubie solves implicit or linear stage systems.
     is_linear
-        Whether the algorithm is linearly implicit and skips Newton
+        ``True`` when cubie solves linear stage systems without Newton
         iteration.
     """
 
@@ -340,8 +341,8 @@ def get_algorithm_step(
     warn_on_unused
         Accepted for interface compatibility.
     **kwargs
-        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS`` that
-        override entries in ``settings``.
+        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS``.
+        Cubie applies these after ``settings``.
 
     Returns
     -------

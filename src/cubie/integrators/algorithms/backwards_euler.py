@@ -171,24 +171,24 @@ class BackwardsEulerStep(ODEImplicitStep):
         Parameters
         ----------
         dxdt_fn
-            Device function for evaluating f(t, y).
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Device function for computing observables.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function for evaluating drivers at time t.
+            Optional device function evaluating drivers at time ``t``.
         solver_function
-            Device function for the Newton-Krylov nonlinear solver.
+            Device function for the nonlinear solver.
         numba_precision
-            Numba precision corresponding to the configured precision.
+            Numba floating-point type for device buffers.
         n
-            Dimension of the state vector.
+            Number of state variables.
         n_drivers
-            Number of driver signals provided to the system.
+            Number of external driver signals.
 
         Returns
         -------
         StepCache
-            Container holding the compiled step function and solver.
+            Container holding the compiled step and solver functions.
         """
         a_ij = numba_precision(1.0)
         has_evaluate_driver_at_t = drivers_fn is not None

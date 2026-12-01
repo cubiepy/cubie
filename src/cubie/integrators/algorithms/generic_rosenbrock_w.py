@@ -6,13 +6,13 @@ Published Classes
     Configuration container for the Rosenbrock-W step.
 
 :class:`GenericRosenbrockWStep`
-    Multi-stage linearly implicit step factory that solves one linear
-    system per stage without Newton iteration.
+    Linearly implicit Rosenbrock-W step factory.
 
 Constants
 ---------
 :data:`ROSENBROCK_ADAPTIVE_DEFAULTS`
-    Default Gustafsson controller settings for adaptive tableaus.
+    Default Gustafsson controller settings for tableaus with an
+    embedded error estimate.
 
 :data:`ROSENBROCK_FIXED_DEFAULTS`
     Default fixed-step settings for tableaus without an error estimate.
@@ -82,7 +82,7 @@ ROSENBROCK_ADAPTIVE_DEFAULTS = AlgorithmDefaults(
         "safety": 0.9,
     }
 )
-"""Defaults for adaptive Rosenbrock tableaus."""
+"""Defaults for Rosenbrock tableaus with an embedded error estimate."""
 
 ROSENBROCK_FIXED_DEFAULTS = AlgorithmDefaults(
     settings={
@@ -90,12 +90,38 @@ ROSENBROCK_FIXED_DEFAULTS = AlgorithmDefaults(
         "step_controller": "fixed",
     }
 )
-"""Defaults for errorless Rosenbrock tableaus."""
+"""Defaults for Rosenbrock tableaus without an error estimate."""
 
 
 @frozen
 class RosenbrockWStepConfig(ImplicitStepConfig):
-    """Configuration describing the Rosenbrock-W integrator."""
+    """Configuration for a Rosenbrock-W integration step.
+
+    Parameters
+    ----------
+    tableau
+        Rosenbrock-W tableau describing the stage coefficients and
+        ``gamma`` values.
+    operator_gamma
+        Diagonal shift coefficient taken from ``tableau.gamma``.
+    time_derivative_fn
+        Compiled device function evaluating ``df/dt``, or ``None``.
+    driver_derivative_fn
+        Compiled device function evaluating driver time derivatives, or
+        ``None``.
+    stage_rhs_location
+        Buffer location (``"local"`` or ``"shared"``) for the stage
+        right-hand side.
+    stage_store_location
+        Buffer location for the stored stage increments.
+    base_state_placeholder_location
+        Buffer location for the linear-solver placeholder scalar.
+    krylov_iters_out_location
+        Buffer location for the per-stage linear iteration counter.
+    apply_mass_fn
+        Compiled mass-matrix product used for error smoothing, or
+        ``None``.
+    """
 
     tableau: RosenbrockTableau = field(default=DEFAULT_ROSENBROCK_TABLEAU)
     # Takes the tableau gamma, which can exceed 1.
@@ -811,7 +837,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``True`` when the tableau has multiple stages."""
+        """Return ``True`` when the tableau has more than one stage."""
         return self.tableau.stage_count > 1
 
     @property
@@ -824,12 +850,12 @@ class GenericRosenbrockWStep(ODEImplicitStep):
 
     @property
     def has_error_estimate(self) -> bool:
-        """Return ``True`` if the tableau supplies an error estimate."""
+        """Return ``True`` when the tableau has an error estimate."""
         return self.tableau.has_error_estimate
 
     @property
     def is_implicit(self) -> bool:
-        """Return ``True`` because the method solves linear systems."""
+        """Return ``True`` because cubie solves linear stage systems."""
         return True
 
     @property
@@ -839,7 +865,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
 
     @property
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads that advance one state."""
+        """Return the number of CUDA threads cubie uses per state."""
         return 1
 
 

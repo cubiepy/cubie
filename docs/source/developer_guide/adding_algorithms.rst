@@ -73,8 +73,8 @@ factories:
 5. **Declare defaults** by implementing ``family_defaults(cls, tableau=None)``
    and passing an
    :class:`~cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults`
-   instance to the base constructor. When a tableau defines its own
-   ``defaults``, cubie overlays them on top of the class defaults.
+   instance to the base constructor. When you set ``defaults`` on a
+   tableau, cubie overlays them on top of the class defaults.
 
 Implicit Helpers
 ^^^^^^^^^^^^^^^^

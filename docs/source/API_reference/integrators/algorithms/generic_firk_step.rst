@@ -16,11 +16,11 @@ When you pass ``algorithm="firk"``, cubie uses the
 ``firk_gauss_legendre_2`` tableau (two-stage Gauss--Legendre, order 4)
 with the solver defaults listed in :ref:`algorithm-defaults`. Because
 that tableau has no embedded error estimate, cubie runs it with fixed
-steps by default. When you select a FIRK tableau that provides an error
-estimate — such as ``radau`` (Radau IIA-5) — cubie enables Gustafsson
-predictive control (step-size ratio clamped to 0.2--8.0). Every named
-method on the :doc:`FIRK tableau registry <generic_firk_tableaus>` page
-uses this step class.
+steps by default. When you select a FIRK tableau with an embedded error estimate — such
+as ``radau`` (Radau IIA-5) — cubie enables Gustafsson predictive
+control (step-size ratio clamped to 0.2--8.0). Cubie uses this step
+class for every method on the
+:doc:`FIRK tableau registry <generic_firk_tableaus>` page.
 
 .. autoclass:: FIRKStep
     :members:

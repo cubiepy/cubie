@@ -300,8 +300,8 @@ class ButcherTableau:
         Maximum step-size ratio for stage prediction in ``float64``.
         Zero disables prediction at this precision.
     defaults
-        Mapping of per-tableau default settings that override the step
-        class defaults.
+        Per-tableau default settings. Cubie overlays these on top of
+        the step class defaults.
     """
 
     a: Tuple[Tuple[float, ...], ...] = field()
@@ -549,14 +549,15 @@ class ButcherTableau:
         Parameters
         ----------
         target_weights
-            Weight vector to compare against each row of ``a``. If
-            ``None``, returns ``None``.
+            Weight vector to compare against each row of ``a``. When
+            ``None``, cubie returns ``None``.
 
         Returns
         -------
         int or None
-            Zero-based index of the last row matching ``target_weights``
-            within ``1e-15``, or ``None`` if no row matches.
+            Zero-based index of the last row matching
+            ``target_weights`` within ``1e-15``, or ``None`` if no row
+            matches.
         """
         if target_weights is None:
             return None
@@ -614,8 +615,8 @@ class ButcherTableau:
 class AlgorithmDefaults:
     """Default controller and solver settings for an integration step.
 
-    Keys in :data:`ALL_ALGORITHM_STEP_PARAMETERS` configure the step;
-    other keys configure the step controller.
+    Cubie applies keys in :data:`ALL_ALGORITHM_STEP_PARAMETERS` to the
+    step and all other keys to the step controller.
     """
 
     settings: Dict[str, Any] = field(factory=dict)
@@ -642,7 +643,7 @@ class BaseStepConfig(CUDAFactoryConfig, ABC):
         Per-state mass-diagonal flags, ``True`` for a differential row.
         Defaults to all ``True``.
     is_adaptive
-        Whether the step controller adapts the step size.
+        Whether you are using an adaptive step controller.
     dxdt_fn
         Device function evaluating ``f(t, y)``.
     observables_fn
@@ -749,11 +750,9 @@ class StepCache(CUDADispatcherCache):
 class BaseAlgorithmStep(CUDAFactory):
     """Abstract base class for integration step factories.
 
-    Provides configuration, caching, buffer registration and update
-    handling shared by explicit and implicit steps. Subclasses
-    implement :meth:`compile_step` (or :meth:`build_step` on
-    :class:`ODEExplicitStep` and :class:`ODEImplicitStep`) to compile
-    the step device function.
+    When you write a custom integration step, subclass
+    :class:`ODEExplicitStep` or :class:`ODEImplicitStep` and implement
+    :meth:`build_step`, or override :meth:`compile_step` directly.
     """
 
     #: Linearly implicit steps own their linear solver directly.
@@ -817,24 +816,26 @@ class BaseAlgorithmStep(CUDAFactory):
         pass
 
     def _update(self, updates: Dict[str, object], silent: bool) -> Set[str]:
-        """Apply the updates, then accept other algorithms' parameters.
+        """Apply updates and accept other algorithms' parameters.
 
         Parameters
         ----------
         updates
-            Setting names to new values.
+            Mapping of setting names to new values.
         silent
-            Suppress the other-algorithm parameter warning.
+            Suppress the warning for parameters of other algorithms.
 
         Returns
         -------
         set[str]
-            Recognised names, including other algorithms' parameters.
+            Recognised setting names, including parameters belonging to
+            other algorithms.
 
         Notes
         -----
-        After :meth:`_apply_updates`, unapplied names in
-        ``ALL_ALGORITHM_STEP_PARAMETERS`` count as recognised and warn.
+        After :meth:`_apply_updates`, cubie treats any remaining names
+        from ``ALL_ALGORITHM_STEP_PARAMETERS`` as recognised and warns
+        unless ``silent`` is ``True``.
         """
         recognised = self._apply_updates(updates)
 
@@ -854,22 +855,23 @@ class BaseAlgorithmStep(CUDAFactory):
         return recognised | inapplicable
 
     def _apply_updates(self, updates: Dict[str, object]) -> Set[str]:
-        """Apply the step settings and buffer locations.
+        """Apply step setting updates and buffer location updates.
 
         Parameters
         ----------
         updates
-            Setting names to new values.
+            Mapping of setting names to new values.
 
         Returns
         -------
         set[str]
-            Names the settings and the buffer registry took.
+            Setting names accepted by the step settings and buffer
+            registry.
 
         Raises
         ------
         ValueError
-            A ``tableau`` or ``n_states`` other than this step's.
+            If ``updates`` changes ``tableau`` or ``n_states``.
         """
         for name in ("tableau", "n_states"):
             if name in updates and updates[name] != getattr(
@@ -1009,19 +1011,19 @@ class BaseAlgorithmStep(CUDAFactory):
     @property
     @abstractmethod
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads that advance one state."""
+        """Return the number of CUDA threads cubie uses per state."""
         raise NotImplementedError
 
     @property
     @abstractmethod
     def is_multistage(self) -> bool:
-        """Return whether the algorithm uses multiple stages."""
+        """Return whether the algorithm has more than one stage."""
         raise NotImplementedError
 
     @property
     @abstractmethod
     def has_error_estimate(self) -> bool:
-        """Return whether the algorithm produces an error estimate."""
+        """Return whether the method has an embedded error estimate."""
         raise NotImplementedError
 
     @property
@@ -1148,13 +1150,13 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def get_solver_helper_fn(self) -> Optional[Callable]:
-        """Return the helper factory used to build solver device functions.
+        """Return the helper factory for solver device functions.
 
         Returns
         -------
         Callable or None
-            Callable that yields device helpers for solver construction when
-            available.
+            Callable returning device helpers for solver construction,
+            or ``None``.
         """
         return self.compile_settings.get_solver_helper_fn
 

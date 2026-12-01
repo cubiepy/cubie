@@ -147,33 +147,32 @@ GAUSS_LEGENDRE_2_TABLEAU = FIRKTableau(
 
 
 def compute_embedded_weights(c, order=None, f0_weight=0.0):
-    """Compute embedded weights for a set of collocation nodes.
+    """Compute embedded quadrature weights for collocation nodes.
 
-    Solves :math:`\\sum_i b^*_i \\, c_i^{k-1} = 1/k` for
-    :math:`k = 1, \\ldots, \\text{order}`, so the weights integrate
-    polynomials up to degree ``order - 1`` exactly. When ``order < s`` the
-    system is underdetermined and the minimum-norm solution is
-    returned. The solve runs in exact rational arithmetic (each
-    float node is a dyadic rational) with one correctly-rounded
-    conversion back to float, so the weights are identical on every
-    platform.
+    Cubie solves :math:`\\sum_i b^*_i \\, c_i^{k-1} = 1/k` for
+    :math:`k = 1, \\ldots, \\text{order}` so the embedded formula is
+    exact on polynomials up to degree ``order - 1``. When ``order`` is
+    less than the stage count ``s``, cubie returns the minimum-norm
+    solution. Cubie performs the solve in exact rational arithmetic and
+    rounds once to float so the weights match on every platform.
 
     Parameters
     ----------
-    c : array_like, shape (s,)
-        Collocation nodes.
-    order : int, optional
-        Order of the embedded method (must be ``<= s``). When
-        ``None``, defaults to ``s``.
-    f0_weight : float, optional
-        Weight given to an extra ``f(y_n)`` sample at node zero. The
-        stage weights must then sum to ``1 - f0_weight``, so only the
-        ``k = 1`` condition changes.
+    c
+        One-dimensional sequence of ``s`` collocation nodes.
+    order
+        Order of the embedded method (at most ``s``). When ``None``,
+        cubie defaults to ``s``.
+    f0_weight
+        Optional weight given to an extra ``f(y_n)`` evaluation at node
+        zero. Cubie then constrains the stage weights to sum to
+        ``1 - f0_weight``.
 
     Returns
     -------
-    ndarray, shape (s,)
-        Embedded weights satisfying the moment conditions.
+    ndarray
+        One-dimensional array of length ``s`` containing the embedded
+        weights.
 
     Raises
     ------
@@ -335,12 +334,13 @@ RADAU_IIA_9_TABLEAU = RadauIIATableau(
 )
 """Five-stage Radau IIA collocation tableau of order nine.
 
-Collocation at the five right-Radau nodes, as float64 literals: each
-``a[i][j]`` integrates the j-th Lagrange basis polynomial from zero to
-``c[i]``. The last node is the step endpoint, so ``b`` is the last row
-of ``a`` and the method is stiffly accurate and L-stable. The embedded
-weights satisfy the moment conditions to order four, and the smoothed
-error estimate is available and on by default.
+Constructed by collocation at the five right-Radau nodes (stored as
+float64 literals), where entry ``a[i][j]`` is the integral of the j-th
+Lagrange basis polynomial from zero to ``c[i]``. Because the final node
+is ``1``, ``b`` equals the last row of ``a``, making the method stiffly
+accurate and L-stable. The embedded weights satisfy the moment
+conditions to order four, and cubie enables the smoothed error estimate
+by default.
 
 References
 ----------
@@ -401,17 +401,16 @@ GAUSS_LEGENDRE_4_TABLEAU = FIRKTableau(
 )
 """Four-stage Gauss--Legendre collocation tableau of order eight.
 
-Collocation at the four Gauss--Legendre quadrature nodes on the unit
-interval: each ``a[i][j]`` integrates the j-th Lagrange basis
-polynomial from zero to ``c[i]`` and each ``b[j]`` integrates it over
-the whole step. The coefficients are float64 literals of that
-construction.
+Constructed by collocation at the four Gauss--Legendre quadrature nodes
+on ``[0, 1]`` (stored as float64 literals), where ``a[i][j]`` is the
+integral of the j-th Lagrange basis polynomial from zero to ``c[i]``
+and ``b[j]`` is its integral over ``[0, 1]``.
 
-The embedded weights come from the moment conditions at order two,
-the only companion these four nodes admit: at order three the
-minimum-norm solution is ``b`` itself. Step control therefore runs on
-a second-order estimate of an eighth-order solution, which is
-conservative. ``supports_smoothed_error`` is ``False``.
+Cubie computes the embedded weights from the second-order moment
+conditions, because at order three the minimum-norm solution equals
+``b``. Because cubie estimates the error of an eighth-order step at
+second order, it controls the step size conservatively. Error smoothing
+is unavailable (``supports_smoothed_error`` is ``False``).
 
 References
 ----------

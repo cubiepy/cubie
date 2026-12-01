@@ -18,10 +18,9 @@ that tableau has no embedded error estimate, cubie runs it with fixed
 steps by default. When you select a DIRK tableau that has an embedded
 error estimate, cubie uses an order-dependent PI controller by default
 (``safety=0.9``, step-size ratio clamped to 0.2--10.0) with
-``attempt_dense_prediction=False``. Cubie solves each implicit stage
-with the solver defaults listed in :ref:`algorithm-defaults`. Every
-named method on the :doc:`DIRK tableau registry <generic_dirk_tableaus>`
-page uses this step class.
+``attempt_dense_prediction=False``. Cubie solves each implicit stage with the solver defaults listed in
+:ref:`algorithm-defaults`. Cubie uses this step class for every method
+on the :doc:`DIRK tableau registry <generic_dirk_tableaus>` page.
 
 .. autoclass:: DIRKStep
     :members:

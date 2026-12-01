@@ -65,9 +65,9 @@ from cubie.integrators.algorithms.base_algorithm_step import ButcherTableau
 class DIRKTableau(ButcherTableau):
     """Butcher tableau for a diagonally implicit Runge--Kutta method.
 
-    Supports singly diagonally implicit (SDIRK), explicit-first-stage
-    diagonally implicit (ESDIRK) and trailing-explicit (ELDIRK)
-    methods.
+    You can use this tableau for singly diagonally implicit (SDIRK),
+    explicit-first-stage diagonally implicit (ESDIRK) and
+    trailing-explicit (ELDIRK) methods.
 
     References
     ----------
@@ -98,7 +98,7 @@ class DIRKTableau(ButcherTableau):
 
     @property
     def supports_smoothed_error(self) -> bool:
-        """Return whether the last diagonal supplies a smoothing operator."""
+        """Return whether the final stage has a nonzero diagonal."""
         return self.a[-1][-1] != 0.0
 
     @property
@@ -121,12 +121,12 @@ class DIRKTableau(ButcherTableau):
 
     @property
     def prediction_source_stages(self) -> ndarray:
-        """Return the history row each stage's starting guess reads.
+        """Return the history row index cubie reads for each stage.
 
-        A stage that repeats an earlier stage's time starts its
-        solve from that stage's converged increment; every other
-        stage starts from its own predicted increment. The array is
-        ``int32`` for direct use in device code.
+        When a stage shares its node with an earlier stage, cubie starts
+        that stage's solve from the earlier stage's converged increment.
+        For every other stage, cubie starts from that stage's predicted
+        increment. Cubie returns an ``int32`` array for device use.
         """
 
         latest_stage_at_node = {}

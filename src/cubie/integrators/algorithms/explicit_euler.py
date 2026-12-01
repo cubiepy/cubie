@@ -105,22 +105,22 @@ class ExplicitEulerStep(ODEExplicitStep):
         Parameters
         ----------
         dxdt_fn
-            Device function for evaluating f(t, y).
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Device function for computing observables.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function for evaluating drivers at time t.
+            Optional device function evaluating drivers at time ``t``.
         numba_precision
-            Numba type for device buffers.
+            Numba floating-point type for device buffers.
         n
-            State vector dimension.
+            Number of state variables.
         n_drivers
-            Number of driver signals.
+            Number of external driver signals.
 
         Returns
         -------
         StepCache
-            Compiled step function.
+            Container holding the compiled step device function.
         """
 
         has_evaluate_driver_at_t = drivers_fn is not None

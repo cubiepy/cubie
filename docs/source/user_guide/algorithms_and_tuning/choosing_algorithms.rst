@@ -4,8 +4,9 @@ Choosing an Algorithm
 Cubie provides several groups of ODE integration algorithms, from fast
 explicit methods for non-stiff systems to implicit and Rosenbrock-W
 methods for stiff systems. You select an algorithm by passing its name
-as ``method`` to :func:`~cubie.solve_ivp` or ``algorithm`` to
-:class:`~cubie.Solver`. Cubie ignores letter case in algorithm names.
+as ``method`` to :func:`~cubie.batchsolving.solver.solve_ivp` or
+``algorithm`` to :class:`~cubie.batchsolving.solver.Solver`. Cubie
+ignores letter case in algorithm names.
 
 Decision Guide
 --------------
@@ -22,8 +23,9 @@ Decision Guide
      - Fastest per step.
    * - Mildly stiff
      - DIRK or Rosenbrock-W
-     - DIRK methods handle stiff dynamics reliably, at higher compile
-       and run cost; Rosenbrock-W methods are faster per step.
+     - You get reliable handling of stiff dynamics with a DIRK method,
+       at higher compile and run cost. With a Rosenbrock-W method,
+       cubie runs faster per step.
    * - Very stiff
      - FIRK
      - Use a FIRK method such as ``radau_iia_5`` (or ``radau``) for
@@ -81,7 +83,7 @@ Available Algorithms
    * - ``cash-karp-54``
      - 5(4)
      - Yes
-     - Cash--Karp method; cubie uses the Gustafsson controller by
+     - Cash--Karp method. Cubie uses the Gustafsson controller by
        default.
    * - ``dormand-prince-54`` / ``dopri54`` / ``rk45`` / ``ode45``
      - 5(4)
@@ -90,19 +92,19 @@ Available Algorithms
    * - ``tsit5``
      - 5(4)
      - Yes
-     - Tsitouras 5(4); often slightly more efficient than
+     - Tsitouras 5(4), often slightly more efficient than
        Dormand--Prince. Cubie's default algorithm and the default for
        ``erk``.
    * - ``vern7``
      - 7(6)
      - Yes
-     - Verner's seventh-order method; cubie uses the Gustafsson
+     - Verner's seventh-order method. Cubie uses the Gustafsson
        controller by default.
    * - ``dormand-prince-853`` / ``dop853``
      - 8(5)
      - Yes
      - Dormand--Prince 8(5,3) coefficients with a fifth-order embedded
-       error estimate for smooth problems; cubie uses the Gustafsson
+       error estimate for smooth problems. Cubie uses the Gustafsson
        controller by default.
 
 **Diagonally Implicit Runge--Kutta (DIRK)**
@@ -130,7 +132,7 @@ Available Algorithms
    * - ``l_stable_dirk_3``
      - 3
      - No
-     - Default for ``dirk``; L-stable, stiffly accurate, 3 stages.
+     - Default for ``dirk``. L-stable, stiffly accurate, 3 stages.
    * - ``kvaerno3``
      - 3(2)
      - Yes
@@ -138,12 +140,12 @@ Available Algorithms
    * - ``kvaerno5``
      - 5(4)
      - Yes
-     - A-L stable ESDIRK, 7 stages; cubie uses exact Newton iterations
+     - A-L stable ESDIRK, 7 stages. Cubie uses exact Newton iterations
        by default.
    * - ``l_stable_sdirk_4``
      - 4(3)
      - Yes
-     - L-stable, 5 stages; cubie uses exact Newton iterations by
+     - L-stable, 5 stages. Cubie uses exact Newton iterations by
        default.
    * - ``eldirk32_euler``
      - 2(3)
@@ -171,7 +173,7 @@ Available Algorithms
    * - ``firk_gauss_legendre_2``
      - 4
      - No
-     - Two-stage Gauss--Legendre; default for ``firk``.
+     - Two-stage Gauss--Legendre. Default for ``firk``.
    * - ``firk_gauss_legendre_4``
      - 8(2)
      - Yes
@@ -180,20 +182,20 @@ Available Algorithms
    * - ``radau_iia_3``
      - 3(1)
      - Yes
-     - Two-stage Radau IIA; the cheapest of the Radau methods.
+     - Two-stage Radau IIA, the cheapest of the Radau methods.
    * - ``radau_iia_5`` / ``radau``
      - 5(3)
      - Yes
-     - Three-stage Radau IIA; strong choice for stiff problems. Cubie
+     - Three-stage Radau IIA, a strong choice for stiff problems. Cubie
        smooths the error estimate by default, giving a third-order
-       estimate; if you set ``use_smoothed_error=False``, the order is
+       estimate. If you set ``use_smoothed_error=False``, the order is
        5(2).
    * - ``radau_iia_9``
      - 9(5)
      - Yes
      - Five-stage Radau IIA for tight tolerances, with five coupled
        stages per step. Cubie uses BiCGSTAB with exact Newton iterations
-       by default, and smooths the error estimate to fifth order; if you
+       by default, and smooths the error estimate to fifth order. If you
        set ``use_smoothed_error=False``, the order is 9(4).
 
 **Rosenbrock-W**
@@ -217,7 +219,7 @@ Available Algorithms
    * - ``rosenbrock23_sciml`` / ``rosenbrock23`` / ``ode23s``
      - 2(3)
      - Yes
-     - Shampine and Reichelt (1997), 3 stages; matches MATLAB's
+     - Shampine and Reichelt (1997), 3 stages. Matches MATLAB's
        ``ode23s``.
    * - ``rosenbrock32``
      - 3(2)
@@ -369,11 +371,11 @@ Available Algorithms
    * - ``euler``
      - 1
      - No
-     - Forward Euler; explicit.
+     - Forward Euler (explicit).
    * - ``backwards_euler``
      - 1
      - No
-     - Backward Euler; implicit, L-stable.
+     - Backward Euler (implicit, L-stable).
    * - ``backwards_euler_pc``
      - 1
      - No
@@ -381,8 +383,8 @@ Available Algorithms
    * - ``crank_nicolson``
      - 2(1)
      - Yes
-     - Implicit trapezoidal rule; cubie estimates the error from a second
-       backward-Euler solve.
+     - Implicit trapezoidal rule. Cubie estimates the error from a
+       second backward-Euler solve.
 
 .. _choosing-a-controller:
 
@@ -443,8 +445,9 @@ Lotka--Volterra system:
    x0_values = np.linspace(5.0, 15.0, 8)
    alpha_values = np.linspace(1.0, 2.0, 8)
 
-To use a different controller, pass its name to :class:`~cubie.Solver`
-or :func:`~cubie.solve_ivp`:
+To use a different controller, pass its name to
+:class:`~cubie.batchsolving.solver.Solver` or
+:func:`~cubie.batchsolving.solver.solve_ivp`:
 
 .. code-block:: python
 
@@ -476,13 +479,12 @@ When you call ``calibrate``, cubie races several algorithm orders and,
 for implicit methods, combinations of preconditioner, linear solver,
 Newton variant, smoothed-error and dense-predictor settings. Cubie times
 each candidate over full-length solves and reports its runtime and
-failed-run count. Where possible, cubie resizes the batch so each solve
-takes around 20 ms; if you want to time your exact batch instead, pass
-``auto_size=False``. Cubie ranks the candidates that match at least 95%
-of the best trajectory success rate by speed, and lists less reliable
-candidates afterwards with their failure rates. By default, cubie
-applies the fastest reliable configuration to your solver in place; if
-you only want the report, pass ``apply=False``.
+failed-run count. Cubie resizes your batch to a short timing run unless
+you pass ``auto_size=False`` to time your exact batch instead. Cubie
+ranks reliable candidates by speed ahead of candidates with frequent run
+failures, and shows failure rates in the report. By default, cubie
+applies the winning configuration to your solver in place. If you only
+want the report, pass ``apply=False``.
 
 Because ``calibrate`` compiles many kernels, allow up to half an hour
 for a larger system.
@@ -503,6 +505,6 @@ settings for your system:
 
 Cubie keeps any setting you gave explicitly, or any setting chosen by an
 earlier ``optimize`` call, unless you pass ``force=True``. As with
-``calibrate``, cubie applies the fastest configuration in place unless
-you pass ``apply=False``, and resizes the batch to about 20 ms unless
-you pass ``auto_size=False``.
+``calibrate``, cubie applies the winning settings in place unless you
+pass ``apply=False``, and resizes your batch to a short timing run
+unless you pass ``auto_size=False``.

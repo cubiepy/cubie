@@ -165,29 +165,29 @@ class CrankNicolsonStep(ODEImplicitStep):
         n: int,
         n_drivers: int,
     ) -> StepCache:  # pragma: no cover - cuda code
-        """Build the device function for the Crank–Nicolson step.
+        """Build the device function for the Crank--Nicolson step.
 
         Parameters
         ----------
         dxdt_fn
-            Device function for evaluating f(t, y).
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Device function for computing observables.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function for evaluating drivers at time t.
+            Optional device function evaluating drivers at time ``t``.
         solver_function
-            Device function for the Newton-Krylov nonlinear solver.
+            Device function for the nonlinear solver.
         numba_precision
-            Numba precision corresponding to the configured precision.
+            Numba floating-point type for device buffers.
         n
-            Dimension of the state vector.
+            Number of state variables.
         n_drivers
-            Number of driver signals provided to the system.
+            Number of external driver signals.
 
         Returns
         -------
         StepCache
-            Container holding the compiled step function and solver.
+            Container holding the compiled step and solver functions.
         """
         stage_coefficient = numba_precision(0.5)
         be_coefficient = numba_precision(1.0)
@@ -415,7 +415,10 @@ class CrankNicolsonStep(ODEImplicitStep):
 
     @property
     def uses_error(self) -> bool:
-        """Return ``True`` because CN always allocates error storage."""
+        """Return ``True`` because cubie always allocates error storage.
+
+        Cubie always allocates the error buffer for Crank--Nicolson.
+        """
 
         return True
 

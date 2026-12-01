@@ -13,8 +13,8 @@ Published Classes
 Constants
 ---------
 :data:`DIRK_ADAPTIVE_DEFAULTS`
-    Default order-dependent PI controller settings for adaptive
-    tableaus.
+    Default order-dependent PI controller settings for tableaus with an
+    embedded error estimate.
 
 :data:`DIRK_FIXED_DEFAULTS`
     Default fixed-step settings for tableaus without an error estimate.
@@ -89,7 +89,7 @@ DIRK_ADAPTIVE_DEFAULTS = AlgorithmDefaults(
         "safety": 0.9,
     }
 )
-"""Defaults for adaptive DIRK tableaus."""
+"""Defaults for DIRK tableaus with an embedded error estimate."""
 
 
 DIRK_FIXED_DEFAULTS = AlgorithmDefaults(
@@ -98,7 +98,7 @@ DIRK_FIXED_DEFAULTS = AlgorithmDefaults(
         "step_controller": "fixed",
     }
 )
-"""Defaults for errorless DIRK tableaus."""
+"""Defaults for DIRK tableaus without an error estimate."""
 
 
 @frozen
@@ -228,8 +228,9 @@ class DIRKStep(ODEImplicitStep):
         n_drivers
             Number of external driver signals.
         attempt_dense_prediction
-            Warm-start Newton solves from the previous accepted step;
-            ignored when the tableau does not support stage prediction.
+            Warm-start Newton solves from the previous accepted step.
+            Cubie ignores this option when the tableau does not support
+            stage prediction.
         **kwargs
             Optional parameters passed to :class:`DIRKStepConfig`,
             :class:`ImplicitStepConfig` and the owned solver configs.
@@ -1030,7 +1031,7 @@ class DIRKStep(ODEImplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``True`` when the tableau has multiple stages."""
+        """Return ``True`` when the tableau has more than one stage."""
         return self.tableau.stage_count > 1
 
     @property
@@ -1072,12 +1073,12 @@ class DIRKStep(ODEImplicitStep):
 
     @property
     def has_error_estimate(self) -> bool:
-        """Return ``True`` when the tableau supplies an error estimate."""
+        """Return ``True`` when the tableau has an error estimate."""
         return self.tableau.has_error_estimate
 
     @property
     def is_implicit(self) -> bool:
-        """Return ``True`` because the method solves nonlinear systems."""
+        """Return ``True`` because cubie solves nonlinear systems."""
         return True
 
     @property
@@ -1087,5 +1088,5 @@ class DIRKStep(ODEImplicitStep):
 
     @property
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads that advance one state."""
+        """Return the number of CUDA threads cubie uses per state."""
         return 1

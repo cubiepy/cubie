@@ -3,16 +3,17 @@
 # algorithms
 
 ## Purpose
-This package provides step-function factories. Each step class subclasses
-`BaseAlgorithmStep` (a `CUDAFactory`) and compiles one CUDA device function
-that advances an ODE or DAE by a single step. Tableau-based algorithms pair
-with a `*_tableaus.py` module of Butcher coefficients. You will find explicit
+Here you will find cubie's integration step-function factories. To build
+a step, you subclass `BaseAlgorithmStep` (a `CUDAFactory`), which
+compiles one CUDA device function that advances an ODE or DAE by a
+single step. For tableau-based algorithms, cubie pairs a step class with
+a `*_tableaus.py` module of Butcher coefficients. You will find explicit
 Euler, explicit / diagonally implicit / fully implicit Runge-Kutta
-(ERK/DIRK/FIRK), Rosenbrock-W, backward Euler (plain and predictor-corrector),
-and Crank-Nicolson here. For implicit algorithms, cubie attaches a
-`NewtonKrylov` or `LinearSolver` from `../matrix_free_solvers/`. Call
-`get_algorithm_step()` to resolve an algorithm name or `ButcherTableau` to the
-matching factory.
+(ERK/DIRK/FIRK), Rosenbrock-W, backward Euler (plain and
+predictor-corrector), and Crank-Nicolson here. For implicit algorithms,
+cubie attaches a `NewtonKrylov` or `LinearSolver` from
+`../matrix_free_solvers/`. Call `get_algorithm_step()` to resolve an
+algorithm name or `ButcherTableau` to the matching factory.
 
 > **Numerical correctness is critical.** Every device function here is
 > verified against a plain CPU reference implementation under
@@ -25,20 +26,20 @@ matching factory.
 |------|-------------|
 | `__init__.py` | Public surface: `get_algorithm_step()`, `algorithm_facts()`, `AlgorithmFacts`, `resolve_algorithm()`, `algorithm_is_adaptive()`, `_ALGORITHM_REGISTRY`, `_TABLEAU_REGISTRY_BY_ALGORITHM`, `resolve_alias`, `resolve_supplied_tableau`, and re-exports of step classes and tableau registries. |
 | `base_algorithm_step.py` | Core abstractions: `ButcherTableau` (typed accessors, `diagonal`, `equal_diagonals`, FSAL/error detection, per-tableau `defaults`), `BaseStepConfig`, `StepCache`, `AlgorithmDefaults`, `BaseAlgorithmStep` (`CUDAFactory` base), `ALL_ALGORITHM_STEP_PARAMETERS`. |
-| `ode_explicitstep.py` | `ExplicitStepConfig` and `ODEExplicitStep`: `compile_step()` delegates to `build_step` with no solver; `is_implicit` is `False`. |
-| `ode_implicitstep.py` | `ImplicitStepConfig` (`operator_beta`, `operator_gamma`, `preconditioner_order`, `preconditioner_type` validated against `PRECONDITIONER_ROLES`) and `ODEImplicitStep`: owns a `NewtonKrylov` or `LinearSolver`, requests operator/preconditioner/residual helpers by role and variant through `get_solver_helper_fn`, routes solver-parameter updates; `is_implicit` is `True`. |
+| `ode_explicitstep.py` | `ExplicitStepConfig` and `ODEExplicitStep`: `compile_step()` delegates to `build_step` with no solver, and `is_implicit` is `False`. |
+| `ode_implicitstep.py` | `ImplicitStepConfig` (`operator_beta`, `operator_gamma`, `preconditioner_order`, `preconditioner_type` validated against `PRECONDITIONER_ROLES`) and `ODEImplicitStep`: owns a `NewtonKrylov` or `LinearSolver`, requests operator/preconditioner/residual helpers by role and variant through `get_solver_helper_fn`, routes solver-parameter updates, and sets `is_implicit` to `True`. |
 | `explicit_euler.py` | `ExplicitEulerStep`: forward Euler, order 1, fixed-step. |
 | `generic_erk.py` | `ERKStep` and `ERKStepConfig`: streamed-accumulator explicit RK, FSAL caching, controller auto-selected from `tableau.has_error_estimate`. |
-| `generic_erk_tableaus.py` | `ERKTableau` and ERK tableaus (Heun, Ralston, Bogacki-Shampine, Dormand-Prince 5(4)/8(5,3), RK4, Cash-Karp, Fehlberg, Tsit5, Vern7); `ERK_TABLEAU_REGISTRY`, `DEFAULT_ERK_TABLEAU`. |
+| `generic_erk_tableaus.py` | `ERKTableau` and ERK tableaus (Heun, Ralston, Bogacki-Shampine, Dormand-Prince 5(4)/8(5,3), RK4, Cash-Karp, Fehlberg, Tsit5, Vern7), `ERK_TABLEAU_REGISTRY`, `DEFAULT_ERK_TABLEAU`. |
 | `generic_dirk.py` | `DIRKStep` and `DIRKStepConfig`: diagonally implicit RK, one Newton solve per implicit stage, stage-skipping for explicit stages, FSAL caching, dense-predictor warm starts. |
-| `generic_dirk_tableaus.py` | `DIRKTableau` (validates `c[i] == sum(a[i])` and trailing-explicit stage order; adds `implicit_stages`, `last_implicit_stage`, `explicit_last_stage`, `prediction_source_stages`) and tableaus (implicit midpoint, trapezoidal/ESDIRK, Kvaerno 3/5, `sdirk_2_2`, L-stable DIRK3 default, L-stable SDIRK4, ELDIRK32 variants). |
-| `generic_firk.py` | `FIRKStep` and `FIRKStepConfig`: fully implicit RK; solves all stages as one coupled `n * stages` Newton system, with dense-predictor warm starts and Kahan-summed output accumulation. |
-| `generic_firk_tableaus.py` | `FIRKTableau` and `RadauIIATableau` (adds smoothed error estimate when `inv(a)` has a sole real eigenvalue — odd stage counts only); Gauss-Legendre 2 (default, fixed-step) and 4, Radau IIA 3/5/9; `compute_embedded_weights`. |
-| `generic_rosenbrock_w.py` | `GenericRosenbrockWStep` and `RosenbrockWStepConfig`: linearly implicit Rosenbrock-W using a cached Jacobian and one **linear** (not Newton) solve per stage; needs `driver_derivative_fn` and time-derivative helpers. |
-| `generic_rosenbrockw_tableaus.py` | `RosenbrockTableau` (adds `C`, `gamma`, `gamma_stages`); ROS3P (default), RODAS3P, Rosenbrock23/32, and OrdinaryDiffEq.jl's ROS/Rodas tableaus. |
-| `backwards_euler.py` | `BackwardsEulerStep` and config: single-stage implicit, order 1, fixed-step; uses persistent `increment_cache` to warm-start Newton. |
+| `generic_dirk_tableaus.py` | `DIRKTableau` (validates `c[i] == sum(a[i])` and trailing-explicit stage order, adds `implicit_stages`, `last_implicit_stage`, `explicit_last_stage`, `prediction_source_stages`) and tableaus (implicit midpoint, trapezoidal/ESDIRK, Kvaerno 3/5, `sdirk_2_2`, L-stable DIRK3 default, L-stable SDIRK4, ELDIRK32 variants). |
+| `generic_firk.py` | `FIRKStep` and `FIRKStepConfig`: fully implicit RK solving all stages as one coupled `n * stages` Newton system, with dense-predictor warm starts and Kahan-summed output accumulation. |
+| `generic_firk_tableaus.py` | `FIRKTableau` and `RadauIIATableau` (adds smoothed error estimate when `inv(a)` has a sole real eigenvalue — odd stage counts only), Gauss-Legendre 2 (default, fixed-step) and 4, Radau IIA 3/5/9, `compute_embedded_weights`. |
+| `generic_rosenbrock_w.py` | `GenericRosenbrockWStep` and `RosenbrockWStepConfig`: linearly implicit Rosenbrock-W using a cached Jacobian and one **linear** (not Newton) solve per stage, requiring `driver_derivative_fn` and time-derivative helpers. |
+| `generic_rosenbrockw_tableaus.py` | `RosenbrockTableau` (adds `C`, `gamma`, `gamma_stages`), ROS3P (default), RODAS3P, Rosenbrock23/32, and OrdinaryDiffEq.jl's ROS/Rodas tableaus. |
+| `backwards_euler.py` | `BackwardsEulerStep` and config: single-stage implicit, order 1, fixed-step, using persistent `increment_cache` to warm-start Newton. |
 | `backwards_euler_predict_correct.py` | `BackwardsEulerPCStep`: subclass adding an explicit forward-Euler predictor before the Newton corrector. |
-| `crank_nicolson.py` | `CrankNicolsonStep` and config: order-2 adaptive implicit; performs two implicit solves per step (CN and backward Euler), taking their difference as the embedded error estimate. |
+| `crank_nicolson.py` | `CrankNicolsonStep` and config: order-2 adaptive implicit performing two implicit solves per step (CN and backward Euler) and taking their difference as the embedded error estimate. |
 
 ## Device step contract (`IVPLoop` must match)
 - Every compiled step function has the same signature: `(state, proposed_state,
@@ -51,7 +52,7 @@ matching factory.
   error estimate, and `error_weights` returns zeros. `CrankNicolsonStep`
   overrides `uses_error` to `True`.
 - Every step returns an `int32` status (`../AGENTS.md` lists the codes).
-  Implicit steps bitwise-OR in each stage solve's status; explicit steps return
+  Implicit steps bitwise-OR in each stage solve's status. Explicit steps return
   `SUCCESS`. The loop zeroes `counters` before every step and each solve adds
   to it: `[0]` counts Newton iterations for the step and `[1]` counts Krylov
   iterations across all linear solves.
@@ -60,7 +61,7 @@ matching factory.
 
 ## Factory and dispatch
 - When you add a step subclass, implement `build_step(...)` to return
-  `StepCache(step_fn=..., nonlinear_solver_fn=...)`; `BaseAlgorithmStep.build()`
+  `StepCache(step_fn=..., nonlinear_solver_fn=...)`. `BaseAlgorithmStep.build()`
   fills the remaining fields from the same-named properties. Access the
   compiled step via the `step_fn` property.
 - Call `get_algorithm_step(precision, settings, **kwargs)` with
@@ -68,7 +69,7 @@ matching factory.
   `_TABLEAU_REGISTRY_BY_ALGORITHM` by `resolve_alias`) or a `ButcherTableau`
   instance (dispatched by type in `resolve_supplied_tableau`). For the bare
   group names `"erk"`, `"dirk"`, `"firk"` and `"rosenbrock"`, cubie selects the
-  class's `default_tableau`; `"euler"`, `"backwards_euler"`,
+  class's `default_tableau`. `"euler"`, `"backwards_euler"`,
   `"backwards_euler_pc"` and `"crank_nicolson"` have no tableau.
 - Cubie stores one flat settings dict per step class in `AlgorithmDefaults`
   (controller and solver keys together), choosing adaptive or fixed defaults
@@ -80,7 +81,7 @@ matching factory.
   defaults, `has_error_estimate`, `is_implicit`, `is_linear`) when you need
   this metadata without building a step instance.
 - Step constructors pick fixed-step defaults for errorless tableaus via
-  `family_defaults()`; `batchsolving/resolve_defaults.py` enforces fixed
+  `family_defaults()`. `batchsolving/resolve_defaults.py` enforces fixed
   stepping (with a `UserWarning`) if a caller requests an adaptive controller
   with an errorless algorithm.
 - When you add a new `update` keyword, add it to `ALL_ALGORITHM_STEP_PARAMETERS`
@@ -90,18 +91,18 @@ matching factory.
   forward updates to its solvers and predictor.
 
 ## Tableaus
-- Add a new tableau to the matching `*_tableaus.py` registry; `__init__.py`
-  merges the registries into valid `algorithm` names.
+- Add a new tableau to the matching `*_tableaus.py` registry so `__init__.py`
+  merges it into the valid `algorithm` names.
   `ButcherTableau.__attrs_post_init__` checks that `b_hat` and `embedded_order`
-  are declared together and match `stage_count`; `ERKTableau`, `DIRKTableau`
+  are declared together and match `stage_count`. `ERKTableau`, `DIRKTableau`
   and `FIRKTableau` call `_validate_weight_sums()` so `b` and `b_hat` sum to 1
   (Rosenbrock tableaus obey a different consistency condition).
 - Rely on tableau properties for compile-time shortcuts rather than
   hand-rolling them:
-  - `b_matches_a_row` lets cubie copy a stage state instead of accumulating;
-  - `error_row` and `accumulates_error` do the same for the error;
+  - `b_matches_a_row` lets cubie copy a stage state instead of accumulating.
+  - `error_row` and `accumulates_error` do the same for the error.
   - `first_same_as_last` and `can_reuse_accepted_start` enable FSAL stage-0
-    reuse (gated on `all_sync(activemask(), accepted_flag != 0)`);
+    reuse (gated on `all_sync(activemask(), accepted_flag != 0)`).
   - `explicit_first_stage` and `DIRKTableau.last_implicit_stage` separate
     stage 0, the Newton loop, and trailing explicit stages.
 - Cubie computes `algorithm_order` as `min(order, embedded_order)`. Tableaus
@@ -113,7 +114,7 @@ matching factory.
 - Explicit (`ODEExplicitStep`, no solver): `ExplicitEulerStep`, `ERKStep`.
 - Implicit (`ODEImplicitStep`, owns a solver): `BackwardsEulerStep`,
   `BackwardsEulerPCStep`, `CrankNicolsonStep`, `DIRKStep` and `FIRKStep` use
-  `NewtonKrylov`; `GenericRosenbrockWStep` is linearly implicit with a
+  `NewtonKrylov`. `GenericRosenbrockWStep` is linearly implicit with a
   `LinearSolver` and no Newton iteration (`is_linear = True`).
 
 ## Registered buffers
@@ -123,7 +124,7 @@ matching factory.
   `solver_shared` and reuses `error` as `base_state`, and DIRK aliases
   `stage_base` into `accumulator`). Implicit steps obtain child allocators for
   their solvers via `get_child_allocators(self, self.solver, ...)`.
-- `GenericRosenbrockWStep` registers `cached_auxiliaries` at size 0;
+- `GenericRosenbrockWStep` registers `cached_auxiliaries` at size 0, and
   `build_implicit_helpers()` resizes it from the solve helper's
   `HelperResult.cached_auxiliary_count`.
 
@@ -145,7 +146,7 @@ compile settings, and `predictor_*_location` keys place its buffers.
 - With `use_smoothed_error=True`, cubie filters the embedded error estimate
   through `(M - smoothing_gamma * h * J)^-1` in one extra linear solve per
   step. Cubie activates smoothing only when you request it, the tableau sets
-  `supports_smoothed_error`, and the controller is adaptive; otherwise cubie
+  `supports_smoothed_error`, and the controller is adaptive. Otherwise cubie
   compiles it out and warns if the tableau does not support it.
   `FIRKStep.family_defaults(tableau)` enables smoothing by default for Radau
   tableaus.
@@ -161,14 +162,15 @@ compile settings, and `predictor_*_location` keys place its buffers.
   `error_residual_reduction` and `error_residual_floor` (falling back to the
   `krylov_*` settings when omitted), and produces `error_linear_solver_fn`.
   `GenericRosenbrockWStep` reuses its cached-Jacobian solver instead.
-- Cubie builds the smoothing RHS from the generated `apply_mass` helper: for
-  DIRK and Rosenbrock-W, `M @ raw_error` (for DIRK, evaluated at the final
-  stage state, time and drivers into `error_rhs`); for FIRK,
-  `M @ (sum_i w_i * K_i) - gamma * h * f(y_n)` at the step-start state.
+- Cubie builds the smoothing RHS from the generated `apply_mass` helper. For
+  DIRK and Rosenbrock-W, cubie evaluates `M @ raw_error` (for DIRK, at the
+  final stage state, time and drivers into `error_rhs`). For FIRK, cubie
+  evaluates `M @ (sum_i w_i * K_i) - gamma * h * f(y_n)` at the step-start
+  state.
 
 ## DIRK stage data
-Cubie stores `k_i = M^-1 @ f(Y_i)` in `stage_rhs`: implicit stages store
-`stage_increment / dt`, and explicit stages call the generated
+Cubie stores `k_i = M^-1 @ f(Y_i)` in `stage_rhs`. For implicit stages, cubie
+stores `stage_increment / dt`. For explicit stages, cubie calls the generated
 `evaluate_inv_mass_f` helper (plain `f` for an identity mass matrix).
 
 ## Solver helpers
@@ -183,11 +185,11 @@ Cubie stores `k_i = M^-1 @ f(Y_i)` in `stage_rhs`: implicit stages store
 - Constructors and `update()` (when given a recognised key) call
   `build_implicit_helpers()`, which requests the helpers, pushes them into the
   solver children, and writes their device functions and an `OperationCounts`
-  object into the config; `build()` reads only the config. Passing a different
-  `tableau` or `n_states` to `update()` raises; `SingleIntegratorRunCore`
+  object into the config. `build()` reads only the config. Passing a different
+  `tableau` or `n_states` to `update()` raises, and `SingleIntegratorRunCore`
   rebuilds the step instead.
 - `BatchSolverKernel.performance_defaults` reads `performance_defaults` and
-  `step_operation_count`; `Solver.optimize` benchmarks the configurations in
+  `step_operation_count`. `Solver.optimize` benchmarks the configurations in
   `optimisation_candidates`.
 - When `linear_correction_type="lu"` (`uses_direct_solver`), cubie requests the
   `lu_solve` role and sizes the solver's `lu_factor` buffer from
@@ -195,7 +197,7 @@ Cubie stores `k_i = M^-1 @ f(Y_i)` in `stage_rhs`: implicit stages store
 
 ## Simplified Newton (`inexact_newton`)
 When `ImplicitStepConfig.inexact_newton` is `True` (default `False` on the
-config; overridden per algorithm in defaults), cubie freezes the Newton
+config, overridden per algorithm in defaults), cubie freezes the Newton
 iteration matrix at the start of each step while keeping the residual exact.
 For frozen-J solves, cubie wires a per-step prepare function
 (`(state, parameters, drivers, t, h, cached_aux) -> int32`, OR'd into the step

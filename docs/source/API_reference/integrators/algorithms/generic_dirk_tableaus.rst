@@ -7,7 +7,8 @@ Cubie stores its built-in diagonally implicit Runge--Kutta methods in
 ``DIRK_TABLEAU_REGISTRY`` as
 :class:`~cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau`
 instances. You can pass any key from this registry to
-:func:`~cubie.solve_ivp`, :class:`~cubie.Solver` or
+:func:`~cubie.batchsolving.solver.solve_ivp`,
+:class:`~cubie.batchsolving.solver.Solver` or
 :func:`get_algorithm_step`.
 
 .. autodata:: DIRK_TABLEAU_REGISTRY
@@ -38,7 +39,7 @@ Available aliases
      - [Alexander1977]_
    * - ``"l_stable_dirk_3"``
      - Three-stage, third-order L-stable SDIRK method with stiff
-       accuracy; default for ``"dirk"``.
+       accuracy. Default for ``"dirk"``.
      - [MOOSELStableDirk3]_
    * - ``"kvaerno3"``
      - Four-stage, third-order A-L stable ESDIRK 3(2) pair.

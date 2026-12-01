@@ -7,7 +7,8 @@ Cubie stores its built-in explicit Runge--Kutta methods in
 ``ERK_TABLEAU_REGISTRY`` as
 :class:`~cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau`
 instances. You can pass any key from this registry to
-:func:`~cubie.solve_ivp`, :class:`~cubie.Solver` or
+:func:`~cubie.batchsolving.solver.solve_ivp`,
+:class:`~cubie.batchsolving.solver.Solver` or
 :func:`get_algorithm_step`.
 
 .. autodata:: ERK_TABLEAU_REGISTRY
@@ -48,7 +49,7 @@ Available aliases
      - Dormand--Prince embedded 5(4) pair.
      - [DormandPrince1980]_
    * - ``"tsit5"``
-     - Tsitouras embedded 5(4) pair; default for ``"erk"``.
+     - Tsitouras embedded 5(4) pair. Default for ``"erk"``.
      - [Tsitouras2011]_
    * - ``"vern7"``
      - Verner embedded 7(6) pair.

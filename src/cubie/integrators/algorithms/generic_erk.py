@@ -72,21 +72,14 @@ ERK_ADAPTIVE_DEFAULTS = AlgorithmDefaults(
         "safety": 0.9,
     }
 )
-"""Default step controller settings for adaptive ERK tableaus.
-
-Applied when ``tableau.has_error_estimate`` is ``True``: an integral
-controller with gain ``safety * err_rms^(-1.2 / (order + 1))``.
-"""
+"""Default settings for ERK tableaus with an error estimate."""
 
 ERK_FIXED_DEFAULTS = AlgorithmDefaults(
     settings={
         "step_controller": "fixed",
     }
 )
-"""Default step controller settings for errorless ERK tableaus.
-
-Applied when ``tableau.has_error_estimate`` is ``False``.
-"""
+"""Default settings for ERK tableaus without an error estimate."""
 
 
 @frozen
@@ -98,11 +91,11 @@ class ERKStepConfig(ExplicitStepConfig):
     tableau
         Butcher tableau coefficients for the ERK method.
     stage_rhs_location
-        Memory location for the stage RHS buffer (``'local'`` or
-        ``'shared'``).
+        Memory location for the stage RHS buffer (``"local"`` or
+        ``"shared"``).
     stage_accumulator_location
-        Memory location for the stage accumulator buffer (``'local'``
-        or ``'shared'``).
+        Memory location for the stage accumulator buffer (``"local"``
+        or ``"shared"``).
     """
 
     tableau: ERKTableau = field(default=DEFAULT_ERK_TABLEAU)
@@ -539,7 +532,7 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``True`` when the method has multiple stages."""
+        """Return ``True`` when the method has more than one stage."""
         return self.tableau.stage_count > 1
 
     def performance_defaults(self, hardware: Any = None) -> Dict[str, Any]:
@@ -568,7 +561,7 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def has_error_estimate(self) -> bool:
-        """Return ``True`` if the tableau supplies an error estimate."""
+        """Return ``True`` when the tableau has an error estimate."""
         return self.tableau.has_error_estimate
 
     @property
@@ -579,6 +572,6 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads that advance one state."""
+        """Return the number of CUDA threads cubie uses per state."""
 
         return 1
