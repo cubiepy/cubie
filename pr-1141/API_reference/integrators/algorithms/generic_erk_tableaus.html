@@ -278,8 +278,9 @@
 <code class="docutils literal notranslate"><span class="pre">ERK_TABLEAU_REGISTRY</span></code> as
 <a class="reference internal" href="#cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau" title="cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau"><code class="xref py py-class docutils literal notranslate"><span class="pre">ERKTableau</span></code></a>
 instances. You can pass any key from this registry to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> or
-<code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code>.</p>
+<a class="reference internal" href="../../batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>,
+<a class="reference internal" href="../../batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> or
+<a class="reference internal" href="get_algorithm_step.html#cubie.integrators.algorithms.get_algorithm_step" title="cubie.integrators.algorithms.get_algorithm_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code></a>.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ERK_TABLEAU_REGISTRY">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">ERK_TABLEAU_REGISTRY</span></span><span class="property"><span class="w"> </span><span class="pre">Dict[str,</span> <span class="pre">ERKTableau]</span></span><a class="headerlink" href="#cubie.integrators.algorithms.ERK_TABLEAU_REGISTRY" title="Link to this definition"></a></dt>
@@ -343,7 +344,7 @@ uses <code class="xref py py-data docutils literal notranslate"><span class="pre
 <td><p><a class="reference internal" href="#dormandprince1980" id="id9"><span>[DormandPrince1980]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code></p></td>
-<td><p>Tsitouras embedded 5(4) pair; default for <code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>.</p></td>
+<td><p>Tsitouras embedded 5(4) pair. Default for <code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>.</p></td>
 <td><p><a class="reference internal" href="#tsitouras2011" id="id10"><span>[Tsitouras2011]</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;vern7&quot;</span></code></p></td>

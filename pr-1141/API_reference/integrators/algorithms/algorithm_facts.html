@@ -286,9 +286,10 @@
 <li><p><strong>tableau</strong> (<a class="reference internal" href="butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><em>cubie.integrators.algorithms.base_algorithm_step.ButcherTableau</em></a><em> | </em><em>None</em>) – Resolved tableau, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a tableau-free algorithm.</p></li>
 <li><p><strong>defaults</strong> (<a class="reference internal" href="algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults" title="cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults"><em>cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults</em></a>) – Default controller and solver settings for the algorithm, with
 any tableau-specific overrides applied.</p></li>
-<li><p><strong>has_error_estimate</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the algorithm provides an embedded error estimate.</p></li>
-<li><p><strong>is_implicit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the algorithm solves implicit or linear stage systems.</p></li>
-<li><p><strong>is_linear</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the algorithm is linearly implicit and skips Newton
+<li><p><strong>has_error_estimate</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie computes an embedded error estimate for the
+algorithm.</p></li>
+<li><p><strong>is_implicit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie solves implicit or linear stage systems.</p></li>
+<li><p><strong>is_linear</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie solves linear stage systems without Newton
 iteration.</p></li>
 </ul>
 </dd>

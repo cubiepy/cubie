@@ -276,13 +276,13 @@
 <span class="sd">    Configuration container for the Rosenbrock-W step.</span>
 
 <span class="sd">:class:`GenericRosenbrockWStep`</span>
-<span class="sd">    Multi-stage linearly implicit step factory that solves one linear</span>
-<span class="sd">    system per stage without Newton iteration.</span>
+<span class="sd">    Linearly implicit Rosenbrock-W step factory.</span>
 
 <span class="sd">Constants</span>
 <span class="sd">---------</span>
 <span class="sd">:data:`ROSENBROCK_ADAPTIVE_DEFAULTS`</span>
-<span class="sd">    Default Gustafsson controller settings for adaptive tableaus.</span>
+<span class="sd">    Default Gustafsson controller settings for tableaus with an</span>
+<span class="sd">    embedded error estimate.</span>
 
 <span class="sd">:data:`ROSENBROCK_FIXED_DEFAULTS`</span>
 <span class="sd">    Default fixed-step settings for tableaus without an error estimate.</span>
@@ -352,7 +352,7 @@
         <span class="s2">"safety"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Defaults for adaptive Rosenbrock tableaus."""</span>
+<span class="sd">"""Defaults for Rosenbrock tableaus with an embedded error estimate."""</span>
 
 <span class="n">ROSENBROCK_FIXED_DEFAULTS</span> <span class="o">=</span> <span class="n">AlgorithmDefaults</span><span class="p">(</span>
     <span class="n">settings</span><span class="o">=</span><span class="p">{</span>
@@ -360,14 +360,40 @@
         <span class="s2">"step_controller"</span><span class="p">:</span> <span class="s2">"fixed"</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Defaults for errorless Rosenbrock tableaus."""</span>
+<span class="sd">"""Defaults for Rosenbrock tableaus without an error estimate."""</span>
 
 
 <div class="viewcode-block" id="RosenbrockWStepConfig">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.RosenbrockWStepConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RosenbrockWStepConfig</span><span class="p">(</span><span class="n">ImplicitStepConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Configuration describing the Rosenbrock-W integrator."""</span>
+<span class="w">    </span><span class="sd">"""Configuration for a Rosenbrock-W integration step.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    tableau</span>
+<span class="sd">        Rosenbrock-W tableau describing the stage coefficients and</span>
+<span class="sd">        ``gamma`` values.</span>
+<span class="sd">    operator_gamma</span>
+<span class="sd">        Diagonal shift coefficient taken from ``tableau.gamma``.</span>
+<span class="sd">    time_derivative_fn</span>
+<span class="sd">        Compiled device function evaluating ``df/dt``, or ``None``.</span>
+<span class="sd">    driver_derivative_fn</span>
+<span class="sd">        Compiled device function evaluating driver time derivatives, or</span>
+<span class="sd">        ``None``.</span>
+<span class="sd">    stage_rhs_location</span>
+<span class="sd">        Buffer location (``"local"`` or ``"shared"``) for the stage</span>
+<span class="sd">        right-hand side.</span>
+<span class="sd">    stage_store_location</span>
+<span class="sd">        Buffer location for the stored stage increments.</span>
+<span class="sd">    base_state_placeholder_location</span>
+<span class="sd">        Buffer location for the linear-solver placeholder scalar.</span>
+<span class="sd">    krylov_iters_out_location</span>
+<span class="sd">        Buffer location for the per-stage linear iteration counter.</span>
+<span class="sd">    apply_mass_fn</span>
+<span class="sd">        Compiled mass-matrix product used for error smoothing, or</span>
+<span class="sd">        ``None``.</span>
+<span class="sd">    """</span>
 
     <span class="n">tableau</span><span class="p">:</span> <span class="n">RosenbrockTableau</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="n">DEFAULT_ROSENBROCK_TABLEAU</span><span class="p">)</span>
     <span class="c1"># Takes the tableau gamma, which can exceed 1.</span>
@@ -1101,7 +1127,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_multistage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau has multiple stages."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau has more than one stage."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">stage_count</span> <span class="o">&gt;</span> <span class="mi">1</span>
 
     <span class="nd">@property</span>
@@ -1114,12 +1140,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_error_estimate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` if the tableau supplies an error estimate."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau has an error estimate."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">has_error_estimate</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_implicit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` because the method solves linear systems."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` because cubie solves linear stage systems."""</span>
         <span class="k">return</span> <span class="kc">True</span>
 
     <span class="nd">@property</span>
@@ -1129,7 +1155,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">threads_per_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the number of CUDA threads that advance one state."""</span>
+<span class="w">        </span><span class="sd">"""Return the number of CUDA threads cubie uses per state."""</span>
         <span class="k">return</span> <span class="mi">1</span></div>
 
 

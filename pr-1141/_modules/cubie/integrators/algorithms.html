@@ -396,7 +396,7 @@
 <div class="viewcode-block" id="algorithm_is_adaptive">
 <a class="viewcode-back" href="../../../API_reference/integrators/algorithms/resolve_algorithm.html#cubie.integrators.algorithms.algorithm_is_adaptive">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">algorithm_is_adaptive</span><span class="p">(</span><span class="n">alias</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return whether ``alias`` provides an embedded error estimate.</span>
+<span class="w">    </span><span class="sd">"""Return whether ``alias`` has an embedded error estimate.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -440,11 +440,12 @@
 <span class="sd">        Default controller and solver settings for the algorithm, with</span>
 <span class="sd">        any tableau-specific overrides applied.</span>
 <span class="sd">    has_error_estimate</span>
-<span class="sd">        Whether the algorithm provides an embedded error estimate.</span>
+<span class="sd">        ``True`` when cubie computes an embedded error estimate for the</span>
+<span class="sd">        algorithm.</span>
 <span class="sd">    is_implicit</span>
-<span class="sd">        Whether the algorithm solves implicit or linear stage systems.</span>
+<span class="sd">        ``True`` when cubie solves implicit or linear stage systems.</span>
 <span class="sd">    is_linear</span>
-<span class="sd">        Whether the algorithm is linearly implicit and skips Newton</span>
+<span class="sd">        ``True`` when cubie solves linear stage systems without Newton</span>
 <span class="sd">        iteration.</span>
 <span class="sd">    """</span>
 
@@ -623,8 +624,8 @@
 <span class="sd">    warn_on_unused</span>
 <span class="sd">        Accepted for interface compatibility.</span>
 <span class="sd">    **kwargs</span>
-<span class="sd">        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS`` that</span>
-<span class="sd">        override entries in ``settings``.</span>
+<span class="sd">        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS``.</span>
+<span class="sd">        Cubie applies these after ``settings``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

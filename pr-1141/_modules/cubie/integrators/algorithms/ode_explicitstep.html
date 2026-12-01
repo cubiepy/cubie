@@ -303,7 +303,7 @@
 
 
 <div class="viewcode-block" id="ExplicitStepConfig">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html#cubie.integrators.ExplicitStepConfig">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html#cubie.integrators.algorithms.ExplicitStepConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ExplicitStepConfig</span><span class="p">(</span><span class="n">BaseStepConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Configuration settings for explicit ODE integration steps."""</span>
@@ -312,12 +312,12 @@
 
 
 <div class="viewcode-block" id="ODEExplicitStep">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.ODEExplicitStep">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ODEExplicitStep">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ODEExplicitStep</span><span class="p">(</span><span class="n">BaseAlgorithmStep</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Abstract base class for explicit ODE integration steps."""</span>
 
 <div class="viewcode-block" id="ODEExplicitStep.compile_step">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.ODEExplicitStep.compile_step">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ODEExplicitStep.compile_step">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StepCache</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Build and return the compiled explicit step cache.</span>
 
@@ -346,7 +346,7 @@
 
 
 <div class="viewcode-block" id="ODEExplicitStep.build_step">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.ODEExplicitStep.build_step">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ODEExplicitStep.build_step">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">build_step</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>

@@ -279,8 +279,9 @@
 <code class="docutils literal notranslate"><span class="pre">FIRK_TABLEAU_REGISTRY</span></code> as
 <a class="reference internal" href="#cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau" title="cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau"><code class="xref py py-class docutils literal notranslate"><span class="pre">FIRKTableau</span></code></a>
 instances. You can pass any key from this registry to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> or
-<code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code>.</p>
+<a class="reference internal" href="../../batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>,
+<a class="reference internal" href="../../batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> or
+<a class="reference internal" href="get_algorithm_step.html#cubie.integrators.algorithms.get_algorithm_step" title="cubie.integrators.algorithms.get_algorithm_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code></a>.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.FIRK_TABLEAU_REGISTRY">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">FIRK_TABLEAU_REGISTRY</span></span><span class="property"><span class="w"> </span><span class="pre">Dict[str,</span> <span class="pre">FIRKTableau]</span></span><a class="headerlink" href="#cubie.integrators.algorithms.FIRK_TABLEAU_REGISTRY" title="Link to this definition"></a></dt>
@@ -386,31 +387,30 @@ a smoothed error estimate.</p></td>
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_firk_tableaus.compute_embedded_weights">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.generic_firk_tableaus.</span></span><span class="sig-name descname"><span class="pre">compute_embedded_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">c</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f0_weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/generic_firk_tableaus.html#compute_embedded_weights"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk_tableaus.compute_embedded_weights" title="Link to this definition"></a></dt>
-<dd><p>Compute embedded weights for a set of collocation nodes.</p>
-<p>Solves <span class="math notranslate nohighlight">\(\sum_i b^*_i \, c_i^{k-1} = 1/k\)</span> for
-<span class="math notranslate nohighlight">\(k = 1, \ldots, \text{order}\)</span>, so the weights integrate
-polynomials up to degree <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">-</span> <span class="pre">1</span></code> exactly. When <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">&lt;</span> <span class="pre">s</span></code> the
-system is underdetermined and the minimum-norm solution is
-returned. The solve runs in exact rational arithmetic (each
-float node is a dyadic rational) with one correctly-rounded
-conversion back to float, so the weights are identical on every
-platform.</p>
+<dd><p>Compute embedded quadrature weights for collocation nodes.</p>
+<p>Cubie solves <span class="math notranslate nohighlight">\(\sum_i b^*_i \, c_i^{k-1} = 1/k\)</span> for
+<span class="math notranslate nohighlight">\(k = 1, \ldots, \text{order}\)</span> so the embedded formula is
+exact on polynomials up to degree <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">-</span> <span class="pre">1</span></code>. When <code class="docutils literal notranslate"><span class="pre">order</span></code> is
+less than the stage count <code class="docutils literal notranslate"><span class="pre">s</span></code>, cubie returns the minimum-norm
+solution. Cubie performs the solve in exact rational arithmetic and
+rounds once to float so the weights match on every platform.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>c</strong> (<em>array_like</em><em>, </em><a class="reference internal" href="../../batchsolving/managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.shape" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.shape"><em>shape</em></a><em> (</em><em>s</em><em>,</em><em>)</em>) – Collocation nodes.</p></li>
-<li><p><strong>order</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Order of the embedded method (must be <code class="docutils literal notranslate"><span class="pre">&lt;=</span> <span class="pre">s</span></code>). When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, defaults to <code class="docutils literal notranslate"><span class="pre">s</span></code>.</p></li>
-<li><p><strong>f0_weight</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Weight given to an extra <code class="docutils literal notranslate"><span class="pre">f(y_n)</span></code> sample at node zero. The
-stage weights must then sum to <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">f0_weight</span></code>, so only the
-<code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">=</span> <span class="pre">1</span></code> condition changes.</p></li>
+<li><p><strong>c</strong> – One-dimensional sequence of <code class="docutils literal notranslate"><span class="pre">s</span></code> collocation nodes.</p></li>
+<li><p><strong>order</strong> – Order of the embedded method (at most <code class="docutils literal notranslate"><span class="pre">s</span></code>). When <code class="docutils literal notranslate"><span class="pre">None</span></code>,
+cubie defaults to <code class="docutils literal notranslate"><span class="pre">s</span></code>.</p></li>
+<li><p><strong>f0_weight</strong> – Optional weight given to an extra <code class="docutils literal notranslate"><span class="pre">f(y_n)</span></code> evaluation at node
+zero. Cubie then constrains the stage weights to sum to
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">f0_weight</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Embedded weights satisfying the moment conditions.</p>
+<dd class="field-even"><p>One-dimensional array of length <code class="docutils literal notranslate"><span class="pre">s</span></code> containing the embedded
+weights.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>ndarray, <a class="reference internal" href="../../batchsolving/managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.shape" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.shape">shape</a> (s,)</p>
+<dd class="field-odd"><p>ndarray</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">order</span></code> exceeds the number of stages.</p>

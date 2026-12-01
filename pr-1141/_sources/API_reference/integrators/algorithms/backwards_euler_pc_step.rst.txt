@@ -1,7 +1,7 @@
 BackwardsEulerPCStep
 ====================
 
-.. currentmodule:: cubie.integrators
+.. currentmodule:: cubie.integrators.algorithms
 
 Defaults
 --------

@@ -270,7 +270,7 @@
              
   <section id="numerical-integration">
 <h1>Numerical Integration<a class="headerlink" href="#numerical-integration" title="Link to this heading"></a></h1>
-<p>This page explains the mathematical ideas behind the ODE integration
+<p>Here you will find the mathematical ideas behind the ODE integration
 methods in cubie. If you already know the mathematics and want to pick a
 method for your problem, see
 <a class="reference internal" href="../user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>.</p>
@@ -279,24 +279,25 @@ method for your problem, see
 <p>When you know the current state <span class="math notranslate nohighlight">\(x_n\)</span> and its rate of change
 <span class="math notranslate nohighlight">\(f(t_n, x_n)\)</span>, the simplest way to move forward by a step
 <span class="math notranslate nohighlight">\(h\)</span> is to assume the slope stays constant over the whole step.
-That is forward Euler:</p>
+With forward Euler, cubie advances the state as:</p>
 <div class="math notranslate nohighlight">
 \[x_{n+1} = x_n + h\, f(t_n, x_n)\]</div>
-<p>Forward Euler is a first-order method: if you halve the step size
-<span class="math notranslate nohighlight">\(h\)</span>, you halve the error accumulated over a fixed interval. It is
-easy to compute, but you usually have to take very small steps to get
-useful accuracy.</p>
+<p>Forward Euler is a first-order method. If you halve the step size
+<span class="math notranslate nohighlight">\(h\)</span>, you halve the error accumulated over a fixed interval. You
+can compute each step cheaply, but you usually have to take very small
+steps to get useful accuracy.</p>
 </section>
 <section id="runge-kutta-methods">
 <h2>Runge–Kutta Methods<a class="headerlink" href="#runge-kutta-methods" title="Link to this heading"></a></h2>
-<p>Runge–Kutta (RK) methods get much higher accuracy from the same step
-size by sampling the derivative <span class="math notranslate nohighlight">\(f\)</span> at several intermediate points
-across the step and combining those slopes into a weighted average. For
-an <span class="math notranslate nohighlight">\(s\)</span>-stage method, you compute the stage slopes:</p>
+<p>With a Runge–Kutta (RK) method, you get much higher accuracy from the
+same step size because cubie samples the derivative <span class="math notranslate nohighlight">\(f\)</span> at several
+intermediate points across the step and combines those slopes into a
+weighted average. For an <span class="math notranslate nohighlight">\(s\)</span>-stage method, cubie computes the
+stage slopes:</p>
 <div class="math notranslate nohighlight">
 \[k_i = f\!\Bigl(t_n + c_i h,\; x_n + h \sum_{j=1}^{s} a_{ij}\, k_j\Bigr),
 \qquad i = 1, \dots, s\]</div>
-<p>and combine them to advance the state:</p>
+<p>and combines them to advance the state:</p>
 <div class="math notranslate nohighlight">
 \[x_{n+1} = x_n + h \sum_{i=1}^{s} b_i\, k_i.\]</div>
 <p>Numerical analysts collect the coefficients <span class="math notranslate nohighlight">\(a_{ij}\)</span>, <span class="math notranslate nohighlight">\(b_i\)</span>
@@ -307,42 +308,43 @@ and <span class="math notranslate nohighlight">\(c_i\)</span> in a <em>Butcher t
 \hline
            &amp; \mathbf{b}^T
 \end{array}\end{split}\]</div>
-<p>The <em>order</em> of a method tells you how quickly its error shrinks as you
-reduce <span class="math notranslate nohighlight">\(h\)</span>. For an order-<span class="math notranslate nohighlight">\(p\)</span> method, halving <span class="math notranslate nohighlight">\(h\)</span>
-reduces the global error by roughly a factor of <span class="math notranslate nohighlight">\(2^p\)</span> (the error
-of a single step scales as <span class="math notranslate nohighlight">\(h^{p+1}\)</span>).</p>
+<p>You can judge how quickly error shrinks with <span class="math notranslate nohighlight">\(h\)</span> from a method’s
+<em>order</em>. When you halve <span class="math notranslate nohighlight">\(h\)</span> with an order-<span class="math notranslate nohighlight">\(p\)</span> method, you
+cut the error over a fixed interval by roughly a factor of <span class="math notranslate nohighlight">\(2^p\)</span>,
+because the error on a single step scales as <span class="math notranslate nohighlight">\(h^{p+1}\)</span>.</p>
 <section id="embedded-error-pairs">
 <h3>Embedded Error Pairs<a class="headerlink" href="#embedded-error-pairs" title="Link to this heading"></a></h3>
 <p>To adjust the step size automatically, cubie needs an estimate of how
 much error each step introduced. Many Runge–Kutta methods include a
-second set of weights <span class="math notranslate nohighlight">\(\hat{b}_i\)</span> that combines the same stage
-slopes into a lower-order solution. Cubie compares the two solutions to
-estimate the local error without extra right-hand-side evaluations. For
-example, with Dormand–Prince 5(4), cubie computes a fifth-order
-solution and a fourth-order solution from the same stages and uses their
-difference to guide the next step size.</p>
+second set of weights <span class="math notranslate nohighlight">\(\hat{b}_i\)</span>, which cubie combines with the
+same stage slopes to form a lower-order solution. Cubie compares the two
+solutions to estimate the local error without extra right-hand-side
+evaluations. For example, with Dormand–Prince 5(4), cubie computes a
+fifth-order solution and a fourth-order solution from the same stages
+and uses their difference to guide the next step size.</p>
 </section>
 </section>
 <section id="explicit-vs-implicit-methods">
 <h2>Explicit vs Implicit Methods<a class="headerlink" href="#explicit-vs-implicit-methods" title="Link to this heading"></a></h2>
-<p>In an <em>explicit</em> method, the matrix <span class="math notranslate nohighlight">\(A\)</span> is strictly
-lower-triangular: each stage depends only on earlier stages, so cubie
-evaluates them one after another directly.</p>
-<p>In an <em>implicit</em> method, <span class="math notranslate nohighlight">\(A\)</span> has nonzero entries on or above the
-diagonal, so each stage depends on itself or on later stages. To advance
-one step, cubie has to solve a system of nonlinear equations (see
-<a class="reference internal" href="solvers.html"><span class="doc">Nonlinear Solvers</span></a>). That extra work per step pays off on <em>stiff</em> systems
-because implicit methods stay stable at much larger step sizes.</p>
+<p>With an <em>explicit</em> method, the matrix <span class="math notranslate nohighlight">\(A\)</span> is strictly
+lower-triangular. Because you only need earlier stages to compute the
+next stage, cubie evaluates them directly one after another.</p>
+<p>With an <em>implicit</em> method, <span class="math notranslate nohighlight">\(A\)</span> has nonzero entries on or above the
+diagonal, so the stages depend on themselves or on later stages. To
+advance one step, cubie has to solve a system of nonlinear equations
+(see <a class="reference internal" href="solvers.html"><span class="doc">Nonlinear Solvers</span></a>). You pay more work per step, and in return you can
+take much larger stable steps on <em>stiff</em> systems.</p>
 <section id="stiffness">
 <h3>Stiffness<a class="headerlink" href="#stiffness" title="Link to this heading"></a></h3>
-<p>A system is <em>stiff</em> when some components change much faster than others.
-Even after the fast components have settled down, an explicit method
-still has to keep its step size tiny or the numerical solution blows up.
-In mathematical terms, the Jacobian <span class="math notranslate nohighlight">\(\partial f / \partial x\)</span> has
-eigenvalues with large negative real parts that fall outside an explicit
-method’s stability region. Implicit methods remain stable far into the
-left half of the complex plane, so cubie can choose the step size for
-accuracy rather than stability.</p>
+<p>You have a <em>stiff</em> system when some components change much faster than
+others. Even after the fast components have settled down, if you use an
+explicit method you still have to keep the step size tiny or your
+numerical solution will blow up. In mathematical terms, when the
+Jacobian <span class="math notranslate nohighlight">\(\partial f / \partial x\)</span> has eigenvalues with large
+negative real parts, you cannot keep them inside an explicit method’s
+stability region without tiny steps. With an implicit method, you stay
+stable far into the left half of the complex plane, so cubie can choose
+the step size for accuracy rather than stability.</p>
 </section>
 </section>
 <section id="algorithm-groups-in-cubie">
@@ -354,20 +356,20 @@ non-stiff problems. Cubie includes Tsitouras 5(4), Dormand–Prince
 </dd>
 <dt><strong>DIRK (Diagonally Implicit Runge–Kutta)</strong></dt><dd><p>Lower-triangular <span class="math notranslate nohighlight">\(A\)</span> with nonzero entries on the diagonal. For
 each implicit stage, cubie solves one nonlinear system of size
-<span class="math notranslate nohighlight">\(n\)</span> (the number of states), offering a middle ground between
+<span class="math notranslate nohighlight">\(n\)</span> (the number of states), giving you a middle ground between
 stability and cost per step.</p>
 </dd>
 <dt><strong>FIRK (Fully Implicit Runge–Kutta)</strong></dt><dd><p>Full <span class="math notranslate nohighlight">\(s \times s\)</span> matrix <span class="math notranslate nohighlight">\(A\)</span>. Because all stages are
 coupled, cubie solves a single nonlinear system of size
 <span class="math notranslate nohighlight">\(s \times n\)</span> per step. Cubie includes Gauss–Legendre and Radau
-IIA methods, which reach high order and strong stability for very
+IIA methods, giving you high order and strong stability for very
 stiff problems.</p>
 </dd>
-<dt><strong>Rosenbrock-W</strong></dt><dd><p>Linearly implicit methods that replace Newton iteration with one
-linear solve per stage. Cubie evaluates the Jacobian <span class="math notranslate nohighlight">\(J\)</span> and
-the time derivative <span class="math notranslate nohighlight">\(\partial f / \partial t\)</span>, avoiding the
-iterative nonlinear loop. These methods work well on mildly to
-moderately stiff problems.</p>
+<dt><strong>Rosenbrock-W</strong></dt><dd><p>Linearly implicit methods. Instead of running Newton iterations,
+cubie evaluates the Jacobian <span class="math notranslate nohighlight">\(J\)</span> and the time derivative
+<span class="math notranslate nohighlight">\(\partial f / \partial t\)</span> and solves one linear system per
+stage. You can use these methods on mildly to moderately stiff
+problems.</p>
 </dd>
 </dl>
 </section>

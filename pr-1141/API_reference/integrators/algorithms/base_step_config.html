@@ -288,7 +288,7 @@
 <li><p><strong>n_drivers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of external driver signals (zero or more).</p></li>
 <li><p><strong>mass_flags</strong> – Per-state mass-diagonal flags, <code class="docutils literal notranslate"><span class="pre">True</span></code> for a differential row.
 Defaults to all <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
-<li><p><strong>is_adaptive</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the step controller adapts the step size.</p></li>
+<li><p><strong>is_adaptive</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether you are using an adaptive step controller.</p></li>
 <li><p><strong>dxdt_fn</strong> (<em>Callable</em><em> | </em><em>None</em>) – Device function evaluating <code class="docutils literal notranslate"><span class="pre">f(t,</span> <span class="pre">y)</span></code>.</p></li>
 <li><p><strong>observables_fn</strong> (<em>Callable</em><em> | </em><em>None</em>) – Device function evaluating system observables.</p></li>
 <li><p><strong>drivers_fn</strong> (<em>Callable</em><em> | </em><em>None</em>) – Device function evaluating drivers at a given time.</p></li>

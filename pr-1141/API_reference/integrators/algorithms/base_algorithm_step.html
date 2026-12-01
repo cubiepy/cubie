@@ -279,11 +279,9 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.base_algorithm_step.</span></span><span class="sig-name descname"><span class="pre">BaseAlgorithmStep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="base_step_config.html#cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig" title="cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig"><span class="pre">BaseStepConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">_defaults</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults" title="cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults"><span class="pre">AlgorithmDefaults</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/base_algorithm_step.html#BaseAlgorithmStep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code></p>
 <p>Abstract base class for integration step factories.</p>
-<p>Provides configuration, caching, buffer registration and update
-handling shared by explicit and implicit steps. Subclasses
-implement <a class="reference internal" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.compile_step" title="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.compile_step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compile_step()</span></code></a> (or <code class="xref py py-meth docutils literal notranslate"><span class="pre">build_step()</span></code> on
-<code class="xref py py-class docutils literal notranslate"><span class="pre">ODEExplicitStep</span></code> and <code class="xref py py-class docutils literal notranslate"><span class="pre">ODEImplicitStep</span></code>) to compile
-the step device function.</p>
+<p>When you write a custom integration step, subclass
+<code class="xref py py-class docutils literal notranslate"><span class="pre">ODEExplicitStep</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">ODEImplicitStep</span></code> and implement
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">build_step()</span></code>, or override <a class="reference internal" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.compile_step" title="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.compile_step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compile_step()</span></code></a> directly.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="base_step_config.html#cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig" title="cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig"><span class="pre">BaseStepConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">_defaults</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults" title="cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults"><span class="pre">AlgorithmDefaults</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/base_algorithm_step.html#BaseAlgorithmStep.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.__init__" title="Link to this definition"></a></dt>
@@ -301,19 +299,20 @@ the step device function.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._apply_updates">
 <span class="sig-name descname"><span class="pre">_apply_updates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">updates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Set" title="(in Python v3.15)"><span class="pre">Set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/base_algorithm_step.html#BaseAlgorithmStep._apply_updates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._apply_updates" title="Link to this definition"></a></dt>
-<dd><p>Apply the step settings and buffer locations.</p>
+<dd><p>Apply step setting updates and buffer location updates.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>updates</strong> – Setting names to new values.</p>
+<dd class="field-odd"><p><strong>updates</strong> – Mapping of setting names to new values.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Names the settings and the buffer registry took.</p>
+<dd class="field-even"><p>Setting names accepted by the step settings and buffer
+registry.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)">set</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – A <code class="docutils literal notranslate"><span class="pre">tableau</span></code> or <code class="docutils literal notranslate"><span class="pre">n_states</span></code> other than this step’s.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">updates</span></code> changes <code class="docutils literal notranslate"><span class="pre">tableau</span></code> or <code class="docutils literal notranslate"><span class="pre">n_states</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -321,24 +320,26 @@ the step device function.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._update">
 <span class="sig-name descname"><span class="pre">_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">updates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">silent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Set" title="(in Python v3.15)"><span class="pre">Set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/base_algorithm_step.html#BaseAlgorithmStep._update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._update" title="Link to this definition"></a></dt>
-<dd><p>Apply the updates, then accept other algorithms’ parameters.</p>
+<dd><p>Apply updates and accept other algorithms’ parameters.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>updates</strong> – Setting names to new values.</p></li>
-<li><p><strong>silent</strong> – Suppress the other-algorithm parameter warning.</p></li>
+<li><p><strong>updates</strong> – Mapping of setting names to new values.</p></li>
+<li><p><strong>silent</strong> – Suppress the warning for parameters of other algorithms.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Recognised names, including other algorithms’ parameters.</p>
+<dd class="field-even"><p>Recognised setting names, including parameters belonging to
+other algorithms.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)">set</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>After <a class="reference internal" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._apply_updates" title="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._apply_updates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_apply_updates()</span></code></a>, unapplied names in
-<code class="docutils literal notranslate"><span class="pre">ALL_ALGORITHM_STEP_PARAMETERS</span></code> count as recognised and warn.</p>
+<p>After <a class="reference internal" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._apply_updates" title="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._apply_updates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_apply_updates()</span></code></a>, cubie treats any remaining names
+from <code class="docutils literal notranslate"><span class="pre">ALL_ALGORITHM_STEP_PARAMETERS</span></code> as recognised and warns
+unless <code class="docutils literal notranslate"><span class="pre">silent</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -450,11 +451,11 @@ the step device function.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.get_solver_helper_fn">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_solver_helper_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.get_solver_helper_fn" title="Link to this definition"></a></dt>
-<dd><p>Return the helper factory used to build solver device functions.</p>
+<dd><p>Return the helper factory for solver device functions.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Callable that yields device helpers for solver construction when
-available.</p>
+<dd class="field-odd"><p>Callable returning device helpers for solver construction,
+or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>Callable or None</p>
@@ -465,7 +466,7 @@ available.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.has_error_estimate">
 <span class="property"><span class="k"><span class="pre">abstract</span></span><span class="w"> </span><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">has_error_estimate</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.has_error_estimate" title="Link to this definition"></a></dt>
-<dd><p>Return whether the algorithm produces an error estimate.</p>
+<dd><p>Return whether the method has an embedded error estimate.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -489,7 +490,7 @@ available.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_multistage">
 <span class="property"><span class="k"><span class="pre">abstract</span></span><span class="w"> </span><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_multistage</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_multistage" title="Link to this definition"></a></dt>
-<dd><p>Return whether the algorithm uses multiple stages.</p>
+<dd><p>Return whether the algorithm has more than one stage.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -623,7 +624,7 @@ least <code class="docutils literal notranslate"><span class="pre">1</span> <spa
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.threads_per_step">
 <span class="property"><span class="k"><span class="pre">abstract</span></span><span class="w"> </span><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">threads_per_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.threads_per_step" title="Link to this definition"></a></dt>
-<dd><p>Return the number of CUDA threads that advance one state.</p>
+<dd><p>Return the number of CUDA threads cubie uses per state.</p>
 </dd></dl>
 
 <dl class="py property">

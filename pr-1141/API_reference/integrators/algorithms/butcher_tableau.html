@@ -295,8 +295,8 @@ Zero disables prediction at this precision.</p></li>
 Zero disables prediction at this precision.</p></li>
 <li><p><strong>dense_prediction_ratio_float64</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Maximum step-size ratio for stage prediction in <code class="docutils literal notranslate"><span class="pre">float64</span></code>.
 Zero disables prediction at this precision.</p></li>
-<li><p><strong>defaults</strong> (<em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Any</em><em>]</em>) – Mapping of per-tableau default settings that override the step
-class defaults.</p></li>
+<li><p><strong>defaults</strong> (<em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Any</em><em>]</em>) – Per-tableau default settings. Cubie overlays these on top of
+the step class defaults.</p></li>
 </ul>
 </dd>
 </dl>
@@ -306,12 +306,13 @@ class defaults.</p></li>
 <dd><p>Return the last <code class="docutils literal notranslate"><span class="pre">a</span></code> row matching <code class="docutils literal notranslate"><span class="pre">target_weights</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>target_weights</strong> – Weight vector to compare against each row of <code class="docutils literal notranslate"><span class="pre">a</span></code>. If
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, returns <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dd class="field-odd"><p><strong>target_weights</strong> – Weight vector to compare against each row of <code class="docutils literal notranslate"><span class="pre">a</span></code>. When
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie returns <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Zero-based index of the last row matching <code class="docutils literal notranslate"><span class="pre">target_weights</span></code>
-within <code class="docutils literal notranslate"><span class="pre">1e-15</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no row matches.</p>
+<dd class="field-even"><p>Zero-based index of the last row matching
+<code class="docutils literal notranslate"><span class="pre">target_weights</span></code> within <code class="docutils literal notranslate"><span class="pre">1e-15</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no row
+matches.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> or None</p>

@@ -7,7 +7,8 @@ Cubie stores its built-in Rosenbrock-W methods in
 ``ROSENBROCK_TABLEAUS`` as
 :class:`~cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau`
 instances. You can pass any key from this registry to
-:func:`~cubie.solve_ivp`, :class:`~cubie.Solver` or
+:func:`~cubie.batchsolving.solver.solve_ivp`,
+:class:`~cubie.batchsolving.solver.Solver` or
 :func:`get_algorithm_step`.
 
 .. autodata:: ROSENBROCK_TABLEAUS

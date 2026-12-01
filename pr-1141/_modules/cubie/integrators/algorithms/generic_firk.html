@@ -276,13 +276,13 @@
 <span class="sd">    Configuration container for the FIRK step.</span>
 
 <span class="sd">:class:`FIRKStep`</span>
-<span class="sd">    Fully implicit Runge--Kutta step factory that solves all stages</span>
-<span class="sd">    together as one coupled nonlinear system.</span>
+<span class="sd">    Fully implicit Runge--Kutta step factory for coupled stage solves.</span>
 
 <span class="sd">Constants</span>
 <span class="sd">---------</span>
 <span class="sd">:data:`FIRK_ADAPTIVE_DEFAULTS`</span>
-<span class="sd">    Default Gustafsson controller settings for adaptive tableaus.</span>
+<span class="sd">    Default Gustafsson controller settings for tableaus with an</span>
+<span class="sd">    embedded error estimate.</span>
 
 <span class="sd">:data:`FIRK_FIXED_DEFAULTS`</span>
 <span class="sd">    Default fixed-step settings for tableaus without an error estimate.</span>
@@ -350,7 +350,7 @@
         <span class="s2">"safety"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Defaults for adaptive FIRK tableaus."""</span>
+<span class="sd">"""Defaults for FIRK tableaus with an embedded error estimate."""</span>
 
 <span class="n">FIRK_FIXED_DEFAULTS</span> <span class="o">=</span> <span class="n">AlgorithmDefaults</span><span class="p">(</span>
     <span class="n">settings</span><span class="o">=</span><span class="p">{</span>
@@ -358,7 +358,7 @@
         <span class="s2">"step_controller"</span><span class="p">:</span> <span class="s2">"fixed"</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Defaults for errorless FIRK tableaus."""</span>
+<span class="sd">"""Defaults for FIRK tableaus without an error estimate."""</span>
 
 
 <div class="viewcode-block" id="FIRKStepConfig">
@@ -494,8 +494,9 @@
 <span class="sd">        n_drivers</span>
 <span class="sd">            Number of external driver signals.</span>
 <span class="sd">        attempt_dense_prediction</span>
-<span class="sd">            Warm-start Newton solves from the previous accepted step;</span>
-<span class="sd">            ignored when the tableau does not support stage prediction.</span>
+<span class="sd">            Warm-start Newton solves from the previous accepted step.</span>
+<span class="sd">            Cubie ignores this option when the tableau does not support</span>
+<span class="sd">            stage prediction.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Optional parameters passed to :class:`FIRKStepConfig`,</span>
 <span class="sd">            :class:`ImplicitStepConfig` and the owned solver configs.</span>
@@ -1212,7 +1213,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_multistage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau has multiple stages."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau has more than one stage."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_count</span> <span class="o">&gt;</span> <span class="mi">1</span>
 
@@ -1247,7 +1248,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_error_estimate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau supplies an error estimate."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau has an error estimate."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">has_error_estimate</span>
 
@@ -1258,7 +1259,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_implicit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` because the method solves nonlinear systems."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` because cubie solves nonlinear systems."""</span>
         <span class="k">return</span> <span class="kc">True</span>
 
     <span class="nd">@property</span>
@@ -1276,7 +1277,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">threads_per_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the number of CUDA threads that advance one state."""</span>
+<span class="w">        </span><span class="sd">"""Return the number of CUDA threads cubie uses per state."""</span>
         <span class="k">return</span> <span class="mi">1</span></div>
 
 </pre></div>

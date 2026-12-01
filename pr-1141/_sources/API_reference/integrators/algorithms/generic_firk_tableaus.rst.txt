@@ -7,7 +7,8 @@ Cubie stores its built-in fully implicit Runge--Kutta methods in
 ``FIRK_TABLEAU_REGISTRY`` as
 :class:`~cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau`
 instances. You can pass any key from this registry to
-:func:`~cubie.solve_ivp`, :class:`~cubie.Solver` or
+:func:`~cubie.batchsolving.solver.solve_ivp`,
+:class:`~cubie.batchsolving.solver.Solver` or
 :func:`get_algorithm_step`.
 
 .. autodata:: FIRK_TABLEAU_REGISTRY

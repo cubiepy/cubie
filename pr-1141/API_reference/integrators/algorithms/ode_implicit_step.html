@@ -276,9 +276,9 @@
 <h1>ODEImplicitStep<a class="headerlink" href="#odeimplicitstep" title="Link to this heading"></a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.ode_implicitstep.</span></span><span class="sig-name descname"><span class="pre">ODEImplicitStep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="implicit_step_config.html#cubie.integrators.ImplicitStepConfig" title="cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig"><span class="pre">ImplicitStepConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">_defaults</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults" title="cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults"><span class="pre">AlgorithmDefaults</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/ode_implicitstep.html#ODEImplicitStep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.ode_implicitstep.</span></span><span class="sig-name descname"><span class="pre">ODEImplicitStep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig" title="cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig"><span class="pre">ImplicitStepConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">_defaults</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults" title="cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults"><span class="pre">AlgorithmDefaults</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/ode_implicitstep.html#ODEImplicitStep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep" title="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseAlgorithmStep</span></code></a></p>
-<p>Base helper for implicit integration algorithms.</p>
+<p>Abstract base class for implicit ODE integration steps.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.NEWTON_HELPERS">
 <span class="sig-name descname"><span class="pre">NEWTON_HELPERS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('residual',</span> <span class="pre">'lu_solve',</span> <span class="pre">'operator',</span> <span class="pre">'preconditioner')</span></span><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.NEWTON_HELPERS" title="Link to this definition"></a></dt>
@@ -293,7 +293,7 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="implicit_step_config.html#cubie.integrators.ImplicitStepConfig" title="cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig"><span class="pre">ImplicitStepConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">_defaults</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults" title="cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults"><span class="pre">AlgorithmDefaults</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/ode_implicitstep.html#ODEImplicitStep.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.__init__" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig" title="cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig"><span class="pre">ImplicitStepConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">_defaults</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults" title="cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults"><span class="pre">AlgorithmDefaults</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/ode_implicitstep.html#ODEImplicitStep.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.__init__" title="Link to this definition"></a></dt>
 <dd><p>Initialise the implicit step with its configuration.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -305,8 +305,8 @@
 <code class="docutils literal notranslate"><span class="pre">None</span></code> values are ignored and cubie falls back to the
 solver config defaults. You can pass <code class="docutils literal notranslate"><span class="pre">newton_norm</span></code> to
 supply a <code class="xref py py-class docutils literal notranslate"><span class="pre">CorrectionNorm</span></code> and <code class="docutils literal notranslate"><span class="pre">krylov_norm</span></code> to
-supply a <code class="xref py py-class docutils literal notranslate"><span class="pre">ScaledNorm</span></code>; otherwise each solver builds
-its default norm.</p></li>
+supply a <code class="xref py py-class docutils literal notranslate"><span class="pre">ScaledNorm</span></code>. Otherwise cubie builds a
+default norm for each solver.</p></li>
 </ul>
 </dd>
 </dl>
@@ -315,21 +315,23 @@ its default norm.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._apply_updates">
 <span class="sig-name descname"><span class="pre">_apply_updates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">updates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Set" title="(in Python v3.15)"><span class="pre">Set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/ode_implicitstep.html#ODEImplicitStep._apply_updates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._apply_updates" title="Link to this definition"></a></dt>
-<dd><p>Apply the step settings, then update the owned solvers.</p>
+<dd><p>Apply step settings, then forward updates to owned solvers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>updates</strong> – Setting names to new values.</p>
+<dd class="field-odd"><p><strong>updates</strong> – Mapping of setting names to new values.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Names the step, its solvers and its predictor recognised.</p>
+<dd class="field-even"><p>Setting names accepted by the step, its solvers and its
+predictor.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)">set</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>A <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code> of another solver class swaps the
-linear solver before the updates reach it.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code> selects a different linear
+solver class, cubie swaps the linear solver before forwarding
+the remaining updates.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -350,7 +352,7 @@ element count and the helper operator counts.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._construct_linear_solver">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">_construct_linear_solver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm_reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'krylov'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">linear_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/ode_implicitstep.html#ODEImplicitStep._construct_linear_solver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._construct_linear_solver" title="Link to this definition"></a></dt>
-<dd><p>Construct the linear solver <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code> selects.</p>
+<dd><p>Build the linear solver for <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -362,25 +364,24 @@ element count and the helper operator counts.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._replacement_linear_solver">
 <span class="sig-name descname"><span class="pre">_replacement_linear_solver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">LinearSolverBase</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm_reference</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">LinearSolverBase</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/ode_implicitstep.html#ODEImplicitStep._replacement_linear_solver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._replacement_linear_solver" title="Link to this definition"></a></dt>
-<dd><p>Return a rebuilt <code class="docutils literal notranslate"><span class="pre">current</span></code> when <code class="docutils literal notranslate"><span class="pre">new_type</span></code> changes class.</p>
-<p>Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for a within-class change, which the owned
-solver’s own update handles.</p>
+<dd><p>Return a rebuilt solver when <code class="docutils literal notranslate"><span class="pre">new_type</span></code> changes class.</p>
+<p>Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for a within-class change so cubie can update
+the existing solver in place.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._swap_linear_solver">
 <span class="sig-name descname"><span class="pre">_swap_linear_solver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/ode_implicitstep.html#ODEImplicitStep._swap_linear_solver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._swap_linear_solver" title="Link to this definition"></a></dt>
-<dd><p>Swap the linear-solver class when the correction type demands.</p>
-<p>A value that crosses the MR/BiCGSTAB class boundary rebuilds
-the linear solver from the outgoing instance’s
-<code class="docutils literal notranslate"><span class="pre">settings_dict</span></code> and shared norm; the operator and
-preconditioner device functions are re-injected by the next
-<code class="docutils literal notranslate"><span class="pre">build_implicit_helpers</span></code> run. Same-type values and
-within-class MR/SD switches change no class and are left to
-the owned solver’s own update.</p>
+<dd><p>Swap the linear-solver class when <code class="docutils literal notranslate"><span class="pre">new_type</span></code> changes it.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">new_type</span></code> selects a different linear-solver class,
+cubie rebuilds the linear solver from the outgoing solver’s
+<code class="docutils literal notranslate"><span class="pre">settings_dict</span></code> and shared norm. Cubie re-injects the
+operator and preconditioner device functions on the next
+<a class="reference internal" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.build_implicit_helpers" title="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.build_implicit_helpers"><code class="xref py py-meth docutils literal notranslate"><span class="pre">build_implicit_helpers()</span></code></a> call. Within-class changes are
+handled by the existing solver’s <code class="docutils literal notranslate"><span class="pre">update</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>new_type</strong> – Correction strategy identifier from the pending update.</p>
+<dd class="field-odd"><p><strong>new_type</strong> – Linear correction strategy from the pending update.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -404,17 +405,17 @@ the owned solver’s own update.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dxdt_fn</strong> – Device function for evaluating the ODE right-hand side f(t, y).</p></li>
-<li><p><strong>observables_fn</strong> – Device function for evaluating observables.</p></li>
-<li><p><strong>drivers_fn</strong> – Optional device function evaluating drivers at arbitrary times.</p></li>
-<li><p><strong>solver_function</strong> – Device function for running internal solver.</p></li>
-<li><p><strong>numba_precision</strong> – Numba precision for compiled device buffers.</p></li>
-<li><p><strong>n</strong> – Dimension of the state vector.</p></li>
-<li><p><strong>n_drivers</strong> – Number of driver signals provided to the system.</p></li>
+<li><p><strong>dxdt_fn</strong> – Device function evaluating <code class="docutils literal notranslate"><span class="pre">f(t,</span> <span class="pre">y)</span></code>.</p></li>
+<li><p><strong>observables_fn</strong> – Device function evaluating system observables.</p></li>
+<li><p><strong>drivers_fn</strong> – Optional device function evaluating drivers at time <code class="docutils literal notranslate"><span class="pre">t</span></code>.</p></li>
+<li><p><strong>solver_function</strong> – Device function for the nonlinear or linear solver.</p></li>
+<li><p><strong>numba_precision</strong> – Numba floating-point type for device buffers.</p></li>
+<li><p><strong>n</strong> – Number of state variables.</p></li>
+<li><p><strong>n_drivers</strong> – Number of external driver signals.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Container holding the device step implementation.</p>
+<dd class="field-even"><p>Container holding the compiled step device function.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache" title="cubie.integrators.algorithms.base_algorithm_step.StepCache">StepCache</a></p>
@@ -425,10 +426,10 @@ the owned solver’s own update.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.compile_step">
 <span class="sig-name descname"><span class="pre">compile_step</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache" title="cubie.integrators.algorithms.base_algorithm_step.StepCache"><span class="pre">StepCache</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/ode_implicitstep.html#ODEImplicitStep.compile_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.compile_step" title="Link to this definition"></a></dt>
-<dd><p>Create and cache the device helpers for the implicit algorithm.</p>
+<dd><p>Build and return the compiled implicit step cache.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Container with the compiled step and nonlinear solver.</p>
+<dd class="field-odd"><p>Container holding the compiled step and solver functions.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache" title="cubie.integrators.algorithms.base_algorithm_step.StepCache">StepCache</a></p>
@@ -573,7 +574,7 @@ precision.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.smooth_error">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">smooth_error</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.smooth_error" title="Link to this definition"></a></dt>
-<dd><p>Return whether error smoothing compiles into the step.</p>
+<dd><p>Return whether error smoothing is active for this step.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -585,7 +586,7 @@ precision.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.solver_fn_key">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">solver_fn_key</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.solver_fn_key" title="Link to this definition"></a></dt>
-<dd><p>Return the config field the owned solver’s product fills.</p>
+<dd><p>Return the config key for the owned solver function.</p>
 </dd></dl>
 
 <dl class="py property">

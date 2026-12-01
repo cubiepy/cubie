@@ -37,11 +37,12 @@ Algorithms
    algorithms/resolve_algorithm
 
 In :mod:`cubie.integrators.algorithms`, cubie builds the explicit and
-implicit integration step functions that run on the GPU. Explicit steps
-evaluate the right-hand side directly; implicit steps solve nonlinear or
-linear stage equations with the solvers in
-:mod:`cubie.integrators.matrix_free_solvers`. Cubie compiles every step
-and helper in the floating-point precision you configure.
+implicit integration step functions that run on the GPU. For explicit
+algorithms, cubie evaluates the right-hand side directly. For implicit
+algorithms, cubie solves the nonlinear or linear stage equations with
+the solvers in :mod:`cubie.integrators.matrix_free_solvers`. Cubie
+compiles every step and helper in the floating-point precision you
+configure.
 
 .. _algorithm-defaults:
 
@@ -112,11 +113,12 @@ and switches to fixed stepping. If you pass controller gains or
 picks the simplest of ``"i"``, ``"pi"`` and ``"pid"`` that uses every
 nonzero gain you gave.
 
-By default, cubie does not enable a step-freeze deadband; you can pass
-``deadband_min`` and ``deadband_max`` to hold ``dt`` unchanged when a
-proposed ratio falls inside that band. You can override every default
-per solve; see :doc:`/user_guide/using_the_solver/configuration` for the
-full parameter list.
+By default, cubie does not enable a step-freeze deadband. You can pass
+``deadband_min`` and ``deadband_max`` so cubie holds ``dt`` unchanged
+whenever it proposes a step-size ratio inside that band. You can
+override every default per solve. See
+:doc:`/user_guide/using_the_solver/configuration` for the full
+parameter list.
 
 Implicit solver defaults
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -147,9 +149,9 @@ and cubie ignores ``newton_*`` options.
        ``radau_iia_9``, ``"lu"`` for other ``dirk``, ``firk`` and
        ``rosenbrock`` methods, and ``"minimal_residual"`` otherwise
    * - ``inexact_newton`` / ``prefactored``
-     - both ``True`` for ``dirk`` and ``firk`` (except tableaus that
-       default to exact Newton); dropped when you set
-       ``linear_correction_type`` explicitly
+     - both ``True`` by default for most ``dirk`` and ``firk`` methods
+       (for a few methods, cubie uses exact Newton instead). Cubie
+       leaves both off when you set ``linear_correction_type`` yourself
    * - ``preconditioner_type``
      - ``"jacobi"``
    * - ``preconditioner_order``
@@ -191,6 +193,6 @@ Implicit steps
 Factory helpers
 ---------------
 
-* :doc:`get_algorithm_step <algorithms/get_algorithm_step>` -- resolves an algorithm name or tableau and constructs a step factory.
-* :doc:`AlgorithmFacts and algorithm_facts <algorithms/algorithm_facts>` -- inspects algorithm defaults and capabilities without building a step.
-* :doc:`resolve_algorithm and algorithm_is_adaptive <algorithms/resolve_algorithm>` -- resolves algorithm aliases and checks error-estimate support.
+* :doc:`get_algorithm_step <algorithms/get_algorithm_step>` -- step-factory resolver for an algorithm name or tableau.
+* :doc:`AlgorithmFacts and algorithm_facts <algorithms/algorithm_facts>` -- algorithm default and capability inspection without building a step.
+* :doc:`resolve_algorithm and algorithm_is_adaptive <algorithms/resolve_algorithm>` -- alias resolution and embedded error-estimate lookup.

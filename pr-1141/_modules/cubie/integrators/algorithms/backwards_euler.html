@@ -457,24 +457,24 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        dxdt_fn</span>
-<span class="sd">            Device function for evaluating f(t, y).</span>
+<span class="sd">            Device function evaluating ``f(t, y)``.</span>
 <span class="sd">        observables_fn</span>
-<span class="sd">            Device function for computing observables.</span>
+<span class="sd">            Device function evaluating system observables.</span>
 <span class="sd">        drivers_fn</span>
-<span class="sd">            Optional device function for evaluating drivers at time t.</span>
+<span class="sd">            Optional device function evaluating drivers at time ``t``.</span>
 <span class="sd">        solver_function</span>
-<span class="sd">            Device function for the Newton-Krylov nonlinear solver.</span>
+<span class="sd">            Device function for the nonlinear solver.</span>
 <span class="sd">        numba_precision</span>
-<span class="sd">            Numba precision corresponding to the configured precision.</span>
+<span class="sd">            Numba floating-point type for device buffers.</span>
 <span class="sd">        n</span>
-<span class="sd">            Dimension of the state vector.</span>
+<span class="sd">            Number of state variables.</span>
 <span class="sd">        n_drivers</span>
-<span class="sd">            Number of driver signals provided to the system.</span>
+<span class="sd">            Number of external driver signals.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        StepCache</span>
-<span class="sd">            Container holding the compiled step function and solver.</span>
+<span class="sd">            Container holding the compiled step and solver functions.</span>
 <span class="sd">        """</span>
         <span class="n">a_ij</span> <span class="o">=</span> <span class="n">numba_precision</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
         <span class="n">has_evaluate_driver_at_t</span> <span class="o">=</span> <span class="n">drivers_fn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>

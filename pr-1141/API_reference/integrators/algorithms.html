@@ -278,11 +278,12 @@
 <div class="toctree-wrapper compound">
 </div>
 <p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.algorithms</span></code>, cubie builds the explicit and
-implicit integration step functions that run on the GPU. Explicit steps
-evaluate the right-hand side directly; implicit steps solve nonlinear or
-linear stage equations with the solvers in
-<a class="reference internal" href="matrix_free_solvers.html#module-cubie.integrators.matrix_free_solvers" title="cubie.integrators.matrix_free_solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.matrix_free_solvers</span></code></a>. Cubie compiles every step
-and helper in the floating-point precision you configure.</p>
+implicit integration step functions that run on the GPU. For explicit
+algorithms, cubie evaluates the right-hand side directly. For implicit
+algorithms, cubie solves the nonlinear or linear stage equations with
+the solvers in <a class="reference internal" href="matrix_free_solvers.html#module-cubie.integrators.matrix_free_solvers" title="cubie.integrators.matrix_free_solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.matrix_free_solvers</span></code></a>. Cubie
+compiles every step and helper in the floating-point precision you
+configure.</p>
 </section>
 <section id="default-settings">
 <span id="algorithm-defaults"></span><h2>Default settings<a class="headerlink" href="#default-settings" title="Link to this heading"></a></h2>
@@ -363,11 +364,12 @@ and switches to fixed stepping. If you pass controller gains or
 <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code> without setting <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie
 picks the simplest of <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> that uses every
 nonzero gain you gave.</p>
-<p>By default, cubie does not enable a step-freeze deadband; you can pass
-<code class="docutils literal notranslate"><span class="pre">deadband_min</span></code> and <code class="docutils literal notranslate"><span class="pre">deadband_max</span></code> to hold <code class="docutils literal notranslate"><span class="pre">dt</span></code> unchanged when a
-proposed ratio falls inside that band. You can override every default
-per solve; see <a class="reference internal" href="../../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a> for the
-full parameter list.</p>
+<p>By default, cubie does not enable a step-freeze deadband. You can pass
+<code class="docutils literal notranslate"><span class="pre">deadband_min</span></code> and <code class="docutils literal notranslate"><span class="pre">deadband_max</span></code> so cubie holds <code class="docutils literal notranslate"><span class="pre">dt</span></code> unchanged
+whenever it proposes a step-size ratio inside that band. You can
+override every default per solve. See
+<a class="reference internal" href="../../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a> for the full
+parameter list.</p>
 </section>
 <section id="implicit-solver-defaults">
 <h3>Implicit solver defaults<a class="headerlink" href="#implicit-solver-defaults" title="Link to this heading"></a></h3>
@@ -406,9 +408,9 @@ and cubie ignores <code class="docutils literal notranslate"><span class="pre">n
 <code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code> methods, and <code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> otherwise</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> / <code class="docutils literal notranslate"><span class="pre">prefactored</span></code></p></td>
-<td><p>both <code class="docutils literal notranslate"><span class="pre">True</span></code> for <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and <code class="docutils literal notranslate"><span class="pre">firk</span></code> (except tableaus that
-default to exact Newton); dropped when you set
-<code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code> explicitly</p></td>
+<td><p>both <code class="docutils literal notranslate"><span class="pre">True</span></code> by default for most <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and <code class="docutils literal notranslate"><span class="pre">firk</span></code> methods
+(for a few methods, cubie uses exact Newton instead). Cubie
+leaves both off when you set <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code> yourself</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code></p></td>
@@ -459,9 +461,9 @@ default to exact Newton); dropped when you set
 <section id="factory-helpers">
 <h2>Factory helpers<a class="headerlink" href="#factory-helpers" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="algorithms/get_algorithm_step.html"><span class="doc">get_algorithm_step</span></a> – resolves an algorithm name or tableau and constructs a step factory.</p></li>
-<li><p><a class="reference internal" href="algorithms/algorithm_facts.html"><span class="doc">AlgorithmFacts and algorithm_facts</span></a> – inspects algorithm defaults and capabilities without building a step.</p></li>
-<li><p><a class="reference internal" href="algorithms/resolve_algorithm.html"><span class="doc">resolve_algorithm and algorithm_is_adaptive</span></a> – resolves algorithm aliases and checks error-estimate support.</p></li>
+<li><p><a class="reference internal" href="algorithms/get_algorithm_step.html"><span class="doc">get_algorithm_step</span></a> – step-factory resolver for an algorithm name or tableau.</p></li>
+<li><p><a class="reference internal" href="algorithms/algorithm_facts.html"><span class="doc">AlgorithmFacts and algorithm_facts</span></a> – algorithm default and capability inspection without building a step.</p></li>
+<li><p><a class="reference internal" href="algorithms/resolve_algorithm.html"><span class="doc">resolve_algorithm and algorithm_is_adaptive</span></a> – alias resolution and embedded error-estimate lookup.</p></li>
 </ul>
 </section>
 </section>

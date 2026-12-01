@@ -337,9 +337,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DIRKTableau</span><span class="p">(</span><span class="n">ButcherTableau</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Butcher tableau for a diagonally implicit Runge--Kutta method.</span>
 
-<span class="sd">    Supports singly diagonally implicit (SDIRK), explicit-first-stage</span>
-<span class="sd">    diagonally implicit (ESDIRK) and trailing-explicit (ELDIRK)</span>
-<span class="sd">    methods.</span>
+<span class="sd">    You can use this tableau for singly diagonally implicit (SDIRK),</span>
+<span class="sd">    explicit-first-stage diagonally implicit (ESDIRK) and</span>
+<span class="sd">    trailing-explicit (ELDIRK) methods.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -373,7 +373,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">supports_smoothed_error</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether the last diagonal supplies a smoothing operator."""</span>
+<span class="w">        </span><span class="sd">"""Return whether the final stage has a nonzero diagonal."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="mf">0.0</span>
 
     <span class="nd">@property</span>
@@ -396,12 +396,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">prediction_source_stages</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the history row each stage's starting guess reads.</span>
+<span class="w">        </span><span class="sd">"""Return the history row index cubie reads for each stage.</span>
 
-<span class="sd">        A stage that repeats an earlier stage's time starts its</span>
-<span class="sd">        solve from that stage's converged increment; every other</span>
-<span class="sd">        stage starts from its own predicted increment. The array is</span>
-<span class="sd">        ``int32`` for direct use in device code.</span>
+<span class="sd">        When a stage shares its node with an earlier stage, cubie starts</span>
+<span class="sd">        that stage's solve from the earlier stage's converged increment.</span>
+<span class="sd">        For every other stage, cubie starts from that stage's predicted</span>
+<span class="sd">        increment. Cubie returns an ``int32`` array for device use.</span>
 <span class="sd">        """</span>
 
         <span class="n">latest_stage_at_node</span> <span class="o">=</span> <span class="p">{}</span>

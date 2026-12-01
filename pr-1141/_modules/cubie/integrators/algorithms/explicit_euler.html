@@ -308,12 +308,12 @@
 
 
 <div class="viewcode-block" id="ExplicitEulerStep">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ExplicitEulerStep</span><span class="p">(</span><span class="n">ODEExplicitStep</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Forward Euler integration step for explicit ODE updates."""</span>
 
 <div class="viewcode-block" id="ExplicitEulerStep.family_defaults">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.family_defaults">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.family_defaults">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">family_defaults</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">tableau</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlgorithmDefaults</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the default settings for explicit Euler."""</span>
@@ -321,7 +321,7 @@
 
 
 <div class="viewcode-block" id="ExplicitEulerStep.__init__">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.__init__">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -370,7 +370,7 @@
 
 
 <div class="viewcode-block" id="ExplicitEulerStep.build_step">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.build_step">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.build_step">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build_step</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">dxdt_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
@@ -385,22 +385,22 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        dxdt_fn</span>
-<span class="sd">            Device function for evaluating f(t, y).</span>
+<span class="sd">            Device function evaluating ``f(t, y)``.</span>
 <span class="sd">        observables_fn</span>
-<span class="sd">            Device function for computing observables.</span>
+<span class="sd">            Device function evaluating system observables.</span>
 <span class="sd">        drivers_fn</span>
-<span class="sd">            Optional device function for evaluating drivers at time t.</span>
+<span class="sd">            Optional device function evaluating drivers at time ``t``.</span>
 <span class="sd">        numba_precision</span>
-<span class="sd">            Numba type for device buffers.</span>
+<span class="sd">            Numba floating-point type for device buffers.</span>
 <span class="sd">        n</span>
-<span class="sd">            State vector dimension.</span>
+<span class="sd">            Number of state variables.</span>
 <span class="sd">        n_drivers</span>
-<span class="sd">            Number of driver signals.</span>
+<span class="sd">            Number of external driver signals.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        StepCache</span>
-<span class="sd">            Compiled step function.</span>
+<span class="sd">            Container holding the compiled step device function.</span>
 <span class="sd">        """</span>
 
         <span class="n">has_evaluate_driver_at_t</span> <span class="o">=</span> <span class="n">drivers_fn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>

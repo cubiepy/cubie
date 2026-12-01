@@ -14,13 +14,12 @@ Defaults
 
 When you pass ``algorithm="rosenbrock"``, cubie uses the ``ros3p``
 tableau (three stages, order 3(2)) under Gustafsson predictive control
-(step-size ratio clamped to 0.2--8.0). Because Rosenbrock-W methods
-perform one linear solve per stage instead of Newton iterations, only
-the linear-solver and preconditioner defaults in
-:ref:`algorithm-defaults` apply; cubie ignores ``newton_*`` options.
-Every named method on the
-:doc:`Rosenbrock tableau registry <generic_rosenbrock_tableaus>` page
-uses this step class.
+(step-size ratio clamped to 0.2--8.0). With a Rosenbrock-W method,
+cubie solves one linear system per stage instead of running Newton
+iterations. Only the linear-solver and preconditioner defaults in
+:ref:`algorithm-defaults` apply, and cubie ignores ``newton_*``
+options. Cubie uses this step class for every method on the
+:doc:`Rosenbrock tableau registry <generic_rosenbrock_tableaus>` page.
 
 .. autoclass:: GenericRosenbrockWStep
     :members:

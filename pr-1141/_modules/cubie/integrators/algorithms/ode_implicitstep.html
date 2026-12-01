@@ -376,7 +376,7 @@
 
 
 <div class="viewcode-block" id="ImplicitStepConfig">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ImplicitStepConfig</span><span class="p">(</span><span class="n">BaseStepConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Configuration settings for implicit integration steps.</span>
@@ -388,10 +388,10 @@
 <span class="sd">    operator_gamma</span>
 <span class="sd">        Stage-operator coefficient on the Jacobian term.</span>
 <span class="sd">    preconditioner_order</span>
-<span class="sd">        Number of terms in the preconditioner series. Order zero with</span>
-<span class="sd">        ``"jacobi"`` performs a diagonal solve. When unset, cubie uses</span>
-<span class="sd">        the preconditioner type's default: ``2`` for ``"neumann"`` and</span>
-<span class="sd">        ``0`` for ``"jacobi"``.</span>
+<span class="sd">        Number of terms in the preconditioner series. With ``"jacobi"``</span>
+<span class="sd">        at order zero, cubie performs a diagonal solve. When unset,</span>
+<span class="sd">        cubie uses the preconditioner type's default: ``2`` for</span>
+<span class="sd">        ``"neumann"`` and ``0`` for ``"jacobi"``.</span>
 <span class="sd">    preconditioner_type</span>
 <span class="sd">        Preconditioner choice: ``"jacobi"``, ``"neumann"`` or</span>
 <span class="sd">        ``"none"``.</span>
@@ -506,9 +506,9 @@
 
 
 <div class="viewcode-block" id="ODEImplicitStep">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ODEImplicitStep</span><span class="p">(</span><span class="n">BaseAlgorithmStep</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Base helper for implicit integration algorithms."""</span>
+<span class="w">    </span><span class="sd">"""Abstract base class for implicit ODE integration steps."""</span>
 
     <span class="c1"># Union of parameters accepted by every linear solver class.</span>
     <span class="n">_LINEAR_SOLVER_PARAMS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
@@ -564,7 +564,7 @@
     <span class="p">)</span>
 
 <div class="viewcode-block" id="ODEImplicitStep.__init__">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep.__init__">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">config</span><span class="p">:</span> <span class="n">ImplicitStepConfig</span><span class="p">,</span>
@@ -585,8 +585,8 @@
 <span class="sd">            ``None`` values are ignored and cubie falls back to the</span>
 <span class="sd">            solver config defaults. You can pass ``newton_norm`` to</span>
 <span class="sd">            supply a :class:`CorrectionNorm` and ``krylov_norm`` to</span>
-<span class="sd">            supply a :class:`ScaledNorm`; otherwise each solver builds</span>
-<span class="sd">            its default norm.</span>
+<span class="sd">            supply a :class:`ScaledNorm`. Otherwise cubie builds a</span>
+<span class="sd">            default norm for each solver.</span>
 <span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">_defaults</span><span class="p">)</span>
 
@@ -649,14 +649,14 @@
 
 
 <div class="viewcode-block" id="ODEImplicitStep.register_buffers">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep.register_buffers">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep.register_buffers">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">register_buffers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Register buffers with buffer_registry."""</span>
         <span class="k">pass</span></div>
 
 
 <div class="viewcode-block" id="ODEImplicitStep._construct_linear_solver">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep._construct_linear_solver">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep._construct_linear_solver">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_construct_linear_solver</span><span class="p">(</span>
         <span class="n">precision</span><span class="p">,</span>
@@ -666,7 +666,7 @@
         <span class="n">instance_label</span><span class="o">=</span><span class="s2">"krylov"</span><span class="p">,</span>
         <span class="o">**</span><span class="n">linear_kwargs</span><span class="p">,</span>
     <span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Construct the linear solver ``linear_correction_type`` selects."""</span>
+<span class="w">        </span><span class="sd">"""Build the linear solver for ``linear_correction_type``."""</span>
         <span class="n">correction_type</span> <span class="o">=</span> <span class="n">_validated_correction_type</span><span class="p">(</span>
             <span class="n">linear_kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span>
                 <span class="s2">"linear_correction_type"</span><span class="p">,</span>
@@ -687,22 +687,21 @@
 
 
 <div class="viewcode-block" id="ODEImplicitStep._swap_linear_solver">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep._swap_linear_solver">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep._swap_linear_solver">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_swap_linear_solver</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">new_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Swap the linear-solver class when the correction type demands.</span>
+<span class="w">        </span><span class="sd">"""Swap the linear-solver class when ``new_type`` changes it.</span>
 
-<span class="sd">        A value that crosses the MR/BiCGSTAB class boundary rebuilds</span>
-<span class="sd">        the linear solver from the outgoing instance's</span>
-<span class="sd">        ``settings_dict`` and shared norm; the operator and</span>
-<span class="sd">        preconditioner device functions are re-injected by the next</span>
-<span class="sd">        ``build_implicit_helpers`` run. Same-type values and</span>
-<span class="sd">        within-class MR/SD switches change no class and are left to</span>
-<span class="sd">        the owned solver's own update.</span>
+<span class="sd">        When ``new_type`` selects a different linear-solver class,</span>
+<span class="sd">        cubie rebuilds the linear solver from the outgoing solver's</span>
+<span class="sd">        ``settings_dict`` and shared norm. Cubie re-injects the</span>
+<span class="sd">        operator and preconditioner device functions on the next</span>
+<span class="sd">        :meth:`build_implicit_helpers` call. Within-class changes are</span>
+<span class="sd">        handled by the existing solver's ``update``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        new_type</span>
-<span class="sd">            Correction strategy identifier from the pending update.</span>
+<span class="sd">            Linear correction strategy from the pending update.</span>
 <span class="sd">        """</span>
         <span class="n">new_type</span> <span class="o">=</span> <span class="n">_validated_correction_type</span><span class="p">(</span><span class="n">new_type</span><span class="p">)</span>
         <span class="n">norm_reference</span> <span class="o">=</span> <span class="s2">"state"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_linear</span> <span class="k">else</span> <span class="s2">"base_state"</span>
@@ -726,17 +725,17 @@
 
 
 <div class="viewcode-block" id="ODEImplicitStep._replacement_linear_solver">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep._replacement_linear_solver">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep._replacement_linear_solver">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_replacement_linear_solver</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">current</span><span class="p">:</span> <span class="n">LinearSolverBase</span><span class="p">,</span>
         <span class="n">new_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">norm_reference</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">LinearSolverBase</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return a rebuilt ``current`` when ``new_type`` changes class.</span>
+<span class="w">        </span><span class="sd">"""Return a rebuilt solver when ``new_type`` changes class.</span>
 
-<span class="sd">        Returns ``None`` for a within-class change, which the owned</span>
-<span class="sd">        solver's own update handles.</span>
+<span class="sd">        Returns ``None`` for a within-class change so cubie can update</span>
+<span class="sd">        the existing solver in place.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">new_type</span> <span class="o">==</span> <span class="n">current</span><span class="o">.</span><span class="n">linear_correction_type</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
@@ -754,24 +753,26 @@
 
 
 <div class="viewcode-block" id="ODEImplicitStep._apply_updates">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep._apply_updates">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep._apply_updates">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_apply_updates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">updates</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Apply the step settings, then update the owned solvers.</span>
+<span class="w">        </span><span class="sd">"""Apply step settings, then forward updates to owned solvers.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        updates</span>
-<span class="sd">            Setting names to new values.</span>
+<span class="sd">            Mapping of setting names to new values.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        set[str]</span>
-<span class="sd">            Names the step, its solvers and its predictor recognised.</span>
+<span class="sd">            Setting names accepted by the step, its solvers and its</span>
+<span class="sd">            predictor.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        A ``linear_correction_type`` of another solver class swaps the</span>
-<span class="sd">        linear solver before the updates reach it.</span>
+<span class="sd">        When ``linear_correction_type`` selects a different linear</span>
+<span class="sd">        solver class, cubie swaps the linear solver before forwarding</span>
+<span class="sd">        the remaining updates.</span>
 <span class="sd">        """</span>
         <span class="n">recognized</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_apply_updates</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span>
 
@@ -804,7 +805,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">smooth_error</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether error smoothing compiles into the step."""</span>
+<span class="w">        </span><span class="sd">"""Return whether error smoothing is active for this step."""</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">smoothed_error_enabled</span>
             <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">uses_error</span>
@@ -834,14 +835,14 @@
         <span class="p">)</span>
 
 <div class="viewcode-block" id="ODEImplicitStep.compile_step">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep.compile_step">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep.compile_step">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StepCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create and cache the device helpers for the implicit algorithm.</span>
+<span class="w">        </span><span class="sd">"""Build and return the compiled implicit step cache.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        StepCache</span>
-<span class="sd">            Container with the compiled step and nonlinear solver.</span>
+<span class="sd">            Container holding the compiled step and solver functions.</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="n">dxdt_fn</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">dxdt_fn</span>
@@ -865,7 +866,7 @@
 
 
 <div class="viewcode-block" id="ODEImplicitStep.build_step">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep.build_step">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep.build_step">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">build_step</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -882,30 +883,30 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        dxdt_fn</span>
-<span class="sd">            Device function for evaluating the ODE right-hand side f(t, y).</span>
+<span class="sd">            Device function evaluating ``f(t, y)``.</span>
 <span class="sd">        observables_fn</span>
-<span class="sd">            Device function for evaluating observables.</span>
+<span class="sd">            Device function evaluating system observables.</span>
 <span class="sd">        drivers_fn</span>
-<span class="sd">            Optional device function evaluating drivers at arbitrary times.</span>
+<span class="sd">            Optional device function evaluating drivers at time ``t``.</span>
 <span class="sd">        solver_function</span>
-<span class="sd">            Device function for running internal solver.</span>
+<span class="sd">            Device function for the nonlinear or linear solver.</span>
 <span class="sd">        numba_precision</span>
-<span class="sd">            Numba precision for compiled device buffers.</span>
+<span class="sd">            Numba floating-point type for device buffers.</span>
 <span class="sd">        n</span>
-<span class="sd">            Dimension of the state vector.</span>
+<span class="sd">            Number of state variables.</span>
 <span class="sd">        n_drivers</span>
-<span class="sd">            Number of driver signals provided to the system.</span>
+<span class="sd">            Number of external driver signals.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        StepCache</span>
-<span class="sd">            Container holding the device step implementation.</span>
+<span class="sd">            Container holding the compiled step device function.</span>
 <span class="sd">        """</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="ODEImplicitStep._helper_request_kwargs">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep._helper_request_kwargs">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep._helper_request_kwargs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_helper_request_kwargs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the shared request fields from the step settings."""</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
@@ -946,7 +947,7 @@
         <span class="k">return</span> <span class="n">tableau</span><span class="o">.</span><span class="n">equal_diagonals</span>
 
 <div class="viewcode-block" id="ODEImplicitStep._build_inexact_helpers">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep._build_inexact_helpers">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep._build_inexact_helpers">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_build_inexact_helpers</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">residual</span><span class="p">:</span> <span class="n">Callable</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
@@ -1019,7 +1020,7 @@
 
 
 <div class="viewcode-block" id="ODEImplicitStep.build_implicit_helpers">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.ODEImplicitStep.build_implicit_helpers">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ODEImplicitStep.build_implicit_helpers">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build_implicit_helpers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Request the helpers and push the solver chain's products."""</span>
 
@@ -1131,7 +1132,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">solver_fn_key</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the config field the owned solver's product fills."""</span>
+<span class="w">        </span><span class="sd">"""Return the config key for the owned solver function."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_linear</span><span class="p">:</span>
             <span class="k">return</span> <span class="s2">"krylov_linear_solver_fn"</span>
         <span class="k">return</span> <span class="s2">"newton_nonlinear_solver_fn"</span>
