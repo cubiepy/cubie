@@ -3,17 +3,19 @@ FIRK tableau registry
 
 .. currentmodule:: cubie.integrators.algorithms
 
-``FIRK_TABLEAU_REGISTRY`` exposes fully implicit Runge--Kutta schemes as
+Cubie stores its built-in fully implicit Runge--Kutta methods in
+``FIRK_TABLEAU_REGISTRY`` as
 :class:`~cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau`
-instances. Aliases in the registry integrate with :func:`get_algorithm_step` so
-callers can select Gauss--Legendre and Radau IIA families without repeating
-coefficients.
+instances. You can pass any key from this registry to
+:func:`~cubie.solve_ivp`, :class:`~cubie.Solver` or
+:func:`get_algorithm_step`.
 
 .. autodata:: FIRK_TABLEAU_REGISTRY
     :annotation: Dict[str, FIRKTableau]
 
-The :class:`FIRKStep` factory defaults to the two-stage fourth-order
-Gauss--Legendre pair (``"firk_gauss_legendre_2"``).
+When you pass ``algorithm="firk"`` without specifying a tableau, cubie
+uses the two-stage, fourth-order Gauss--Legendre tableau
+(``"firk_gauss_legendre_2"``).
 
 Available aliases
 -----------------
@@ -25,32 +27,38 @@ Available aliases
      - Description
      - Reference
    * - ``"firk_gauss_legendre_2"``
-     - Two-stage fourth-order Gauss--Legendre scheme with symplectic
-       structure. Fixed-step; no embedded estimate.
+     - Two-stage, fourth-order Gauss--Legendre method with symplectic
+       structure. Fixed-step, no embedded error estimate.
      - [HairerLubichWanner2006FIRK]_
    * - ``"firk_gauss_legendre_4"``
-     - Four-stage eighth-order Gauss--Legendre scheme, second-order
-       embedded estimate.
+     - Four-stage, eighth-order Gauss--Legendre method with a
+       second-order embedded error estimate.
      - [HairerLubichWanner2006FIRK]_
    * - ``"radau_iia_3"``
-     - Two-stage third-order Radau IIA method with stiff accuracy,
-       first-order embedded estimate.
+     - Two-stage, third-order Radau IIA method with stiff accuracy and a
+       first-order embedded error estimate.
      - [HairerWanner1996FIRK]_
-   * - ``"radau_iia_5"`` and ``"radau"``
-     - Three-stage fifth-order Radau IIA method with stiff accuracy,
-       smoothed error estimate.
+   * - ``"radau_iia_5"``, ``"radau"``
+     - Three-stage, fifth-order Radau IIA method with stiff accuracy and
+       a smoothed error estimate.
      - [HairerWanner1996FIRK]_
    * - ``"radau_iia_9"``
-     - Five-stage ninth-order Radau IIA method with stiff accuracy,
-       smoothed error estimate.
+     - Five-stage, ninth-order Radau IIA method with stiff accuracy and
+       a smoothed error estimate.
      - [HairerWanner1996FIRK]_
 
-Tableau container
------------------
+Tableau containers and helpers
+------------------------------
 
 .. autoclass:: cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau
     :members:
     :show-inheritance:
+
+.. autoclass:: cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau
+    :members:
+    :show-inheritance:
+
+.. autofunction:: cubie.integrators.algorithms.generic_firk_tableaus.compute_embedded_weights
 
 References
 ----------

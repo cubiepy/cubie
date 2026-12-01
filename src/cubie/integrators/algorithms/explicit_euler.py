@@ -1,27 +1,16 @@
-"""Explicit Euler step implementation.
-
-This module provides :class:`ExplicitEulerStep`, a single-stage,
-non-adaptive forward Euler integrator compiled as a CUDA device
-function through the :class:`CUDAFactory` pattern.
+"""Explicit forward Euler step implementation.
 
 Published Classes
 -----------------
 :class:`ExplicitEulerStep`
-    Forward Euler integration step.
-
-    >>> from numpy import float32
-    >>> step = ExplicitEulerStep(precision=float32, n_states=4)
-    >>> step.order
-    1
-    >>> step.has_error_estimate
-    False
+    Single-stage, first-order explicit Euler integration step.
 
 See Also
 --------
 :class:`~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep`
     Abstract base class for explicit integration steps.
 :class:`~cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep`
-    Factory base managing compilation and caching.
+    Factory base class for integration steps.
 """
 
 from typing import Callable, Optional
@@ -53,7 +42,7 @@ class ExplicitEulerStep(ODEExplicitStep):
 
     @classmethod
     def family_defaults(cls, tableau=None) -> AlgorithmDefaults:
-        """Return the explicit Euler defaults."""
+        """Return the default settings for explicit Euler."""
         return EE_DEFAULTS.copy()
 
     def __init__(
@@ -71,21 +60,21 @@ class ExplicitEulerStep(ODEExplicitStep):
         Parameters
         ----------
         precision
-            Precision applied to device buffers.
+            Floating-point dtype for device buffers.
         n_states
-            Number of state entries advanced per step.
+            Number of state variables advanced per step.
         dxdt_fn
-            Device function for evaluating f(t, y) right-hand side.
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Device function computing system observables.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function evaluating drivers at arbitrary times.
+            Optional device function evaluating drivers at a given time.
         get_solver_helper_fn
-            Present for interface parity with implicit steps and ignored here.
-        **kwargs
-            Optional parameters passed to config classes. See
-            ExplicitStepConfig for available parameters. None values are
+            Accepted for interface parity with implicit steps and
             ignored.
+        **kwargs
+            Optional configuration keywords accepted by
+            :class:`ExplicitStepConfig`. ``None`` values are ignored.
         """
         config = build_config(
             ExplicitStepConfig,
@@ -265,7 +254,7 @@ class ExplicitEulerStep(ODEExplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``False`` because explicit Euler is a single-stage method."""
+        """Return ``False`` because explicit Euler has one stage."""
         return False
 
     # Class attribute so alias queries need no instance.

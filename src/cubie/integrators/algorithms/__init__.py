@@ -1,4 +1,4 @@
-"""Factories for explicit and implicit algorithm step implementations."""
+"""Step factories and tableau registries for ODE integration."""
 
 from typing import Any, Mapping, Optional, Tuple, Type, Union
 
@@ -99,7 +99,24 @@ for alias, tableau in ROSENBROCK_TABLEAUS.items():
 def resolve_alias(
     alias: str,
 ) -> Tuple[Type[BaseAlgorithmStep], Optional[ButcherTableau]]:
-    """Return the step constructor and tableau associated with ``alias``."""
+    """Return the step class and tableau registered for ``alias``.
+
+    Parameters
+    ----------
+    alias
+        Case-insensitive algorithm name or tableau alias.
+
+    Returns
+    -------
+    tuple[type[BaseAlgorithmStep], ButcherTableau or None]
+        Matching step class and tableau, or ``None`` for a bare group
+        name or a tableau-free algorithm.
+
+    Raises
+    ------
+    KeyError
+        If ``alias`` is not registered.
+    """
 
     key = alias.lower()
     if key not in _TABLEAU_REGISTRY_BY_ALGORITHM:
@@ -108,23 +125,23 @@ def resolve_alias(
 
 
 def algorithm_is_adaptive(alias: str) -> bool:
-    """Return whether ``alias`` carries an embedded error estimate.
+    """Return whether ``alias`` provides an embedded error estimate.
 
     Parameters
     ----------
     alias
-        Algorithm alias registered in the tableau registry.
+        Case-insensitive algorithm name or tableau alias.
 
     Returns
     -------
     bool
-        ``True`` when the algorithm produces an error estimate that an
-        adaptive controller can act on.
+        ``True`` when cubie can compute an error estimate for ``alias``
+        and use it with an adaptive step-size controller.
 
     Raises
     ------
     KeyError
-        If ``alias`` is not a registered algorithm alias.
+        If ``alias`` is not registered.
     """
 
     algorithm_type, tableau = resolve_alias(alias)
@@ -137,18 +154,24 @@ def algorithm_is_adaptive(alias: str) -> bool:
 
 @frozen
 class AlgorithmFacts:
-    """What an algorithm choice fixes before a step is built.
+    """Metadata describing an algorithm before cubie builds a step.
 
     Attributes
     ----------
     step_class
-        The step class the choice selects.
+        Step class for the chosen algorithm.
     tableau
-        The tableau in effect, ``None`` for fixed schemes.
+        Resolved tableau, or ``None`` for a tableau-free algorithm.
     defaults
-        Family defaults overlaid with the tableau's.
-    has_error_estimate, is_implicit, is_linear
-        Flags of the step class and tableau.
+        Default controller and solver settings for the algorithm, with
+        any tableau-specific overrides applied.
+    has_error_estimate
+        Whether the algorithm provides an embedded error estimate.
+    is_implicit
+        Whether the algorithm solves implicit or linear stage systems.
+    is_linear
+        Whether the algorithm is linearly implicit and skips Newton
+        iteration.
     """
 
     step_class: Type[BaseAlgorithmStep]
@@ -165,16 +188,33 @@ def resolve_algorithm(
 ) -> Tuple[Type[BaseAlgorithmStep], Optional[ButcherTableau]]:
     """Return the step class and tableau for ``algorithm``.
 
-    A named tableau's alias keeps its tableau; a bare family alias
-    takes ``tableau``, or the family's ``default_tableau`` without
-    one.
+    When you pass a tableau alias, cubie returns that tableau and its
+    step class. When you pass a bare group name (``"erk"``, ``"dirk"``,
+    ``"firk"`` or ``"rosenbrock"``), cubie uses ``tableau`` if you
+    provide one, or that group's default tableau otherwise.
+
+    Parameters
+    ----------
+    algorithm
+        Algorithm name, tableau alias or :class:`ButcherTableau`
+        instance.
+    tableau
+        Optional tableau to use with a bare group name.
+
+    Returns
+    -------
+    tuple[type[BaseAlgorithmStep], ButcherTableau or None]
+        Matching step class and tableau, or ``None`` for a tableau-free
+        algorithm.
 
     Raises
     ------
     ValueError
-        Unknown ``algorithm``, or ``tableau`` of another family.
+        If ``algorithm`` is unknown or ``tableau`` does not match the
+        requested group.
     TypeError
-        ``algorithm`` is neither a name nor a tableau.
+        If ``algorithm`` is neither a string nor a
+        :class:`ButcherTableau`.
     """
     if isinstance(algorithm, ButcherTableau):
         return resolve_supplied_tableau(algorithm)
@@ -204,12 +244,30 @@ def algorithm_facts(
     algorithm: Union[str, ButcherTableau],
     tableau: Optional[ButcherTableau] = None,
 ) -> AlgorithmFacts:
-    """Return the facts of ``algorithm`` per :func:`resolve_algorithm`.
+    """Return an :class:`AlgorithmFacts` summary for ``algorithm``.
+
+    Parameters
+    ----------
+    algorithm
+        Algorithm name, tableau alias or :class:`ButcherTableau`
+        instance.
+    tableau
+        Optional tableau to use with a bare group name.
+
+    Returns
+    -------
+    AlgorithmFacts
+        Step class, resolved tableau, merged default settings and
+        capability flags.
 
     Raises
     ------
     ValueError
-        Unknown ``algorithm``, or ``tableau`` of another family.
+        If ``algorithm`` is unknown or ``tableau`` does not match the
+        requested group.
+    TypeError
+        If ``algorithm`` is neither a string nor a
+        :class:`ButcherTableau`.
     """
     step_class, tableau = resolve_algorithm(algorithm, tableau)
     defaults = step_class.family_defaults(tableau)
@@ -231,7 +289,23 @@ def algorithm_facts(
 def resolve_supplied_tableau(
     tableau: ButcherTableau,
 ) -> Tuple[Type[BaseAlgorithmStep], ButcherTableau]:
-    """Return the step constructor matching ``tableau``."""
+    """Return the step class matching ``tableau``.
+
+    Parameters
+    ----------
+    tableau
+        Tableau instance to dispatch.
+
+    Returns
+    -------
+    tuple[type[BaseAlgorithmStep], ButcherTableau]
+        Matching step class and the supplied tableau.
+
+    Raises
+    ------
+    TypeError
+        If ``tableau`` is not an ERK, DIRK, FIRK or Rosenbrock tableau.
+    """
 
     if isinstance(tableau, ERKTableau):
         return ERKStep, tableau
@@ -253,33 +327,35 @@ def get_algorithm_step(
     warn_on_unused: bool = False,
     **kwargs: Any,
 ) -> BaseAlgorithmStep:
-    """Thin factory which filters arguments and instantiates an algorithm.
+    """Resolve and construct an integration step from settings.
 
     Parameters
     ----------
     precision
-        Floating-point dtype used when compiling the step implementation.
+        Floating-point dtype used for device computations.
     settings
-        Mapping of settings applied to the algorithm. Must include
-        ``"algorithm"`` and can contain any keywords from
+        Mapping of step settings. Must include ``"algorithm"`` (unless
+        passed in ``kwargs``) and may include any key from
         ``ALL_ALGORITHM_STEP_PARAMETERS``.
     warn_on_unused
-        If ``True``, issue a warning for settings that the selected algorithm
-        does not accept.
+        Accepted for interface compatibility.
     **kwargs
-        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS``. These
-        override entries provided in ``settings``.
+        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS`` that
+        override entries in ``settings``.
 
     Returns
     -------
     BaseAlgorithmStep
-        The requested step instance.
+        Constructed step factory instance.
 
     Raises
     ------
     ValueError
-        Raised when settings['algorithm'] does not match a known algorithm
-        type or when required configuration keys are missing.
+        If ``"algorithm"`` is missing, unknown, or paired with an
+        incompatible ``tableau``.
+    TypeError
+        If ``"algorithm"`` is neither a string nor a
+        :class:`ButcherTableau`.
     """
 
     algorithm_settings = {}

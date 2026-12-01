@@ -1,18 +1,17 @@
-"""Infrastructure for implicit integration step implementations.
+"""Base classes for implicit integration step implementations.
 
 Published Classes
 -----------------
 :class:`ImplicitStepConfig`
     Configuration container extending :class:`BaseStepConfig` with
-    implicit-specific fields (operator_beta, operator_gamma,
-    preconditioner order).
+    implicit-solver settings.
 
 :class:`ODEImplicitStep`
     Abstract base for implicit algorithms. Owns a
     :class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov`
     or
     :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase`
-    instance and delegates solver parameter updates.
+    instance and routes solver parameter updates.
 
 See Also
 --------
@@ -21,7 +20,7 @@ See Also
 :class:`~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep`
     Explicit counterpart.
 :class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov`
-    Nonlinear solver consumed by implicit steps.
+    Nonlinear solver used by implicit steps.
 """
 
 from abc import abstractmethod
@@ -117,24 +116,27 @@ class ImplicitStepConfig(BaseStepConfig):
     operator_gamma
         Stage-operator coefficient on the Jacobian term.
     preconditioner_order
-        Number of series terms the preconditioner carries; order zero
-        on ``'jacobi'`` is the plain diagonal solve. Unset, it takes
-        the type's default: two for ``'neumann'``, none for
-        ``'jacobi'``.
+        Number of terms in the preconditioner series. Order zero with
+        ``"jacobi"`` performs a diagonal solve. When unset, cubie uses
+        the preconditioner type's default: ``2`` for ``"neumann"`` and
+        ``0`` for ``"jacobi"``.
+    preconditioner_type
+        Preconditioner choice: ``"jacobi"``, ``"neumann"`` or
+        ``"none"``.
     use_smoothed_error
-        Provide a smoothed error to the step-size controller.
+        Apply an extra linear solve to smooth the error estimate.
     inexact_newton
-        Freeze the Newton iteration matrix at the step-start state
-        (simplified Newton).
+        Freeze the Newton iteration matrix at the start of each step.
     prefactored
-        With ``inexact_newton`` and a direct solver on a diagonal
-        tableau, store finished step-start LU factors per distinct
-        tableau diagonal instead of frozen Jacobian entries.
-        Rosenbrock-W steps always prefactor.
+        With ``inexact_newton`` and ``linear_correction_type="lu"``,
+        reuse step-start LU factors per distinct tableau diagonal
+        instead of factorising on every solve. Rosenbrock-W steps always
+        prefactor.
     cached_auxiliaries_location
-        Buffer location for the step-start Jacobian cache.
+        Buffer location (``"local"`` or ``"shared"``) for the step-start
+        Jacobian cache.
     helper_operation_counts
-        Operator counts of the helpers the last build requested.
+        Operator counts of the helpers requested during the last build.
     """
 
     _operator_beta: float = field(
@@ -299,24 +301,15 @@ class ODEImplicitStep(BaseAlgorithmStep):
         config
             Configuration describing the implicit step.
         _defaults
-            Algorithm family (e.g. FIRK or DIRK) default settings for
-            other solver components.
+            Default settings for the step and its controller.
         **kwargs
-            Optional solver parameters (krylov_atol, krylov_max_iters,
-            newton_rtol, error_atol, etc.). None values are ignored and
-            defaults from solver config classes are used.
-            ``newton_norm`` supplies a :class:`CorrectionNorm` for
-            Newton solves; ``krylov_norm`` supplies a
-            :class:`ScaledNorm` for the linear solver's convergence
-            weighting; when absent each solver builds its default.
-
-        Notes
-        -----
-        The class attribute ``is_linear`` selects the solver
-        arrangement: linearly-implicit steps own their linear solver
-        directly, all others wrap it in a :class:`NewtonKrylov`. A
-        smoothing-capable tableau also gets the width-``n_states``
-        ``error_solver``, registered only while smoothing is on.
+            Optional solver parameters (such as ``krylov_atol``,
+            ``krylov_max_iters``, ``newton_rtol``, ``error_atol``).
+            ``None`` values are ignored and cubie falls back to the
+            solver config defaults. You can pass ``newton_norm`` to
+            supply a :class:`CorrectionNorm` and ``krylov_norm`` to
+            supply a :class:`ScaledNorm`; otherwise each solver builds
+            its default norm.
         """
         super().__init__(config, _defaults)
 
@@ -526,12 +519,12 @@ class ODEImplicitStep(BaseAlgorithmStep):
 
     @property
     def dense_prediction(self) -> bool:
-        """Return whether dense stage prediction compiles into the step.
+        """Return whether dense stage prediction is active.
 
-        True only when the algorithm owns a predictor, prediction is
-        requested, the tableau meets the transform preconditions, and
-        the tableau carries a positive calibrated ratio ceiling for
-        the configured precision.
+        Returns ``True`` only when the step owns a predictor, prediction
+        is requested, the tableau supports stage prediction, and the
+        tableau has a positive step-ratio ceiling for the configured
+        precision.
         """
         if self.dense_predictor is None:
             return False
@@ -794,26 +787,26 @@ class ODEImplicitStep(BaseAlgorithmStep):
 
     @property
     def newton_body_operation_count(self) -> int:
-        """Operator count of one Newton iteration's helpers."""
+        """Return the operator count of one Newton iteration."""
         return self.compile_settings.helper_operation_counts.total(
             self.NEWTON_HELPERS
         )
 
     @property
     def per_step_operation_count(self) -> int:
-        """Operator count of the helpers called once per step."""
+        """Return the operator count of helpers called once per step."""
         return self.compile_settings.helper_operation_counts.total(
             self.PER_STEP_HELPERS
         )
 
     @property
     def newton_solves_per_step(self) -> int:
-        """Newton solves one step runs."""
+        """Return the number of Newton solves performed on each step."""
         return 0 if self.is_linear else 1
 
     @property
     def step_operation_count(self) -> int:
-        """Operator count of one step with every Newton loop unrolled."""
+        """Return the operator count of one fully unrolled step."""
         solves = self.newton_solves_per_step
         operations = self.per_step_operation_count
         if solves > 0:

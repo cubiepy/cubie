@@ -1,76 +1,93 @@
 Adding Algorithms
 =================
 
-CuBIE's algorithm system is designed to make adding new integration
-methods straightforward, from simple tableau entries to entirely new
-algorithm families.
+You can extend cubie with new integration methods either by adding a
+Butcher tableau to an existing algorithm group or by writing a new
+step-function factory.
 
 Adding an ERK Tableau
 ---------------------
 
-The simplest case.  Add a new entry to ``ERK_TABLEAU_REGISTRY`` in
+To add an explicit Runge--Kutta method, register an
+:class:`~cubie.integrators.algorithms.ERKTableau` in
+``ERK_TABLEAU_REGISTRY`` in
 ``src/cubie/integrators/algorithms/generic_erk_tableaus.py``:
 
 .. code-block:: python
 
-   ERK_TABLEAU_REGISTRY["my_method_43"] = ERKTableau(
-       a=np.array([...]),       # Butcher A matrix (lower-triangular)
-       b=np.array([...]),       # weights
-       b_hat=np.array([...]),   # embedded weights (or None if non-adaptive)
-       c=np.array([...]),       # nodes
-       order=4,
-       embedded_order=3,        # order of b_hat
-       name="my_method_43",
+   from cubie.integrators.algorithms.generic_erk_tableaus import (
+       ERK_TABLEAU_REGISTRY,
+       ERKTableau,
    )
 
-The method is immediately available as
-``Solver(system, algorithm="my_method_43")``.
+   ERK_TABLEAU_REGISTRY["heun_euler_21"] = ERKTableau(
+       a=((0.0, 0.0), (1.0, 0.0)),  # Butcher A matrix (lower-triangular)
+       b=(0.5, 0.5),                # solution weights
+       b_hat=(1.0, 0.0),            # embedded weights (or None if fixed-step)
+       c=(0.0, 1.0),                # stage nodes
+       order=2,
+       embedded_order=1,            # order of b_hat (required with b_hat)
+   )
 
-Adding a DIRK, FIRK, or Rosenbrock Tableau
--------------------------------------------
+Once registered in ``generic_erk_tableaus.py``, users can select the
+method with ``Solver(system, algorithm="heun_euler_21")``, or pass an
+unregistered tableau with ``algorithm="erk", tableau=my_tableau``.
 
-The process is analogous.  Each family has its own tableau registry and
-dataclass:
+Adding a DIRK, FIRK or Rosenbrock Tableau
+-----------------------------------------
 
-- ``DIRK_TABLEAU_REGISTRY`` in ``generic_dirk_tableaus.py``
-- ``FIRK_TABLEAU_REGISTRY`` in ``generic_firk_tableaus.py``
-- ``ROSENBROCK_TABLEAUS`` in ``generic_rosenbrockw_tableaus.py``
+You follow the same pattern for the other tableau-driven algorithms,
+adding an entry to the corresponding registry and tableau dataclass:
 
-FIRK tableaus must also supply a transformation matrix ``T`` and its
-inverse for the stage-coupled solver.
+- ``DIRK_TABLEAU_REGISTRY`` and ``DIRKTableau`` in
+  ``generic_dirk_tableaus.py``
+- ``FIRK_TABLEAU_REGISTRY`` and ``FIRKTableau`` (or
+  ``RadauIIATableau``) in ``generic_firk_tableaus.py``
+- ``ROSENBROCK_TABLEAUS`` and ``RosenbrockTableau`` in
+  ``generic_rosenbrockw_tableaus.py``
 
-Adding a New Algorithm Family
------------------------------
+Adding a New Algorithm Class
+----------------------------
 
-For an entirely new algorithm type:
+To implement an algorithm that does not fit one of the existing tableau
+factories:
 
-1. **Subclass** ``ODEExplicitStep`` or ``ODEImplicitStep`` (in
-   ``src/cubie/integrators/algorithms/``).
+1. **Subclass** :class:`~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep`
+   or :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`
+   in ``src/cubie/integrators/algorithms/``.
 
-2. **Implement** ``build_step()``, which returns a CUDA device function
-   that performs one integration step.
+2. **Implement** ``build_step()`` to return a
+   :class:`~cubie.integrators.algorithms.base_algorithm_step.StepCache`
+   holding a compiled CUDA device function that advances one integration
+   step.
 
-3. **Register buffers** via the buffer registry for any working arrays
-   the step function needs (see :doc:`buffer_registry`).
+3. **Register buffers** in ``register_buffers()`` through the buffer
+   registry for any working arrays your step function needs (see
+   :doc:`buffer_registry`).
 
-4. **Register** the new class in ``_ALGORITHM_REGISTRY`` in
-   ``src/cubie/integrators/algorithms/__init__.py``.
+4. **Register** your class in ``_ALGORITHM_REGISTRY`` in
+   ``src/cubie/integrators/algorithms/__init__.py`` and add any new
+   keyword arguments to ``ALL_ALGORITHM_STEP_PARAMETERS`` in
+   ``base_algorithm_step.py``.
 
-5. **Declare defaults**: pass ``AlgorithmDefaults`` to the base constructor.
-
-   A tableau's defaults override the family's defaults.
+5. **Declare defaults** by implementing ``family_defaults(cls, tableau=None)``
+   and passing an
+   :class:`~cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults`
+   instance to the base constructor. When a tableau defines its own
+   ``defaults``, cubie overlays them on top of the class defaults.
 
 Implicit Helpers
 ^^^^^^^^^^^^^^^^
 
-Implicit algorithms typically need Jacobian--vector products and solver
-infrastructure.  Use ``build_implicit_helpers()`` to request these from
-the ODE system's code generator with a role name and a variant name:
+When you write an implicit algorithm, you request Jacobian--vector
+products, residuals, preconditioners or direct LU solvers from the ODE
+system. Override ``build_implicit_helpers()`` and call
+``self.compile_settings.get_solver_helper_fn`` with a role name and
+variant keyword arguments:
 
 .. code-block:: python
 
-   result = self.system.get_solver_helper(
-       "linear_operator", jacobian_at="step"
-   )
+   get_fn = self.compile_settings.get_solver_helper_fn
+   result = get_fn("linear_operator", jacobian_at="step")
 
-A preconditioner is requested by its configured type name.
+Request a preconditioner using ``self.compile_settings.preconditioner_type``.

@@ -1,35 +1,25 @@
-"""Explicit Runge--Kutta tableau definitions used by generic ERK steps.
-
-Each tableau lists the literature source describing the coefficients
-so integrators can reference the original derivations.
+"""Explicit Runge--Kutta tableau definitions for :class:`ERKStep`.
 
 Published Classes
 -----------------
 :class:`ERKTableau`
     Butcher tableau subclass for explicit Runge--Kutta methods.
 
-    >>> tab = ERKTableau(
-    ...     a=((0.0, 0.0), (1.0, 0.0)),
-    ...     b=(0.5, 0.5), c=(0.0, 1.0), order=2,
-    ... )
-    >>> tab.stage_count
-    2
-
 Module-Level Constants
 ----------------------
 :data:`DEFAULT_ERK_TABLEAU`
-    Alias for :data:`TSITOURAS_54_TABLEAU`.
+    Default ERK tableau (:data:`TSITOURAS_54_TABLEAU`).
 
 :data:`ERK_TABLEAU_REGISTRY`
-    Mapping from human-readable identifiers (e.g. ``'rk45'``,
-    ``'tsit5'``) to :class:`ERKTableau` instances.
+    Mapping from algorithm names (such as ``"rk45"`` and ``"tsit5"``)
+    to :class:`ERKTableau` instances.
 
 See Also
 --------
 :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
-    Parent class providing typed accessors and FSAL detection.
+    Parent tableau container.
 :class:`~cubie.integrators.algorithms.generic_erk.ERKStep`
-    Step factory that consumes these tableaus.
+    Step factory that uses these tableaus.
 """
 
 from typing import Dict
@@ -41,13 +31,13 @@ from cubie.integrators.algorithms.base_algorithm_step import ButcherTableau
 
 @attrs.frozen
 class ERKTableau(ButcherTableau):
-    """Coefficient tableau describing an explicit Runge--Kutta scheme.
+    """Butcher tableau for an explicit Runge--Kutta method.
 
     See Also
     --------
     :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
-        Parent class defining ``a``, ``b``, ``b_hat``, ``c``, and
-        ``order`` fields.
+        Parent class defining ``a``, ``b``, ``b_hat``, ``c``, ``order``
+        and ``embedded_order``.
     """
 
     def __attrs_post_init__(self) -> None:
@@ -78,8 +68,8 @@ RALSTON_33_TABLEAU = ERKTableau(
 )
 
 #: Bogacki--Shampine 3(2) tableau with an embedded error estimate.
-#: Bogacki, P. and Shampine, L. F. "An efficient Runge-Kutta (4,5) pair." *J.
-#: Comput. Appl. Math.* 46.1 (1993).
+#: Bogacki, P. and Shampine, L. F. "A 3(2) pair of Runge-Kutta
+#: formulas." *Appl. Math. Lett.* 2.4 (1989).
 BOGACKI_SHAMPINE_32_TABLEAU = ERKTableau(
     a=(
         (0.0, 0.0, 0.0, 0.0),
@@ -526,9 +516,9 @@ DORMAND_PRINCE_853_TABLEAU = ERKTableau(
 )
 
 #: Tsitouras 5(4) tableau (Tsit5) with an embedded error estimate.
-#: Tsitouras, Ch. (2011). "Runge–Kutta pairs of order 5(4) satisfying only the
-#: first column simplifying assumption." Applied Numerical Mathematics,
-#: 56(10–11).
+#: Tsitouras, Ch. (2011). "Runge--Kutta pairs of order 5(4) satisfying
+#: only the first column simplifying assumption." *Computers &
+#: Mathematics with Applications*, 62(2), 770--775.
 
 # Note: the b_hat vector in the paper cited is not used in most libraries; it
 # represents the d=(b - b_hat) vector, and the final entry is incorrect (b7

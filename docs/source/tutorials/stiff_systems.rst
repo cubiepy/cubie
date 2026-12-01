@@ -36,10 +36,10 @@ almost instantaneously:
 Step 2: Solve with an implicit method
 -------------------------------------
 
-A stiff solver is selected through the same ``method`` keyword as
-any other.  ``method="radau"`` selects Radau IIA of order 5, a fully
-implicit method that copes with the stiffest problems you are likely
-to meet:
+You select a stiff solver through the same ``method`` keyword as any
+other algorithm. Passing ``method="radau"`` selects Radau IIA of order
+5, a fully implicit method that handles the stiffest problems you are
+likely to meet:
 
 .. code-block:: python
 
@@ -55,14 +55,15 @@ to meet:
    )
    assert np.all(result.status_codes == 0), result.status_messages
 
-CuBIE derives the Jacobian your implicit solver needs symbolically
-from the equations, so there is nothing extra to supply.
+Cubie derives the Jacobian symbolically from your equations, so you do
+not need to supply one.
 
-Radau is the big gun of the family, and its robustness costs
-iterations.  For mildly stiff problems, cheaper options include the
-linearly implicit Rosenbrock-W methods (``method="rosenbrock"``,
-which skip Newton iteration entirely), ``"crank_nicolson"``, and the
-DIRK family (:doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`).
+Radau IIA is cubie's heaviest stiff solver, and its stability comes at
+the cost of coupled nonlinear solves. For mildly stiff problems, you can
+often run faster with a linearly implicit Rosenbrock-W method
+(``method="rosenbrock"``, which skips Newton iteration),
+``"crank_nicolson"`` or a DIRK method (see
+:doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`).
 
 Step 3: When the solver gives up
 --------------------------------
@@ -150,11 +151,11 @@ length:
    )
    assert np.all(result.status_codes == 0), result.status_messages
 
-This example uses the linearly implicit Rosenbrock-W method from the
-quicker end of the stiff family, together with explicit tolerances.
-Stating your tolerances is a good habit in general: the defaults are
-not tuned to your problem, and the failure modes of Step 3 are
-easier to reason about when you know what accuracy you asked for.
+This example uses a linearly implicit Rosenbrock-W method, which is
+often faster on moderately stiff problems, together with explicit
+tolerances. Stating your tolerances is a good habit in general: the
+defaults are not tuned to your problem, and the failure modes of Step 3
+are easier to reason about when you know what accuracy you asked for.
 
 CuBIE fits a cubic spline through your samples so adaptive steppers
 can evaluate the forcing at any time point, not just your sample

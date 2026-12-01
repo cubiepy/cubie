@@ -1,4 +1,4 @@
-"""Backward Euler step implementation using Newton–Krylov.
+"""Backward Euler implicit integration step.
 
 Published Classes
 -----------------
@@ -6,21 +6,20 @@ Published Classes
     Configuration container for the backward Euler step.
 
 :class:`BackwardsEulerStep`
-    Single-stage, first-order implicit step with persistent increment
-    cache for warm-starting Newton iterations.
+    Single-stage, first-order implicit backward Euler integration step.
 
 Constants
 ---------
 :data:`ALGO_CONSTANTS`
-    Operator coefficients for backward Euler (unity).
+    Operator coefficients for backward Euler.
 
 :data:`BE_DEFAULTS`
-    Default step controller settings (fixed-step, dt=1e-3).
+    Default controller and solver settings for backward Euler.
 
 See Also
 --------
 :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`
-    Abstract parent managing the Newton–Krylov solver lifecycle.
+    Abstract base class for implicit integration steps.
 :class:`BackwardsEulerStepConfig`
     Configuration for this step.
 """
@@ -44,7 +43,7 @@ from cubie.integrators.algorithms.ode_implicitstep import (
 
 @frozen
 class BackwardsEulerStepConfig(ImplicitStepConfig):
-    """Configuration for Backwards Euler step with buffer location."""
+    """Configuration for the backward Euler integration step."""
 
     increment_cache_location: str = field(
         default='local',
@@ -64,11 +63,11 @@ BE_DEFAULTS = AlgorithmDefaults(
 
 
 class BackwardsEulerStep(ODEImplicitStep):
-    """Backward Euler step solved with matrix-free Newton–Krylov."""
+    """Single-stage, first-order implicit backward Euler step."""
 
     @classmethod
     def family_defaults(cls, tableau=None) -> AlgorithmDefaults:
-        """Return the backward Euler defaults."""
+        """Return the default settings for backward Euler."""
         return BE_DEFAULTS.copy()
 
     # The single stage solves with a_ij = 1.
@@ -90,21 +89,23 @@ class BackwardsEulerStep(ODEImplicitStep):
         Parameters
         ----------
         precision
-            Precision applied to device buffers.
+            Floating-point dtype for device buffers.
         n_states
-            Number of state entries advanced per step.
+            Number of state variables advanced per step.
         dxdt_fn
-            Device function for evaluating f(t, y) right-hand side.
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Device function computing system observables.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function evaluating drivers at arbitrary times.
+            Optional device function evaluating drivers at a given time.
         get_solver_helper_fn
-            Callable returning device helpers used by the nonlinear solver.
+            Callable returning device helpers used by the nonlinear
+            solver.
         **kwargs
-            Optional parameters passed to config classes. See
-            BackwardsEulerStepConfig, ImplicitStepConfig, and solver config
-            classes for available parameters. None values are ignored.
+            Optional parameters passed to
+            :class:`BackwardsEulerStepConfig`,
+            :class:`ImplicitStepConfig` and the owned solver configs.
+            ``None`` values are ignored.
         """
         beta = ALGO_CONSTANTS['operator_beta']
         gamma = ALGO_CONSTANTS['operator_gamma']
@@ -365,7 +366,7 @@ class BackwardsEulerStep(ODEImplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``False`` because backward Euler is a single-stage method."""
+        """Return ``False`` because backward Euler has one stage."""
 
         return False
 

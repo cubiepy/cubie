@@ -1,50 +1,52 @@
-"""Fully implicit Runge–Kutta tableau definitions.
+"""Fully implicit Runge--Kutta tableau definitions.
 
 Published Classes
 -----------------
 :class:`FIRKTableau`
-    Extends :class:`~base_algorithm_step.ButcherTableau` with FIRK
-    weight validation.
+    Extends :class:`ButcherTableau` with FIRK weight validation.
 
 :class:`RadauIIATableau`
-    Radau IIA collocation tableau carrying the smoothed error
-    estimate.
+    Radau IIA collocation tableau with smoothed error-estimate support.
 
 Module-Level Functions
 ----------------------
 :func:`compute_embedded_weights`
-    Compute embedded weights for a set of collocation nodes via
-    moment conditions.
+    Compute embedded weights for a set of collocation nodes from moment
+    conditions.
 
 Constants
 ---------
 :data:`GAUSS_LEGENDRE_2_TABLEAU`
-    Two-stage, fourth-order Gauss–Legendre tableau.
+    Two-stage, fourth-order Gauss--Legendre tableau.
+
+:data:`GAUSS_LEGENDRE_4_TABLEAU`
+    Four-stage, eighth-order Gauss--Legendre tableau with a
+    second-order embedded error estimate.
 
 :data:`RADAU_IIA_3_TABLEAU`
-    Two-stage, third-order Radau IIA tableau with first-order
+    Two-stage, third-order Radau IIA tableau with a first-order
     embedded error estimate.
 
 :data:`RADAU_IIA_5_TABLEAU`
-    Three-stage, fifth-order Radau IIA tableau with second-order
-    embedded error estimate.
+    Three-stage, fifth-order Radau IIA tableau with a second-order
+    embedded estimate (third-order when smoothed).
 
 :data:`RADAU_IIA_9_TABLEAU`
-    Five-stage, ninth-order Radau IIA tableau with fourth-order
-    embedded error estimate.
+    Five-stage, ninth-order Radau IIA tableau with a fourth-order
+    embedded estimate (fifth-order when smoothed).
 
 :data:`FIRK_TABLEAU_REGISTRY`
-    Name → tableau mapping for alias-based lookup.
+    Mapping from algorithm names to :class:`FIRKTableau` instances.
 
 :data:`DEFAULT_FIRK_TABLEAU`
-    Default tableau (Gauss–Legendre 2-stage).
+    Default FIRK tableau (two-stage Gauss--Legendre).
 
 See Also
 --------
 :class:`~cubie.integrators.algorithms.generic_firk.FIRKStep`
-    Step factory consuming these tableaus.
+    Step factory that uses these tableaus.
 :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
-    Parent tableau class.
+    Parent tableau container.
 """
 
 from fractions import Fraction
@@ -66,7 +68,7 @@ from cubie.integrators.algorithms.base_algorithm_step import ButcherTableau
 
 @frozen
 class FIRKTableau(ButcherTableau):
-    """Coefficient tableau describing a fully implicit RK scheme."""
+    """Butcher tableau for a fully implicit Runge--Kutta method."""
 
     def __attrs_post_init__(self) -> None:
         """Validate structure and Runge--Kutta weight sums."""

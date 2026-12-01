@@ -1,14 +1,14 @@
-"""Crank–Nicolson step with embedded backward Euler error estimation.
+"""Crank--Nicolson step with embedded backward-Euler error estimation.
 
 Published Classes
 -----------------
 :class:`CrankNicolsonStepConfig`
-    Configuration container for the Crank–Nicolson step.
+    Configuration container for the Crank--Nicolson step.
 
 :class:`CrankNicolsonStep`
-    Second-order adaptive implicit step. The error estimate is the
-    difference between the Crank–Nicolson and backward Euler solutions,
-    computed by solving two implicit systems per step.
+    Second-order adaptive implicit step. Cubie solves both the
+    Crank--Nicolson update and a backward-Euler update on each step,
+    using their difference to estimate the local error.
 
 Constants
 ---------
@@ -18,7 +18,7 @@ Constants
 See Also
 --------
 :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`
-    Abstract parent managing the Newton–Krylov solver lifecycle.
+    Abstract base class for implicit integration steps.
 :class:`CrankNicolsonStepConfig`
     Configuration for this step.
 """
@@ -55,7 +55,7 @@ CN_DEFAULTS = AlgorithmDefaults(
 
 @frozen
 class CrankNicolsonStepConfig(ImplicitStepConfig):
-    """Configuration for Crank-Nicolson step."""
+    """Configuration for the Crank--Nicolson integration step."""
 
     dxdt_location: str = field(
         default='local',
@@ -64,11 +64,11 @@ class CrankNicolsonStepConfig(ImplicitStepConfig):
 
 
 class CrankNicolsonStep(ODEImplicitStep):
-    """Crank–Nicolson step with embedded backward Euler error estimation."""
+    """Second-order Crank--Nicolson step with embedded error control."""
 
     @classmethod
     def family_defaults(cls, tableau=None) -> AlgorithmDefaults:
-        """Return the Crank-Nicolson defaults."""
+        """Return the default settings for Crank--Nicolson."""
         return CN_DEFAULTS.copy()
 
     # Diagonals 0.5 (trapezoidal) and 1.0 (backward Euler companion).
@@ -84,26 +84,28 @@ class CrankNicolsonStep(ODEImplicitStep):
         get_solver_helper_fn: Optional[Callable] = None,
         **kwargs,
     ) -> None:
-        """Initialise the Crank–Nicolson step configuration.
+        """Initialise the Crank--Nicolson step configuration.
 
         Parameters
         ----------
         precision
-            Precision applied to device buffers.
+            Floating-point dtype for device buffers.
         n_states
-            Number of state entries advanced per step.
+            Number of state variables advanced per step.
         dxdt_fn
-            Device function for evaluating f(t, y) right-hand side.
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Device function computing system observables.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function evaluating drivers at arbitrary times.
+            Optional device function evaluating drivers at a given time.
         get_solver_helper_fn
-            Callable returning device helpers used by the nonlinear solver.
+            Callable returning device helpers used by the nonlinear
+            solver.
         **kwargs
-            Optional parameters passed to config classes. See
-            CrankNicolsonStepConfig, ImplicitStepConfig, and solver config
-            classes for available parameters. None values are ignored.
+            Optional parameters passed to
+            :class:`CrankNicolsonStepConfig`,
+            :class:`ImplicitStepConfig` and the owned solver configs.
+            ``None`` values are ignored.
         """
         beta = ALGO_CONSTANTS['operator_beta']
         gamma = ALGO_CONSTANTS['operator_gamma']
@@ -399,13 +401,13 @@ class CrankNicolsonStep(ODEImplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``False`` because Crank–Nicolson is a single-stage method."""
+        """Return ``False`` because Crank--Nicolson has one stage."""
 
         return False
 
     @property
     def newton_solves_per_step(self) -> int:
-        """Newton solves one step runs: Crank–Nicolson and backward Euler."""
+        """Return ``2`` for the CN and backward-Euler solves."""
         return 2
 
     # Class attribute so alias queries need no instance.
@@ -413,7 +415,7 @@ class CrankNicolsonStep(ODEImplicitStep):
 
     @property
     def uses_error(self) -> bool:
-        """Return ``True``: the error buffer doubles as the stage base."""
+        """Return ``True`` because CN always allocates error storage."""
 
         return True
 
@@ -425,6 +427,6 @@ class CrankNicolsonStep(ODEImplicitStep):
 
     @property
     def order(self) -> int:
-        """Return the classical order of the Crank–Nicolson method."""
+        """Return the classical order of the Crank--Nicolson method."""
 
         return 2

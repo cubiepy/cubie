@@ -1,10 +1,10 @@
-"""Tableaus for diagonally implicit Runge–Kutta (DIRK) methods.
+"""Tableaus for diagonally implicit Runge--Kutta (DIRK) methods.
 
 Published Classes
 -----------------
 :class:`DIRKTableau`
-    Extends :class:`~base_algorithm_step.ButcherTableau` with a
-    ``diagonal()`` accessor for the :math:`A` matrix diagonal.
+    Extends :class:`ButcherTableau` with DIRK validation and
+    stage-classification helpers.
 
 Constants
 ---------
@@ -12,7 +12,7 @@ Constants
     Single-stage, second-order symplectic method.
 
 :data:`TRAPEZOIDAL_DIRK_TABLEAU`
-    Two-stage ESDIRK Crank–Nicolson (trapezoidal) rule.
+    Two-stage ESDIRK Crank--Nicolson (trapezoidal) rule.
 
 :data:`KVAERNO3_TABLEAU`
     Four-stage, third-order A-L stable stiffly accurate ESDIRK method.
@@ -24,10 +24,10 @@ Constants
     Two-stage, second-order L-stable SDIRK by Alexander.
 
 :data:`L_STABLE_DIRK3_TABLEAU`
-    Three-stage, third-order L-stable stiffly-accurate DIRK.
+    Three-stage, third-order L-stable stiffly accurate DIRK.
 
 :data:`L_STABLE_SDIRK4_TABLEAU`
-    Five-stage, fourth-order Hairer–Wanner L-stable SDIRK.
+    Five-stage, fourth-order Hairer--Wanner L-stable SDIRK.
 
 :data:`ELDIRK32_EULER_TABLEAU`
     Implicit Euler with two explicit stages and a third-order estimate.
@@ -39,17 +39,17 @@ Constants
     Ellsiepen SDIRK with an explicit third-order estimate stage.
 
 :data:`DIRK_TABLEAU_REGISTRY`
-    Name → tableau mapping for alias-based lookup.
+    Mapping from algorithm names to :class:`DIRKTableau` instances.
 
 :data:`DEFAULT_DIRK_TABLEAU`
-    Default tableau (three-stage L-stable DIRK).
+    Default DIRK tableau (three-stage L-stable DIRK).
 
 See Also
 --------
 :class:`~cubie.integrators.algorithms.generic_dirk.DIRKStep`
-    Step factory consuming these tableaus.
+    Step factory that uses these tableaus.
 :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
-    Parent tableau class.
+    Parent tableau container.
 """
 
 from typing import Dict, Tuple
@@ -63,19 +63,11 @@ from cubie.integrators.algorithms.base_algorithm_step import ButcherTableau
 
 @attrs.frozen
 class DIRKTableau(ButcherTableau):
-    """Coefficient tableau describing a diagonally implicit RK scheme.
+    """Butcher tableau for a diagonally implicit Runge--Kutta method.
 
-    The tableau stores the Runge--Kutta coefficients required by
-    diagonally implicit methods, including singly diagonally implicit
-    (SDIRK) and explicit-first-stage diagonally implicit (ESDIRK) variants.
-
-    Methods
-    -------
-    diagonal(precision)
-        Return the diagonal elements of the :math:`A` matrix as a
-        precision-typed tuple.
-    prediction_source_stages
-        Return the history row each stage's starting guess reads.
+    Supports singly diagonally implicit (SDIRK), explicit-first-stage
+    diagonally implicit (ESDIRK) and trailing-explicit (ELDIRK)
+    methods.
 
     References
     ----------
@@ -178,9 +170,8 @@ TRAPEZOIDAL_DIRK_TABLEAU = DIRKTableau(
 )
 """DIRK tableau for the Crank--Nicolson (trapezoidal) rule.
 
-The first stage is explicit while the second stage is implicit, placing
-this scheme in the ESDIRK family. It is A-stable and time-reversible,
-which makes it a popular choice for moderately stiff problems.
+Two-stage ESDIRK method (explicit first stage, implicit second stage).
+A-stable and time-reversible, well suited to moderately stiff problems.
 
 References
 ----------
@@ -348,18 +339,14 @@ SDIRK_2_2_TABLEAU = DIRKTableau(
 )
 """Two-stage, second-order SDIRK tableau by Alexander.
 
-The tableau is L-stable and singly diagonally implicit with diagonal
-coefficient :math:`1 - \\tfrac{1}{\\sqrt{2}}`. No natural embedded pair
-exists, so the method carries no error estimate and requires a fixed
-step controller; other implementations derive an estimate via divided
-differences.
+L-stable and singly diagonally implicit with diagonal coefficient
+:math:`1 - \\tfrac{1}{\\sqrt{2}}`. Has no embedded error estimate, so
+cubie runs it with fixed steps.
 
 References
 ----------
 Alexander, R. (1977). Diagonally implicit Runge--Kutta methods for
 stiff ODEs. *SIAM Journal on Numerical Analysis*, 14(6), 1006-1021.
-Further cited with embedded weights in NASA's review:
-https://ntrs.nasa.gov/api/citations/20160005923/downloads/20160005923.pdf
 """
 SQRT6 = 6**0.5
 ARCTAN_TERM = math.atan(SQRT2 / 4.0) / 3.0
@@ -402,11 +389,10 @@ L_STABLE_DIRK3_TABLEAU = DIRKTableau(
 )
 """Three-stage, third-order L-stable DIRK method with stiff accuracy.
 
-The tableau follows the coefficients published in MOOSE's
-``LStableDirk3`` time integrator, derived from Alexander's family of
-L-stable singly diagonally implicit schemes. All stages share the
-diagonal value :math:`\\gamma`, and the last row equals the weight
-vector, so the method is stiffly accurate.
+Matches the coefficients published in MOOSE's ``LStableDirk3`` time
+integrator, derived from Alexander's L-stable singly diagonally
+implicit methods. All stages share the diagonal value :math:`\\gamma`,
+and the last row equals ``b``.
 
 References
 ----------
@@ -459,10 +445,9 @@ L_STABLE_SDIRK4_TABLEAU = DIRKTableau(
 )
 """Hairer--Wanner L-stable SDIRK tableau of order four.
 
-The five-stage scheme delivers fourth-order accuracy with stiff
-accuracy, reusing :math:`\\gamma = 1/4` on the diagonal. The tableau
-matches the coefficients tabulated in Hairer and Wanner's *Solving
-Ordinary Differential Equations II* (Table 6.5).
+Five-stage, fourth-order stiffly accurate method with
+:math:`\\gamma = 1/4` on the diagonal, matching Table 6.5 of Hairer
+and Wanner (1996).
 
 References
 ----------

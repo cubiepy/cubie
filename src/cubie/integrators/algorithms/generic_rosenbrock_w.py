@@ -1,4 +1,4 @@
-"""Rosenbrock-W integration step as described in Lang & Verwer (2001).
+"""Rosenbrock-W linearly implicit integration step factory.
 
 Published Classes
 -----------------
@@ -6,8 +6,8 @@ Published Classes
     Configuration container for the Rosenbrock-W step.
 
 :class:`GenericRosenbrockWStep`
-    Multi-stage linearly implicit step using a cached Jacobian
-    approximation and linear (not Newton) solvers.
+    Multi-stage linearly implicit step factory that solves one linear
+    system per stage without Newton iteration.
 
 Constants
 ---------
@@ -15,19 +15,12 @@ Constants
     Default Gustafsson controller settings for adaptive tableaus.
 
 :data:`ROSENBROCK_FIXED_DEFAULTS`
-    Default fixed-step settings for errorless tableaus.
-
-Notes
------
-The step controller defaults are selected dynamically based on whether
-the tableau has an embedded error estimate. Rosenbrock methods
-linearise the ODE around the current state, avoiding iterative Newton
-solves.
+    Default fixed-step settings for tableaus without an error estimate.
 
 See Also
 --------
 :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`
-    Abstract parent managing the solver lifecycle.
+    Abstract base class for implicit integration steps.
 :class:`~cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau`
     Tableau class describing Rosenbrock-W coefficients.
 :class:`RosenbrockWStepConfig`
@@ -35,9 +28,9 @@ See Also
 
 References
 ----------
-Lang, J., Verwer, J. ROS3P—An Accurate Third-Order Rosenbrock Solver
+Lang, J., Verwer, J. ROS3P--An Accurate Third-Order Rosenbrock Solver
 Designed for Parabolic Problems. *BIT Numerical Mathematics* 41,
-731–738 (2001).
+731--738 (2001).
 """
 
 from typing import Any, Callable, Dict, Optional, Tuple
@@ -134,13 +127,13 @@ class RosenbrockWStepConfig(ImplicitStepConfig):
 
 
 class GenericRosenbrockWStep(ODEImplicitStep):
-    """Rosenbrock-W step with an embedded error estimate."""
+    """Linearly implicit Rosenbrock-W step factory."""
 
     default_tableau = DEFAULT_ROSENBROCK_TABLEAU
 
     @classmethod
     def family_defaults(cls, tableau=None) -> AlgorithmDefaults:
-        """Adaptive or fixed defaults by the tableau's error estimate."""
+        """Return adaptive or fixed defaults from the tableau."""
         if tableau is None:
             tableau = cls.default_tableau
         if tableau.has_error_estimate:
@@ -163,54 +156,36 @@ class GenericRosenbrockWStep(ODEImplicitStep):
     ) -> None:
         """Initialise the Rosenbrock-W step configuration.
 
-        This constructor creates a Rosenbrock-W step object and automatically
-        selects appropriate default step controller settings based on whether
-        the tableau has an embedded error estimate. Tableaus with error
-        estimates default to adaptive stepping (Gustafsson controller),
-        while errorless tableaus default to fixed stepping.
+        When ``tableau`` has an embedded error estimate, cubie selects
+        Gustafsson controller defaults
+        (:data:`ROSENBROCK_ADAPTIVE_DEFAULTS`). Otherwise cubie selects
+        fixed-step defaults (:data:`ROSENBROCK_FIXED_DEFAULTS`).
 
         Parameters
         ----------
         precision
-            Floating-point precision for CUDA computations.
+            Floating-point dtype for CUDA computations.
         n_states
             Number of state variables in the ODE system.
         dxdt_fn
-            Device function for evaluating f(t, y) right-hand side.
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Device function computing system observables.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function evaluating drivers at arbitrary times.
+            Optional device function evaluating drivers at a given time.
         driver_derivative_fn
-            Optional compiled CUDA device function computing time derivatives
-            of drivers (required for some Rosenbrock formulations).
+            Optional device function evaluating time derivatives of
+            drivers.
         get_solver_helper_fn
-            Factory function returning solver helper for Jacobian operations.
+            Callable returning device helpers for Jacobian operations.
         tableau
-            Rosenbrock tableau describing the coefficients and gamma values.
-            Defaults to :data:`DEFAULT_ROSENBROCK_TABLEAU`.
+            Rosenbrock-W tableau describing the coefficients and gamma
+            values. Defaults to :data:`DEFAULT_ROSENBROCK_TABLEAU`.
         **kwargs
-            Optional parameters passed to config classes. See
-            RosenbrockWStepConfig, ImplicitStepConfig, and solver config
-            classes for available parameters. None values are ignored.
-
-        Notes
-        -----
-        The step controller defaults are selected dynamically:
-
-        - If ``tableau.has_error_estimate`` is ``True``:
-          Uses :data:`ROSENBROCK_ADAPTIVE_DEFAULTS` (Gustafsson
-          controller)
-        - If ``tableau.has_error_estimate`` is ``False``:
-          Uses :data:`ROSENBROCK_FIXED_DEFAULTS` (fixed-step controller)
-
-        This automatic selection prevents incompatible configurations where
-        an adaptive controller is paired with an errorless tableau.
-
-        Rosenbrock methods linearize the ODE around the current state,
-        avoiding the need for iterative Newton solves. This makes them
-        efficient for moderately stiff problems. The gamma parameter from the
-        tableau controls the implicit treatment of the linearized system.
+            Optional parameters passed to
+            :class:`RosenbrockWStepConfig`, :class:`ImplicitStepConfig`
+            and the owned linear solver config. ``None`` values are
+            ignored.
         """
         tableau_value = tableau
 
@@ -299,7 +274,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
 
         get_fn = config.get_solver_helper_fn
 
-        # A cached member carries prepare_jac and the aux size.
+        # A cached helper provides prepare_jac and the auxiliary count.
         if self.uses_direct_solver:
             lu_result = get_fn(
                 "lu_solve",
@@ -836,12 +811,12 @@ class GenericRosenbrockWStep(ODEImplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``True`` as the method has multiple stages."""
+        """Return ``True`` when the tableau has multiple stages."""
         return self.tableau.stage_count > 1
 
     @property
     def optimisation_candidates(self) -> Tuple[Dict[str, Any], ...]:
-        """``other_small`` unrolling, full and rolled."""
+        """Return the unrolling combinations to benchmark."""
         return (
             {"unroll_other_small": UnrollChoice.FULL},
             {"unroll_other_small": UnrollChoice.ROLLED},

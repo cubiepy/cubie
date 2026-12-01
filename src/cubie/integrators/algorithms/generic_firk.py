@@ -1,4 +1,4 @@
-"""Fully implicit Runge–Kutta integration step implementation.
+"""Fully implicit Runge--Kutta integration step factory.
 
 Published Classes
 -----------------
@@ -6,8 +6,8 @@ Published Classes
     Configuration container for the FIRK step.
 
 :class:`FIRKStep`
-    Multi-stage fully implicit step solving all stages as a coupled
-    nonlinear system. Uses Kahan summation for output accumulation.
+    Fully implicit Runge--Kutta step factory that solves all stages
+    together as one coupled nonlinear system.
 
 Constants
 ---------
@@ -15,20 +15,12 @@ Constants
     Default Gustafsson controller settings for adaptive tableaus.
 
 :data:`FIRK_FIXED_DEFAULTS`
-    Default fixed-step settings for errorless tableaus.
-
-Notes
------
-The step controller defaults are selected dynamically based on whether
-the tableau has an embedded error estimate. FIRK methods require
-solving a coupled system of all stages simultaneously, which is more
-expensive than DIRK methods but can achieve higher orders for stiff
-systems.
+    Default fixed-step settings for tableaus without an error estimate.
 
 See Also
 --------
 :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`
-    Abstract parent managing the Newton-Krylov solver lifecycle.
+    Abstract base class for implicit integration steps.
 :class:`~cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau`
     Tableau class describing FIRK coefficients.
 :class:`FIRKStepConfig`
@@ -101,29 +93,30 @@ FIRK_FIXED_DEFAULTS = AlgorithmDefaults(
 
 @frozen
 class FIRKStepConfig(ImplicitStepConfig):
-    """Configuration describing the FIRK integrator.
+    """Configuration for a fully implicit Runge--Kutta step.
 
-    Attributes
+    Parameters
     ----------
-    tableau : FIRKTableau
+    tableau
         Butcher tableau describing the fully implicit method.
-    attempt_dense_prediction : bool
-        Request dense stage prediction: accepted steps warm-start
-        Newton by reading the previous step's stage curve ahead over
-        the next step. Ignored when the tableau does not meet the
-        transform's preconditions.
-    predictor_fn : Callable or None
-        Compiled dense-prediction device function, piped through
-        compile settings so predictor rebuilds invalidate the step.
-    stage_increment_location : str
-        Buffer location for the coupled stage-increment vector.
-    previous_step_size_location : str
-        Buffer location for the previous-step-size scalar consumed
-        by dense prediction.
-    stage_driver_stack_location : str
-        Buffer location for the per-stage driver samples.
-    stage_state_location : str
-        Buffer location for the stage-state scratch vector.
+    attempt_dense_prediction
+        Warm-start the coupled Newton solve using a stage prediction
+        from the previous accepted step. Ignored when the tableau does
+        not support stage prediction.
+    predictor_fn
+        Compiled stage-prediction device function, or ``None``.
+    stage_increment_location
+        Buffer location (``"local"`` or ``"shared"``) for the coupled
+        stage-increment vector.
+    previous_step_size_location
+        Buffer location for the previous step size scalar.
+    stage_driver_stack_location
+        Buffer location for per-stage driver samples.
+    stage_state_location
+        Buffer location for the stage-state working vector.
+    apply_mass_fn
+        Compiled mass-matrix product used for error smoothing, or
+        ``None``.
     """
 
     tableau: FIRKTableau = field(
@@ -161,14 +154,14 @@ class FIRKStepConfig(ImplicitStepConfig):
 
 
 class FIRKStep(ODEImplicitStep):
-    """Fully implicit Runge--Kutta step with an embedded error estimate."""
+    """Fully implicit Runge--Kutta step factory."""
 
     default_tableau = DEFAULT_FIRK_TABLEAU
     owns_error_solver = True
 
     @classmethod
     def family_defaults(cls, tableau=None) -> AlgorithmDefaults:
-        """Adaptive or fixed defaults; smoothing on when supported."""
+        """Return defaults from the tableau, enabling smoothing."""
         if tableau is None:
             tableau = cls.default_tableau
         if tableau.has_error_estimate:
@@ -195,54 +188,38 @@ class FIRKStep(ODEImplicitStep):
     ) -> None:
         """Initialise the FIRK step configuration.
 
-        This constructor creates a FIRK step object and automatically selects
-        appropriate default step controller settings based on whether the
-        tableau has an embedded error estimate. Tableaus with error estimates
-        default to adaptive stepping (Gustafsson controller), while
-        errorless tableaus default to fixed stepping.
+        When ``tableau`` has an embedded error estimate, cubie selects
+        Gustafsson controller defaults (:data:`FIRK_ADAPTIVE_DEFAULTS`).
+        Otherwise cubie selects fixed-step defaults
+        (:data:`FIRK_FIXED_DEFAULTS`). When the tableau supports error
+        smoothing, cubie enables ``use_smoothed_error`` by default.
 
         Parameters
         ----------
         precision
-            Floating-point precision for CUDA computations.
+            Floating-point dtype for CUDA computations.
         n_states
             Number of state variables in the ODE system.
         dxdt_fn
-            Device function for evaluating f(t, y) right-hand side.
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Device function computing system observables.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function evaluating drivers at arbitrary times.
+            Optional device function evaluating drivers at a given time.
         get_solver_helper_fn
-            Factory function returning solver helper for Jacobian operations.
+            Callable returning device helpers for Jacobian operations.
         tableau
             FIRK tableau describing the coefficients. Defaults to
             :data:`DEFAULT_FIRK_TABLEAU`.
         n_drivers
-            Number of driver variables in the system.
+            Number of external driver signals.
         attempt_dense_prediction
-            Request dense stage prediction; ignored when the tableau
-            does not meet the transform's preconditions.
+            Warm-start Newton solves from the previous accepted step;
+            ignored when the tableau does not support stage prediction.
         **kwargs
-            Optional parameters passed to config classes. See
-            FIRKStepConfig, ImplicitStepConfig, and solver config classes
-            for available parameters. None values are ignored.
-
-        Notes
-        -----
-        The step controller defaults are selected dynamically:
-
-        - If ``tableau.has_error_estimate`` is ``True``:
-          Uses :data:`FIRK_ADAPTIVE_DEFAULTS` (Gustafsson controller)
-        - If ``tableau.has_error_estimate`` is ``False``:
-          Uses :data:`FIRK_FIXED_DEFAULTS` (fixed-step controller)
-
-        This automatic selection prevents incompatible configurations where
-        an adaptive controller is paired with an errorless tableau.
-
-        FIRK methods require solving a coupled system of all stages
-        simultaneously, which is more computationally expensive than DIRK
-        methods but can achieve higher orders of accuracy for stiff systems.
+            Optional parameters passed to :class:`FIRKStepConfig`,
+            :class:`ImplicitStepConfig` and the owned solver configs.
+            ``None`` values are ignored.
         """
 
         config = build_config(
@@ -945,13 +922,12 @@ class FIRKStep(ODEImplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``True`` as the method has multiple stages."""
+        """Return ``True`` when the tableau has multiple stages."""
 
         return self.stage_count > 1
 
     def performance_defaults(self, hardware: Any = None) -> Dict[str, Any]:
-        """Share a Krylov solve's ``stage_increment`` while the GPU stays
-        full."""
+        """Return default buffer placements for this FIRK step."""
         shared = not self.uses_direct_solver and self.shared_keeps_occupancy(
             self.stage_count * self.n_states, 1, hardware
         )
@@ -959,8 +935,7 @@ class FIRKStep(ODEImplicitStep):
 
     @property
     def optimisation_candidates(self) -> Tuple[Dict[str, Any], ...]:
-        """Newton unrolling crossed with ``stage_increment`` placement,
-        plus rolled ``other_small`` at rolled Newton per placement."""
+        """Return unrolling and placement combinations to benchmark."""
         rolled = UnrollChoice.ROLLED
         cross = [
             {"unroll_newton_exits": unroll, "stage_increment_location": loc}

@@ -1,14 +1,14 @@
-"""Infrastructure for explicit integration step implementations.
+"""Base classes for explicit integration step implementations.
 
 Published Classes
 -----------------
 :class:`ExplicitStepConfig`
-    Configuration container for explicit ODE integration algorithms.
-    Inherits all fields from :class:`BaseStepConfig` without additions.
+    Configuration container for explicit ODE integration steps.
 
 :class:`ODEExplicitStep`
-    Abstract base for explicit algorithms. Provides :meth:`build` which
-    unpacks configuration and delegates to :meth:`build_step`.
+    Abstract base for explicit algorithms. Implements
+    :meth:`compile_step` by unpacking configuration and delegating to
+    :meth:`build_step`.
 
 See Also
 --------
@@ -34,20 +34,20 @@ from cubie.integrators.algorithms.base_algorithm_step import (
 
 @frozen
 class ExplicitStepConfig(BaseStepConfig):
-    """Configuration settings for explicit ODE integration algorithms."""
+    """Configuration settings for explicit ODE integration steps."""
     pass
 
 
 class ODEExplicitStep(BaseAlgorithmStep):
-    """Base helper for explicit integration algorithms."""
+    """Abstract base class for explicit ODE integration steps."""
 
     def compile_step(self) -> StepCache:
-        """Create and cache the device function for the explicit algorithm.
+        """Build and return the compiled explicit step cache.
 
         Returns
         -------
         StepCache
-            Container with the compiled step device function.
+            Container holding the compiled step device function.
         """
 
         config = self.compile_settings
@@ -82,26 +82,27 @@ class ODEExplicitStep(BaseAlgorithmStep):
         Parameters
         ----------
         dxdt_fn
-            Device function for evaluating the ODE right-hand side f(t, y).
+            Device function evaluating the ODE right-hand side
+            ``f(t, y)``.
         observables_fn
-            Device helper that computes observables for the system.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function evaluating drivers at arbitrary times.
+            Optional device function evaluating drivers at a given time.
         numba_precision
-            Numba precision for compiled device buffers.
+            Numba floating-point type for compiled device buffers.
         n
-            Dimension of the state vector.
+            Number of state variables.
         n_drivers
-            Number of driver signals provided to the system.
+            Number of external driver signals.
 
         Returns
         -------
         StepCache
-            Container holding the device step implementation.
+            Container holding the compiled step device function.
         """
         raise NotImplementedError
 
     @property
     def is_implicit(self) -> bool:
-        """Return ``False`` to indicate the algorithm is explicit."""
+        """Return ``False`` because this algorithm is explicit."""
         return False

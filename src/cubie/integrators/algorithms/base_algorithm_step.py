@@ -3,28 +3,30 @@
 Published Classes
 -----------------
 :class:`ButcherTableau`
-    Attrs container for Butcher tableau coefficients with typed
-    accessors and FSAL detection.
+    Container for Butcher tableau coefficients and typed array
+    accessors.
 
 :class:`AlgorithmDefaults`
-    Default controller and solver settings for an algorithm family.
+    Default controller and solver settings for an integration algorithm.
 
 :class:`BaseStepConfig`
-    Abstract attrs configuration shared by explicit and implicit steps.
+    Abstract configuration shared by explicit and implicit steps.
 
 :class:`StepCache`
-    Cache container for compiled step and optional nonlinear solver
-    device functions, the step's sizes, order and flags.
+    Cache container holding compiled step and optional nonlinear solver
+    device functions together with step metadata.
 
 :class:`BaseAlgorithmStep`
-    Abstract CUDAFactory base for all integration step implementations.
+    Abstract :class:`~cubie.CUDAFactory.CUDAFactory` base for all
+    integration step implementations.
 
 Constants
 ---------
 :data:`ALL_ALGORITHM_STEP_PARAMETERS`
-    Set of all keyword arguments accepted across all algorithm types.
+    Set of keyword arguments accepted across all algorithm types.
 :data:`LINEAR_SOLVER_VARIANT_PARAMETERS`
-    Newton-variant settings tied to a family's default linear solver.
+    Newton-variant settings tied to an algorithm's default linear
+    solver.
 
 See Also
 --------
@@ -156,12 +158,12 @@ ALL_ALGORITHM_STEP_PARAMETERS = {
     "base_state_placeholder_location",
     "krylov_iters_out_location",
 }
-"""All keyword arguments accepted by integration step constructors.
+"""Keyword arguments accepted by integration step constructors.
 
-These parameters can be passed as keyword arguments to any
-:class:`BaseAlgorithmStep` subclass or via
-:func:`~cubie.integrators.algorithms.get_algorithm_step`. Parent
-components use this set to filter kwargs before forwarding.
+You can pass these parameters to any :class:`BaseAlgorithmStep`
+subclass or to :func:`~cubie.integrators.algorithms.get_algorithm_step`.
+Cubie uses this set to filter keyword arguments before forwarding them
+to step factories.
 
 .. list-table:: Parameter Summary
    :header-rows: 1
@@ -175,7 +177,7 @@ components use this set to filter kwargs before forwarding.
    * - ``precision``
      - :class:`BaseStepConfig`
      - Floating-point dtype for CUDA computations.
-   * - ``n``
+   * - ``n_states``
      - :class:`BaseStepConfig`
      - Number of state variables.
    * - ``n_drivers``
@@ -183,7 +185,7 @@ components use this set to filter kwargs before forwarding.
      - Number of external driver signals.
    * - ``dxdt_fn``
      - :class:`BaseStepConfig`
-     - Device function evaluating the ODE RHS.
+     - Device function evaluating the ODE right-hand side.
    * - ``observables_fn``
      - :class:`BaseStepConfig`
      - Device function evaluating observables.
@@ -195,7 +197,7 @@ components use this set to filter kwargs before forwarding.
      - Callable returning device helpers for solver construction.
    * - ``driver_derivative_fn``
      - Rosenbrock algorithms
-     - Device function for driver time derivative.
+     - Device function evaluating driver time derivatives.
    * - ``operator_beta``
      - :class:`ImplicitStepConfig`
      - Stage-operator coefficient on the mass-matrix term.
@@ -207,10 +209,10 @@ components use this set to filter kwargs before forwarding.
      - Per-state mass-diagonal flags, ``True`` for a differential row.
    * - ``preconditioner_order``
      - :class:`ImplicitStepConfig`
-     - Order of the truncated preconditioner series.
+     - Number of terms in the preconditioner series.
    * - ``preconditioner_type``
      - :class:`ImplicitStepConfig`
-     - Preconditioner selection: ``"jacobi"``, ``"neumann"``, or
+     - Preconditioner selection: ``"jacobi"``, ``"neumann"`` or
        ``"none"``.
    * - ``krylov_atol``
      - :class:`LinearSolverBaseConfig`
@@ -231,7 +233,8 @@ components use this set to filter kwargs before forwarding.
        units.
    * - ``linear_correction_type``
      - :class:`LinearSolverBaseConfig`
-     - Correction strategy identifier.
+     - Linear solver choice: ``"lu"``, ``"minimal_residual"``,
+       ``"steepest_descent"`` or ``"bicgstab"``.
    * - ``newton_atol``
      - :class:`NewtonKrylovConfig`
      - Absolute tolerance for Newton iteration.
@@ -243,63 +246,62 @@ components use this set to filter kwargs before forwarding.
      - Maximum Newton iterations.
    * - ``use_smoothed_error``
      - :class:`ImplicitStepConfig`
-     - Use an extra solve to smooth the error estimate.
+     - Apply an extra linear solve to smooth the error estimate.
    * - ``inexact_newton``
      - :class:`ImplicitStepConfig`
-     - Freeze the Newton iteration matrix at the step-start state.
+     - Freeze the Newton iteration matrix at the start of each step.
    * - ``prefactored``
      - :class:`ImplicitStepConfig`
-     - Store step-start LU factors per tableau diagonal instead of
-       frozen Jacobian entries (direct solver + ``inexact_newton``).
+     - Reuse step-start LU factors per distinct tableau diagonal with
+       ``inexact_newton`` and ``linear_correction_type="lu"``.
    * - ``dae_initialisation``
      - ``SingleIntegratorRunCore``
-     - Consistent-initialisation mode for singular-mass systems:
-       ``'brown'`` (default), ``'shampine'``, or ``'none'``.
+     - Consistent-initialisation mode for DAEs: ``"brown"`` (default),
+       ``"shampine"`` or ``"none"``.
    * - Buffer location parameters
      - Various algorithm configs
-     - Memory location (``'local'`` or ``'shared'``) for
-       working buffers. Names follow the pattern
-       ``<buffer>_location``.
+     - Memory location (``"local"`` or ``"shared"``) for working
+       buffers. Names follow the pattern ``<buffer>_location``.
 """
 
 LINEAR_SOLVER_VARIANT_PARAMETERS = (
     "inexact_newton",
     "prefactored",
 )
-"""Newton-variant settings tied to a family's default linear solver."""
+"""Newton-variant settings tied to an algorithm's linear solver."""
 
 
 @frozen
 class ButcherTableau:
-    """Generic Butcher tableau object.
+    """Butcher tableau coefficients and typed array accessors.
 
-    Attributes
+    Parameters
     ----------
     a
-        `a` matrix of the weights of other substages to the current stage
-        gradient
+        Lower-triangular or full matrix of stage coupling coefficients.
     b
-        'b' matrix of weights of the stage gradients to the final estimate (
-        row 0) and the next-order-up for error calculation (row 1).
-    b_hat
-        Embedded weights for the higher-order estimate used when calculating
-        an error signal.
-    embedded_order
-        Classical order of the embedded companion; declared with b_hat.
+        Quadrature weights combining stages into the proposed state.
     c
-        'c' vector of the substage times (in proportion of step size)
+        Stage nodes expressed as fractions of the step size.
     order
-        Classical order of the accuracy of the method - error grows like O(
-        n^order)
-
-    Methods
-    -------
-    stage_count
-        Return the number of stages described by the tableau.
-    has_error_estimate
-        Returns ``True`` when embedded error weights are supplied.
-    typed_rows(rows, precision)
-        Return a matrix (rows) as a zero-padded array in the precision.
+        Classical order of accuracy of the method.
+    b_hat
+        Optional embedded weights used to compute an error estimate.
+    embedded_order
+        Classical order of the embedded companion method. Must be
+        provided whenever ``b_hat`` is provided.
+    dense_prediction_ratio_float16
+        Maximum step-size ratio for stage prediction in ``float16``.
+        Zero disables prediction at this precision.
+    dense_prediction_ratio_float32
+        Maximum step-size ratio for stage prediction in ``float32``.
+        Zero disables prediction at this precision.
+    dense_prediction_ratio_float64
+        Maximum step-size ratio for stage prediction in ``float64``.
+        Zero disables prediction at this precision.
+    defaults
+        Mapping of per-tableau default settings that override the step
+        class defaults.
     """
 
     a: Tuple[Tuple[float, ...], ...] = field()
@@ -315,7 +317,7 @@ class ButcherTableau:
     dense_prediction_ratio_float16: float = field(default=0.0)
     dense_prediction_ratio_float32: float = field(default=0.0)
     dense_prediction_ratio_float64: float = field(default=0.0)
-    # Tableau defaults; each key overrides the family default.
+    # Tableau defaults; each key overrides the step class default.
     defaults: Dict[str, Any] = field(factory=dict, eq=False)
 
     def __attrs_post_init__(self) -> None:
@@ -330,10 +332,9 @@ class ButcherTableau:
     def _validate_weight_sums(self) -> None:
         """Validate that solution and embedded weights sum to one.
 
-        Runge--Kutta quadrature weights must sum to one; the RK-family
-        tableaus call this from their own ``__attrs_post_init__``.
-        Rosenbrock-W weights obey a different consistency condition and
-        do not use this check.
+        Runge--Kutta subclasses call this check from
+        ``__attrs_post_init__``. Rosenbrock-W tableaus obey a different
+        consistency condition and skip it.
         """
         if self.b_hat is not None and abs(1.0 - np_sum(self.b_hat)) > 1e-8:
             raise ValueError("b_hat must sum to one")
@@ -341,15 +342,12 @@ class ButcherTableau:
             raise ValueError("b must sum to one")
 
     def _validate_stage_node_consistency(self) -> None:
-        """Validate that every stage node matches its ``A`` row sum.
+        """Validate that every stage node matches its ``a`` row sum.
 
-        Runge--Kutta stage equations evaluate stage ``i`` at the state
-        implied by row ``i`` of ``A``, so ``c[i]`` must equal
-        ``sum(a[i])`` for the stage times and stage states to describe
-        the same point. Predicates that infer stage meaning from ``c``
-        (such as first-same-as-last detection) rely on this relation.
-        Rosenbrock-W tableaus obey a different consistency condition
-        and do not use this check.
+        DIRK subclasses call this check from ``__attrs_post_init__`` so
+        each stage time ``c[i]`` agrees with its stage state sum
+        ``sum(a[i])``. Rosenbrock-W tableaus obey a different
+        consistency condition and skip it.
         """
         for stage_index in range(self.stage_count):
             row = self.a[stage_index]
@@ -504,12 +502,7 @@ class ButcherTableau:
 
     @property
     def prediction_sample_stages(self) -> np_ndarray:
-        """Return the stage sampled at each distinct stage time.
-
-        Stages sharing an entry of ``c`` sample the derivative at
-        the same time, so only the last such stage contributes a
-        sample to dense prediction.
-        """
+        """Return the last stage index for each distinct node."""
 
         last_stage_at_node = {}
         for stage, node in enumerate(self.c):
@@ -520,11 +513,8 @@ class ButcherTableau:
     def first_same_as_last(self) -> bool:
         """Return ``True`` when the first and last stages align.
 
-        Stage-0 RHS reuse requires the first stage to evaluate at the
-        step-start state itself: ``c[0] == 0`` with an all-zero first
-        ``A`` row (an explicit first stage). A tableau whose first
-        stage is implicit evaluates a different state even when its
-        node sits at the step start, so ``c[0]`` alone is not enough.
+        Returns ``True`` when stage 0 is explicit at ``c[0] == 0.0``,
+        the final node is ``c[-1] == 1.0``, and ``a[-1] == b``.
         """
 
         return bool(
@@ -537,43 +527,36 @@ class ButcherTableau:
 
     @property
     def can_reuse_accepted_start(self) -> bool:
-        """Return ``True`` when stage 0 evaluates at the step-start time.
-
-        Licenses reuse of quantities that depend only on the stage
-        time, such as driver values sampled at the step start;
-        state-dependent reuse additionally needs
-        :attr:`first_same_as_last`.
-        """
+        """Return ``True`` when stage 0 evaluates at ``c[0] == 0.0``."""
 
         return bool(self.c and (self.c[0] == 0.0))
 
     @property
     def accumulates_output(self) -> bool:
-        """Returns `False` if one stage's state equals the output."""
+        """Return ``True`` when no row of ``a`` equals ``b``."""
         return self.b_matches_a_row is None
 
     @property
     def accumulates_error(self) -> bool:
-        """Returns `False` if one stage's error equals the output."""
+        """Return ``True`` when no row of ``a`` equals ``b_hat``."""
         return self.b_hat_matches_a_row is None
 
     def _find_matching_row(
         self, target_weights: Optional[Tuple[float, ...]]
     ) -> Optional[int]:
-        """Find row in coupling matrix that matches target weights.
+        """Return the last ``a`` row matching ``target_weights``.
 
         Parameters
         ----------
-        target_weights : Optional[Tuple[float, ...]]
-            Weight vector to match against rows of coupling matrix `a`.
-            If None, returns None immediately.
+        target_weights
+            Weight vector to compare against each row of ``a``. If
+            ``None``, returns ``None``.
 
         Returns
         -------
-        Optional[int]
-            Zero-based row index where a[row] matches target_weights
-            within tolerance of 1e-15. If multiple rows match, returns
-            the last matching row. Returns None if no match found.
+        int or None
+            Zero-based index of the last row matching ``target_weights``
+            within ``1e-15``, or ``None`` if no row matches.
         """
         if target_weights is None:
             return None
@@ -603,54 +586,42 @@ class ButcherTableau:
 
     @property
     def b_matches_a_row(self) -> Optional[int]:
-        """Return row index where a[row] equals b, or None if no match.
-
-        This property identifies tableaus where the last stage increment
-        already contains the exact combination needed for the proposed
-        state, enabling compile-time optimization to avoid redundant
-        accumulation.
+        """Return the last row index where ``a[row]`` equals ``b``.
 
         Returns
         -------
-        Optional[int]
-            Zero-based row index where a[row] matches b within tolerance
-            of 1e-15, preferring the last matching row if multiple exist.
-            Returns None if no match is found.
+        int or None
+            Zero-based row index where ``a[row]`` matches ``b`` within
+            ``1e-15``, or ``None`` if no row matches.
         """
         return self._find_matching_row(self.b)
 
     @property
     def b_hat_matches_a_row(self) -> Optional[int]:
-        """Return row index where a[row] equals b_hat, or None if no match.
-
-        This property identifies tableaus where a stage increment already
-        contains the exact combination needed for the embedded error
-        estimate, enabling compile-time optimization to avoid redundant
-        accumulation.
+        """Return the last row index where ``a[row]`` equals ``b_hat``.
 
         Returns
         -------
-        Optional[int]
-            Zero-based row index where a[row] matches b_hat within
-            tolerance of 1e-15, preferring the last matching row if
-            multiple exist. Returns None if b_hat is None or no match
-            is found.
+        int or None
+            Zero-based row index where ``a[row]`` matches ``b_hat``
+            within ``1e-15``, or ``None`` if ``b_hat`` is ``None`` or no
+            row matches.
         """
         return self._find_matching_row(self.b_hat)
 
 
 @define
 class AlgorithmDefaults:
-    """Default controller and solver settings for an algorithm family.
+    """Default controller and solver settings for an integration step.
 
-    Keys in ``ALL_ALGORITHM_STEP_PARAMETERS`` configure the step;
+    Keys in :data:`ALL_ALGORITHM_STEP_PARAMETERS` configure the step;
     other keys configure the step controller.
     """
 
     settings: Dict[str, Any] = field(factory=dict)
 
     def copy(self) -> "AlgorithmDefaults":
-        """Return a deep-copy of the defaults container."""
+        """Return a copy of the defaults container."""
         return AlgorithmDefaults(settings=dict(self.settings))
 
 
@@ -661,28 +632,29 @@ class BaseStepConfig(CUDAFactoryConfig, ABC):
     Parameters
     ----------
     precision
-        Numerical precision to apply to device buffers. Supported values are
-        ``float16``, ``float32``, and ``float64``.
+        Floating-point dtype for device buffers (``float32`` or
+        ``float64``).
     n_states
-        Number of state entries advanced by each step call.
+        Number of state variables advanced on each step.
     n_drivers
-        Number of external driver signals consumed by the step (>= 0).
+        Number of external driver signals (zero or more).
     mass_flags
-        Per-state mass-diagonal flags, ``True`` for a differential
-        row; defaults to all ``True``.
+        Per-state mass-diagonal flags, ``True`` for a differential row.
+        Defaults to all ``True``.
     is_adaptive
-        Whether the step controller is adaptive.
+        Whether the step controller adapts the step size.
     dxdt_fn
-        Device function that evaluates the system right-hand side f(t, y).
+        Device function evaluating ``f(t, y)``.
     observables_fn
-        Device function that evaluates the system observables.
+        Device function evaluating system observables.
     drivers_fn
-        Device function that evaluates driver arrays for a given time t.
+        Device function evaluating drivers at a given time.
     get_solver_helper_fn
-        Optional callable that returns device helpers required by the
-        nonlinear solver construction.
+        Optional callable returning device helpers for solver
+        construction.
     tableau
-        Butcher tableau of the method; None on tableau-less steps.
+        Butcher tableau for the algorithm, or ``None`` for tableau-free
+        steps.
     """
 
     n_states: int = field(default=1, validator=getype_validator(int, 1))
@@ -716,7 +688,7 @@ class BaseStepConfig(CUDAFactoryConfig, ABC):
     )
 
     def __attrs_post_init__(self) -> None:
-        """Check the mass flags carry one entry per state."""
+        """Validate that ``mass_flags`` has one entry per state."""
         super().__attrs_post_init__()
         if len(self.mass_flags) != self.n_states:
             raise ValueError(
@@ -726,17 +698,14 @@ class BaseStepConfig(CUDAFactoryConfig, ABC):
 
     @property
     def mass_flags(self) -> Tuple[bool, ...]:
-        """Return the per-state mass flags; every row when unset."""
+        """Return per-state mass flags, defaulting to all ``True``."""
         if self._mass_flags is None:
             return (True,) * self.n_states
         return self._mass_flags
 
     @property
     def first_same_as_last(self) -> bool:
-        """Return ``True`` when the first and last stages align.
-
-        Returns ``False`` when the algorithm is not tableau-based.
-        """
+        """Return ``True`` when the first and last stages align."""
 
         if self.tableau is None:
             return False
@@ -744,10 +713,7 @@ class BaseStepConfig(CUDAFactoryConfig, ABC):
 
     @property
     def can_reuse_accepted_start(self) -> bool:
-        """Return ``True`` when the accepted state seeds the next proposal.
-
-        Returns ``False`` when the algorithm is not tableau-based.
-        """
+        """Return ``True`` when stage 0 evaluates at step start."""
 
         if self.tableau is None:
             return False
@@ -763,7 +729,7 @@ class BaseStepConfig(CUDAFactoryConfig, ABC):
 
 @define
 class StepCache(CUDADispatcherCache):
-    """A step's device functions with its sizes, order and flags."""
+    """Compiled step device functions with step sizes and flags."""
 
     step_fn: Callable = field(validator=is_device_validator)
     nonlinear_solver_fn: Optional[Callable] = field(
@@ -781,18 +747,19 @@ class StepCache(CUDADispatcherCache):
 
 
 class BaseAlgorithmStep(CUDAFactory):
-    """Base class implementing cache and configuration handling for steps.
+    """Abstract base class for integration step factories.
 
-    The class exposes properties and an ``update`` helper shared by concrete
-    explicit and implicit algorithms. Concrete subclasses implement
-    ``build`` to compile device helpers and provide metadata about resource
-    usage.
+    Provides configuration, caching, buffer registration and update
+    handling shared by explicit and implicit steps. Subclasses
+    implement :meth:`compile_step` (or :meth:`build_step` on
+    :class:`ODEExplicitStep` and :class:`ODEImplicitStep`) to compile
+    the step device function.
     """
 
-    #: Linearly-implicit steps own their linear solver directly.
+    #: Linearly implicit steps own their linear solver directly.
     is_linear = False
 
-    #: Tableau a bare family alias builds on; ``None`` for fixed schemes.
+    #: Default tableau for a bare group alias; ``None`` if tableau-free.
     default_tableau = None
 
     settings_keys = frozenset(ALL_ALGORITHM_STEP_PARAMETERS)
@@ -805,7 +772,7 @@ class BaseAlgorithmStep(CUDAFactory):
         driver_derivative_fn: Optional[Callable],
         is_adaptive: bool,
     ) -> Dict[str, Any]:
-        """Return step settings from a system object and driver functions."""
+        """Return step settings extracted from a system."""
         return dict(
             precision=system.precision,
             n_states=system.sizes.states,
@@ -823,7 +790,7 @@ class BaseAlgorithmStep(CUDAFactory):
     def family_defaults(
         cls, tableau: Optional[ButcherTableau] = None
     ) -> AlgorithmDefaults:
-        """Return the family's controller and solver defaults."""
+        """Return default controller and solver settings."""
         raise NotImplementedError
 
     def __init__(
@@ -831,16 +798,14 @@ class BaseAlgorithmStep(CUDAFactory):
         config: BaseStepConfig,
         _defaults: AlgorithmDefaults,
     ) -> None:
-        """Initialise the algorithm step with its configuration object and its
-        family default settings.
+        """Initialise the algorithm step with its config and defaults.
 
         Parameters
         ----------
         config
             Configuration describing the algorithm step.
         _defaults
-            Algorithm family (e.g. FIRK or DIRK) default settings for
-            other solver components.
+            Default settings for the step and its controller.
         """
 
         super().__init__()
@@ -949,12 +914,12 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def n_error(self) -> int:
-        """``n_states`` while the step writes an error estimate, else 0."""
+        """Return ``n_states`` when writing error, else ``0``."""
         return self.n_states if self.uses_error else 0
 
     @property
     def newton_solves_per_step(self) -> int:
-        """Return the Newton solves one step runs."""
+        """Return the number of Newton solves per step."""
         return 0
 
     @property
@@ -964,18 +929,18 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def uses_direct_solver(self) -> bool:
-        """Return whether the step solves its stages with a direct LU."""
+        """Return whether the step uses a direct LU solver."""
         return False
 
     @property
     def accumulates_output(self) -> bool:
-        """Whether the tableau accumulates its output over the stages."""
+        """Return whether cubie accumulates the output across stages."""
         tableau = self.compile_settings.tableau
         return bool(tableau is not None and tableau.accumulates_output)
 
     @property
     def local_elements(self) -> int:
-        """Elements the step's buffers would take with every one local."""
+        """Return total buffer elements if all buffers are local."""
         return buffer_registry.declared_elements(self)
 
     @property
@@ -992,7 +957,7 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def algorithm_defaults(self) -> Dict[str, Any]:
-        """Return the family defaults overlaid with the tableau's."""
+        """Return step defaults overlaid with any tableau defaults."""
         merged = dict(self._defaults.settings)
         tableau = self.compile_settings.tableau
         if tableau is not None:
@@ -1018,14 +983,17 @@ class BaseAlgorithmStep(CUDAFactory):
         }
 
     def performance_defaults(self, hardware: Any = None) -> Dict[str, Any]:
-        """Return the placements ``auto_performance`` sets for this step."""
+        """Return buffer placements chosen by ``auto_performance``."""
         return {}
 
     def shared_keeps_occupancy(
         self, elements: int, fraction: int = 1, hardware: Any = None
     ) -> bool:
-        """Whether ``elements`` shared per run plus the kernel's skew
-        keep ``1 / fraction`` of the register-limited threads."""
+        """Return whether shared buffers keep occupancy.
+
+        Checks whether placing ``elements`` in shared memory keeps at
+        least ``1 / fraction`` of register-limited occupancy.
+        """
         if hardware is None:
             hardware = device_hardware()
         itemsize = np_dtype(self.precision).itemsize
@@ -1035,23 +1003,25 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def optimisation_candidates(self) -> Tuple[Dict[str, Any], ...]:
-        """Return the setting combinations ``Solver.optimize`` times."""
+        """Return setting combinations for ``Solver.optimize``."""
         return ({},)
 
     @property
     @abstractmethod
     def threads_per_step(self) -> int:
+        """Return the number of CUDA threads that advance one state."""
         raise NotImplementedError
 
     @property
     @abstractmethod
     def is_multistage(self) -> bool:
+        """Return whether the algorithm uses multiple stages."""
         raise NotImplementedError
 
     @property
     @abstractmethod
     def has_error_estimate(self) -> bool:
-        """Return whether the algorithm produces an embedded error estimate."""
+        """Return whether the algorithm produces an error estimate."""
         raise NotImplementedError
 
     @property
@@ -1068,12 +1038,12 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def smooth_error(self) -> bool:
-        """Return whether error smoothing compiles into the step."""
+        """Return whether error smoothing is enabled for this step."""
         return False
 
     @property
     def smoothed_error_weights(self) -> Optional[np_ndarray]:
-        """Return the tableau's smoothed weights while smoothing, else None."""
+        """Return smoothed error weights when active, else ``None``."""
         if not self.smooth_error:
             return None
         return self.tableau.smoothed_error_weights(
@@ -1082,7 +1052,7 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def error_weights(self) -> Optional[np_ndarray]:
-        """Return the error weights in run precision; zeros when unused."""
+        """Return error weights in run precision, or zeros if unused."""
 
         tableau = self.tableau
         if tableau is None:
@@ -1097,7 +1067,7 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def error_row(self) -> Optional[int]:
-        """Return the ``a`` row the step captures as its error solution."""
+        """Return the ``a`` row matching ``b_hat``, else ``None``."""
         tableau = self.tableau
         if tableau is None or not self.uses_error:
             return None
@@ -1107,36 +1077,31 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def accumulates_error(self) -> bool:
-        """Return whether the compiled step sums the error over stages."""
+        """Return whether cubie sums error across stages."""
         return self.uses_error and self.error_row is None
 
     @property
     def tableau(self) -> Optional[ButcherTableau]:
-        """Return the configured tableau; None on tableau-less steps."""
+        """Return the configured tableau, or ``None`` if unset."""
 
         return self.compile_settings.tableau
 
     @property
     def first_same_as_last(self) -> bool:
-        """Return ``True`` when the first and last stages align.
-
-        Returns ``False`` when the algorithm is not tableau-based.
-        """
+        """Return ``True`` when the first and last stages align."""
 
         return self.compile_settings.first_same_as_last
 
     @property
     def can_reuse_accepted_start(self) -> bool:
-        """Return ``True`` when the accepted state seeds the next proposal.
-
-        Returns ``False`` when the algorithm is not tableau-based.
-        """
+        """Return ``True`` when stage 0 evaluates at step start."""
 
         return self.compile_settings.can_reuse_accepted_start
 
     @property
     @abstractmethod
     def is_implicit(self) -> bool:
+        """Return whether the algorithm is implicit."""
         raise NotImplementedError
 
     @property
@@ -1164,7 +1129,7 @@ class BaseAlgorithmStep(CUDAFactory):
         return self.get_cached_output("step_fn")
 
     def copy(self) -> "BaseAlgorithmStep":
-        """Return a new step with these settings and the helper factory."""
+        """Return a copy with the same settings and helper factory."""
         return type(self)(
             tableau=self.compile_settings.tableau,
             get_solver_helper_fn=self.get_solver_helper_fn,
