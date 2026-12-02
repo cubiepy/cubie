@@ -15,17 +15,16 @@ Published Classes
 
 :class:`DeviceSolveResult`
     Holds device-array handles to the solve's output buffers plus the
-    CUDA stream the solve ran on; nothing is copied to the host.
+    CUDA stream the solve ran on, without copying data to the host.
 
 Ownership
 ---------
 A :class:`SolveResult` takes ownership of the host buffers the solve
-wrote — nothing is copied. You must keep the result object alive for as
-long as its data is needed: once it is garbage collected, cubie reuses
-the buffers on its next run. Arrays extracted from a result are only
-valid while the result lives. Disk-backed (spilled) results release
-their files on :meth:`SolveResult.close`, on context-manager exit, or
-at garbage collection.
+wrote without copying them. Cubie keeps each buffer intact while you
+hold the result or any array or view extracted from it, and reuses
+unreferenced buffers on the next solve. Disk-backed (spilled) results
+release their files on :meth:`SolveResult.close`, on context-manager
+exit, or at garbage collection.
 
 See Also
 --------
@@ -234,19 +233,18 @@ class SolveSpec:
 class SolveResult:
     """Own the host outputs of one solve and derive views on demand.
 
-    The result takes the solve's host buffers wholesale — no copies.
-    ``state`` (with its time column when time is saved),
+    Cubie hands the solve's host buffers directly to the result without
+    copying. ``state`` (with its time column when time is saved),
     ``observables``, the summary buffers, ``status_codes``, and
-    ``iteration_counters`` are the arrays the kernel wrote. Combined
-    representations (:attr:`time_domain_array`,
-    :attr:`summaries_array`) and the RAM materialisations
-    (:attr:`as_numpy`, :attr:`as_pandas`,
-    :attr:`as_numpy_per_summary`) are built lazily on first access.
+    ``iteration_counters`` are the arrays the kernel wrote. Cubie
+    builds combined representations (:attr:`time_domain_array`,
+    :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,
+    :attr:`as_pandas`, :attr:`as_numpy_per_summary`) lazily on first
+    access.
 
-    Keep the result object alive while its data is needed: once it is
-    garbage collected the solver reuses the buffers on its next run,
-    so arrays extracted from a dead result are not safe to read.
-    Disk-backed (spilled) buffers release their files on
+    Cubie keeps each buffer intact while you hold the result or any
+    array or view extracted from it, and reuses unreferenced buffers on
+    its next run. Disk-backed (spilled) buffers release their files on
     :meth:`close`, context exit, or collection.
 
     Parameters
@@ -376,20 +374,20 @@ class SolveResult:
     ) -> "SolveResult":
         """Create a :class:`SolveResult` owning the solver's buffers.
 
-        The solver's host output buffers are handed to the result
-        without copying. The solver reuses them on its next run only
-        after the result has been garbage collected; while the result
-        lives, the next run allocates fresh backing.
+        Cubie hands the solver's host output buffers to the result
+        without copying. While you keep the result or any view of a
+        buffer, the next run allocates fresh backing for that slot, and
+        cubie reuses unreferenced buffers once the result is collected.
 
         Parameters
         ----------
         solver
             Object providing access to output arrays and metadata.
         nan_error_trajectories
-            When ``True`` (default), trajectories with nonzero status
-            codes are overwritten with NaN in place and a warning
-            lists the failures. When ``False`` all trajectories are
-            returned unchanged.
+            When ``True`` (default), cubie overwrites trajectories with
+            nonzero status codes with NaN in place and warns with the
+            failure summary. When ``False``, cubie returns all
+            trajectories unchanged.
 
         Returns
         -------

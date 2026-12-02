@@ -157,9 +157,9 @@ settings dict; summarised defaults to saved when every summarise input is `None`
 
 ## Results
 A `SolveResult` owns the solve's host buffers with no copy: `OutputArrays.loan_host_arrays`
-empties the slots into it. If the result has been garbage collected by the next solve,
-`reclaim_or_release_loan` returns the buffers to their slots; otherwise the next solve
-allocates fresh ones. `time`/`time_domain_array` are views when one time-domain source is
+empties the slots into it. Once the result is garbage collected, `reclaim_or_release_loan`
+returns unreferenced buffers to their slots on the next solve and leaves any buffer still
+referenced by a caller array or view with that caller so the next solve allocates fresh backing. `time`/`time_domain_array` are views when one time-domain source is
 active (two concatenate into RAM on first access). `as_numpy`, `as_numpy_per_summary`
 and `as_pandas` build RAM copies on demand. Runs with nonzero `status_codes` are
 NaN-masked in place. `status_messages` decodes the status word via

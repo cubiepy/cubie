@@ -1,7 +1,5 @@
 """Tests for cubie.batchsolving.arrays.BatchInputArrays."""
 
-from __future__ import annotations
-
 import numpy as np
 import pytest
 from numpy.testing import assert_array_equal
@@ -11,6 +9,7 @@ from cubie.batchsolving.arrays.BatchInputArrays import (
     InputArrays,
 )
 from cubie.batchsolving.arrays.BaseArrayManager import ManagedArray
+from cubie._cudasim_extensions import cuda
 from cubie._utils import is_device_array
 from cubie.outputhandling.output_sizes import BatchInputSizes
 
@@ -438,3 +437,29 @@ def test_zero_sized_driver_coefficients_attach_without_a_copy(
     }
     ia.initialise(0)
     assert ia._needs_overwrite == []
+
+
+def test_driver_coefficients_returns_attached_device_input(
+    solverkernel_mutable, system, precision
+):
+    """driver_coefficients returns the device input while attached."""
+    sk = solverkernel_mutable
+    ia = sk.input_arrays
+    n_states = system.sizes.states
+    n_params = system.sizes.swept_parameters
+    inits = np.ones((n_states, 1), dtype=precision)
+    params = np.full((n_params, 1), 2.0, dtype=precision)
+    host_drivers = np.ones(sk.coefficients_shape, dtype=precision) * 3.0
+    device_drivers = cuda.to_device(host_drivers)
+
+    ia.update(sk, inits, params, device_drivers)
+
+    assert ia.has_device_inputs
+    assert ia.driver_coefficients is device_drivers
+    assert ia.device_driver_coefficients is device_drivers
+    assert sk.driver_coefficients is device_drivers
+
+    ia.update(sk, inits, params, host_drivers)
+
+    assert not ia.has_device_inputs
+    assert ia.driver_coefficients is host_drivers
