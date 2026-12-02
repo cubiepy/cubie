@@ -636,10 +636,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_can_spawn_workers</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return whether cubie can spawn workers without re-running main.</span>
 
-<span class="sd">    When you run a top-level script directly without a module spec,</span>
-<span class="sd">    Python executes ``__main__`` in every spawned worker. Cubie</span>
-<span class="sd">    compiles serially in that case, and whenever the current process is</span>
-<span class="sd">    a daemon or is starting a worker.</span>
+<span class="sd">    When you run a script or ordinary module directly, Python executes</span>
+<span class="sd">    ``__main__`` in every spawned worker. Cubie compiles serially in</span>
+<span class="sd">    those cases, and whenever the current process is a daemon or is</span>
+<span class="sd">    starting a worker.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -652,8 +652,9 @@
     <span class="n">main</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__main__"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">main</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">True</span>
-    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">main</span><span class="p">,</span> <span class="s2">"__spec__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">True</span>
+    <span class="n">mod_name</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">main</span><span class="p">,</span> <span class="s2">"__spec__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"name"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">mod_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">mod_name</span> <span class="o">==</span> <span class="s2">"__main__"</span> <span class="ow">or</span> <span class="n">mod_name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".__main__"</span><span class="p">)</span>
     <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">main</span><span class="p">,</span> <span class="s2">"__file__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
 
 
@@ -697,6 +698,9 @@
 <span class="sd">        Print progress lines.</span>
 <span class="sd">    max_parallel</span>
 <span class="sd">        Maximum compilations to run in parallel.</span>
+<span class="sd">    startup_seconds</span>
+<span class="sd">        Worker import cost in seconds used to decide when to spawn a</span>
+<span class="sd">        pool. Defaults to :data:`WORKER_STARTUP_SECONDS`.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -709,9 +713,11 @@
         <span class="n">t0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">max_parallel</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
+        <span class="n">startup_seconds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span> <span class="o">=</span> <span class="n">solver</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_max_parallel</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">max_parallel</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_startup_seconds</span> <span class="o">=</span> <span class="n">startup_seconds</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">inits</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span> <span class="o">=</span> <span class="p">(</span><span class="n">device_to_host</span><span class="p">(</span><span class="n">inits</span><span class="p">),</span> <span class="n">device_to_host</span><span class="p">(</span><span class="n">params</span><span class="p">))</span>
@@ -886,7 +892,10 @@
         <span class="k">if</span> <span class="p">(</span>
             <span class="n">missing</span>
             <span class="ow">and</span> <span class="n">worth_parallelising</span><span class="p">(</span>
-                <span class="n">compile_seconds</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_parallel</span>
+                <span class="n">compile_seconds</span><span class="p">,</span>
+                <span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">),</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_max_parallel</span><span class="p">,</span>
+                <span class="n">startup_seconds</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_startup_seconds</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="ow">and</span> <span class="n">_can_spawn_workers</span><span class="p">()</span>
         <span class="p">):</span>
