@@ -188,7 +188,10 @@ FILTER_COEFFICIENT_PRESETS = {
     "h211pi": (1.0 / 6.0, 1.0 / 6.0, 0.0),
     "h312pid": (1.0 / 18.0, 1.0 / 9.0, 1.0 / 18.0),
 }
-"""Named ``(beta1, beta2, beta3)`` presets, matched without case."""
+"""Named ``(beta1, beta2, beta3)`` presets.
+
+Cubie matches preset names case-insensitively.
+"""
 
 
 def filter_coefficients_to_gains(value) -> dict[str, float]:
@@ -241,9 +244,9 @@ def filter_coefficients_to_gains(value) -> dict[str, float]:
 def minimal_gain_controller(settings) -> Optional[str]:
     """Return the simplest gain controller that uses the given gains.
 
-    Checks ``filter_coefficients`` and any explicit gain keys in
-    ``settings`` and returns ``"i"``, ``"pi"`` or ``"pid"``, or
-    ``None`` when no gain settings are present.
+    Check ``filter_coefficients`` and any explicit gain keys in
+    ``settings``, and return ``"i"``, ``"pi"`` or ``"pid"``, or
+    ``None`` when ``settings`` specifies no gains.
 
     Parameters
     ----------
@@ -341,8 +344,9 @@ class BaseStepControllerConfig(CUDAFactoryConfig, ABC):
         Number of state variables controlled per step.
     dt
         Constant step size for fixed control, or initial step size for
-        adaptive control. Leave ``None`` on an adaptive controller so
-        cubie estimates a starting step for each run.
+        adaptive control. When you leave ``dt`` as ``None`` on an
+        adaptive controller, cubie estimates a starting step for each
+        run.
     atol
         Absolute tolerance scalar or per-state array. Adaptive
         controllers scale their error norms with ``atol``, and implicit
@@ -485,8 +489,9 @@ class BaseStepController(CUDAFactory):
             Floating-point dtype used for controller calculations.
         dt
             Fixed step size, or initial step size for an adaptive
-            controller. Leave ``None`` so cubie estimates a starting
-            step for each run.
+            controller. When you leave ``dt`` as ``None`` on an
+            adaptive controller, cubie estimates a starting step for
+            each run.
         n_states
             Number of state variables controlled per step.
         **kwargs
@@ -567,9 +572,9 @@ class BaseStepController(CUDAFactory):
     def register_buffers(self) -> None:
         """Register the controller's history buffer if it uses one.
 
-        Registers ``timestep_buffer`` with ``_timestep_buffer_elements``
-        slots in ``compile_settings.timestep_memory_location``.
-        Controllers without step history skip registration.
+        Register ``timestep_buffer`` with ``_timestep_buffer_elements``
+        slots in ``compile_settings.timestep_memory_location``. When
+        ``_timestep_buffer_elements`` is zero, register nothing.
         """
         size = self._timestep_buffer_elements
         if size == 0:
@@ -650,7 +655,10 @@ class BaseStepController(CUDAFactory):
 
     @property
     def norm_fn(self) -> Optional[Callable]:
-        """Return the error-norm function, or ``None`` if fixed."""
+        """Return the error-norm function.
+
+        Return ``None`` on a fixed-step controller.
+        """
 
         return None
 
@@ -692,14 +700,15 @@ class BaseStepController(CUDAFactory):
         Notes
         -----
         Cubie translates ``filter_coefficients`` into gains before
-        updating compile settings. Any remaining key in
-        :data:`ALL_STEP_CONTROLLER_PARAMETERS` counts as recognised and
-        emits a ``UserWarning`` unless ``silent`` is ``True``.
+        updating compile settings. Cubie treats any remaining key in
+        :data:`ALL_STEP_CONTROLLER_PARAMETERS` as recognised and issues
+        a ``UserWarning`` unless ``silent`` is ``True``.
         """
         recognised = self._apply_filter_coefficients(updates)
         recognised |= self.update_compile_settings(updates, silent=True)
 
-        # Other controllers' parameters count as recognised; warn.
+        # Treat parameters from other controllers as recognised, and
+        # warn unless silenced.
         inapplicable = (
             set(updates) - recognised
         ) & ALL_STEP_CONTROLLER_PARAMETERS

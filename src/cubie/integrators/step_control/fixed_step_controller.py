@@ -144,7 +144,7 @@ class FixedStepController(BaseStepController):
             error : device array
                 Estimated local error vector.
             niters : int32
-                Iteration counters from the integrator loop.
+                Newton iteration count for the current step.
             truncated : bool
                 True when the loop forced the step onto an output
                 boundary. Unused.

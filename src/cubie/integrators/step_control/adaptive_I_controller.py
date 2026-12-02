@@ -44,10 +44,10 @@ class IStepControlConfig(AdaptiveStepControlConfig):
     Parameters
     ----------
     integral_gain
-        Gain applied to the current step's scaled error ratio. Accepts a
-        float or a callable of algorithm order. Cubie divides this gain
-        by ``algorithm_order + 1`` when compiling the controller.
-        Defaults to ``1.0``.
+        Gain applied to the current step's scaled error ratio. You can
+        pass a float or a callable of algorithm order. Cubie divides
+        this gain by ``algorithm_order + 1`` when compiling the
+        controller. Defaults to ``1.0``.
     """
 
     _integral_gain: Any = field(default=1.0, converter=gain_converter)
@@ -61,9 +61,9 @@ class IStepControlConfig(AdaptiveStepControlConfig):
 class AdaptiveIController(BaseAdaptiveStepController):
     """Integral adaptive step-size controller.
 
-    Proposes the next step size from the current step's scaled error
-    ratio alone, without storing history across steps. Select this
-    controller with ``step_controller="i"``.
+    Cubie proposes the next step size from the current step's scaled
+    error ratio alone, without storing history across steps. You can
+    select this controller with ``step_controller="i"``.
     """
 
     _config_class = IStepControlConfig
@@ -117,7 +117,7 @@ class AdaptiveIController(BaseAdaptiveStepController):
             Cache holding the compiled integral controller device
             function.
         """
-        # Sole exponent = integral gain; 2x divisor: nrm2 is squared.
+        # Divide by 2 because error_norm returns a squared mean norm.
         order_exponent = precision(
             self.integral_gain / (2 * (1 + algorithm_order))
         )
@@ -166,8 +166,8 @@ class AdaptiveIController(BaseAdaptiveStepController):
                 Previous state vector.
             error : device array
                 Estimated local error vector.
-            niters : device array
-                Iteration counters from the integrator loop.
+            niters : int32
+                Newton iteration count for the current step.
             truncated : bool
                 True when the loop forced the step onto an output
                 boundary.
@@ -181,7 +181,8 @@ class AdaptiveIController(BaseAdaptiveStepController):
             Returns
             -------
             int32
-                Non-zero when the step is rejected at the minimum size.
+                ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the
+                proposed step falls at or below ``dt_min``.
             """
             nrm2 = error_norm(error, state, state_prev)
 
@@ -197,12 +198,13 @@ class AdaptiveIController(BaseAdaptiveStepController):
                 )
                 gain = cuda.selp(within_deadband, typed_one, gain)
 
-            # Rejected steps retry with the undeadbanded gain.
+            # On a rejected step, skip the deadband and shrink from
+            # gaintmp alone.
             gain_reject = max(min_step_shrink, gaintmp)
             gain = cuda.selp(accept, gain, gain_reject)
 
-            # A truncated step's error norm carries no step-size
-            # info: on accept, freeze dt and report success.
+            # When the loop truncates a step onto an output boundary
+            # and accepts it, keep dt unchanged and report success.
             freeze = accept and truncated
             dt_new_raw = dt[0] * gain
             dt[0] = cuda.selp(freeze, dt[0], clamp(dt_new_raw, dt_min, dt_max))

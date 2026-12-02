@@ -78,9 +78,10 @@ class GustafssonStepControlConfig(AdaptiveStepControlConfig):
 class GustafssonController(BaseAdaptiveStepController):
     """Gustafsson predictive adaptive step-size controller.
 
-    Proposes the smaller of a Newton-iteration-damped basic step factor
-    and a predictive factor built from the previous step size and error
-    ratio. Select this controller with ``step_controller="gustafsson"``.
+    Cubie proposes the smaller of a Newton-iteration-damped basic step
+    factor and a predictive factor built from the previous step size
+    and error ratio. You can select this controller with
+    ``step_controller="gustafsson"``.
     """
 
     _config_class = GustafssonStepControlConfig
@@ -188,7 +189,7 @@ class GustafssonController(BaseAdaptiveStepController):
             error : device array
                 Estimated local error vector.
             niters : int32
-                Iteration counters from the integrator loop.
+                Newton iteration count for the current step.
             truncated : bool
                 True when the loop forced the step onto an output
                 boundary.
@@ -202,7 +203,8 @@ class GustafssonController(BaseAdaptiveStepController):
             Returns
             -------
             int32
-                Non-zero when the step is rejected at the minimum size.
+                ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the
+                proposed step falls at or below ``dt_min``.
             """
             timestep_buffer = alloc_timestep_buffer(
                 shared_scratch, persistent_local
@@ -213,7 +215,8 @@ class GustafssonController(BaseAdaptiveStepController):
             err_prev = max(timestep_buffer[1], precision(1e-16))
 
             nrm2 = error_norm(error, state, state_prev)
-            # A non-finite norm rejects at min gain, not clamp's max.
+            # Cap non-finite norms so clamp selects min_step_shrink
+            # instead of dropping NaN to max_step_growth.
             nrm2 = cuda.selp(nrm2 <= typed_large, nrm2, typed_large)
 
             accept = nrm2 <= typed_one
@@ -242,14 +245,14 @@ class GustafssonController(BaseAdaptiveStepController):
                 )
                 gain = cuda.selp(within_deadband, typed_one, gain)
 
-            # Rejected steps retry with the basic gain alone.
+            # On a rejected step, shrink using the basic gain alone.
             gain_reject = clamp(gain_basic, min_step_shrink, max_step_growth)
             gain = cuda.selp(accept, gain, gain_reject)
 
-            # A truncated step's error norm carries no step-size
-            # info: on accept, freeze dt and report success. History
-            # commits only after ordinary accepted steps, so rejected
-            # or truncated attempts never overwrite it.
+            # When the loop truncates a step onto an output boundary
+            # and accepts it, keep dt unchanged and report success.
+            # Update the error history only after ordinary accepted
+            # steps so rejected or truncated attempts leave it intact.
             freeze = accept and truncated
             commit_history = accept and not truncated
             dt_new_raw = current_dt * gain

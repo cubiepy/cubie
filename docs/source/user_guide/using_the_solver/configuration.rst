@@ -187,10 +187,10 @@ change them.
     setting ``step_controller``, cubie picks the simplest of ``i``,
     ``pi`` and ``pid`` that uses it.
 
-    - Defaults: tuned per controller. For ``i``, cubie uses
-      ``integral_gain=1.0``. For ``pi`` and ``pid``, cubie uses
+    - Defaults: cubie chooses gains tuned for your algorithm and
+      controller (typically ``integral_gain=1.0`` for ``"i"``, and
       ``integral_gain=0.3``, ``proportional_gain=0.4`` and
-      ``derivative_gain=0.0``.
+      ``derivative_gain=0.0`` for ``"pi"`` and ``"pid"``).
 
 **filter_coefficients** — the exponents of the step law.
     You can pass a ``(beta1, beta2, beta3)`` triple for the step law

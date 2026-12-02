@@ -93,15 +93,16 @@ def get_controller(
     precision
         Floating-point dtype used when compiling the controller.
     settings
-        Mapping of step-control keyword arguments. Must include
+        Mapping of step-control keyword arguments. Pass
         ``"step_controller"`` (``"fixed"``, ``"i"``, ``"pi"``,
-        ``"pid"`` or ``"gustafsson"``). Any ``kwargs`` override entries
-        in ``settings``.
+        ``"pid"`` or ``"gustafsson"``) in ``settings`` or ``kwargs``.
+        When you pass a key in both, cubie uses the value from
+        ``kwargs``.
     warn_on_unused
         Reserved flag accepted for interface compatibility.
     **kwargs
-        Additional keyword arguments that override entries in
-        ``settings``.
+        Additional step-control keyword arguments. When you also pass a
+        key in ``settings``, cubie uses the value given here.
 
     Returns
     -------

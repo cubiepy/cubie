@@ -58,7 +58,7 @@ class PIDStepControlConfig(PIStepControlConfig):
     ----------
     derivative_gain
         Gain damping rapid changes in the error ratio across two
-        previous steps. Accepts a float or a callable of algorithm
+        previous steps. You can pass a float or a callable of algorithm
         order. Cubie divides this gain by ``algorithm_order + 1`` at
         build time. Defaults to ``0.0``.
     """
@@ -78,9 +78,9 @@ class PIDStepControlConfig(PIStepControlConfig):
 class AdaptivePIDController(BaseAdaptiveStepController):
     """Proportional--integral--derivative adaptive step-size controller.
 
-    Uses the current and two previous accepted error ratios to damp
-    sharp step-size oscillations. Select this controller with
-    ``step_controller="pid"``.
+    Cubie uses the current and two previous accepted error ratios to
+    damp sharp step-size oscillations. You can select this controller
+    with ``step_controller="pid"``.
     """
 
     _config_class = PIDStepControlConfig
@@ -204,8 +204,8 @@ class AdaptivePIDController(BaseAdaptiveStepController):
                 Previous state vector.
             error : device array
                 Estimated local error vector.
-            niters : device array
-                Iteration counters from the integrator loop.
+            niters : int32
+                Newton iteration count for the current step.
             truncated : bool
                 True when the loop forced the step onto an output
                 boundary.
@@ -219,7 +219,8 @@ class AdaptivePIDController(BaseAdaptiveStepController):
             Returns
             -------
             int32
-                Non-zero when the step is rejected at the minimum size.
+                ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the
+                proposed step falls at or below ``dt_min``.
             """
             timestep_buffer = alloc_timestep_buffer(
                 shared_scratch, persistent_local
@@ -250,14 +251,14 @@ class AdaptivePIDController(BaseAdaptiveStepController):
                 )
                 gain = cuda.selp(within_deadband, typed_one, gain)
 
-            # Rejected steps retry on the current error alone.
+            # On a rejected step, shrink using the current error alone.
             gain_reject = max(min_step_shrink, safety * gain_current)
             gain = cuda.selp(accept, gain, gain_reject)
 
-            # A truncated step's error norm carries no step-size
-            # info: on accept, freeze dt and report success. History
-            # commits only after ordinary accepted steps, so rejected
-            # or truncated attempts never overwrite it.
+            # When the loop truncates a step onto an output boundary
+            # and accepts it, keep dt unchanged and report success.
+            # Update the error history only after ordinary accepted
+            # steps so rejected or truncated attempts leave it intact.
             freeze = accept and truncated
             commit_history = accept and not truncated
             dt_new_raw = dt[0] * gain

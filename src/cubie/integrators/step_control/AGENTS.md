@@ -55,7 +55,7 @@ history at `1e-16` and uses its basic gain directly.
 ## Controller specifics
 - Step bounds are plain config fields with `DEFAULT_*` defaults. The config raises
   `ValueError` when the bounds contradict each other.
-- An adaptive controller leaves `dt` as `None` when the user passes none.
+- An adaptive controller leaves `dt` as `None` when the caller passes `dt=None`.
   `default_starting_step(dt_min, dt_max)` returns the geometric mean of `dt_min` and
   `dt_max`, which `DAEInitialiser` uses in `"shampine"` mode and `StartingStepEstimator`
   (`../starting_step.py`) uses as its fallback guess when the initial state or derivative

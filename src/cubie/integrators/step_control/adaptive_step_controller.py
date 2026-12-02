@@ -147,8 +147,8 @@ class AdaptiveStepControlConfig(BaseStepControllerConfig):
     n_states
         Number of state variables controlled per step.
     dt
-        Optional initial step size. Leave ``None`` so cubie estimates a
-        starting step for each run.
+        Optional initial step size. When you leave ``dt`` as ``None``,
+        cubie estimates a starting step for each run.
     dt_min
         Minimum allowed step size. Defaults to :data:`DEFAULT_DT_MIN`.
     dt_max
@@ -298,8 +298,9 @@ class AdaptiveStepControlConfig(BaseStepControllerConfig):
 class BaseAdaptiveStepController(BaseStepController):
     """Abstract base class for adaptive step-size controllers.
 
-    Manages the :class:`~cubie.integrators.norms.TwoRefMaskedScaledNorm`
-    error norm and forwards shared adaptive bounds and tolerances to
+    This base class creates and updates the
+    :class:`~cubie.integrators.norms.TwoRefMaskedScaledNorm` error norm
+    and forwards shared adaptive bounds and tolerances to
     :meth:`build_controller`.
     """
 
@@ -319,8 +320,8 @@ class BaseAdaptiveStepController(BaseStepController):
         precision
             Floating-point dtype used for controller calculations.
         dt
-            Optional initial step size. Leave ``None`` so cubie
-            estimates a starting step for each run.
+            Optional initial step size. When you leave ``dt`` as
+            ``None``, cubie estimates a starting step for each run.
         n_states
             Number of state variables controlled per step.
         **kwargs

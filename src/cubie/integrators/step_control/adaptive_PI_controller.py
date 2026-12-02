@@ -54,13 +54,13 @@ class PIStepControlConfig(IStepControlConfig):
     Parameters
     ----------
     integral_gain
-        Gain applied to the current step's error ratio. Accepts a float
-        or a callable of algorithm order. Defaults to ``0.3``.
+        Gain applied to the current step's error ratio. You can pass a
+        float or a callable of algorithm order. Defaults to ``0.3``.
     proportional_gain
         Gain applied to the change in error ratio since the previous
-        step. Accepts a float or a callable of algorithm order. Cubie
-        divides each gain by ``algorithm_order + 1`` at build time.
-        Defaults to ``0.4``.
+        step. You can pass a float or a callable of algorithm order.
+        Cubie divides each gain by ``algorithm_order + 1`` at build
+        time. Defaults to ``0.4``.
     """
 
     _integral_gain: Any = field(default=0.3, converter=gain_converter)
@@ -79,9 +79,9 @@ class PIStepControlConfig(IStepControlConfig):
 class AdaptivePIController(BaseAdaptiveStepController):
     """Proportional--integral adaptive step-size controller.
 
-    Uses both the current and previous accepted error ratios to smooth
-    step-size changes across steps. Select this controller with
-    ``step_controller="pi"``.
+    Cubie uses both the current and previous accepted error ratios to
+    smooth step-size changes across steps. You can select this
+    controller with ``step_controller="pi"``.
     """
 
     _config_class = PIStepControlConfig
@@ -193,8 +193,8 @@ class AdaptivePIController(BaseAdaptiveStepController):
                 Previous state vector.
             error : device array
                 Estimated local error vector.
-            niters : device array
-                Iteration counters from the integrator loop.
+            niters : int32
+                Newton iteration count for the current step.
             truncated : bool
                 True when the loop forced the step onto an output
                 boundary.
@@ -208,7 +208,8 @@ class AdaptivePIController(BaseAdaptiveStepController):
             Returns
             -------
             int32
-                Non-zero when the step is rejected at the minimum size.
+                ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the
+                proposed step falls at or below ``dt_min``.
             """
             timestep_buffer = alloc_timestep_buffer(
                 shared_scratch, persistent_local
@@ -220,7 +221,7 @@ class AdaptivePIController(BaseAdaptiveStepController):
             accept_out[0] = int32(1) if accept else int32(0)
 
             gain_current = precision(nrm2 ** (-expo1))
-            # Handle uninitialized err_prev by using current error as fallback
+            # Fall back to the current error when err_prev is unset.
             err_source = err_prev if err_prev > typed_zero else nrm2
             gain_history = precision(err_source ** (-expo2))
             gain_new = safety * gain_current * gain_history
@@ -231,14 +232,14 @@ class AdaptivePIController(BaseAdaptiveStepController):
                 )
                 gain = cuda.selp(within_deadband, typed_one, gain)
 
-            # Rejected steps retry on the current error alone.
+            # On a rejected step, shrink using the current error alone.
             gain_reject = max(min_step_shrink, safety * gain_current)
             gain = cuda.selp(accept, gain, gain_reject)
 
-            # A truncated step's error norm carries no step-size
-            # info: on accept, freeze dt and report success. History
-            # commits only after ordinary accepted steps, so rejected
-            # or truncated attempts never overwrite it.
+            # When the loop truncates a step onto an output boundary
+            # and accepts it, keep dt unchanged and report success.
+            # Update the error history only after ordinary accepted
+            # steps so rejected or truncated attempts leave it intact.
             freeze = accept and truncated
             commit_history = accept and not truncated
             dt_new_raw = dt[0] * gain
