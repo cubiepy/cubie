@@ -299,8 +299,8 @@ builds combined representations (<a class="reference internal" href="#cubie.batc
 access.</p>
 <p>Cubie keeps each buffer intact while you hold the result or any
 array or view extracted from it, and reuses unreferenced buffers on
-its next run. Disk-backed (spilled) buffers release their files on
-<a class="reference internal" href="#cubie.batchsolving.solveresult.SolveResult.close" title="cubie.batchsolving.solveresult.SolveResult.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a>, context exit, or collection.</p>
+its next run. For disk-backed (spilled) results, cubie releases the
+spill files on <a class="reference internal" href="#cubie.batchsolving.solveresult.SolveResult.close" title="cubie.batchsolving.solveresult.SolveResult.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a>, context exit, or collection.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

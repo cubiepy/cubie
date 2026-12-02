@@ -937,8 +937,9 @@
 <span class="sd">        **kwargs</span>
 <span class="sd">            Additional options forwarded to :meth:`update`. See</span>
 <span class="sd">            :doc:`/user_guide/using_the_solver/configuration` for all</span>
-<span class="sd">            options. Any system parameters passed as keyword arguments</span>
-<span class="sd">            raise ``KeyError``. Pass them in ``parameters`` instead.</span>
+<span class="sd">            options. If you pass a system parameter as a keyword</span>
+<span class="sd">            argument, cubie raises ``KeyError``. Pass system parameters</span>
+<span class="sd">            in ``parameters`` instead.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -948,9 +949,10 @@
 <span class="sd">            hold the result or any array or view extracted from it, and</span>
 <span class="sd">            reuses unreferenced buffers on its next run. ``as_numpy``,</span>
 <span class="sd">            ``as_numpy_per_summary``, and ``as_pandas`` build RAM</span>
-<span class="sd">            copies on demand, and disk-backed results release their</span>
-<span class="sd">            spill files on ``close()`` or context exit. Cubie returns a</span>
-<span class="sd">            ``DeviceSolveResult`` when ``on_device`` is ``True``.</span>
+<span class="sd">            copies on demand, and cubie releases the spill files of</span>
+<span class="sd">            disk-backed results on ``close()`` or context exit. Cubie</span>
+<span class="sd">            returns a ``DeviceSolveResult`` when ``on_device`` is</span>
+<span class="sd">            ``True``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -972,7 +974,8 @@
 <span class="sd">        When ``on_device=True``, cubie returns without synchronizing.</span>
 <span class="sd">        You can read the buffer contents once you synchronize the</span>
 <span class="sd">        returned stream, and the next ``solve()`` on this solver</span>
-<span class="sd">        overwrites them. A chunked run raises ``ValueError``.</span>
+<span class="sd">        overwrites them. If the batch requires chunking, cubie raises</span>
+<span class="sd">        ``ValueError``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">drivers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">kwargs</span><span class="p">[</span><span class="s2">"drivers"</span><span class="p">]</span> <span class="o">=</span> <span class="n">drivers</span>

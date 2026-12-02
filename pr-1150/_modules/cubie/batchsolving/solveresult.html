@@ -302,9 +302,9 @@
 <span class="sd">A :class:`SolveResult` takes ownership of the host buffers the solve</span>
 <span class="sd">wrote without copying them. Cubie keeps each buffer intact while you</span>
 <span class="sd">hold the result or any array or view extracted from it, and reuses</span>
-<span class="sd">unreferenced buffers on the next solve. Disk-backed (spilled) results</span>
-<span class="sd">release their files on :meth:`SolveResult.close`, on context-manager</span>
-<span class="sd">exit, or at garbage collection.</span>
+<span class="sd">unreferenced buffers on the next solve. For disk-backed (spilled)</span>
+<span class="sd">results, cubie releases the spill files on :meth:`SolveResult.close`,</span>
+<span class="sd">on context-manager exit, or at garbage collection.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -529,8 +529,8 @@
 
 <span class="sd">    Cubie keeps each buffer intact while you hold the result or any</span>
 <span class="sd">    array or view extracted from it, and reuses unreferenced buffers on</span>
-<span class="sd">    its next run. Disk-backed (spilled) buffers release their files on</span>
-<span class="sd">    :meth:`close`, context exit, or collection.</span>
+<span class="sd">    its next run. For disk-backed (spilled) results, cubie releases the</span>
+<span class="sd">    spill files on :meth:`close`, context exit, or collection.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

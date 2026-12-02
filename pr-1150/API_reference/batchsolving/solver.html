@@ -1023,8 +1023,9 @@ the solve runs faster. When <code class="docutils literal notranslate"><span cla
 the GPU parameter array instead.</p></li>
 <li><p><strong>**kwargs</strong> – Additional options forwarded to <a class="reference internal" href="#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>. See
 <a class="reference internal" href="../../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a> for all
-options. Any system parameters passed as keyword arguments
-raise <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>. Pass them in <code class="docutils literal notranslate"><span class="pre">parameters</span></code> instead.</p></li>
+options. If you pass a system parameter as a keyword
+argument, cubie raises <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>. Pass system parameters
+in <code class="docutils literal notranslate"><span class="pre">parameters</span></code> instead.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1033,9 +1034,10 @@ without copying. Cubie keeps each buffer intact while you
 hold the result or any array or view extracted from it, and
 reuses unreferenced buffers on its next run. <code class="docutils literal notranslate"><span class="pre">as_numpy</span></code>,
 <code class="docutils literal notranslate"><span class="pre">as_numpy_per_summary</span></code>, and <code class="docutils literal notranslate"><span class="pre">as_pandas</span></code> build RAM
-copies on demand, and disk-backed results release their
-spill files on <code class="docutils literal notranslate"><span class="pre">close()</span></code> or context exit. Cubie returns a
-<code class="docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code> when <code class="docutils literal notranslate"><span class="pre">on_device</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+copies on demand, and cubie releases the spill files of
+disk-backed results on <code class="docutils literal notranslate"><span class="pre">close()</span></code> or context exit. Cubie
+returns a <code class="docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code> when <code class="docutils literal notranslate"><span class="pre">on_device</span></code> is
+<code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult">SolveResult</a> or DeviceSolveResult</p>
@@ -1059,7 +1061,8 @@ splits arrays along the run axis automatically.</p>
 <p>When <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>, cubie returns without synchronizing.
 You can read the buffer contents once you synchronize the
 returned stream, and the next <code class="docutils literal notranslate"><span class="pre">solve()</span></code> on this solver
-overwrites them. A chunked run raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+overwrites them. If the batch requires chunking, cubie raises
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
