@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration.html">Calibration</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="system_interface.html">SystemInterface</a></li>
@@ -357,6 +359,56 @@ two blocks under natural occupancy for local frames.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="cubie.batchsolving.optimize.default_launch">
+<span class="sig-prename descclassname"><span class="pre">cubie.batchsolving.optimize.</span></span><span class="sig-name descname"><span class="pre">default_launch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shapes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">sass_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">hardware</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DeviceHardware</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/optimize.html#default_launch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.optimize.default_launch" title="Link to this definition"></a></dt>
+<dd><p>Return the <code class="docutils literal notranslate"><span class="pre">(blocksize,</span> <span class="pre">resident_blocks)</span></code> of an untimed launch.</p>
+<p>For a kernel larger than the instruction cache, return the launch
+within the occupancy tie band that puts a block on the most SMs,
+and the largest block among those. For a smaller kernel, return
+the launch with the most resident threads, and the smaller block
+on a tie.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>shapes</strong> – Blocks per SM the driver fits at each launchable block size.</p></li>
+<li><p><strong>frame</strong> – Local memory per thread in bytes.</p></li>
+<li><p><strong>sass_bytes</strong> – Machine-code size of the kernel.</p></li>
+<li><p><strong>hardware</strong> – The device’s L2 size, SM count and instruction cache.</p></li>
+<li><p><strong>runs</strong> – Runs in the launch; <code class="docutils literal notranslate"><span class="pre">None</span></code> counts every SM as filled.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The block size and blocks per SM to launch.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubie.batchsolving.optimize.resident_blocks_within_l2">
+<span class="sig-prename descclassname"><span class="pre">cubie.batchsolving.optimize.</span></span><span class="sig-name descname"><span class="pre">resident_blocks_within_l2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">blocksize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">natural</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">hardware</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DeviceHardware</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/optimize.html#resident_blocks_within_l2"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.optimize.resident_blocks_within_l2" title="Link to this definition"></a></dt>
+<dd><p>Return the most blocks per SM whose local memory fits in L2.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>frame</strong> – Local memory per thread in bytes.</p></li>
+<li><p><strong>blocksize</strong> – Threads per block.</p></li>
+<li><p><strong>natural</strong> – Blocks per SM the driver fits at this launch shape.</p></li>
+<li><p><strong>hardware</strong> – The device’s L2 size and SM count.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The cut count; <code class="docutils literal notranslate"><span class="pre">natural</span></code> for a small frame or when none fits.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="cubie.batchsolving.optimize.apply_launch">
 <span class="sig-prename descclassname"><span class="pre">cubie.batchsolving.optimize.</span></span><span class="sig-name descname"><span class="pre">apply_launch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">launch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">LaunchResult</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/optimize.html#apply_launch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.optimize.apply_launch" title="Link to this definition"></a></dt>
 <dd><p>Apply a launch’s settings, block size and residency to <code class="docutils literal notranslate"><span class="pre">parent</span></code>.</p>
@@ -381,7 +433,8 @@ two blocks under natural occupancy for local frames.</p>
 <li><p><strong>launches</strong> (<em>List</em><em>[</em><em>cubie.batchsolving.optimize.LaunchResult</em><em>]</em>) – Every launch measured, in run order.</p></li>
 <li><p><strong>best</strong> (<em>cubie.batchsolving.optimize.LaunchResult</em><em> | </em><em>None</em>) – Fastest launch of the top success tier, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when
 nothing was timed.</p></li>
-<li><p><strong>applied_settings</strong> (<em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Any</em><em>]</em>) – Settings applied to the calling solver, empty when none.</p></li>
+<li><p><strong>applied_settings</strong> (<em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Any</em><em>]</em>) – Settings applied to the calling solver, or an empty dict when
+nothing was applied.</p></li>
 <li><p><strong>runs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Trajectories each timed solve integrated.</p></li>
 <li><p><strong>duration</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Integration time each timed solve ran.</p></li>
 </ul>
@@ -441,7 +494,8 @@ nothing was timed.</p></li>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>settings</strong> (<em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Any</em><em>]</em>) – The candidate’s unroll and placement settings.</p></li>
 <li><p><strong>blocksize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Threads per block; <code class="docutils literal notranslate"><span class="pre">None</span></code> for a rejected candidate.</p></li>
-<li><p><strong>resident_blocks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Blocks per SM held resident; <code class="docutils literal notranslate"><span class="pre">None</span></code> = the default residency.</p></li>
+<li><p><strong>resident_blocks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Blocks per SM held resident; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the default
+residency.</p></li>
 <li><p><strong>blocks_per_sm</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Resident blocks per SM the driver reported.</p></li>
 <li><p><strong>times_ms</strong> (<em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>...</em><em>]</em>) – Timed solve times in milliseconds.</p></li>
 <li><p><strong>failures</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Runs with a nonzero status code.</p></li>

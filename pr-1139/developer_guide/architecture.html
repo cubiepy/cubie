@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -278,73 +280,80 @@
              
   <section id="architecture-overview">
 <h1>Architecture Overview<a class="headerlink" href="#architecture-overview" title="Link to this heading"></a></h1>
-<p>This page describes CuBIE’s internal design patterns.  Understanding
-these is essential for contributing new algorithms, metrics, or other
-components.</p>
+<p>This page describes cubie’s internal design patterns so you can add new
+algorithms, metrics, or other components cleanly.</p>
 <section id="component-ownership-tree">
 <h2>Component Ownership Tree<a class="headerlink" href="#component-ownership-tree" title="Link to this heading"></a></h2>
-<p>A typical solve involves the following hierarchy:</p>
+<p>When you construct a <a class="reference internal" href="../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>, cubie
+builds the following ownership hierarchy:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Solver
-└── BatchSolverKernel
-    └── SingleIntegratorRun
-        ├── IVPLoop
-        ├── OutputFunctions
-        ├── Algorithm step (e.g. ERKStep, FIRKStep)
-        ├── Step controller (fixed, I, PI, PID, Gustafsson)
-        ├── DAEInitialiser
-        └── StartingStepEstimator
+├── SystemInterface
+├── BatchInputHandler
+└── BatchSolverKernel  (CUDAFactory)
+    ├── ArrayInterpolator  (CUDAFactory)
+    ├── InputArrays / OutputArrays
+    └── SingleIntegratorRun  (CUDAFactory)
+        ├── IVPLoop  (CUDAFactory)
+        ├── OutputFunctions  (CUDAFactory)
+        ├── Algorithm step (e.g. ERKStep, FIRKStep)  (CUDAFactory)
+        ├── Controller (I, PI, PID, Gustafsson, fixed)  (CUDAFactory)
+        ├── DAEInitialiser  (CUDAFactory)
+        └── StartingStepEstimator  (CUDAFactory)
 </pre></div>
 </div>
-<p><a class="reference internal" href="../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> coordinates each batch solve on
-the host.
-<a class="reference internal" href="../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel"><code class="xref py py-class docutils literal notranslate"><span class="pre">BatchSolverKernel</span></code></a> and every
-component beneath it inherit from <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code>
-and compile CUDA device functions.</p>
+<p><a class="reference internal" href="../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> is the plain Python entry
+point that resolves user settings, builds input grids and returns
+results. Every CUDA-generating component beneath it subclasses
+<code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code>.</p>
 </section>
 <section id="the-cudafactory-lifecycle">
 <h2>The CUDAFactory Lifecycle<a class="headerlink" href="#the-cudafactory-lifecycle" title="Link to this heading"></a></h2>
-<p>Every CUDA-generating component follows the same pattern:</p>
+<p>When you implement a CUDA-generating component, follow this four-step
+lifecycle:</p>
 <ol class="arabic simple">
-<li><p><strong>Configuration.</strong>  An <code class="docutils literal notranslate"><span class="pre">attrs</span></code>-based config class
-(subclass of <code class="docutils literal notranslate"><span class="pre">CUDAFactoryConfig</span></code>) holds compile-time settings.
-The config is set via <code class="docutils literal notranslate"><span class="pre">setup_compile_settings()</span></code>.</p></li>
-<li><p><strong>Build.</strong>  The <code class="docutils literal notranslate"><span class="pre">build()</span></code> method generates and returns compiled
-device functions.  Subclasses override this method.</p></li>
-<li><p><strong>Cache.</strong>  The result of <code class="docutils literal notranslate"><span class="pre">build()</span></code> is cached.  Subsequent accesses
-via the <code class="docutils literal notranslate"><span class="pre">device_function</span></code> property return the cached result without
-rebuilding.</p></li>
-<li><p><strong>Invalidation.</strong>  When <code class="docutils literal notranslate"><span class="pre">update_compile_settings()</span></code> is called with
-changed values, the cache is invalidated and the next property access
-triggers a rebuild.</p></li>
+<li><p><strong>Configuration.</strong> Define an <code class="docutils literal notranslate"><span class="pre">attrs</span></code>-based config class
+(subclassing <code class="docutils literal notranslate"><span class="pre">CUDAFactoryConfig</span></code>) that holds compile-time settings,
+and register it with <code class="docutils literal notranslate"><span class="pre">setup_compile_settings()</span></code>.</p></li>
+<li><p><strong>Build.</strong> Override <code class="docutils literal notranslate"><span class="pre">build()</span></code> to generate and return the compiled
+device functions (or cache object).</p></li>
+<li><p><strong>Cache.</strong> Read compiled functions through cached properties (such as
+<code class="docutils literal notranslate"><span class="pre">device_function</span></code> or <code class="docutils literal notranslate"><span class="pre">kernel</span></code>) rather than calling <code class="docutils literal notranslate"><span class="pre">build()</span></code>
+yourself; the base factory caches the build result automatically.</p></li>
+<li><p><strong>Invalidation.</strong> When you call <code class="docutils literal notranslate"><span class="pre">update_compile_settings()</span></code> with
+changed values, cubie invalidates the cache so the next property
+access rebuilds it.</p></li>
 </ol>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
-<p>Never call <code class="docutils literal notranslate"><span class="pre">build()</span></code> directly.  Always access compiled functions
-through properties (e.g. <code class="docutils literal notranslate"><span class="pre">device_function</span></code>), which handle caching.</p>
+<p>Never call <code class="docutils literal notranslate"><span class="pre">build()</span></code> directly. Always access compiled functions
+through cached properties (such as <code class="docutils literal notranslate"><span class="pre">device_function</span></code>), which handle
+caching.</p>
 </div>
 </section>
 <section id="config-hashing-and-change-detection">
 <h2>Config Hashing and Change Detection<a class="headerlink" href="#config-hashing-and-change-detection" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">_CubieConfigBase</span></code> provides <code class="docutils literal notranslate"><span class="pre">values_hash</span></code> (a hex digest of the frozen
-config) and <code class="docutils literal notranslate"><span class="pre">values_tuple</span></code> for comparison.  <code class="docutils literal notranslate"><span class="pre">update()</span></code> returns two
-sets: the names of fields that were <em>requested</em> to change and those that
-<em>actually</em> changed.  Only actual changes invalidate the cache.</p>
+<p><code class="docutils literal notranslate"><span class="pre">_CubieConfigBase</span></code> exposes <code class="docutils literal notranslate"><span class="pre">values_hash</span></code> (a hex digest of the
+compile-critical fields) and <code class="docutils literal notranslate"><span class="pre">values_tuple</span></code> for comparison. When you
+call <code class="docutils literal notranslate"><span class="pre">update()</span></code>, cubie returns the names of recognised fields and
+invalidates the build cache only when a compile-critical value actually
+changes.</p>
 </section>
 <section id="multipleinstancecudafactory">
 <h2><code class="docutils literal notranslate"><span class="pre">MultipleInstanceCUDAFactory</span></code><a class="headerlink" href="#multipleinstancecudafactory" title="Link to this heading"></a></h2>
-<p>Some components appear multiple times in the tree (e.g. one algorithm
-step per stage in a multi-stage method).  <code class="docutils literal notranslate"><span class="pre">MultipleInstanceCUDAFactory</span></code>
-manages a collection of identically-typed factories distinguished by a
-prefix string, so their buffers and settings don’t collide.</p>
+<p>When a component appears more than once in the tree (for example,
+several linear solvers inside one step), subclass
+<code class="docutils literal notranslate"><span class="pre">MultipleInstanceCUDAFactory</span></code> so each instance gets a distinct prefix
+and its buffers and settings don’t collide.</p>
 </section>
 <section id="attrs-conventions">
 <h2>Attrs Conventions<a class="headerlink" href="#attrs-conventions" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Float attributes are stored with an underscore prefix (e.g. <code class="docutils literal notranslate"><span class="pre">_atol</span></code>)
-and exposed via a property that casts through <code class="docutils literal notranslate"><span class="pre">self.precision</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">__init__</span></code> signatures use the <em>public</em> name (no underscore).</p></li>
-<li><p>Validators from <code class="docutils literal notranslate"><span class="pre">cubie._utils</span></code> accept both Python floats and NumPy
-scalar dtypes.</p></li>
+<li><p>Store float attributes with an underscore prefix (for example,
+<code class="docutils literal notranslate"><span class="pre">_atol</span></code>) and expose them through a property that casts to
+<code class="docutils literal notranslate"><span class="pre">self.precision</span></code>.</p></li>
+<li><p>Use the public name (no underscore) in <code class="docutils literal notranslate"><span class="pre">__init__</span></code> signatures.</p></li>
+<li><p>Use validators from <code class="docutils literal notranslate"><span class="pre">cubie._utils</span></code> so fields accept both Python
+floats and NumPy scalar dtypes.</p></li>
 <li><p>Never add <code class="docutils literal notranslate"><span class="pre">alias</span></code> to underscored fields.</p></li>
 </ul>
 </section>

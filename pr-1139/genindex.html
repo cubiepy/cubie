@@ -93,9 +93,11 @@
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -1025,6 +1027,10 @@
       </ul></li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.coefficients_shape">coefficients_shape (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 </li>
+      <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.combinatorial_grid">combinatorial_grid() (in module cubie.batchsolving.BatchInputHandler)</a>
+</li>
+      <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.combine_grids">combine_grids() (in module cubie.batchsolving.BatchInputHandler)</a>
+</li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.compile">compile() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 
       <ul>
@@ -1177,6 +1183,8 @@
         <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.State.default">(cubie.odesystems.variables.State attribute)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/batchsolving/optimize.html#cubie.batchsolving.optimize.default_launch">default_launch() (in module cubie.batchsolving.optimize)</a>
+</li>
       <li><a href="API_reference/memory/default_memmgr.html#cubie.memory.default_memmgr">default_memmgr (in module cubie.memory)</a>
 </li>
       <li><a href="API_reference/batchsolving/managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.default_shape">default_shape (cubie.batchsolving.arrays.BaseArrayManager.ManagedArray attribute)</a>
@@ -1551,6 +1559,8 @@
 </li>
       <li><a href="API_reference/integrators/algorithms/explicit_step_config.html#cubie.integrators.algorithms.ExplicitStepConfig">ExplicitStepConfig (class in cubie.integrators.algorithms)</a>
 </li>
+      <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.extend_grid_to_array">extend_grid_to_array() (in module cubie.batchsolving.BatchInputHandler)</a>
+</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/extrema.html#cubie.outputhandling.summarymetrics.extrema.Extrema">Extrema (class in cubie.outputhandling.summarymetrics.extrema)</a>
 </li>
   </ul></td>
@@ -1668,6 +1678,8 @@
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html#cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau.gamma">gamma (cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau attribute)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html#cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau.gamma_stages">gamma_stages (cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau attribute)</a>
+</li>
+      <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.generate_grid">generate_grid() (in module cubie.batchsolving.BatchInputHandler)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep">GenericRosenbrockWStep (class in cubie.integrators.algorithms)</a>
 </li>
@@ -2808,6 +2820,8 @@
       </ul></li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.resident_blocks">resident_blocks (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel attribute)</a>
 </li>
+      <li><a href="API_reference/batchsolving/optimize.html#cubie.batchsolving.optimize.resident_blocks_within_l2">resident_blocks_within_l2() (in module cubie.batchsolving.optimize)</a>
+</li>
       <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiserConfig.residual_fn">residual_fn (cubie.integrators.dae_initialiser.DAEInitialiserConfig attribute)</a>
 
       <ul>
@@ -3636,6 +3650,8 @@
 <h2 id="U">U</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.unique_cartesian_product">unique_cartesian_product() (in module cubie.batchsolving.BatchInputHandler)</a>
+</li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.Variable.unit">unit (cubie.odesystems.variables.Variable attribute)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.unit_modifications">unit_modifications() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
@@ -3664,10 +3680,10 @@
       </ul></li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update_functions">update_functions() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
-      <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update_host_arrays">update_host_arrays() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update_host_arrays">update_host_arrays() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
+</li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update_memory_settings">update_memory_settings() (cubie.batchsolving.solver.Solver method)</a>
 </li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update_sizes">update_sizes() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
@@ -3715,6 +3731,8 @@
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.Variable">Variable (class in cubie.odesystems.variables)</a>
 </li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet">VariableSet (class in cubie.odesystems.variables)</a>
+</li>
+      <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.verbatim_grid">verbatim_grid() (in module cubie.batchsolving.BatchInputHandler)</a>
 </li>
   </ul></td>
 </tr></table>

@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -279,45 +281,74 @@
              
   <section id="gpu-memory-management">
 <h1>GPU Memory Management<a class="headerlink" href="#gpu-memory-management" title="Link to this heading"></a></h1>
-<p>CuBIE manages GPU memory (VRAM) automatically, but understanding the
-available options lets you run larger batches and avoid out-of-memory
-errors.</p>
+<p>Cubie manages GPU memory (VRAM) automatically, so you rarely need to
+configure it yourself. These options help when you share a GPU with
+other work or run several solvers side by side.</p>
 <section id="default-behaviour">
 <h2>Default Behaviour<a class="headerlink" href="#default-behaviour" title="Link to this heading"></a></h2>
-<p>A solver keeps its device and pinned host buffers between calls to
-<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>. A batch of the same
-size or smaller reuses them; a larger batch replaces them. Closing the
-solver returns its memory to the device and the operating system.</p>
-<p>When you pass device arrays and <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code> in a loop, write
-each batch into the same arrays with <code class="docutils literal notranslate"><span class="pre">copy_to_device</span></code> rather than
-allocating new ones: freeing a Numba device array waits for all work
-on the GPU.</p>
+<p>A <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> keeps its GPU buffers between calls to
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> and reuses them for
+batches of the same size or smaller. When you finish with a solver, call
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.close" title="cubie.batchsolving.solver.Solver.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> (or use the solver in a
+<code class="docutils literal notranslate"><span class="pre">with</span></code> block) to return its GPU and host memory immediately.</p>
+<p>When you pass device arrays with <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code> in a loop, write
+each new batch into the same device arrays with <code class="docutils literal notranslate"><span class="pre">copy_to_device</span></code>
+rather than allocating fresh arrays each iteration, because freeing a
+Numba device array waits for all work on the GPU.</p>
 </section>
 <section id="vram-limits">
 <h2>VRAM Limits<a class="headerlink" href="#vram-limits" title="Link to this heading"></a></h2>
-<p>CuBIE estimates the available VRAM and sizes the batch accordingly.  You
-can override the proportion of VRAM that CuBIE is allowed to use:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">solver</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"dormand-prince-54"</span><span class="p">,</span>
-                    <span class="n">memory_settings</span><span class="o">=</span><span class="p">{</span><span class="s2">"mem_proportion"</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">})</span>
+<p>By default, cubie runs its memory manager in <code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code> mode: it
+checks how much VRAM is free and chunks a batch only when it doesn’t fit.
+If other processes share the GPU and you want to cap the share of VRAM
+a solver may use, switch the shared memory manager to <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode
+and set <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+
+<span class="n">LV</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    dx = a*x - b*x*y</span>
+<span class="sd">    dy = -c*y + d*x*y</span>
+<span class="sd">    """</span><span class="p">,</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">},</span>
+    <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
+<span class="p">)</span>
+
+<span class="n">qb</span><span class="o">.</span><span class="n">default_memmgr</span><span class="o">.</span><span class="n">set_limit_mode</span><span class="p">(</span><span class="s2">"active"</span><span class="p">)</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">mem_proportion</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Set a lower proportion if other processes share the GPU.</p>
+<p>Calling <code class="docutils literal notranslate"><span class="pre">qb.default_memmgr.set_limit_mode(&quot;active&quot;)</span></code> affects every
+solver registered with <code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code>. In <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode, when
+you leave <code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code> (the default), cubie divides the
+remaining VRAM equally among every solver that doesn’t set its own
+proportion. If another solver needs VRAM while an older solver is idle,
+cubie frees the idle solver’s completed device buffers and reallocates
+them the next time that solver runs.</p>
 </section>
 <section id="automatic-chunking">
 <h2>Automatic Chunking<a class="headerlink" href="#automatic-chunking" title="Link to this heading"></a></h2>
-<p>When a batch is too large to fit in VRAM in one go, CuBIE automatically
-splits it into <em>chunks</em> and processes them sequentially.  The results are
-concatenated transparently—you always get a single
-<a class="reference internal" href="../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>.</p>
-<p>Chunking is triggered automatically when the estimated memory requirement
-exceeds the available VRAM.</p>
+<p>If your batch is too large to fit on the GPU at once, cubie splits it
+into smaller chunks along the run axis automatically, runs them in
+sequence, and combines the results into a single
+<a class="reference internal" href="../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>. If the combined
+host outputs are too large to fit comfortably in RAM, cubie backs them
+with temporary files in the cache directory; call
+<a class="reference internal" href="../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.close" title="cubie.batchsolving.solveresult.SolveResult.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> (or use the
+result in a <code class="docutils literal notranslate"><span class="pre">with</span></code> block) when you want to release those files
+immediately.</p>
 </section>
 <section id="stream-groups">
 <h2>Stream Groups<a class="headerlink" href="#stream-groups" title="Link to this heading"></a></h2>
-<p>For advanced use, CuBIE supports running multiple chunks concurrently on
-different CUDA streams via <em>stream groups</em>.  This can hide data-transfer
-latency behind compute.  Configure via
-<code class="docutils literal notranslate"><span class="pre">memory_settings={&quot;stream_group&quot;:</span> <span class="pre">...}</span></code> on the <code class="docutils literal notranslate"><span class="pre">Solver</span></code>.</p>
+<p>Cubie runs every solver in the same <code class="docutils literal notranslate"><span class="pre">stream_group</span></code> on a single CUDA
+stream, so their GPU work executes in order. By default, cubie places
+every solver in the <code class="docutils literal notranslate"><span class="pre">&quot;solver&quot;</span></code> group. If you run independent solvers
+that you want to overlap on the GPU, give them different
+<code class="docutils literal notranslate"><span class="pre">stream_group</span></code> names:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">solver_a</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">stream_group</span><span class="o">=</span><span class="s2">"group_a"</span><span class="p">)</span>
+<span class="n">solver_b</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">stream_group</span><span class="o">=</span><span class="s2">"group_b"</span><span class="p">)</span>
+</pre></div>
+</div>
 </section>
 </section>
 

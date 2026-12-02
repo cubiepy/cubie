@@ -97,9 +97,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -280,11 +282,11 @@
              
   <section id="batch-inputs">
 <h1>Batch Inputs<a class="headerlink" href="#batch-inputs" title="Link to this heading"></a></h1>
-<p>Each run is defined by the initial values of its states and its parameter values.
-You can provide these in a number of ways. All examples in this page
-will follow the same Lotka-Volterra system as the rest of the docs, defined
-here:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span>
+<p>Each run is defined by the initial values of its states and its parameter
+values. You can provide these in several ways. Every example on this page
+uses the Lotka–Volterra system defined here:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">Solver</span><span class="p">,</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
 
 <span class="n">LV</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -303,10 +305,7 @@ here:</p>
 <h3>Dicts<a class="headerlink" href="#dicts" title="Link to this heading"></a></h3>
 <p>The simplest way to give cubie your values is a dict for each input,
 keyed by name:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">Solver</span>
-
-<span class="n">solver</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">solver</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">)</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span>
     <span class="n">initial_values</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">100</span><span class="p">)},</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mi">100</span><span class="p">)},</span>
@@ -314,50 +313,54 @@ keyed by name:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Give a single value for anything that is the same in every run, and a list
-or array of values for anything you want to vary. If you’ve already given
-a default value when you created the system and you don’t want to modify it,
-you can leave it out, like <code class="docutils literal notranslate"><span class="pre">y</span></code> above. If we wanted to start all trajectories
-from the default state, or under default parameters, we could leave the whole
-<code class="docutils literal notranslate"><span class="pre">initial_values</span></code> or <code class="docutils literal notranslate"><span class="pre">parameters</span></code> arguments out completely. If you didn’t
-set defaults when you built the system, you can set them on the system with
-<code class="docutils literal notranslate"><span class="pre">system.set_default_parameters({&quot;a&quot;:</span> <span class="pre">0.2})</span></code> for parameters and
-<code class="docutils literal notranslate"><span class="pre">system.set_initial_values({&quot;y&quot;:</span> <span class="pre">0.3})</span></code> for states.</p>
-<p>If you include a single value for a parameter or initial value that
-is different to the default, the default doesn’t change. Cubie presumes
-that input arguments to <code class="docutils literal notranslate"><span class="pre">solve</span></code> are intended for that run only.</p>
+<p>You can give a single value for anything that stays the same across
+every run, and a list or array of values for anything you want to vary. If you already
+gave a default value when you created the system and don’t want to change
+it, you can leave it out, like <code class="docutils literal notranslate"><span class="pre">y</span></code> above. If you want to start every
+trajectory from the system’s defaults, you can omit <code class="docutils literal notranslate"><span class="pre">initial_values</span></code> or
+<code class="docutils literal notranslate"><span class="pre">parameters</span></code> completely. If you didn’t set defaults when you built the
+system, you can set them afterwards with
+<code class="docutils literal notranslate"><span class="pre">LV.set_default_parameters({&quot;a&quot;:</span> <span class="pre">0.2})</span></code> for parameters and
+<code class="docutils literal notranslate"><span class="pre">LV.set_initial_values({&quot;y&quot;:</span> <span class="pre">0.3})</span></code> for states.</p>
+<p>When you pass a single value for a parameter or initial state that
+differs from the default, cubie uses it for that solve only and leaves
+the system’s default unchanged.</p>
 </section>
 <section id="arrays">
 <h3>Arrays<a class="headerlink" href="#arrays" title="Link to this heading"></a></h3>
-<p>If you’re looking for something faster (by ~tens of ms per solve) or are
-generating values programmatically, you can pass arrays instead. Lay each
-array out as <code class="docutils literal notranslate"><span class="pre">(n_variables,</span> <span class="pre">n_runs)</span></code>, with its rows ordered by variable
-name. If the array is already in the same data type as <code class="docutils literal notranslate"><span class="pre">solver.precision</span></code>,
-cubie will do one less array copy internally.</p>
+<p>If you want to skip the overhead of building grids from dicts or are
+generating values programmatically, you can pass NumPy arrays instead.
+You lay out each array with shape <code class="docutils literal notranslate"><span class="pre">(n_variables,</span> <span class="pre">n_runs)</span></code> and its rows
+in alphabetical order by variable name. If you build the array with
+<code class="docutils literal notranslate"><span class="pre">dtype=solver.precision</span></code>, cubie uses it without converting its data
+type first.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>It may seem odd that the states array ends up in a different order
-than the one you gave. When we tear DAE systems, or only select a few
-outputs, name-ordering makes it easier to reconstruct and index the
-resulting system.</p>
+<p>Cubie sorts states and parameters alphabetically by name rather than
+keeping the order you declared them in, so variable indexing stays
+predictable when you tear a DAE or save a subset of variables.</p>
 </div>
-<p>When you pass a dict, cubie compiles every non-varying parameter
-directly into the GPU code to make it go faster. It does the same for an
-array (when every value in a row has the same value) under the default
-<code class="docutils literal notranslate"><span class="pre">fix_constant_parameters=True</span></code> argument. This will usually make the
-solve faster, but costs a few ms per solve call. To get around this, you
-can:</p>
+<p>When you pass a dict, cubie compiles every non-varying parameter directly
+into the GPU code so the solve runs faster. Under the default
+<code class="docutils literal notranslate"><span class="pre">fix_constant_parameters=True</span></code>, cubie does the same for a full-height
+parameter array by checking whether any row holds a single repeated
+value. Scanning rows takes a little time on the host, and changing a
+constant value recompiles the GPU code. You have two alternatives:</p>
 <ul class="simple">
-<li><p>Pass <code class="docutils literal notranslate"><span class="pre">fix_constant_parameters=False</span></code>. All parameters, even the constant
-ones, are part of the input array that gets passed to the GPU, and get loaded
-from memory before use. The GPU can usually hold fewer runs at once,
-and the solve goes a little slower.</p></li>
-<li><p>Tell the solver which parameters will be swept with
-<code class="docutils literal notranslate"><span class="pre">solver.set_swept_parameters(names)</span></code>, where names is a list of parameter names.
-After this you can pass an array with rows for those parameters only, saving
-both the scan for constant parameters and the cost of keeping them in memory.</p></li>
+<li><p>You can pass <code class="docutils literal notranslate"><span class="pre">fix_constant_parameters=False</span></code>. Cubie then treats every
+parameter as swept and skips the scan. Because cubie loads every
+parameter from GPU memory during the solve, it fits fewer runs on the
+GPU at once and runs slightly slower, but avoids recompiling when a
+single constant value changes between batches.</p></li>
+<li><p>You can tell the solver which parameters vary with
+<code class="docutils literal notranslate"><span class="pre">solver.set_swept_parameters(names)</span></code>, where <code class="docutils literal notranslate"><span class="pre">names</span></code> is a sequence
+of parameter names. Afterwards, you can pass a smaller array with rows
+for those parameters only, in alphabetical order by name. Cubie
+compiles the remaining parameters at their defaults and skips scanning
+your array. This is especially handy for large models with hundreds of
+parameters when you are only sweeping a couple of them. When you sweep
+a single parameter, you can pass its values as a 1D array:</p></li>
 </ul>
-<p>For the system above, we can pass the smaller parameters array like this.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">inits</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
     <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">10000</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">)],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span>
 <span class="p">)</span>
@@ -369,12 +372,13 @@ both the scan for constant parameters and the cost of keeping them in memory.</p
 <span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">solver.prepare_grid_arrays</span></code> can generate arrays from dicts of variable
-names, to avoid doing it on every solve. It sets the swept parameters to
-the parameters in your dict and gives each of them a row, so if you give a
-parameter a single value, cubie fills its whole row with that value. To
-compile a value into the code instead, set it as the parameter’s default and
-leave it out of the dict:</p>
+<p>You can also pre-build input arrays from dicts with
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.prepare_grid_arrays" title="cubie.batchsolving.solver.Solver.prepare_grid_arrays"><code class="xref py py-meth docutils literal notranslate"><span class="pre">prepare_grid_arrays()</span></code></a> so cubie
+doesn’t rebuild the grid on every solve. Cubie sets the swept parameters
+to the keys in your dict and gives each one a row; if you give a
+parameter a single value, cubie fills its entire row with that value. To
+compile a value into the code instead, set it as the parameter’s default
+and leave it out of the dict:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">LV</span><span class="o">.</span><span class="n">set_default_parameters</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">})</span>
 <span class="n">inits</span><span class="p">,</span> <span class="n">params</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">prepare_grid_arrays</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
@@ -383,18 +387,16 @@ leave it out of the dict:</p>
 <span class="n">result</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">inits</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">100.0</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Arrays of swept parameters only are intended as a convenience: some models
-have hundreds of parameters, and if you’re only sweeping two of them you
-probably don’t want to throw hundreds-high arrays around.</p>
 </section>
 <section id="device-arrays">
 <h3>Device arrays<a class="headerlink" href="#device-arrays" title="Link to this heading"></a></h3>
-<p>If you want to go <em>really</em> fast and you are comfortable with the CUDA
-environment, you can pass arrays on the GPU (device arrays) directly to cut
-out the few milliseconds of transfer time as well. Use the same layout as host
-arrays, and ensure they’re the same datatype as <code class="docutils literal notranslate"><span class="pre">solver.precision</span></code>.
-Pair them with <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code> to keep an entire solve → post-process
-pipeline on the GPU (see <a class="reference internal" href="results.html"><span class="doc">Working with Results</span></a>), never bringing them back to the host.</p>
+<p>If you are already working on the GPU and want to skip copying inputs
+from host memory, you can pass GPU arrays (Numba or CuPy device arrays)
+directly. You give them the same <code class="docutils literal notranslate"><span class="pre">(n_variables,</span> <span class="pre">n_runs)</span></code> layout as host
+arrays and match <code class="docutils literal notranslate"><span class="pre">solver.precision</span></code>. Your batch must fit on the GPU in
+one chunk when you pass device inputs. You can pair device inputs with
+<code class="docutils literal notranslate"><span class="pre">on_device=True</span></code> to keep an entire solve and post-processing pipeline
+on the GPU (see <a class="reference internal" href="results.html"><span class="doc">Working with Results</span></a>):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
 
 <span class="n">d_inits</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">to_device</span><span class="p">(</span><span class="n">inits</span><span class="p">)</span>
@@ -407,15 +409,16 @@ pipeline on the GPU (see <a class="reference internal" href="results.html"><span
 </section>
 <section id="combining-values-into-runs">
 <h2>Combining values into runs<a class="headerlink" href="#combining-values-into-runs" title="Link to this heading"></a></h2>
-<p>When you give arrays of values in dicts, cubie builds the batch of runs
-from them in one of two ways, set by <code class="docutils literal notranslate"><span class="pre">grid_type</span></code>.</p>
+<p>When you pass arrays of values in dicts, cubie builds the batch of runs
+in one of two ways, controlled by <code class="docutils literal notranslate"><span class="pre">grid_type</span></code>. When you pass NumPy
+arrays directly instead of dicts, cubie always pairs their columns run
+for run regardless of <code class="docutils literal notranslate"><span class="pre">grid_type</span></code>, and repeats a single-column array
+across every run.</p>
 <section id="combinatorial-grids">
 <h3>Combinatorial grids<a class="headerlink" href="#combinatorial-grids" title="Link to this heading"></a></h3>
 <p>With <code class="docutils literal notranslate"><span class="pre">grid_type=&quot;combinatorial&quot;</span></code>, the default, cubie solves every
 combination of the values you supply:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ivp</span>
-
-<span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span>
         <span class="s2">"b"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span>
@@ -426,14 +429,13 @@ combination of the values you supply:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Cubie builds every combination of parameters in this case; it creates a run
-for every <code class="docutils literal notranslate"><span class="pre">b</span></code> value combined with every <code class="docutils literal notranslate"><span class="pre">d</span></code> value. This creates
-<span class="math notranslate nohighlight">\(500 \times 400 = 200000\)</span> IVPs in this case.</p>
+<p>Here cubie creates a run for every <code class="docutils literal notranslate"><span class="pre">b</span></code> value paired with every <code class="docutils literal notranslate"><span class="pre">d</span></code>
+value: <span class="math notranslate nohighlight">\(500 \times 400 = 200{,}000\)</span> runs in total.</p>
 </section>
 <section id="verbatim-grids">
 <h3>Verbatim grids<a class="headerlink" href="#verbatim-grids" title="Link to this heading"></a></h3>
 <p>With <code class="docutils literal notranslate"><span class="pre">grid_type=&quot;verbatim&quot;</span></code>, cubie pairs your values run by run, so
-every array must have the same length:</p>
+every swept array must have the same length:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">()</span>
 <span class="n">b_values</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)</span>
 <span class="n">d_values</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.005</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)</span>
@@ -445,13 +447,16 @@ every array must have the same length:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>This creates 10,000 runs, one for each same-index pair of <code class="docutils literal notranslate"><span class="pre">b</span></code> and <code class="docutils literal notranslate"><span class="pre">d</span></code> values.</p>
+<p>This creates 10,000 runs, one for each same-index pair of <code class="docutils literal notranslate"><span class="pre">b</span></code> and <code class="docutils literal notranslate"><span class="pre">d</span></code>
+values.</p>
 </section>
 </section>
 <section id="example-heatmap-from-a-two-parameter-sweep">
 <h2>Example: heatmap from a two-parameter sweep<a class="headerlink" href="#example-heatmap-from-a-two-parameter-sweep" title="Link to this heading"></a></h2>
-<p>Because cubie lays combinatorial runs out in C order, a <code class="docutils literal notranslate"><span class="pre">reshape</span></code> turns
-the results of the combinatorial example above back into a grid:</p>
+<p>Because cubie lays combinatorial runs out in C order—with swept
+parameters sorted alphabetically so <code class="docutils literal notranslate"><span class="pre">d</span></code> varies fastest—you can reshape
+the results of the combinatorial sweep above straight back into a 2D
+grid:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>

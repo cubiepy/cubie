@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -279,9 +281,11 @@
              
   <section id="solver-options">
 <h1>Solver Options<a class="headerlink" href="#solver-options" title="Link to this heading"></a></h1>
-<p>Pass any option on this page as a keyword argument to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>, to <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>, or to
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code> or <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code>. A solver
+<p>You can pass any option on this page as a keyword argument to
+<a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>, to
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>, or to
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> or
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>. A solver
 keeps the options you give it for later solves. If you leave an option
 out, or pass <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie uses its default, and if you misspell an
 option, cubie raises <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>.</p>
@@ -291,9 +295,10 @@ option, cubie raises <code class="docutils literal notranslate"><span class="pre
 treats each key as a keyword argument.</p>
 <section id="arguments-of-one-solve">
 <h2>Arguments of one solve<a class="headerlink" href="#arguments-of-one-solve" title="Link to this heading"></a></h2>
-<p><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code> and <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> also take the
-arguments below. Give them to each solve that needs them, because the
-solver doesn’t keep them for later solves.</p>
+<p><a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> and
+<a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> also take the
+arguments below. You need to pass them to each solve that uses them,
+because the solver doesn’t keep them for later solves.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 25.0%" />
@@ -310,25 +315,26 @@ solver doesn’t keep them for later solves.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">initial_values</span></code> (<code class="docutils literal notranslate"><span class="pre">y0</span></code> in <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 <td><p>Initial values, as a dict or an array (see <a class="reference internal" href="inputs.html"><span class="doc">Batch Inputs</span></a>).
-Pass <code class="docutils literal notranslate"><span class="pre">None</span></code> to start every run from the system’s default
-initial values.</p></td>
+If you leave it out or pass <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie starts every run from
+the system’s default initial values.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 <td><p>Parameter values, as a dict or an array (see <a class="reference internal" href="inputs.html"><span class="doc">Batch Inputs</span></a>).
-Pass <code class="docutils literal notranslate"><span class="pre">None</span></code> to use the system’s default parameters for every
-run.</p></td>
+If you leave it out or pass <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie uses the system’s
+default parameters for every run.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grid_type</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code></p></td>
-<td><p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code> to solve every combination of the
-values in dict inputs, or <code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code> to pair them
+<td><p>With <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code>, cubie solves every combination of the
+values in dict inputs; with <code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code>, cubie pairs them
 run-for-run (see <a class="reference internal" href="inputs.html"><span class="doc">Batch Inputs</span></a>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fix_constant_parameters</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
-<td><p>Compile parameters that have one value across the batch into the
-code (see <a class="reference internal" href="inputs.html#parameter-inputs"><span class="std std-ref">Input formats</span></a>).</p></td>
+<td><p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie compiles parameters that have one value
+across the batch directly into the GPU code (see
+<a class="reference internal" href="inputs.html#parameter-inputs"><span class="std std-ref">Input formats</span></a>).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">duration</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
@@ -336,7 +342,7 @@ code (see <a class="reference internal" href="inputs.html#parameter-inputs"><spa
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">settling_time</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
-<td><p>Time to integrate before cubie starts recording (see
+<td><p>Time cubie integrates before it starts recording (see
 <a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a>).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">t0</span></code></p></td>
@@ -345,13 +351,14 @@ code (see <a class="reference internal" href="inputs.html#parameter-inputs"><spa
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nan_error_trajectories</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
-<td><p>Overwrite the output of every run with a nonzero status code
-with NaN (see <a class="reference internal" href="results.html"><span class="doc">Working with Results</span></a>).</p></td>
+<td><p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie overwrites the output of every run with a
+nonzero status code with NaN (see <a class="reference internal" href="results.html"><span class="doc">Working with Results</span></a>).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">on_device</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">solve</span></code> only. Return the outputs as device arrays, with no
-copy to the host (see <a class="reference internal" href="results.html"><span class="doc">Working with Results</span></a>).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">solve</span></code> only. When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie returns the outputs as GPU
+device arrays without copying them to the host (see
+<a class="reference internal" href="results.html"><span class="doc">Working with Results</span></a>).</p></td>
 </tr>
 </tbody>
 </table>
@@ -359,7 +366,7 @@ copy to the host (see <a class="reference internal" href="results.html"><span cl
 <section id="choosing-the-algorithm">
 <h2>Choosing the algorithm<a class="headerlink" href="#choosing-the-algorithm" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><strong>algorithm</strong> — the integration algorithm.</dt><dd><p>Pass an algorithm name (see
+<dt><strong>algorithm</strong> — the integration algorithm.</dt><dd><p>You can pass an algorithm name (see
 <a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>) or a
 <code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code>.
 <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code> calls this option <code class="docutils literal notranslate"><span class="pre">method</span></code>.</p>
@@ -382,16 +389,16 @@ in place of that group’s default tableau.</p>
 estimated error of the step below <code class="docutils literal notranslate"><span class="pre">atol</span> <span class="pre">+</span> <span class="pre">rtol</span> <span class="pre">*</span> <span class="pre">|value|</span></code> for every
 state.</p>
 <dl class="simple">
-<dt><strong>atol</strong> — absolute error tolerance.</dt><dd><p>Use it to set the error you accept when a state is near zero.
-Pass a scalar for every state, or an array with one tolerance per
+<dt><strong>atol</strong> — absolute error tolerance.</dt><dd><p>This sets the error you accept when a state is near zero. You can
+pass a scalar for every state, or an array with one tolerance per
 state.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">1e-6</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>rtol</strong> — relative error tolerance.</dt><dd><p>Cubie scales it by the size of the state, so <code class="docutils literal notranslate"><span class="pre">rtol=1e-6</span></code> gives
-you roughly six correct digits. Pass a scalar or an array with
-one tolerance per state.</p>
+<dt><strong>rtol</strong> — relative error tolerance.</dt><dd><p>Cubie scales this by the size of the state, so <code class="docutils literal notranslate"><span class="pre">rtol=1e-6</span></code> gives
+you roughly six correct digits. You can pass a scalar or an array
+with one tolerance per state.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">1e-6</span></code></p></li>
 </ul>
@@ -408,8 +415,8 @@ together, and how cubie fills in the ones you leave out.</p>
 <dt><strong>dt</strong> — the fixed step, or the first step of an adaptive algorithm.</dt><dd><p>If you give an adaptive algorithm no <code class="docutils literal notranslate"><span class="pre">dt</span></code>, cubie estimates a
 starting step for each run.</p>
 <ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">1e-3</span></code> for fixed-step algorithms; an estimate for each
-run for adaptive algorithms</p></li>
+<li><p>Default: <code class="docutils literal notranslate"><span class="pre">1e-3</span></code> for fixed-step algorithms; estimated per run for
+adaptive algorithms</p></li>
 </ul>
 </dd>
 <dt><strong>dt_min</strong> / <strong>dt_max</strong> — bounds on the adaptive step size.</dt><dd><p>If the error is still too large at <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>, cubie stops the run
@@ -441,13 +448,12 @@ smaller starting-step estimate, you can lower
 <section id="tuning-the-step-controller">
 <h2>Tuning the step controller<a class="headerlink" href="#tuning-the-step-controller" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><strong>step_controller</strong> — the step-size controller.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code>
-(see <a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html#choosing-a-controller"><span class="std std-ref">Choosing a Controller</span></a>).</p>
+<dt><strong>step_controller</strong> — the step-size controller.</dt><dd><p>You can choose <code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code> (see <a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html#choosing-a-controller"><span class="std std-ref">Choosing a Controller</span></a>).</p>
 <ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code> for algorithms without an error estimate;
-otherwise <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code> for ERK, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> for DIRK and
-<code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code> for FIRK and Rosenbrock-W. Cubie uses a
-different default for some tableaus.</p></li>
+<li><p>Default: cubie chooses a default controller tuned for each
+algorithm (and always uses <code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code> for methods without an
+error estimate)</p></li>
 </ul>
 </dd>
 </dl>
@@ -460,45 +466,46 @@ change them.</p>
 </ul>
 </div></blockquote>
 <dl class="simple">
-<dt><strong>safety</strong> — a factor on every proposed step.</dt><dd><p>Cubie multiplies each proposed step by this factor. With a value
+<dt><strong>safety</strong> — a safety factor on every proposed step.</dt><dd><p>Cubie multiplies each proposed step by this factor. With a value
 below 1.0, cubie takes slightly smaller steps than its error
-estimate allows, so you get fewer rejected steps at a small cost in
+estimate allows, giving you fewer rejected steps at a small cost in
 speed.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">0.9</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>deadband_min</strong> / <strong>deadband_max</strong> — a band of step ratios that cubie ignores.</dt><dd><p>If cubie would change the step size by a ratio inside this band, it
-keeps the current step. Set both to 1.0 to turn the band off.</p>
+<dt><strong>deadband_min</strong> / <strong>deadband_max</strong> — a band of step-size ratios that cubie ignores.</dt><dd><p>If cubie would change the step size by a ratio inside this band, it
+keeps the current step. Setting both to <code class="docutils literal notranslate"><span class="pre">1.0</span></code> turns the band off.</p>
 <ul class="simple">
 <li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">deadband_min=1.0</span></code>, <code class="docutils literal notranslate"><span class="pre">deadband_max=1.0</span></code> (off)</p></li>
 </ul>
 </dd>
 <dt><strong>integral_gain</strong> / <strong>proportional_gain</strong> / <strong>derivative_gain</strong> — the gains of the <code class="docutils literal notranslate"><span class="pre">i</span></code>, <code class="docutils literal notranslate"><span class="pre">pi</span></code> and <code class="docutils literal notranslate"><span class="pre">pid</span></code> controllers.</dt><dd><p>See <a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html#choosing-a-controller"><span class="std std-ref">Choosing a Controller</span></a> for what each gain does. Cubie
-divides each gain by <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code>. If you pass a gain without a
-<code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie selects the fastest of <code class="docutils literal notranslate"><span class="pre">i</span></code>, <code class="docutils literal notranslate"><span class="pre">pi</span></code> and
-<code class="docutils literal notranslate"><span class="pre">pid</span></code> that uses it.</p>
+divides each gain by <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code>. If you pass a gain without
+setting <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie picks the simplest of <code class="docutils literal notranslate"><span class="pre">i</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pi</span></code> and <code class="docutils literal notranslate"><span class="pre">pid</span></code> that uses it.</p>
 <ul class="simple">
-<li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">integral_gain=1.0</span></code> for <code class="docutils literal notranslate"><span class="pre">i</span></code> and <code class="docutils literal notranslate"><span class="pre">0.3</span></code> for <code class="docutils literal notranslate"><span class="pre">pi</span></code>
-and <code class="docutils literal notranslate"><span class="pre">pid</span></code>; <code class="docutils literal notranslate"><span class="pre">proportional_gain=0.4</span></code>; <code class="docutils literal notranslate"><span class="pre">derivative_gain=0.0</span></code></p></li>
+<li><p>Defaults: tuned per controller (<code class="docutils literal notranslate"><span class="pre">integral_gain=1.0</span></code> for <code class="docutils literal notranslate"><span class="pre">i</span></code>;
+<code class="docutils literal notranslate"><span class="pre">integral_gain=0.3</span></code>, <code class="docutils literal notranslate"><span class="pre">proportional_gain=0.4</span></code> and
+<code class="docutils literal notranslate"><span class="pre">derivative_gain=0.0</span></code> for <code class="docutils literal notranslate"><span class="pre">pi</span></code> and <code class="docutils literal notranslate"><span class="pre">pid</span></code>)</p></li>
 </ul>
 </dd>
-<dt><strong>filter_coefficients</strong> — the exponents of the step law.</dt><dd><p>Pass a <code class="docutils literal notranslate"><span class="pre">(beta1,</span> <span class="pre">beta2,</span> <span class="pre">beta3)</span></code> triple for the step law
+<dt><strong>filter_coefficients</strong> — the exponents of the step law.</dt><dd><p>You can pass a <code class="docutils literal notranslate"><span class="pre">(beta1,</span> <span class="pre">beta2,</span> <span class="pre">beta3)</span></code> triple for the step law
 <code class="docutils literal notranslate"><span class="pre">dt</span> <span class="pre">*</span> <span class="pre">error^-beta1</span> <span class="pre">*</span> <span class="pre">error_prev^-beta2</span> <span class="pre">*</span> <span class="pre">error_prev2^-beta3</span></code>, or
 the name of a published controller: <code class="docutils literal notranslate"><span class="pre">&quot;basic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;PI42&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;PI33&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;PI34&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;H211PI&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;H312PID&quot;</span></code>. Cubie
 divides the exponents by <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code>. You can’t combine
 <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code> with the gains.</p>
 <ul class="simple">
-<li><p>Default: the gains above, which equal <code class="docutils literal notranslate"><span class="pre">&quot;PI34&quot;</span></code> for <code class="docutils literal notranslate"><span class="pre">pi</span></code> and
-<code class="docutils literal notranslate"><span class="pre">pid</span></code></p></li>
+<li><p>Default: the gains above (equivalent to <code class="docutils literal notranslate"><span class="pre">&quot;PI34&quot;</span></code> for <code class="docutils literal notranslate"><span class="pre">pi</span></code> and
+<code class="docutils literal notranslate"><span class="pre">pid</span></code>)</p></li>
 </ul>
 </dd>
 <dt><strong>newton_target_iters</strong> — the Newton iteration count the <code class="docutils literal notranslate"><span class="pre">gustafsson</span></code> controller aims for.</dt><dd><p>With the <code class="docutils literal notranslate"><span class="pre">gustafsson</span></code> controller, cubie shrinks the step when the
 Newton solve takes more iterations than this. Cubie doesn’t stop
 the Newton solve at this count.</p>
 <ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">20</span></code></p></li>
+<li><p>Default: <code class="docutils literal notranslate"><span class="pre">5</span></code></p></li>
 </ul>
 </dd>
 </dl>
@@ -515,8 +522,7 @@ to them.</p>
 <dt><strong>newton_atol</strong> / <strong>newton_rtol</strong> — Newton convergence tolerances.</dt><dd><p>Cubie accepts a Newton solve when the estimated error of the update
 drops below one percent of these tolerances.</p>
 <ul class="simple">
-<li><p>Default: the step controller’s <code class="docutils literal notranslate"><span class="pre">atol</span></code> and <code class="docutils literal notranslate"><span class="pre">rtol</span></code> divided by
-10</p></li>
+<li><p>Default: one tenth of the step controller’s <code class="docutils literal notranslate"><span class="pre">atol</span></code> and <code class="docutils literal notranslate"><span class="pre">rtol</span></code></p></li>
 </ul>
 </dd>
 <dt><strong>newton_max_iters</strong> — the Newton iteration limit.</dt><dd><p>If the Newton solve doesn’t converge within this many iterations,
@@ -526,46 +532,49 @@ with a smaller step.</p>
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">8</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>inexact_newton</strong> — freeze the Newton matrix at the start of each step.</dt><dd><p>Cubie evaluates the Jacobian once per step instead of once per
-Newton iteration. Cubie ignores this option for Rosenbrock-W
-algorithms.</p>
+<dt><strong>inexact_newton</strong> — freeze the Newton matrix at the start of each step.</dt><dd><p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie evaluates the Jacobian once per step instead of
+once per Newton iteration. Cubie ignores this option for
+Rosenbrock-W algorithms.</p>
 <ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">True</span></code> for DIRK and FIRK, except the tableaus marked
-as defaulting to exact Newton in
-<a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>;
-<code class="docutils literal notranslate"><span class="pre">False</span></code> otherwise</p></li>
+<li><p>Default: tuned per algorithm (<code class="docutils literal notranslate"><span class="pre">True</span></code> for most DIRK and FIRK
+methods; <code class="docutils literal notranslate"><span class="pre">False</span></code> for backward Euler, Crank–Nicolson, and
+tableaus marked as defaulting to exact Newton in
+<a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>)</p></li>
 </ul>
 </dd>
-<dt><strong>prefactored</strong> — keep the LU factors from the start of each step.</dt><dd><p>With <code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> and <code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code>, cubie
-factorises the frozen matrix once per step for each distinct value
-on the tableau’s diagonal, and reuses the factors in every solve.
-With <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie factorises the frozen matrix in each solve.
+<dt><strong>prefactored</strong> — reuse the LU factors across each step.</dt><dd><p>With <code class="docutils literal notranslate"><span class="pre">inexact_newton=True</span></code> and <code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code>,
+cubie factorises the frozen matrix once per step for each distinct
+value on the tableau’s diagonal and reuses the factors across the
+step. With <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie factorises the matrix on every solve.
 Rosenbrock-W algorithms always prefactor.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">True</span></code></p></li>
 </ul>
 </dd>
 <dt><strong>attempt_dense_prediction</strong> — warm-start each Newton solve.</dt><dd><p>For DIRK and FIRK algorithms, cubie starts each step’s Newton
-solves from an extrapolation of the previous step’s stages.
-Cubie ignores this option for methods that don’t support stage
+solves from a prediction built from the previous step’s stages.
+Cubie ignores this option for tableaus that don’t support stage
 prediction.</p>
 <ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">True</span></code>, or <code class="docutils literal notranslate"><span class="pre">False</span></code> for adaptive DIRK algorithms</p></li>
+<li><p>Default: tuned per algorithm (<code class="docutils literal notranslate"><span class="pre">True</span></code> for FIRK and DIRK tableaus
+without an error estimate, and <code class="docutils literal notranslate"><span class="pre">False</span></code> for DIRK tableaus with an
+error estimate)</p></li>
 </ul>
 </dd>
 </dl>
 <p>Linear solver options:</p>
-<dl>
-<dt><strong>linear_correction_type</strong> — the linear solver.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> to factorise the matrix and solve it directly, which
-is faster for stiff problems and slower for easy ones.</p>
-<p><code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;steepest_descent&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code>
-are iterative solvers. <code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> is usually the
-fastest, but the least robust. With <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code>, cubie applies
-the Jacobian twice in each iteration, where it applies it once with
-the other iterative solvers.</p>
+<dl class="simple">
+<dt><strong>linear_correction_type</strong> — the linear solver.</dt><dd><p>With <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>, cubie factorises the matrix and solves it directly,
+which is usually faster for stiff problems and slower for easy ones.
+The iterative solvers are <code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;steepest_descent&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> is
+usually the fastest iterative solver, but the least robust. With
+<code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code>, cubie applies the Jacobian twice per iteration
+instead of once.</p>
 <ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> for DIRK, FIRK, Rosenbrock-W and every DAE;
-<code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> otherwise</p></li>
+<li><p>Default: tuned per algorithm (<code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> for DIRK, FIRK,
+Rosenbrock-W and all DAEs; <code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> for backward
+Euler and Crank–Nicolson)</p></li>
 </ul>
 </dd>
 </dl>
@@ -578,35 +587,35 @@ the other iterative solvers.</p>
 <p><strong>krylov_max_iters</strong> — the linear iteration limit for each Newton update.</p>
 <blockquote>
 <div><ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">ceil(1.5</span> <span class="pre">*</span> <span class="pre">solver</span> <span class="pre">width)</span></code></p></li>
+<li><p>Default: 1.5 times the linear system dimension, rounded up</p></li>
 </ul>
 </div></blockquote>
 <dl class="simple">
 <dt><strong>krylov_residual_reduction</strong> / <strong>krylov_residual_floor</strong> — the stopping test of the iterative linear solver.</dt><dd><p>Cubie stops each linear solve once its weighted residual falls
 below <code class="docutils literal notranslate"><span class="pre">floor</span> <span class="pre">+</span> <span class="pre">reduction</span> <span class="pre">*</span> <span class="pre">||b||</span></code>, where <code class="docutils literal notranslate"><span class="pre">||b||</span></code> is the weighted
 right-hand side at the start of the solve. With the relative term,
-cubie doesn’t solve the early Newton updates more accurately than it
-needs to.</p>
+cubie avoids solving early Newton updates more tightly than needed.</p>
 <ul class="simple">
-<li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">krylov_residual_reduction</span></code> is the smallest <code class="docutils literal notranslate"><span class="pre">rtol</span></code>
-of an adaptive controller, or machine epsilon for a fixed one;
-<code class="docutils literal notranslate"><span class="pre">krylov_residual_floor</span></code> is the square root of machine epsilon</p></li>
+<li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">krylov_residual_reduction</span></code> matches the smallest
+<code class="docutils literal notranslate"><span class="pre">rtol</span></code> for an adaptive controller (or machine epsilon for a
+fixed controller); <code class="docutils literal notranslate"><span class="pre">krylov_residual_floor</span></code> is the square root of
+machine epsilon</p></li>
 </ul>
 </dd>
-<dt><strong>preconditioner_type</strong> — the preconditioner.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>. With no
+<dt><strong>preconditioner_type</strong> — the preconditioner.</dt><dd><p>You can choose <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>. With no
 preconditioner, cubie is fastest on easy systems. Between
-<code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, the faster one depends on the
+<code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, the faster one depends on your
 system and algorithm. Cubie rejects <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> on DAE systems.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code></p></li>
 </ul>
 </dd>
 <dt><strong>preconditioner_order</strong> — the number of terms in the preconditioner’s series.</dt><dd><p>Cubie computes one Jacobian product per term each time it applies
-the preconditioner. You save linear iterations with extra terms
-only while the series converges, so use a low order on a system
-with large off-diagonal Jacobian entries. Give <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> at
-least one term. With <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> at order zero, cubie does a plain
-diagonal solve.</p>
+the preconditioner. Extra terms save linear iterations only while
+the series converges, so you should use a low order on a system with
+large off-diagonal Jacobian entries. If you choose <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>,
+you need to set <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> to at least <code class="docutils literal notranslate"><span class="pre">1</span></code>. With
+<code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> at order <code class="docutils literal notranslate"><span class="pre">0</span></code>, cubie performs a plain diagonal solve.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">2</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">0</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code></p></li>
 </ul>
@@ -616,14 +625,14 @@ diagonal solve.</p>
 <dl class="simple">
 <dt><strong>use_smoothed_error</strong> — smooth the error estimate.</dt><dd><p>If the tableau supports it, cubie adds one linear solve per step to
 filter stiff components out of the error estimate. You usually gain
-more from the larger steps than you lose to the extra solve. Cubie warns and leaves smoothing off for a tableau that
-can’t smooth its estimate.</p>
+more from the larger steps than you lose to the extra solve. If the
+tableau doesn’t support smoothing, cubie warns and leaves it off.</p>
 <ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code>, or <code class="docutils literal notranslate"><span class="pre">True</span></code> for Radau IIA tableaus</p></li>
+<li><p>Default: <code class="docutils literal notranslate"><span class="pre">True</span></code> for Radau IIA methods, <code class="docutils literal notranslate"><span class="pre">False</span></code> otherwise</p></li>
 </ul>
 </dd>
-<dt><strong>error_atol</strong> / <strong>error_rtol</strong> / <strong>error_max_iters</strong> / <strong>error_residual_reduction</strong> / <strong>error_residual_floor</strong> — the settings of the smoothing solve.</dt><dd><p>Use these options like their <code class="docutils literal notranslate"><span class="pre">krylov_</span></code> counterparts, for the
-linear solve that <code class="docutils literal notranslate"><span class="pre">use_smoothed_error</span></code> adds.</p>
+<dt><strong>error_atol</strong> / <strong>error_rtol</strong> / <strong>error_max_iters</strong> / <strong>error_residual_reduction</strong> / <strong>error_residual_floor</strong> — the settings of the smoothing solve.</dt><dd><p>These work like their <code class="docutils literal notranslate"><span class="pre">krylov_</span></code> counterparts, applied to the extra
+linear solve enabled by <code class="docutils literal notranslate"><span class="pre">use_smoothed_error</span></code>.</p>
 <ul class="simple">
 <li><p>Default: the value of the matching <code class="docutils literal notranslate"><span class="pre">krylov_</span></code> option</p></li>
 </ul>
@@ -638,9 +647,9 @@ the differential states fixed and solves for the algebraic states.
 With <code class="docutils literal notranslate"><span class="pre">&quot;shampine&quot;</span></code>, cubie takes one backward Euler step of the
 initial step size, which can adjust both differential and
 algebraic states. With <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>, cubie skips initialisation. If
-initialisation fails, cubie ends the run at the initial save and
-sets <code class="docutils literal notranslate"><span class="pre">DAE_INITIALISATION_FAILED</span></code> in its status code. Cubie
-ignores this option on systems without algebraic constraints.</p>
+initialisation fails, cubie ends the run at <code class="docutils literal notranslate"><span class="pre">t0</span></code> and sets
+<code class="docutils literal notranslate"><span class="pre">DAE_INITIALISATION_FAILED</span></code> in its status code. Cubie ignores
+this option on systems that aren’t DAEs.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;brown&quot;</span></code></p></li>
 </ul>
@@ -651,8 +660,8 @@ ignores this option on systems without algebraic constraints.</p>
 <h2>Choosing what gets saved<a class="headerlink" href="#choosing-what-gets-saved" title="Link to this heading"></a></h2>
 <p>See <a class="reference internal" href="results.html"><span class="doc">Working with Results</span></a> for each of these options.</p>
 <dl class="simple">
-<dt><strong>output_types</strong> — what to record.</dt><dd><p>Pass any combination of <code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;observables&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;iteration_counters&quot;</span></code> and the summary metric names.</p>
+<dt><strong>output_types</strong> — what to record.</dt><dd><p>You can pass any combination of <code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;observables&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;iteration_counters&quot;</span></code> and the summary metric names.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">[&quot;state&quot;]</span></code></p></li>
 </ul>
@@ -661,15 +670,15 @@ ignores this option on systems without algebraic constraints.</p>
 <code class="docutils literal notranslate"><span class="pre">saved_state_indices</span></code>, <code class="docutils literal notranslate"><span class="pre">saved_observable_indices</span></code>,
 <code class="docutils literal notranslate"><span class="pre">summarised_state_indices</span></code> and <code class="docutils literal notranslate"><span class="pre">summarised_observable_indices</span></code>.</p>
 <ul class="simple">
-<li><p>Default: every state and observable; without
-<code class="docutils literal notranslate"><span class="pre">summarise_variables</span></code>, cubie summarises the saved variables</p></li>
+<li><p>Default: every state and observable; if you leave
+<code class="docutils literal notranslate"><span class="pre">summarise_variables</span></code> out, cubie summarises the saved variables</p></li>
 </ul>
 </dd>
 <dt><strong>save_every</strong> / <strong>summarise_every</strong> / <strong>sample_summaries_every</strong> — how often to save, summarise and sample.</dt><dd><p>See <a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a> for each interval.</p>
 <ul class="simple">
 <li><p>Defaults: without <code class="docutils literal notranslate"><span class="pre">save_every</span></code>, cubie saves the first and last
-points; without <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>, it summarises once at the
-end. You must give <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> if you ask for any
+points; without <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>, cubie summarises once at the
+end. You must pass <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> if you request any
 summary.</p></li>
 </ul>
 </dd>
@@ -703,13 +712,14 @@ options.</p>
 <section id="precision-and-compilation">
 <h2>Precision and compilation<a class="headerlink" href="#precision-and-compilation" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><strong>precision</strong> — the floating-point type of the solve.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">numpy.float32</span></code> or <code class="docutils literal notranslate"><span class="pre">numpy.float64</span></code>.</p>
+<dt><strong>precision</strong> — the floating-point type of the solve.</dt><dd><p>You can pass <code class="docutils literal notranslate"><span class="pre">numpy.float32</span></code> or <code class="docutils literal notranslate"><span class="pre">numpy.float64</span></code>.</p>
 <ul class="simple">
-<li><p>Default: the precision you built the system with, <code class="docutils literal notranslate"><span class="pre">float32</span></code>
-unless you set it</p></li>
+<li><p>Default: the precision you built the system with (<code class="docutils literal notranslate"><span class="pre">float32</span></code>
+unless you set it)</p></li>
 </ul>
 </dd>
-<dt><strong>operation_ordering</strong> — the order of the operations in your system’s generated code.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;kahn&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;dfs&quot;</span></code>.</p>
+<dt><strong>operation_ordering</strong> — the order of the operations in your system’s generated code.</dt><dd><p>You can choose <code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;kahn&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;dfs&quot;</span></code>.</p>
 <ul class="simple">
 <li><p>Default: the <code class="docutils literal notranslate"><span class="pre">CUBIE_OPERATION_ORDERING</span></code> environment variable,
 or <code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code> if you haven’t set it</p></li>
@@ -721,12 +731,12 @@ or <code class="docutils literal notranslate"><span class="pre">&quot;liveness_a
 you haven’t set it</p></li>
 </ul>
 </dd>
-<dt><strong>nsz</strong> / <strong>contract</strong> / <strong>arcp</strong> / <strong>afn</strong> / <strong>reassoc</strong> / <strong>ftz</strong> — the compiler’s fast-math flags.</dt><dd><p>Set <code class="docutils literal notranslate"><span class="pre">nsz</span></code> to let the compiler ignore the sign of zero,
-<code class="docutils literal notranslate"><span class="pre">contract</span></code> to let it fuse multiplies and adds, <code class="docutils literal notranslate"><span class="pre">arcp</span></code> to let it
+<dt><strong>nsz</strong> / <strong>contract</strong> / <strong>arcp</strong> / <strong>afn</strong> / <strong>reassoc</strong> / <strong>ftz</strong> — the compiler’s fast-math flags.</dt><dd><p>When enabled, <code class="docutils literal notranslate"><span class="pre">nsz</span></code> lets the compiler ignore the sign of zero,
+<code class="docutils literal notranslate"><span class="pre">contract</span></code> lets it fuse multiplies and adds, <code class="docutils literal notranslate"><span class="pre">arcp</span></code> lets it
 replace a division with a multiplication by the reciprocal, <code class="docutils literal notranslate"><span class="pre">afn</span></code>
-to let it use approximate <code class="docutils literal notranslate"><span class="pre">log</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code> and <code class="docutils literal notranslate"><span class="pre">pow</span></code>, <code class="docutils literal notranslate"><span class="pre">reassoc</span></code>
-to let it regroup chains of additions and multiplications, and
-<code class="docutils literal notranslate"><span class="pre">ftz</span></code> to let it flush subnormal numbers to zero.</p>
+lets it use approximate <code class="docutils literal notranslate"><span class="pre">log</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code> and <code class="docutils literal notranslate"><span class="pre">pow</span></code>, <code class="docutils literal notranslate"><span class="pre">reassoc</span></code>
+lets it regroup chains of additions and multiplications, and <code class="docutils literal notranslate"><span class="pre">ftz</span></code>
+lets it flush subnormal numbers to zero.</p>
 <ul class="simple">
 <li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">reassoc=False</span></code>; every other flag <code class="docutils literal notranslate"><span class="pre">True</span></code></p></li>
 </ul>
@@ -750,37 +760,38 @@ appends <code class="docutils literal notranslate"><span class="pre">_ltoon</spa
 <h2>Performance<a class="headerlink" href="#performance" title="Link to this heading"></a></h2>
 <dl class="simple">
 <dt><strong>auto_performance</strong> — choose buffer locations, loop unrolling and the launch shape for your system and GPU.</dt><dd><p>Cubie never overrides a <code class="docutils literal notranslate"><span class="pre">*_location</span></code>, <code class="docutils literal notranslate"><span class="pre">unroll_*</span></code> or
-<code class="docutils literal notranslate"><span class="pre">blocksize</span></code> option that you set.</p>
+<code class="docutils literal notranslate"><span class="pre">blocksize</span></code> option that you set explicitly.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">True</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>blocksize</strong> — the number of threads in each CUDA block.</dt><dd><p>Pass it to <code class="docutils literal notranslate"><span class="pre">solve</span></code> to set it for one launch.</p>
+<dt><strong>blocksize</strong> — the number of threads in each CUDA block.</dt><dd><p>You can also pass <code class="docutils literal notranslate"><span class="pre">blocksize</span></code> to
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> to set it for a
+single launch.</p>
 <ul class="simple">
 <li><p>Default: chosen by cubie</p></li>
 </ul>
 </dd>
-<dt><strong>max_registers</strong> — the register limit for each thread.</dt><dd><p>With a lower limit, you can run more threads at once, but the
+<dt><strong>max_registers</strong> — the register limit for each thread.</dt><dd><p>With a lower limit, you can run more threads at once, though the
 compiler spills more values to memory.</p>
 <ul class="simple">
 <li><p>Default: no limit</p></li>
 </ul>
 </dd>
-<dt><strong>unroll_stage</strong> / <strong>unroll_step_element</strong> / <strong>unroll_accumulator</strong> / <strong>unroll_solver_element</strong> / <strong>unroll_norms</strong> / <strong>unroll_other_small</strong> / <strong>unroll_newton_exits</strong> / <strong>unroll_krylov_exits</strong> — loop unrolling for each group of loops.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">True</span></code> to unroll the loops fully, <code class="docutils literal notranslate"><span class="pre">False</span></code> to leave them to
-the compiler, <code class="docutils literal notranslate"><span class="pre">UnrollChoice.ROLLED</span></code> (from <code class="docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code>)
-to keep them rolled, or <code class="docutils literal notranslate"><span class="pre">(True,</span> <span class="pre">k)</span></code> to unroll them <code class="docutils literal notranslate"><span class="pre">k</span></code> times.
-The groups are the loops over tableau stages, over the elements of
-the state in each step, over the stage accumulator, over the
-elements in the solvers, over norms, over small fills, saves and
-counters, over Newton iterations, and over linear-solver
-iterations.</p>
+<dt><strong>unroll_stage</strong> / <strong>unroll_step_element</strong> / <strong>unroll_accumulator</strong> / <strong>unroll_solver_element</strong> / <strong>unroll_norms</strong> / <strong>unroll_other_small</strong> / <strong>unroll_newton_exits</strong> / <strong>unroll_krylov_exits</strong> — loop unrolling for each group of loops.</dt><dd><p>You can pass <code class="docutils literal notranslate"><span class="pre">True</span></code> to unroll the loops fully, <code class="docutils literal notranslate"><span class="pre">False</span></code> to leave
+them to the compiler, <code class="docutils literal notranslate"><span class="pre">UnrollChoice.ROLLED</span></code> (from
+<code class="docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code>) to keep them rolled, or <code class="docutils literal notranslate"><span class="pre">(True,</span> <span class="pre">k)</span></code> to
+unroll them <code class="docutils literal notranslate"><span class="pre">k</span></code> times. The groups cover the loops over tableau
+stages, state elements in each step, the stage accumulator, solver
+elements, norms, small fills/saves/counters, Newton iterations, and
+linear-solver iterations.</p>
 <ul class="simple">
 <li><p>Default: chosen by cubie under <code class="docutils literal notranslate"><span class="pre">auto_performance</span></code>; otherwise
-<code class="docutils literal notranslate"><span class="pre">True</span></code>, and <code class="docutils literal notranslate"><span class="pre">UnrollChoice.ROLLED</span></code> for
+<code class="docutils literal notranslate"><span class="pre">True</span></code>, except <code class="docutils literal notranslate"><span class="pre">UnrollChoice.ROLLED</span></code> for
 <code class="docutils literal notranslate"><span class="pre">unroll_krylov_exits</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>*_location</strong> options (<code class="docutils literal notranslate"><span class="pre">state_location</span></code>, <code class="docutils literal notranslate"><span class="pre">timestep_memory_location</span></code> and about forty more) — where each working buffer lives.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> for per-thread memory or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code> for
+<dt><strong>*_location</strong> options (<code class="docutils literal notranslate"><span class="pre">state_location</span></code>, <code class="docutils literal notranslate"><span class="pre">timestep_memory_location</span></code> and about forty more) — where each working buffer lives.</dt><dd><p>You can pass <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> for per-thread memory or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code> for
 per-block memory. Cubie computes the same results with either
 location.</p>
 <ul class="simple">
@@ -795,10 +806,12 @@ location.</p>
 <p>See <a class="reference internal" href="../advanced/memory.html"><span class="doc">GPU Memory Management</span></a> and
 <a class="reference internal" href="../advanced/caching.html"><span class="doc">Caching and Recompilation</span></a> for these options.</p>
 <dl class="simple">
-<dt><strong>mem_proportion</strong> — the share of VRAM this solver may use.</dt><dd><p>Pass a number between 0.0 and 1.0. With <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie puts the
-solver in the automatic pool, and divides the VRAM left after every
-solver with a set proportion equally between the solvers in that
-pool.</p>
+<dt><strong>mem_proportion</strong> — the share of VRAM this solver may use.</dt><dd><p>You can pass a number between <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0</span></code>. Cubie enforces
+proportions when the memory manager is in <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode (you can
+switch modes with <code class="docutils literal notranslate"><span class="pre">cubie.default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>,
+which applies to every solver sharing <code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code>). With
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie puts the solver in the automatic pool and divides
+the remaining VRAM equally between the solvers in that pool.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">None</span></code></p></li>
 </ul>
@@ -829,7 +842,7 @@ the shared cache root if you haven’t set it</p></li>
 </ul>
 </div></blockquote>
 <dl class="simple">
-<dt><strong>max_cache_entries</strong> — the number of compiled kernels cubie keeps in each cache directory before it removes the least recently used one.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">0</span></code> to keep every kernel.</p>
+<dt><strong>max_cache_entries</strong> — the number of compiled kernels cubie keeps in each cache directory before it removes the least recently used one.</dt><dd><p>When set to <code class="docutils literal notranslate"><span class="pre">0</span></code>, cubie keeps every kernel.</p>
 <ul class="simple">
 <li><p>Default: the <code class="docutils literal notranslate"><span class="pre">CUBIE_MAX_CACHE_ENTRIES</span></code> environment variable, or
 <code class="docutils literal notranslate"><span class="pre">0</span></code> if you haven’t set it</p></li>
@@ -840,9 +853,9 @@ the shared cache root if you haven’t set it</p></li>
 <section id="logging">
 <h2>Logging<a class="headerlink" href="#logging" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><strong>time_logging_level</strong> — how much timing information cubie prints.</dt><dd><p>Pass <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code> to print more
-detail, <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code> to record GPU timings without printing them,
-or <code class="docutils literal notranslate"><span class="pre">None</span></code> to turn timing off.</p>
+<dt><strong>time_logging_level</strong> — how much timing information cubie prints.</dt><dd><p>You can pass <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code> to print
+more detail, <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code> to record GPU timings without printing
+them, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to turn timing off.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">None</span></code></p></li>
 </ul>

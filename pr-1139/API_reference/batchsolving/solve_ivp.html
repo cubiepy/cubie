@@ -96,9 +96,11 @@
 <li class="toctree-l3 current"><a class="current reference internal" href="#">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="system_interface.html">SystemInterface</a></li>
@@ -302,53 +304,49 @@ given either no <code class="docutils literal notranslate"><span class="pre">y0<
 will be inferred from the equations (any symbol with a <code class="docutils literal notranslate"><span class="pre">d</span></code>
 prefix to indicate a derivative).</p></li>
 <li><p><strong>parameters</strong> – Parameter values for each run, as a dict mapping parameter
-names to values, or as an array. The solver uses the default
-value of every parameter you leave out of a dict. Give an array
-either one row per parameter in the system, or one row per
-swept parameter in parameter name order, in which case the
-solver uses the default value of every other parameter. For a
-dict or an array with one row per parameter, any parameters
-given as a single value will be removed from the array and
-compiled into the code; see <code class="docutils literal notranslate"><span class="pre">fix_constant_parameters</span></code>. Pass
-None, an empty dict, or an empty 1D array to use the default
-parameters for all runs.</p></li>
+names to values or as an array. Cubie uses the default value
+of every parameter you leave out of a dict. An array may have
+one row per parameter in the system, or one row per swept
+parameter in alphabetical order by name (compiling every other
+parameter at its default). For a dict or a full-height array,
+cubie compiles any constant parameter directly into the GPU
+code; see <code class="docutils literal notranslate"><span class="pre">fix_constant_parameters</span></code>. With <code class="docutils literal notranslate"><span class="pre">None</span></code>, an empty
+dict, or an empty 1D array, cubie uses the default parameters
+for all runs.</p></li>
 <li><p><strong>drivers</strong> – The <code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code> to
 interpolate during integration.</p></li>
 <li><p><strong>method</strong> – Integration algorithm to use. Default is <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code>.</p></li>
 <li><p><strong>duration</strong> – Total integration time. Default is <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p></li>
 <li><p><strong>settling_time</strong> – Warm-up period prior to storing outputs. Default is <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
-<li><p><strong>t0</strong> – Initial integration time supplied to the solver. Default is <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
-<li><p><strong>save_variables</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Variable names (states or observables) to save in time-domain output.
-<code class="docutils literal notranslate"><span class="pre">None</span></code> (default) saves all states and observables. An empty list
-<code class="docutils literal notranslate"><span class="pre">[]</span></code> explicitly saves no variables. When both <code class="docutils literal notranslate"><span class="pre">save_variables</span></code> and
+<li><p><strong>t0</strong> – Initial integration time supplied to the solver. Default is
+<code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
+<li><p><strong>save_variables</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Variable names (states or observables) to save in time-domain
+output. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) saves all states and observables;
+<code class="docutils literal notranslate"><span class="pre">[]</span></code> saves none. When you pass both <code class="docutils literal notranslate"><span class="pre">save_variables</span></code> and
 index parameters (<code class="docutils literal notranslate"><span class="pre">saved_state_indices</span></code>,
-<code class="docutils literal notranslate"><span class="pre">saved_observable_indices</span></code>) are provided, their union is used. For
-less overhead, you can provide indices directly, which don’t require
-the solver to look up variable names.</p></li>
+<code class="docutils literal notranslate"><span class="pre">saved_observable_indices</span></code>), cubie saves their union.</p></li>
 <li><p><strong>summarise_variables</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Variable names (states or observables) to include in summary
-calculations. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) summarises the same variables that
-are saved. An empty list <code class="docutils literal notranslate"><span class="pre">[]</span></code> explicitly summarises no variables.
-When both <code class="docutils literal notranslate"><span class="pre">summarise_variables</span></code> and index parameters are provided,
-their union is used.</p></li>
-<li><p><strong>grid_type</strong> – Pass <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code> to solve every combination of the
-values in dict inputs, or <code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code> to pair them run for
-run.</p></li>
-<li><p><strong>time_logging_level</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em><em>, </em><em>default='default'</em>) – Time logging verbosity level. Options are ‘silent’, ‘default’,
-‘verbose’, ‘debug’, None, or ‘None’ to disable timing.</p></li>
-<li><p><strong>nan_error_trajectories</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), trajectories with nonzero solver status
-codes are automatically set to NaN, protecting users from analyzing
-invalid data. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, all trajectories are returned with
-original values.</p></li>
-<li><p><strong>fix_constant_parameters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – If <code class="docutils literal notranslate"><span class="pre">False</span></code>, leave any parameters that have been given the
-same value for all runs in the parameters array that the GPU
-sees. Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>, so that constant parameters are
-compiled into the code and the whole thing runs faster. Set it
-<code class="docutils literal notranslate"><span class="pre">False</span></code> if you are changing a single value per batch
-frequently, and the compile time is long enough to make it
-annoying.</p></li>
+calculations. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) summarises the saved
+variables; <code class="docutils literal notranslate"><span class="pre">[]</span></code> summarises none. When you pass both
+<code class="docutils literal notranslate"><span class="pre">summarise_variables</span></code> and index parameters, cubie summarises
+their union.</p></li>
+<li><p><strong>grid_type</strong> – Grid strategy for dict inputs: <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code> (default)
+solves every combination of values, while <code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code> pairs
+them run for run.</p></li>
+<li><p><strong>time_logging_level</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Time logging verbosity level: <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;None&quot;</span></code> to disable
+timing.</p></li>
+<li><p><strong>nan_error_trajectories</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie overwrites the output of runs
+with nonzero status codes with NaN. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, all
+trajectories are returned unchanged.</p></li>
+<li><p><strong>fix_constant_parameters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie compiles parameters that stay
+constant across a batch directly into the GPU code so the
+solve runs faster. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie keeps them in the GPU
+parameter array instead, avoiding recompilation when a
+constant value changes frequently between batches.</p></li>
 <li><p><strong>**kwargs</strong> – Additional keyword arguments passed to <a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>. Any
-system parameters passed as kwargs are rejected, as they should
-be in the <code class="docutils literal notranslate"><span class="pre">parameters</span></code> argument.</p></li>
+system parameters passed as keyword arguments raise
+<code class="docutils literal notranslate"><span class="pre">KeyError</span></code>; you should pass them in <code class="docutils literal notranslate"><span class="pre">parameters</span></code> instead.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

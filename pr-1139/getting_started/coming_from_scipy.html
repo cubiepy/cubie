@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -335,49 +337,47 @@ passes them by matching their name to a key in <code class="docutils literal not
 </div>
 <p>Key changes:</p>
 <ul class="simple">
-<li><p>Parameters by name: give the parameter values in a dict in
+<li><p>Parameters by name: you pass parameter values in a dict in
 <code class="docutils literal notranslate"><span class="pre">parameters=</span></code>, keyed by your function’s argument names, instead of in
-<code class="docutils literal notranslate"><span class="pre">args=</span></code>. cubie runs once for each value in the array.</p></li>
-<li><p>Named starting values: give <code class="docutils literal notranslate"><span class="pre">y0</span></code> as a dict with an entry for each
-state. cubie sorts the state columns by name, so name the states <code class="docutils literal notranslate"><span class="pre">y1</span></code>
-and <code class="docutils literal notranslate"><span class="pre">y2</span></code> to keep SciPy’s order.</p></li>
-<li><p>Time: instead of <code class="docutils literal notranslate"><span class="pre">t_span</span></code>, give the total integration time as
+<code class="docutils literal notranslate"><span class="pre">args=</span></code>. Cubie runs once for each value in the array.</p></li>
+<li><p>Named starting values: you pass <code class="docutils literal notranslate"><span class="pre">y0</span></code> as a dict with an entry for each
+state. Cubie sorts the state columns by name, so you can name the states
+<code class="docutils literal notranslate"><span class="pre">y1</span></code> and <code class="docutils literal notranslate"><span class="pre">y2</span></code> to keep SciPy’s order.</p></li>
+<li><p>Time: instead of <code class="docutils literal notranslate"><span class="pre">t_span</span></code>, you give the total integration time as
 <code class="docutils literal notranslate"><span class="pre">duration</span></code>, and a start time as <code class="docutils literal notranslate"><span class="pre">t0</span></code> if it isn’t 0. Instead of
-<code class="docutils literal notranslate"><span class="pre">t_eval</span></code>, give the time between saved points as <code class="docutils literal notranslate"><span class="pre">save_every</span></code>.
+<code class="docutils literal notranslate"><span class="pre">t_eval</span></code>, you give the time between saved points as <code class="docutils literal notranslate"><span class="pre">save_every</span></code>.
 Without <code class="docutils literal notranslate"><span class="pre">save_every</span></code>, cubie saves only the first and last points.</p></li>
-<li><p>cubie returns every run’s results in one array, inside a
-<code class="docutils literal notranslate"><span class="pre">SolveResult</span></code>. Index the array by time first, then state, then run; see
-<a class="reference internal" href="../user_guide/using_the_solver/results.html"><span class="doc">Working with Results</span></a>. Add <code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">output_types</span></code> to get
-the time points.</p></li>
-<li><p>If you supply arrays for several parameters or initial values, cubie runs
-every combination of the supplied values by default. See
-<a class="reference internal" href="../user_guide/using_the_solver/inputs.html"><span class="doc">Batch Inputs</span></a> for the other options.</p></li>
+<li><p>Results: cubie returns every run’s results in one array, inside a
+<code class="docutils literal notranslate"><span class="pre">SolveResult</span></code>. You index the array by time first, then state, then run
+(see <a class="reference internal" href="../user_guide/using_the_solver/results.html"><span class="doc">Working with Results</span></a>). You can add <code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code>
+to <code class="docutils literal notranslate"><span class="pre">output_types</span></code> to record the time points.</p></li>
+<li><p>Grid expansion: if you supply arrays for several parameters or initial
+values, cubie runs every combination of the supplied values by default
+(see <a class="reference internal" href="../user_guide/using_the_solver/inputs.html"><span class="doc">Batch Inputs</span></a> for the other options).</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>SciPy’s default relative tolerance is 1e-3, and Cubie’s is 1e-6. Results
-will not match unless these are the same. Even when the tolerances do
-match directly, there will be differences due to numerical precision
-(float32 vs float64) and due to the way that floating point math is
-carried out on GPUs vs CPUs. Even though the results do not match
-exactly, comparing each one to a much more accurate solution (solved to a
-much tighter tolerance) will show that Cubie’s and SciPy’s results are
-<em>equally wrong</em>.</p>
+<p>SciPy’s default relative tolerance is 1e-3, and cubie’s is 1e-6. Your
+results won’t match unless you use the same tolerances. Even when the
+tolerances match, you’ll see small differences from numerical precision
+(<code class="docutils literal notranslate"><span class="pre">float32</span></code> vs <code class="docutils literal notranslate"><span class="pre">float64</span></code>) and how GPUs and CPUs round floating-point
+arithmetic. Comparing each solution to a tighter-tolerance reference will
+show that cubie’s and SciPy’s results are <em>equally accurate</em>.</p>
 </div>
 </section>
 <section id="what-your-function-can-contain">
 <h2>What your function can contain<a class="headerlink" href="#what-your-function-can-contain" title="Link to this heading"></a></h2>
 <p>SciPy calls your function, so you can use anything Python allows in it.
-cubie reads your function and turns it into GPU code instead, so you can
+Cubie reads your function and turns it into GPU code instead, so you can
 only use arithmetic, maths functions such as <code class="docutils literal notranslate"><span class="pre">np.sin</span></code> or <code class="docutils literal notranslate"><span class="pre">math.exp</span></code>,
 <code class="docutils literal notranslate"><span class="pre">if</span></code>/<code class="docutils literal notranslate"><span class="pre">else</span></code>, and <code class="docutils literal notranslate"><span class="pre">for</span></code> loops over a fixed <code class="docutils literal notranslate"><span class="pre">range(...)</span></code>. You can’t
 use:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">while</span></code> loops or list comprehensions.</p></li>
-<li><p>NumPy array functions such as <code class="docutils literal notranslate"><span class="pre">np.array</span></code> or <code class="docutils literal notranslate"><span class="pre">np.zeros</span></code>. Return the
-derivatives as a list or a tuple.</p></li>
-<li><p>Variables defined outside your function. Add them as arguments and give
-their values in <code class="docutils literal notranslate"><span class="pre">parameters=</span></code>.</p></li>
+<li><p>NumPy array functions such as <code class="docutils literal notranslate"><span class="pre">np.array</span></code> or <code class="docutils literal notranslate"><span class="pre">np.zeros</span></code>. Your
+function should return the derivatives as a list or a tuple.</p></li>
+<li><p>Variables defined outside your function. Instead, you add them as
+arguments and pass their values in <code class="docutils literal notranslate"><span class="pre">parameters=</span></code>.</p></li>
 <li><p>Anything that isn’t maths, such as printing or reading files.</p></li>
 </ul>
 </section>
@@ -413,8 +413,8 @@ their values in <code class="docutils literal notranslate"><span class="pre">par
 <section id="not-supported">
 <h2>Not supported<a class="headerlink" href="#not-supported" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>cubie has no equivalent of <code class="docutils literal notranslate"><span class="pre">dense_output</span></code> or event functions.</p></li>
-<li><p>cubie saves solutions at a regular interval set by <code class="docutils literal notranslate"><span class="pre">save_every</span></code>, not
+<li><p>Cubie has no equivalent of <code class="docutils literal notranslate"><span class="pre">dense_output</span></code> or event functions.</p></li>
+<li><p>Cubie saves solutions at a regular interval set by <code class="docutils literal notranslate"><span class="pre">save_every</span></code>, not
 at arbitrary <code class="docutils literal notranslate"><span class="pre">t_eval</span></code> points.</p></li>
 </ul>
 </section>

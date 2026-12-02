@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -346,14 +348,13 @@ calls with definitions of the system every time:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Cubie compiles the kernel on the first call, and reuses it on later calls.
-In a large
-system with a complex algorithm (higher-order DIRK and FIRK algorithms are
-the worst culprits, with large CellML systems) this can take up to several
-minutes, so it is the only part of the cubie process that requires some
-patience. You can set <code class="docutils literal notranslate"><span class="pre">time_logging_level=&quot;verbose&quot;</span></code> to watch the steps
-in your terminal output. Cubie compiles the Lotka–Volterra system above in
-about a second, so this is a big-system problem only.</p>
+<p>Cubie compiles the GPU code on your first call and reuses it on later
+calls. For a small system like Lotka–Volterra, compiling takes about a
+second. For a large system paired with a complex algorithm (such as a
+higher-order DIRK or FIRK method on a large CellML model), compiling can
+take several minutes, so that first call is the only step that requires
+some patience. You can set <code class="docutils literal notranslate"><span class="pre">time_logging_level=&quot;verbose&quot;</span></code> to watch the
+progress in your terminal.</p>
 <p>If you want to change a setting in the live solver, you can pass it as a
 keyword argument to the <code class="docutils literal notranslate"><span class="pre">solve</span></code> method, or call
 <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>. Here we tighten <code class="docutils literal notranslate"><span class="pre">rtol</span></code>

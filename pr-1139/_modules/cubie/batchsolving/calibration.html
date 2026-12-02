@@ -93,9 +93,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -705,7 +707,7 @@
 <span class="sd">    representative</span>
 <span class="sd">        Tableau alias the candidates run on.</span>
 <span class="sd">    base_settings</span>
-<span class="sd">        Winning settings from the linear-solver stage, carried into</span>
+<span class="sd">        Winning settings from the linear-solver stage, passed into</span>
 <span class="sd">        every candidate.</span>
 <span class="sd">    precision</span>
 <span class="sd">        Solve precision, deciding stage-predictor availability.</span>
@@ -1076,9 +1078,11 @@
     <span class="n">family</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">all_results</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">CandidateResult</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Race one family's stages; recorded times carry winners</span>
-<span class="sd">    forward. Candidates the system cannot build drop individually</span>
-<span class="sd">    with the error message."""</span>
+<span class="w">    </span><span class="sd">"""Race one family's stages and reuse recorded candidate times.</span>
+
+<span class="sd">    Candidates the system cannot build drop individually with their</span>
+<span class="sd">    error message.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">family</span> <span class="o">==</span> <span class="s2">"erk"</span><span class="p">:</span>
         <span class="n">race</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="s2">"erk: orders"</span><span class="p">)</span>
         <span class="n">results</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">race</span><span class="o">.</span><span class="n">run_stage</span><span class="p">(</span><span class="n">erk_specs</span><span class="p">(),</span> <span class="s2">"erk:orders"</span><span class="p">)</span>

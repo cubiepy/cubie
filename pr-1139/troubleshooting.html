@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -295,12 +297,12 @@ toolkit included: <code class="docutils literal notranslate"><span class="pre">p
 <section id="failed-runs">
 <h2>Failed Runs<a class="headerlink" href="#failed-runs" title="Link to this heading"></a></h2>
 <p>When a run fails, cubie stops integrating it, fills its output with NaN,
-and records why in <code class="docutils literal notranslate"><span class="pre">result.status_messages</span></code>. Look up the failed run’s
-index in that dict to see the status codes cubie set for it; cubie can
-set more than one for a run. In an adaptive solve, cubie retries a failed
-implicit solve with a smaller step, so you will usually see the Newton and
-linear-solver codes together with <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code>. In a fixed-step
-solve, cubie ends the run at the first failed step.</p>
+and records why in <code class="docutils literal notranslate"><span class="pre">result.status_messages</span></code>. You can look up the failed
+run’s index in that dict to see the status codes cubie set for it. Cubie
+can set more than one status code for a run. In an adaptive solve, cubie
+retries a failed implicit solve with a smaller step, so you will usually
+see the Newton and linear-solver codes together with <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code>.
+In a fixed-step solve, cubie ends the run at the first failed step.</p>
 <section id="step-too-small">
 <h3><code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code><a class="headerlink" href="#step-too-small" title="Link to this heading"></a></h3>
 <p>Cubie needed a step smaller than <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> to meet your tolerances.</p>
@@ -371,8 +373,8 @@ numerical breakdown in BiCGSTAB. Switch to a different
 <section id="dae-initialisation-failed">
 <h3><code class="docutils literal notranslate"><span class="pre">DAE_INITIALISATION_FAILED</span></code><a class="headerlink" href="#dae-initialisation-failed" title="Link to this heading"></a></h3>
 <p>Cubie could not make the algebraic states of a DAE consistent with the
-equations at the start of the run, so it ended the run at <code class="docutils literal notranslate"><span class="pre">t0</span></code> with your
-starting values. See <a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p>
+equations at the start of the run, so cubie ended the run at <code class="docutils literal notranslate"><span class="pre">t0</span></code> with
+your starting values. See <a class="reference internal" href="user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p>
 <ul class="simple">
 <li><p>Give starting values for the algebraic states that are closer to
 consistent.</p></li>
@@ -382,6 +384,26 @@ differential and algebraic starting values, or
 values are already consistent.</p></li>
 </ul>
 </section>
+</section>
+<section id="running-out-of-gpu-memory">
+<h2>Running Out of GPU Memory<a class="headerlink" href="#running-out-of-gpu-memory" title="Link to this heading"></a></h2>
+<p>Cubie splits large batches into chunks automatically, so out-of-memory
+errors usually happen when another process is sharing the GPU or when
+old <a class="reference internal" href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> instances are still
+holding buffers.</p>
+<ul class="simple">
+<li><p>Call <a class="reference internal" href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.close" title="cubie.batchsolving.solver.Solver.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> (or use
+<code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">Solver(...)</span> <span class="pre">as</span> <span class="pre">solver:</span></code>) when you finish with a solver to
+release its GPU memory immediately.</p></li>
+<li><p>Switch the shared memory manager to active limiting
+(<code class="docutils literal notranslate"><span class="pre">cubie.default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>) and lower
+<code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code> (for example, <code class="docutils literal notranslate"><span class="pre">mem_proportion=0.5</span></code>) if other
+processes share the GPU. Active mode applies to every solver sharing
+<code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code> (see <a class="reference internal" href="user_guide/advanced/memory.html"><span class="doc">GPU Memory Management</span></a>).</p></li>
+<li><p>Reduce the output size per run with <code class="docutils literal notranslate"><span class="pre">save_variables</span></code>, a larger
+<code class="docutils literal notranslate"><span class="pre">save_every</span></code>, or summary metrics instead of full trajectories (see
+<a class="reference internal" href="user_guide/using_the_solver/results.html"><span class="doc">Working with Results</span></a>).</p></li>
+</ul>
 </section>
 </section>
 

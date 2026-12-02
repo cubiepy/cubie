@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -326,31 +328,32 @@ in parallel on the GPU.</p>
 </div>
 <p>Key changes:</p>
 <ul class="simple">
-<li><p>Python indexing: use square brackets and count from 0 instead of 1, so
-you write <code class="docutils literal notranslate"><span class="pre">y[0]</span></code> where MATLAB has <code class="docutils literal notranslate"><span class="pre">y(1)</span></code>.</p></li>
+<li><p>Python indexing: Python uses square brackets and counts from 0 instead of
+1, so you write <code class="docutils literal notranslate"><span class="pre">y[0]</span></code> where MATLAB has <code class="docutils literal notranslate"><span class="pre">y(1)</span></code>.</p></li>
 <li><p>Parameters as arguments: cubie can’t capture variables from your script
-the way a MATLAB anonymous function does. Add each parameter as an
-argument of your function, and give its values in <code class="docutils literal notranslate"><span class="pre">parameters=</span></code> when
-you call <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code>. cubie runs once for each value in the array.</p></li>
-<li><p>Return a list: return the derivatives as a Python list, <code class="docutils literal notranslate"><span class="pre">[dy1,</span> <span class="pre">dy2]</span></code>,
-or a tuple, instead of a column vector. cubie does not accept a NumPy
-array here.</p></li>
-<li><p>Time: instead of a time span, give the total integration time as
+the way a MATLAB anonymous function does. Instead, you add each parameter
+as an argument of your function and pass its values in <code class="docutils literal notranslate"><span class="pre">parameters=</span></code>
+when you call <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code>. Cubie runs once for each value in the array.</p></li>
+<li><p>Return a list: your function should return the derivatives as a Python
+list, <code class="docutils literal notranslate"><span class="pre">[dy1,</span> <span class="pre">dy2]</span></code>, or a tuple, instead of a column vector. Cubie does
+not accept a NumPy array here.</p></li>
+<li><p>Time: instead of a time span, you give the total integration time as
 <code class="docutils literal notranslate"><span class="pre">duration</span></code>, a start time as <code class="docutils literal notranslate"><span class="pre">t0</span></code> if it isn’t 0, and the time between
 saved points as <code class="docutils literal notranslate"><span class="pre">save_every</span></code>. Without <code class="docutils literal notranslate"><span class="pre">save_every</span></code>, cubie saves only
 the first and last points.</p></li>
-<li><p>Pass the <code class="docutils literal notranslate"><span class="pre">odeset</span></code> options as keyword arguments of <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code>: write
-<code class="docutils literal notranslate"><span class="pre">rtol</span></code> and <code class="docutils literal notranslate"><span class="pre">atol</span></code> for <code class="docutils literal notranslate"><span class="pre">RelTol</span></code> and <code class="docutils literal notranslate"><span class="pre">AbsTol</span></code>, and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> for
-<code class="docutils literal notranslate"><span class="pre">MaxStep</span></code>. See <a class="reference internal" href="../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p></li>
-<li><p>cubie returns every run’s results in one array, inside a
-<code class="docutils literal notranslate"><span class="pre">SolveResult</span></code>. Index the array by time first, then state, then run; see
-<a class="reference internal" href="../user_guide/using_the_solver/results.html"><span class="doc">Working with Results</span></a>. Add <code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">output_types</span></code> to get
-the time points. cubie sorts the
-state columns by name, so name the states <code class="docutils literal notranslate"><span class="pre">y1</span></code> and <code class="docutils literal notranslate"><span class="pre">y2</span></code> to keep
+<li><p>Solver options: you pass <code class="docutils literal notranslate"><span class="pre">odeset</span></code> options as keyword arguments to
+<code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code>, writing <code class="docutils literal notranslate"><span class="pre">rtol</span></code> and <code class="docutils literal notranslate"><span class="pre">atol</span></code> for <code class="docutils literal notranslate"><span class="pre">RelTol</span></code> and
+<code class="docutils literal notranslate"><span class="pre">AbsTol</span></code>, and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> for <code class="docutils literal notranslate"><span class="pre">MaxStep</span></code> (see
+<a class="reference internal" href="../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>).</p></li>
+<li><p>Results: cubie returns every run’s results in one array, inside a
+<code class="docutils literal notranslate"><span class="pre">SolveResult</span></code>. You index the array by time first, then state, then run
+(see <a class="reference internal" href="../user_guide/using_the_solver/results.html"><span class="doc">Working with Results</span></a>). You can add <code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code>
+to <code class="docutils literal notranslate"><span class="pre">output_types</span></code> to record the time points. Cubie sorts the state
+columns by name, so you can name the states <code class="docutils literal notranslate"><span class="pre">y1</span></code> and <code class="docutils literal notranslate"><span class="pre">y2</span></code> to keep
 MATLAB’s order.</p></li>
-<li><p>If you supply arrays for several parameters or initial values, cubie runs
-every combination of the supplied values by default. See
-<a class="reference internal" href="../user_guide/using_the_solver/inputs.html"><span class="doc">Batch Inputs</span></a> for the other options.</p></li>
+<li><p>Grid expansion: if you supply arrays for several parameters or initial
+values, cubie runs every combination of the supplied values by default
+(see <a class="reference internal" href="../user_guide/using_the_solver/inputs.html"><span class="doc">Batch Inputs</span></a> for the other options).</p></li>
 </ul>
 </section>
 <section id="method-names">

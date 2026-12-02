@@ -6,3 +6,8 @@ SolveResult
 .. autoclass:: SolveResult
     :members:
     :show-inheritance:
+
+.. autoclass:: DeviceSolveResult
+    :members:
+    :show-inheritance:
+    :noindex:

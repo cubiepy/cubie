@@ -1,9 +1,11 @@
 Solver Options
 ==============
 
-Pass any option on this page as a keyword argument to
-:func:`~cubie.solve_ivp`, to :class:`~cubie.Solver`, or to
-:meth:`~cubie.Solver.solve` or :meth:`~cubie.Solver.update`. A solver
+You can pass any option on this page as a keyword argument to
+:func:`~cubie.batchsolving.solver.solve_ivp`, to
+:class:`~cubie.batchsolving.solver.Solver`, or to
+:meth:`~cubie.batchsolving.solver.Solver.solve` or
+:meth:`~cubie.batchsolving.solver.Solver.update`. A solver
 keeps the options you give it for later solves. If you leave an option
 out, or pass ``None``, cubie uses its default, and if you misspell an
 option, cubie raises ``KeyError``.
@@ -16,9 +18,10 @@ treats each key as a keyword argument.
 Arguments of one solve
 ----------------------
 
-:meth:`~cubie.Solver.solve` and :func:`~cubie.solve_ivp` also take the
-arguments below. Give them to each solve that needs them, because the
-solver doesn't keep them for later solves.
+:meth:`~cubie.batchsolving.solver.Solver.solve` and
+:func:`~cubie.batchsolving.solver.solve_ivp` also take the
+arguments below. You need to pass them to each solve that uses them,
+because the solver doesn't keep them for later solves.
 
 .. list-table::
    :header-rows: 1
@@ -30,46 +33,48 @@ solver doesn't keep them for later solves.
    * - ``initial_values`` (``y0`` in ``solve_ivp``)
      - ``None``
      - Initial values, as a dict or an array (see :doc:`inputs`).
-       Pass ``None`` to start every run from the system's default
-       initial values.
+       If you leave it out or pass ``None``, cubie starts every run from
+       the system's default initial values.
    * - ``parameters``
      - ``None``
      - Parameter values, as a dict or an array (see :doc:`inputs`).
-       Pass ``None`` to use the system's default parameters for every
-       run.
+       If you leave it out or pass ``None``, cubie uses the system's
+       default parameters for every run.
    * - ``grid_type``
      - ``"combinatorial"``
-     - Pass ``"combinatorial"`` to solve every combination of the
-       values in dict inputs, or ``"verbatim"`` to pair them
+     - With ``"combinatorial"``, cubie solves every combination of the
+       values in dict inputs; with ``"verbatim"``, cubie pairs them
        run-for-run (see :doc:`inputs`).
    * - ``fix_constant_parameters``
      - ``True``
-     - Compile parameters that have one value across the batch into the
-       code (see :ref:`parameter-inputs`).
+     - When ``True``, cubie compiles parameters that have one value
+       across the batch directly into the GPU code (see
+       :ref:`parameter-inputs`).
    * - ``duration``
      - ``1.0``
      - Length of the recorded integration (see :doc:`timing`).
    * - ``settling_time``
      - ``0.0``
-     - Time to integrate before cubie starts recording (see
+     - Time cubie integrates before it starts recording (see
        :doc:`timing`).
    * - ``t0``
      - ``0.0``
      - Time at the start of the integration (see :doc:`timing`).
    * - ``nan_error_trajectories``
      - ``True``
-     - Overwrite the output of every run with a nonzero status code
-       with NaN (see :doc:`results`).
+     - When ``True``, cubie overwrites the output of every run with a
+       nonzero status code with NaN (see :doc:`results`).
    * - ``on_device``
      - ``False``
-     - ``solve`` only. Return the outputs as device arrays, with no
-       copy to the host (see :doc:`results`).
+     - ``solve`` only. When ``True``, cubie returns the outputs as GPU
+       device arrays without copying them to the host (see
+       :doc:`results`).
 
 Choosing the algorithm
 ----------------------
 
 **algorithm** — the integration algorithm.
-    Pass an algorithm name (see
+    You can pass an algorithm name (see
     :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`) or a
     :class:`~cubie.integrators.algorithms.ButcherTableau`.
     ``solve_ivp`` calls this option ``method``.
@@ -91,16 +96,16 @@ estimated error of the step below ``atol + rtol * |value|`` for every
 state.
 
 **atol** — absolute error tolerance.
-    Use it to set the error you accept when a state is near zero.
-    Pass a scalar for every state, or an array with one tolerance per
+    This sets the error you accept when a state is near zero. You can
+    pass a scalar for every state, or an array with one tolerance per
     state.
 
     - Default: ``1e-6``
 
 **rtol** — relative error tolerance.
-    Cubie scales it by the size of the state, so ``rtol=1e-6`` gives
-    you roughly six correct digits. Pass a scalar or an array with
-    one tolerance per state.
+    Cubie scales this by the size of the state, so ``rtol=1e-6`` gives
+    you roughly six correct digits. You can pass a scalar or an array
+    with one tolerance per state.
 
     - Default: ``1e-6``
 
@@ -117,8 +122,8 @@ together, and how cubie fills in the ones you leave out.
     If you give an adaptive algorithm no ``dt``, cubie estimates a
     starting step for each run.
 
-    - Default: ``1e-3`` for fixed-step algorithms; an estimate for each
-      run for adaptive algorithms
+    - Default: ``1e-3`` for fixed-step algorithms; estimated per run for
+      adaptive algorithms
 
 **dt_min** / **dt_max** — bounds on the adaptive step size.
     If the error is still too large at ``dt_min``, cubie stops the run
@@ -148,13 +153,12 @@ Tuning the step controller
 --------------------------
 
 **step_controller** — the step-size controller.
-    Pass ``"fixed"``, ``"i"``, ``"pi"``, ``"pid"`` or ``"gustafsson"``
-    (see :ref:`choosing-a-controller`).
+    You can choose ``"fixed"``, ``"i"``, ``"pi"``, ``"pid"`` or
+    ``"gustafsson"`` (see :ref:`choosing-a-controller`).
 
-    - Default: ``"fixed"`` for algorithms without an error estimate;
-      otherwise ``"i"`` for ERK, ``"pi"`` for DIRK and
-      ``"gustafsson"`` for FIRK and Rosenbrock-W. Cubie uses a
-      different default for some tableaus.
+    - Default: cubie chooses a default controller tuned for each
+      algorithm (and always uses ``"fixed"`` for methods without an
+      error estimate)
 
 Cubie tunes the options below for each algorithm, so you rarely need to
 change them.
@@ -163,46 +167,47 @@ change them.
 
     - Defaults: ``min_step_shrink=0.3``, ``max_step_growth=2.0``
 
-**safety** — a factor on every proposed step.
+**safety** — a safety factor on every proposed step.
     Cubie multiplies each proposed step by this factor. With a value
     below 1.0, cubie takes slightly smaller steps than its error
-    estimate allows, so you get fewer rejected steps at a small cost in
+    estimate allows, giving you fewer rejected steps at a small cost in
     speed.
 
     - Default: ``0.9``
 
-**deadband_min** / **deadband_max** — a band of step ratios that cubie ignores.
+**deadband_min** / **deadband_max** — a band of step-size ratios that cubie ignores.
     If cubie would change the step size by a ratio inside this band, it
-    keeps the current step. Set both to 1.0 to turn the band off.
+    keeps the current step. Setting both to ``1.0`` turns the band off.
 
     - Defaults: ``deadband_min=1.0``, ``deadband_max=1.0`` (off)
 
 **integral_gain** / **proportional_gain** / **derivative_gain** — the gains of the ``i``, ``pi`` and ``pid`` controllers.
     See :ref:`choosing-a-controller` for what each gain does. Cubie
-    divides each gain by ``order + 1``. If you pass a gain without a
-    ``step_controller``, cubie selects the fastest of ``i``, ``pi`` and
-    ``pid`` that uses it.
+    divides each gain by ``order + 1``. If you pass a gain without
+    setting ``step_controller``, cubie picks the simplest of ``i``,
+    ``pi`` and ``pid`` that uses it.
 
-    - Defaults: ``integral_gain=1.0`` for ``i`` and ``0.3`` for ``pi``
-      and ``pid``; ``proportional_gain=0.4``; ``derivative_gain=0.0``
+    - Defaults: tuned per controller (``integral_gain=1.0`` for ``i``;
+      ``integral_gain=0.3``, ``proportional_gain=0.4`` and
+      ``derivative_gain=0.0`` for ``pi`` and ``pid``)
 
 **filter_coefficients** — the exponents of the step law.
-    Pass a ``(beta1, beta2, beta3)`` triple for the step law
+    You can pass a ``(beta1, beta2, beta3)`` triple for the step law
     ``dt * error^-beta1 * error_prev^-beta2 * error_prev2^-beta3``, or
     the name of a published controller: ``"basic"``, ``"PI42"``,
     ``"PI33"``, ``"PI34"``, ``"H211PI"`` or ``"H312PID"``. Cubie
     divides the exponents by ``order + 1``. You can't combine
     ``filter_coefficients`` with the gains.
 
-    - Default: the gains above, which equal ``"PI34"`` for ``pi`` and
-      ``pid``
+    - Default: the gains above (equivalent to ``"PI34"`` for ``pi`` and
+      ``pid``)
 
 **newton_target_iters** — the Newton iteration count the ``gustafsson`` controller aims for.
     With the ``gustafsson`` controller, cubie shrinks the step when the
     Newton solve takes more iterations than this. Cubie doesn't stop
     the Newton solve at this count.
 
-    - Default: ``20``
+    - Default: ``5``
 
 Tuning the implicit solvers
 ---------------------------
@@ -219,8 +224,7 @@ Newton options:
     Cubie accepts a Newton solve when the estimated error of the update
     drops below one percent of these tolerances.
 
-    - Default: the step controller's ``atol`` and ``rtol`` divided by
-      10
+    - Default: one tenth of the step controller's ``atol`` and ``rtol``
 
 **newton_max_iters** — the Newton iteration limit.
     If the Newton solve doesn't converge within this many iterations,
@@ -230,46 +234,48 @@ Newton options:
     - Default: ``8``
 
 **inexact_newton** — freeze the Newton matrix at the start of each step.
-    Cubie evaluates the Jacobian once per step instead of once per
-    Newton iteration. Cubie ignores this option for Rosenbrock-W
-    algorithms.
+    When ``True``, cubie evaluates the Jacobian once per step instead of
+    once per Newton iteration. Cubie ignores this option for
+    Rosenbrock-W algorithms.
 
-    - Default: ``True`` for DIRK and FIRK, except the tableaus marked
-      as defaulting to exact Newton in
-      :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`;
-      ``False`` otherwise
+    - Default: tuned per algorithm (``True`` for most DIRK and FIRK
+      methods; ``False`` for backward Euler, Crank--Nicolson, and
+      tableaus marked as defaulting to exact Newton in
+      :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`)
 
-**prefactored** — keep the LU factors from the start of each step.
-    With ``inexact_newton`` and ``linear_correction_type="lu"``, cubie
-    factorises the frozen matrix once per step for each distinct value
-    on the tableau's diagonal, and reuses the factors in every solve.
-    With ``False``, cubie factorises the frozen matrix in each solve.
+**prefactored** — reuse the LU factors across each step.
+    With ``inexact_newton=True`` and ``linear_correction_type="lu"``,
+    cubie factorises the frozen matrix once per step for each distinct
+    value on the tableau's diagonal and reuses the factors across the
+    step. With ``False``, cubie factorises the matrix on every solve.
     Rosenbrock-W algorithms always prefactor.
 
     - Default: ``True``
 
 **attempt_dense_prediction** — warm-start each Newton solve.
     For DIRK and FIRK algorithms, cubie starts each step's Newton
-    solves from an extrapolation of the previous step's stages.
-    Cubie ignores this option for methods that don't support stage
+    solves from a prediction built from the previous step's stages.
+    Cubie ignores this option for tableaus that don't support stage
     prediction.
 
-    - Default: ``True``, or ``False`` for adaptive DIRK algorithms
+    - Default: tuned per algorithm (``True`` for FIRK and DIRK tableaus
+      without an error estimate, and ``False`` for DIRK tableaus with an
+      error estimate)
 
 Linear solver options:
 
 **linear_correction_type** — the linear solver.
-    Pass ``"lu"`` to factorise the matrix and solve it directly, which
-    is faster for stiff problems and slower for easy ones.
+    With ``"lu"``, cubie factorises the matrix and solves it directly,
+    which is usually faster for stiff problems and slower for easy ones.
+    The iterative solvers are ``"minimal_residual"``,
+    ``"steepest_descent"`` and ``"bicgstab"``. ``"minimal_residual"`` is
+    usually the fastest iterative solver, but the least robust. With
+    ``"bicgstab"``, cubie applies the Jacobian twice per iteration
+    instead of once.
 
-    ``"minimal_residual"``, ``"steepest_descent"`` and ``"bicgstab"``
-    are iterative solvers. ``"minimal_residual"`` is usually the
-    fastest, but the least robust. With ``"bicgstab"``, cubie applies
-    the Jacobian twice in each iteration, where it applies it once with
-    the other iterative solvers.
-
-    - Default: ``"lu"`` for DIRK, FIRK, Rosenbrock-W and every DAE;
-      ``"minimal_residual"`` otherwise
+    - Default: tuned per algorithm (``"lu"`` for DIRK, FIRK,
+      Rosenbrock-W and all DAEs; ``"minimal_residual"`` for backward
+      Euler and Crank--Nicolson)
 
 **krylov_atol** / **krylov_rtol** — the tolerances cubie uses to weight the iterative linear solver's stopping test.
 
@@ -277,34 +283,34 @@ Linear solver options:
 
 **krylov_max_iters** — the linear iteration limit for each Newton update.
 
-    - Default: ``ceil(1.5 * solver width)``
+    - Default: 1.5 times the linear system dimension, rounded up
 
 **krylov_residual_reduction** / **krylov_residual_floor** — the stopping test of the iterative linear solver.
     Cubie stops each linear solve once its weighted residual falls
     below ``floor + reduction * ||b||``, where ``||b||`` is the weighted
     right-hand side at the start of the solve. With the relative term,
-    cubie doesn't solve the early Newton updates more accurately than it
-    needs to.
+    cubie avoids solving early Newton updates more tightly than needed.
 
-    - Defaults: ``krylov_residual_reduction`` is the smallest ``rtol``
-      of an adaptive controller, or machine epsilon for a fixed one;
-      ``krylov_residual_floor`` is the square root of machine epsilon
+    - Defaults: ``krylov_residual_reduction`` matches the smallest
+      ``rtol`` for an adaptive controller (or machine epsilon for a
+      fixed controller); ``krylov_residual_floor`` is the square root of
+      machine epsilon
 
 **preconditioner_type** — the preconditioner.
-    Pass ``"jacobi"``, ``"neumann"`` or ``"none"``. With no
+    You can choose ``"jacobi"``, ``"neumann"`` or ``"none"``. With no
     preconditioner, cubie is fastest on easy systems. Between
-    ``"jacobi"`` and ``"neumann"``, the faster one depends on the
+    ``"jacobi"`` and ``"neumann"``, the faster one depends on your
     system and algorithm. Cubie rejects ``"neumann"`` on DAE systems.
 
     - Default: ``"jacobi"``
 
 **preconditioner_order** — the number of terms in the preconditioner's series.
     Cubie computes one Jacobian product per term each time it applies
-    the preconditioner. You save linear iterations with extra terms
-    only while the series converges, so use a low order on a system
-    with large off-diagonal Jacobian entries. Give ``"neumann"`` at
-    least one term. With ``"jacobi"`` at order zero, cubie does a plain
-    diagonal solve.
+    the preconditioner. Extra terms save linear iterations only while
+    the series converges, so you should use a low order on a system with
+    large off-diagonal Jacobian entries. If you choose ``"neumann"``,
+    you need to set ``preconditioner_order`` to at least ``1``. With
+    ``"jacobi"`` at order ``0``, cubie performs a plain diagonal solve.
 
     - Default: ``2`` for ``"neumann"``, ``0`` for ``"jacobi"``
 
@@ -313,14 +319,14 @@ Error smoothing options:
 **use_smoothed_error** — smooth the error estimate.
     If the tableau supports it, cubie adds one linear solve per step to
     filter stiff components out of the error estimate. You usually gain
-    more from the larger steps than you lose to the extra solve. Cubie warns and leaves smoothing off for a tableau that
-    can't smooth its estimate.
+    more from the larger steps than you lose to the extra solve. If the
+    tableau doesn't support smoothing, cubie warns and leaves it off.
 
-    - Default: ``False``, or ``True`` for Radau IIA tableaus
+    - Default: ``True`` for Radau IIA methods, ``False`` otherwise
 
 **error_atol** / **error_rtol** / **error_max_iters** / **error_residual_reduction** / **error_residual_floor** — the settings of the smoothing solve.
-    Use these options like their ``krylov_`` counterparts, for the
-    linear solve that ``use_smoothed_error`` adds.
+    These work like their ``krylov_`` counterparts, applied to the extra
+    linear solve enabled by ``use_smoothed_error``.
 
     - Default: the value of the matching ``krylov_`` option
 
@@ -334,9 +340,9 @@ DAE options:
     With ``"shampine"``, cubie takes one backward Euler step of the
     initial step size, which can adjust both differential and
     algebraic states. With ``"none"``, cubie skips initialisation. If
-    initialisation fails, cubie ends the run at the initial save and
-    sets ``DAE_INITIALISATION_FAILED`` in its status code. Cubie
-    ignores this option on systems without algebraic constraints.
+    initialisation fails, cubie ends the run at ``t0`` and sets
+    ``DAE_INITIALISATION_FAILED`` in its status code. Cubie ignores
+    this option on systems that aren't DAEs.
 
     - Default: ``"brown"``
 
@@ -346,8 +352,8 @@ Choosing what gets saved
 See :doc:`results` for each of these options.
 
 **output_types** — what to record.
-    Pass any combination of ``"state"``, ``"observables"``, ``"time"``,
-    ``"iteration_counters"`` and the summary metric names.
+    You can pass any combination of ``"state"``, ``"observables"``,
+    ``"time"``, ``"iteration_counters"`` and the summary metric names.
 
     - Default: ``["state"]``
 
@@ -356,15 +362,15 @@ See :doc:`results` for each of these options.
     ``saved_state_indices``, ``saved_observable_indices``,
     ``summarised_state_indices`` and ``summarised_observable_indices``.
 
-    - Default: every state and observable; without
-      ``summarise_variables``, cubie summarises the saved variables
+    - Default: every state and observable; if you leave
+      ``summarise_variables`` out, cubie summarises the saved variables
 
 **save_every** / **summarise_every** / **sample_summaries_every** — how often to save, summarise and sample.
     See :doc:`timing` for each interval.
 
     - Defaults: without ``save_every``, cubie saves the first and last
-      points; without ``summarise_every``, it summarises once at the
-      end. You must give ``sample_summaries_every`` if you ask for any
+      points; without ``summarise_every``, cubie summarises once at the
+      end. You must pass ``sample_summaries_every`` if you request any
       summary.
 
 Drivers
@@ -392,13 +398,14 @@ Precision and compilation
 -------------------------
 
 **precision** — the floating-point type of the solve.
-    Pass ``numpy.float32`` or ``numpy.float64``.
+    You can pass ``numpy.float32`` or ``numpy.float64``.
 
-    - Default: the precision you built the system with, ``float32``
-      unless you set it
+    - Default: the precision you built the system with (``float32``
+      unless you set it)
 
 **operation_ordering** — the order of the operations in your system's generated code.
-    Pass ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or ``"dfs"``.
+    You can choose ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or
+    ``"dfs"``.
 
     - Default: the ``CUBIE_OPERATION_ORDERING`` environment variable,
       or ``"liveness_auto"`` if you haven't set it
@@ -410,12 +417,12 @@ Precision and compilation
       you haven't set it
 
 **nsz** / **contract** / **arcp** / **afn** / **reassoc** / **ftz** — the compiler's fast-math flags.
-    Set ``nsz`` to let the compiler ignore the sign of zero,
-    ``contract`` to let it fuse multiplies and adds, ``arcp`` to let it
+    When enabled, ``nsz`` lets the compiler ignore the sign of zero,
+    ``contract`` lets it fuse multiplies and adds, ``arcp`` lets it
     replace a division with a multiplication by the reciprocal, ``afn``
-    to let it use approximate ``log``, ``exp`` and ``pow``, ``reassoc``
-    to let it regroup chains of additions and multiplications, and
-    ``ftz`` to let it flush subnormal numbers to zero.
+    lets it use approximate ``log``, ``exp`` and ``pow``, ``reassoc``
+    lets it regroup chains of additions and multiplications, and ``ftz``
+    lets it flush subnormal numbers to zero.
 
     - Defaults: ``reassoc=False``; every other flag ``True``
 
@@ -433,37 +440,38 @@ Performance
 
 **auto_performance** — choose buffer locations, loop unrolling and the launch shape for your system and GPU.
     Cubie never overrides a ``*_location``, ``unroll_*`` or
-    ``blocksize`` option that you set.
+    ``blocksize`` option that you set explicitly.
 
     - Default: ``True``
 
 **blocksize** — the number of threads in each CUDA block.
-    Pass it to ``solve`` to set it for one launch.
+    You can also pass ``blocksize`` to
+    :meth:`~cubie.batchsolving.solver.Solver.solve` to set it for a
+    single launch.
 
     - Default: chosen by cubie
 
 **max_registers** — the register limit for each thread.
-    With a lower limit, you can run more threads at once, but the
+    With a lower limit, you can run more threads at once, though the
     compiler spills more values to memory.
 
     - Default: no limit
 
 **unroll_stage** / **unroll_step_element** / **unroll_accumulator** / **unroll_solver_element** / **unroll_norms** / **unroll_other_small** / **unroll_newton_exits** / **unroll_krylov_exits** — loop unrolling for each group of loops.
-    Pass ``True`` to unroll the loops fully, ``False`` to leave them to
-    the compiler, ``UnrollChoice.ROLLED`` (from ``cubie.CUDAFactory``)
-    to keep them rolled, or ``(True, k)`` to unroll them ``k`` times.
-    The groups are the loops over tableau stages, over the elements of
-    the state in each step, over the stage accumulator, over the
-    elements in the solvers, over norms, over small fills, saves and
-    counters, over Newton iterations, and over linear-solver
-    iterations.
+    You can pass ``True`` to unroll the loops fully, ``False`` to leave
+    them to the compiler, ``UnrollChoice.ROLLED`` (from
+    ``cubie.CUDAFactory``) to keep them rolled, or ``(True, k)`` to
+    unroll them ``k`` times. The groups cover the loops over tableau
+    stages, state elements in each step, the stage accumulator, solver
+    elements, norms, small fills/saves/counters, Newton iterations, and
+    linear-solver iterations.
 
     - Default: chosen by cubie under ``auto_performance``; otherwise
-      ``True``, and ``UnrollChoice.ROLLED`` for
+      ``True``, except ``UnrollChoice.ROLLED`` for
       ``unroll_krylov_exits``
 
 **\*_location** options (``state_location``, ``timestep_memory_location`` and about forty more) — where each working buffer lives.
-    Pass ``"local"`` for per-thread memory or ``"shared"`` for
+    You can pass ``"local"`` for per-thread memory or ``"shared"`` for
     per-block memory. Cubie computes the same results with either
     location.
 
@@ -477,10 +485,12 @@ See :doc:`/user_guide/advanced/memory` and
 :doc:`/user_guide/advanced/caching` for these options.
 
 **mem_proportion** — the share of VRAM this solver may use.
-    Pass a number between 0.0 and 1.0. With ``None``, cubie puts the
-    solver in the automatic pool, and divides the VRAM left after every
-    solver with a set proportion equally between the solvers in that
-    pool.
+    You can pass a number between ``0.0`` and ``1.0``. Cubie enforces
+    proportions when the memory manager is in ``"active"`` mode (you can
+    switch modes with ``cubie.default_memmgr.set_limit_mode("active")``,
+    which applies to every solver sharing ``default_memmgr``). With
+    ``None``, cubie puts the solver in the automatic pool and divides
+    the remaining VRAM equally between the solvers in that pool.
 
     - Default: ``None``
 
@@ -503,7 +513,7 @@ See :doc:`/user_guide/advanced/memory` and
       the shared cache root if you haven't set it
 
 **max_cache_entries** — the number of compiled kernels cubie keeps in each cache directory before it removes the least recently used one.
-    Pass ``0`` to keep every kernel.
+    When set to ``0``, cubie keeps every kernel.
 
     - Default: the ``CUBIE_MAX_CACHE_ENTRIES`` environment variable, or
       ``0`` if you haven't set it
@@ -512,8 +522,8 @@ Logging
 -------
 
 **time_logging_level** — how much timing information cubie prints.
-    Pass ``"default"``, ``"verbose"`` or ``"debug"`` to print more
-    detail, ``"silent"`` to record GPU timings without printing them,
-    or ``None`` to turn timing off.
+    You can pass ``"default"``, ``"verbose"`` or ``"debug"`` to print
+    more detail, ``"silent"`` to record GPU timings without printing
+    them, or ``None`` to turn timing off.
 
     - Default: ``None``

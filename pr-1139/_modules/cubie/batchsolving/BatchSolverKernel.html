@@ -93,9 +93,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -406,6 +408,8 @@
 <span class="p">}</span>
 
 
+<div class="viewcode-block" id="RunParams">
+<a class="viewcode-back" href="../../../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.RunParams">[docs]</a>
 <span class="nd">@define</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RunParams</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Run parameters with optional chunking metadata.</span>
@@ -501,6 +505,8 @@
             <span class="k">return</span> <span class="bp">self</span>
         <span class="k">return</span> <span class="n">evolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runs</span><span class="o">=</span><span class="n">chunk_runs</span><span class="p">)</span>
 
+<div class="viewcode-block" id="RunParams.update_from_allocation">
+<a class="viewcode-back" href="../../../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.RunParams.update_from_allocation">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">update_from_allocation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="s2">"ArrayResponse"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"RunParams"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Update with chunking metadata from allocation response.</span>
 
@@ -534,7 +540,9 @@
             <span class="bp">self</span><span class="p">,</span>
             <span class="n">num_chunks</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">chunks</span><span class="p">,</span>
             <span class="n">chunk_length</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">chunk_length</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="p">)</span></div>
+</div>
+
 
 
 <span class="nd">@define</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -588,10 +596,11 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The kernel delegates integration logic to :class:`SingleIntegratorRun`</span>
-<span class="sd">    instances and expects upstream APIs to perform batch construction. It</span>
-<span class="sd">    executes the compiled loop function against kernel-managed memory slices</span>
-<span class="sd">    and distributes work across GPU threads for each input batch.</span>
+<span class="sd">    Cubie delegates per-run integration logic to</span>
+<span class="sd">    :class:`SingleIntegratorRun` and expects upstream APIs to perform</span>
+<span class="sd">    batch construction. Cubie executes the compiled loop function</span>
+<span class="sd">    against kernel-managed memory slices and distributes work across GPU</span>
+<span class="sd">    threads for each input batch.</span>
 <span class="sd">    """</span>
 
     <span class="n">settings_keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ALL_KERNEL_PARAMETERS</span><span class="p">)</span>
@@ -816,12 +825,12 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        The kernel prepares array views, queues allocations, and executes the</span>
-<span class="sd">        device loop on each chunked workload. Shared-memory demand may reduce</span>
-<span class="sd">        the block size automatically, emitting a warning when the limit drops</span>
-<span class="sd">        below a warp. Every launch and transfer runs on this kernel's</span>
-<span class="sd">        memory-manager stream (:attr:`stream`); there is no per-run</span>
-<span class="sd">        stream selection.</span>
+<span class="sd">        Cubie prepares array views, queues allocations, and executes the</span>
+<span class="sd">        device loop on each chunked workload. When a kernel needs more</span>
+<span class="sd">        shared memory, cubie may reduce the block size automatically,</span>
+<span class="sd">        warning when the limit drops below a warp. Every launch and</span>
+<span class="sd">        transfer runs on this kernel's memory-manager stream</span>
+<span class="sd">        (:attr:`stream`); there is no per-run stream selection.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -865,7 +874,7 @@
 <div class="viewcode-block" id="BatchSolverKernel.compile">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.compile">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compile the kernel; ``RuntimeError`` once closed."""</span>
+<span class="w">        </span><span class="sd">"""Compile the kernel, raising ``RuntimeError`` when closed."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_closed</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
                 <span class="s2">"This solver has been closed and its GPU resources "</span>
@@ -1174,7 +1183,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        Callable</span>
-<span class="sd">            The configured launch; call it with the kernel arguments.</span>
+<span class="sd">            The configured launch callable accepting the kernel</span>
+<span class="sd">            arguments.</span>
 <span class="sd">        """</span>
         <span class="n">dispatcher</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_derived</span><span class="p">(</span>
@@ -1841,6 +1851,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_function</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the compiled integration kernel."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"solver_kernel"</span><span class="p">)</span>
 
 <div class="viewcode-block" id="BatchSolverKernel.build">
@@ -2090,7 +2101,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Interval between saved samples from the loop, or None if save_last</span>
+<span class="w">        </span><span class="sd">"""Interval between saved samples, or ``None`` for start/end</span>
 <span class="sd">        only.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">single_integrator</span><span class="o">.</span><span class="n">save_every</span>

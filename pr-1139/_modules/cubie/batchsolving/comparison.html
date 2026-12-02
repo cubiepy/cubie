@@ -93,9 +93,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -512,9 +514,11 @@
 <span class="sd">    settings</span>
 <span class="sd">        Solver settings applied through ``Solver.update``.</span>
 <span class="sd">    blocksize</span>
-<span class="sd">        Threads per block of the launch; ``None`` uses the solver's.</span>
+<span class="sd">        Threads per block for the launch; ``None`` uses the solver's</span>
+<span class="sd">        block size.</span>
 <span class="sd">    resident_blocks</span>
-<span class="sd">        Blocks per SM held resident; ``None`` uses the solver's.</span>
+<span class="sd">        Blocks per SM held resident; ``None`` uses the solver's</span>
+<span class="sd">        residency.</span>
 <span class="sd">    """</span>
 
     <span class="n">label</span><span class="p">:</span> <span class="nb">str</span>
@@ -1075,7 +1079,7 @@
 
 <span class="sd">        Every candidate solves :data:`SOLVES_PER_ROUND` times in each of</span>
 <span class="sd">        :data:`ROUNDS` rounds; the second round reverses the order. A</span>
-<span class="sd">        rejected or failing candidate carries the error and no times.</span>
+<span class="sd">        rejected or failing candidate records its error and no times.</span>
 <span class="sd">        """</span>
         <span class="n">timings</span> <span class="o">=</span> <span class="p">[</span>
             <span class="n">CandidateTiming</span><span class="p">(</span>

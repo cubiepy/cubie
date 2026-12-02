@@ -18,6 +18,7 @@
       <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" /> 
@@ -94,9 +95,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -277,112 +280,117 @@
 <h1>Making it Faster (basic)<a class="headerlink" href="#making-it-faster-basic" title="Link to this heading"></a></h1>
 <section id="tl-dr">
 <h2>TL/DR<a class="headerlink" href="#tl-dr" title="Link to this heading"></a></h2>
-<p>To get the best performance from Cubie, try to:</p>
+<p>To get the best performance from cubie:</p>
 <ul class="simple">
 <li><p>Solve many problems at once (thousands if possible).</p></li>
 <li><p>Reduce the number of variables and samples you save or summarise.</p></li>
-<li><p>Reuse existing Solvers.</p></li>
+<li><p>Reuse existing <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> instances.</p></li>
 </ul>
 </section>
 <section id="parallelism">
 <h2>Parallelism<a class="headerlink" href="#parallelism" title="Link to this heading"></a></h2>
-<p>If we compare a like-for-like implementation of an IVP integration using Cubie
-vs using an optimised CPU-utilising library like SciPy, we find that Cubie is
-some linear factor slower. This is expected - GPU hardware isn’t optimised
-to process single tasks quickly. Instead, it’s optimised to process many
-tasks in parallel. Except for a penalty transferring data in and out of the
-integration functions, increasing the number of problems being solved at
-once by a factor (n) has little effect on the total time taken - you get (n-1) problems solved _almost_ for free. The single best way to get a
-performance gain from using Cubie is to solve more problems at once.</p>
+<p>For a single IVP, cubie is slower than an optimised CPU library like
+SciPy. That is expected: GPUs are built to run thousands of tasks in
+parallel rather than one task quickly. Aside from transferring data to
+and from the GPU, increasing the number of problems you solve at once by
+a factor <span class="math notranslate nohighlight">\(n\)</span> adds very little to the total time—you get
+<span class="math notranslate nohighlight">\(n - 1\)</span> extra problems solved <em>almost</em> for free. The single best
+way to speed up cubie is to solve larger batches at once.</p>
 </section>
 <section id="memory">
 <h2>Memory<a class="headerlink" href="#memory" title="Link to this heading"></a></h2>
-<p>The big bottleneck in GPU computing is memory traffic. When you’re completing
-32,000 integrations at the same time, they all want to save a sample of
-their state at the same time, and this puts a lot of pressure on the tubes
-between the GPU and its memory. The more data you save, the slower it goes.
-Cubie has three main levers you can pull to reduce memory traffic and speed
-up your solves:</p>
+<p>The main bottleneck on a GPU is memory traffic. When you run 32,000
+integrations at the same time and save a sample of every state, all of
+those threads compete for memory bandwidth. The more data you save, the
+slower the solve runs. You have three main levers to cut memory traffic:</p>
 <ol class="arabic simple">
-<li><p>Reduce the number of variables you save. If you’re solving a 10D system
-but only care about one variable, only save that one variable.</p></li>
-<li><p>Reduce the number of samples you save. If you’re solving a system for
-1000 time units but only care about the state at the end, only save the
-final state.</p></li>
-<li><p>Use summary metrics. If you want to know the mean and standard
-deviation of a variable over the course of the solve, rather than save
-the whole history and process each dataset offline (slow!), use Cubie’s
-built in summary metrics to calculate these on the GPU during the solve. You
-don’t even need to save the state history at all!</p></li>
+<li><p>Save fewer variables. If you have a 10-state system and only care
+about one state, save only that state with <code class="docutils literal notranslate"><span class="pre">save_variables</span></code>.</p></li>
+<li><p>Save fewer time points. If you integrate for 1000 time units and only
+need the end state, leave <code class="docutils literal notranslate"><span class="pre">save_every</span></code> unset.</p></li>
+<li><p>Use summary metrics. If you want the mean, standard deviation or
+peaks of a variable, let cubie calculate them on the GPU during the
+solve instead of saving full trajectories and post-processing them on
+the CPU.</p></li>
 </ol>
 </section>
 <section id="fixed-parameters">
 <h2>Fixed parameters<a class="headerlink" href="#fixed-parameters" title="Link to this heading"></a></h2>
-<p>Every parameter whose value doesn’t change across a batch is compiled
-into the code as a number. It takes no memory traffic and leaves more room to run
-more runs at once. <a class="reference internal" href="../using_the_solver/inputs.html#parameter-inputs"><span class="std std-ref">Input formats</span></a> describes how Cubie decides
-which parameters those are.</p>
+<p>Every parameter whose value stays constant across a batch is compiled
+directly into the GPU code. That avoids reading it from memory and lets
+cubie fit more runs on the GPU at once. See <a class="reference internal" href="../using_the_solver/inputs.html#parameter-inputs"><span class="std std-ref">Input formats</span></a> for
+how cubie decides which parameters are fixed.</p>
 </section>
 <section id="profiling-with-timelogger">
 <h2>Profiling with TimeLogger<a class="headerlink" href="#profiling-with-timelogger" title="Link to this heading"></a></h2>
-<p>CuBIE includes a built-in profiler that logs the time spent in each
-phase of a solve.  Enable it by passing <code class="docutils literal notranslate"><span class="pre">time_logging_level</span></code> to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> or the <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
-    <span class="n">system</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="n">y0</span><span class="p">,</span> <span class="n">parameters</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-    <span class="n">method</span><span class="o">=</span><span class="s2">"dormand-prince-54"</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>
+<p>Cubie includes a built-in profiler that logs the time spent in each
+phase of a solve. You can enable it with <code class="docutils literal notranslate"><span class="pre">time_logging_level</span></code> on
+<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+
+<span class="n">LV</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    dx = a*x - b*x*y</span>
+<span class="sd">    dy = -c*y + d*x*y</span>
+<span class="sd">    """</span><span class="p">,</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">},</span>
+    <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
+<span class="p">)</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
+    <span class="n">LV</span><span class="p">,</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"b"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)},</span>
+    <span class="n">method</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span>
+    <span class="n">duration</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>
     <span class="n">time_logging_level</span><span class="o">=</span><span class="s2">"default"</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Levels: <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code> (high-level phases), <code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code> (sub-phases),
-<code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code> (everything).  After the solve, the logger prints a summary
-table to stdout.</p>
-<p>You can also access the logger programmatically:</p>
+<p>You can set <code class="docutils literal notranslate"><span class="pre">time_logging_level</span></code> to <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code> (high-level phases),
+<code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code> (sub-phases), <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code> (everything), <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code>
+(record without printing), or <code class="docutils literal notranslate"><span class="pre">None</span></code> (off). After the solve, cubie
+prints a summary table. You can also print it yourself at any time:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.time_logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_timelogger</span>
+
 <span class="n">default_timelogger</span><span class="o">.</span><span class="n">print_summary</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>
 <section id="precision-trade-offs">
 <h2>Precision Trade-offs<a class="headerlink" href="#precision-trade-offs" title="Link to this heading"></a></h2>
-<p>CuBIE supports <code class="docutils literal notranslate"><span class="pre">float32</span></code> and <code class="docutils literal notranslate"><span class="pre">float64</span></code>. In single precision
+<p>Cubie supports <code class="docutils literal notranslate"><span class="pre">float32</span></code> and <code class="docutils literal notranslate"><span class="pre">float64</span></code>. In single precision
 (<code class="docutils literal notranslate"><span class="pre">float32</span></code>) you get about 7 significant figures, and in double
 precision (<code class="docutils literal notranslate"><span class="pre">float64</span></code>) about 15. On recent consumer GPUs, such as the
 RTX series, single-precision arithmetic is 32 to 64 times faster than
 double-precision arithmetic. A <code class="docutils literal notranslate"><span class="pre">float64</span></code> value is also twice the size
-of a <code class="docutils literal notranslate"><span class="pre">float32</span></code> value, so you can run fewer systems on the GPU at once.
-If you solve to a tight relative tolerance (about <code class="docutils literal notranslate"><span class="pre">5e-7</span></code> or below), a
-<code class="docutils literal notranslate"><span class="pre">float64</span></code> solve can be faster than a <code class="docutils literal notranslate"><span class="pre">float32</span></code> one. At looser
-tolerances, a <code class="docutils literal notranslate"><span class="pre">float64</span></code> solve is about 2 to 35 times slower, depending
-on the system and algorithm.</p>
+of a <code class="docutils literal notranslate"><span class="pre">float32</span></code> value, so cubie can run fewer systems on the GPU at
+once. If you solve to a tight relative tolerance (about <code class="docutils literal notranslate"><span class="pre">5e-7</span></code> or
+below), a <code class="docutils literal notranslate"><span class="pre">float64</span></code> solve can be faster than a <code class="docutils literal notranslate"><span class="pre">float32</span></code> one. At
+looser tolerances, a <code class="docutils literal notranslate"><span class="pre">float64</span></code> solve is about 2 to 35 times slower,
+depending on the system and algorithm.</p>
 </section>
 <section id="buffer-location-tuning">
 <h2>Buffer Location Tuning<a class="headerlink" href="#buffer-location-tuning" title="Link to this heading"></a></h2>
-<p>Working arrays can be placed in local memory (faster until all
-registers are full, after which it is slow to read and write from) or
-shared memory, which is slower than registers to read and write from
-but does not slow down under load.  Shared memory is a limited
-resource.  With <code class="docutils literal notranslate"><span class="pre">auto_performance=True</span></code> (the default) CuBIE picks
-buffer locations, loop unrolling and how many threads run at once on
-your GPU from your system’s size and your GPU. You can set any
-buffer’s location yourself with its <code class="docutils literal notranslate"><span class="pre">*_location</span></code> option; see
-<a class="reference internal" href="../using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>.</p>
+<p>Cubie places working arrays either in local memory (fast while registers
+hold them, slower once they spill) or in shared memory (a limited
+resource per block). With <code class="docutils literal notranslate"><span class="pre">auto_performance=True</span></code> (the default), cubie
+picks buffer locations, loop unrolling and launch size from your system
+and GPU. You can measure the fastest combination directly with
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">optimize()</span></code>, or set any buffer’s location yourself
+with its <code class="docutils literal notranslate"><span class="pre">*_location</span></code> option (see
+<a class="reference internal" href="../using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>).</p>
 </section>
 <section id="reusing-solvers">
 <h2>Reusing Solvers<a class="headerlink" href="#reusing-solvers" title="Link to this heading"></a></h2>
-<p>Cubie uses Numba to just-in-time compile your system of ODEs and chosen
-integration algorithm into a CUDA kernel. This compilation step takes time
-(up to 30s!), so if you’re only solving a few problems at once, it can
-dominate the total time taken. The compiled kernel is cached, and as long as
-you’re running the same system with the same algorithm and saving at the
-same cadence (more or less, there’s some other variables you might change
-that could force a recompile), Cubie will reuse the existing kernel and skip
-compilation for the next run. For this reason, if you’re going to do
-multiple batches with the same system, instead of using the <code class="xref py py-func docutils literal notranslate"><span class="pre">cubie.solve_ivp()</span></code>
-function, create a <code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.Solver</span></code> object and call its <code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code>
-method multiple times. Keeping a reference to the <code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.Solver</span></code>
-object means that subsequent calls to <code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code> will be much faster.</p>
+<p>On your first solve, cubie compiles your ODE system and chosen algorithm
+into GPU code. Cubie caches compiled kernels on disk so later solves
+with the same settings skip compilation (see
+<a class="reference internal" href="../advanced/caching.html"><span class="doc">Caching and Recompilation</span></a>). Even with the disk cache, if you
+plan to run multiple batches with the same system, create one
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> and call <code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code> repeatedly
+instead of calling <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>. Reusing the solver keeps
+the compiled kernel and GPU buffers ready between batches.</p>
 </section>
 </section>
 

@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="system_interface.html">SystemInterface</a></li>
@@ -282,11 +284,11 @@
 <h2><code class="docutils literal notranslate"><span class="pre">cubie.batchsolving</span></code><a class="headerlink" href="#cubie-batchsolving" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 </div>
-<p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> interface is the main entry point. It brings together batch
-grids, array managers, GPU program builds, and system details into a coordinated
-integration pipeline, while <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> offers a shortcut for common
-workflows. Supporting modules prepare the GPU programs, describe solver
-outputs, and provide data checks used by attrs-based containers.</p>
+<p><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> is the main entry point for running batches of ODE and
+DAE solves on the GPU, while <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> runs a single batch solve
+in one call without keeping a solver around. The supporting modules
+build input grids, compile and launch the GPU kernel, race solver
+configurations, and hold host or device results.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Subpackages</span></p>
 <ul>
@@ -297,26 +299,36 @@ outputs, and provide data checks used by attrs-based containers.</p>
 <section id="core-api">
 <h2>Core API<a class="headerlink" href="#core-api" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="solver.html"><span class="doc">Solver</span></a> – high-level manager that drives CUDA kernel launches.</p></li>
-<li><p><a class="reference internal" href="solve_ivp.html"><span class="doc">solve_ivp</span></a> – convenience wrapper for single-run solver configuration.</p></li>
-<li><p><a class="reference internal" href="solve_result.html"><span class="doc">SolveResult</span></a> – captures state, summaries, and diagnostic metadata.</p></li>
-<li><p><a class="reference internal" href="solve_spec.html"><span class="doc">SolveSpec</span></a> – checked configuration describing a solver invocation.</p></li>
-<li><p><a class="reference internal" href="calibration.html"><span class="doc">Calibration</span></a> – races solver configurations on a
-representative batch and picks the fastest (<code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.calibrate()</span></code>).</p></li>
-<li><p><a class="reference internal" href="optimize.html"><span class="doc">Optimisation</span></a> – times buffer placement, loop unrolling
-and launch shape for one configuration and keeps the fastest
+<li><p><a class="reference internal" href="solver.html"><span class="doc">Solver</span></a> – reusable solver for configuring, compiling
+and launching batch integrations.</p></li>
+<li><p><a class="reference internal" href="solve_ivp.html"><span class="doc">solve_ivp</span></a> – one-shot convenience function that
+builds a solver, runs a batch, and closes the solver before returning.</p></li>
+<li><p><a class="reference internal" href="solve_result.html"><span class="doc">SolveResult</span></a> – host and device result containers
+for trajectories, summaries, status codes and metadata.</p></li>
+<li><p><a class="reference internal" href="solve_spec.html"><span class="doc">SolveSpec</span></a> – snapshot of the settings used for a
+solve.</p></li>
+<li><p><a class="reference internal" href="calibration.html"><span class="doc">Calibration</span></a> – races algorithm and solver settings
+on a representative batch and picks the fastest (<code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.calibrate()</span></code>).</p></li>
+<li><p><a class="reference internal" href="optimize.html"><span class="doc">Optimisation</span></a> – times buffer placement, loop
+unrolling and launch size for one algorithm and keeps the fastest
 (<code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.optimize()</span></code>).</p></li>
-<li><p><a class="reference internal" href="comparison.html"><span class="doc">Candidate comparison</span></a> – the “race” method to
-compare different solvers, used by optimize and calibration.</p></li>
+<li><p><a class="reference internal" href="comparison.html"><span class="doc">Candidate comparison</span></a> – shared timing runner used
+by calibration and optimisation.</p></li>
 </ul>
 </section>
 <section id="supporting-infrastructure">
 <h2>Supporting infrastructure<a class="headerlink" href="#supporting-infrastructure" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="batch_solver_config.html"><span class="doc">BatchSolverConfig</span></a> – attrs container that tracks solver metadata.</p></li>
-<li><p><a class="reference internal" href="batch_solver_kernel.html"><span class="doc">BatchSolverKernel</span></a> – compiles device kernels for batch integration.</p></li>
-<li><p><a class="reference internal" href="system_interface.html"><span class="doc">SystemInterface</span></a> – adapts <a class="reference internal" href="../odesystems/base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.baseODE.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.odesystems.baseODE.BaseODE</span></code></a>
-instances for CUDA execution.</p></li>
+<li><p><a class="reference internal" href="batch_input_handler.html"><span class="doc">BatchInputHandler</span></a> – builds aligned input
+grids from dicts or arrays and updates swept parameters.</p></li>
+<li><p><a class="reference internal" href="solver_settings.html"><span class="doc">SolverSettings</span></a> – frozen records of user-given
+and resolved solver settings.</p></li>
+<li><p><a class="reference internal" href="batch_solver_config.html"><span class="doc">BatchSolverConfig</span></a> – compile-critical
+settings and disk-cache configuration for the batch kernel.</p></li>
+<li><p><a class="reference internal" href="batch_solver_kernel.html"><span class="doc">BatchSolverKernel</span></a> – compiles and launches
+the CUDA batch integration kernel.</p></li>
+<li><p><a class="reference internal" href="system_interface.html"><span class="doc">SystemInterface</span></a> – resolves state, observable
+and parameter labels to indices for a bound ODE system.</p></li>
 </ul>
 </section>
 <section id="dependencies">

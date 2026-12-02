@@ -15,18 +15,20 @@ Batch solving
    solve_ivp
    solve_result
    solve_spec
+   solver_settings
    calibration
    optimize
    comparison
+   batch_input_handler
    batch_solver_config
    batch_solver_kernel
    system_interface
 
-The :class:`Solver` interface is the main entry point. It brings together batch
-grids, array managers, GPU program builds, and system details into a coordinated
-integration pipeline, while :func:`solve_ivp` offers a shortcut for common
-workflows. Supporting modules prepare the GPU programs, describe solver
-outputs, and provide data checks used by attrs-based containers.
+:class:`Solver` is the main entry point for running batches of ODE and
+DAE solves on the GPU, while :func:`solve_ivp` runs a single batch solve
+in one call without keeping a solver around. The supporting modules
+build input grids, compile and launch the GPU kernel, race solver
+configurations, and hold host or device results.
 
 .. toctree::
    :maxdepth: 2
@@ -38,25 +40,35 @@ outputs, and provide data checks used by attrs-based containers.
 Core API
 --------
 
-* :doc:`Solver <solver>` – high-level manager that drives CUDA kernel launches.
-* :doc:`solve_ivp <solve_ivp>` – convenience wrapper for single-run solver configuration.
-* :doc:`SolveResult <solve_result>` – captures state, summaries, and diagnostic metadata.
-* :doc:`SolveSpec <solve_spec>` – checked configuration describing a solver invocation.
-* :doc:`Calibration <calibration>` – races solver configurations on a
-  representative batch and picks the fastest (:meth:`Solver.calibrate`).
-* :doc:`Optimisation <optimize>` – times buffer placement, loop unrolling
-  and launch shape for one configuration and keeps the fastest
+* :doc:`Solver <solver>` – reusable solver for configuring, compiling
+  and launching batch integrations.
+* :doc:`solve_ivp <solve_ivp>` – one-shot convenience function that
+  builds a solver, runs a batch, and closes the solver before returning.
+* :doc:`SolveResult <solve_result>` – host and device result containers
+  for trajectories, summaries, status codes and metadata.
+* :doc:`SolveSpec <solve_spec>` – snapshot of the settings used for a
+  solve.
+* :doc:`Calibration <calibration>` – races algorithm and solver settings
+  on a representative batch and picks the fastest (:meth:`Solver.calibrate`).
+* :doc:`Optimisation <optimize>` – times buffer placement, loop
+  unrolling and launch size for one algorithm and keeps the fastest
   (:meth:`Solver.optimize`).
-* :doc:`Candidate comparison <comparison>` – the "race" method to
-  compare different solvers, used by optimize and calibration.
+* :doc:`Candidate comparison <comparison>` – shared timing runner used
+  by calibration and optimisation.
 
 Supporting infrastructure
 -------------------------
 
-* :doc:`BatchSolverConfig <batch_solver_config>` – attrs container that tracks solver metadata.
-* :doc:`BatchSolverKernel <batch_solver_kernel>` – compiles device kernels for batch integration.
-* :doc:`SystemInterface <system_interface>` – adapts :class:`cubie.odesystems.baseODE.BaseODE`
-  instances for CUDA execution.
+* :doc:`BatchInputHandler <batch_input_handler>` – builds aligned input
+  grids from dicts or arrays and updates swept parameters.
+* :doc:`SolverSettings <solver_settings>` – frozen records of user-given
+  and resolved solver settings.
+* :doc:`BatchSolverConfig <batch_solver_config>` – compile-critical
+  settings and disk-cache configuration for the batch kernel.
+* :doc:`BatchSolverKernel <batch_solver_kernel>` – compiles and launches
+  the CUDA batch integration kernel.
+* :doc:`SystemInterface <system_interface>` – resolves state, observable
+  and parameter labels to indices for a bound ODE system.
 
 Dependencies
 ------------
