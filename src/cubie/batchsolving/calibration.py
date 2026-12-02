@@ -256,16 +256,32 @@ class CalibrationResult:
 def preconditioner_specs(
     family: str, representative: str
 ) -> List[CandidateSpec]:
-    """Return one BiCGSTAB candidate per preconditioner pair.
+    """Return one BiCGSTAB candidate per supported preconditioner pair.
 
-    Pairs the package rejects for the system fail at build and are
-    reported as dropped candidates.
+    Cubie omits Jacobi series orders above zero for FIRK algorithms,
+    because cubie supports only order zero on stacked multi-stage
+    solvers. Cubie drops pairs that fail for your system during build.
+
+    Parameters
+    ----------
+    family
+        Implicit method key (``"dirk"``, ``"firk"``, or
+        ``"rosenbrock"``).
+    representative
+        Tableau alias that cubie runs the candidates on.
+
+    Returns
+    -------
+    list of CandidateSpec
+        BiCGSTAB candidates for each supported preconditioner pair.
     """
     newton = ()
     if family != "rosenbrock":
         newton = (("inexact_newton", False),)
     specs = []
     for p_type, p_order in PRECONDITIONERS:
+        if family == "firk" and p_type == "jacobi" and p_order > 0:
+            continue
         tag = f"{p_type}-{p_order}" if p_type != "none" else "none"
         specs.append(
             CandidateSpec(

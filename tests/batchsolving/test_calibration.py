@@ -51,6 +51,28 @@ class TestCandidateSpecs:
             )
             assert spec.settings_dict["inexact_newton"] is False
 
+    def test_firk_preconditioners_use_order_zero_jacobi_only(self):
+        specs = preconditioner_specs("firk", "radau_iia_5")
+        pairs = [
+            (
+                spec.settings_dict["preconditioner_type"],
+                spec.settings_dict["preconditioner_order"],
+            )
+            for spec in specs
+        ]
+        assert pairs == [
+            ("jacobi", 0),
+            ("neumann", 1),
+            ("neumann", 2),
+            ("none", 0),
+        ]
+        for spec in specs:
+            assert (
+                spec.settings_dict["linear_correction_type"]
+                == "bicgstab"
+            )
+            assert spec.settings_dict["inexact_newton"] is False
+
     def test_rosenbrock_preconditioners_carry_no_newton_flag(self):
         specs = preconditioner_specs("rosenbrock", "ros3p")
         settings = [spec.settings_dict for spec in specs]

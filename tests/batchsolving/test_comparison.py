@@ -1,6 +1,9 @@
 """Tests for the shared candidate comparison runner."""
 
 import gc
+import os
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -323,3 +326,104 @@ def test_runner_stages_the_batch_on_the_device(
         runner.set_batch(4 * inits.shape[1])
         assert runner.runs == 4 * inits.shape[1]
         assert runner.staged_bytes == 4 * (inits.nbytes + params.nbytes)
+
+
+def test_can_spawn_workers_guards_top_level_scripts(tmp_path):
+    """Check that cubie skips worker pools for top-level scripts."""
+    script = tmp_path / "unguarded_probe.py"
+    script.write_text(
+        "from cubie.batchsolving.comparison import _can_spawn_workers\n"
+        "print(_can_spawn_workers())\n",
+        encoding="utf-8",
+    )
+    script_run = subprocess.run(
+        [sys.executable, str(script)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert script_run.stdout.strip() == "False"
+
+    command_run = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "from cubie.batchsolving.comparison import "
+                "_can_spawn_workers; print(_can_spawn_workers())"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert command_run.stdout.strip() == "True"
+
+    package_dir = tmp_path / "spawn_probe_pkg"
+    package_dir.mkdir()
+    (package_dir / "__init__.py").write_text("", encoding="utf-8")
+    (package_dir / "__main__.py").write_text(
+        "from cubie.batchsolving.comparison import _can_spawn_workers\n"
+        "print(_can_spawn_workers())\n",
+        encoding="utf-8",
+    )
+    env = dict(os.environ)
+    existing_path = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = (
+        f"{tmp_path}{os.pathsep}{existing_path}"
+        if existing_path
+        else str(tmp_path)
+    )
+    module_run = subprocess.run(
+        [sys.executable, "-m", "spawn_probe_pkg"],
+        capture_output=True,
+        text=True,
+        check=True,
+        env=env,
+    )
+    assert module_run.stdout.strip() == "True"
+
+
+def test_unguarded_script_compiles_candidates_once(tmp_path):
+    """Verify cubie compiles an unguarded script once without re-entry."""
+    counter_path = tmp_path / "runs.txt"
+    cache_dir = tmp_path / "cache"
+    script = tmp_path / "unguarded_compile.py"
+    script.write_text(
+        "from pathlib import Path\n"
+        "from cubie.cache_root import set_cache_root\n"
+        "from cubie.odesystems.symbolic.symbolicODE import "
+        "create_ODE_system\n"
+        "from cubie.batchsolving.comparison import (\n"
+        "    Candidate,\n"
+        "    ComparisonRunner,\n"
+        ")\n"
+        "from cubie.batchsolving.solver import Solver\n"
+        f"with open({str(counter_path)!r}, 'a', encoding='utf-8') as f:\n"
+        "    f.write('ran\\n')\n"
+        f"set_cache_root(Path({str(cache_dir)!r}))\n"
+        "system = create_ODE_system(\n"
+        "    dxdt=['dx = -k * x'],\n"
+        "    states={'x': 1.0},\n"
+        "    parameters={'k': 0.5},\n"
+        ")\n"
+        "solver = Solver(system, algorithm='tsit5')\n"
+        "candidates = [\n"
+        "    Candidate('local', {'state_location': 'local'}),\n"
+        "    Candidate('shared', {'state_location': 'shared'}),\n"
+        "]\n"
+        "try:\n"
+        "    with ComparisonRunner(solver, max_parallel=4) as runner:\n"
+        "        accepted = runner.compile(candidates)\n"
+        "        assert accepted == candidates\n"
+        "finally:\n"
+        "    solver.close()\n",
+        encoding="utf-8",
+    )
+    subprocess.run(
+        [sys.executable, str(script)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert counter_path.read_text(encoding="utf-8").splitlines() == ["ran"]

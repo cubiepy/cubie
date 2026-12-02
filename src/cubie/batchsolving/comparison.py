@@ -19,6 +19,7 @@ Published Objects
 import logging
 import multiprocessing
 import pickle
+import sys
 from math import ceil, isfinite
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from warnings import warn
@@ -343,6 +344,30 @@ def worth_parallelising(
     return serial > pooled
 
 
+def _can_spawn_workers() -> bool:
+    """Return whether cubie can spawn workers without re-running main.
+
+    When you run a top-level script directly without a module spec,
+    Python executes ``__main__`` in every spawned worker. Cubie
+    compiles serially in that case, and whenever the current process is
+    a daemon or is starting a worker.
+
+    Returns
+    -------
+    bool
+        ``True`` when cubie can safely start a ``spawn`` worker pool.
+    """
+    current = multiprocessing.current_process()
+    if current.daemon or getattr(current, "_inheriting", False):
+        return False
+    main = sys.modules.get("__main__")
+    if main is None:
+        return True
+    if getattr(main, "__spec__", None) is not None:
+        return True
+    return getattr(main, "__file__", None) is None
+
+
 def _compile_candidate(
     system_bytes: bytes, settings: Dict[str, Any], cache_root: Any
 ) -> str:
@@ -541,8 +566,12 @@ class ComparisonRunner:
             compile_seconds = default_timelogger.get_event_duration(
                 "compile_cuda_kernel"
             )
-        if missing and worth_parallelising(
-            compile_seconds, len(missing), self._max_parallel
+        if (
+            missing
+            and worth_parallelising(
+                compile_seconds, len(missing), self._max_parallel
+            )
+            and _can_spawn_workers()
         ):
             self._compile_in_pool(missing)
         else:
