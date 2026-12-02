@@ -6,3 +6,5 @@ FixedStepControlConfig
 .. autoclass:: FixedStepControlConfig
     :members:
     :show-inheritance:
+
+.. autodata:: DEFAULT_FIXED_DT

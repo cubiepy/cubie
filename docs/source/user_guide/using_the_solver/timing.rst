@@ -286,7 +286,8 @@ values you set:
   default for the other bound unless your value crosses it, in which
   case cubie widens the other bound to stay clear of yours.
 
-You can inspect the resolved step sizes on a :class:`~cubie.Solver`:
+You can inspect the resolved step sizes on a
+:class:`~cubie.batchsolving.solver.Solver`:
 
 .. code-block:: python
 
@@ -305,7 +306,7 @@ You can inspect the resolved step sizes on a :class:`~cubie.Solver`:
 Update Behaviour
 ~~~~~~~~~~~~~~~~
 
-When you call :meth:`~cubie.Solver.update` to change step parameters
+When you call :meth:`~cubie.batchsolving.solver.Solver.update` to change step parameters
 mid-session, cubie remembers which values you set explicitly and which
 ones it derived for you. Cubie never overrides a value you set, and
 recalculates only derived values if they become inconsistent with your

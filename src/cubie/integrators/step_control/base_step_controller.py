@@ -1,35 +1,29 @@
-"""Abstract interfaces for step-size controller configuration and
-factories.
+"""Abstract base classes and helpers for step-size controllers.
 
 Published Classes
 -----------------
 :class:`ControllerCache`
-    Cache container for compiled controller device functions.
+    Cache container holding a compiled controller device function and
+    its step bounds and tolerances.
 
 :class:`BaseStepControllerConfig`
-    Abstract attrs configuration shared by all controllers.
+    Abstract configuration shared by all step-size controllers.
 
 :class:`BaseStepController`
-    Abstract factory base compiling CUDA step-size controllers.
+    Abstract factory base class for compiling CUDA step-size
+    controllers.
 
 Constants
 ---------
 :data:`ALL_STEP_CONTROLLER_PARAMETERS`
     Union of all keyword arguments accepted across controller types.
 
-Notes
------
-Concrete controllers extend these classes to compile CUDA device
-functions that implement specific control strategies. Fixed and
-adaptive controllers share the configuration and buffer registration
-interfaces defined here.
-
 See Also
 --------
 :class:`~cubie.CUDAFactory.CUDAFactory`
     Parent factory providing compilation and cache management.
 :mod:`cubie.integrators.step_control`
-    Package-level entry point and controller registry.
+    Package entry point and controller registry.
 """
 
 from abc import ABC, abstractmethod
@@ -86,11 +80,12 @@ ALL_STEP_CONTROLLER_PARAMETERS = {
     "timestep_memory_location",
     "mass_flags",
 }
-"""All keyword arguments accepted by step controllers.
+"""All keyword arguments accepted across cubie's step controllers.
 
-These parameters can be passed as keyword arguments to any step
-controller constructor or to :func:`get_controller`. The set is used
-by parent components to filter kwargs before forwarding them.
+You can pass these options to :class:`~cubie.batchsolving.solver.Solver`,
+:func:`~cubie.batchsolving.solver.solve_ivp`,
+:func:`~cubie.integrators.step_control.get_controller`, or a specific
+controller constructor.
 
 .. list-table:: Parameter Summary
    :header-rows: 1
@@ -100,72 +95,74 @@ by parent components to filter kwargs before forwarding them.
      - Description
    * - ``precision``
      - :class:`BaseStepControllerConfig`
-     - Floating-point dtype for controller computations.
+     - Floating-point dtype for controller calculations.
    * - ``n_states``
      - :class:`BaseStepControllerConfig`
      - Number of state variables controlled per step.
    * - ``step_controller``
      - :func:`~cubie.integrators.step_control.get_controller`
-     - Controller type string (``'fixed'``, ``'i'``, ``'pi'``,
-       ``'pid'``, ``'gustafsson'``).
+     - Controller name (``'fixed'``, ``'i'``, ``'pi'``, ``'pid'`` or
+       ``'gustafsson'``).
    * - ``dt``
      - :class:`BaseStepControllerConfig`
-     - Fixed step size, or initial step size for adaptive controllers.
+     - Constant step size for fixed control, or initial step size for
+       adaptive control.
    * - ``dt_min``
      - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Minimum permissible step size.
+     - Minimum allowed step size.
    * - ``dt_max``
      - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Maximum permissible step size.
+     - Maximum allowed step size.
    * - ``atol``
      - :class:`BaseStepControllerConfig`
-     - Absolute tolerance vector.
+     - Absolute error tolerance per state.
    * - ``rtol``
      - :class:`BaseStepControllerConfig`
-     - Relative tolerance vector.
+     - Relative error tolerance per state.
    * - ``algorithm_order``
      - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
      - Order of the integration algorithm.
    * - ``min_step_shrink``
      - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Most the step may shrink per adjustment.
+     - Smallest factor by which cubie may shrink the step on one
+       adjustment.
    * - ``max_step_growth``
      - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Most the step may grow per adjustment.
+     - Largest factor by which cubie may grow the step on one
+       adjustment.
    * - ``safety``
      - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Safety scaling factor for step-size proposals.
+     - Safety factor multiplying every proposed step-size ratio.
    * - ``integral_gain``
      - :class:`~.adaptive_I_controller.IStepControlConfig`
-     - Integral gain on the log-error control signal.
+     - Integral gain on the current error ratio.
    * - ``proportional_gain``
      - :class:`~.adaptive_PI_controller.PIStepControlConfig`
-     - Proportional gain on the log-error control signal.
+     - Proportional gain on the change in error ratio.
    * - ``derivative_gain``
      - :class:`~.adaptive_PID_controller.PIDStepControlConfig`
-     - Derivative gain on the log-error control signal.
+     - Derivative gain damping rapid changes in error ratio.
    * - ``filter_coefficients``
      - :class:`BaseStepController`
      - Filter exponents ``(beta1, beta2, beta3)`` or a preset name,
-       translated to gains via
-       :func:`filter_coefficients_to_gains`.
+       converted to gains with :func:`filter_coefficients_to_gains`.
    * - ``deadband_min``
      - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Lower gain threshold for the unity deadband.
+     - Lower bound of the step-size ratio band cubie ignores.
    * - ``deadband_max``
      - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Upper gain threshold for the unity deadband.
+     - Upper bound of the step-size ratio band cubie ignores.
    * - ``newton_target_iters``
      - :class:`~.gustafsson_controller.GustafssonStepControlConfig`
-     - Reference Newton-work count used to damp step-size proposals.
+     - Reference Newton iteration count for the Gustafsson controller.
    * - ``timestep_memory_location``
      - :class:`BaseStepControllerConfig`
-     - Memory location for the timestep buffer (``'local'`` or
+     - Memory location for the step history buffer (``'local'`` or
        ``'shared'``).
    * - ``mass_flags``
      - :class:`BaseStepControllerConfig`
-     - Per-state mass-diagonal flags; zero-mass (algebraic) states
-       are excluded from the adaptive error norm.
+     - Per-state mass-matrix flags. Cubie excludes algebraic
+       (``False``) states from the adaptive error norm.
 """
 
 CONTROLLER_GAIN_NAMES = (
@@ -173,15 +170,15 @@ CONTROLLER_GAIN_NAMES = (
     "proportional_gain",
     "derivative_gain",
 )
-"""PID gain keys, in filter order."""
+"""Gain keyword names for the ``i``, ``pi`` and ``pid`` controllers."""
 
 CONTROLLER_GAIN_PARAMETERS = frozenset(
     {*CONTROLLER_GAIN_NAMES, "filter_coefficients"}
 )
-"""Gain keys a controller swap does not carry over."""
+"""Gain and filter parameters excluded when swapping controllers."""
 
 GAIN_CONTROLLER_CHAIN = ("i", "pi", "pid")
-"""Gain-carrying controllers, each a superset of the one before."""
+"""Ordered gain-based controllers, from fewest gains to most gains."""
 
 FILTER_COEFFICIENT_PRESETS = {
     "basic": (1.0, 0.0, 0.0),
@@ -191,26 +188,32 @@ FILTER_COEFFICIENT_PRESETS = {
     "h211pi": (1.0 / 6.0, 1.0 / 6.0, 0.0),
     "h312pid": (1.0 / 18.0, 1.0 / 9.0, 1.0 / 18.0),
 }
-"""Named ``(beta1, beta2, beta3)`` triples; matched case-insensitively."""
+"""Named ``(beta1, beta2, beta3)`` presets.
+
+Cubie matches preset names case-insensitively.
+"""
 
 
 def filter_coefficients_to_gains(value) -> dict[str, float]:
-    """Translate filter exponents into PID gain settings.
+    """Convert filter exponents or a preset name into PID gain settings.
 
     Parameters
     ----------
     value
-        A preset name or ``(beta1, beta2, beta3)`` sequence.
+        A preset name from :data:`FILTER_COEFFICIENT_PRESETS` or a
+        three-element ``(beta1, beta2, beta3)`` sequence.
 
     Returns
     -------
     dict[str, float]
-        Gain settings reproducing the requested filter.
+        Mapping with ``"integral_gain"``, ``"proportional_gain"`` and
+        ``"derivative_gain"`` entries reproducing the requested filter.
 
     Raises
     ------
     ValueError
-        If the preset name or sequence shape is invalid.
+        If the preset name is unknown or ``value`` does not unpack to
+        three numbers.
     """
     if isinstance(value, str):
         try:
@@ -239,7 +242,11 @@ def filter_coefficients_to_gains(value) -> dict[str, float]:
 
 
 def minimal_gain_controller(settings) -> Optional[str]:
-    """Return the smallest ``i``/``pi``/``pid`` carrying the given gains.
+    """Return the simplest gain controller that uses the given gains.
+
+    Check ``filter_coefficients`` and any explicit gain keys in
+    ``settings``, and return ``"i"``, ``"pi"`` or ``"pid"``, or
+    ``None`` when ``settings`` specifies no gains.
 
     Parameters
     ----------
@@ -249,7 +256,8 @@ def minimal_gain_controller(settings) -> Optional[str]:
     Returns
     -------
     str or None
-        ``None`` when no gain is given.
+        Controller name (``"i"``, ``"pi"`` or ``"pid"``), or ``None``
+        when ``settings`` specifies no gains.
     """
     gains = {}
     filter_value = settings.get("filter_coefficients")
@@ -273,19 +281,24 @@ def minimal_gain_controller(settings) -> Optional[str]:
 
 
 def promoted_gain_controller(current: str, settings) -> Optional[str]:
-    """Return the ``i``/``pi``/``pid`` the gains need over ``current``.
+    """Return a replacement gain controller if ``current`` lacks a gain.
+
+    When ``settings`` specifies gains that ``current`` does not support
+    (for example, ``proportional_gain`` while ``current="i"``), return
+    the simplest of ``"i"``, ``"pi"`` and ``"pid"`` that supports them.
 
     Parameters
     ----------
     current
-        Controller name in effect.
+        Name of the currently active controller.
     settings
         Mapping of gain keys or ``filter_coefficients``.
 
     Returns
     -------
     str or None
-        ``None`` when ``current`` carries the gains.
+        Replacement controller name, or ``None`` when ``current``
+        already supports every gain in ``settings``.
     """
     minimal = minimal_gain_controller(settings)
     if minimal is None:
@@ -299,50 +312,57 @@ def promoted_gain_controller(current: str, settings) -> Optional[str]:
 
 @define
 class ControllerCache(CUDADispatcherCache):
-    """The controller's device function, step bounds and tolerances.
+    """Compiled step-controller device function and metadata."""
 
-    Attributes
-    ----------
-    step_controller_fn
-        Compiled CUDA device function, or ``-1`` before compilation.
-    is_adaptive, dt, dt_min, dt_max, atol, rtol
-        The controller's adaptivity, step bounds and tolerances.
-    norm_fn
-        Error-norm device function, or ``None`` for a fixed controller.
-    """
-
+    #: Compiled CUDA device function, or ``-1`` before compilation.
     step_controller_fn: Union[Callable, int] = field(default=-1)
+    #: ``True`` when the controller adapts its step size.
     is_adaptive: bool = field(default=False)
+    #: Fixed step size, or initial step size (``None`` when estimated).
     dt: float = field(default=0.0)
+    #: Minimum allowed step size.
     dt_min: float = field(default=0.0)
+    #: Maximum allowed step size.
     dt_max: float = field(default=0.0)
+    #: Per-state absolute error tolerances.
     atol: Optional[ndarray] = field(default=None)
+    #: Per-state relative error tolerances.
     rtol: Optional[ndarray] = field(default=None)
+    #: Compiled error-norm device function, or ``None`` for fixed steps.
     norm_fn: Optional[Callable] = field(default=None, eq=False)
 
 
 @frozen
 class BaseStepControllerConfig(CUDAFactoryConfig, ABC):
-    """Configuration interface for step-size controllers.
+    """Abstract base configuration shared by all step-size controllers.
 
-    Attributes
+    Parameters
     ----------
     precision
-        Precision used for controller calculations.
+        Floating-point dtype used for controller calculations.
     n_states
         Number of state variables controlled per step.
+    dt
+        Constant step size for fixed control, or initial step size for
+        adaptive control. When you leave ``dt`` as ``None`` on an
+        adaptive controller, cubie estimates a starting step for each
+        run.
     atol
-        Absolute tolerance vector. Adaptive controllers scale their
-        error norms with it; every controller carries it so implicit
-        algorithms can derive inner-solver tolerances from it.
+        Absolute tolerance scalar or per-state array. Adaptive
+        controllers scale their error norms with ``atol``, and implicit
+        algorithms also derive inner-solver tolerances from it.
     rtol
-        Relative tolerance vector, carried on the same terms as
-        ``atol``.
+        Relative tolerance scalar or per-state array, used on the same
+        terms as ``atol``.
     mass_flags
-        Per-state mass-diagonal flags, ``True`` for a differential
-        row; defaults to all ``True``.
+        Per-state mass-matrix flags, ``True`` for a differential state.
+        Defaults to all ``True``.
+    timestep_memory_location
+        Memory location for the controller history buffer (``"local"``
+        or ``"shared"``).
     """
 
+    #: Number of state variables controlled per step.
     n_states: int = field(default=1, validator=getype_validator(int, 0))
     _mass_flags: Optional[Tuple[bool, ...]] = field(
         default=None,
@@ -357,15 +377,19 @@ class BaseStepControllerConfig(CUDAFactoryConfig, ABC):
     _dt: Optional[float] = field(
         default=None, validator=opt_getype_validator(float, 0)
     )
+    #: Memory location for the step history buffer (``"local"`` or
+    #: ``"shared"``).
     timestep_memory_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Per-state absolute error tolerance vector.
     atol: ndarray = field(
         default=asarray([1e-6]),
         validator=nonnegative_float_array_validator,
         converter=Converter(tol_converter, takes_self=True),
         eq=cmp_using(eq=array_equal),
     )
+    #: Per-state relative error tolerance vector.
     rtol: ndarray = field(
         default=asarray([1e-6]),
         validator=nonnegative_float_array_validator,
@@ -375,12 +399,12 @@ class BaseStepControllerConfig(CUDAFactoryConfig, ABC):
 
     @property
     def tol_length(self) -> int:
-        """Return the tolerance-array length for tol_converter."""
+        """Return the tolerance-array length for ``tol_converter``."""
         return self.n_states
 
     @property
     def mass_flags(self) -> Tuple[bool, ...]:
-        """Return the per-state mass flags; every row when unset."""
+        """Return per-state mass flags, defaulting to all ``True``."""
         if self._mass_flags is None:
             return (True,) * self.n_states
         return self._mass_flags
@@ -388,17 +412,17 @@ class BaseStepControllerConfig(CUDAFactoryConfig, ABC):
     @property
     @abstractmethod
     def dt_min(self) -> float:
-        """Return the minimum supported step size."""
+        """Return the minimum allowed step size."""
 
     @property
     @abstractmethod
     def dt_max(self) -> float:
-        """Return the maximum supported step size."""
+        """Return the maximum allowed step size."""
 
     @property
     @abstractmethod
     def dt(self) -> Optional[float]:
-        """Return the initial step size, or ``None`` when not given."""
+        """Return the configured step size, or ``None`` when unset."""
 
     @property
     @abstractmethod
@@ -408,8 +432,16 @@ class BaseStepControllerConfig(CUDAFactoryConfig, ABC):
 
 
 class BaseStepController(CUDAFactory):
-    """Factory interface for compiling CUDA step-size controllers."""
+    """Abstract base class for step-size controller factories.
 
+    When you write a custom step controller, subclass
+    :class:`BaseStepController` (or
+    :class:`~cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController`
+    for an adaptive controller), set ``_config_class``, and implement
+    :meth:`compile_controller`.
+    """
+
+    #: Keyword arguments recognised across all step-controller types.
     settings_keys = frozenset(ALL_STEP_CONTROLLER_PARAMETERS)
 
     _config_class = None  # Subclasses must override
@@ -419,7 +451,22 @@ class BaseStepController(CUDAFactory):
     def system_inputs(
         cls, system: Any, algorithm_order: int
     ) -> Dict[str, Any]:
-        """Return controller settings from a system object and step order."""
+        """Return controller settings derived from a system and order.
+
+        Parameters
+        ----------
+        system
+            ODE or DAE system supplying precision, state count and mass
+            flags.
+        algorithm_order
+            Order of the integration algorithm.
+
+        Returns
+        -------
+        dict[str, Any]
+            Settings mapping ready to merge into controller
+            construction or update calls.
+        """
         return dict(
             precision=system.precision,
             n_states=system.sizes.states,
@@ -439,13 +486,17 @@ class BaseStepController(CUDAFactory):
         Parameters
         ----------
         precision
-            Precision used for controller calculations.
+            Floating-point dtype used for controller calculations.
         dt
-            Step size or initial step size.
+            Fixed step size, or initial step size for an adaptive
+            controller. When you leave ``dt`` as ``None`` on an
+            adaptive controller, cubie estimates a starting step for
+            each run.
         n_states
-            Number of state variables.
+            Number of state variables controlled per step.
         **kwargs
-            Additional parameters passed to the config class.
+            Additional keyword arguments forwarded to the controller's
+            configuration class.
         """
         super().__init__()
         if dt is not None:
@@ -461,7 +512,7 @@ class BaseStepController(CUDAFactory):
 
     @property
     def gain_names(self) -> tuple[str, ...]:
-        """Return the PID gain keys this controller's config carries."""
+        """Return the PID gain names supported by this controller."""
         config_fields = fields_dict(self._config_class)
         return tuple(
             name for name in CONTROLLER_GAIN_NAMES
@@ -474,17 +525,19 @@ class BaseStepController(CUDAFactory):
         Parameters
         ----------
         params
-            Mutable settings mapping; modified in place.
+            Mutable settings mapping modified in place.
 
         Returns
         -------
         set[str]
-            The consumed keys.
+            Names consumed from ``params``.
 
         Raises
         ------
         ValueError
-            On mixed gain and filter input, or an unsupported gain.
+            If ``filter_coefficients`` is combined with explicit gain
+            arguments, or requires a gain this controller does not
+            support.
         """
         gain_names = self.gain_names
         if "filter_coefficients" not in params or not gain_names:
@@ -517,13 +570,11 @@ class BaseStepController(CUDAFactory):
         return {"filter_coefficients"}
 
     def register_buffers(self) -> None:
-        """Register controller buffers with the central buffer registry.
+        """Register the controller's history buffer if it uses one.
 
-        Registers the ``timestep_buffer`` at ``_timestep_buffer_elements``
-        history slots in the location given by
-        ``compile_settings.timestep_memory_location``. Controllers that keep
-        no history (``_timestep_buffer_elements == 0``) register nothing, so
-        the registry owns the size like every other buffer-registered class.
+        Register ``timestep_buffer`` with ``_timestep_buffer_elements``
+        slots in ``compile_settings.timestep_memory_location``. When
+        ``_timestep_buffer_elements`` is zero, register nothing.
         """
         size = self._timestep_buffer_elements
         if size == 0:
@@ -544,12 +595,13 @@ class BaseStepController(CUDAFactory):
         return self.get_cached_output("step_controller_fn")
 
     def build(self) -> ControllerCache:
-        """Compile the controller and record its bounds and tolerances.
+        """Compile the controller and populate its cache metadata.
 
         Returns
         -------
         ControllerCache
-            The compiled controller with its products filled in.
+            Compiled controller cache with step bounds, tolerances and
+            error-norm device function filled in.
         """
         cache = self.compile_controller()
         cache.is_adaptive = self.is_adaptive
@@ -563,12 +615,12 @@ class BaseStepController(CUDAFactory):
 
     @abstractmethod
     def compile_controller(self) -> ControllerCache:
-        """Compile the controller device function.
+        """Compile and return the controller device function.
 
         Returns
         -------
         ControllerCache
-            The compiled controller.
+            Cache holding the compiled controller device function.
         """
 
     @property
@@ -579,77 +631,84 @@ class BaseStepController(CUDAFactory):
 
     @property
     def dt_min(self) -> float:
-        """Return the minimum supported step size."""
+        """Return the minimum allowed step size."""
 
         return self.compile_settings.dt_min
 
     @property
     def dt_max(self) -> float:
-        """Return the maximum supported step size."""
+        """Return the maximum allowed step size."""
 
         return self.compile_settings.dt_max
 
     @property
     def dt(self) -> Optional[float]:
-        """Return the initial step size, or ``None`` when not given."""
+        """Return the configured step size, or ``None`` when unset."""
 
         return self.compile_settings.dt
 
     @property
     def is_adaptive(self) -> bool:
-        """Return ``True`` if the controller is adaptive."""
+        """Return ``True`` when the controller adapts its step size."""
 
         return self.compile_settings.is_adaptive
 
     @property
     def norm_fn(self) -> Optional[Callable]:
-        """Return the error-norm device function, ``None`` for fixed."""
+        """Return the error-norm function.
+
+        Return ``None`` on a fixed-step controller.
+        """
 
         return None
 
     @property
     def atol(self) -> ndarray:
-        """Return absolute tolerance."""
+        """Return the per-state absolute error tolerance vector."""
 
         return self.compile_settings.atol
 
     @property
     def rtol(self) -> ndarray:
-        """Return relative tolerance."""
+        """Return the per-state relative error tolerance vector."""
 
         return self.compile_settings.rtol
 
     @property
     def mass_flags(self) -> Tuple[bool, ...]:
-        """Return the per-state mass-diagonal flags."""
+        """Return the per-state mass-matrix flags."""
 
         return self.compile_settings.mass_flags
 
     def _update(self, updates: dict[str, object], silent: bool) -> set[str]:
-        """Apply the settings; accept other controllers' parameters.
+        """Apply updated settings and warn on unused controller options.
 
         Parameters
         ----------
         updates
-            Setting names to new values.
+            Mapping of setting names to new values.
         silent
-            Suppress the other-controller parameter warning.
+            When ``True``, suppress the warning for parameters belonging
+            to other controller types.
 
         Returns
         -------
         set[str]
-            Recognised names, including other controllers' parameters.
+            Recognised parameter names, including parameters for other
+            controller types.
 
         Notes
         -----
-        Filter coefficient aliases are translated first. Unapplied names
-        in ``ALL_STEP_CONTROLLER_PARAMETERS`` count as recognised and
-        warn.
+        Cubie translates ``filter_coefficients`` into gains before
+        updating compile settings. Cubie treats any remaining key in
+        :data:`ALL_STEP_CONTROLLER_PARAMETERS` as recognised and issues
+        a ``UserWarning`` unless ``silent`` is ``True``.
         """
         recognised = self._apply_filter_coefficients(updates)
         recognised |= self.update_compile_settings(updates, silent=True)
 
-        # Other controllers' parameters count as recognised; warn.
+        # Treat parameters from other controllers as recognised, and
+        # warn unless silenced.
         inapplicable = (
             set(updates) - recognised
         ) & ALL_STEP_CONTROLLER_PARAMETERS

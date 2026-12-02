@@ -1,7 +1,7 @@
 GustafssonController
 ====================
 
-.. currentmodule:: cubie.integrators
+.. currentmodule:: cubie.integrators.step_control
 
 .. autoclass:: GustafssonController
     :members:

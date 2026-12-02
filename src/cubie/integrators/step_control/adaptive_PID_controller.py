@@ -3,21 +3,23 @@
 Published Classes
 -----------------
 :class:`PIDStepControlConfig`
-    Configuration for PID controllers, extending
+    Configuration for PID adaptive step controllers, extending
     :class:`~cubie.integrators.step_control.adaptive_PI_controller.PIStepControlConfig`
-    with a derivative gain.
+    with ``derivative_gain``.
 
-    >>> from numpy import float64
-    >>> config = PIDStepControlConfig(precision=float64, derivative_gain=0.05)
-    >>> config.derivative_gain
-    0.05
+    >>> from numpy import float32
+    >>> config = PIDStepControlConfig(
+    ...     precision=float32, derivative_gain=0.125
+    ... )
+    >>> float(config.derivative_gain)
+    0.125
 
 :class:`AdaptivePIDController`
-    Proportional--integral--derivative step-size controller.
+    Proportional--integral--derivative adaptive step-size controller.
 
-    >>> from numpy import float64
+    >>> from numpy import float32
     >>> ctrl = AdaptivePIDController(
-    ...     precision=float64, n_states=4, derivative_gain=0.05
+    ...     precision=float32, n_states=4, derivative_gain=0.125
     ... )
     >>> ctrl.is_adaptive
     True
@@ -25,7 +27,7 @@ Published Classes
 See Also
 --------
 :class:`~cubie.integrators.step_control.adaptive_PI_controller.AdaptivePIController`
-    PI controller without derivative term.
+    PI controller without a derivative term.
 :class:`~cubie.integrators.step_control.adaptive_PI_controller.PIStepControlConfig`
     Parent configuration class.
 """
@@ -50,18 +52,36 @@ from cubie.integrators.step_control.base_step_controller import ControllerCache
 
 @frozen
 class PIDStepControlConfig(PIStepControlConfig):
-    """Configuration for a proportional–integral–derivative controller."""
+    """Configuration for proportional--integral--derivative control.
+
+    Parameters
+    ----------
+    derivative_gain
+        Gain damping rapid changes in the error ratio across two
+        previous steps. You can pass a float or a callable of algorithm
+        order. Cubie divides this gain by ``algorithm_order + 1`` at
+        build time. Defaults to ``0.0``.
+    """
 
     _derivative_gain: Any = field(default=0.0, converter=gain_converter)
 
     @property
     def derivative_gain(self) -> float:
-        """Return the derivative gain; divided by order+1 at build."""
+        """Return the unscaled derivative gain.
+
+        Cubie divides this gain by ``algorithm_order + 1`` at build
+        time.
+        """
         return self._resolve_gain(self._derivative_gain)
 
 
 class AdaptivePIDController(BaseAdaptiveStepController):
-    """Adaptive PID step size controller."""
+    """Proportional--integral--derivative adaptive step-size controller.
+
+    Cubie uses the current and two previous accepted error ratios to
+    damp sharp step-size oscillations. You can select this controller
+    with ``step_controller="pid"``.
+    """
 
     _config_class = PIDStepControlConfig
 
@@ -94,33 +114,36 @@ class AdaptivePIDController(BaseAdaptiveStepController):
         safety: float,
         error_norm: Callable,
     ) -> ControllerCache:
-        """Create the device function for the PID controller.
+        """Build the CUDA device function for PID step control.
 
         Parameters
         ----------
         precision
-            Precision callable used to coerce scalars on device.
+            Floating-point dtype callable used to cast device constants.
         clamp
-            Callable that clamps proposed step sizes.
+            Device helper clamping a value between lower and upper
+            bounds.
         min_step_shrink
-            Most the step may shrink per adjustment.
+            Smallest factor by which cubie may shrink ``dt`` on one
+            adjustment.
         max_step_growth
-            Most the step may grow per adjustment.
+            Largest factor by which cubie may grow ``dt`` on one
+            adjustment.
         dt_min
-            Minimum permissible step size.
+            Minimum allowed step size.
         dt_max
-            Maximum permissible step size.
+            Maximum allowed step size.
         algorithm_order
             Order of the integration algorithm.
         safety
-            Safety factor used when scaling the step size.
+            Safety factor multiplying proposed step-size ratios.
         error_norm
-            Device function returning the mean squared scaled error.
+            Device function returning the mean-squared scaled error.
 
         Returns
         -------
-        Callable
-            CUDA device function implementing the PID controller.
+        ControllerCache
+            Cache holding the compiled PID controller device function.
         """
         alloc_timestep_buffer = buffer_registry.get_allocator(
             "timestep_buffer", self
@@ -181,8 +204,8 @@ class AdaptivePIDController(BaseAdaptiveStepController):
                 Previous state vector.
             error : device array
                 Estimated local error vector.
-            niters : device array
-                Iteration counters from the integrator loop.
+            niters : int32
+                Newton iteration count for the current step.
             truncated : bool
                 True when the loop forced the step onto an output
                 boundary.
@@ -196,7 +219,8 @@ class AdaptivePIDController(BaseAdaptiveStepController):
             Returns
             -------
             int32
-                Non-zero when the step is rejected at the minimum size.
+                ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the
+                proposed step falls at or below ``dt_min``.
             """
             timestep_buffer = alloc_timestep_buffer(
                 shared_scratch, persistent_local
@@ -227,14 +251,14 @@ class AdaptivePIDController(BaseAdaptiveStepController):
                 )
                 gain = cuda.selp(within_deadband, typed_one, gain)
 
-            # Rejected steps retry on the current error alone.
+            # On a rejected step, shrink using the current error alone.
             gain_reject = max(min_step_shrink, safety * gain_current)
             gain = cuda.selp(accept, gain, gain_reject)
 
-            # A truncated step's error norm carries no step-size
-            # info: on accept, freeze dt and report success. History
-            # commits only after ordinary accepted steps, so rejected
-            # or truncated attempts never overwrite it.
+            # When the loop truncates a step onto an output boundary
+            # and accepts it, keep dt unchanged and report success.
+            # Update the error history only after ordinary accepted
+            # steps so rejected or truncated attempts leave it intact.
             freeze = accept and truncated
             commit_history = accept and not truncated
             dt_new_raw = dt[0] * gain

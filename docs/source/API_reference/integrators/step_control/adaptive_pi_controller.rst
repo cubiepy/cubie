@@ -1,7 +1,7 @@
 AdaptivePIController
 ====================
 
-.. currentmodule:: cubie.integrators
+.. currentmodule:: cubie.integrators.step_control
 
 .. autoclass:: AdaptivePIController
     :members:
