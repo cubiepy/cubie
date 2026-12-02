@@ -1,46 +1,27 @@
-"""Generic explicit Runge--Kutta integration step with streamed accumulators.
+"""Explicit Runge--Kutta integration step factory.
 
 This module provides :class:`ERKStep`, a configurable explicit
-Runge--Kutta integrator compiled as a CUDA device function through
-the :class:`CUDAFactory` pattern. The tableau is supplied at
-construction time; adaptive or fixed-step controller defaults are
-selected automatically based on whether the tableau includes an
-embedded error estimate.
+Runge--Kutta integrator. When you supply a tableau with an embedded
+error estimate, cubie selects adaptive step-control defaults. Otherwise
+cubie uses fixed-step defaults.
 
 Published Classes
 -----------------
 :class:`ERKStepConfig`
     Configuration container for the ERK step.
 
-    >>> from numpy import float32
-    >>> from cubie.integrators.algorithms.generic_erk_tableaus import (
-    ...     CLASSICAL_RK4_TABLEAU,
-    ... )
-    >>> config = ERKStepConfig(
-    ...     precision=float32, n_states=3, tableau=CLASSICAL_RK4_TABLEAU,
-    ... )
-    >>> config.stage_count
-    4
-
 :class:`ERKStep`
-    Concrete explicit Runge--Kutta step factory.
-
-    >>> from numpy import float32
-    >>> step = ERKStep(precision=float32, n_states=3)
-    >>> step.order
-    5
-    >>> step.has_error_estimate
-    True
+    Explicit Runge--Kutta step factory.
 
 Module-Level Constants
 ----------------------
 :data:`ERK_ADAPTIVE_DEFAULTS`
-    Default integral controller settings applied when the tableau has
-    an embedded error estimate.
+    Default integral controller settings applied when the tableau
+    provides an embedded error estimate.
 
 :data:`ERK_FIXED_DEFAULTS`
-    Default fixed-step settings applied when the tableau lacks an
-    error estimate.
+    Default fixed-step settings applied when the tableau has no error
+    estimate.
 
 See Also
 --------
@@ -49,7 +30,7 @@ See Also
 :class:`~cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau`
     Butcher tableau subclass accepted by this step.
 :data:`~cubie.integrators.algorithms.generic_erk_tableaus.ERK_TABLEAU_REGISTRY`
-    Name-based lookup of available ERK tableaus.
+    Name-based lookup of built-in ERK tableaus.
 """
 
 from typing import Any, Callable, Dict, Optional, Tuple
@@ -91,21 +72,14 @@ ERK_ADAPTIVE_DEFAULTS = AlgorithmDefaults(
         "safety": 0.9,
     }
 )
-"""Default step controller settings for adaptive ERK tableaus.
-
-Applied when ``tableau.has_error_estimate`` is ``True``: an integral
-controller with gain ``safety * err_rms^(-1.2 / (order + 1))``.
-"""
+"""Default settings for ERK tableaus with an error estimate."""
 
 ERK_FIXED_DEFAULTS = AlgorithmDefaults(
     settings={
         "step_controller": "fixed",
     }
 )
-"""Default step controller settings for errorless ERK tableaus.
-
-Applied when ``tableau.has_error_estimate`` is ``False``.
-"""
+"""Default settings for ERK tableaus without an error estimate."""
 
 
 @frozen
@@ -117,11 +91,11 @@ class ERKStepConfig(ExplicitStepConfig):
     tableau
         Butcher tableau coefficients for the ERK method.
     stage_rhs_location
-        Memory location for the stage RHS buffer (``'local'`` or
-        ``'shared'``).
+        Memory location for the stage RHS buffer (``"local"`` or
+        ``"shared"``).
     stage_accumulator_location
-        Memory location for the stage accumulator buffer (``'local'``
-        or ``'shared'``).
+        Memory location for the stage accumulator buffer (``"local"``
+        or ``"shared"``).
     """
 
     tableau: ERKTableau = field(default=DEFAULT_ERK_TABLEAU)
@@ -142,13 +116,13 @@ class ERKStepConfig(ExplicitStepConfig):
 
 
 class ERKStep(ODEExplicitStep):
-    """Generic explicit Runge--Kutta step with configurable tableaus."""
+    """Explicit Runge--Kutta step factory with configurable tableaus."""
 
     default_tableau = DEFAULT_ERK_TABLEAU
 
     @classmethod
     def family_defaults(cls, tableau=None) -> AlgorithmDefaults:
-        """Adaptive or fixed defaults by the tableau's error estimate."""
+        """Return adaptive or fixed defaults from the tableau."""
         if tableau is None:
             tableau = cls.default_tableau
         if tableau.has_error_estimate:
@@ -167,78 +141,45 @@ class ERKStep(ODEExplicitStep):
         n_drivers: int = 0,
         **kwargs,
     ) -> None:
-        """Initialise the Runge--Kutta step configuration.
+        """Initialise the explicit Runge--Kutta step configuration.
 
-        This constructor creates an ERK step object and automatically selects
-        appropriate default step controller settings based on whether the
-        tableau has an embedded error estimate. Tableaus with error estimates
-        default to adaptive stepping (integral controller), while errorless
-        tableaus default to fixed stepping.
+        When ``tableau`` has an embedded error estimate, cubie selects
+        adaptive step-control defaults (:data:`ERK_ADAPTIVE_DEFAULTS`).
+        Otherwise cubie selects fixed-step defaults
+        (:data:`ERK_FIXED_DEFAULTS`).
 
         Parameters
         ----------
         precision
-            Floating-point precision for CUDA computations (np.float32 or
-            np.float64).
+            Floating-point dtype for CUDA computations (``np.float32``
+            or ``np.float64``).
         n_states
             Number of state variables in the ODE system.
         dxdt_fn
-            Compiled CUDA device function computing state derivatives. Should
-            match signature expected by the integration kernel.
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Optional compiled CUDA device function computing observable
-            quantities from the state.
+            Optional device function evaluating observables.
         drivers_fn
-            Optional compiled CUDA device function computing time-varying
-            driver inputs.
+            Optional device function evaluating drivers at a given time.
         get_solver_helper_fn
-            Factory function returning solver helper for implicit stages (not
-            used in explicit methods but included for interface consistency).
+            Accepted for interface parity with implicit steps and
+            ignored.
         tableau
-            Explicit Runge--Kutta tableau describing the coefficients used by
-            the integrator. Defaults to :data:`DEFAULT_ERK_TABLEAU`
-            (Tsitouras 5(4)).
+            Explicit Runge--Kutta tableau. Defaults to
+            :data:`DEFAULT_ERK_TABLEAU` (Tsitouras 5(4)).
         n_drivers
-            Number of driver variables in the system.
+            Number of external driver signals.
         **kwargs
-            Optional parameters passed to config classes. See ERKStepConfig
-            for available parameters. None values are ignored.
-
-        Notes
-        -----
-        The step controller defaults are selected dynamically:
-
-        - If ``tableau.has_error_estimate`` is ``True``:
-          Uses :data:`ERK_ADAPTIVE_DEFAULTS` (integral controller)
-        - If ``tableau.has_error_estimate`` is ``False``:
-          Uses :data:`ERK_FIXED_DEFAULTS` (fixed-step controller)
-
-        This automatic selection prevents incompatible configurations where
-        an adaptive controller is paired with an errorless tableau. Users
-        can still override these defaults by explicitly specifying step
-        controller settings when creating a :class:`Solver` or calling
-        :func:`solve_ivp`.
+            Optional parameters accepted by :class:`ERKStepConfig`.
+            ``None`` values are ignored.
 
         Examples
         --------
-        Create an ERK step with the default Tsitouras tableau:
-
-        >>> from cubie.integrators.algorithms.generic_erk import ERKStep
         >>> import numpy as np
-        >>> step = ERKStep(precision=np.float32,n_states=3)
+        >>> from cubie.integrators.algorithms.generic_erk import ERKStep
+        >>> step = ERKStep(precision=np.float32, n_states=3)
         >>> step.algorithm_defaults["step_controller"]
         'i'
-
-        Create an ERK step with Classical RK4 (errorless):
-
-        >>> from cubie.integrators.algorithms.generic_erk_tableaus import (
-        ...     CLASSICAL_RK4_TABLEAU
-        ... )
-        >>> step = ERKStep(
-        ...     precision=np.float32, n_states=3, tableau=CLASSICAL_RK4_TABLEAU
-        ... )
-        >>> step.algorithm_defaults["step_controller"]
-        'fixed'
         """
         config = build_config(
             ERKStepConfig,
@@ -591,11 +532,11 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``True`` when the method has multiple stages."""
+        """Return ``True`` when the method has more than one stage."""
         return self.tableau.stage_count > 1
 
     def performance_defaults(self, hardware: Any = None) -> Dict[str, Any]:
-        """Share a spilling accumulating ``state`` while the GPU stays full."""
+        """Return default buffer placements for this ERK step."""
         shared = (
             self.accumulates_output
             and self.n_states * self.stage_count > MAX_REGISTERS_PER_THREAD
@@ -605,8 +546,7 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def optimisation_candidates(self) -> Tuple[Dict[str, Any], ...]:
-        """``other_small`` unrolling crossed with ``state`` placement,
-        plus a shared ``stage_rhs`` at full unrolling."""
+        """Return unrolling and placement combinations to benchmark."""
         cross = [
             {"unroll_other_small": unroll, "state_location": location}
             for unroll in (UnrollChoice.FULL, UnrollChoice.ROLLED)
@@ -621,7 +561,7 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def has_error_estimate(self) -> bool:
-        """Return ``True`` if the tableau supplies an error estimate."""
+        """Return ``True`` when the tableau has an error estimate."""
         return self.tableau.has_error_estimate
 
     @property
@@ -632,6 +572,6 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads that advance one state."""
+        """Return the number of CUDA threads cubie uses per state."""
 
         return 1
