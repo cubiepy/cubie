@@ -74,14 +74,13 @@ calls with definitions of the system every time:
        duration=200.0,
    )
 
-Cubie compiles the kernel on the first call, and reuses it on later calls.
-In a large
-system with a complex algorithm (higher-order DIRK and FIRK algorithms are
-the worst culprits, with large CellML systems) this can take up to several
-minutes, so it is the only part of the cubie process that requires some
-patience. You can set ``time_logging_level="verbose"`` to watch the steps
-in your terminal output. Cubie compiles the Lotka--Volterra system above in
-about a second, so this is a big-system problem only.
+Cubie compiles the GPU code on your first call and reuses it on later
+calls. For a small system like Lotka--Volterra, compiling takes about a
+second. For a large system paired with a complex algorithm (such as a
+higher-order DIRK or FIRK method on a large CellML model), compiling can
+take several minutes, so that first call is the only step that requires
+some patience. You can set ``time_logging_level="verbose"`` to watch the
+progress in your terminal.
 
 If you want to change a setting in the live solver, you can pass it as a
 keyword argument to the ``solve`` method, or call

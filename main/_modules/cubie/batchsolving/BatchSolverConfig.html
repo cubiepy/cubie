@@ -93,9 +93,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -388,6 +390,8 @@
 
 
 
+<div class="viewcode-block" id="CacheSettings">
+<a class="viewcode-back" href="../../../API_reference/batchsolving/batch_solver_config.html#cubie.batchsolving.BatchSolverConfig.CacheSettings">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">CacheSettings</span><span class="p">(</span><span class="n">_CubieConfigBase</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Disk-cache settings for the compiled kernel.</span>
@@ -414,7 +418,8 @@
         <span class="n">factory</span><span class="o">=</span><span class="n">kernel_cache_dir_default</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">val</span><span class="o">.</span><span class="n">optional</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="n">instance_of</span><span class="p">((</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">))),</span>
         <span class="n">converter</span><span class="o">=</span><span class="n">attrs</span><span class="o">.</span><span class="n">converters</span><span class="o">.</span><span class="n">optional</span><span class="p">(</span><span class="n">Path</span><span class="p">),</span>
-    <span class="p">)</span>
+    <span class="p">)</span></div>
+
 
 
 <span class="n">ALL_CACHE_PARAMETERS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
@@ -468,32 +473,31 @@
 <span class="sd">    compile_flags</span>
 <span class="sd">        Boolean compile-time controls for output features.</span>
 <span class="sd">    max_registers</span>
-<span class="sd">        Per-thread register cap passed to ``cuda.jit``. ``None`` leaves</span>
-<span class="sd">        allocation to ptxas (currently 255 for large systems, limiting</span>
-<span class="sd">        occupancy to one block per SM); capping trades spill traffic</span>
-<span class="sd">        for more resident warps.</span>
+<span class="sd">        Per-thread register cap passed to ``cuda.jit``. When ``None``,</span>
+<span class="sd">        the CUDA compiler chooses register allocation; setting a cap</span>
+<span class="sd">        trades register spills for higher occupancy.</span>
 <span class="sd">    coefficients_shape</span>
 <span class="sd">        Driver-coefficient layout ``(num_segments, num_drivers,</span>
-<span class="sd">        order + 1)`` baked into the compiled driver evaluators as</span>
-<span class="sd">        closure constants. The Solver keeps it aligned with</span>
-<span class="sd">        ``ArrayInterpolator.coefficients_shape``; input sizing and</span>
-<span class="sd">        device-array validation check supplied coefficient arrays</span>
-<span class="sd">        against it. The zero default marks kernels never given driver</span>
-<span class="sd">        metadata (sizing floors it to a unit placeholder).</span>
+<span class="sd">        order + 1)`` compiled into the driver evaluators. Cubie keeps</span>
+<span class="sd">        this shape aligned with</span>
+<span class="sd">        ``ArrayInterpolator.coefficients_shape`` and checks supplied</span>
+<span class="sd">        coefficient arrays against it. The zero default marks kernels</span>
+<span class="sd">        with no driver data.</span>
 <span class="sd">    kernel_name</span>
-<span class="sd">        Name of the compiled kernel function, shown in profiler and</span>
-<span class="sd">        disassembly output. ``None`` derives</span>
-<span class="sd">        ``{algorithm}_{system name}``; the LTO state is appended as</span>
-<span class="sd">        ``_ltoon``/``_ltooff`` either way.</span>
+<span class="sd">        Name of the compiled kernel function shown in profiler and</span>
+<span class="sd">        disassembly output. When ``None``, cubie derives</span>
+<span class="sd">        ``{algorithm}_{system name}`` and appends ``_ltoon`` or</span>
+<span class="sd">        ``_ltooff``.</span>
 <span class="sd">    cache</span>
-<span class="sd">        :class:`CacheSettings`, which ``update`` changes through the</span>
-<span class="sd">        loose ``cache_enabled``, ``max_cache_entries`` and</span>
-<span class="sd">        ``cache_dir`` keys.</span>
+<span class="sd">        :class:`CacheSettings` updated through the ``cache_enabled``,</span>
+<span class="sd">        ``max_cache_entries`` and ``cache_dir`` settings.</span>
 <span class="sd">    blocksize</span>
-<span class="sd">        Threads per block; ``None`` = the kernel picks under</span>
-<span class="sd">        ``auto_performance``, else ``DEFAULT_BLOCKSIZE``.</span>
+<span class="sd">        Threads per CUDA block. When ``None``, cubie chooses a block</span>
+<span class="sd">        size under ``auto_performance`` and otherwise uses</span>
+<span class="sd">        ``DEFAULT_BLOCKSIZE``.</span>
 <span class="sd">    auto_performance</span>
-<span class="sd">        Pick the launch's block size and residency.</span>
+<span class="sd">        When ``True``, cubie chooses the launch block size and</span>
+<span class="sd">        residency automatically.</span>
 <span class="sd">    """</span>
 
     <span class="n">loop_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>

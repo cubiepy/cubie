@@ -22,7 +22,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="BatchSolverKernel" href="batch_solver_kernel.html" />
-    <link rel="prev" title="Candidate comparison" href="comparison.html" /> 
+    <link rel="prev" title="BatchInputHandler" href="batch_input_handler.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/version_switcher.js" data-version="main" data-versions="/cubie/versions.json" defer></script>
 </head>
@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="system_interface.html">SystemInterface</a></li>
@@ -314,10 +316,9 @@
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">max_registers</span></span></dt>
-<dd><p>Per-thread register cap passed to <code class="docutils literal notranslate"><span class="pre">cuda.jit</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code> leaves
-allocation to ptxas (currently 255 for large systems, limiting
-occupancy to one block per SM); capping trades spill traffic
-for more resident warps.</p>
+<dd><p>Per-thread register cap passed to <code class="docutils literal notranslate"><span class="pre">cuda.jit</span></code>. When <code class="docutils literal notranslate"><span class="pre">None</span></code>,
+the CUDA compiler chooses register allocation; setting a cap
+trades register spills for higher occupancy.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | None</p>
@@ -329,12 +330,11 @@ for more resident warps.</p>
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">coefficients_shape</span></span></dt>
 <dd><p>Driver-coefficient layout <code class="docutils literal notranslate"><span class="pre">(num_segments,</span> <span class="pre">num_drivers,</span>
-<span class="pre">order</span> <span class="pre">+</span> <span class="pre">1)</span></code> baked into the compiled driver evaluators as
-closure constants. The Solver keeps it aligned with
-<code class="docutils literal notranslate"><span class="pre">ArrayInterpolator.coefficients_shape</span></code>; input sizing and
-device-array validation check supplied coefficient arrays
-against it. The zero default marks kernels never given driver
-metadata (sizing floors it to a unit placeholder).</p>
+<span class="pre">order</span> <span class="pre">+</span> <span class="pre">1)</span></code> compiled into the driver evaluators. Cubie keeps
+this shape aligned with
+<code class="docutils literal notranslate"><span class="pre">ArrayInterpolator.coefficients_shape</span></code> and checks supplied
+coefficient arrays against it. The zero default marks kernels
+with no driver data.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Tuple[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>]</p>
@@ -345,10 +345,10 @@ metadata (sizing floors it to a unit placeholder).</p>
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">kernel_name</span></span></dt>
-<dd><p>Name of the compiled kernel function, shown in profiler and
-disassembly output. <code class="docutils literal notranslate"><span class="pre">None</span></code> derives
-<code class="docutils literal notranslate"><span class="pre">{algorithm}_{system</span> <span class="pre">name}</span></code>; the LTO state is appended as
-<code class="docutils literal notranslate"><span class="pre">_ltoon</span></code>/<code class="docutils literal notranslate"><span class="pre">_ltooff</span></code> either way.</p>
+<dd><p>Name of the compiled kernel function shown in profiler and
+disassembly output. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie derives
+<code class="docutils literal notranslate"><span class="pre">{algorithm}_{system</span> <span class="pre">name}</span></code> and appends <code class="docutils literal notranslate"><span class="pre">_ltoon</span></code> or
+<code class="docutils literal notranslate"><span class="pre">_ltooff</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> | None</p>
@@ -359,9 +359,8 @@ disassembly output. <code class="docutils literal notranslate"><span class="pre"
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">cache</span></span></dt>
-<dd><p><code class="xref py py-class docutils literal notranslate"><span class="pre">CacheSettings</span></code>, which <code class="docutils literal notranslate"><span class="pre">update</span></code> changes through the
-loose <code class="docutils literal notranslate"><span class="pre">cache_enabled</span></code>, <code class="docutils literal notranslate"><span class="pre">max_cache_entries</span></code> and
-<code class="docutils literal notranslate"><span class="pre">cache_dir</span></code> keys.</p>
+<dd><p><code class="xref py py-class docutils literal notranslate"><span class="pre">CacheSettings</span></code> updated through the <code class="docutils literal notranslate"><span class="pre">cache_enabled</span></code>,
+<code class="docutils literal notranslate"><span class="pre">max_cache_entries</span></code> and <code class="docutils literal notranslate"><span class="pre">cache_dir</span></code> settings.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>cubie.batchsolving.BatchSolverConfig.CacheSettings</p>
@@ -372,8 +371,9 @@ loose <code class="docutils literal notranslate"><span class="pre">cache_enabled
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">blocksize</span></span></dt>
-<dd><p>Threads per block; <code class="docutils literal notranslate"><span class="pre">None</span></code> = the kernel picks under
-<code class="docutils literal notranslate"><span class="pre">auto_performance</span></code>, else <code class="docutils literal notranslate"><span class="pre">DEFAULT_BLOCKSIZE</span></code>.</p>
+<dd><p>Threads per CUDA block. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie chooses a block
+size under <code class="docutils literal notranslate"><span class="pre">auto_performance</span></code> and otherwise uses
+<code class="docutils literal notranslate"><span class="pre">DEFAULT_BLOCKSIZE</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | None</p>
@@ -384,7 +384,8 @@ loose <code class="docutils literal notranslate"><span class="pre">cache_enabled
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">auto_performance</span></span></dt>
-<dd><p>Pick the launch’s block size and residency.</p>
+<dd><p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie chooses the launch block size and
+residency automatically.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
@@ -440,13 +441,69 @@ loose <code class="docutils literal notranslate"><span class="pre">cache_enabled
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.batchsolving.BatchSolverConfig.</span></span><span class="sig-name descname"><span class="pre">CacheSettings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cache_enabled</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_cache_entries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">NOTHING</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/batchsolving/BatchSolverConfig.html#CacheSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_CubieConfigBase</span></code></p>
+<p>Disk-cache settings for the compiled kernel.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">cache_enabled</span></span></dt>
+<dd><p>Whether the compiled kernel persists to a disk cache.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">max_cache_entries</span></span></dt>
+<dd><p>Entries kept per cache directory before LRU eviction; <code class="docutils literal notranslate"><span class="pre">0</span></code>
+disables eviction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">cache_dir</span></span></dt>
+<dd><p>Cache directory; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the shared cache root.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)">pathlib.Path</a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">cache_dir</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">cache_enabled</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">max_cache_entries</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="comparison.html" class="btn btn-neutral float-left" title="Candidate comparison" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="batch_input_handler.html" class="btn btn-neutral float-left" title="BatchInputHandler" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="batch_solver_kernel.html" class="btn btn-neutral float-right" title="BatchSolverKernel" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

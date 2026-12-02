@@ -50,31 +50,32 @@ in parallel on the GPU.
 
 Key changes:
 
-- Python indexing: use square brackets and count from 0 instead of 1, so
-  you write ``y[0]`` where MATLAB has ``y(1)``.
+- Python indexing: Python uses square brackets and counts from 0 instead of
+  1, so you write ``y[0]`` where MATLAB has ``y(1)``.
 - Parameters as arguments: cubie can't capture variables from your script
-  the way a MATLAB anonymous function does. Add each parameter as an
-  argument of your function, and give its values in ``parameters=`` when
-  you call ``solve_ivp``. cubie runs once for each value in the array.
-- Return a list: return the derivatives as a Python list, ``[dy1, dy2]``,
-  or a tuple, instead of a column vector. cubie does not accept a NumPy
-  array here.
-- Time: instead of a time span, give the total integration time as
+  the way a MATLAB anonymous function does. Instead, you add each parameter
+  as an argument of your function and pass its values in ``parameters=``
+  when you call ``solve_ivp``. Cubie runs once for each value in the array.
+- Return a list: your function should return the derivatives as a Python
+  list, ``[dy1, dy2]``, or a tuple, instead of a column vector. Cubie does
+  not accept a NumPy array here.
+- Time: instead of a time span, you give the total integration time as
   ``duration``, a start time as ``t0`` if it isn't 0, and the time between
   saved points as ``save_every``. Without ``save_every``, cubie saves only
   the first and last points.
-- Pass the ``odeset`` options as keyword arguments of ``solve_ivp``: write
-  ``rtol`` and ``atol`` for ``RelTol`` and ``AbsTol``, and ``dt_max`` for
-  ``MaxStep``. See :doc:`/user_guide/using_the_solver/configuration`.
-- cubie returns every run's results in one array, inside a
-  ``SolveResult``. Index the array by time first, then state, then run; see
-  :doc:`/user_guide/using_the_solver/results`. Add ``"time"`` to ``output_types`` to get
-  the time points. cubie sorts the
-  state columns by name, so name the states ``y1`` and ``y2`` to keep
+- Solver options: you pass ``odeset`` options as keyword arguments to
+  ``solve_ivp``, writing ``rtol`` and ``atol`` for ``RelTol`` and
+  ``AbsTol``, and ``dt_max`` for ``MaxStep`` (see
+  :doc:`/user_guide/using_the_solver/configuration`).
+- Results: cubie returns every run's results in one array, inside a
+  ``SolveResult``. You index the array by time first, then state, then run
+  (see :doc:`/user_guide/using_the_solver/results`). You can add ``"time"``
+  to ``output_types`` to record the time points. Cubie sorts the state
+  columns by name, so you can name the states ``y1`` and ``y2`` to keep
   MATLAB's order.
-- If you supply arrays for several parameters or initial values, cubie runs
-  every combination of the supplied values by default. See
-  :doc:`/user_guide/using_the_solver/inputs` for the other options.
+- Grid expansion: if you supply arrays for several parameters or initial
+  values, cubie runs every combination of the supplied values by default
+  (see :doc:`/user_guide/using_the_solver/inputs` for the other options).
 
 Method names
 ------------

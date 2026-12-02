@@ -94,9 +94,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -341,7 +343,7 @@ noise down and catches typos early.</p></li>
 </section>
 <section id="step-2-sweep-two-parameters">
 <h2>Step 2: Sweep two parameters<a class="headerlink" href="#step-2-sweep-two-parameters" title="Link to this heading"></a></h2>
-<p>Pass an array for each parameter you want to sweep.  With the default
+<p>You pass an array for each parameter you want to sweep.  With the default
 <code class="docutils literal notranslate"><span class="pre">grid_type=&quot;combinatorial&quot;</span></code>, CuBIE solves every combination.  Here
 that is 1000 x 1000 = 1,000,000 initial value problems, a batch size
 that a GPU handles comfortably:</p>
@@ -358,15 +360,14 @@ that a GPU handles comfortably:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Initial values accept plain floats; pass an array only when you want
-to sweep the initial state as well.  <code class="docutils literal notranslate"><span class="pre">method</span></code> selects the
+<p>You can pass plain floats for initial values, and pass an array only
+when you want to sweep an initial state as well. <code class="docutils literal notranslate"><span class="pre">method</span></code> selects the
 integration algorithm, and <code class="docutils literal notranslate"><span class="pre">&quot;ode45&quot;</span></code> selects the adaptive 5th-order
 Dormand–Prince pair, the same method behind MATLAB’s <code class="docutils literal notranslate"><span class="pre">ode45</span></code> and a
-good default for non-stiff problems.  <code class="docutils literal notranslate"><span class="pre">save_every=0.5</span></code> records a
-snapshot every half time-unit.  If the batch outgrows GPU memory,
-CuBIE splits it into chunks along the run axis and solves the chunks
-in sequence, so batch size is limited by host memory rather than
-device memory.</p>
+good default for non-stiff problems. <code class="docutils literal notranslate"><span class="pre">save_every=0.5</span></code> records a
+snapshot every half time-unit. If your batch is too large to fit on the
+GPU at once, cubie splits it into smaller chunks automatically and
+combines the outputs into a single result.</p>
 </section>
 <section id="step-3-look-at-the-results">
 <h2>Step 3: Look at the results<a class="headerlink" href="#step-3-look-at-the-results" title="Link to this heading"></a></h2>
@@ -387,9 +388,9 @@ holds a 3-D array indexed <code class="docutils literal notranslate"><span class
 </section>
 <section id="step-4-map-runs-back-to-parameters">
 <h2>Step 4: Map runs back to parameters<a class="headerlink" href="#step-4-map-runs-back-to-parameters" title="Link to this heading"></a></h2>
-<p>Combinatorial runs are laid out in C-order: the <em>last</em> parameter you
-passed (<code class="docutils literal notranslate"><span class="pre">d</span></code>) varies fastest.  A <code class="docutils literal notranslate"><span class="pre">reshape</span></code> therefore recovers the
-2-D parameter grid directly:</p>
+<p>Cubie lays combinatorial runs out in C-order with swept parameters
+sorted alphabetically, so <code class="docutils literal notranslate"><span class="pre">d</span></code> varies fastest. You can reshape the
+results straight back into the 2-D parameter grid:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">final_prey</span> <span class="o">=</span> <span class="n">trajectories</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">:]</span>              <span class="c1"># final x, per run</span>
 <span class="n">final_prey_grid</span> <span class="o">=</span> <span class="n">final_prey</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>  <span class="c1"># rows: b, cols: d</span>
 </pre></div>

@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -273,18 +275,18 @@
              
   <section id="caching-and-recompilation">
 <h1>Caching and Recompilation<a class="headerlink" href="#caching-and-recompilation" title="Link to this heading"></a></h1>
-<p>CuBIE uses two caching layers to avoid redundant work: a <em>code-generation
-cache</em> (Python source files) and Numba’s <em>kernel disk cache</em> (compiled
-machine code).</p>
-<section id="the-generated-directory">
-<h2>The <code class="docutils literal notranslate"><span class="pre">generated/</span></code> Directory<a class="headerlink" href="#the-generated-directory" title="Link to this heading"></a></h2>
-<p>When CuBIE first compiles a system, it writes generated Python files into
-a <code class="docutils literal notranslate"><span class="pre">generated/</span></code> directory inside the current working directory.  These
-files contain the CUDA device functions for the right-hand side,
-Jacobian helpers, and other system-specific code.</p>
-<p>To relocate every cache layer at once, set the <code class="docutils literal notranslate"><span class="pre">CUBIE_CACHE_DIR</span></code>
-environment variable to the desired directory before starting Python,
-or call <code class="xref py py-func docutils literal notranslate"><span class="pre">cubie.cache_root.set_cache_root()</span></code> at runtime (which takes
+<p>The first time you solve a system with a given configuration, cubie
+generates Python code for your equations and compiles it into GPU code.
+Cubie caches both on disk so later runs—including in new Python
+sessions—skip compilation.</p>
+<section id="where-cubie-stores-caches">
+<h2>Where Cubie Stores Caches<a class="headerlink" href="#where-cubie-stores-caches" title="Link to this heading"></a></h2>
+<p>Cubie writes generated system code into a <code class="docutils literal notranslate"><span class="pre">generated/</span></code> directory and
+stores compiled GPU kernels inside <code class="docutils literal notranslate"><span class="pre">CUDA_cache_&lt;hash&gt;/</span></code> subdirectories
+under each system folder.</p>
+<p>To relocate every cache cubie writes at once, set the
+<code class="docutils literal notranslate"><span class="pre">CUBIE_CACHE_DIR</span></code> environment variable before starting Python, or call
+<code class="xref py py-func docutils literal notranslate"><span class="pre">cubie.cache_root.set_cache_root()</span></code> at runtime (which takes
 precedence over the environment variable):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.cache_root</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_cache_root</span>
 
@@ -294,57 +296,59 @@ precedence over the environment variable):</p>
 </section>
 <section id="when-recompilation-happens">
 <h2>When Recompilation Happens<a class="headerlink" href="#when-recompilation-happens" title="Link to this heading"></a></h2>
-<p>CuBIE recompiles when any of the following change:</p>
+<p>Cubie recompiles the GPU code when any of the following change:</p>
 <ul class="simple">
-<li><p>The ODE equations.</p></li>
-<li><p>Which parameters are swept, or the value of a parameter that
-isn’t (those values are compiled into the code).</p></li>
+<li><p>The ODE or DAE equations.</p></li>
+<li><p>Which parameters are swept, or the value of any fixed parameter
+(cubie compiles fixed parameter values directly into the GPU code).</p></li>
 <li><p>Floating-point precision (<code class="docutils literal notranslate"><span class="pre">float32</span></code> vs <code class="docutils literal notranslate"><span class="pre">float64</span></code>).</p></li>
-<li><p>Algorithm choice or algorithm settings.</p></li>
-<li><p>Output configuration (saved variables, summary metrics).</p></li>
+<li><p>The integration algorithm or its settings.</p></li>
+<li><p>Output configuration (output types, saved or summarised variables, and
+whether outputs are saved regularly or only at the end).</p></li>
 </ul>
-<p>Changing the values of swept <em>parameters</em> or <em>initial values</em> does
-<strong>not</strong> trigger recompilation—those are runtime inputs.</p>
-</section>
-<section id="numba-kernel-cache">
-<h2>Numba Kernel Cache<a class="headerlink" href="#numba-kernel-cache" title="Link to this heading"></a></h2>
-<p>After CuBIE generates Python source, Numba JIT-compiles it into GPU
-machine code.  CuBIE caches the compiled kernels to disk so that the
-second run with the same configuration skips the JIT step entirely.
-The kernel cache lives inside the <code class="docutils literal notranslate"><span class="pre">generated/</span></code> directory, under
-<code class="docutils literal notranslate"><span class="pre">generated/&lt;system_name&gt;/CUDA_cache_&lt;hash&gt;/</span></code>.</p>
+<p>Changing the values of swept parameters, initial values, <code class="docutils literal notranslate"><span class="pre">duration</span></code>,
+<code class="docutils literal notranslate"><span class="pre">settling_time</span></code> or <code class="docutils literal notranslate"><span class="pre">t0</span></code> does <strong>not</strong> trigger recompilation.</p>
 </section>
 <section id="cache-settings">
 <h2>Cache Settings<a class="headerlink" href="#cache-settings" title="Link to this heading"></a></h2>
-<p>Pass these settings to the <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>, to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>, or to <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code>:</p>
+<p>You can configure the compiled-kernel cache with keyword arguments on
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>, <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>, or
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code>:</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">cache_enabled=True</span></code> (default)</dt><dd><p>Load compiled kernels from the disk cache and save new ones to it.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">cache_enabled=True</span></code> (default)</dt><dd><p>Load compiled kernels from the disk cache and save new ones to it.
+Set <code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code> to compile without reading or writing the
+disk cache.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code></dt><dd><p>Compile every kernel without reading or writing the disk cache.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">cache_dir=&quot;path/to/dir&quot;</span></code></dt><dd><p>Store compiled kernels in this directory instead of the default cache
+location.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">cache_dir=&quot;path/to/dir&quot;</span></code></dt><dd><p>Store the compiled-kernel cache in this directory.  The generated
-Python source still goes to <code class="docutils literal notranslate"><span class="pre">generated/</span></code> in the working directory.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">max_cache_entries=N</span></code></dt><dd><p>Keep at most <code class="docutils literal notranslate"><span class="pre">N</span></code> compiled kernels per cache directory, removing
-the least recently used kernel first.  <code class="docutils literal notranslate"><span class="pre">0</span></code> keeps every kernel.
-The default comes from the <code class="docutils literal notranslate"><span class="pre">CUBIE_MAX_CACHE_ENTRIES</span></code> environment
-variable and is <code class="docutils literal notranslate"><span class="pre">0</span></code> when it is unset.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">max_cache_entries=N</span></code></dt><dd><p>Keep at most <code class="docutils literal notranslate"><span class="pre">N</span></code> compiled kernels in each cache directory, removing
+the least recently used entry first. Set <code class="docutils literal notranslate"><span class="pre">0</span></code> to keep every kernel.
+If you leave this out, cubie reads <code class="docutils literal notranslate"><span class="pre">CUBIE_MAX_CACHE_ENTRIES</span></code> from
+the environment and defaults to <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
 </dd>
 </dl>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">solver</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"dormand-prince-54"</span><span class="p">,</span>
-                    <span class="n">cache_dir</span><span class="o">=</span><span class="s2">"/tmp/cubie_cache"</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+
+<span class="n">LV</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    dx = a*x - b*x*y</span>
+<span class="sd">    dy = -c*y + d*x*y</span>
+<span class="sd">    """</span><span class="p">,</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">},</span>
+    <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
+<span class="p">)</span>
+
+<span class="n">solver</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">cache_dir</span><span class="o">=</span><span class="s2">"/tmp/cubie_cache"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
 <section id="clearing-caches">
 <h2>Clearing Caches<a class="headerlink" href="#clearing-caches" title="Link to this heading"></a></h2>
-<p>Delete the <code class="docutils literal notranslate"><span class="pre">generated/</span></code> directory to clear both caches: it holds the
-generated source files and, in the <code class="docutils literal notranslate"><span class="pre">CUDA_cache_*</span></code> subdirectories, the
-compiled kernels.  To skip the kernel cache for a single solver, pass
-<code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code>.  If you have edited CuBIE’s own code-generation
-internals, clear <code class="docutils literal notranslate"><span class="pre">generated/</span></code> manually — the kernel cache key does
-not account for package-code changes.</p>
+<p>Delete the <code class="docutils literal notranslate"><span class="pre">generated/</span></code> directory (or your custom cache directory) to
+clear cached generated files and compiled kernels. To bypass the kernel
+cache for a single solver without deleting files, pass
+<code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code>.</p>
 </section>
 </section>
 

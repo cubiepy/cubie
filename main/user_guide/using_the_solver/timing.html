@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -273,11 +275,11 @@
              
   <section id="timing-parameters">
 <h1>Timing Parameters<a class="headerlink" href="#timing-parameters" title="Link to this heading"></a></h1>
-<p>CuBIE has three groups of timing parameters: <strong>integration bounds</strong> define
-the overall time span, <strong>output timing</strong> parameters control when results
-are saved, and <strong>step size</strong> parameters control how the integrator advances
-through time.</p>
-<p>We use this system in the examples on this page:</p>
+<p>You control timing in cubie with three groups of parameters:
+<strong>integration bounds</strong> for the overall time span, <strong>output timing</strong> for
+when cubie records results, and <strong>step size</strong> parameters for how cubie
+steps through time.</p>
+<p>Every example on this page uses this Lotka–Volterra system:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">Solver</span><span class="p">,</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
 
@@ -294,11 +296,11 @@ through time.</p>
 </div>
 <section id="integration-bounds">
 <h2>Integration Bounds<a class="headerlink" href="#integration-bounds" title="Link to this heading"></a></h2>
-<p>Three parameters define the time span of integration:</p>
+<p>You set the time span of a solve with three arguments:</p>
 <section id="duration">
 <h3>duration<a class="headerlink" href="#duration" title="Link to this heading"></a></h3>
-<p>Total length of the recorded integration in simulation time units.
-This is the time span over which outputs are saved.</p>
+<p>The length of the recorded integration in simulation time units. Cubie
+saves outputs across this span.</p>
 <ul class="simple">
 <li><p><strong>Default</strong>: <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></li>
 <li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code></p></li>
@@ -312,8 +314,8 @@ This is the time span over which outputs are saved.</p>
 </section>
 <section id="t0">
 <h3>t0<a class="headerlink" href="#t0" title="Link to this heading"></a></h3>
-<p>Starting time of the integration. Affects time-dependent drivers and
-the timestamps in output arrays.</p>
+<p>The starting time of the integration. Cubie uses <code class="docutils literal notranslate"><span class="pre">t0</span></code> when evaluating
+time-dependent equations or drivers and when recording output timestamps.</p>
 <ul class="simple">
 <li><p><strong>Default</strong>: <code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></li>
 <li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code></p></li>
@@ -332,9 +334,9 @@ the timestamps in output arrays.</p>
 </section>
 <section id="settling-time">
 <h3>settling_time<a class="headerlink" href="#settling-time" title="Link to this heading"></a></h3>
-<p>Lead-in period before recording begins. The integrator runs for this
-duration starting from <code class="docutils literal notranslate"><span class="pre">t0</span></code>, but no output is saved. This is useful
-for allowing transients to decay before collecting data.</p>
+<p>A lead-in period before cubie begins recording. Cubie integrates for
+<code class="docutils literal notranslate"><span class="pre">settling_time</span></code> starting from <code class="docutils literal notranslate"><span class="pre">t0</span></code> without saving any output, so you
+can let initial transients decay before collecting data.</p>
 <ul class="simple">
 <li><p><strong>Default</strong>: <code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></li>
 <li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code> (non-negative)</p></li>
@@ -350,8 +352,8 @@ for allowing transients to decay before collecting data.</p>
 <span class="c1"># Cubie integrates from t=0 to t=150 and records from t=50 to t=150</span>
 </pre></div>
 </div>
-<p>The total integration time is <code class="docutils literal notranslate"><span class="pre">settling_time</span> <span class="pre">+</span> <span class="pre">duration</span></code>. The
-integration starts at <code class="docutils literal notranslate"><span class="pre">t0</span></code> and runs until <code class="docutils literal notranslate"><span class="pre">t0</span> <span class="pre">+</span> <span class="pre">settling_time</span> <span class="pre">+</span> <span class="pre">duration</span></code>.</p>
+<p>Cubie integrates for a total time of <code class="docutils literal notranslate"><span class="pre">settling_time</span> <span class="pre">+</span> <span class="pre">duration</span></code>,
+running from <code class="docutils literal notranslate"><span class="pre">t0</span></code> to <code class="docutils literal notranslate"><span class="pre">t0</span> <span class="pre">+</span> <span class="pre">settling_time</span> <span class="pre">+</span> <span class="pre">duration</span></code>.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Example: t0=5, settling_time=20, duration=50
 
 t=5                 t=25                                    t=75
@@ -371,19 +373,19 @@ starts           starts                               ends
 </section>
 <section id="output-timing-parameters">
 <h2>Output Timing Parameters<a class="headerlink" href="#output-timing-parameters" title="Link to this heading"></a></h2>
-<p>Output timing controls how often CuBIE records results during integration.</p>
+<p>You control how often cubie saves trajectories and updates summary
+metrics with three intervals:</p>
 <section id="save-every">
 <h3>save_every<a class="headerlink" href="#save-every" title="Link to this heading"></a></h3>
-<p>Time interval between saved state and observable snapshots. Each saved
-point includes the current time, state values, and observable values
-(depending on your <code class="docutils literal notranslate"><span class="pre">output_types</span></code> setting).</p>
+<p>The interval in simulation time units between saved state and observable
+snapshots. At each saved point, cubie records the requested time-domain
+outputs (states, observables, timestamps and iteration counters).</p>
 <ul class="simple">
-<li><p><strong>Default</strong>: If not specified but state/observable outputs are requested,
-CuBIE saves only at the start (t=0 or t=settling_time) and end of the
-integration (“save_last” mode).</p></li>
-<li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code> (seconds of simulation time)</p></li>
+<li><p><strong>Default</strong>: If you leave <code class="docutils literal notranslate"><span class="pre">save_every</span></code> out, cubie saves only the
+start (<code class="docutils literal notranslate"><span class="pre">t0</span> <span class="pre">+</span> <span class="pre">settling_time</span></code>) and end of the recorded period.</p></li>
+<li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code> (simulation time units)</p></li>
 </ul>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Save state every 0.1 seconds of simulation time</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Save state every 0.1 simulation time units</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"b"</span><span class="p">:</span> <span class="n">b_values</span><span class="p">},</span>
@@ -406,8 +408,8 @@ integration (“save_last” mode).</p></li>
 </section>
 <section id="summarise-every">
 <h3>summarise_every<a class="headerlink" href="#summarise-every" title="Link to this heading"></a></h3>
-<p>Length of each summary window. Cubie splits the recorded integration into
-<strong>fixed, non-overlapping windows</strong>. At the end of each window, cubie
+<p>The length of each summary window. Cubie splits the recorded integration
+into <strong>fixed, non-overlapping windows</strong>. At the end of each window, cubie
 computes the requested metrics from the samples taken during that window,
 writes them to the output, and resets the window statistics for the next
 window.</p>
@@ -442,8 +444,8 @@ integration.</p></li>
 </section>
 <section id="sample-summaries-every">
 <h3>sample_summaries_every<a class="headerlink" href="#sample-summaries-every" title="Link to this heading"></a></h3>
-<p>Spacing between samples within each summary window. At each sample time,
-cubie reads the summarised states and observables and updates every
+<p>The spacing between samples within each summary window. At each sample
+time, cubie reads the summarised states and observables and updates every
 requested metric (for example, adding to a running sum for <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> or
 updating the running maximum for <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code>).</p>
 <ul class="simple">
@@ -466,9 +468,9 @@ must fit inside <code class="docutils literal notranslate"><span class="pre">dur
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Smaller values of <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> give finer summaries and
-more accurate finite-difference derivatives, at the cost of extra solver
-stops and updates.</p>
+<p>When you use a smaller <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>, you get finer
+summaries and more accurate finite-difference derivatives, at the cost of
+extra stops during integration.</p>
 </section>
 <section id="summary-window-behaviour">
 <h3>Summary Window Behaviour<a class="headerlink" href="#summary-window-behaviour" title="Link to this heading"></a></h3>
@@ -499,117 +501,50 @@ reverse.</p>
 </section>
 <section id="step-size-parameters">
 <h2>Step Size Parameters<a class="headerlink" href="#step-size-parameters" title="Link to this heading"></a></h2>
-<p>Adaptive controllers use three related parameters to control step sizes:</p>
+<p>With an adaptive controller, you can configure three step-size
+parameters:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">dt</span></code>: Initial step size (starting point for adaptation)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">dt_min</span></code>: Minimum allowable step size (floor)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">dt_max</span></code>: Maximum allowable step size (ceiling)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dt</span></code>: the first step size.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dt_min</span></code>: the smallest step size cubie is allowed to take.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dt_max</span></code>: the largest step size cubie is allowed to take.</p></li>
 </ul>
-<p>Fixed-step controllers use only <code class="docutils literal notranslate"><span class="pre">dt</span></code>, which becomes the constant step
-size throughout integration.</p>
+<p>With a fixed-step controller, cubie uses only <code class="docutils literal notranslate"><span class="pre">dt</span></code>, taking constant
+steps of that size throughout the integration.</p>
 <p>If you use a fixed-step controller, set <code class="docutils literal notranslate"><span class="pre">dt</span></code> 10 to 100 times smaller
 than the sharpest corner in your system’s solution. If you use an
 adaptive controller, set <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> shorter than any quasi-periodic
-cycle in the solution, so that cubie can’t step straight over a cycle
-and land back near where it started. If cubie reports
-<code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code> in a run’s status code and <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> is not much
-smaller than the sharpest feature in the solution, decrease <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>.
-If <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> is already very small, try an algorithm designed for
-stiff systems (see
+cycle in the solution, so cubie can’t step straight over a cycle and
+land back near where it started. If cubie reports <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code> in
+a run’s status code and <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> is not much smaller than the sharpest
+feature in the solution, lower <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>. If <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> is already very
+small, try an algorithm designed for stiff systems (see
 <a class="reference internal" href="../algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>). When you
 give an adaptive controller no <code class="docutils literal notranslate"><span class="pre">dt</span></code>, cubie estimates a starting step
-for each run. You only need to set <code class="docutils literal notranslate"><span class="pre">dt</span></code> if you run many short
-integrations and you know a starting step that suits them better than
-cubie’s estimate.</p>
-<section id="default-behaviour">
-<h3>Default Behaviour<a class="headerlink" href="#default-behaviour" title="Link to this heading"></a></h3>
-<p>When you don’t specify any step size parameters, CuBIE uses these defaults:</p>
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 25.0%" />
-<col style="width: 55.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Controller</p></th>
-<th class="head"><p>Parameter</p></th>
-<th class="head"><p>Default Value</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Adaptive</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dt_min</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1e-9</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Adaptive</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dt_max</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>Adaptive</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dt</span></code></p></td>
-<td><p>Estimated for each run</p></td>
-</tr>
-<tr class="row-odd"><td><p>Fixed</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dt</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1e-3</span></code></p></td>
-</tr>
-</tbody>
-</table>
-<p>When you give an adaptive controller no <code class="docutils literal notranslate"><span class="pre">dt</span></code>, CuBIE estimates each
-run’s starting step with Hairer’s method, which is the best choice in
-most cases.</p>
-</section>
-<section id="derivation-rules">
-<h3>Derivation Rules<a class="headerlink" href="#derivation-rules" title="Link to this heading"></a></h3>
-<p>When you provide some parameters but not others, CuBIE derives the
-missing values. The rules differ for adaptive and fixed controllers:</p>
-<p><strong>Adaptive controllers:</strong></p>
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 35.0%" />
-<col style="width: 65.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>You Provide</p></th>
-<th class="head"><p>CuBIE Derives</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dt</span></code> only</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dt_min</span> <span class="pre">=</span> <span class="pre">dt</span> <span class="pre">/</span> <span class="pre">1e6</span></code>, <code class="docutils literal notranslate"><span class="pre">dt_max</span> <span class="pre">=</span> <span class="pre">dt</span> <span class="pre">*</span> <span class="pre">1000</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dt_min</span></code> only</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dt_max</span> <span class="pre">=</span> <span class="pre">1.0</span></code> (default, or <code class="docutils literal notranslate"><span class="pre">dt_min</span> <span class="pre">*</span> <span class="pre">1000</span></code> if <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>
-is above it)</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dt_max</span></code> only</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dt_min</span> <span class="pre">=</span> <span class="pre">1e-9</span></code> (default, or <code class="docutils literal notranslate"><span class="pre">dt_max</span> <span class="pre">/</span> <span class="pre">1000</span></code> if <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>
-is below it)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dt_min</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code></p></td>
-<td><p>Nothing derived</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dt</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_min</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dt_max</span> <span class="pre">=</span> <span class="pre">dt</span> <span class="pre">*</span> <span class="pre">1000</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dt</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dt_min</span> <span class="pre">=</span> <span class="pre">dt</span> <span class="pre">/</span> <span class="pre">1e6</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>All three</p></td>
-<td><p>Nothing derived (all values used as given)</p></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Fixed-step controllers:</strong></p>
-<p>A fixed controller uses <code class="docutils literal notranslate"><span class="pre">dt</span></code> as its step, or <code class="docutils literal notranslate"><span class="pre">1e-3</span></code> if you don’t give
-one.</p>
-<p>Build a <code class="docutils literal notranslate"><span class="pre">Solver</span></code> to read the step sizes cubie derives:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Give an adaptive controller dt, and cubie derives the bounds</span>
+for each run with Hairer’s method, which is the best choice in most
+cases. You only need to set <code class="docutils literal notranslate"><span class="pre">dt</span></code> if you run many short integrations
+and already know a starting step that suits them better than cubie’s
+estimate.</p>
+<section id="defaults-and-derived-bounds">
+<h3>Defaults and derived bounds<a class="headerlink" href="#defaults-and-derived-bounds" title="Link to this heading"></a></h3>
+<p>When you don’t specify step-size parameters, cubie uses <code class="docutils literal notranslate"><span class="pre">dt_min=1e-9</span></code>
+and <code class="docutils literal notranslate"><span class="pre">dt_max=1.0</span></code> for adaptive controllers (estimating <code class="docutils literal notranslate"><span class="pre">dt</span></code> for each
+run), and <code class="docutils literal notranslate"><span class="pre">dt=1e-3</span></code> for fixed-step controllers.</p>
+<p>If you give an adaptive controller only some of <code class="docutils literal notranslate"><span class="pre">dt</span></code>, <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dt_max</span></code>, cubie derives the missing bounds to stay consistent with the
+values you set:</p>
+<ul class="simple">
+<li><p>If you give <code class="docutils literal notranslate"><span class="pre">dt</span></code> without one or both bounds, cubie sets a wide
+window around <code class="docutils literal notranslate"><span class="pre">dt</span></code> for the missing bounds.</p></li>
+<li><p>If you give only <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> or only <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>, cubie keeps the
+default for the other bound unless your value crosses it, in which
+case cubie widens the other bound to stay clear of yours.</p></li>
+</ul>
+<p>You can inspect the resolved step sizes on a <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># When you give an adaptive controller dt, cubie derives the bounds</span>
 <span class="n">solver</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">dt_min</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">dt</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">dt_max</span><span class="p">)</span>
-<span class="c1"># cubie derives dt_min=1e-8 and dt_max=10.0</span>
 
-<span class="c1"># Give the bounds, and cubie estimates each run's starting step</span>
+<span class="c1"># When you give only the bounds, cubie estimates each run's starting step</span>
 <span class="n">solver</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">dt_min</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span> <span class="n">dt_max</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">dt_min</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">dt_max</span><span class="p">)</span>
 
@@ -621,23 +556,19 @@ one.</p>
 </section>
 <section id="update-behaviour">
 <h3>Update Behaviour<a class="headerlink" href="#update-behaviour" title="Link to this heading"></a></h3>
-<p>When you call <code class="docutils literal notranslate"><span class="pre">solver.update()</span></code> to change step parameters mid-session,
-CuBIE tracks which values you originally set versus which were derived:</p>
-<ul class="simple">
-<li><p><strong>User-set values</strong> are preserved and never automatically adjusted</p></li>
-<li><p><strong>Derived values</strong> may be adjusted if they become inconsistent with
-your changes</p></li>
-</ul>
-<p>For example, if you give only <code class="docutils literal notranslate"><span class="pre">dt=0.01</span></code>, cubie derives <code class="docutils literal notranslate"><span class="pre">dt_min=1e-8</span></code>
-and <code class="docutils literal notranslate"><span class="pre">dt_max=10.0</span></code>. If you then update <code class="docutils literal notranslate"><span class="pre">dt=0.001</span></code>, cubie derives the
-bounds again from your new <code class="docutils literal notranslate"><span class="pre">dt</span></code>, as <code class="docutils literal notranslate"><span class="pre">1e-9</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0</span></code>. If you had also
-given <code class="docutils literal notranslate"><span class="pre">dt_min=1e-4</span></code> yourself, cubie keeps it at <code class="docutils literal notranslate"><span class="pre">1e-4</span></code> and derives only
-<code class="docutils literal notranslate"><span class="pre">dt_max</span></code>.</p>
+<p>When you call <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code> to change step parameters
+mid-session, cubie remembers which values you set explicitly and which
+ones it derived for you. Cubie never overrides a value you set, and
+recalculates only derived values if they become inconsistent with your
+changes. For example, if you set only <code class="docutils literal notranslate"><span class="pre">dt=0.01</span></code> and later update
+<code class="docutils literal notranslate"><span class="pre">dt=0.001</span></code>, cubie recalculates both bounds around the new <code class="docutils literal notranslate"><span class="pre">dt</span></code>. If
+you had also set <code class="docutils literal notranslate"><span class="pre">dt_min=1e-4</span></code> explicitly, cubie keeps <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> at
+<code class="docutils literal notranslate"><span class="pre">1e-4</span></code> and recalculates only <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>.</p>
 </section>
 </section>
 <section id="complete-example">
 <h2>Complete Example<a class="headerlink" href="#complete-example" title="Link to this heading"></a></h2>
-<p>This example shows all timing parameters working together:</p>
+<p>This example uses all three groups of timing parameters together:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">solver</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">)</span>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span>
@@ -655,7 +586,7 @@ given <code class="docutils literal notranslate"><span class="pre">dt_min=1e-4</
     <span class="n">sample_summaries_every</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>  <span class="c1"># Sample for summaries every 0.05 units</span>
 
     <span class="c1"># Step size (adaptive controller)</span>
-    <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>               <span class="c1"># Start at 0.01; cubie derives bounds of 1e-8 to 10.0</span>
+    <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>               <span class="c1"># Start at 0.01; cubie derives dt_min and dt_max</span>
 
     <span class="c1"># What to save</span>
     <span class="n">output_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">],</span>
