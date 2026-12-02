@@ -134,11 +134,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/norms.html">Scaled norms</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -152,6 +156,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -268,53 +274,55 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.algorithms.generic_firk_tableaus</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Fully implicit Runge–Kutta tableau definitions.</span>
+<span></span><span class="sd">"""Fully implicit Runge--Kutta tableau definitions.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`FIRKTableau`</span>
-<span class="sd">    Extends :class:`~base_algorithm_step.ButcherTableau` with FIRK</span>
-<span class="sd">    weight validation.</span>
+<span class="sd">    Extends :class:`ButcherTableau` with FIRK weight validation.</span>
 
 <span class="sd">:class:`RadauIIATableau`</span>
-<span class="sd">    Radau IIA collocation tableau carrying the smoothed error</span>
-<span class="sd">    estimate.</span>
+<span class="sd">    Radau IIA collocation tableau with smoothed error-estimate support.</span>
 
 <span class="sd">Module-Level Functions</span>
 <span class="sd">----------------------</span>
 <span class="sd">:func:`compute_embedded_weights`</span>
-<span class="sd">    Compute embedded weights for a set of collocation nodes via</span>
-<span class="sd">    moment conditions.</span>
+<span class="sd">    Compute embedded weights for a set of collocation nodes from moment</span>
+<span class="sd">    conditions.</span>
 
 <span class="sd">Constants</span>
 <span class="sd">---------</span>
 <span class="sd">:data:`GAUSS_LEGENDRE_2_TABLEAU`</span>
-<span class="sd">    Two-stage, fourth-order Gauss–Legendre tableau.</span>
+<span class="sd">    Two-stage, fourth-order Gauss--Legendre tableau.</span>
+
+<span class="sd">:data:`GAUSS_LEGENDRE_4_TABLEAU`</span>
+<span class="sd">    Four-stage, eighth-order Gauss--Legendre tableau with a</span>
+<span class="sd">    second-order embedded error estimate.</span>
 
 <span class="sd">:data:`RADAU_IIA_3_TABLEAU`</span>
-<span class="sd">    Two-stage, third-order Radau IIA tableau with first-order</span>
+<span class="sd">    Two-stage, third-order Radau IIA tableau with a first-order</span>
 <span class="sd">    embedded error estimate.</span>
 
 <span class="sd">:data:`RADAU_IIA_5_TABLEAU`</span>
-<span class="sd">    Three-stage, fifth-order Radau IIA tableau with second-order</span>
-<span class="sd">    embedded error estimate.</span>
+<span class="sd">    Three-stage, fifth-order Radau IIA tableau with a second-order</span>
+<span class="sd">    embedded estimate (third-order when smoothed).</span>
 
 <span class="sd">:data:`RADAU_IIA_9_TABLEAU`</span>
-<span class="sd">    Five-stage, ninth-order Radau IIA tableau with fourth-order</span>
-<span class="sd">    embedded error estimate.</span>
+<span class="sd">    Five-stage, ninth-order Radau IIA tableau with a fourth-order</span>
+<span class="sd">    embedded estimate (fifth-order when smoothed).</span>
 
 <span class="sd">:data:`FIRK_TABLEAU_REGISTRY`</span>
-<span class="sd">    Name → tableau mapping for alias-based lookup.</span>
+<span class="sd">    Mapping from algorithm names to :class:`FIRKTableau` instances.</span>
 
 <span class="sd">:data:`DEFAULT_FIRK_TABLEAU`</span>
-<span class="sd">    Default tableau (Gauss–Legendre 2-stage).</span>
+<span class="sd">    Default FIRK tableau (two-stage Gauss--Legendre).</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.generic_firk.FIRKStep`</span>
-<span class="sd">    Step factory consuming these tableaus.</span>
+<span class="sd">    Step factory that uses these tableaus.</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`</span>
-<span class="sd">    Parent tableau class.</span>
+<span class="sd">    Parent tableau container.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
@@ -338,7 +346,7 @@
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FIRKTableau</span><span class="p">(</span><span class="n">ButcherTableau</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Coefficient tableau describing a fully implicit RK scheme."""</span>
+<span class="w">    </span><span class="sd">"""Butcher tableau for a fully implicit Runge--Kutta method."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Validate structure and Runge--Kutta weight sums."""</span>
@@ -365,6 +373,8 @@
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">roots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">evalf</span><span class="p">(</span><span class="mi">40</span><span class="p">))</span>
 
 
+<div class="viewcode-block" id="RadauIIATableau">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RadauIIATableau</span><span class="p">(</span><span class="n">FIRKTableau</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Radau IIA collocation tableau with a smoothed error estimate."""</span>
@@ -385,6 +395,8 @@
         <span class="n">gamma</span> <span class="o">=</span> <span class="n">_sole_real_eigenvalue</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">)</span>
         <span class="k">return</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">gamma</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">gamma</span>
 
+<div class="viewcode-block" id="RadauIIATableau.smoothed_error_weights">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau.smoothed_error_weights">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">smoothed_error_weights</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -399,7 +411,9 @@
                 <span class="k">for</span> <span class="n">weight</span><span class="p">,</span> <span class="n">embedded_weight</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="p">,</span> <span class="n">embedded</span><span class="p">)</span>
             <span class="p">),</span>
             <span class="n">precision</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="p">)</span></div>
+</div>
+
 
 
 <span class="n">SQRT3</span> <span class="o">=</span> <span class="n">np_sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
@@ -417,34 +431,35 @@
 <span class="p">)</span>
 
 
+<div class="viewcode-block" id="compute_embedded_weights">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.compute_embedded_weights">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">compute_embedded_weights</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">f0_weight</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Compute embedded weights for a set of collocation nodes.</span>
+<span class="w">    </span><span class="sd">"""Compute embedded quadrature weights for collocation nodes.</span>
 
-<span class="sd">    Solves :math:`\\sum_i b^*_i \\, c_i^{k-1} = 1/k` for</span>
-<span class="sd">    :math:`k = 1, \\ldots, \\text{order}`, so the weights integrate</span>
-<span class="sd">    polynomials up to degree ``order - 1`` exactly. When ``order &lt; s`` the</span>
-<span class="sd">    system is underdetermined and the minimum-norm solution is</span>
-<span class="sd">    returned. The solve runs in exact rational arithmetic (each</span>
-<span class="sd">    float node is a dyadic rational) with one correctly-rounded</span>
-<span class="sd">    conversion back to float, so the weights are identical on every</span>
-<span class="sd">    platform.</span>
+<span class="sd">    Cubie solves :math:`\\sum_i b^*_i \\, c_i^{k-1} = 1/k` for</span>
+<span class="sd">    :math:`k = 1, \\ldots, \\text{order}` so the embedded formula is</span>
+<span class="sd">    exact on polynomials up to degree ``order - 1``. When ``order`` is</span>
+<span class="sd">    less than the stage count ``s``, cubie returns the minimum-norm</span>
+<span class="sd">    solution. Cubie performs the solve in exact rational arithmetic and</span>
+<span class="sd">    rounds once to float so the weights match on every platform.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    c : array_like, shape (s,)</span>
-<span class="sd">        Collocation nodes.</span>
-<span class="sd">    order : int, optional</span>
-<span class="sd">        Order of the embedded method (must be ``&lt;= s``). When</span>
-<span class="sd">        ``None``, defaults to ``s``.</span>
-<span class="sd">    f0_weight : float, optional</span>
-<span class="sd">        Weight given to an extra ``f(y_n)`` sample at node zero. The</span>
-<span class="sd">        stage weights must then sum to ``1 - f0_weight``, so only the</span>
-<span class="sd">        ``k = 1`` condition changes.</span>
+<span class="sd">    c</span>
+<span class="sd">        One-dimensional sequence of ``s`` collocation nodes.</span>
+<span class="sd">    order</span>
+<span class="sd">        Order of the embedded method (at most ``s``). When ``None``,</span>
+<span class="sd">        cubie defaults to ``s``.</span>
+<span class="sd">    f0_weight</span>
+<span class="sd">        Optional weight given to an extra ``f(y_n)`` evaluation at node</span>
+<span class="sd">        zero. Cubie then constrains the stage weights to sum to</span>
+<span class="sd">        ``1 - f0_weight``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    ndarray, shape (s,)</span>
-<span class="sd">        Embedded weights satisfying the moment conditions.</span>
+<span class="sd">    ndarray</span>
+<span class="sd">        One-dimensional array of length ``s`` containing the embedded</span>
+<span class="sd">        weights.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -477,7 +492,8 @@
         <span class="c1"># b* = M^T (M M^T)^{-1} r, matching ``lstsq``.</span>
         <span class="n">b_star</span> <span class="o">=</span> <span class="n">moments</span><span class="o">.</span><span class="n">T</span> <span class="o">*</span> <span class="p">(</span><span class="n">moments</span> <span class="o">*</span> <span class="n">moments</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">inv</span><span class="p">()</span> <span class="o">*</span> <span class="n">rhs</span>
 
-    <span class="k">return</span> <span class="n">np_array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">b_star</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">np_array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">b_star</span><span class="p">])</span></div>
+
 
 
 <span class="n">_RADAU_IIA_3_c</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
@@ -606,12 +622,13 @@
 <span class="p">)</span>
 <span class="sd">"""Five-stage Radau IIA collocation tableau of order nine.</span>
 
-<span class="sd">Collocation at the five right-Radau nodes, as float64 literals: each</span>
-<span class="sd">``a[i][j]`` integrates the j-th Lagrange basis polynomial from zero to</span>
-<span class="sd">``c[i]``. The last node is the step endpoint, so ``b`` is the last row</span>
-<span class="sd">of ``a`` and the method is stiffly accurate and L-stable. The embedded</span>
-<span class="sd">weights satisfy the moment conditions to order four, and the smoothed</span>
-<span class="sd">error estimate is available and on by default.</span>
+<span class="sd">Constructed by collocation at the five right-Radau nodes (stored as</span>
+<span class="sd">float64 literals), where entry ``a[i][j]`` is the integral of the j-th</span>
+<span class="sd">Lagrange basis polynomial from zero to ``c[i]``. Because the final node</span>
+<span class="sd">is ``1``, ``b`` equals the last row of ``a``, making the method stiffly</span>
+<span class="sd">accurate and L-stable. The embedded weights satisfy the moment</span>
+<span class="sd">conditions to order four, and cubie enables the smoothed error estimate</span>
+<span class="sd">by default.</span>
 
 <span class="sd">References</span>
 <span class="sd">----------</span>
@@ -672,17 +689,16 @@
 <span class="p">)</span>
 <span class="sd">"""Four-stage Gauss--Legendre collocation tableau of order eight.</span>
 
-<span class="sd">Collocation at the four Gauss--Legendre quadrature nodes on the unit</span>
-<span class="sd">interval: each ``a[i][j]`` integrates the j-th Lagrange basis</span>
-<span class="sd">polynomial from zero to ``c[i]`` and each ``b[j]`` integrates it over</span>
-<span class="sd">the whole step. The coefficients are float64 literals of that</span>
-<span class="sd">construction.</span>
+<span class="sd">Constructed by collocation at the four Gauss--Legendre quadrature nodes</span>
+<span class="sd">on ``[0, 1]`` (stored as float64 literals), where ``a[i][j]`` is the</span>
+<span class="sd">integral of the j-th Lagrange basis polynomial from zero to ``c[i]``</span>
+<span class="sd">and ``b[j]`` is its integral over ``[0, 1]``.</span>
 
-<span class="sd">The embedded weights come from the moment conditions at order two,</span>
-<span class="sd">the only companion these four nodes admit: at order three the</span>
-<span class="sd">minimum-norm solution is ``b`` itself. Step control therefore runs on</span>
-<span class="sd">a second-order estimate of an eighth-order solution, which is</span>
-<span class="sd">conservative. ``supports_smoothed_error`` is ``False``.</span>
+<span class="sd">Cubie computes the embedded weights from the second-order moment</span>
+<span class="sd">conditions, because at order three the minimum-norm solution equals</span>
+<span class="sd">``b``. Because cubie estimates the error of an eighth-order step at</span>
+<span class="sd">second order, it controls the step size conservatively. Error smoothing</span>
+<span class="sd">is unavailable (``supports_smoothed_error`` is ``False``).</span>
 
 <span class="sd">References</span>
 <span class="sd">----------</span>

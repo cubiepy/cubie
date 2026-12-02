@@ -134,11 +134,15 @@
 <li class="toctree-l3"><a class="reference internal" href="API_reference/integrators/norms.html">Scaled norms</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -152,6 +156,8 @@
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/integrators/loops.html">Loops</a><ul>
@@ -297,22 +303,24 @@
 <h2 id="_">_</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.__init__">__init__() (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.__init__">__init__() (cubie.integrators.algorithms.BackwardsEulerStep method)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.__init__">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.__init__">(cubie.integrators.algorithms.CrankNicolsonStep method)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.__init__">(cubie.integrators.algorithms.DIRKStep method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.__init__">(cubie.integrators.algorithms.ERKStep method)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.__init__">(cubie.integrators.algorithms.ExplicitEulerStep method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.__init__">(cubie.integrators.algorithms.FIRKStep method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.__init__">(cubie.integrators.algorithms.GenericRosenbrockWStep method)</a>
 </li>
-        <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.BackwardsEulerStep.__init__">(cubie.integrators.BackwardsEulerStep method)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.__init__">(cubie.integrators.CrankNicolsonStep method)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.__init__">(cubie.integrators.ExplicitEulerStep method)</a>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.__init__">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
 </li>
         <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop.__init__">(cubie.integrators.IVPLoop method)</a>
 </li>
@@ -382,12 +390,18 @@
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._apply_pinned_releases">_apply_pinned_releases() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._apply_updates">_apply_updates() (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._apply_updates">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
 </li>
+      </ul></li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._arrays_equal">_arrays_equal() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 </li>
       <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays._attach_device_inputs">_attach_device_inputs() (cubie.batchsolving.arrays.BatchInputArrays.InputArrays method)</a>
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._auto_defaults">_auto_defaults() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._build_inexact_helpers">_build_inexact_helpers() (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._cap_bytes">_cap_bytes() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
@@ -415,6 +429,8 @@
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._configured_launch">_configured_launch() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._construct_linear_solver">_construct_linear_solver() (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep static method)</a>
+</li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._create_spill_array">_create_spill_array() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._default_launch">_default_launch() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
@@ -441,6 +457,8 @@
 </li>
       <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays._fast_path_update">_fast_path_update() (cubie.batchsolving.arrays.BatchInputArrays.InputArrays method)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau._find_matching_row">_find_matching_row() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
+</li>
       <li><a href="API_reference/integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES._generate_next_value_">_generate_next_value_() (cubie.result_codes.CUBIE_RESULT_CODES static method)</a>
 </li>
   </ul></td>
@@ -450,6 +468,8 @@
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics._get_size">_get_size() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._group_streams_idle">_group_streams_idle() (cubie.memory.mem_manager.MemoryManager method)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._helper_request_kwargs">_helper_request_kwargs() (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
 </li>
       <li><a href="API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._host_fits">_host_fits() (cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays method)</a>
 </li>
@@ -507,6 +527,8 @@
 </li>
       <li><a href="API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore._register_loop_children">_register_loop_children() (cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore method)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._replacement_linear_solver">_replacement_linear_solver() (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
+</li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._request_shape">_request_shape() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 
       <ul>
@@ -548,6 +570,8 @@
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._summaries_legend">_summaries_legend() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 </li>
       <li><a href="API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore._swap_controller">_swap_controller() (cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore method)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._swap_linear_solver">_swap_linear_solver() (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
 </li>
       <li><a href="API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore._swap_step">_swap_step() (cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore method)</a>
 </li>
@@ -595,6 +619,10 @@
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau._validate_stage_kinds">_validate_stage_kinds() (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau method)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau._validate_stage_node_consistency">_validate_stage_node_consistency() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau._validate_weight_sums">_validate_weight_sums() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
+</li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._variable_units">_variable_units() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 </li>
   </ul></td>
@@ -603,13 +631,25 @@
 <h2 id="A">A</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.a">a (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.a_flat">a_flat() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.accumulates_error">accumulates_error (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.accumulates_error">(cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
 </li>
+      </ul></li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.accumulates_output">accumulates_output (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.accumulates_output">(cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
 </li>
+      </ul></li>
       <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.accumulator_elements">accumulator_elements (cubie.integrators.algorithms.DIRKStep property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.accumulator_location">accumulator_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id0">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.accumulator_location">accumulator_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.active_outputs">active_outputs (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 
@@ -641,6 +681,10 @@
       </ul></li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.algorithm_defaults">algorithm_defaults (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.algorithm_facts">algorithm_facts() (in module cubie.integrators.algorithms)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/resolve_algorithm.html#cubie.integrators.algorithms.algorithm_is_adaptive">algorithm_is_adaptive() (in module cubie.integrators.algorithms)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.algorithm_order">algorithm_order (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 
       <ul>
@@ -655,6 +699,12 @@
         <li><a href="API_reference/integrators/step_control/base_adaptive_step_controller.html#cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController.algorithm_order">(cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/algorithms/algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults">AlgorithmDefaults (class in cubie.integrators.algorithms.base_algorithm_step)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.AlgorithmFacts">AlgorithmFacts (class in cubie.integrators.algorithms)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.all_input_labels">all_input_labels (cubie.batchsolving.SystemInterface.SystemInterface property)</a>
 </li>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.all_output_labels">all_output_labels (cubie.batchsolving.SystemInterface.SystemInterface property)</a>
@@ -667,8 +717,6 @@
         <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.allocate">(cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.allocate_all">allocate_all() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.allocate_pinned_array">allocate_pinned_array() (cubie.memory.mem_manager.MemoryManager method)</a>
@@ -679,7 +727,7 @@
 </li>
       <li><a href="API_reference/batchsolving/optimize.html#cubie.batchsolving.optimize.apply_launch">apply_launch() (in module cubie.batchsolving.optimize)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.apply_mass_fn">apply_mass_fn (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id1">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.apply_mass_fn">apply_mass_fn (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 
       <ul>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.apply_mass_fn">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>
@@ -721,10 +769,10 @@
 </li>
       <li><a href="API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.attach">attach() (cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer method)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.attempt_dense_prediction">attempt_dense_prediction (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id2">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.attempt_dense_prediction">attempt_dense_prediction (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.attempt_dense_prediction">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_firk_step.html#id0">[1]</a>
+        <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.attempt_dense_prediction">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.auto_pool_proportion">auto_pool_proportion (cubie.memory.mem_manager.MemoryManager property)</a>
@@ -735,14 +783,26 @@
 <h2 id="B">B</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="API_reference/integrators/algorithms/backwards_euler_pc_step.html#cubie.integrators.BackwardsEulerPCStep">BackwardsEulerPCStep (class in cubie.integrators)</a>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.b">b (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau attribute)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.BackwardsEulerStep">BackwardsEulerStep (class in cubie.integrators)</a>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.b_hat">b_hat (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.b_hat_matches_a_row">b_hat_matches_a_row (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.b_matches_a_row">b_matches_a_row (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_pc_step.html#cubie.integrators.algorithms.BackwardsEulerPCStep">BackwardsEulerPCStep (class in cubie.integrators.algorithms)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep">BackwardsEulerStep (class in cubie.integrators.algorithms)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.backwards_euler.BackwardsEulerStepConfig">BackwardsEulerStepConfig (class in cubie.integrators.algorithms.backwards_euler)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.baked_stage_diagonal">baked_stage_diagonal (cubie.integrators.algorithms.FIRKStep property)</a>
 
       <ul>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.baked_stage_diagonal">(cubie.integrators.algorithms.GenericRosenbrockWStep property)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.baked_stage_diagonal">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig.base_state_placeholder_location">base_state_placeholder_location (cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig attribute)</a>
@@ -870,42 +930,52 @@
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.build_implicit_helpers">(cubie.integrators.algorithms.GenericRosenbrockWStep method)</a>
 </li>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.build_implicit_helpers">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
+</li>
       </ul></li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.build_kernel">build_kernel() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 </li>
       <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser.build_solver_helpers">build_solver_helpers() (cubie.integrators.dae_initialiser.DAEInitialiser method)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.build_step">build_step() (cubie.integrators.algorithms.DIRKStep method)</a>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_pc_step.html#cubie.integrators.algorithms.BackwardsEulerPCStep.build_step">build_step() (cubie.integrators.algorithms.BackwardsEulerPCStep method)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.build_step">(cubie.integrators.algorithms.BackwardsEulerStep method)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.build_step">(cubie.integrators.algorithms.CrankNicolsonStep method)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.build_step">(cubie.integrators.algorithms.DIRKStep method)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.build_step">(cubie.integrators.algorithms.ERKStep method)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.build_step">(cubie.integrators.algorithms.ExplicitEulerStep method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.build_step">(cubie.integrators.algorithms.FIRKStep method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.build_step">(cubie.integrators.algorithms.GenericRosenbrockWStep method)</a>
 </li>
-        <li><a href="API_reference/integrators/algorithms/backwards_euler_pc_step.html#cubie.integrators.BackwardsEulerPCStep.build_step">(cubie.integrators.BackwardsEulerPCStep method)</a>
+        <li><a href="API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep.build_step">(cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep method)</a>
 </li>
-        <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.BackwardsEulerStep.build_step">(cubie.integrators.BackwardsEulerStep method)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.build_step">(cubie.integrators.CrankNicolsonStep method)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.build_step">(cubie.integrators.ExplicitEulerStep method)</a>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.build_step">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau">ButcherTableau (class in cubie.integrators.algorithms.base_algorithm_step)</a>
+</li>
   </ul></td>
 </tr></table>
 
 <h2 id="C">C</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.c">c (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau attribute)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html#cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau.C">C (cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau attribute)</a>
 </li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.cache_dir">cache_dir (cubie.batchsolving.solver.Solver property)</a>
 </li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.cache_enabled">cache_enabled (cubie.batchsolving.solver.Solver property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.cached_auxiliaries_location">cached_auxiliaries_location (cubie.integrators.ImplicitStepConfig attribute)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.cached_auxiliaries_location">cached_auxiliaries_location (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.calibrate">calibrate() (cubie.batchsolving.solver.Solver method)</a>
 </li>
@@ -913,6 +983,8 @@
 
       <ul>
         <li><a href="API_reference/integrators/algorithms/base_step_config.html#cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig.can_reuse_accepted_start">(cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig property)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.can_reuse_accepted_start">(cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.cap">cap() (cubie.memory.mem_manager.MemoryManager method)</a>
@@ -984,12 +1056,20 @@
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.compile_step">compile_step() (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep.compile_step">(cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep method)</a>
 </li>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.compile_step">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.compiled_parameters">compiled_parameters (cubie.odesystems.BaseODE property)</a>
 </li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.CompiledParameter">CompiledParameter (class in cubie.odesystems.variables)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.compute_chunked_shapes">compute_chunked_shapes() (cubie.memory.mem_manager.MemoryManager method)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.compute_embedded_weights">compute_embedded_weights() (in module cubie.integrators.algorithms.generic_firk_tableaus)</a>
 </li>
       <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.CorrectionNorm.config_type">config_type (cubie.integrators.norms.CorrectionNorm attribute)</a>
 
@@ -1010,6 +1090,8 @@
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.copy">copy() (cubie.batchsolving.solver.Solver method)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults.copy">(cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults method)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.copy">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
 </li>
         <li><a href="API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.copy">(cubie.odesystems.BaseODE method)</a>
@@ -1019,7 +1101,9 @@
 </li>
       <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.CorrectionNormConfig">CorrectionNormConfig (class in cubie.integrators.norms)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep">CrankNicolsonStep (class in cubie.integrators)</a>
+      <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep">CrankNicolsonStep (class in cubie.integrators.algorithms)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.crank_nicolson.CrankNicolsonStepConfig">CrankNicolsonStepConfig (class in cubie.integrators.algorithms.crank_nicolson)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.create">create() (cubie.odesystems.SymbolicODE class method)</a>
 </li>
@@ -1049,6 +1133,8 @@
 <h2 id="D">D</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.d">d (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
+</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html#cubie.outputhandling.summarymetrics.d2xdt2_extrema.D2xdt2Extrema">D2xdt2Extrema (class in cubie.outputhandling.summarymetrics.d2xdt2_extrema)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html#cubie.outputhandling.summarymetrics.d2xdt2_max.D2xdt2Max">D2xdt2Max (class in cubie.outputhandling.summarymetrics.d2xdt2_max)</a>
@@ -1107,8 +1193,14 @@
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.default_tableau">(cubie.integrators.algorithms.GenericRosenbrockWStep attribute)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.ValuedSet.defaults">defaults (cubie.odesystems.variables.ValuedSet property)</a>
+      <li><a href="API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.AlgorithmFacts.defaults">defaults (cubie.integrators.algorithms.AlgorithmFacts attribute)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.defaults">(cubie.integrators.algorithms.base_algorithm_step.ButcherTableau attribute)</a>
 </li>
+        <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.ValuedSet.defaults">(cubie.odesystems.variables.ValuedSet property)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.ValuedSet.defaults_array">defaults_array() (cubie.odesystems.variables.ValuedSet method)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.defer_teardown">defer_teardown() (cubie.memory.mem_manager.MemoryManager method)</a>
@@ -1116,6 +1208,16 @@
       <li><a href="API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.delete_all">delete_all() (cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer method)</a>
 </li>
       <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.delta_location">delta_location (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id0">[1]</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.dense_prediction">dense_prediction (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.dense_prediction_ratio_float16">dense_prediction_ratio_float16 (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.dense_prediction_ratio_float32">dense_prediction_ratio_float32 (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.dense_prediction_ratio_float64">dense_prediction_ratio_float64 (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.dense_prediction_ratio_limit">dense_prediction_ratio_limit() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
 </li>
       <li><a href="API_reference/integrators/stage_predictors.html#cubie.integrators.stage_predictors.dense_predictor_matrix">dense_predictor_matrix() (in module cubie.integrators.stage_predictors)</a>
 </li>
@@ -1205,6 +1307,8 @@
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.device_observables">(cubie.batchsolving.solver.Solver property)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.device_parameters">device_parameters (cubie.batchsolving.arrays.BatchInputArrays.InputArrays property)</a>
 
       <ul>
@@ -1221,8 +1325,6 @@
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.device_state">(cubie.batchsolving.solver.Solver property)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_state_summaries">device_state_summaries (cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays property)</a>
 
       <ul>
@@ -1239,7 +1341,7 @@
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.device_status_codes">(cubie.batchsolving.solver.Solver property)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau.diagonal">diagonal() (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau method)</a>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.diagonal">diagonal (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.DIRK_TABLEAU_REGISTRY">DIRK_TABLEAU_REGISTRY (in module cubie.integrators.algorithms)</a>
 </li>
@@ -1371,6 +1473,8 @@
         <li><a href="API_reference/odesystems/ode_cache.html#cubie.odesystems.ODECache.dxdt_fn">(cubie.odesystems.ODECache attribute)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.crank_nicolson.CrankNicolsonStepConfig.dxdt_location">dxdt_location (cubie.integrators.algorithms.crank_nicolson.CrankNicolsonStepConfig attribute)</a>
+</li>
       <li><a href="API_reference/odesystems/layout.html#cubie.odesystems.layout.SystemLayout.dxdt_names">dxdt_names (cubie.odesystems.layout.SystemLayout property)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html#cubie.outputhandling.summarymetrics.dxdt_extrema.DxdtExtrema">DxdtExtrema (class in cubie.outputhandling.summarymetrics.dxdt_extrema)</a>
@@ -1387,6 +1491,8 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.effective">effective (cubie.batchsolving.solver.Solver attribute)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.embedded_order">embedded_order (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau attribute)</a>
+</li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.empty">empty (cubie.odesystems.variables.VariableSet property)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.end_work">end_work() (cubie.memory.mem_manager.MemoryManager method)</a>
@@ -1399,6 +1505,8 @@
         <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.entries">(cubie.odesystems.variables.VariableSet attribute)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.equal_diagonals">equal_diagonals (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
+</li>
       <li><a href="API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.equations">equations (cubie.odesystems.SymbolicODE property)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_erk_tableaus.html#cubie.integrators.algorithms.ERK_TABLEAU_REGISTRY">ERK_TABLEAU_REGISTRY (in module cubie.integrators.algorithms)</a>
@@ -1409,15 +1517,21 @@
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_erk_tableaus.html#cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau">ERKTableau (class in cubie.integrators.algorithms.generic_erk_tableaus)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.error_linear_solver_fn">error_linear_solver_fn (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.error_linear_solver_fn">error_linear_solver_fn (cubie.integrators.ImplicitStepConfig attribute)</a>
-</li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.error_row">error_row (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.error_solver_zero_initial_guess">error_solver_zero_initial_guess (cubie.integrators.algorithms.DIRKStep attribute)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.error_solver_zero_initial_guess">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep attribute)</a>
 </li>
+      </ul></li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.error_weights">error_weights (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.error_weights">error_weights() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
 </li>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepCache.estimates_dt">estimates_dt (cubie.integrators.starting_step.StartingStepCache attribute)</a>
 
@@ -1427,11 +1541,15 @@
         <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepEstimator.estimates_dt">(cubie.integrators.starting_step.StartingStepEstimator property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.explicit_first_stage">explicit_first_stage (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau.explicit_last_stage">explicit_last_stage (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep">ExplicitEulerStep (class in cubie.integrators)</a>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.explicit_terms">explicit_terms() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/explicit_step_config.html#cubie.integrators.ExplicitStepConfig">ExplicitStepConfig (class in cubie.integrators)</a>
+      <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep">ExplicitEulerStep (class in cubie.integrators.algorithms)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/explicit_step_config.html#cubie.integrators.algorithms.ExplicitStepConfig">ExplicitStepConfig (class in cubie.integrators.algorithms)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/extrema.html#cubie.outputhandling.summarymetrics.extrema.Extrema">Extrema (class in cubie.outputhandling.summarymetrics.extrema)</a>
 </li>
@@ -1443,22 +1561,22 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepConfig.fallback_step">fallback_step (cubie.integrators.starting_step.StartingStepConfig property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.family_defaults">family_defaults() (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep class method)</a>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.family_defaults">family_defaults() (cubie.integrators.algorithms.BackwardsEulerStep class method)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.family_defaults">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep class method)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.family_defaults">(cubie.integrators.algorithms.CrankNicolsonStep class method)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.family_defaults">(cubie.integrators.algorithms.DIRKStep class method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.family_defaults">(cubie.integrators.algorithms.ERKStep class method)</a>
 </li>
+        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.family_defaults">(cubie.integrators.algorithms.ExplicitEulerStep class method)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.family_defaults">(cubie.integrators.algorithms.FIRKStep class method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.family_defaults">(cubie.integrators.algorithms.GenericRosenbrockWStep class method)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.BackwardsEulerStep.family_defaults">(cubie.integrators.BackwardsEulerStep class method)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.family_defaults">(cubie.integrators.CrankNicolsonStep class method)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.family_defaults">(cubie.integrators.ExplicitEulerStep class method)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.finalise">finalise() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
@@ -1487,6 +1605,8 @@
 
       <ul>
         <li><a href="API_reference/integrators/algorithms/base_step_config.html#cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig.first_same_as_last">(cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig property)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.first_same_as_last">(cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.generic_erk.ERKStepConfig.first_same_as_last">(cubie.integrators.algorithms.generic_erk.ERKStepConfig property)</a>
 </li>
@@ -1551,7 +1671,7 @@
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep">GenericRosenbrockWStep (class in cubie.integrators.algorithms)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/get_algorithm_step.html#cubie.integrators.get_algorithm_step">get_algorithm_step() (in module cubie.integrators)</a>
+      <li><a href="API_reference/integrators/algorithms/get_algorithm_step.html#cubie.integrators.algorithms.get_algorithm_step">get_algorithm_step() (in module cubie.integrators.algorithms)</a>
 </li>
       <li><a href="API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.get_array">get_array() (cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer method)</a>
 </li>
@@ -1621,24 +1741,28 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.has_device_inputs">has_device_inputs (cubie.batchsolving.arrays.BatchInputArrays.InputArrays property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.has_error_estimate">has_error_estimate (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+      <li><a href="API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.AlgorithmFacts.has_error_estimate">has_error_estimate (cubie.integrators.algorithms.AlgorithmFacts attribute)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.has_error_estimate">(cubie.integrators.algorithms.BackwardsEulerStep attribute)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.has_error_estimate">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.has_error_estimate">(cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache.has_error_estimate">(cubie.integrators.algorithms.base_algorithm_step.StepCache attribute)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.has_error_estimate">(cubie.integrators.algorithms.CrankNicolsonStep attribute)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.has_error_estimate">(cubie.integrators.algorithms.DIRKStep property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.has_error_estimate">(cubie.integrators.algorithms.ERKStep property)</a>
 </li>
+        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.has_error_estimate">(cubie.integrators.algorithms.ExplicitEulerStep attribute)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.has_error_estimate">(cubie.integrators.algorithms.FIRKStep property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.has_error_estimate">(cubie.integrators.algorithms.GenericRosenbrockWStep property)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.BackwardsEulerStep.has_error_estimate">(cubie.integrators.BackwardsEulerStep attribute)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.has_error_estimate">(cubie.integrators.CrankNicolsonStep attribute)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.has_error_estimate">(cubie.integrators.ExplicitEulerStep attribute)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -1655,7 +1779,7 @@
         <li><a href="API_reference/outputhandling/output_functions.html#cubie.outputhandling.OutputFunctions.has_time_domain_outputs">(cubie.outputhandling.OutputFunctions property)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.helper_operation_counts">helper_operation_counts (cubie.integrators.ImplicitStepConfig attribute)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.helper_operation_counts">helper_operation_counts (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/odesystems/ode_cache.html#cubie.odesystems.ODECache.helpers">helpers (cubie.odesystems.ODECache attribute)</a>, <a href="API_reference/odesystems/ode_cache.html#id0">[1]</a>
 </li>
@@ -1683,13 +1807,15 @@
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau.implicit_stages">implicit_stages (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig">ImplicitStepConfig (class in cubie.integrators)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig">ImplicitStepConfig (class in cubie.integrators.algorithms)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.backwards_euler.BackwardsEulerStepConfig.increment_cache_location">increment_cache_location (cubie.integrators.algorithms.backwards_euler.BackwardsEulerStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiserConfig.increment_location">increment_location (cubie.integrators.dae_initialiser.DAEInitialiserConfig attribute)</a>
 </li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.index">index() (cubie.odesystems.variables.VariableSet method)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.inexact_newton">inexact_newton (cubie.integrators.ImplicitStepConfig attribute)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.inexact_newton">inexact_newton (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.INIT_MAX_BACKTRACKS">INIT_MAX_BACKTRACKS (in module cubie.integrators.dae_initialiser)</a>
 </li>
@@ -1747,7 +1873,7 @@
       </ul></li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.invalidate_all">invalidate_all() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.inverse_mass_dxdt_fn">inverse_mass_dxdt_fn (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id3">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.inverse_mass_dxdt_fn">inverse_mass_dxdt_fn (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_adaptive">is_adaptive (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 
@@ -1779,9 +1905,11 @@
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.is_grouped">is_grouped() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_implicit">is_implicit (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+      <li><a href="API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.AlgorithmFacts.is_implicit">is_implicit (cubie.integrators.algorithms.AlgorithmFacts attribute)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_implicit">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache.is_implicit">(cubie.integrators.algorithms.base_algorithm_step.StepCache attribute)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.is_implicit">(cubie.integrators.algorithms.DIRKStep property)</a>
@@ -1790,31 +1918,37 @@
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.is_implicit">(cubie.integrators.algorithms.GenericRosenbrockWStep property)</a>
 </li>
+        <li><a href="API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep.is_implicit">(cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep property)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.is_implicit">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+</li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_linear">is_linear (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep attribute)</a>
+      <li><a href="API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.AlgorithmFacts.is_linear">is_linear (cubie.integrators.algorithms.AlgorithmFacts attribute)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_linear">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep attribute)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache.is_linear">(cubie.integrators.algorithms.base_algorithm_step.StepCache attribute)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.is_linear">(cubie.integrators.algorithms.GenericRosenbrockWStep attribute)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_multistage">is_multistage (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.is_multistage">is_multistage (cubie.integrators.algorithms.BackwardsEulerStep property)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_multistage">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.is_multistage">(cubie.integrators.algorithms.CrankNicolsonStep property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.is_multistage">(cubie.integrators.algorithms.DIRKStep property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.is_multistage">(cubie.integrators.algorithms.ERKStep property)</a>
 </li>
+        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.is_multistage">(cubie.integrators.algorithms.ExplicitEulerStep property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.is_multistage">(cubie.integrators.algorithms.FIRKStep property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.is_multistage">(cubie.integrators.algorithms.GenericRosenbrockWStep property)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.BackwardsEulerStep.is_multistage">(cubie.integrators.BackwardsEulerStep property)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.is_multistage">(cubie.integrators.CrankNicolsonStep property)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.is_multistage">(cubie.integrators.ExplicitEulerStep property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser.is_noop">is_noop (cubie.integrators.dae_initialiser.DAEInitialiser property)</a>
@@ -1853,30 +1987,50 @@
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.kernel_name">kernel_name (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_atol">krylov_atol (cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_atol">krylov_atol (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_atol">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
 </li>
+      </ul></li>
       <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.krylov_iters_local_location">krylov_iters_local_location (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id1">[1]</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig.krylov_iters_out_location">krylov_iters_out_location (cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig attribute)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiserConfig.krylov_linear_solver_fn">krylov_linear_solver_fn (cubie.integrators.dae_initialiser.DAEInitialiserConfig attribute)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.krylov_linear_solver_fn">krylov_linear_solver_fn (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.krylov_linear_solver_fn">(cubie.integrators.ImplicitStepConfig attribute)</a>
+        <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiserConfig.krylov_linear_solver_fn">(cubie.integrators.dae_initialiser.DAEInitialiserConfig attribute)</a>
 </li>
         <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.krylov_linear_solver_fn">(cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id2">[1]</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_max_iters">krylov_max_iters (cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_max_iters">krylov_max_iters (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_max_iters">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_residual_floor">krylov_residual_floor (cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+      </ul></li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_residual_floor">krylov_residual_floor (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_residual_floor">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_residual_reduction">krylov_residual_reduction (cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+      </ul></li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_residual_reduction">krylov_residual_reduction (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_residual_reduction">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_rtol">krylov_rtol (cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+      </ul></li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_rtol">krylov_rtol (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_rtol">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
 </li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -1897,9 +2051,15 @@
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.limit_blocksize">limit_blocksize() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.linear_correction_type">linear_correction_type (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.linear_correction_type">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.linear_correction_type">linear_correction_type (cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.linear_solver">linear_solver (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
       <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_factory.html#cubie.integrators.matrix_free_solvers.LinearSolverCache.linear_solver_fn">linear_solver_fn (cubie.integrators.matrix_free_solvers.LinearSolverCache attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/linear_solver_factory.html#id0">[1]</a>
 </li>
@@ -2092,32 +2252,48 @@
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html#cubie.outputhandling.summarymetrics.negative_peaks.NegativePeaks">NegativePeaks (class in cubie.outputhandling.summarymetrics.negative_peaks)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.newton_atol">newton_atol (cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.newton_atol">newton_atol (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.newton_atol">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+</li>
+      </ul></li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.newton_body_operation_count">newton_body_operation_count (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
       <li><a href="API_reference/integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES.NEWTON_DIVERGENCE">NEWTON_DIVERGENCE (cubie.result_codes.CUBIE_RESULT_CODES attribute)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.NEWTON_HELPERS">NEWTON_HELPERS (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep attribute)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser.newton_max_iters">newton_max_iters (cubie.integrators.dae_initialiser.DAEInitialiser property)</a>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.newton_max_iters">newton_max_iters (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser.newton_max_iters">(cubie.integrators.dae_initialiser.DAEInitialiser property)</a>
+</li>
         <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.newton_max_iters">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.newton_nonlinear_solver_fn">newton_nonlinear_solver_fn (cubie.integrators.ImplicitStepConfig attribute)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.newton_nonlinear_solver_fn">newton_nonlinear_solver_fn (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiserConfig.newton_norm_fn">newton_norm_fn (cubie.integrators.dae_initialiser.DAEInitialiserConfig attribute)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.newton_rtol">newton_rtol (cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.newton_rtol">newton_rtol (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.newton_rtol">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
 </li>
+      </ul></li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.newton_solves_per_step">newton_solves_per_step (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 
       <ul>
         <li><a href="API_reference/integrators/algorithms/step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache.newton_solves_per_step">(cubie.integrators.algorithms.base_algorithm_step.StepCache attribute)</a>
 </li>
+        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.newton_solves_per_step">(cubie.integrators.algorithms.CrankNicolsonStep property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.newton_solves_per_step">(cubie.integrators.algorithms.DIRKStep property)</a>
 </li>
-        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.newton_solves_per_step">(cubie.integrators.CrankNicolsonStep property)</a>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.newton_solves_per_step">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/integrators/step_control/gustafsson_controller.html#cubie.integrators.GustafssonController.newton_target_iters">newton_target_iters (cubie.integrators.GustafssonController property)</a>
@@ -2258,6 +2434,10 @@
 </li>
       <li><a href="API_reference/odesystems/ode_data.html#cubie.odesystems.ODEData">ODEData (class in cubie.odesystems)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep">ODEExplicitStep (class in cubie.integrators.algorithms.ode_explicitstep)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep">ODEImplicitStep (class in cubie.integrators.algorithms.ode_implicitstep)</a>
+</li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.of">of() (cubie.odesystems.variables.VariableSet class method)</a>
 </li>
       <li><a href="API_reference/odesystems/system_sizes.html#cubie.odesystems.SystemSizes.of_layout">of_layout() (cubie.odesystems.SystemSizes class method)</a>
@@ -2272,12 +2452,20 @@
         <li><a href="API_reference/odesystems/ode_data.html#cubie.odesystems.ODEData.operation_ordering">(cubie.odesystems.ODEData attribute)</a>, <a href="API_reference/odesystems/ode_data.html#id1">[1]</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.operator_beta">operator_beta (cubie.integrators.algorithms.ImplicitStepConfig property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.operator_beta">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.operator_beta">operator_beta (cubie.integrators.ImplicitStepConfig property)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.operator_gamma">operator_gamma (cubie.integrators.algorithms.ImplicitStepConfig property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.operator_gamma">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.operator_gamma">operator_gamma (cubie.integrators.ImplicitStepConfig property)</a>
-</li>
+      </ul></li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.optimisation_candidates">optimisation_candidates (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 
       <ul>
@@ -2296,22 +2484,24 @@
 </li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.optimize">optimize() (cubie.batchsolving.solver.Solver method)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.order">order (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.order">order (cubie.integrators.algorithms.BackwardsEulerStep property)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.order">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.order">(cubie.integrators.algorithms.base_algorithm_step.ButcherTableau attribute)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.order">(cubie.integrators.algorithms.CrankNicolsonStep property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.order">(cubie.integrators.algorithms.DIRKStep property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.order">(cubie.integrators.algorithms.ERKStep property)</a>
 </li>
+        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.order">(cubie.integrators.algorithms.ExplicitEulerStep property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.order">(cubie.integrators.algorithms.FIRKStep property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.order">(cubie.integrators.algorithms.GenericRosenbrockWStep property)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.BackwardsEulerStep.order">(cubie.integrators.BackwardsEulerStep property)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.order">(cubie.integrators.CrankNicolsonStep property)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.order">(cubie.integrators.ExplicitEulerStep property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.output_array_heights">output_array_heights (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
@@ -2365,6 +2555,8 @@
       <ul>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.owns_error_solver">(cubie.integrators.algorithms.FIRKStep attribute)</a>
 </li>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.owns_error_solver">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep attribute)</a>
+</li>
       </ul></li>
   </ul></td>
 </tr></table>
@@ -2413,6 +2605,10 @@
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.parse_string_for_params">parse_string_for_params() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/peaks.html#cubie.outputhandling.summarymetrics.peaks.Peaks">Peaks (class in cubie.outputhandling.summarymetrics.peaks)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.PER_STEP_HELPERS">PER_STEP_HELPERS (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.per_step_operation_count">per_step_operation_count (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
       <li><a href="API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.per_summary_arrays">per_summary_arrays (cubie.batchsolving.solveresult.SolveResult property)</a>
 </li>
@@ -2464,22 +2660,30 @@
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.precision">(cubie.outputhandling.summarymetrics.metrics.SummaryMetrics attribute)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.preconditioner_order">preconditioner_order (cubie.integrators.ImplicitStepConfig property)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.preconditioner_order">preconditioner_order (cubie.integrators.algorithms.ImplicitStepConfig property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.preconditioner_order">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.preconditioner_type">preconditioner_type (cubie.integrators.ImplicitStepConfig attribute)</a>
+      </ul></li>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.preconditioner_type">preconditioner_type (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.preconditioner_type">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
+      </ul></li>
       <li><a href="API_reference/integrators/stage_predictors.html#cubie.integrators.stage_predictors.DenseStagePredictorConfig.predict_first_stage">predict_first_stage (cubie.integrators.stage_predictors.DenseStagePredictorConfig property)</a>
 </li>
       <li><a href="API_reference/integrators/stage_predictors.html#cubie.integrators.stage_predictors.DenseStagePredictorConfig.predicted_count">predicted_count (cubie.integrators.stage_predictors.DenseStagePredictorConfig property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#id0">prediction_source_stages (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau property)</a>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.prediction_sample_stages">prediction_sample_stages (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau.prediction_source_stages">prediction_source_stages() (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau method)</a>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau.prediction_source_stages">prediction_source_stages (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.predictor_fn">predictor_fn (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id4">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.predictor_fn">predictor_fn (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.predictor_fn">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_firk_step.html#id1">[1]</a>
+        <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.predictor_fn">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>
 </li>
         <li><a href="API_reference/integrators/stage_predictors.html#cubie.integrators.stage_predictors.DenseStagePredictorCache.predictor_fn">(cubie.integrators.stage_predictors.DenseStagePredictorCache attribute)</a>
 </li>
@@ -2488,20 +2692,20 @@
 </li>
       <li><a href="API_reference/integrators/stage_predictors.html#cubie.integrators.stage_predictors.DenseStagePredictorConfig.predictor_transform_location">predictor_transform_location (cubie.integrators.stage_predictors.DenseStagePredictorConfig attribute)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.prefactored">prefactored (cubie.integrators.ImplicitStepConfig attribute)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.prefactored">prefactored (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.prepare_grid_arrays">prepare_grid_arrays() (cubie.batchsolving.solver.Solver method)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.prepare_jacobian_fn">prepare_jacobian_fn (cubie.integrators.ImplicitStepConfig attribute)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.prepare_jacobian_fn">prepare_jacobian_fn (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.preprocess_request">preprocess_request() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.prev_theta_location">prev_theta_location (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id4">[1]</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.previous_step_size_location">previous_step_size_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id5">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.previous_step_size_location">previous_step_size_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.previous_step_size_location">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_firk_step.html#id2">[1]</a>
+        <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.previous_step_size_location">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.probe_device">probe_device() (cubie.memory.mem_manager.MemoryManager method)</a>
@@ -2530,6 +2734,8 @@
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau">RadauIIATableau (class in cubie.integrators.algorithms.generic_firk_tableaus)</a>
+</li>
       <li><a href="API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.rank_timings">rank_timings() (in module cubie.batchsolving.comparison)</a>
 </li>
       <li><a href="API_reference/integrators/stage_predictors.html#cubie.integrators.stage_predictors.DenseStagePredictorConfig.ratio_coefficients">ratio_coefficients (cubie.integrators.stage_predictors.DenseStagePredictorConfig property)</a>
@@ -2538,9 +2744,13 @@
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.register">register() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.register_buffers">register_buffers() (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.register_buffers">register_buffers() (cubie.integrators.algorithms.BackwardsEulerStep method)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.register_buffers">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.register_buffers">(cubie.integrators.algorithms.CrankNicolsonStep method)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.register_buffers">(cubie.integrators.algorithms.DIRKStep method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.register_buffers">(cubie.integrators.algorithms.ERKStep method)</a>
@@ -2549,9 +2759,7 @@
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.register_buffers">(cubie.integrators.algorithms.GenericRosenbrockWStep method)</a>
 </li>
-        <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.BackwardsEulerStep.register_buffers">(cubie.integrators.BackwardsEulerStep method)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.register_buffers">(cubie.integrators.CrankNicolsonStep method)</a>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.register_buffers">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
 </li>
         <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser.register_buffers">(cubie.integrators.dae_initialiser.DAEInitialiser method)</a>
 </li>
@@ -2607,6 +2815,8 @@
 </li>
       </ul></li>
       <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.residual_location">residual_location (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id6">[1]</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/resolve_algorithm.html#cubie.integrators.algorithms.resolve_algorithm">resolve_algorithm() (in module cubie.integrators.algorithms)</a>
 </li>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.resolve_variable_labels">resolve_variable_labels() (cubie.batchsolving.SystemInterface.SystemInterface method)</a>
 </li>
@@ -2798,6 +3008,8 @@
       </ul></li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.set_verbosity">set_verbosity() (cubie.batchsolving.solver.Solver method)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults.settings">settings (cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults attribute)</a>
+</li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.settings_dict">settings_dict (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 
       <ul>
@@ -2853,15 +3065,33 @@
       <li><a href="API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.sizes">sizes (cubie.odesystems.BaseODE property)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.smooth_error">smooth_error (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.smooth_error">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.smoothed_error_capable">smoothed_error_capable (cubie.integrators.ImplicitStepConfig property)</a>
+      </ul></li>
+      <li><a href="API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau.smoothed_embedded_order">smoothed_embedded_order (cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.smoothed_error_enabled">smoothed_error_enabled (cubie.integrators.ImplicitStepConfig property)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.smoothed_error_capable">smoothed_error_capable (cubie.integrators.algorithms.ImplicitStepConfig property)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.smoothed_error_enabled">smoothed_error_enabled (cubie.integrators.algorithms.ImplicitStepConfig property)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.smoothed_error_weights">smoothed_error_weights (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.smoothing_gamma">smoothing_gamma (cubie.integrators.ImplicitStepConfig property)</a>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.smoothed_error_weights">smoothed_error_weights() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau.smoothed_error_weights">(cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau method)</a>
 </li>
+      </ul></li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.smoothing_gamma">smoothing_gamma (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau.smoothing_gamma">(cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau property)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.smoothing_gamma">(cubie.integrators.algorithms.ImplicitStepConfig property)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve">solve() (cubie.batchsolving.solver.Solver method)</a>
 </li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve_info">solve_info (cubie.batchsolving.solver.Solver property)</a>
@@ -2875,13 +3105,17 @@
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.solver_diagnostics">solver_diagnostics (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.solver_diagnostics">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+</li>
         <li><a href="API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.solver_diagnostics">(cubie.integrators.SingleIntegratorRun.SingleIntegratorRun property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.solver_fn_key">solver_fn_key (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.solver_width">solver_width (cubie.integrators.algorithms.generic_firk.FIRKStepConfig property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.solver_width">(cubie.integrators.ImplicitStepConfig property)</a>
+        <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.solver_width">(cubie.integrators.algorithms.ImplicitStepConfig property)</a>
 </li>
         <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.solver_width">(cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>
 </li>
@@ -2896,12 +3130,16 @@
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.generic_erk.ERKStepConfig.stage_accumulator_location">stage_accumulator_location (cubie.integrators.algorithms.generic_erk.ERKStepConfig attribute)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.stage_base_location">stage_base_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id6">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.stage_base_location">stage_base_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.stage_coefficients">stage_coefficients (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.stage_count">stage_count (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 
       <ul>
         <li><a href="API_reference/integrators/algorithms/base_step_config.html#cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig.stage_count">(cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig property)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.stage_count">(cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.stage_count">(cubie.integrators.algorithms.FIRKStep property)</a>
 </li>
@@ -2912,17 +3150,19 @@
         <li><a href="API_reference/integrators/stage_predictors.html#cubie.integrators.stage_predictors.DenseStagePredictorConfig.stage_count">(cubie.integrators.stage_predictors.DenseStagePredictorConfig property)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_driver_stack_location">stage_driver_stack_location (cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_firk_step.html#id3">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_driver_stack_location">stage_driver_stack_location (cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.stage_increment_history_location">stage_increment_history_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id7">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.stage_increment_history_location">stage_increment_history_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.stage_increment_location">stage_increment_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id8">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.stage_increment_location">stage_increment_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_increment_location">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_firk_step.html#id4">[1]</a>
+        <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_increment_location">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.stage_rhs_location">stage_rhs_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id9">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.stage_nodes">stage_nodes (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.stage_rhs_location">stage_rhs_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 
       <ul>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.generic_erk.ERKStepConfig.stage_rhs_location">(cubie.integrators.algorithms.generic_erk.ERKStepConfig attribute)</a>
@@ -2930,7 +3170,7 @@
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig.stage_rhs_location">(cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig attribute)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_state_location">stage_state_location (cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_firk_step.html#id5">[1]</a>
+      <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_state_location">stage_state_location (cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig.stage_store_location">stage_store_location (cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig attribute)</a>
 </li>
@@ -2944,6 +3184,8 @@
 </li>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepConfig.starting_step_target">starting_step_target (cubie.integrators.starting_step.StartingStepConfig property)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepConfig.starting_step_zero_norm">starting_step_zero_norm (cubie.integrators.starting_step.StartingStepConfig property)</a>
 </li>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepCache">StartingStepCache (class in cubie.integrators.starting_step)</a>
@@ -2952,8 +3194,6 @@
 </li>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepEstimator">StartingStepEstimator (class in cubie.integrators.starting_step)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.State">State (class in cubie.odesystems.variables)</a>
 </li>
       <li><a href="API_reference/batchsolving/output_array_container.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer.state">state (cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer attribute)</a>
@@ -3040,6 +3280,8 @@
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/std_rms.html#cubie.outputhandling.summarymetrics.std_rms.StdRms">StdRms (class in cubie.outputhandling.summarymetrics.std_rms)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.AlgorithmFacts.step_class">step_class (cubie.integrators.algorithms.AlgorithmFacts attribute)</a>
+</li>
       <li><a href="API_reference/integrators/integrator_run_settings.html#cubie.integrators.IntegratorRunSettings.IntegratorRunSettings.step_controller">step_controller (cubie.integrators.IntegratorRunSettings.IntegratorRunSettings attribute)</a>
 
       <ul>
@@ -3062,6 +3304,8 @@
 
       <ul>
         <li><a href="API_reference/integrators/algorithms/step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache.step_operation_count">(cubie.integrators.algorithms.base_algorithm_step.StepCache attribute)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.step_operation_count">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES.STEP_TOO_SMALL">STEP_TOO_SMALL (cubie.result_codes.CUBIE_RESULT_CODES attribute)</a>
@@ -3204,9 +3448,13 @@
       </ul></li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics">SummaryMetrics (class in cubie.outputhandling.summarymetrics.metrics)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau.supports_smoothed_error">supports_smoothed_error (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau property)</a>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.supports_smoothed_error">supports_smoothed_error (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau property)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau.supports_smoothed_error">(cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau property)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau.supports_smoothed_error">(cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html#cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau.supports_smoothed_error">(cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau property)</a>
 </li>
       </ul></li>
@@ -3282,16 +3530,18 @@
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.t0">(cubie.batchsolving.solver.Solver property)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.tableau">tableau (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+      <li><a href="API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.AlgorithmFacts.tableau">tableau (cubie.integrators.algorithms.AlgorithmFacts attribute)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.tableau">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/base_step_config.html#cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig.tableau">(cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig attribute)</a>
 </li>
-        <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.tableau">(cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_dirk_step.html#id10">[1]</a>
+        <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.tableau">(cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.generic_erk.ERKStepConfig.tableau">(cubie.integrators.algorithms.generic_erk.ERKStepConfig attribute)</a>
 </li>
-        <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.tableau">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>, <a href="API_reference/integrators/algorithms/generic_firk_step.html#id6">[1]</a>
+        <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.tableau">(cubie.integrators.algorithms.generic_firk.FIRKStepConfig attribute)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig.tableau">(cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig attribute)</a>
 </li>
@@ -3304,24 +3554,24 @@
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.threads_per_loop">threads_per_loop (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.threads_per_step">threads_per_step (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+      <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.threads_per_step">threads_per_step (cubie.integrators.algorithms.BackwardsEulerStep property)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.threads_per_step">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache.threads_per_step">(cubie.integrators.algorithms.base_algorithm_step.StepCache attribute)</a>
+</li>
+        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.threads_per_step">(cubie.integrators.algorithms.CrankNicolsonStep property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.DIRKStep.threads_per_step">(cubie.integrators.algorithms.DIRKStep property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.threads_per_step">(cubie.integrators.algorithms.ERKStep property)</a>
 </li>
+        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.threads_per_step">(cubie.integrators.algorithms.ExplicitEulerStep property)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.threads_per_step">(cubie.integrators.algorithms.FIRKStep property)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.threads_per_step">(cubie.integrators.algorithms.GenericRosenbrockWStep property)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.BackwardsEulerStep.threads_per_step">(cubie.integrators.BackwardsEulerStep property)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.threads_per_step">(cubie.integrators.CrankNicolsonStep property)</a>
-</li>
-        <li><a href="API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.threads_per_step">(cubie.integrators.ExplicitEulerStep property)</a>
 </li>
         <li><a href="API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.threads_per_step">(cubie.integrators.SingleIntegratorRun.SingleIntegratorRun property)</a>
 </li>
@@ -3372,7 +3622,13 @@
 </li>
       <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.TwoRefMaskedScaledNormConfig">TwoRefMaskedScaledNormConfig (class in cubie.integrators.norms)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.typed_columns">typed_columns() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html#cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau.typed_gamma_stages">typed_gamma_stages() (cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau method)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.typed_rows">typed_rows() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
+</li>
+      <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.typed_vector">typed_vector() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -3408,10 +3664,10 @@
       </ul></li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update_functions">update_functions() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update_host_arrays">update_host_arrays() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update_memory_settings">update_memory_settings() (cubie.batchsolving.solver.Solver method)</a>
 </li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update_sizes">update_sizes() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
@@ -3426,16 +3682,22 @@
       </ul></li>
       <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.use_cached_auxiliaries">use_cached_auxiliaries (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.ImplicitStepConfig.use_smoothed_error">use_smoothed_error (cubie.integrators.ImplicitStepConfig attribute)</a>
+      <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.use_smoothed_error">use_smoothed_error (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.user_functions">user_functions (cubie.odesystems.SymbolicODE property)</a>
 </li>
-      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.uses_direct_solver">uses_direct_solver (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+      <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.uses_cached_solve">uses_cached_solve (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
+      <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.uses_direct_solver">uses_direct_solver (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.uses_direct_solver">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.uses_error">uses_error (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.uses_error">(cubie.integrators.CrankNicolsonStep property)</a>
+        <li><a href="API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.uses_error">(cubie.integrators.algorithms.CrankNicolsonStep property)</a>
 </li>
       </ul></li>
   </ul></td>

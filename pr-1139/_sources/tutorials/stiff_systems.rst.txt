@@ -1,22 +1,21 @@
 Tutorial 3: Stiff Systems, Implicit Methods, and Drivers
 ========================================================
 
-A *stiff* system mixes fast and slow dynamics.  The trouble
-this causes is about stability rather than accuracy: an explicit
-method's step size is capped by the fastest timescale in the system
-even after that fast component has decayed away, because larger steps
-make the method unstable.  An implicit method stays stable at large
-steps, so its step size is set by the accuracy you asked for instead.
-This tutorial solves a stiff oscillator with an implicit method,
-shows how to recognise and fix a failed solve, and adds a forcing
-signal.
+A *stiff* system mixes fast and slow dynamics. The difficulty is about
+stability rather than accuracy. If you use an explicit method, you have
+to keep the step size small enough for the fastest timescale even after
+that fast component has decayed, because larger steps become unstable.
+With an implicit method, cubie stays stable at large steps and chooses
+the step size for the accuracy you asked for instead. In this tutorial,
+you solve a stiff oscillator with an implicit method, inspect and fix a
+failed solve, and add a forcing signal.
 
 Step 1: A stiff test problem
 ----------------------------
 
-The Van der Pol oscillator with a large damping parameter ``mu`` is a
-classic stiff benchmark.  It creeps along a slow branch, then relaxes
-almost instantaneously:
+You can build a classic stiff benchmark with the Van der Pol oscillator
+at large damping ``mu``, where the trajectory moves slowly along one
+branch and then switches almost instantaneously:
 
 .. code-block:: python
 
@@ -36,10 +35,10 @@ almost instantaneously:
 Step 2: Solve with an implicit method
 -------------------------------------
 
-A stiff solver is selected through the same ``method`` keyword as
-any other.  ``method="radau"`` selects Radau IIA of order 5, a fully
-implicit method that copes with the stiffest problems you are likely
-to meet:
+You select a stiff solver through the same ``method`` keyword as any
+other algorithm. When you pass ``method="radau"``, cubie uses fifth-order
+Radau IIA, a fully implicit method that handles the stiffest problems
+you are likely to meet:
 
 .. code-block:: python
 
@@ -55,24 +54,25 @@ to meet:
    )
    assert np.all(result.status_codes == 0), result.status_messages
 
-CuBIE derives the Jacobian your implicit solver needs symbolically
-from the equations, so there is nothing extra to supply.
+Cubie derives the Jacobian symbolically from your equations, so you do
+not need to supply one.
 
-Radau is the big gun of the family, and its robustness costs
-iterations.  For mildly stiff problems, cheaper options include the
-linearly implicit Rosenbrock-W methods (``method="rosenbrock"``,
-which skip Newton iteration entirely), ``"crank_nicolson"``, and the
-DIRK family (:doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`).
+Radau IIA is cubie's heaviest stiff solver, because cubie solves a
+coupled nonlinear system on every step. For mildly stiff problems, you
+can often run faster with a linearly implicit Rosenbrock-W method (pass
+``method="rosenbrock"`` so cubie solves linear stage systems without
+Newton iteration), ``"crank_nicolson"`` or a DIRK method (see
+:doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`).
 
 Step 3: When the solver gives up
 --------------------------------
 
-An adaptive controller shrinks the step until the local error
-estimate meets your tolerances.  When the tolerances cannot be met at
-any allowed step size, the step collapses to the ``dt_min`` floor and
-the run exits early with the ``STEP_TOO_SMALL`` status.  You can
-provoke this by asking a single-precision solve for tighter accuracy
-than single-precision arithmetic can deliver:
+With an adaptive controller, cubie shrinks the step size until the local
+error estimate meets your tolerances. If cubie cannot meet your
+tolerances at any allowed step size, it hits the ``dt_min`` floor and
+stops the run early with the ``STEP_TOO_SMALL`` status. You can provoke
+this in single precision by asking for tighter accuracy than
+single-precision arithmetic can represent:
 
 .. code-block:: python
 
@@ -89,36 +89,34 @@ than single-precision arithmetic can deliver:
    print(result.status_codes.max())  # nonzero: some runs bailed out
    print(result.status_messages[0])  # decoded flags for run 0
 
-Status codes are bit flags, so a failing run can report several
-conditions at once (a Newton failure and the step-size collapse it
-caused, for example).  The flag to look for here is
-``STEP_TOO_SMALL``.
+Because cubie stores status codes as bit flags, it can report several
+conditions for a failing run (for example, a Newton failure together
+with the ``STEP_TOO_SMALL`` exit it caused). Look for ``STEP_TOO_SMALL``
+in ``result.status_messages``.
 
-Two levers fix a ``STEP_TOO_SMALL`` exit:
+You have two levers to fix a ``STEP_TOO_SMALL`` exit:
 
-1. Loosen ``atol`` and ``rtol`` to values the arithmetic and the
-   problem can deliver.  If your states span different magnitude
-   scales, pass a vector-valued ``atol`` with one entry per state
-   (``atol=np.array([1e-6, 1e-2])``) rather than tightening every
-   state to suit the smallest one.
-2. Lower ``dt_min`` (default ``1e-9``) when the dynamics genuinely
-   need steps smaller than the floor, for example when resolving a
-   relaxation spike at high ``mu``.
+1. Loosen ``atol`` and ``rtol`` to values that the precision and your
+   problem can deliver. If your states span different magnitude scales,
+   pass a vector-valued ``atol`` with one entry per state
+   (``atol=np.array([1e-6, 1e-2])``) rather than tightening every state
+   to suit the smallest one.
+2. Lower ``dt_min`` when your system genuinely needs smaller steps, for
+   example to resolve a sharp spike at high ``mu``.
 
-Failed runs are reported per run: ``result.status_codes`` holds one
-code per run and ``result.status_messages`` decodes them, so a batch
-where only the stiffest runs fail tells you which parameter values
+Cubie reports failures per run in ``result.status_codes`` and decodes
+them in ``result.status_messages``. When only the stiffest runs in a
+batch fail, you can read those messages to see which parameter values
 need attention.
 
 Step 4: Add a forcing signal (driver)
 -------------------------------------
 
-Real experiments force their systems.  A *driver* is a time-dependent
-input; here we drive the oscillator with a sampled signal, as if
-replaying a measurement.  In the ``drivers`` dict, ``"time"`` is a
-reserved key holding the timestamps the signals are sampled at; every
-other entry names a driver whose array must match ``"time"`` in
-length:
+In many models you need a time-dependent forcing signal, which cubie
+calls a *driver*. Here you drive the oscillator with a sampled signal,
+as if replaying a measurement. You pass the sampled values in a
+:class:`~cubie.array_interpolator.DriverSamples` dict keyed by driver
+name, together with the matching sample timestamps in ``time``:
 
 .. code-block:: python
 
@@ -150,22 +148,21 @@ length:
    )
    assert np.all(result.status_codes == 0), result.status_messages
 
-This example uses the linearly implicit Rosenbrock-W method from the
-quicker end of the stiff family, together with explicit tolerances.
-Stating your tolerances is a good habit in general: the defaults are
-not tuned to your problem, and the failure modes of Step 3 are
-easier to reason about when you know what accuracy you asked for.
+Here you use a linearly implicit Rosenbrock-W method, which is often
+faster on moderately stiff problems, together with explicit tolerances.
+Stating your tolerances explicitly is a good habit because you always
+know what accuracy you asked for when diagnosing a failed solve.
 
-CuBIE fits a cubic spline through your samples so adaptive steppers
-can evaluate the forcing at any time point, not just your sample
-times.  Interpolation options (polynomial order, periodic wrapping,
-boundary conditions) are covered in :doc:`/user_guide/defining_systems/drivers`.
+Cubie fits a cubic spline through your samples so it can evaluate the
+forcing at any intermediate time during an adaptive step, not only at
+your sample times. You can configure polynomial order, periodic wrapping and boundary
+conditions. See :doc:`/user_guide/defining_systems/drivers`.
 
-A sine wave is not really a sampled signal, though.  When the forcing
-has a closed form, you can write it directly into the equations using
-the time symbol ``t``, and CuBIE substitutes the current simulation
-time as it integrates.  This form needs no driver arrays and
-introduces no interpolation error:
+If your forcing has a closed-form expression, you can write it directly
+into the equations using the time symbol ``t``, and cubie substitutes
+the current simulation time as it integrates. When you write the forcing
+in the equations, you need no driver arrays and introduce no
+interpolation error:
 
 .. code-block:: python
 
@@ -179,22 +176,20 @@ introduces no interpolation error:
        name="SineDrivenVanDerPol",
    )
 
-Reserve sampled drivers for signals that only exist as data, such as
+Use sampled drivers for signals that only exist as data, such as
 recorded measurements or stochastic inputs.
 
 Recap
 -----
 
-- A stiff system is solved by passing ``method="radau"``; step down
-  to ``"rosenbrock"`` or a DIRK method if radau proves more power
-  than the problem needs.
-- Runs that fail with ``STEP_TOO_SMALL`` are fixed by loosening
-  ``atol``/``rtol`` (or supplying a per-state ``atol`` vector), and
-  by lowering ``dt_min`` if the dynamics truly need smaller steps.
-- Sampled forcing data is defined using a ``DriverSamples`` object.
-  It takes a ``dict`` of ``"[driver name]": [sampled data]`` pairs,
-  with either the sample time vector given as ``time``, or a starting
-  time and sample spacing given as ``t0`` and
-  ``driver_sample_period``. Alternatively, if you can define your
-  forcing term as a function of time, just include it in the system's
-  equations with time as the variable ``t`` and CuBIE will handle it.
+- Pass ``method="radau"`` to solve a very stiff system. Try
+  ``method="rosenbrock"`` or a DIRK method if you want a faster solve on
+  a mildly stiff problem.
+- When runs fail with ``STEP_TOO_SMALL``, loosen ``atol`` and ``rtol``
+  (or pass a per-state ``atol`` vector), or lower ``dt_min`` if the
+  dynamics genuinely require smaller steps.
+- Pass sampled forcing data in a ``DriverSamples`` object as a dict of
+  ``driver_name: samples`` pairs with either a ``time`` array or ``t0``
+  and ``driver_sample_period``. When you can write your forcing as a
+  function of time, include ``t`` directly in your equations and cubie
+  will evaluate it directly.

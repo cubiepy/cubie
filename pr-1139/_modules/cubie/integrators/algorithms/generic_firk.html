@@ -134,11 +134,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/norms.html">Scaled norms</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -152,6 +156,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -268,7 +274,7 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.algorithms.generic_firk</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Fully implicit Runge–Kutta integration step implementation.</span>
+<span></span><span class="sd">"""Fully implicit Runge--Kutta integration step factory.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -276,29 +282,21 @@
 <span class="sd">    Configuration container for the FIRK step.</span>
 
 <span class="sd">:class:`FIRKStep`</span>
-<span class="sd">    Multi-stage fully implicit step solving all stages as a coupled</span>
-<span class="sd">    nonlinear system. Uses Kahan summation for output accumulation.</span>
+<span class="sd">    Fully implicit Runge--Kutta step factory for coupled stage solves.</span>
 
 <span class="sd">Constants</span>
 <span class="sd">---------</span>
 <span class="sd">:data:`FIRK_ADAPTIVE_DEFAULTS`</span>
-<span class="sd">    Default Gustafsson controller settings for adaptive tableaus.</span>
+<span class="sd">    Default Gustafsson controller settings for tableaus with an</span>
+<span class="sd">    embedded error estimate.</span>
 
 <span class="sd">:data:`FIRK_FIXED_DEFAULTS`</span>
-<span class="sd">    Default fixed-step settings for errorless tableaus.</span>
-
-<span class="sd">Notes</span>
-<span class="sd">-----</span>
-<span class="sd">The step controller defaults are selected dynamically based on whether</span>
-<span class="sd">the tableau has an embedded error estimate. FIRK methods require</span>
-<span class="sd">solving a coupled system of all stages simultaneously, which is more</span>
-<span class="sd">expensive than DIRK methods but can achieve higher orders for stiff</span>
-<span class="sd">systems.</span>
+<span class="sd">    Default fixed-step settings for tableaus without an error estimate.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`</span>
-<span class="sd">    Abstract parent managing the Newton-Krylov solver lifecycle.</span>
+<span class="sd">    Abstract base class for implicit integration steps.</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau`</span>
 <span class="sd">    Tableau class describing FIRK coefficients.</span>
 <span class="sd">:class:`FIRKStepConfig`</span>
@@ -358,7 +356,7 @@
         <span class="s2">"safety"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Defaults for adaptive FIRK tableaus."""</span>
+<span class="sd">"""Defaults for FIRK tableaus with an embedded error estimate."""</span>
 
 <span class="n">FIRK_FIXED_DEFAULTS</span> <span class="o">=</span> <span class="n">AlgorithmDefaults</span><span class="p">(</span>
     <span class="n">settings</span><span class="o">=</span><span class="p">{</span>
@@ -366,36 +364,37 @@
         <span class="s2">"step_controller"</span><span class="p">:</span> <span class="s2">"fixed"</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Defaults for errorless FIRK tableaus."""</span>
+<span class="sd">"""Defaults for FIRK tableaus without an error estimate."""</span>
 
 
 <div class="viewcode-block" id="FIRKStepConfig">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStepConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FIRKStepConfig</span><span class="p">(</span><span class="n">ImplicitStepConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Configuration describing the FIRK integrator.</span>
+<span class="w">    </span><span class="sd">"""Configuration for a fully implicit Runge--Kutta step.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    tableau : FIRKTableau</span>
+<span class="sd">    tableau</span>
 <span class="sd">        Butcher tableau describing the fully implicit method.</span>
-<span class="sd">    attempt_dense_prediction : bool</span>
-<span class="sd">        Request dense stage prediction: accepted steps warm-start</span>
-<span class="sd">        Newton by reading the previous step's stage curve ahead over</span>
-<span class="sd">        the next step. Ignored when the tableau does not meet the</span>
-<span class="sd">        transform's preconditions.</span>
-<span class="sd">    predictor_fn : Callable or None</span>
-<span class="sd">        Compiled dense-prediction device function, piped through</span>
-<span class="sd">        compile settings so predictor rebuilds invalidate the step.</span>
-<span class="sd">    stage_increment_location : str</span>
-<span class="sd">        Buffer location for the coupled stage-increment vector.</span>
-<span class="sd">    previous_step_size_location : str</span>
-<span class="sd">        Buffer location for the previous-step-size scalar consumed</span>
-<span class="sd">        by dense prediction.</span>
-<span class="sd">    stage_driver_stack_location : str</span>
-<span class="sd">        Buffer location for the per-stage driver samples.</span>
-<span class="sd">    stage_state_location : str</span>
-<span class="sd">        Buffer location for the stage-state scratch vector.</span>
+<span class="sd">    attempt_dense_prediction</span>
+<span class="sd">        Warm-start the coupled Newton solve using a stage prediction</span>
+<span class="sd">        from the previous accepted step. Ignored when the tableau does</span>
+<span class="sd">        not support stage prediction.</span>
+<span class="sd">    predictor_fn</span>
+<span class="sd">        Compiled stage-prediction device function, or ``None``.</span>
+<span class="sd">    stage_increment_location</span>
+<span class="sd">        Buffer location (``"local"`` or ``"shared"``) for the coupled</span>
+<span class="sd">        stage-increment vector.</span>
+<span class="sd">    previous_step_size_location</span>
+<span class="sd">        Buffer location for the previous step size scalar.</span>
+<span class="sd">    stage_driver_stack_location</span>
+<span class="sd">        Buffer location for per-stage driver samples.</span>
+<span class="sd">    stage_state_location</span>
+<span class="sd">        Buffer location for the stage-state working vector.</span>
+<span class="sd">    apply_mass_fn</span>
+<span class="sd">        Compiled mass-matrix product used for error smoothing, or</span>
+<span class="sd">        ``None``.</span>
 <span class="sd">    """</span>
 
     <span class="n">tableau</span><span class="p">:</span> <span class="n">FIRKTableau</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -436,7 +435,7 @@
 <div class="viewcode-block" id="FIRKStep">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FIRKStep</span><span class="p">(</span><span class="n">ODEImplicitStep</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Fully implicit Runge--Kutta step with an embedded error estimate."""</span>
+<span class="w">    </span><span class="sd">"""Fully implicit Runge--Kutta step factory."""</span>
 
     <span class="n">default_tableau</span> <span class="o">=</span> <span class="n">DEFAULT_FIRK_TABLEAU</span>
     <span class="n">owns_error_solver</span> <span class="o">=</span> <span class="kc">True</span>
@@ -445,7 +444,7 @@
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.family_defaults">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">family_defaults</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">tableau</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlgorithmDefaults</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Adaptive or fixed defaults; smoothing on when supported."""</span>
+<span class="w">        </span><span class="sd">"""Return defaults from the tableau, enabling smoothing."""</span>
         <span class="k">if</span> <span class="n">tableau</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">tableau</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">default_tableau</span>
         <span class="k">if</span> <span class="n">tableau</span><span class="o">.</span><span class="n">has_error_estimate</span><span class="p">:</span>
@@ -475,54 +474,39 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialise the FIRK step configuration.</span>
 
-<span class="sd">        This constructor creates a FIRK step object and automatically selects</span>
-<span class="sd">        appropriate default step controller settings based on whether the</span>
-<span class="sd">        tableau has an embedded error estimate. Tableaus with error estimates</span>
-<span class="sd">        default to adaptive stepping (Gustafsson controller), while</span>
-<span class="sd">        errorless tableaus default to fixed stepping.</span>
+<span class="sd">        When ``tableau`` has an embedded error estimate, cubie selects</span>
+<span class="sd">        Gustafsson controller defaults (:data:`FIRK_ADAPTIVE_DEFAULTS`).</span>
+<span class="sd">        Otherwise cubie selects fixed-step defaults</span>
+<span class="sd">        (:data:`FIRK_FIXED_DEFAULTS`). When the tableau supports error</span>
+<span class="sd">        smoothing, cubie enables ``use_smoothed_error`` by default.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        precision</span>
-<span class="sd">            Floating-point precision for CUDA computations.</span>
+<span class="sd">            Floating-point dtype for CUDA computations.</span>
 <span class="sd">        n_states</span>
 <span class="sd">            Number of state variables in the ODE system.</span>
 <span class="sd">        dxdt_fn</span>
-<span class="sd">            Device function for evaluating f(t, y) right-hand side.</span>
+<span class="sd">            Device function evaluating ``f(t, y)``.</span>
 <span class="sd">        observables_fn</span>
-<span class="sd">            Device function computing system observables.</span>
+<span class="sd">            Device function evaluating system observables.</span>
 <span class="sd">        drivers_fn</span>
-<span class="sd">            Optional device function evaluating drivers at arbitrary times.</span>
+<span class="sd">            Optional device function evaluating drivers at a given time.</span>
 <span class="sd">        get_solver_helper_fn</span>
-<span class="sd">            Factory function returning solver helper for Jacobian operations.</span>
+<span class="sd">            Callable returning device helpers for Jacobian operations.</span>
 <span class="sd">        tableau</span>
 <span class="sd">            FIRK tableau describing the coefficients. Defaults to</span>
 <span class="sd">            :data:`DEFAULT_FIRK_TABLEAU`.</span>
 <span class="sd">        n_drivers</span>
-<span class="sd">            Number of driver variables in the system.</span>
+<span class="sd">            Number of external driver signals.</span>
 <span class="sd">        attempt_dense_prediction</span>
-<span class="sd">            Request dense stage prediction; ignored when the tableau</span>
-<span class="sd">            does not meet the transform's preconditions.</span>
+<span class="sd">            Warm-start Newton solves from the previous accepted step.</span>
+<span class="sd">            Cubie ignores this option when the tableau does not support</span>
+<span class="sd">            stage prediction.</span>
 <span class="sd">        **kwargs</span>
-<span class="sd">            Optional parameters passed to config classes. See</span>
-<span class="sd">            FIRKStepConfig, ImplicitStepConfig, and solver config classes</span>
-<span class="sd">            for available parameters. None values are ignored.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        The step controller defaults are selected dynamically:</span>
-
-<span class="sd">        - If ``tableau.has_error_estimate`` is ``True``:</span>
-<span class="sd">          Uses :data:`FIRK_ADAPTIVE_DEFAULTS` (Gustafsson controller)</span>
-<span class="sd">        - If ``tableau.has_error_estimate`` is ``False``:</span>
-<span class="sd">          Uses :data:`FIRK_FIXED_DEFAULTS` (fixed-step controller)</span>
-
-<span class="sd">        This automatic selection prevents incompatible configurations where</span>
-<span class="sd">        an adaptive controller is paired with an errorless tableau.</span>
-
-<span class="sd">        FIRK methods require solving a coupled system of all stages</span>
-<span class="sd">        simultaneously, which is more computationally expensive than DIRK</span>
-<span class="sd">        methods but can achieve higher orders of accuracy for stiff systems.</span>
+<span class="sd">            Optional parameters passed to :class:`FIRKStepConfig`,</span>
+<span class="sd">            :class:`ImplicitStepConfig` and the owned solver configs.</span>
+<span class="sd">            ``None`` values are ignored.</span>
 <span class="sd">        """</span>
 
         <span class="n">config</span> <span class="o">=</span> <span class="n">build_config</span><span class="p">(</span>
@@ -1235,15 +1219,14 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_multistage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` as the method has multiple stages."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau has more than one stage."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_count</span> <span class="o">&gt;</span> <span class="mi">1</span>
 
 <div class="viewcode-block" id="FIRKStep.performance_defaults">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.performance_defaults">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">performance_defaults</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hardware</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Share a Krylov solve's ``stage_increment`` while the GPU stays</span>
-<span class="sd">        full."""</span>
+<span class="w">        </span><span class="sd">"""Return default buffer placements for this FIRK step."""</span>
         <span class="n">shared</span> <span class="o">=</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">uses_direct_solver</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_keeps_occupancy</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">stage_count</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_states</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">hardware</span>
         <span class="p">)</span>
@@ -1252,8 +1235,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">optimisation_candidates</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Newton unrolling crossed with ``stage_increment`` placement,</span>
-<span class="sd">        plus rolled ``other_small`` at rolled Newton per placement."""</span>
+<span class="w">        </span><span class="sd">"""Return unrolling and placement combinations to benchmark."""</span>
         <span class="n">rolled</span> <span class="o">=</span> <span class="n">UnrollChoice</span><span class="o">.</span><span class="n">ROLLED</span>
         <span class="n">cross</span> <span class="o">=</span> <span class="p">[</span>
             <span class="p">{</span><span class="s2">"unroll_newton_exits"</span><span class="p">:</span> <span class="n">unroll</span><span class="p">,</span> <span class="s2">"stage_increment_location"</span><span class="p">:</span> <span class="n">loc</span><span class="p">}</span>
@@ -1272,7 +1254,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_error_estimate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau supplies an error estimate."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau has an error estimate."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">has_error_estimate</span>
 
@@ -1283,7 +1265,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_implicit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` because the method solves nonlinear systems."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` because cubie solves nonlinear systems."""</span>
         <span class="k">return</span> <span class="kc">True</span>
 
     <span class="nd">@property</span>
@@ -1301,7 +1283,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">threads_per_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the number of CUDA threads that advance one state."""</span>
+<span class="w">        </span><span class="sd">"""Return the number of CUDA threads cubie uses per state."""</span>
         <span class="k">return</span> <span class="mi">1</span></div>
 
 </pre></div>

@@ -21,7 +21,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Loops" href="../loops.html" />
+    <link rel="next" title="AlgorithmFacts and algorithm_facts" href="algorithm_facts.html" />
     <link rel="prev" title="Rosenbrock tableau registry" href="generic_rosenbrock_tableaus.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/pr-1139/_static/version_switcher.js" data-version="pr-1139" data-versions="/cubie/versions.json" defer></script>
@@ -137,11 +137,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../norms.html">Scaled norms</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3 current"><a class="reference internal" href="../algorithms.html">Algorithms</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -155,6 +159,8 @@
 <li class="toctree-l4"><a class="reference internal" href="generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4 current"><a class="current reference internal" href="#">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../loops.html">Loops</a><ul>
@@ -275,31 +281,34 @@
   <section id="get-algorithm-step">
 <h1>get_algorithm_step<a class="headerlink" href="#get-algorithm-step" title="Link to this heading"></a></h1>
 <dl class="py function">
-<dt class="sig sig-object py" id="cubie.integrators.get_algorithm_step">
-<span class="sig-prename descclassname"><span class="pre">cubie.integrators.</span></span><span class="sig-name descname"><span class="pre">get_algorithm_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">settings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warn_on_unused</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep" title="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep"><span class="pre">BaseAlgorithmStep</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms.html#get_algorithm_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.get_algorithm_step" title="Link to this definition"></a></dt>
-<dd><p>Thin factory which filters arguments and instantiates an algorithm.</p>
+<dt class="sig sig-object py" id="cubie.integrators.algorithms.get_algorithm_step">
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">get_algorithm_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">settings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warn_on_unused</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep" title="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep"><span class="pre">BaseAlgorithmStep</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms.html#get_algorithm_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.get_algorithm_step" title="Link to this definition"></a></dt>
+<dd><p>Resolve and construct an integration step from settings.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> – Floating-point dtype used when compiling the step implementation.</p></li>
-<li><p><strong>settings</strong> – Mapping of settings applied to the algorithm. Must include
-<code class="docutils literal notranslate"><span class="pre">&quot;algorithm&quot;</span></code> and can contain any keywords from
+<li><p><strong>precision</strong> – Floating-point dtype used for device computations.</p></li>
+<li><p><strong>settings</strong> – Mapping of step settings. Must include <code class="docutils literal notranslate"><span class="pre">&quot;algorithm&quot;</span></code> (unless
+passed in <code class="docutils literal notranslate"><span class="pre">kwargs</span></code>) and may include any key from
 <code class="docutils literal notranslate"><span class="pre">ALL_ALGORITHM_STEP_PARAMETERS</span></code>.</p></li>
-<li><p><strong>warn_on_unused</strong> – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, issue a warning for settings that the selected algorithm
-does not accept.</p></li>
-<li><p><strong>**kwargs</strong> – Additional keywords from <code class="docutils literal notranslate"><span class="pre">ALL_ALGORITHM_STEP_PARAMETERS</span></code>. These
-override entries provided in <code class="docutils literal notranslate"><span class="pre">settings</span></code>.</p></li>
+<li><p><strong>warn_on_unused</strong> – Accepted for interface compatibility.</p></li>
+<li><p><strong>**kwargs</strong> – Additional keywords from <code class="docutils literal notranslate"><span class="pre">ALL_ALGORITHM_STEP_PARAMETERS</span></code>.
+Cubie applies these after <code class="docutils literal notranslate"><span class="pre">settings</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The requested step instance.</p>
+<dd class="field-even"><p>Constructed step factory instance.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep" title="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep">BaseAlgorithmStep</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Raised when settings[‘algorithm’] does not match a known algorithm
-    type or when required configuration keys are missing.</p>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">&quot;algorithm&quot;</span></code> is missing, unknown, or paired with an
+    incompatible <code class="docutils literal notranslate"><span class="pre">tableau</span></code>.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">&quot;algorithm&quot;</span></code> is neither a string nor a
+    <code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code>.</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
@@ -311,7 +320,7 @@ override entries provided in <code class="docutils literal notranslate"><span cl
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="generic_rosenbrock_tableaus.html" class="btn btn-neutral float-left" title="Rosenbrock tableau registry" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="../loops.html" class="btn btn-neutral float-right" title="Loops" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="algorithm_facts.html" class="btn btn-neutral float-right" title="AlgorithmFacts and algorithm_facts" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

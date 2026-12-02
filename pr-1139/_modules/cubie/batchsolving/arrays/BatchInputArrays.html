@@ -134,11 +134,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/norms.html">Scaled norms</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -152,6 +156,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -267,17 +273,17 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.batchsolving.arrays.BatchInputArrays</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Manage host and device input arrays for batch integrations.</span>
+<span></span><span class="sd">"""Host and device input array containers and manager for batch solves.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`InputArrayContainer`</span>
-<span class="sd">    Attrs container holding :class:`ManagedArray` fields for initial</span>
-<span class="sd">    values, parameters, and driver coefficients.</span>
+<span class="sd">    Container grouping ``initial_values``, ``parameters``, and</span>
+<span class="sd">    ``driver_coefficients`` slots.</span>
 
 <span class="sd">:class:`InputArrays`</span>
-<span class="sd">    Concrete :class:`BaseArrayManager` subclass coordinating host-to-device</span>
-<span class="sd">    transfers for batch input data.</span>
+<span class="sd">    Concrete :class:`BaseArrayManager` subclass that holds input arrays</span>
+<span class="sd">    for a solver and transfers them to the GPU.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -286,7 +292,7 @@
 <span class="sd">:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`</span>
 <span class="sd">    Counterpart managing output arrays.</span>
 <span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
-<span class="sd">    Primary consumer that owns input array instances.</span>
+<span class="sd">    Solver kernel that owns input array managers.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">attrs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Factory</span> <span class="k">as</span> <span class="n">attrsFactory</span><span class="p">,</span> <span class="n">define</span><span class="p">,</span> <span class="n">field</span>
@@ -326,7 +332,21 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_array_container.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer">[docs]</a>
 <span class="nd">@define</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">InputArrayContainer</span><span class="p">(</span><span class="n">ArrayContainer</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Container for batch input arrays used by solver kernels."""</span>
+<span class="w">    </span><span class="sd">"""Group host or device input array slots for a solver.</span>
+
+<span class="sd">    Cubie creates one host container and one device container inside</span>
+<span class="sd">    each :class:`InputArrays` manager. You do not instantiate this</span>
+<span class="sd">    container directly.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    initial_values</span>
+<span class="sd">        Slot holding the initial-value array and its metadata.</span>
+<span class="sd">    parameters</span>
+<span class="sd">        Slot holding the parameter array and its metadata.</span>
+<span class="sd">    driver_coefficients</span>
+<span class="sd">        Slot holding the driver-coefficient array and its metadata.</span>
+<span class="sd">    """</span>
 
     <span class="n">initial_values</span><span class="p">:</span> <span class="n">ManagedArray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">ManagedArray</span><span class="p">(</span>
@@ -356,25 +376,18 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">host_factory</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">memory_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pinned"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"InputArrayContainer"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create a container configured for host memory transfers.</span>
+<span class="w">        </span><span class="sd">"""Create a container configured for host memory.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        memory_type</span>
-<span class="sd">            Memory type for host arrays: "pinned" or "host".</span>
-<span class="sd">            Default is "pinned" for non-chunked operation.</span>
+<span class="sd">            Backing memory label applied to each slot (``"pinned"``,</span>
+<span class="sd">            ``"host"``, or ``"memmap"``); the default is ``"pinned"``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        InputArrayContainer</span>
 <span class="sd">            Host-side container instance.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Uses pinned (page-locked) memory to enable asynchronous</span>
-<span class="sd">        host-to-device transfers with CUDA streams. Using ``"host"``</span>
-<span class="sd">        memory type instead would result in pageable memory that blocks</span>
-<span class="sd">        async transfers due to required intermediate buffering.</span>
 <span class="sd">        """</span>
         <span class="n">container</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
         <span class="n">container</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="n">memory_type</span><span class="p">)</span>
@@ -385,7 +398,7 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_array_container.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer.device_factory">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_factory</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"InputArrayContainer"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create a container configured for device memory transfers.</span>
+<span class="w">        </span><span class="sd">"""Create a container configured for device memory.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -403,23 +416,47 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">InputArrays</span><span class="p">(</span><span class="n">BaseArrayManager</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Manage allocation and transfer of batch input arrays.</span>
+<span class="w">    </span><span class="sd">"""Hold host and device input arrays for a batch solver.</span>
+
+<span class="sd">    You do not construct ``InputArrays`` directly; cubie creates one</span>
+<span class="sd">    for each solver via :meth:`from_solver` to hold your initial</span>
+<span class="sd">    values, parameters, and driver coefficients.</span>
+
+<span class="sd">    When you pass a C-contiguous NumPy array in the solver's expected</span>
+<span class="sd">    shape and precision, cubie reads from it directly without making a</span>
+<span class="sd">    copy. If the dtype, memory layout, or shape does not match, cubie</span>
+<span class="sd">    copies or casts the array before solving. Because cubie reads from</span>
+<span class="sd">    your attached input arrays when you run a solve, if you modify an</span>
+<span class="sd">    array you already passed, cubie uses the updated values on the next</span>
+<span class="sd">    solve.</span>
+
+<span class="sd">    When you pass a CUDA device array whose shape and dtype match the</span>
+<span class="sd">    solver's expectations, cubie runs on it directly on the GPU without</span>
+<span class="sd">    copying from the host. You can use device inputs only when your</span>
+<span class="sd">    batch fits on the GPU in a single chunk.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    _sizes</span>
-<span class="sd">        Size specifications for the input arrays.</span>
+<span class="sd">    sizes</span>
+<span class="sd">        Expected shapes for the input arrays, or ``None``.</span>
 <span class="sd">    host</span>
-<span class="sd">        Container for host-side arrays.</span>
-<span class="sd">    device</span>
-<span class="sd">        Container for device-side arrays.</span>
-
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    Instances are configured from</span>
-<span class="sd">    :class:`~cubie.batchsolving.BatchSolverKernel` metadata. Updates request</span>
-<span class="sd">    memory through the shared manager, ensure array heights match solver</span>
-<span class="sd">    expectations, and attach received buffers prior to device transfers.</span>
+<span class="sd">        Container holding host-side input array slots.</span>
+<span class="sd">    precision</span>
+<span class="sd">        Floating-point dtype used for input arrays.</span>
+<span class="sd">    chunks</span>
+<span class="sd">        Number of chunks along the run axis.</span>
+<span class="sd">    stream_group</span>
+<span class="sd">        Stream group name used for CUDA allocation and transfers.</span>
+<span class="sd">    memory_proportion</span>
+<span class="sd">        Fraction of available GPU memory reserved for this manager, or</span>
+<span class="sd">        ``None`` to use the memory manager's default.</span>
+<span class="sd">    memory_manager</span>
+<span class="sd">        Memory manager used to allocate GPU buffers and streams.</span>
+<span class="sd">    memory_owner</span>
+<span class="sd">        Owner object grouping memory registrations for eviction, or</span>
+<span class="sd">        ``None`` to register under this manager.</span>
+<span class="sd">    num_runs</span>
+<span class="sd">        Total number of integration runs in the batch.</span>
 <span class="sd">    """</span>
 
     <span class="n">_sizes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">BatchInputSizes</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -452,13 +489,7 @@
     <span class="n">_device_inputs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Ensure host and device containers use explicit memory types.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Host containers use pinned memory to enable asynchronous</span>
-<span class="sd">        host-to-device transfers with CUDA streams.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Register this manager and initialize memory type labels."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__attrs_post_init__</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="s2">"pinned"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="s2">"device"</span><span class="p">)</span>
@@ -472,26 +503,43 @@
         <span class="n">parameters</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span>
         <span class="n">driver_coefficients</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set host arrays and request device allocations.</span>
+<span class="w">        </span><span class="sd">"""Attach input arrays for a solve and queue GPU allocation.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            The solver instance providing configuration and sizing information.</span>
+<span class="sd">            Solver kernel providing sizes, precision, and run count.</span>
 <span class="sd">        initial_values</span>
-<span class="sd">            Initial state values for each integration run.</span>
+<span class="sd">            Initial state values for each integration run (host or</span>
+<span class="sd">            device array).</span>
 <span class="sd">        parameters</span>
-<span class="sd">            Parameter values for each integration run.</span>
+<span class="sd">            Parameter values for each integration run (host or device</span>
+<span class="sd">            array).</span>
 <span class="sd">        driver_coefficients</span>
-<span class="sd">            Driver coefficient table; ``None`` keeps the attached one.</span>
+<span class="sd">            Driver coefficient table, or ``None`` to keep the attached</span>
+<span class="sd">            table unchanged.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If any host or device input array does not match the</span>
+<span class="sd">            solver's expected shape.</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If a device input array does not match the solver's</span>
+<span class="sd">            precision.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Inputs supplied as device arrays are attached directly as the</span>
-<span class="sd">        kernel's device inputs: no host staging or host-to-device</span>
-<span class="sd">        transfer occurs, and no managed device buffer is allocated for</span>
-<span class="sd">        them. They must already match the expected shape and dtype.</span>
-<span class="sd">        A slot's own device buffer supplied back is not re-uploaded.</span>
+<span class="sd">        When you pass a host array whose dtype matches the solver's</span>
+<span class="sd">        precision, cubie attaches it directly without copying. When you</span>
+<span class="sd">        pass a host array with a different dtype, cubie casts it once</span>
+<span class="sd">        into a new array.</span>
+
+<span class="sd">        When you pass a CUDA device array, cubie attaches it directly</span>
+<span class="sd">        as the kernel input without allocating a managed device buffer</span>
+<span class="sd">        or copying from the host. If you pass a slot's own managed</span>
+<span class="sd">        device buffer back, cubie leaves it in place without</span>
+<span class="sd">        re-uploading it.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">update_from_solver</span><span class="p">(</span><span class="n">solver_instance</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fast_path_update</span><span class="p">(</span>
@@ -610,22 +658,23 @@
 <div class="viewcode-block" id="InputArrays._matches_slot">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays._matches_slot">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_matches_slot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">array</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether ``array`` is the attached, dtype-current slot."""</span>
+<span class="w">        </span><span class="sd">"""Return whether ``array`` matches the attached slot."""</span>
         <span class="n">slot</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">get_managed_array</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">array</span> <span class="ow">is</span> <span class="n">slot</span><span class="o">.</span><span class="n">array</span> <span class="ow">and</span> <span class="n">array</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">slot</span><span class="o">.</span><span class="n">dtype</span></div>
 
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_device_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether any input was supplied as a device array."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` if any input is a caller device array."""</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initial values used in the last run.</span>
+<span class="w">        </span><span class="sd">"""Return the initial-value array used in the last run.</span>
 
-<span class="sd">        Returns the caller's device array when initial values were</span>
-<span class="sd">        supplied on device; otherwise the host array.</span>
+<span class="sd">        When you pass initial values as a CUDA device array, cubie</span>
+<span class="sd">        returns that device array; otherwise cubie returns the host</span>
+<span class="sd">        array.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="s2">"initial_values"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">initial_values</span><span class="o">.</span><span class="n">array</span>
@@ -633,10 +682,10 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Parameters used in the last run.</span>
+<span class="w">        </span><span class="sd">"""Return the parameter array used in the last run.</span>
 
-<span class="sd">        Returns the caller's device array when parameters were</span>
-<span class="sd">        supplied on device; otherwise the host array.</span>
+<span class="sd">        When you pass parameters as a CUDA device array, cubie returns</span>
+<span class="sd">        that device array; otherwise cubie returns the host array.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="s2">"parameters"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">array</span>
@@ -644,23 +693,23 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Host driver coefficients array."""</span>
+<span class="w">        </span><span class="sd">"""Return the attached host driver-coefficients array."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">driver_coefficients</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device initial values array."""</span>
+<span class="w">        </span><span class="sd">"""Return the device initial-values array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">initial_values</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device parameters array."""</span>
+<span class="w">        </span><span class="sd">"""Return the device parameters array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_driver_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device driver coefficients array."""</span>
+<span class="w">        </span><span class="sd">"""Return the device driver-coefficients array, or ``None``."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">driver_coefficients</span><span class="o">.</span><span class="n">array</span>
 
@@ -670,23 +719,22 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">from_solver</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">solver_instance</span><span class="p">:</span> <span class="s2">"BatchSolverKernel"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"InputArrays"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Create an InputArrays instance from a solver.</span>
+<span class="w">        </span><span class="sd">"""Create an ``InputArrays`` manager configured from a solver.</span>
 
-<span class="sd">        Creates an empty instance from a solver instance, importing the heights</span>
-<span class="sd">        of the parameters, initial values, and driver arrays from the ODE</span>
-<span class="sd">        system for checking inputs against. Does not allocate host or device</span>
-<span class="sd">        arrays.</span>
+<span class="sd">        Cubie reads the expected shapes for initial values, parameters,</span>
+<span class="sd">        and driver coefficients from ``solver_instance`` without</span>
+<span class="sd">        allocating GPU buffers.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            The solver instance to extract configuration from.</span>
+<span class="sd">            Solver kernel providing system sizes, precision, and memory</span>
+<span class="sd">            settings.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        InputArrays</span>
-<span class="sd">            A new InputArrays instance configured for the solver.</span>
+<span class="sd">            New input array manager configured for ``solver_instance``.</span>
 <span class="sd">        """</span>
         <span class="n">sizes</span> <span class="o">=</span> <span class="n">BatchInputSizes</span><span class="o">.</span><span class="n">from_solver</span><span class="p">(</span><span class="n">solver_instance</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
@@ -701,13 +749,12 @@
 <div class="viewcode-block" id="InputArrays.update_from_solver">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.update_from_solver">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">update_from_solver</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solver_instance</span><span class="p">:</span> <span class="s2">"BatchSolverKernel"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Refresh size, precision, and chunk axis from the solver.</span>
+<span class="w">        </span><span class="sd">"""Refresh expected shapes, precision, and run count.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            The solver instance to update from.</span>
-
+<span class="sd">            Solver kernel providing updated configuration.</span>
 <span class="sd">        """</span>
         <span class="c1"># Input sizes are system sizes scaled by num_runs; skip the rebuild</span>
         <span class="c1"># (attrs construction) when those determinants are unchanged.</span>
@@ -735,26 +782,35 @@
 <div class="viewcode-block" id="InputArrays.finalise">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.finalise">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">finalise</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Finish input handling for a chunk."""</span></div>
+<span class="w">        </span><span class="sd">"""Complete post-chunk input handling (no-op for inputs).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        chunk_index</span>
+<span class="sd">            Zero-based index of the chunk that finished on the device.</span>
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream associated with the chunk, or ``None``.</span>
+<span class="sd">        """</span></div>
 
 
 <div class="viewcode-block" id="InputArrays.initialise">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.initialise">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">initialise</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Copy a batch chunk of host data to device buffers.</span>
+<span class="w">        </span><span class="sd">"""Copy queued host input arrays for a chunk to the GPU.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        chunk_index</span>
-<span class="sd">            Indices for the chunk being initialized.</span>
+<span class="sd">            Zero-based index of the chunk about to run on the device.</span>
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream for the transfers, or ``None`` to use this</span>
+<span class="sd">            manager's stream.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Pinned host arrays transfer directly and asynchronously.</span>
-<span class="sd">        Everything else stages through pooled pinned buffers whose</span>
-<span class="sd">        releases are event-driven via the transfer watcher, so this</span>
-<span class="sd">        method never blocks on the stream: with the pool deep enough,</span>
-<span class="sd">        the CPU stages the next chunk while the previous kernel runs.</span>
+<span class="sd">        Cubie skips empty host arrays. When cubie splits a batch into</span>
+<span class="sd">        chunks, cubie copies only the slice for ``chunk_index`` along</span>
+<span class="sd">        the run axis.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">stream</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">stream</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">get_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
@@ -806,13 +862,12 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Stage one non-pinned input through pooled pinned buffers.</span>
 
-<span class="sd">        The host source may be a strided view (a chunk slice or a</span>
-<span class="sd">        memmap) whose run extent is smaller than the device array's on</span>
-<span class="sd">        the final chunk, so each block is copied into its buffer with</span>
-<span class="sd">        shape-aware indexing; a flat copy would misalign the runs.</span>
-<span class="sd">        Blocks come from :func:`staging_blocks`. Each block's buffer is</span>
-<span class="sd">        handed to the transfer watcher with its own event, so it</span>
-<span class="sd">        returns to the pool as soon as its copy lands on the device.</span>
+<span class="sd">        Because a chunk slice or memmap view can have fewer runs than</span>
+<span class="sd">        the device array on the final chunk, cubie copies each block</span>
+<span class="sd">        from ``staging_blocks`` with shape-aware indexing rather than</span>
+<span class="sd">        flattening. Cubie submits each block and its CUDA event to the</span>
+<span class="sd">        transfer watcher, which releases the buffer back to the pool</span>
+<span class="sd">        once the copy finishes.</span>
 <span class="sd">        """</span>
         <span class="n">dtype</span> <span class="o">=</span> <span class="n">host_array</span><span class="o">.</span><span class="n">dtype</span>
         <span class="k">for</span> <span class="n">device_block</span><span class="p">,</span> <span class="n">host_block</span> <span class="ow">in</span> <span class="n">staging_blocks</span><span class="p">(</span>
@@ -851,14 +906,26 @@
 <div class="viewcode-block" id="InputArrays.wait_pending">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.wait_pending">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">wait_pending</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Wait for pending staging-buffer releases."""</span>
+<span class="w">        </span><span class="sd">"""Wait for pending background input copies to finish.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        timeout</span>
+<span class="sd">            Maximum seconds to wait, or ``None`` to wait indefinitely.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Cubie waits only for background copies here. If you also want</span>
+<span class="sd">        to wait for direct GPU stream copies, you should synchronise</span>
+<span class="sd">        the CUDA stream separately.</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_transfer_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="InputArrays._invalidate_hook">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays._invalidate_hook">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_invalidate_hook</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Drop device inputs; attached host data refills new buffers."""</span>
+<span class="w">        </span><span class="sd">"""Drop device inputs and queue attached host data."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_invalidate_hook</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_needs_overwrite</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">array_names</span><span class="p">())</span></div>

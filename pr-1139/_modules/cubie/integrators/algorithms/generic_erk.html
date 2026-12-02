@@ -134,11 +134,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/norms.html">Scaled norms</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -152,6 +156,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -268,49 +274,30 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.algorithms.generic_erk</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Generic explicit Runge--Kutta integration step with streamed accumulators.</span>
+<span></span><span class="sd">"""Explicit Runge--Kutta integration step factory.</span>
 
 <span class="sd">This module provides :class:`ERKStep`, a configurable explicit</span>
-<span class="sd">Runge--Kutta integrator compiled as a CUDA device function through</span>
-<span class="sd">the :class:`CUDAFactory` pattern. The tableau is supplied at</span>
-<span class="sd">construction time; adaptive or fixed-step controller defaults are</span>
-<span class="sd">selected automatically based on whether the tableau includes an</span>
-<span class="sd">embedded error estimate.</span>
+<span class="sd">Runge--Kutta integrator. When you supply a tableau with an embedded</span>
+<span class="sd">error estimate, cubie selects adaptive step-control defaults. Otherwise</span>
+<span class="sd">cubie uses fixed-step defaults.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ERKStepConfig`</span>
 <span class="sd">    Configuration container for the ERK step.</span>
 
-<span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
-<span class="sd">    &gt;&gt;&gt; from cubie.integrators.algorithms.generic_erk_tableaus import (</span>
-<span class="sd">    ...     CLASSICAL_RK4_TABLEAU,</span>
-<span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; config = ERKStepConfig(</span>
-<span class="sd">    ...     precision=float32, n_states=3, tableau=CLASSICAL_RK4_TABLEAU,</span>
-<span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; config.stage_count</span>
-<span class="sd">    4</span>
-
 <span class="sd">:class:`ERKStep`</span>
-<span class="sd">    Concrete explicit Runge--Kutta step factory.</span>
-
-<span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
-<span class="sd">    &gt;&gt;&gt; step = ERKStep(precision=float32, n_states=3)</span>
-<span class="sd">    &gt;&gt;&gt; step.order</span>
-<span class="sd">    5</span>
-<span class="sd">    &gt;&gt;&gt; step.has_error_estimate</span>
-<span class="sd">    True</span>
+<span class="sd">    Explicit Runge--Kutta step factory.</span>
 
 <span class="sd">Module-Level Constants</span>
 <span class="sd">----------------------</span>
 <span class="sd">:data:`ERK_ADAPTIVE_DEFAULTS`</span>
-<span class="sd">    Default integral controller settings applied when the tableau has</span>
-<span class="sd">    an embedded error estimate.</span>
+<span class="sd">    Default integral controller settings applied when the tableau</span>
+<span class="sd">    provides an embedded error estimate.</span>
 
 <span class="sd">:data:`ERK_FIXED_DEFAULTS`</span>
-<span class="sd">    Default fixed-step settings applied when the tableau lacks an</span>
-<span class="sd">    error estimate.</span>
+<span class="sd">    Default fixed-step settings applied when the tableau has no error</span>
+<span class="sd">    estimate.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -319,7 +306,7 @@
 <span class="sd">:class:`~cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau`</span>
 <span class="sd">    Butcher tableau subclass accepted by this step.</span>
 <span class="sd">:data:`~cubie.integrators.algorithms.generic_erk_tableaus.ERK_TABLEAU_REGISTRY`</span>
-<span class="sd">    Name-based lookup of available ERK tableaus.</span>
+<span class="sd">    Name-based lookup of built-in ERK tableaus.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
@@ -361,21 +348,14 @@
         <span class="s2">"safety"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Default step controller settings for adaptive ERK tableaus.</span>
-
-<span class="sd">Applied when ``tableau.has_error_estimate`` is ``True``: an integral</span>
-<span class="sd">controller with gain ``safety * err_rms^(-1.2 / (order + 1))``.</span>
-<span class="sd">"""</span>
+<span class="sd">"""Default settings for ERK tableaus with an error estimate."""</span>
 
 <span class="n">ERK_FIXED_DEFAULTS</span> <span class="o">=</span> <span class="n">AlgorithmDefaults</span><span class="p">(</span>
     <span class="n">settings</span><span class="o">=</span><span class="p">{</span>
         <span class="s2">"step_controller"</span><span class="p">:</span> <span class="s2">"fixed"</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Default step controller settings for errorless ERK tableaus.</span>
-
-<span class="sd">Applied when ``tableau.has_error_estimate`` is ``False``.</span>
-<span class="sd">"""</span>
+<span class="sd">"""Default settings for ERK tableaus without an error estimate."""</span>
 
 
 <div class="viewcode-block" id="ERKStepConfig">
@@ -389,11 +369,11 @@
 <span class="sd">    tableau</span>
 <span class="sd">        Butcher tableau coefficients for the ERK method.</span>
 <span class="sd">    stage_rhs_location</span>
-<span class="sd">        Memory location for the stage RHS buffer (``'local'`` or</span>
-<span class="sd">        ``'shared'``).</span>
+<span class="sd">        Memory location for the stage RHS buffer (``"local"`` or</span>
+<span class="sd">        ``"shared"``).</span>
 <span class="sd">    stage_accumulator_location</span>
-<span class="sd">        Memory location for the stage accumulator buffer (``'local'``</span>
-<span class="sd">        or ``'shared'``).</span>
+<span class="sd">        Memory location for the stage accumulator buffer (``"local"``</span>
+<span class="sd">        or ``"shared"``).</span>
 <span class="sd">    """</span>
 
     <span class="n">tableau</span><span class="p">:</span> <span class="n">ERKTableau</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="n">DEFAULT_ERK_TABLEAU</span><span class="p">)</span>
@@ -417,7 +397,7 @@
 <div class="viewcode-block" id="ERKStep">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ERKStep</span><span class="p">(</span><span class="n">ODEExplicitStep</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Generic explicit Runge--Kutta step with configurable tableaus."""</span>
+<span class="w">    </span><span class="sd">"""Explicit Runge--Kutta step factory with configurable tableaus."""</span>
 
     <span class="n">default_tableau</span> <span class="o">=</span> <span class="n">DEFAULT_ERK_TABLEAU</span>
 
@@ -425,7 +405,7 @@
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.family_defaults">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">family_defaults</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">tableau</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlgorithmDefaults</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Adaptive or fixed defaults by the tableau's error estimate."""</span>
+<span class="w">        </span><span class="sd">"""Return adaptive or fixed defaults from the tableau."""</span>
         <span class="k">if</span> <span class="n">tableau</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">tableau</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">default_tableau</span>
         <span class="k">if</span> <span class="n">tableau</span><span class="o">.</span><span class="n">has_error_estimate</span><span class="p">:</span>
@@ -447,78 +427,45 @@
         <span class="n">n_drivers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the Runge--Kutta step configuration.</span>
+<span class="w">        </span><span class="sd">"""Initialise the explicit Runge--Kutta step configuration.</span>
 
-<span class="sd">        This constructor creates an ERK step object and automatically selects</span>
-<span class="sd">        appropriate default step controller settings based on whether the</span>
-<span class="sd">        tableau has an embedded error estimate. Tableaus with error estimates</span>
-<span class="sd">        default to adaptive stepping (integral controller), while errorless</span>
-<span class="sd">        tableaus default to fixed stepping.</span>
+<span class="sd">        When ``tableau`` has an embedded error estimate, cubie selects</span>
+<span class="sd">        adaptive step-control defaults (:data:`ERK_ADAPTIVE_DEFAULTS`).</span>
+<span class="sd">        Otherwise cubie selects fixed-step defaults</span>
+<span class="sd">        (:data:`ERK_FIXED_DEFAULTS`).</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        precision</span>
-<span class="sd">            Floating-point precision for CUDA computations (np.float32 or</span>
-<span class="sd">            np.float64).</span>
+<span class="sd">            Floating-point dtype for CUDA computations (``np.float32``</span>
+<span class="sd">            or ``np.float64``).</span>
 <span class="sd">        n_states</span>
 <span class="sd">            Number of state variables in the ODE system.</span>
 <span class="sd">        dxdt_fn</span>
-<span class="sd">            Compiled CUDA device function computing state derivatives. Should</span>
-<span class="sd">            match signature expected by the integration kernel.</span>
+<span class="sd">            Device function evaluating ``f(t, y)``.</span>
 <span class="sd">        observables_fn</span>
-<span class="sd">            Optional compiled CUDA device function computing observable</span>
-<span class="sd">            quantities from the state.</span>
+<span class="sd">            Optional device function evaluating observables.</span>
 <span class="sd">        drivers_fn</span>
-<span class="sd">            Optional compiled CUDA device function computing time-varying</span>
-<span class="sd">            driver inputs.</span>
+<span class="sd">            Optional device function evaluating drivers at a given time.</span>
 <span class="sd">        get_solver_helper_fn</span>
-<span class="sd">            Factory function returning solver helper for implicit stages (not</span>
-<span class="sd">            used in explicit methods but included for interface consistency).</span>
+<span class="sd">            Accepted for interface parity with implicit steps and</span>
+<span class="sd">            ignored.</span>
 <span class="sd">        tableau</span>
-<span class="sd">            Explicit Runge--Kutta tableau describing the coefficients used by</span>
-<span class="sd">            the integrator. Defaults to :data:`DEFAULT_ERK_TABLEAU`</span>
-<span class="sd">            (Tsitouras 5(4)).</span>
+<span class="sd">            Explicit Runge--Kutta tableau. Defaults to</span>
+<span class="sd">            :data:`DEFAULT_ERK_TABLEAU` (Tsitouras 5(4)).</span>
 <span class="sd">        n_drivers</span>
-<span class="sd">            Number of driver variables in the system.</span>
+<span class="sd">            Number of external driver signals.</span>
 <span class="sd">        **kwargs</span>
-<span class="sd">            Optional parameters passed to config classes. See ERKStepConfig</span>
-<span class="sd">            for available parameters. None values are ignored.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        The step controller defaults are selected dynamically:</span>
-
-<span class="sd">        - If ``tableau.has_error_estimate`` is ``True``:</span>
-<span class="sd">          Uses :data:`ERK_ADAPTIVE_DEFAULTS` (integral controller)</span>
-<span class="sd">        - If ``tableau.has_error_estimate`` is ``False``:</span>
-<span class="sd">          Uses :data:`ERK_FIXED_DEFAULTS` (fixed-step controller)</span>
-
-<span class="sd">        This automatic selection prevents incompatible configurations where</span>
-<span class="sd">        an adaptive controller is paired with an errorless tableau. Users</span>
-<span class="sd">        can still override these defaults by explicitly specifying step</span>
-<span class="sd">        controller settings when creating a :class:`Solver` or calling</span>
-<span class="sd">        :func:`solve_ivp`.</span>
+<span class="sd">            Optional parameters accepted by :class:`ERKStepConfig`.</span>
+<span class="sd">            ``None`` values are ignored.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        Create an ERK step with the default Tsitouras tableau:</span>
-
-<span class="sd">        &gt;&gt;&gt; from cubie.integrators.algorithms.generic_erk import ERKStep</span>
 <span class="sd">        &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">        &gt;&gt;&gt; step = ERKStep(precision=np.float32,n_states=3)</span>
+<span class="sd">        &gt;&gt;&gt; from cubie.integrators.algorithms.generic_erk import ERKStep</span>
+<span class="sd">        &gt;&gt;&gt; step = ERKStep(precision=np.float32, n_states=3)</span>
 <span class="sd">        &gt;&gt;&gt; step.algorithm_defaults["step_controller"]</span>
 <span class="sd">        'i'</span>
-
-<span class="sd">        Create an ERK step with Classical RK4 (errorless):</span>
-
-<span class="sd">        &gt;&gt;&gt; from cubie.integrators.algorithms.generic_erk_tableaus import (</span>
-<span class="sd">        ...     CLASSICAL_RK4_TABLEAU</span>
-<span class="sd">        ... )</span>
-<span class="sd">        &gt;&gt;&gt; step = ERKStep(</span>
-<span class="sd">        ...     precision=np.float32, n_states=3, tableau=CLASSICAL_RK4_TABLEAU</span>
-<span class="sd">        ... )</span>
-<span class="sd">        &gt;&gt;&gt; step.algorithm_defaults["step_controller"]</span>
-<span class="sd">        'fixed'</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="n">build_config</span><span class="p">(</span>
             <span class="n">ERKStepConfig</span><span class="p">,</span>
@@ -878,13 +825,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_multistage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the method has multiple stages."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the method has more than one stage."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">stage_count</span> <span class="o">&gt;</span> <span class="mi">1</span>
 
 <div class="viewcode-block" id="ERKStep.performance_defaults">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.performance_defaults">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">performance_defaults</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hardware</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Share a spilling accumulating ``state`` while the GPU stays full."""</span>
+<span class="w">        </span><span class="sd">"""Return default buffer placements for this ERK step."""</span>
         <span class="n">shared</span> <span class="o">=</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">accumulates_output</span>
             <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_states</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_count</span> <span class="o">&gt;</span> <span class="n">MAX_REGISTERS_PER_THREAD</span>
@@ -895,8 +842,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">optimisation_candidates</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""``other_small`` unrolling crossed with ``state`` placement,</span>
-<span class="sd">        plus a shared ``stage_rhs`` at full unrolling."""</span>
+<span class="w">        </span><span class="sd">"""Return unrolling and placement combinations to benchmark."""</span>
         <span class="n">cross</span> <span class="o">=</span> <span class="p">[</span>
             <span class="p">{</span><span class="s2">"unroll_other_small"</span><span class="p">:</span> <span class="n">unroll</span><span class="p">,</span> <span class="s2">"state_location"</span><span class="p">:</span> <span class="n">location</span><span class="p">}</span>
             <span class="k">for</span> <span class="n">unroll</span> <span class="ow">in</span> <span class="p">(</span><span class="n">UnrollChoice</span><span class="o">.</span><span class="n">FULL</span><span class="p">,</span> <span class="n">UnrollChoice</span><span class="o">.</span><span class="n">ROLLED</span><span class="p">)</span>
@@ -911,7 +857,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_error_estimate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` if the tableau supplies an error estimate."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the tableau has an error estimate."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">has_error_estimate</span>
 
     <span class="nd">@property</span>
@@ -922,7 +868,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">threads_per_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the number of CUDA threads that advance one state."""</span>
+<span class="w">        </span><span class="sd">"""Return the number of CUDA threads cubie uses per state."""</span>
 
         <span class="k">return</span> <span class="mi">1</span></div>
 

@@ -134,11 +134,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/norms.html">Scaled norms</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -152,6 +156,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -273,28 +279,30 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ButcherTableau`</span>
-<span class="sd">    Attrs container for Butcher tableau coefficients with typed</span>
-<span class="sd">    accessors and FSAL detection.</span>
+<span class="sd">    Container for Butcher tableau coefficients and typed array</span>
+<span class="sd">    accessors.</span>
 
 <span class="sd">:class:`AlgorithmDefaults`</span>
-<span class="sd">    Default controller and solver settings for an algorithm family.</span>
+<span class="sd">    Default controller and solver settings for an integration algorithm.</span>
 
 <span class="sd">:class:`BaseStepConfig`</span>
-<span class="sd">    Abstract attrs configuration shared by explicit and implicit steps.</span>
+<span class="sd">    Abstract configuration shared by explicit and implicit steps.</span>
 
 <span class="sd">:class:`StepCache`</span>
-<span class="sd">    Cache container for compiled step and optional nonlinear solver</span>
-<span class="sd">    device functions, the step's sizes, order and flags.</span>
+<span class="sd">    Cache container holding compiled step and optional nonlinear solver</span>
+<span class="sd">    device functions together with step metadata.</span>
 
 <span class="sd">:class:`BaseAlgorithmStep`</span>
-<span class="sd">    Abstract CUDAFactory base for all integration step implementations.</span>
+<span class="sd">    Abstract :class:`~cubie.CUDAFactory.CUDAFactory` base for all</span>
+<span class="sd">    integration step implementations.</span>
 
 <span class="sd">Constants</span>
 <span class="sd">---------</span>
 <span class="sd">:data:`ALL_ALGORITHM_STEP_PARAMETERS`</span>
-<span class="sd">    Set of all keyword arguments accepted across all algorithm types.</span>
+<span class="sd">    Set of keyword arguments accepted across all algorithm types.</span>
 <span class="sd">:data:`LINEAR_SOLVER_VARIANT_PARAMETERS`</span>
-<span class="sd">    Newton-variant settings tied to a family's default linear solver.</span>
+<span class="sd">    Newton-variant settings tied to an algorithm's default linear</span>
+<span class="sd">    solver.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -426,12 +434,12 @@
     <span class="s2">"base_state_placeholder_location"</span><span class="p">,</span>
     <span class="s2">"krylov_iters_out_location"</span><span class="p">,</span>
 <span class="p">}</span>
-<span class="sd">"""All keyword arguments accepted by integration step constructors.</span>
+<span class="sd">"""Keyword arguments accepted by integration step constructors.</span>
 
-<span class="sd">These parameters can be passed as keyword arguments to any</span>
-<span class="sd">:class:`BaseAlgorithmStep` subclass or via</span>
-<span class="sd">:func:`~cubie.integrators.algorithms.get_algorithm_step`. Parent</span>
-<span class="sd">components use this set to filter kwargs before forwarding.</span>
+<span class="sd">You can pass these parameters to any :class:`BaseAlgorithmStep`</span>
+<span class="sd">subclass or to :func:`~cubie.integrators.algorithms.get_algorithm_step`.</span>
+<span class="sd">Cubie uses this set to filter keyword arguments before forwarding them</span>
+<span class="sd">to step factories.</span>
 
 <span class="sd">.. list-table:: Parameter Summary</span>
 <span class="sd">   :header-rows: 1</span>
@@ -445,7 +453,7 @@
 <span class="sd">   * - ``precision``</span>
 <span class="sd">     - :class:`BaseStepConfig`</span>
 <span class="sd">     - Floating-point dtype for CUDA computations.</span>
-<span class="sd">   * - ``n``</span>
+<span class="sd">   * - ``n_states``</span>
 <span class="sd">     - :class:`BaseStepConfig`</span>
 <span class="sd">     - Number of state variables.</span>
 <span class="sd">   * - ``n_drivers``</span>
@@ -453,7 +461,7 @@
 <span class="sd">     - Number of external driver signals.</span>
 <span class="sd">   * - ``dxdt_fn``</span>
 <span class="sd">     - :class:`BaseStepConfig`</span>
-<span class="sd">     - Device function evaluating the ODE RHS.</span>
+<span class="sd">     - Device function evaluating the ODE right-hand side.</span>
 <span class="sd">   * - ``observables_fn``</span>
 <span class="sd">     - :class:`BaseStepConfig`</span>
 <span class="sd">     - Device function evaluating observables.</span>
@@ -465,7 +473,7 @@
 <span class="sd">     - Callable returning device helpers for solver construction.</span>
 <span class="sd">   * - ``driver_derivative_fn``</span>
 <span class="sd">     - Rosenbrock algorithms</span>
-<span class="sd">     - Device function for driver time derivative.</span>
+<span class="sd">     - Device function evaluating driver time derivatives.</span>
 <span class="sd">   * - ``operator_beta``</span>
 <span class="sd">     - :class:`ImplicitStepConfig`</span>
 <span class="sd">     - Stage-operator coefficient on the mass-matrix term.</span>
@@ -477,10 +485,10 @@
 <span class="sd">     - Per-state mass-diagonal flags, ``True`` for a differential row.</span>
 <span class="sd">   * - ``preconditioner_order``</span>
 <span class="sd">     - :class:`ImplicitStepConfig`</span>
-<span class="sd">     - Order of the truncated preconditioner series.</span>
+<span class="sd">     - Number of terms in the preconditioner series.</span>
 <span class="sd">   * - ``preconditioner_type``</span>
 <span class="sd">     - :class:`ImplicitStepConfig`</span>
-<span class="sd">     - Preconditioner selection: ``"jacobi"``, ``"neumann"``, or</span>
+<span class="sd">     - Preconditioner selection: ``"jacobi"``, ``"neumann"`` or</span>
 <span class="sd">       ``"none"``.</span>
 <span class="sd">   * - ``krylov_atol``</span>
 <span class="sd">     - :class:`LinearSolverBaseConfig`</span>
@@ -501,7 +509,8 @@
 <span class="sd">       units.</span>
 <span class="sd">   * - ``linear_correction_type``</span>
 <span class="sd">     - :class:`LinearSolverBaseConfig`</span>
-<span class="sd">     - Correction strategy identifier.</span>
+<span class="sd">     - Linear solver choice: ``"lu"``, ``"minimal_residual"``,</span>
+<span class="sd">       ``"steepest_descent"`` or ``"bicgstab"``.</span>
 <span class="sd">   * - ``newton_atol``</span>
 <span class="sd">     - :class:`NewtonKrylovConfig`</span>
 <span class="sd">     - Absolute tolerance for Newton iteration.</span>
@@ -513,63 +522,64 @@
 <span class="sd">     - Maximum Newton iterations.</span>
 <span class="sd">   * - ``use_smoothed_error``</span>
 <span class="sd">     - :class:`ImplicitStepConfig`</span>
-<span class="sd">     - Use an extra solve to smooth the error estimate.</span>
+<span class="sd">     - Apply an extra linear solve to smooth the error estimate.</span>
 <span class="sd">   * - ``inexact_newton``</span>
 <span class="sd">     - :class:`ImplicitStepConfig`</span>
-<span class="sd">     - Freeze the Newton iteration matrix at the step-start state.</span>
+<span class="sd">     - Freeze the Newton iteration matrix at the start of each step.</span>
 <span class="sd">   * - ``prefactored``</span>
 <span class="sd">     - :class:`ImplicitStepConfig`</span>
-<span class="sd">     - Store step-start LU factors per tableau diagonal instead of</span>
-<span class="sd">       frozen Jacobian entries (direct solver + ``inexact_newton``).</span>
+<span class="sd">     - Reuse step-start LU factors per distinct tableau diagonal with</span>
+<span class="sd">       ``inexact_newton`` and ``linear_correction_type="lu"``.</span>
 <span class="sd">   * - ``dae_initialisation``</span>
 <span class="sd">     - ``SingleIntegratorRunCore``</span>
-<span class="sd">     - Consistent-initialisation mode for singular-mass systems:</span>
-<span class="sd">       ``'brown'`` (default), ``'shampine'``, or ``'none'``.</span>
+<span class="sd">     - Consistent-initialisation mode for DAEs: ``"brown"`` (default),</span>
+<span class="sd">       ``"shampine"`` or ``"none"``.</span>
 <span class="sd">   * - Buffer location parameters</span>
 <span class="sd">     - Various algorithm configs</span>
-<span class="sd">     - Memory location (``'local'`` or ``'shared'``) for</span>
-<span class="sd">       working buffers. Names follow the pattern</span>
-<span class="sd">       ``&lt;buffer&gt;_location``.</span>
+<span class="sd">     - Memory location (``"local"`` or ``"shared"``) for working</span>
+<span class="sd">       buffers. Names follow the pattern ``&lt;buffer&gt;_location``.</span>
 <span class="sd">"""</span>
 
 <span class="n">LINEAR_SOLVER_VARIANT_PARAMETERS</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"inexact_newton"</span><span class="p">,</span>
     <span class="s2">"prefactored"</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="sd">"""Newton-variant settings tied to a family's default linear solver."""</span>
+<span class="sd">"""Newton-variant settings tied to an algorithm's linear solver."""</span>
 
 
+<div class="viewcode-block" id="ButcherTableau">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ButcherTableau</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Generic Butcher tableau object.</span>
+<span class="w">    </span><span class="sd">"""Butcher tableau coefficients and typed array accessors.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    a</span>
-<span class="sd">        `a` matrix of the weights of other substages to the current stage</span>
-<span class="sd">        gradient</span>
+<span class="sd">        Lower-triangular or full matrix of stage coupling coefficients.</span>
 <span class="sd">    b</span>
-<span class="sd">        'b' matrix of weights of the stage gradients to the final estimate (</span>
-<span class="sd">        row 0) and the next-order-up for error calculation (row 1).</span>
-<span class="sd">    b_hat</span>
-<span class="sd">        Embedded weights for the higher-order estimate used when calculating</span>
-<span class="sd">        an error signal.</span>
-<span class="sd">    embedded_order</span>
-<span class="sd">        Classical order of the embedded companion; declared with b_hat.</span>
+<span class="sd">        Quadrature weights combining stages into the proposed state.</span>
 <span class="sd">    c</span>
-<span class="sd">        'c' vector of the substage times (in proportion of step size)</span>
+<span class="sd">        Stage nodes expressed as fractions of the step size.</span>
 <span class="sd">    order</span>
-<span class="sd">        Classical order of the accuracy of the method - error grows like O(</span>
-<span class="sd">        n^order)</span>
-
-<span class="sd">    Methods</span>
-<span class="sd">    -------</span>
-<span class="sd">    stage_count</span>
-<span class="sd">        Return the number of stages described by the tableau.</span>
-<span class="sd">    has_error_estimate</span>
-<span class="sd">        Returns ``True`` when embedded error weights are supplied.</span>
-<span class="sd">    typed_rows(rows, precision)</span>
-<span class="sd">        Return a matrix (rows) as a zero-padded array in the precision.</span>
+<span class="sd">        Classical order of accuracy of the method.</span>
+<span class="sd">    b_hat</span>
+<span class="sd">        Optional embedded weights used to compute an error estimate.</span>
+<span class="sd">    embedded_order</span>
+<span class="sd">        Classical order of the embedded companion method. Must be</span>
+<span class="sd">        provided whenever ``b_hat`` is provided.</span>
+<span class="sd">    dense_prediction_ratio_float16</span>
+<span class="sd">        Maximum step-size ratio for stage prediction in ``float16``.</span>
+<span class="sd">        Zero disables prediction at this precision.</span>
+<span class="sd">    dense_prediction_ratio_float32</span>
+<span class="sd">        Maximum step-size ratio for stage prediction in ``float32``.</span>
+<span class="sd">        Zero disables prediction at this precision.</span>
+<span class="sd">    dense_prediction_ratio_float64</span>
+<span class="sd">        Maximum step-size ratio for stage prediction in ``float64``.</span>
+<span class="sd">        Zero disables prediction at this precision.</span>
+<span class="sd">    defaults</span>
+<span class="sd">        Per-tableau default settings. Cubie overlays these on top of</span>
+<span class="sd">        the step class defaults.</span>
 <span class="sd">    """</span>
 
     <span class="n">a</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">()</span>
@@ -585,7 +595,7 @@
     <span class="n">dense_prediction_ratio_float16</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
     <span class="n">dense_prediction_ratio_float32</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
     <span class="n">dense_prediction_ratio_float64</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
-    <span class="c1"># Tableau defaults; each key overrides the family default.</span>
+    <span class="c1"># Tableau defaults; each key overrides the step class default.</span>
     <span class="n">defaults</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -597,29 +607,30 @@
                 <span class="s2">"b_hat and embedded_order must be declared together"</span>
             <span class="p">)</span>
 
+<div class="viewcode-block" id="ButcherTableau._validate_weight_sums">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau._validate_weight_sums">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_validate_weight_sums</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Validate that solution and embedded weights sum to one.</span>
 
-<span class="sd">        Runge--Kutta quadrature weights must sum to one; the RK-family</span>
-<span class="sd">        tableaus call this from their own ``__attrs_post_init__``.</span>
-<span class="sd">        Rosenbrock-W weights obey a different consistency condition and</span>
-<span class="sd">        do not use this check.</span>
+<span class="sd">        Runge--Kutta subclasses call this check from</span>
+<span class="sd">        ``__attrs_post_init__``. Rosenbrock-W tableaus obey a different</span>
+<span class="sd">        consistency condition and skip it.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">b_hat</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">np_sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">b_hat</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mf">1e-8</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"b_hat must sum to one"</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">np_sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mf">1e-8</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"b must sum to one"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"b must sum to one"</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="ButcherTableau._validate_stage_node_consistency">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau._validate_stage_node_consistency">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_validate_stage_node_consistency</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Validate that every stage node matches its ``A`` row sum.</span>
+<span class="w">        </span><span class="sd">"""Validate that every stage node matches its ``a`` row sum.</span>
 
-<span class="sd">        Runge--Kutta stage equations evaluate stage ``i`` at the state</span>
-<span class="sd">        implied by row ``i`` of ``A``, so ``c[i]`` must equal</span>
-<span class="sd">        ``sum(a[i])`` for the stage times and stage states to describe</span>
-<span class="sd">        the same point. Predicates that infer stage meaning from ``c``</span>
-<span class="sd">        (such as first-same-as-last detection) rely on this relation.</span>
-<span class="sd">        Rosenbrock-W tableaus obey a different consistency condition</span>
-<span class="sd">        and do not use this check.</span>
+<span class="sd">        DIRK subclasses call this check from ``__attrs_post_init__`` so</span>
+<span class="sd">        each stage time ``c[i]`` agrees with its stage state sum</span>
+<span class="sd">        ``sum(a[i])``. Rosenbrock-W tableaus obey a different</span>
+<span class="sd">        consistency condition and skip it.</span>
 <span class="sd">        """</span>
         <span class="k">for</span> <span class="n">stage_index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stage_count</span><span class="p">):</span>
             <span class="n">row</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">[</span><span class="n">stage_index</span><span class="p">]</span>
@@ -629,7 +640,8 @@
                     <span class="sa">f</span><span class="s2">"Stage </span><span class="si">{</span><span class="n">stage_index</span><span class="si">}</span><span class="s2"> node c=</span><span class="si">{</span><span class="n">node</span><span class="si">}</span><span class="s2"> does not equal "</span>
                     <span class="sa">f</span><span class="s2">"its A row sum </span><span class="si">{</span><span class="n">np_sum</span><span class="p">(</span><span class="n">row</span><span class="p">)</span><span class="si">}</span><span class="s2">; the stage time and "</span>
                     <span class="s2">"stage state disagree."</span>
-                <span class="p">)</span>
+                <span class="p">)</span></div>
+
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">d</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
@@ -652,12 +664,15 @@
 <span class="w">        </span><span class="sd">"""Return whether the tableau defines a smoothed error estimate."""</span>
         <span class="k">return</span> <span class="kc">False</span>
 
+<div class="viewcode-block" id="ButcherTableau.smoothed_error_weights">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.smoothed_error_weights">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">smoothed_error_weights</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np_ndarray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return weights that replace the estimate when smoothing."""</span>
-        <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">stage_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -697,6 +712,8 @@
             <span class="k">return</span> <span class="kc">False</span>
         <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">weight</span> <span class="o">!=</span> <span class="mf">0.0</span> <span class="k">for</span> <span class="n">weight</span> <span class="ow">in</span> <span class="n">error_coeffs</span><span class="p">)</span>
 
+<div class="viewcode-block" id="ButcherTableau.typed_rows">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.typed_rows">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">typed_rows</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">rows</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span>
@@ -707,25 +724,37 @@
         <span class="n">typed</span> <span class="o">=</span> <span class="n">np_zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_count</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">precision</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">row_idx</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
             <span class="n">typed</span><span class="p">[</span><span class="n">row_idx</span><span class="p">,</span> <span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">row</span><span class="p">)]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">typed</span>
+        <span class="k">return</span> <span class="n">typed</span></div>
 
+
+<div class="viewcode-block" id="ButcherTableau.typed_columns">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.typed_columns">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">typed_columns</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">rows</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return ``rows`` transposed: ``[column][row]`` in the precision."""</span>
-        <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">typed_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">typed_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="ButcherTableau.a_flat">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.a_flat">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">a_flat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the ``a`` matrix flattened row-major in the precision."""</span>
-        <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">typed_rows</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+        <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">typed_rows</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span></div>
 
+
+<div class="viewcode-block" id="ButcherTableau.explicit_terms">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.explicit_terms">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">explicit_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return ``a`` transposed with the diagonal and above zeroed."""</span>
         <span class="n">strictly_lower</span> <span class="o">=</span> <span class="n">np_tril</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">typed_rows</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">,</span> <span class="n">precision</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="n">strictly_lower</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="n">strictly_lower</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="ButcherTableau.typed_vector">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.typed_vector">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">typed_vector</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">vector</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
@@ -733,8 +762,11 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return ``vector`` as a 1d array in the precision."""</span>
 
-        <span class="k">return</span> <span class="n">np_array</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">vector</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">precision</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np_array</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">vector</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">precision</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="ButcherTableau.error_weights">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.error_weights">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">error_weights</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -743,8 +775,11 @@
 
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_error_estimate</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">typed_vector</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">typed_vector</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">d</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="ButcherTableau.dense_prediction_ratio_limit">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.dense_prediction_ratio_limit">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">dense_prediction_ratio_limit</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -763,7 +798,8 @@
             <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dense_prediction_ratio_float32</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dense_prediction_ratio_float64</span>
-        <span class="k">return</span> <span class="n">typed_precision</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">typed_precision</span><span class="p">(</span><span class="n">value</span><span class="p">)</span></div>
+
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">explicit_first_stage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -774,12 +810,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">prediction_sample_stages</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the stage sampled at each distinct stage time.</span>
-
-<span class="sd">        Stages sharing an entry of ``c`` sample the derivative at</span>
-<span class="sd">        the same time, so only the last such stage contributes a</span>
-<span class="sd">        sample to dense prediction.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return the last stage index for each distinct node."""</span>
 
         <span class="n">last_stage_at_node</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">stage</span><span class="p">,</span> <span class="n">node</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">c</span><span class="p">):</span>
@@ -790,11 +821,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">first_same_as_last</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return ``True`` when the first and last stages align.</span>
 
-<span class="sd">        Stage-0 RHS reuse requires the first stage to evaluate at the</span>
-<span class="sd">        step-start state itself: ``c[0] == 0`` with an all-zero first</span>
-<span class="sd">        ``A`` row (an explicit first stage). A tableau whose first</span>
-<span class="sd">        stage is implicit evaluates a different state even when its</span>
-<span class="sd">        node sits at the step start, so ``c[0]`` alone is not enough.</span>
+<span class="sd">        Returns ``True`` when stage 0 is explicit at ``c[0] == 0.0``,</span>
+<span class="sd">        the final node is ``c[-1] == 1.0``, and ``a[-1] == b``.</span>
 <span class="sd">        """</span>
 
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span>
@@ -807,43 +835,39 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">can_reuse_accepted_start</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when stage 0 evaluates at the step-start time.</span>
-
-<span class="sd">        Licenses reuse of quantities that depend only on the stage</span>
-<span class="sd">        time, such as driver values sampled at the step start;</span>
-<span class="sd">        state-dependent reuse additionally needs</span>
-<span class="sd">        :attr:`first_same_as_last`.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when stage 0 evaluates at ``c[0] == 0.0``."""</span>
 
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">c</span> <span class="ow">and</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">))</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">accumulates_output</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Returns `False` if one stage's state equals the output."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when no row of ``a`` equals ``b``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">b_matches_a_row</span> <span class="ow">is</span> <span class="kc">None</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">accumulates_error</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Returns `False` if one stage's error equals the output."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when no row of ``a`` equals ``b_hat``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">b_hat_matches_a_row</span> <span class="ow">is</span> <span class="kc">None</span>
 
+<div class="viewcode-block" id="ButcherTableau._find_matching_row">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau._find_matching_row">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_find_matching_row</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">target_weights</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Find row in coupling matrix that matches target weights.</span>
+<span class="w">        </span><span class="sd">"""Return the last ``a`` row matching ``target_weights``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        target_weights : Optional[Tuple[float, ...]]</span>
-<span class="sd">            Weight vector to match against rows of coupling matrix `a`.</span>
-<span class="sd">            If None, returns None immediately.</span>
+<span class="sd">        target_weights</span>
+<span class="sd">            Weight vector to compare against each row of ``a``. When</span>
+<span class="sd">            ``None``, cubie returns ``None``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Optional[int]</span>
-<span class="sd">            Zero-based row index where a[row] matches target_weights</span>
-<span class="sd">            within tolerance of 1e-15. If multiple rows match, returns</span>
-<span class="sd">            the last matching row. Returns None if no match found.</span>
+<span class="sd">        int or None</span>
+<span class="sd">            Zero-based index of the last row matching</span>
+<span class="sd">            ``target_weights`` within ``1e-15``, or ``None`` if no row</span>
+<span class="sd">            matches.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">target_weights</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
@@ -869,59 +893,55 @@
             <span class="k">if</span> <span class="n">matches</span><span class="p">:</span>
                 <span class="n">matching_row</span> <span class="o">=</span> <span class="n">row_idx</span>
 
-        <span class="k">return</span> <span class="n">matching_row</span>
+        <span class="k">return</span> <span class="n">matching_row</span></div>
+
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">b_matches_a_row</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return row index where a[row] equals b, or None if no match.</span>
-
-<span class="sd">        This property identifies tableaus where the last stage increment</span>
-<span class="sd">        already contains the exact combination needed for the proposed</span>
-<span class="sd">        state, enabling compile-time optimization to avoid redundant</span>
-<span class="sd">        accumulation.</span>
+<span class="w">        </span><span class="sd">"""Return the last row index where ``a[row]`` equals ``b``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Optional[int]</span>
-<span class="sd">            Zero-based row index where a[row] matches b within tolerance</span>
-<span class="sd">            of 1e-15, preferring the last matching row if multiple exist.</span>
-<span class="sd">            Returns None if no match is found.</span>
+<span class="sd">        int or None</span>
+<span class="sd">            Zero-based row index where ``a[row]`` matches ``b`` within</span>
+<span class="sd">            ``1e-15``, or ``None`` if no row matches.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_matching_row</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">b_hat_matches_a_row</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return row index where a[row] equals b_hat, or None if no match.</span>
-
-<span class="sd">        This property identifies tableaus where a stage increment already</span>
-<span class="sd">        contains the exact combination needed for the embedded error</span>
-<span class="sd">        estimate, enabling compile-time optimization to avoid redundant</span>
-<span class="sd">        accumulation.</span>
+<span class="w">        </span><span class="sd">"""Return the last row index where ``a[row]`` equals ``b_hat``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Optional[int]</span>
-<span class="sd">            Zero-based row index where a[row] matches b_hat within</span>
-<span class="sd">            tolerance of 1e-15, preferring the last matching row if</span>
-<span class="sd">            multiple exist. Returns None if b_hat is None or no match</span>
-<span class="sd">            is found.</span>
+<span class="sd">        int or None</span>
+<span class="sd">            Zero-based row index where ``a[row]`` matches ``b_hat``</span>
+<span class="sd">            within ``1e-15``, or ``None`` if ``b_hat`` is ``None`` or no</span>
+<span class="sd">            row matches.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_matching_row</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">b_hat</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_matching_row</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">b_hat</span><span class="p">)</span></div>
 
 
+
+<div class="viewcode-block" id="AlgorithmDefaults">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">AlgorithmDefaults</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Default controller and solver settings for an algorithm family.</span>
+<span class="w">    </span><span class="sd">"""Default controller and solver settings for an integration step.</span>
 
-<span class="sd">    Keys in ``ALL_ALGORITHM_STEP_PARAMETERS`` configure the step;</span>
-<span class="sd">    other keys configure the step controller.</span>
+<span class="sd">    Cubie applies keys in :data:`ALL_ALGORITHM_STEP_PARAMETERS` to the</span>
+<span class="sd">    step and all other keys to the step controller.</span>
 <span class="sd">    """</span>
 
     <span class="n">settings</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
 
+<div class="viewcode-block" id="AlgorithmDefaults.copy">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults.copy">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"AlgorithmDefaults"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a deep-copy of the defaults container."""</span>
-        <span class="k">return</span> <span class="n">AlgorithmDefaults</span><span class="p">(</span><span class="n">settings</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">settings</span><span class="p">))</span>
+<span class="w">        </span><span class="sd">"""Return a copy of the defaults container."""</span>
+        <span class="k">return</span> <span class="n">AlgorithmDefaults</span><span class="p">(</span><span class="n">settings</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">settings</span><span class="p">))</span></div>
+</div>
+
 
 
 <div class="viewcode-block" id="BaseStepConfig">
@@ -933,28 +953,29 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    precision</span>
-<span class="sd">        Numerical precision to apply to device buffers. Supported values are</span>
-<span class="sd">        ``float16``, ``float32``, and ``float64``.</span>
+<span class="sd">        Floating-point dtype for device buffers (``float16``,</span>
+<span class="sd">        ``float32`` or ``float64``).</span>
 <span class="sd">    n_states</span>
-<span class="sd">        Number of state entries advanced by each step call.</span>
+<span class="sd">        Number of state variables advanced on each step.</span>
 <span class="sd">    n_drivers</span>
-<span class="sd">        Number of external driver signals consumed by the step (&gt;= 0).</span>
+<span class="sd">        Number of external driver signals (zero or more).</span>
 <span class="sd">    mass_flags</span>
-<span class="sd">        Per-state mass-diagonal flags, ``True`` for a differential</span>
-<span class="sd">        row; defaults to all ``True``.</span>
+<span class="sd">        Per-state mass-diagonal flags, ``True`` for a differential row.</span>
+<span class="sd">        Defaults to all ``True``.</span>
 <span class="sd">    is_adaptive</span>
-<span class="sd">        Whether the step controller is adaptive.</span>
+<span class="sd">        Whether you are using an adaptive step controller.</span>
 <span class="sd">    dxdt_fn</span>
-<span class="sd">        Device function that evaluates the system right-hand side f(t, y).</span>
+<span class="sd">        Device function evaluating ``f(t, y)``.</span>
 <span class="sd">    observables_fn</span>
-<span class="sd">        Device function that evaluates the system observables.</span>
+<span class="sd">        Device function evaluating system observables.</span>
 <span class="sd">    drivers_fn</span>
-<span class="sd">        Device function that evaluates driver arrays for a given time t.</span>
+<span class="sd">        Device function evaluating drivers at a given time.</span>
 <span class="sd">    get_solver_helper_fn</span>
-<span class="sd">        Optional callable that returns device helpers required by the</span>
-<span class="sd">        nonlinear solver construction.</span>
+<span class="sd">        Optional callable returning device helpers for solver</span>
+<span class="sd">        construction.</span>
 <span class="sd">    tableau</span>
-<span class="sd">        Butcher tableau of the method; None on tableau-less steps.</span>
+<span class="sd">        Butcher tableau for the algorithm, or ``None`` for tableau-free</span>
+<span class="sd">        steps.</span>
 <span class="sd">    """</span>
 
     <span class="n">n_states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
@@ -988,7 +1009,7 @@
     <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Check the mass flags carry one entry per state."""</span>
+<span class="w">        </span><span class="sd">"""Validate that ``mass_flags`` has one entry per state."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__attrs_post_init__</span><span class="p">()</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mass_flags</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_states</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -998,17 +1019,14 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">mass_flags</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the per-state mass flags; every row when unset."""</span>
+<span class="w">        </span><span class="sd">"""Return per-state mass flags, defaulting to all ``True``."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mass_flags</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">(</span><span class="kc">True</span><span class="p">,)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_states</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mass_flags</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">first_same_as_last</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the first and last stages align.</span>
-
-<span class="sd">        Returns ``False`` when the algorithm is not tableau-based.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the first and last stages align."""</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">False</span>
@@ -1016,10 +1034,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">can_reuse_accepted_start</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the accepted state seeds the next proposal.</span>
-
-<span class="sd">        Returns ``False`` when the algorithm is not tableau-based.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when stage 0 evaluates at step start."""</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">False</span>
@@ -1038,7 +1053,7 @@
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">StepCache</span><span class="p">(</span><span class="n">CUDADispatcherCache</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A step's device functions with its sizes, order and flags."""</span>
+<span class="w">    </span><span class="sd">"""Compiled step device functions with step sizes and flags."""</span>
 
     <span class="n">step_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">is_device_validator</span><span class="p">)</span>
     <span class="n">nonlinear_solver_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -1059,18 +1074,19 @@
 <div class="viewcode-block" id="BaseAlgorithmStep">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseAlgorithmStep</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Base class implementing cache and configuration handling for steps.</span>
+<span class="w">    </span><span class="sd">"""Abstract base class for integration step factories.</span>
 
-<span class="sd">    The class exposes properties and an ``update`` helper shared by concrete</span>
-<span class="sd">    explicit and implicit algorithms. Concrete subclasses implement</span>
-<span class="sd">    ``build`` to compile device helpers and provide metadata about resource</span>
-<span class="sd">    usage.</span>
+<span class="sd">    When you write a custom integration step, subclass</span>
+<span class="sd">    :class:`ODEExplicitStep` or :class:`ODEImplicitStep` and implement</span>
+<span class="sd">    :meth:`build_step`, or override :meth:`compile_step` directly.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Linearly-implicit steps own their linear solver directly.</span>
+    <span class="c1">#: ``True`` when cubie uses a linear solver without Newton</span>
+    <span class="c1">#: iteration.</span>
     <span class="n">is_linear</span> <span class="o">=</span> <span class="kc">False</span>
 
-    <span class="c1">#: Tableau a bare family alias builds on; ``None`` for fixed schemes.</span>
+    <span class="c1">#: Default tableau for a bare group name, or ``None`` for</span>
+    <span class="c1">#: tableau-free steps.</span>
     <span class="n">default_tableau</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="n">settings_keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ALL_ALGORITHM_STEP_PARAMETERS</span><span class="p">)</span>
@@ -1085,7 +1101,7 @@
         <span class="n">driver_derivative_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">],</span>
         <span class="n">is_adaptive</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return step settings from a system object and driver functions."""</span>
+<span class="w">        </span><span class="sd">"""Return step settings extracted from a system."""</span>
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span>
             <span class="n">precision</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">precision</span><span class="p">,</span>
             <span class="n">n_states</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">states</span><span class="p">,</span>
@@ -1106,7 +1122,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">family_defaults</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">tableau</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ButcherTableau</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlgorithmDefaults</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the family's controller and solver defaults."""</span>
+<span class="w">        </span><span class="sd">"""Return default controller and solver settings."""</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
@@ -1117,16 +1133,14 @@
         <span class="n">config</span><span class="p">:</span> <span class="n">BaseStepConfig</span><span class="p">,</span>
         <span class="n">_defaults</span><span class="p">:</span> <span class="n">AlgorithmDefaults</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the algorithm step with its configuration object and its</span>
-<span class="sd">        family default settings.</span>
+<span class="w">        </span><span class="sd">"""Initialise the algorithm step with its config and defaults.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        config</span>
 <span class="sd">            Configuration describing the algorithm step.</span>
 <span class="sd">        _defaults</span>
-<span class="sd">            Algorithm family (e.g. FIRK or DIRK) default settings for</span>
-<span class="sd">            other solver components.</span>
+<span class="sd">            Default settings for the step and its controller.</span>
 <span class="sd">        """</span>
 
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
@@ -1144,24 +1158,26 @@
 <div class="viewcode-block" id="BaseAlgorithmStep._update">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">updates</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="n">silent</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Apply the updates, then accept other algorithms' parameters.</span>
+<span class="w">        </span><span class="sd">"""Apply updates and accept other algorithms' parameters.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        updates</span>
-<span class="sd">            Setting names to new values.</span>
+<span class="sd">            Mapping of setting names to new values.</span>
 <span class="sd">        silent</span>
-<span class="sd">            Suppress the other-algorithm parameter warning.</span>
+<span class="sd">            Suppress the warning for parameters of other algorithms.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        set[str]</span>
-<span class="sd">            Recognised names, including other algorithms' parameters.</span>
+<span class="sd">            Recognised setting names, including parameters belonging to</span>
+<span class="sd">            other algorithms.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        After :meth:`_apply_updates`, unapplied names in</span>
-<span class="sd">        ``ALL_ALGORITHM_STEP_PARAMETERS`` count as recognised and warn.</span>
+<span class="sd">        After :meth:`_apply_updates`, cubie treats any remaining names</span>
+<span class="sd">        from ``ALL_ALGORITHM_STEP_PARAMETERS`` as recognised and warns</span>
+<span class="sd">        unless ``silent`` is ``True``.</span>
 <span class="sd">        """</span>
         <span class="n">recognised</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_updates</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span>
 
@@ -1184,22 +1200,23 @@
 <div class="viewcode-block" id="BaseAlgorithmStep._apply_updates">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._apply_updates">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_apply_updates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">updates</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Apply the step settings and buffer locations.</span>
+<span class="w">        </span><span class="sd">"""Apply step setting updates and buffer location updates.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        updates</span>
-<span class="sd">            Setting names to new values.</span>
+<span class="sd">            Mapping of setting names to new values.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        set[str]</span>
-<span class="sd">            Names the settings and the buffer registry took.</span>
+<span class="sd">            Setting names accepted by the step settings and buffer</span>
+<span class="sd">            registry.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            A ``tableau`` or ``n_states`` other than this step's.</span>
+<span class="sd">            If ``updates`` changes ``tableau`` or ``n_states``.</span>
 <span class="sd">        """</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"tableau"</span><span class="p">,</span> <span class="s2">"n_states"</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">updates</span> <span class="ow">and</span> <span class="n">updates</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">!=</span> <span class="nb">getattr</span><span class="p">(</span>
@@ -1251,12 +1268,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_error</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""``n_states`` while the step writes an error estimate, else 0."""</span>
+<span class="w">        </span><span class="sd">"""Return ``n_states`` when writing error, else ``0``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_states</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">uses_error</span> <span class="k">else</span> <span class="mi">0</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">newton_solves_per_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the Newton solves one step runs."""</span>
+<span class="w">        </span><span class="sd">"""Return the number of Newton solves per step."""</span>
         <span class="k">return</span> <span class="mi">0</span>
 
     <span class="nd">@property</span>
@@ -1266,18 +1283,18 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">uses_direct_solver</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether the step solves its stages with a direct LU."""</span>
+<span class="w">        </span><span class="sd">"""Return whether the step uses a direct LU solver."""</span>
         <span class="k">return</span> <span class="kc">False</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">accumulates_output</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether the tableau accumulates its output over the stages."""</span>
+<span class="w">        </span><span class="sd">"""Return whether cubie accumulates the output across stages."""</span>
         <span class="n">tableau</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">tableau</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">tableau</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">tableau</span><span class="o">.</span><span class="n">accumulates_output</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">local_elements</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Elements the step's buffers would take with every one local."""</span>
+<span class="w">        </span><span class="sd">"""Return total buffer elements if all buffers are local."""</span>
         <span class="k">return</span> <span class="n">buffer_registry</span><span class="o">.</span><span class="n">declared_elements</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -1294,7 +1311,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">algorithm_defaults</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the family defaults overlaid with the tableau's."""</span>
+<span class="w">        </span><span class="sd">"""Return step defaults overlaid with any tableau defaults."""</span>
         <span class="n">merged</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_defaults</span><span class="o">.</span><span class="n">settings</span><span class="p">)</span>
         <span class="n">tableau</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">tableau</span>
         <span class="k">if</span> <span class="n">tableau</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -1322,7 +1339,7 @@
 <div class="viewcode-block" id="BaseAlgorithmStep.performance_defaults">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.performance_defaults">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">performance_defaults</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hardware</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the placements ``auto_performance`` sets for this step."""</span>
+<span class="w">        </span><span class="sd">"""Return buffer placements chosen by ``auto_performance``."""</span>
         <span class="k">return</span> <span class="p">{}</span></div>
 
 
@@ -1331,8 +1348,11 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">shared_keeps_occupancy</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">elements</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">fraction</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">hardware</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether ``elements`` shared per run plus the kernel's skew</span>
-<span class="sd">        keep ``1 / fraction`` of the register-limited threads."""</span>
+<span class="w">        </span><span class="sd">"""Return whether shared buffers keep occupancy.</span>
+
+<span class="sd">        Checks whether placing ``elements`` in shared memory keeps at</span>
+<span class="sd">        least ``1 / fraction`` of register-limited occupancy.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="n">hardware</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">hardware</span> <span class="o">=</span> <span class="n">device_hardware</span><span class="p">()</span>
         <span class="n">itemsize</span> <span class="o">=</span> <span class="n">np_dtype</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">itemsize</span>
@@ -1343,23 +1363,25 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">optimisation_candidates</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the setting combinations ``Solver.optimize`` times."""</span>
+<span class="w">        </span><span class="sd">"""Return setting combinations for ``Solver.optimize``."""</span>
         <span class="k">return</span> <span class="p">({},)</span>
 
     <span class="nd">@property</span>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">threads_per_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the number of CUDA threads cubie uses per state."""</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
     <span class="nd">@property</span>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_multistage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return whether the algorithm has more than one stage."""</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
     <span class="nd">@property</span>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_error_estimate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether the algorithm produces an embedded error estimate."""</span>
+<span class="w">        </span><span class="sd">"""Return whether the method has an embedded error estimate."""</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
     <span class="nd">@property</span>
@@ -1376,12 +1398,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">smooth_error</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether error smoothing compiles into the step."""</span>
+<span class="w">        </span><span class="sd">"""Return whether error smoothing is enabled for this step."""</span>
         <span class="k">return</span> <span class="kc">False</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">smoothed_error_weights</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np_ndarray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the tableau's smoothed weights while smoothing, else None."""</span>
+<span class="w">        </span><span class="sd">"""Return smoothed error weights when active, else ``None``."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">smooth_error</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span><span class="o">.</span><span class="n">smoothed_error_weights</span><span class="p">(</span>
@@ -1390,7 +1412,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">error_weights</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np_ndarray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the error weights in run precision; zeros when unused."""</span>
+<span class="w">        </span><span class="sd">"""Return error weights in run precision, or zeros if unused."""</span>
 
         <span class="n">tableau</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span>
         <span class="k">if</span> <span class="n">tableau</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1405,7 +1427,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">error_row</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the ``a`` row the step captures as its error solution."""</span>
+<span class="w">        </span><span class="sd">"""Return the ``a`` row matching ``b_hat``, else ``None``."""</span>
         <span class="n">tableau</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tableau</span>
         <span class="k">if</span> <span class="n">tableau</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">uses_error</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
@@ -1415,36 +1437,31 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">accumulates_error</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether the compiled step sums the error over stages."""</span>
+<span class="w">        </span><span class="sd">"""Return whether cubie sums error across stages."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">uses_error</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">error_row</span> <span class="ow">is</span> <span class="kc">None</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">tableau</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ButcherTableau</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the configured tableau; None on tableau-less steps."""</span>
+<span class="w">        </span><span class="sd">"""Return the configured tableau, or ``None`` if unset."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">tableau</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">first_same_as_last</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the first and last stages align.</span>
-
-<span class="sd">        Returns ``False`` when the algorithm is not tableau-based.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the first and last stages align."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">first_same_as_last</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">can_reuse_accepted_start</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when the accepted state seeds the next proposal.</span>
-
-<span class="sd">        Returns ``False`` when the algorithm is not tableau-based.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when stage 0 evaluates at step start."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">can_reuse_accepted_start</span>
 
     <span class="nd">@property</span>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_implicit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return whether the algorithm is implicit."""</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
     <span class="nd">@property</span>
@@ -1474,7 +1491,7 @@
 <div class="viewcode-block" id="BaseAlgorithmStep.copy">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.copy">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"BaseAlgorithmStep"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a new step with these settings and the helper factory."""</span>
+<span class="w">        </span><span class="sd">"""Return a copy with the same settings and helper factory."""</span>
         <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)(</span>
             <span class="n">tableau</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">tableau</span><span class="p">,</span>
             <span class="n">get_solver_helper_fn</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">get_solver_helper_fn</span><span class="p">,</span>
@@ -1494,13 +1511,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_solver_helper_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the helper factory used to build solver device functions.</span>
+<span class="w">        </span><span class="sd">"""Return the helper factory for solver device functions.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        Callable or None</span>
-<span class="sd">            Callable that yields device helpers for solver construction when</span>
-<span class="sd">            available.</span>
+<span class="sd">            Callable returning device helpers for solver construction,</span>
+<span class="sd">            or ``None``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">get_solver_helper_fn</span>
 
