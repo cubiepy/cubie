@@ -22,6 +22,7 @@ from numba_cuda_mlir import descriptor as _descriptor
 from numba_cuda_mlir import lowering_utilities
 from numba_cuda_mlir import mlir_compiler as _mlir_compiler
 from numba_cuda_mlir import mlir_lowering as _ml
+from numba_cuda_mlir import models as _models
 from numba_cuda_mlir.ast_transforms import (
     apply_ast_transforms,
 )
@@ -51,6 +52,9 @@ from numba_cuda_mlir.numba_cuda.core import (
     untyped_passes as _nb_untyped_passes,
 )
 from numba_cuda_mlir.numba_cuda import typing as _nb_typing
+from numba_cuda_mlir.numba_cuda.datamodel import (
+    models as _nb_datamodel_models,
+)
 from numba_cuda_mlir.numba_cuda.typing import templates as _nb_templates
 from numba_cuda_mlir.numba_cuda.typing.templates import signature
 from numba_cuda_mlir.typing import math as _tmath
@@ -82,8 +86,78 @@ apply_mixed_bool_number()
 
 
 # ------------------------------------------------------------------ #
-# fix-local-boolean-stack-slots                                      #
+# value-form-stack-slots                                             #
 # ------------------------------------------------------------------ #
+
+
+def _data_model_get_stack_slot_type(self):
+    return self.get_data_type()
+
+
+def _data_model_as_stack_slot(self, builder, value):
+    return self.as_data(builder, value)
+
+
+def _data_model_from_stack_slot(self, builder, value):
+    return self.from_data(builder, value)
+
+
+def _struct_model_init(self, dmm, fe_type, members):
+    super(_models.StructModel, self).__init__(dmm, fe_type)
+    if members:
+        self._fields, self._members = zip(*members)
+    else:
+        self._fields = self._members = ()
+    self._models = tuple([self._dmm.lookup(t) for t in self._members])
+    self._value_type = None
+    self._data_type = None
+    self._stack_slot_type = None
+    self.be_type = self.get_value_type()
+
+
+def _struct_model_get_stack_slot_type(self):
+    if self._stack_slot_type is None:
+        self._stack_slot_type = _models.llvm.StructType.get_literal(
+            [model.get_stack_slot_type() for model in self._models]
+        )
+    return self._stack_slot_type
+
+
+def _struct_model_from(self, methname, builder, value, in_type):
+    out = _models.llvm.UndefOp(self.get_value_type()).result
+    for i, model in enumerate(self._models):
+        field = _models.llvm.extractvalue(in_type.body[i], value, [i])
+        converted = getattr(model, methname)(builder, field)
+        out = _models.llvm.insertvalue(out, converted, [i])
+    return out
+
+
+def _struct_model_from_data(self, builder, value):
+    return self._from("from_data", builder, value, self.get_data_type())
+
+
+def _struct_model_as_stack_slot(self, builder, value):
+    return self._as(
+        "as_stack_slot", builder, value, self.get_stack_slot_type()
+    )
+
+
+def _struct_model_from_stack_slot(self, builder, value):
+    return self._from(
+        "from_stack_slot", builder, value, self.get_stack_slot_type()
+    )
+
+
+def _storage_primitive_model_get_stack_slot_type(self):
+    return self.get_value_type()
+
+
+def _storage_primitive_model_as_stack_slot(self, builder, value):
+    return lowering_utilities.convert(value, self.get_value_type())
+
+
+def _storage_primitive_model_from_stack_slot(self, builder, value):
+    return lowering_utilities.convert(value, self.get_value_type())
 
 
 def _allocate_stack_slot_for_type(self, var_type):
@@ -93,7 +167,7 @@ def _allocate_stack_slot_for_type(self, var_type):
             for elem_type in self._tuple_element_types(var_type)
         )
 
-    mlir_type = self.get_mlir_type(var_type)
+    mlir_type = self.get_stack_slot_type(var_type)
     if not _ml._is_valid_memref_element_type(mlir_type):
         return self.alloca(mlir_type, count=1)
 
@@ -101,6 +175,18 @@ def _allocate_stack_slot_for_type(self, var_type):
     return _ml.memref.alloca(
         memref=memref_type, dynamic_sizes=[], symbol_operands=[]
     )
+
+
+def _allocate_stack_slot(self, var_type):
+    if isinstance(var_type, types.UniTuple):
+        elem_mlir_type = self.get_stack_slot_type(var_type.dtype)
+        memref_type = _ml.ir.MemRefType.get(
+            shape=[var_type.count], element_type=elem_mlir_type
+        )
+        return _ml.memref.alloca(
+            memref=memref_type, dynamic_sizes=[], symbol_operands=[]
+        )
+    return self._allocate_stack_slot_for_type(var_type)
 
 
 def allocate_stack_space_for_vars_with_multiple_assigns(
@@ -112,39 +198,12 @@ def allocate_stack_space_for_vars_with_multiple_assigns(
             var_type = self.get_numba_type(var_name)
             if isinstance(var_type, types.NoneType):
                 continue
-            if isinstance(var_type, types.UniTuple):
-                elem_mlir_type = self.get_mlir_type(var_type.dtype)
-                memref_type = _ml.ir.MemRefType.get(
-                    shape=[var_type.count], element_type=elem_mlir_type
-                )
-                self.varmap[var_name] = _ml.memref.alloca(
-                    memref=memref_type, dynamic_sizes=[], symbol_operands=[]
-                )
-                continue
-            if isinstance(var_type, types.BaseTuple):
-                self.varmap[var_name] = self._allocate_stack_slot_for_type(
-                    var_type
-                )
-                continue
-            mlir_type = self.get_mlir_type(var_type)
-
-            if not _ml._is_valid_memref_element_type(mlir_type):
-                self.varmap[var_name] = self.alloca(mlir_type, count=1)
-                _ml.trace(
-                    f"Allocated LLVM stack space for "
-                    f"{type(var_type).__name__} "
-                    f"variable {var_name} (mlir type {mlir_type})"
-                )
-            else:
-                memref_type = _ml.ir.MemRefType.get(
-                    shape=[1], element_type=mlir_type
-                )
-                self.varmap[var_name] = _ml.memref.alloca(
-                    memref=memref_type, dynamic_sizes=[], symbol_operands=[]
-                )
-                self._tag_alloca_for_deferred_dbg_declare(
-                    var_name, self.varmap[var_name]
-                )
+            slot = self._allocate_stack_slot(var_type)
+            self.varmap[var_name] = slot
+            if not isinstance(slot, tuple) and isinstance(
+                slot.type, _ml.MemRefType
+            ):
+                self._tag_alloca_for_deferred_dbg_declare(var_name, slot)
     if (
         self._debug_full
         and self._di_builder is not None
@@ -153,7 +212,33 @@ def allocate_stack_space_for_vars_with_multiple_assigns(
         self._allocate_poly_dbg_slots()
 
 
+def _decref_stack_slot(self, var_type, slot):
+    if isinstance(var_type, types.BaseTuple):
+        assert isinstance(slot, tuple)
+        for elem_type, elem_slot in zip(
+            self._tuple_element_types(var_type), slot
+        ):
+            if self.nrt.type_has_nrt_meminfo(elem_type):
+                self._decref_stack_slot(elem_type, elem_slot)
+        return
+
+    self.decref(var_type, self._load_stack_slot(var_type, slot))
+    null = _ml.llvm.mlir_zero(res=self.get_stack_slot_type(var_type))
+    self._write_stack_slot(slot, null)
+
+
 def _load_stack_slot(self, var_type, slot):
+    # UniTuple multi-assign uses a packed memref; heterogeneous
+    # BaseTuple multi-assign uses per-element stack slots.
+    if isinstance(var_type, types.UniTuple) and not isinstance(slot, tuple):
+        return tuple(
+            self.from_stack_slot(
+                var_type.dtype,
+                _ml.memref.load(memref=slot, indices=[_ml.index_of(i)]),
+            )
+            for i in range(var_type.count)
+        )
+
     if isinstance(var_type, types.BaseTuple):
         assert isinstance(slot, tuple)
         return tuple(
@@ -169,10 +254,11 @@ def _load_stack_slot(self, var_type, slot):
         _ml.trace("index=%s", index)
         loadOp = _ml.memref.load(memref=slot, indices=[index])
         _ml.trace("loadOp=%s", loadOp)
-        return loadOp
+        return self.from_stack_slot(var_type, loadOp)
 
     _ml.trace("Loading %s from LLVM stack slot", type(var_type).__name__)
-    return _ml.llvm.load(res=self.get_mlir_type(var_type), addr=slot)
+    stored = _ml.llvm.load(res=self.get_stack_slot_type(var_type), addr=slot)
+    return self.from_stack_slot(var_type, stored)
 
 
 def _load_var(self, var):
@@ -195,19 +281,7 @@ def _load_var(self, var):
         # if variable is stack allocated (multiple assigned),
         # load the variable from stack
         var_type = self.get_numba_type(var.name)
-        slot = self.varmap[var.name]
-
-        # UniTuple multi-assign uses a packed memref; heterogeneous
-        # BaseTuple multi-assign uses per-element stack slots.
-        if isinstance(var_type, types.UniTuple) and not isinstance(
-            slot, tuple
-        ):
-            return tuple(
-                _ml.memref.load(memref=slot, indices=[_ml.index_of(i)])
-                for i in range(var_type.count)
-            )
-
-        return self._load_stack_slot(var_type, slot)
+        return self._load_stack_slot(var_type, self.varmap[var.name])
     elif var.name in self._debug_forced_alloca:
         # variable forced to memref.alloca for debug info.
         return _ml.memref.load(
@@ -221,6 +295,17 @@ def _load_var(self, var):
 
 
 def _store_stack_slot(self, var_type, slot, value):
+    # UniTuple multi-assign uses a packed memref; heterogeneous
+    # BaseTuple multi-assign uses per-element stack slots.
+    if isinstance(var_type, types.UniTuple) and not isinstance(slot, tuple):
+        assert isinstance(value, (tuple, list))
+        for i, elem in enumerate(value):
+            stored = self.as_stack_slot(var_type.dtype, elem)
+            _ml.memref.store(
+                value=stored, memref=slot, indices=[_ml.index_of(i)]
+            )
+        return
+
     if isinstance(var_type, types.BaseTuple):
         assert isinstance(slot, tuple)
         assert isinstance(value, (tuple, list))
@@ -238,17 +323,24 @@ def _store_stack_slot(self, var_type, slot, value):
     if self.nrt.type_has_nrt_meminfo(var_type) and isinstance(
         value, _ml.ir.Value
     ):
-        if isinstance(slot.type, _ml.MemRefType):
-            old = _ml.memref.load(memref=slot, indices=[_ml.index_of(0)])
-        else:
-            old = _ml.llvm.load(res=self.get_mlir_type(var_type), addr=slot)
-        self.decref(var_type, old)
+        self.decref(var_type, self._load_stack_slot(var_type, slot))
 
+    stored_value = (
+        self.as_stack_slot(var_type, value)
+        if isinstance(value, (_ml.ir.Value, _ml.RangeObject))
+        else value
+    )
+    self._write_stack_slot(slot, stored_value)
+
+
+def _write_stack_slot(self, slot, stored_value):
     if isinstance(slot.type, _ml.MemRefType):
-        _ml.memref.store(value=value, memref=slot, indices=[_ml.index_of(0)])
+        _ml.memref.store(
+            value=stored_value, memref=slot, indices=[_ml.index_of(0)]
+        )
     else:
-        _ml.trace("Storing %s to LLVM stack slot", type(var_type).__name__)
-        _ml.llvm.store(value=value, addr=slot)
+        _ml.trace("Storing to LLVM stack slot")
+        _ml.llvm.store(value=stored_value, addr=slot)
 
 
 def store_var(self, var, value):
@@ -271,22 +363,8 @@ def store_var(self, var, value):
             f"Stack allocated var {var.name} not found in varmap."
         )
 
-        slot = self.varmap[var.name]
         var_type = self.get_numba_type(var.name)
-
-        # UniTuple multi-assign uses a packed memref; heterogeneous
-        # BaseTuple multi-assign uses per-element stack slots.
-        if isinstance(var_type, types.UniTuple) and not isinstance(
-            slot, tuple
-        ):
-            assert isinstance(value, (tuple, list))
-            for i, elem in enumerate(value):
-                _ml.memref.store(
-                    value=elem, memref=slot, indices=[_ml.index_of(i)]
-                )
-            return
-
-        self._store_stack_slot(var_type, slot, value)
+        self._store_stack_slot(var_type, self.varmap[var.name], value)
     else:
         # the value can be safely stored in register,
         # register the value in varmap
@@ -323,20 +401,58 @@ def store_var(self, var, value):
     self._emit_dbg_value(var.name, value)
 
 
-def apply_fix_local_boolean_stack_slots() -> None:
-    """Keep multiply-assigned compiler locals in their value types."""
+def _lower_get_stack_slot_type(self, ty):
+    return self._lookup_model(ty).get_stack_slot_type()
+
+
+def _lower_as_stack_slot(self, ty, value):
+    return self._lookup_model(ty).as_stack_slot(self, value)
+
+
+def _lower_from_stack_slot(self, ty, value):
+    return self._lookup_model(ty).from_stack_slot(self, value)
+
+
+def apply_value_form_stack_slots() -> None:
+    """Keep multiply-assigned locals in their value form on the stack."""
+    data_model = _nb_datamodel_models.DataModel
+    data_model.get_stack_slot_type = _data_model_get_stack_slot_type
+    data_model.as_stack_slot = _data_model_as_stack_slot
+    data_model.from_stack_slot = _data_model_from_stack_slot
+
+    struct_model = _models.StructModel
+    struct_model.__init__ = _struct_model_init
+    struct_model.get_stack_slot_type = _struct_model_get_stack_slot_type
+    struct_model._from = _struct_model_from
+    struct_model.from_data = _struct_model_from_data
+    struct_model.as_stack_slot = _struct_model_as_stack_slot
+    struct_model.from_stack_slot = _struct_model_from_stack_slot
+
+    storage_model = _models.StoragePrimitiveModel
+    storage_model.get_stack_slot_type = (
+        _storage_primitive_model_get_stack_slot_type
+    )
+    storage_model.as_stack_slot = _storage_primitive_model_as_stack_slot
+    storage_model.from_stack_slot = _storage_primitive_model_from_stack_slot
+
     lower_class = _ml.MLIRLower
     lower_class._allocate_stack_slot_for_type = _allocate_stack_slot_for_type
+    lower_class._allocate_stack_slot = _allocate_stack_slot
     lower_class.allocate_stack_space_for_vars_with_multiple_assigns = (
         allocate_stack_space_for_vars_with_multiple_assigns
     )
+    lower_class._decref_stack_slot = _decref_stack_slot
     lower_class._load_stack_slot = _load_stack_slot
     lower_class._load_var = _load_var
     lower_class._store_stack_slot = _store_stack_slot
+    lower_class._write_stack_slot = _write_stack_slot
     lower_class.store_var = store_var
+    lower_class.get_stack_slot_type = _lower_get_stack_slot_type
+    lower_class.as_stack_slot = _lower_as_stack_slot
+    lower_class.from_stack_slot = _lower_from_stack_slot
 
 
-apply_fix_local_boolean_stack_slots()
+apply_value_form_stack_slots()
 
 
 # ------------------------------------------------------------------ #
@@ -1908,37 +2024,57 @@ def _binary_math_generic(return_type_fn):
 
 
 def _get_range_object(builder, args, int_type):
-    """Load the range bounds converted to the range's resolved integer
-    type."""
+    """Load the range bounds, creating a missing start or step in the
+    range's integer type."""
     int_of = _lbuiltins.int_of
     int_mlir_type = builder.get_mlir_type(int_type)
-
-    def bound(var):
-        signed = _lbuiltins.get_conversion_signedness(
-            builder.get_numba_type(var.name), int_type
-        )
-        return int_of(builder.load_var(var), ty=int_mlir_type, signed=signed)
-
     match args:
         case [stop]:
             return (
                 int_of(0, ty=int_mlir_type),
-                bound(stop),
+                builder.load_var(stop),
                 int_of(1, ty=int_mlir_type),
             )
         case [start, stop]:
-            return bound(start), bound(stop), int_of(1, ty=int_mlir_type)
+            return (
+                builder.load_var(start),
+                builder.load_var(stop),
+                int_of(1, ty=int_mlir_type),
+            )
         case [start, stop, step]:
-            return bound(start), bound(stop), bound(step)
+            return (
+                builder.load_var(start),
+                builder.load_var(stop),
+                builder.load_var(step),
+            )
         case _:
             raise ValueError(f"Invalid arguments for range: {args}")
 
 
 def lower_range(builder, target, args, kwargs):
-    int_type = builder.get_numba_type(target.name).dtype
-    start, stop, step = _get_range_object(builder, args, int_type)
-    ro = _lbuiltins.RangeObject(builder, start, stop, step)
-    builder.store_var(target, ro)
+    dtype = builder.get_numba_type(target.name).dtype
+    start, stop, step = _get_range_object(builder, args, dtype)
+    element_type = builder.get_mlir_type(dtype)
+    source_types = [builder.get_numba_type(arg.name) for arg in args]
+    if len(args) == 1:
+        source_types = [dtype, source_types[0], dtype]
+    elif len(args) == 2:
+        source_types.append(dtype)
+    start, stop, step = (
+        _lbuiltins.convert(
+            value,
+            element_type,
+            signed=_lbuiltins.get_conversion_signedness(source_type, dtype),
+        )
+        for value, source_type in zip(
+            (start, stop, step), source_types, strict=True
+        )
+    )
+    with builder.checked_range_step_context(step):
+        ro = _lbuiltins.RangeObject(
+            builder, start, stop, step, signed=dtype.signed
+        )
+        builder.store_var(target, ro)
 
 
 def _ensure_float(value, source_type=None):
