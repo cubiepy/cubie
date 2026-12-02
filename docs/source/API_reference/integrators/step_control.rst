@@ -45,40 +45,77 @@ control (``"gustafsson"``).
 Controller interfaces
 ---------------------
 
-* :doc:`get_controller <step_control/get_controller>` -- factory function that resolves a controller from settings.
-* :doc:`BaseStepController <step_control/base_step_controller>` -- abstract base class shared by all step controllers.
-* :doc:`ControllerCache <step_control/controller_cache>` -- container for a compiled controller device function and its settings.
-* :doc:`BaseAdaptiveStepController <step_control/base_adaptive_step_controller>` -- abstract base class for adaptive step controllers.
-* :doc:`FixedStepController <step_control/fixed_step_controller>` -- controller that advances at a constant step size.
-* :doc:`AdaptiveIController <step_control/adaptive_i_controller>` -- integral adaptive step controller.
-* :doc:`AdaptivePIController <step_control/adaptive_pi_controller>` -- proportional--integral adaptive step controller.
-* :doc:`AdaptivePIDController <step_control/adaptive_pid_controller>` -- proportional--integral--derivative adaptive step controller.
-* :doc:`GustafssonController <step_control/gustafsson_controller>` -- Gustafsson predictive step controller.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`get_controller <step_control/get_controller>`
+     - Factory function for building a step controller from settings.
+   * - :doc:`BaseStepController <step_control/base_step_controller>`
+     - Abstract base class shared by all step controllers.
+   * - :doc:`ControllerCache <step_control/controller_cache>`
+     - Container holding a compiled controller device function and its
+       settings.
+   * - :doc:`BaseAdaptiveStepController <step_control/base_adaptive_step_controller>`
+     - Abstract base class for adaptive step controllers.
+   * - :doc:`FixedStepController <step_control/fixed_step_controller>`
+     - Fixed-step controller for integrating at a constant step size.
+   * - :doc:`AdaptiveIController <step_control/adaptive_i_controller>`
+     - Integral adaptive step controller.
+   * - :doc:`AdaptivePIController <step_control/adaptive_pi_controller>`
+     - Proportional--integral adaptive step controller.
+   * - :doc:`AdaptivePIDController <step_control/adaptive_pid_controller>`
+     - Proportional--integral--derivative adaptive step controller.
+   * - :doc:`GustafssonController <step_control/gustafsson_controller>`
+     - Gustafsson predictive adaptive step controller.
 
 Configuration objects
 ---------------------
 
-* :doc:`BaseStepControllerConfig <step_control/base_step_controller_config>` -- base configuration shared by all step controllers.
-* :doc:`AdaptiveStepControlConfig <step_control/adaptive_step_control_config>` -- shared configuration for adaptive controllers.
-* :doc:`FixedStepControlConfig <step_control/fixed_step_control_config>` -- configuration for fixed-step control.
-* :doc:`IStepControlConfig <step_control/i_step_control_config>` -- configuration for integral control.
-* :doc:`PIStepControlConfig <step_control/pi_step_control_config>` -- configuration for proportional--integral control.
-* :doc:`PIDStepControlConfig <step_control/pid_step_control_config>` -- configuration for proportional--integral--derivative control.
-* :doc:`GustafssonStepControlConfig <step_control/gustafsson_step_control_config>` -- configuration for Gustafsson predictive control.
-* :doc:`Filter and gain helpers <step_control/filter_and_gain_helpers>` -- filter-coefficient presets and gain-resolution helpers.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
 
-Filter-coefficient presets
---------------------------
+   * - Page
+     - Description
+   * - :doc:`BaseStepControllerConfig <step_control/base_step_controller_config>`
+     - Base configuration shared by all step controllers.
+   * - :doc:`AdaptiveStepControlConfig <step_control/adaptive_step_control_config>`
+     - Shared configuration for adaptive controllers.
+   * - :doc:`FixedStepControlConfig <step_control/fixed_step_control_config>`
+     - Configuration for fixed-step control.
+   * - :doc:`IStepControlConfig <step_control/i_step_control_config>`
+     - Configuration for integral control.
+   * - :doc:`PIStepControlConfig <step_control/pi_step_control_config>`
+     - Configuration for proportional--integral control.
+   * - :doc:`PIDStepControlConfig <step_control/pid_step_control_config>`
+     - Configuration for proportional--integral--derivative control.
+   * - :doc:`GustafssonStepControlConfig <step_control/gustafsson_step_control_config>`
+     - Configuration for Gustafsson predictive control.
+   * - :doc:`Filter and gain helpers <step_control/filter_and_gain_helpers>`
+     - Filter-coefficient presets and gain-resolution helpers.
 
-For the ``"i"``, ``"pi"`` and ``"pid"`` controllers, you can pass either
-a preset name from the table below or a ``(beta1, beta2, beta3)`` tuple
-as ``filter_coefficients`` to :class:`~cubie.batchsolving.solver.Solver`
-or :func:`~cubie.batchsolving.solver.solve_ivp`. Cubie converts the
+Controller gains and filter presets
+-----------------------------------
+
+For the ``"i"``, ``"pi"`` and ``"pid"`` controllers, you normally tune
+how cubie adjusts the step size by passing ``integral_gain``,
+``proportional_gain`` and ``derivative_gain`` directly to
+:class:`~cubie.batchsolving.solver.Solver` or
+:func:`~cubie.batchsolving.solver.solve_ivp`. For each gain, you can
+pass a float or a callable of algorithm order, and cubie divides each
+gain by ``order + 1`` when compiling the controller.
+
+If you want one of the standard digital-filter presets from Söderlind
+and Wang (as in
+`OrdinaryDiffEq.jl <https://github.com/SciML/OrdinaryDiffEq.jl>`_), or
+you already have filter exponents ``(beta1, beta2, beta3)``, you can
+pass a preset name from the table below or a ``(beta1, beta2, beta3)``
+tuple as ``filter_coefficients`` instead. Cubie converts those
 exponents into ``integral_gain``, ``proportional_gain`` and
-``derivative_gain``, and divides them by ``order + 1`` when compiling
-the controller. These presets match the standard digital-filter
-controllers of Söderlind and Wang used in
-`OrdinaryDiffEq.jl <https://github.com/SciML/OrdinaryDiffEq.jl>`_.
+``derivative_gain`` before dividing by ``order + 1``.
 
 .. list-table::
    :header-rows: 1
