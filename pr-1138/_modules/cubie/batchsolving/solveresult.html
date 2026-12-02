@@ -93,9 +93,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -289,8 +291,8 @@
 <span class="sd">Ownership</span>
 <span class="sd">---------</span>
 <span class="sd">A :class:`SolveResult` takes ownership of the host buffers the solve</span>
-<span class="sd">wrote — nothing is copied. Keep the result object alive for as long as</span>
-<span class="sd">its data is needed: once it is garbage collected, the solver reuses</span>
+<span class="sd">wrote — nothing is copied. You must keep the result object alive for as</span>
+<span class="sd">long as its data is needed: once it is garbage collected, cubie reuses</span>
 <span class="sd">the buffers on its next run. Arrays extracted from a result are only</span>
 <span class="sd">valid while the result lives. Disk-backed (spilled) results release</span>
 <span class="sd">their files on :meth:`SolveResult.close`, on context-manager exit, or</span>
@@ -561,7 +563,7 @@
 <span class="sd">    stride_order</span>
 <span class="sd">        Order of axes in the host arrays.</span>
 <span class="sd">    save_time</span>
-<span class="sd">        Whether the state buffer carries a trailing time column.</span>
+<span class="sd">        Whether the state buffer includes a trailing time column.</span>
 <span class="sd">    memory_manager</span>
 <span class="sd">        Manager used to release disk-backed buffers.</span>
 <span class="sd">    """</span>
@@ -1209,6 +1211,8 @@
 
 
 
+<div class="viewcode-block" id="DeviceSolveResult">
+<a class="viewcode-back" href="../../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.DeviceSolveResult">[docs]</a>
 <span class="nd">@define</span><span class="p">(</span><span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">DeviceSolveResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Device-array handles to one solve's output buffers.</span>
@@ -1301,6 +1305,8 @@
         <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">dict</span><span class="p">),</span>
     <span class="p">)</span>
 
+<div class="viewcode-block" id="DeviceSolveResult.from_solver">
+<a class="viewcode-back" href="../../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.DeviceSolveResult.from_solver">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_solver</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">solver</span><span class="p">:</span> <span class="s2">"Solver"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"DeviceSolveResult"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a :class:`DeviceSolveResult` from the solver's buffers.</span>
@@ -1330,7 +1336,8 @@
             <span class="n">save_time</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">save_time</span><span class="p">),</span>
             <span class="n">parameter_legend</span><span class="o">=</span><span class="n">solver</span><span class="o">.</span><span class="n">parameter_legend</span><span class="p">,</span>
             <span class="n">fixed_parameter_values</span><span class="o">=</span><span class="n">solver</span><span class="o">.</span><span class="n">fixed_parameter_values</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="p">)</span></div>
+
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">DeviceNDArrayBase</span><span class="p">]:</span>
@@ -1380,8 +1387,9 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_time</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether the state buffer carries a trailing time column."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_time</span>
+<span class="w">        </span><span class="sd">"""Whether the state buffer includes a trailing time column."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_time</span></div>
+
 </pre></div>
 
            </div>

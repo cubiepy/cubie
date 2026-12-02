@@ -21,7 +21,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="BatchSolverConfig" href="batch_solver_config.html" />
+    <link rel="next" title="BatchInputHandler" href="batch_input_handler.html" />
     <link rel="prev" title="Optimisation" href="optimize.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/pr-1138/_static/version_switcher.js" data-version="pr-1138" data-versions="/cubie/versions.json" defer></script>
@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="optimize.html">Optimisation</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="system_interface.html">SystemInterface</a></li>
@@ -418,7 +420,7 @@ candidate; keep the counts for <code class="xref py py-meth docutils literal not
 <dd><p>Time every candidate on the staged batch, forward then back.</p>
 <p>Every candidate solves <code class="xref py py-data docutils literal notranslate"><span class="pre">SOLVES_PER_ROUND</span></code> times in each of
 <code class="xref py py-data docutils literal notranslate"><span class="pre">ROUNDS</span></code> rounds; the second round reverses the order. A
-rejected or failing candidate carries the error and no times.</p>
+rejected or failing candidate records its error and no times.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -447,8 +449,10 @@ rejected or failing candidate carries the error and no times.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name shown in reports.</p></li>
 <li><p><strong>settings</strong> (<em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Any</em><em>]</em>) – Solver settings applied through <code class="docutils literal notranslate"><span class="pre">Solver.update</span></code>.</p></li>
-<li><p><strong>blocksize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Threads per block of the launch; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the solver’s.</p></li>
-<li><p><strong>resident_blocks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Blocks per SM held resident; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the solver’s.</p></li>
+<li><p><strong>blocksize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Threads per block for the launch; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the solver’s
+block size.</p></li>
+<li><p><strong>resident_blocks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Blocks per SM held resident; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the solver’s
+residency.</p></li>
 </ul>
 </dd>
 </dl>
@@ -554,7 +558,7 @@ rejected or failing candidate carries the error and no times.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="optimize.html" class="btn btn-neutral float-left" title="Optimisation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="batch_solver_config.html" class="btn btn-neutral float-right" title="BatchSolverConfig" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="batch_input_handler.html" class="btn btn-neutral float-right" title="BatchInputHandler" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

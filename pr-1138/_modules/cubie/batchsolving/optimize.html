@@ -93,9 +93,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -362,7 +364,8 @@
 <span class="sd">    blocksize</span>
 <span class="sd">        Threads per block; ``None`` for a rejected candidate.</span>
 <span class="sd">    resident_blocks</span>
-<span class="sd">        Blocks per SM held resident; ``None`` = the default residency.</span>
+<span class="sd">        Blocks per SM held resident; ``None`` uses the default</span>
+<span class="sd">        residency.</span>
 <span class="sd">    blocks_per_sm</span>
 <span class="sd">        Resident blocks per SM the driver reported.</span>
 <span class="sd">    times_ms</span>
@@ -459,7 +462,8 @@
 <span class="sd">        Fastest launch of the top success tier, or ``None`` when</span>
 <span class="sd">        nothing was timed.</span>
 <span class="sd">    applied_settings</span>
-<span class="sd">        Settings applied to the calling solver, empty when none.</span>
+<span class="sd">        Settings applied to the calling solver, or an empty dict when</span>
+<span class="sd">        nothing was applied.</span>
 <span class="sd">    runs</span>
 <span class="sd">        Trajectories each timed solve integrated.</span>
 <span class="sd">    duration</span>
@@ -510,6 +514,8 @@
 
 
 
+<div class="viewcode-block" id="resident_blocks_within_l2">
+<a class="viewcode-back" href="../../../API_reference/batchsolving/optimize.html#cubie.batchsolving.optimize.resident_blocks_within_l2">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">resident_blocks_within_l2</span><span class="p">(</span>
     <span class="n">frame</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">blocksize</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">natural</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">hardware</span><span class="p">:</span> <span class="n">DeviceHardware</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -547,7 +553,8 @@
         <span class="n">blocks</span> <span class="o">-=</span> <span class="mi">1</span>
     <span class="k">if</span> <span class="n">footprint</span> <span class="o">*</span> <span class="n">blocks</span> <span class="o">&gt;</span> <span class="n">budget</span><span class="p">(</span><span class="n">blocks</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">natural</span>
-    <span class="k">return</span> <span class="n">blocks</span>
+    <span class="k">return</span> <span class="n">blocks</span></div>
+
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_multiprocessors_filled</span><span class="p">(</span>
@@ -560,7 +567,7 @@
 <span class="sd">    blocksize</span>
 <span class="sd">        Threads per block.</span>
 <span class="sd">    runs</span>
-<span class="sd">        Runs in the launch; pass ``None`` to count every SM.</span>
+<span class="sd">        Runs in the launch; ``None`` counts every SM.</span>
 <span class="sd">    hardware</span>
 <span class="sd">        The device's SM count.</span>
 <span class="sd">    """</span>
@@ -570,6 +577,8 @@
     <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">multiprocessors</span><span class="p">,</span> <span class="o">-</span><span class="p">(</span><span class="o">-</span><span class="n">runs</span> <span class="o">//</span> <span class="n">blocksize</span><span class="p">))</span>
 
 
+<div class="viewcode-block" id="default_launch">
+<a class="viewcode-back" href="../../../API_reference/batchsolving/optimize.html#cubie.batchsolving.optimize.default_launch">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">default_launch</span><span class="p">(</span>
     <span class="n">shapes</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
     <span class="n">frame</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
@@ -596,7 +605,7 @@
 <span class="sd">    hardware</span>
 <span class="sd">        The device's L2 size, SM count and instruction cache.</span>
 <span class="sd">    runs</span>
-<span class="sd">        Runs in the launch; pass ``None`` to count every SM as filled.</span>
+<span class="sd">        Runs in the launch; ``None`` counts every SM as filled.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -638,7 +647,8 @@
     <span class="c1"># which also fills the most SMs.</span>
     <span class="k">return</span> <span class="nb">min</span><span class="p">(</span>
         <span class="n">launches</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">launch</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">launch</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">launch</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">launch</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-    <span class="p">)</span>
+    <span class="p">)</span></div>
+
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">launch_blocksizes</span><span class="p">(</span>

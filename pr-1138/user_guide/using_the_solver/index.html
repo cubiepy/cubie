@@ -96,9 +96,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/calibration.html">Calibration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
@@ -273,14 +275,14 @@
   <section id="using-the-solver">
 <h1>Using the solver<a class="headerlink" href="#using-the-solver" title="Link to this heading"></a></h1>
 <p>Once you have defined an ODE system (see
-<a class="reference internal" href="../defining_systems/index.html"><span class="doc">Defining systems</span></a>), CuBIE provides two ways to
+<a class="reference internal" href="../defining_systems/index.html"><span class="doc">Defining systems</span></a>), cubie gives you two ways to
 solve it: the convenience function
 <a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> and the reusable
 <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> class.</p>
 <p>Cubie can build the batches you want to solve over (see <a class="reference internal" href="inputs.html"><span class="doc">Batch Inputs</span></a>),
-and provides results in a number of formats (see <a class="reference internal" href="results.html"><span class="doc">Working with Results</span></a>). You’ll
-usually want to modify the timing parameters to suit your integration (see
-<a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a>), and you can set every other option of the solver (see
+and returns results in several formats (see <a class="reference internal" href="results.html"><span class="doc">Working with Results</span></a>). You’ll
+usually want to adjust the timing parameters to suit your integration (see
+<a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a>), and you can configure every other solver option too (see
 <a class="reference internal" href="configuration.html"><span class="doc">Solver Options</span></a>).</p>
 <div class="toctree-wrapper compound">
 <ul>
