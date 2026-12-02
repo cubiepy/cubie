@@ -162,7 +162,7 @@ class RunParams:
 
     duration: float = field(validator=getype_validator(float, 0.0))
     warmup: float = field(validator=getype_validator(float, 0.0))
-    t0: float = field(validator=getype_validator(float, 0.0))
+    t0: float = field(validator=getype_validator(float, float("-inf")))
     runs: int = field(validator=getype_validator(int, 1))
     num_chunks: int = field(
         default=1, repr=False, validator=getype_validator(int, 1)

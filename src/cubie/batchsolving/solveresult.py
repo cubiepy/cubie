@@ -658,18 +658,31 @@ class SolveResult:
         ndim = len(self._stride_order)
         time_dfs = []
         summaries_dfs = []
+        any_time_domain = (
+            self.active_outputs.state or self.active_outputs.observables
+        ) and self.time_domain_array.size > 0
         any_summaries = (
             self.active_outputs.state_summaries
             or self.active_outputs.observable_summaries
-        )
+        ) and self.summaries_array.size > 0
 
-        n_runs = self.time_domain_array.shape[run_index] if ndim == 3 else 1
+        if ndim != 3:
+            n_runs = 1
+        elif any_time_domain:
+            n_runs = self.time_domain_array.shape[run_index]
+        elif any_summaries:
+            n_runs = self.summaries_array.shape[run_index]
+        elif self.status_codes is not None and self.status_codes.size > 0:
+            n_runs = self.status_codes.shape[0]
+        else:
+            n_runs = 0
+
         time_headings = list(self.time_domain_legend.values())
         summary_headings = list(self.summaries_legend.values())
 
         # Resolve time index once (use first run's time for multi-run)
         time_index = None
-        if self.time is not None and self.time.size > 0:
+        if any_time_domain and self.time is not None and self.time.size > 0:
             # time is (n_saves, n_runs); every run shares the save
             # schedule, so the first run's samples index the frame.
             time_index = np_array(self.time[:, 0], copy=True, subok=False)
@@ -679,20 +692,23 @@ class SolveResult:
                 slice(run, run + 1, None), run_index, ndim
             )
 
-            singlerun_array = np_array(
-                np_squeeze(
-                    self.time_domain_array[run_slice], axis=run_index
-                ),
-                copy=True,
-                subok=False,
-            )
-            df = pd.DataFrame(singlerun_array, columns=time_headings)
+            if any_time_domain:
+                singlerun_array = np_array(
+                    np_squeeze(
+                        self.time_domain_array[run_slice], axis=run_index
+                    ),
+                    copy=True,
+                    subok=False,
+                )
+                df = pd.DataFrame(singlerun_array, columns=time_headings)
 
-            # Create MultiIndex columns with run number as first level
-            df.columns = pd.MultiIndex.from_product(
-                [[f"run_{run}"], df.columns]
-            )
-            time_dfs.append(df)
+                # Create MultiIndex columns with run number as first level
+                df.columns = pd.MultiIndex.from_product(
+                    [[f"run_{run}"], df.columns]
+                )
+                time_dfs.append(df)
+            else:
+                time_dfs.append(pd.DataFrame())
 
             if any_summaries:
                 singlerun_array = np_array(
@@ -703,15 +719,21 @@ class SolveResult:
                     subok=False,
                 )
                 df = pd.DataFrame(singlerun_array, columns=summary_headings)
-                summaries_dfs.append(df)
                 df.columns = pd.MultiIndex.from_product(
                     [[f"run_{run}"], df.columns]
                 )
+                summaries_dfs.append(df)
             else:
                 summaries_dfs.append(pd.DataFrame())
 
-        time_domain_df = pd.concat(time_dfs, axis=1)
-        summaries_df = pd.concat(summaries_dfs, axis=1)
+        time_domain_df = (
+            pd.concat(time_dfs, axis=1) if time_dfs else pd.DataFrame()
+        )
+        summaries_df = (
+            pd.concat(summaries_dfs, axis=1)
+            if summaries_dfs
+            else pd.DataFrame()
+        )
 
         # Set time index after concat to avoid reindexing errors from
         # float32 duplicate values during alignment
@@ -795,17 +817,51 @@ class SolveResult:
 
         return arrays
 
+    def _summarised_variable_legend(
+        self, indices_per_var: int
+    ) -> dict[int, str]:
+        """Return the variable legend for per-summary arrays."""
+        if self.solve_settings is not None:
+            labels = []
+            if (
+                self._active_outputs.state_summaries
+                and self.solve_settings.summarised_states
+            ):
+                labels.extend(self.solve_settings.summarised_states)
+            if (
+                self._active_outputs.observable_summaries
+                and self.solve_settings.summarised_observables
+            ):
+                labels.extend(self.solve_settings.summarised_observables)
+            if labels:
+                return dict(enumerate(labels))
+
+        if not self.summaries_legend or not self._singlevar_summary_legend:
+            return {}
+
+        first_offset, first_metric = next(
+            iter(self._singlevar_summary_legend.items())
+        )
+        suffix = f" {first_metric}"
+        legend = {}
+        for var_idx, legend_idx in enumerate(
+            range(first_offset, len(self.summaries_legend), indices_per_var)
+        ):
+            entry = self.summaries_legend.get(legend_idx)
+            if entry is not None:
+                legend[var_idx] = entry.removesuffix(suffix)
+        return legend
+
     @property
-    def per_summary_arrays(self) -> dict[str, NDArray]:
-        """
-        Split summaries_array into separate arrays keyed by summary type.
+    def per_summary_arrays(self) -> dict[str, Any]:
+        """Split summaries_array into separate arrays by summary metric.
 
         Returns
         -------
-        dict[str, NDArray]
-            Dictionary where each key is a summary type and the value is the
-            corresponding NumPy array. The dictionary also includes a key
-            'summary_legend' mapping to the variable legend.
+        dict[str, Any]
+            Mapping from each summary metric name to its NumPy array,
+            plus ``"summary_legend"`` mapping each variable index to its
+            summarised variable label.
         """
         if (
             self._active_outputs.state_summaries is False
@@ -815,10 +871,9 @@ class SolveResult:
 
         variable_index = self._stride_order.index("variable")
 
-        # Split summaries_array by type
-        variable_legend = self.time_domain_legend
         singlevar_legend = self._singlevar_summary_legend
         indices_per_var = np_amax([k for k in singlevar_legend.keys()]) + 1
+        variable_legend = self._summarised_variable_legend(indices_per_var)
         per_summary_arrays = {}
 
         for offset, label in singlevar_legend.items():

@@ -714,6 +714,40 @@ class TestSummaryOnlyRegression:
         assert "extrema_2" not in per_summary
         assert np.all(per_summary["max"] >= per_summary["min"])
 
+    def test_summary_only_solve_as_pandas(self, solved_summary_only_solver):
+        """Return an empty time-domain frame and full summaries frame."""
+        result = SolveResult.from_solver(solved_summary_only_solver)
+        pandas_dict = result.as_pandas
+        n_runs = solved_summary_only_solver.num_runs
+
+        time_df = pandas_dict["time_domain"]
+        summaries_df = pandas_dict["summaries"]
+        assert isinstance(time_df, pd.DataFrame)
+        assert time_df.empty
+        assert isinstance(summaries_df, pd.DataFrame)
+        assert isinstance(summaries_df.columns, pd.MultiIndex)
+        run_levels = list(summaries_df.columns.get_level_values(0).unique())
+        assert run_levels == [f"run_{i}" for i in range(n_runs)]
+        assert summaries_df.shape[1] == len(result.summaries_legend) * n_runs
+
+    def test_summary_only_per_summary_legend(
+        self, solved_summary_only_solver
+    ):
+        """Populate summary_legend with summarised variables."""
+        result = SolveResult.from_solver(solved_summary_only_solver)
+        expected_vars = list(
+            solved_summary_only_solver.summarised_states
+        ) + list(solved_summary_only_solver.summarised_observables)
+        expected_legend = dict(enumerate(expected_vars))
+
+        per_summary = result.per_summary_arrays
+        assert per_summary["summary_legend"] == expected_legend
+        assert (
+            result.as_numpy_per_summary["summary_legend"] == expected_legend
+        )
+        var_axis = result._stride_order.index("variable")
+        assert per_summary["mean"].shape[var_axis] == len(expected_legend)
+
 
 class TestSolveSpecFields:
     """Test SolveSpec field attributes."""
@@ -872,3 +906,90 @@ def test_as_pandas_without_summaries_returns_a_dataframe(
     pandas_dict = result.as_pandas
     assert isinstance(pandas_dict["summaries"], pd.DataFrame)
     assert pandas_dict["summaries"].empty
+
+
+def test_default_result_as_pandas_returns_empty_dataframes():
+    """Return empty DataFrames for an empty SolveResult."""
+    pandas_dict = SolveResult().as_pandas
+    assert isinstance(pandas_dict["time_domain"], pd.DataFrame)
+    assert pandas_dict["time_domain"].empty
+    assert isinstance(pandas_dict["summaries"], pd.DataFrame)
+    assert pandas_dict["summaries"].empty
+
+
+def test_per_summary_legend_falls_back_to_summaries_legend():
+    """Derive summary_legend from summaries_legend if spec is absent."""
+    summaries = np.arange(24, dtype=np.float32).reshape(2, 4, 3)
+    result = SolveResult(
+        state_summaries=summaries,
+        summaries_legend={
+            0: "x1 mean",
+            1: "x1 max",
+            2: "o0 mean",
+            3: "o0 max",
+        },
+        singlevar_summary_legend={0: "mean", 1: "max"},
+        active_outputs=ActiveOutputs(state_summaries=True),
+    )
+    per_summary = result.per_summary_arrays
+    assert per_summary["summary_legend"] == {0: "x1", 1: "o0"}
+    assert per_summary["mean"].shape == (2, 2, 3)
+    assert per_summary["max"].shape == (2, 2, 3)
+
+
+def test_per_summary_legend_matches_summarised_variables(
+    solver_mutable, batch_input_arrays, driver_settings
+):
+    """Use summarised variables for summary_legend."""
+    y0, params = batch_input_arrays
+    result = solver_mutable.solve(
+        y0,
+        params,
+        drivers=driver_settings,
+        duration=0.1,
+        output_types=["state", "mean", "max"],
+        saved_state_indices=[],
+        saved_observable_indices=[],
+        summarised_state_indices=[],
+        summarised_observable_indices=[],
+        save_variables=["x0"],
+        summarise_variables=["x2", "o0"],
+        sample_summaries_every=0.01,
+    )
+    try:
+        assert result.time_domain_legend == {0: "x0"}
+        expected_legend = {0: "x2", 1: "o0"}
+        per_summary = result.per_summary_arrays
+        assert per_summary["summary_legend"] == expected_legend
+        assert (
+            result.as_numpy_per_summary["summary_legend"] == expected_legend
+        )
+        var_axis = result._stride_order.index("variable")
+        assert per_summary["mean"].shape[var_axis] == 2
+    finally:
+        result.close()
+
+
+def test_solve_with_negative_t0(
+    solver_mutable, batch_input_arrays, driver_settings
+):
+    """Solve a batch starting at a negative t0 and record shifted times."""
+    y0, params = batch_input_arrays
+    t0 = -1.5
+    duration = 0.1
+    result = solver_mutable.solve(
+        y0,
+        params,
+        drivers=driver_settings,
+        duration=duration,
+        save_every=0.05,
+        t0=t0,
+    )
+    try:
+        assert result.solve_settings.t0 == t0
+        assert np.all(result.status_codes == 0)
+        assert np.all(np.isfinite(result.time_domain_array))
+        assert np.allclose(result.time[0], t0, atol=1e-5)
+        assert np.allclose(result.time[-1], t0 + duration, atol=1e-5)
+    finally:
+        result.close()
