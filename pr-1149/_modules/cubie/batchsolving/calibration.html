@@ -553,9 +553,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">CandidateSpec</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return one BiCGSTAB candidate per supported preconditioner pair.</span>
 
-<span class="sd">    Cubie omits Jacobi series orders above zero for FIRK algorithms,</span>
-<span class="sd">    because cubie supports only order zero on stacked multi-stage</span>
-<span class="sd">    solvers. Cubie drops pairs that fail for your system during build.</span>
+<span class="sd">    For FIRK algorithms, cubie includes only order-zero Jacobi alongside</span>
+<span class="sd">    the Neumann and unpreconditioned options. Cubie drops pairs that</span>
+<span class="sd">    fail for your system during build.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
