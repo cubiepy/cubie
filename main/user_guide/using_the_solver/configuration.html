@@ -131,11 +131,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -149,6 +153,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -355,11 +361,11 @@ copy to the host (see <a class="reference internal" href="results.html"><span cl
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>tableau</strong> — the Butcher tableau for a bare family name.</dt><dd><p>If you select an algorithm with <code class="docutils literal notranslate"><span class="pre">erk</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code> or
-<code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>, pass a tableau of that family here to use it in
-place of the family’s default tableau.</p>
+<dt><strong>tableau</strong> — the Butcher tableau for a bare algorithm group name.</dt><dd><p>When you select an algorithm with <code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dirk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;firk&quot;</span></code>
+or <code class="docutils literal notranslate"><span class="pre">&quot;rosenbrock&quot;</span></code>, you can pass a matching tableau here to use it
+in place of that group’s default tableau.</p>
 <ul class="simple">
-<li><p>Default: the family’s default tableau</p></li>
+<li><p>Default: the default tableau for the chosen algorithm group</p></li>
 </ul>
 </dd>
 </dl>
@@ -433,8 +439,8 @@ different default for some tableaus.</p></li>
 </ul>
 </dd>
 </dl>
-<p>Cubie sets its own defaults for the options below for each algorithm
-family, so treat them as expert tuning.</p>
+<p>Cubie tunes the options below for each algorithm, so you rarely need to
+change them.</p>
 <p><strong>min_step_shrink</strong> / <strong>max_step_growth</strong> — bounds on how much cubie changes the step size from one step to the next.</p>
 <blockquote>
 <div><ul class="simple">

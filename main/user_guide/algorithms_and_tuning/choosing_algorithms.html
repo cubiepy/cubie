@@ -131,11 +131,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -149,6 +153,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -267,10 +273,12 @@
              
   <section id="choosing-an-algorithm">
 <h1>Choosing an Algorithm<a class="headerlink" href="#choosing-an-algorithm" title="Link to this heading"></a></h1>
-<p>CuBIE ships several integration algorithm families.  This page helps you
-pick the right one.  Pass the algorithm name as <code class="docutils literal notranslate"><span class="pre">method=</span></code> to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> or <code class="docutils literal notranslate"><span class="pre">algorithm=</span></code> to <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>;
-names are case-insensitive.</p>
+<p>Cubie provides several groups of ODE integration algorithms, from fast
+explicit methods for non-stiff systems to implicit and Rosenbrock-W
+methods for stiff systems. You select an algorithm by passing its name
+as <code class="docutils literal notranslate"><span class="pre">method</span></code> to <a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> or
+<code class="docutils literal notranslate"><span class="pre">algorithm</span></code> to <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>. Cubie
+ignores letter case in algorithm names.</p>
 <section id="decision-guide">
 <h2>Decision Guide<a class="headerlink" href="#decision-guide" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
@@ -281,40 +289,42 @@ names are case-insensitive.</p>
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Problem type</p></th>
-<th class="head"><p>Recommended family</p></th>
+<th class="head"><p>Recommended group</p></th>
 <th class="head"><p>Notes</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Non-stiff</p></td>
 <td><p>ERK</p></td>
-<td><p>Fast per step.</p></td>
+<td><p>Fastest per step.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Mildly stiff</p></td>
 <td><p>DIRK or Rosenbrock-W</p></td>
-<td><p>DIRK is robust but slower to compile and run; Rosenbrock-W
-methods are fast.</p></td>
+<td><p>You get reliable handling of stiff dynamics with a DIRK method,
+at higher compile and run cost. With a Rosenbrock-W method,
+cubie runs faster per step.</p></td>
 </tr>
 <tr class="row-even"><td><p>Very stiff</p></td>
 <td><p>FIRK</p></td>
-<td><p>Use FIRK algorithms like <code class="docutils literal notranslate"><span class="pre">radau_iia_5</span></code> for extreme stiffness.</p></td>
+<td><p>Use a FIRK method such as <code class="docutils literal notranslate"><span class="pre">radau_iia_5</span></code> (or <code class="docutils literal notranslate"><span class="pre">radau</span></code>) for
+extreme stiffness.</p></td>
 </tr>
 </tbody>
 </table>
-<p>The bare family names <code class="docutils literal notranslate"><span class="pre">erk</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code>, and <code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>
-are also accepted and select each family’s default tableau
-(<code class="docutils literal notranslate"><span class="pre">tsit5</span></code>, <code class="docutils literal notranslate"><span class="pre">l_stable_dirk_3</span></code>, <code class="docutils literal notranslate"><span class="pre">firk_gauss_legendre_2</span></code>,
-and <code class="docutils literal notranslate"><span class="pre">ros3p</span></code> respectively).</p>
+<p>You can also pass a bare group name — <code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dirk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;firk&quot;</span></code>
+or <code class="docutils literal notranslate"><span class="pre">&quot;rosenbrock&quot;</span></code> — and cubie selects its default method for that
+group (<code class="docutils literal notranslate"><span class="pre">tsit5</span></code>, <code class="docutils literal notranslate"><span class="pre">l_stable_dirk_3</span></code>, <code class="docutils literal notranslate"><span class="pre">firk_gauss_legendre_2</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ros3p</span></code>).</p>
 </section>
 <section id="adaptive-or-fixed">
 <h2>Adaptive or fixed?<a class="headerlink" href="#adaptive-or-fixed" title="Link to this heading"></a></h2>
-<p>“Adaptive: Yes” in the tables below means that cubie can estimate the
-error of each step of the method, so you can use it with an adaptive
-step-size controller.  An order of <code class="docutils literal notranslate"><span class="pre">p(q)</span></code> means the method is of
-order <code class="docutils literal notranslate"><span class="pre">p</span></code> and cubie estimates its error with an order <code class="docutils literal notranslate"><span class="pre">q</span></code> method.
-Cubie always runs a method without an error estimate at a fixed step:
-if you pair one with an adaptive controller, cubie warns with a
-<code class="docutils literal notranslate"><span class="pre">UserWarning</span></code> and uses the fixed-step controller instead.</p>
+<p>When a method is marked <strong>Yes</strong> under <em>Adaptive</em> in the tables below,
+cubie can estimate its local error on each step and adjust the step
+size automatically. Where an order is written as <code class="docutils literal notranslate"><span class="pre">p(q)</span></code>, cubie
+advances the solution at order <code class="docutils literal notranslate"><span class="pre">p</span></code> and estimates the error at order
+<code class="docutils literal notranslate"><span class="pre">q</span></code>. For a method without an error estimate, cubie always takes fixed
+steps. If you request an adaptive controller with a fixed-step method,
+cubie raises a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code> and switches to fixed stepping.</p>
 </section>
 <section id="available-algorithms">
 <h2>Available Algorithms<a class="headerlink" href="#available-algorithms" title="Link to this heading"></a></h2>
@@ -347,12 +357,12 @@ if you pair one with an adaptive controller, cubie warns with a
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bogacki-shampine-32</span></code> / <code class="docutils literal notranslate"><span class="pre">rk23</span></code> / <code class="docutils literal notranslate"><span class="pre">ode23</span></code></p></td>
 <td><p>3(2)</p></td>
 <td><p>Yes</p></td>
-<td><p>Low-order, cheap.</p></td>
+<td><p>Low-order, cheap per step.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">classical-rk4</span></code> / <code class="docutils literal notranslate"><span class="pre">rk4</span></code></p></td>
 <td><p>4</p></td>
 <td><p>No</p></td>
-<td><p>The classical Runge–Kutta method.</p></td>
+<td><p>Classical fourth-order Runge–Kutta method.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fehlberg-45</span></code></p></td>
 <td><p>5(4)</p></td>
@@ -362,30 +372,33 @@ if you pair one with an adaptive controller, cubie warns with a
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cash-karp-54</span></code></p></td>
 <td><p>5(4)</p></td>
 <td><p>Yes</p></td>
-<td><p>Cash–Karp coefficients; defaults to Gustafsson control.</p></td>
+<td><p>Cash–Karp method. Cubie uses the Gustafsson controller by
+default.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dormand-prince-54</span></code> / <code class="docutils literal notranslate"><span class="pre">dopri54</span></code> / <code class="docutils literal notranslate"><span class="pre">rk45</span></code> / <code class="docutils literal notranslate"><span class="pre">ode45</span></code></p></td>
 <td><p>5(4)</p></td>
 <td><p>Yes</p></td>
-<td><p>Industry standard.</p></td>
+<td><p>Dormand–Prince 5(4), widely used standard method.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tsit5</span></code></p></td>
 <td><p>5(4)</p></td>
 <td><p>Yes</p></td>
-<td><p>Tsitouras 5(4); often slightly more efficient than
-Dormand–Prince. The default algorithm and the ERK family
-default.</p></td>
+<td><p>Tsitouras 5(4), often slightly more efficient than
+Dormand–Prince. Cubie’s default algorithm and the default for
+<code class="docutils literal notranslate"><span class="pre">erk</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vern7</span></code></p></td>
 <td><p>7(6)</p></td>
 <td><p>Yes</p></td>
-<td><p>Verner’s high-order method; defaults to Gustafsson control.</p></td>
+<td><p>Verner’s seventh-order method. Cubie uses the Gustafsson
+controller by default.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dormand-prince-853</span></code> / <code class="docutils literal notranslate"><span class="pre">dop853</span></code></p></td>
-<td><p>8(5,3)</p></td>
+<td><p>8(5)</p></td>
 <td><p>Yes</p></td>
-<td><p>High order for smooth problems; defaults to Gustafsson
-control.</p></td>
+<td><p>Dormand–Prince 8(5,3) coefficients with a fifth-order embedded
+error estimate for smooth problems. Cubie uses the Gustafsson
+controller by default.</p></td>
 </tr>
 </tbody>
 </table>
@@ -418,12 +431,12 @@ control.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sdirk_2_2</span></code></p></td>
 <td><p>2</p></td>
 <td><p>No</p></td>
-<td><p>L-stable SDIRK; has no embedded error estimate.</p></td>
+<td><p>Two-stage L-stable SDIRK method.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">l_stable_dirk_3</span></code></p></td>
 <td><p>3</p></td>
 <td><p>No</p></td>
-<td><p>Default DIRK tableau; L-stable, stiffly accurate, 3 stages.</p></td>
+<td><p>Default for <code class="docutils literal notranslate"><span class="pre">dirk</span></code>. L-stable, stiffly accurate, 3 stages.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kvaerno3</span></code></p></td>
 <td><p>3(2)</p></td>
@@ -433,27 +446,29 @@ control.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kvaerno5</span></code></p></td>
 <td><p>5(4)</p></td>
 <td><p>Yes</p></td>
-<td><p>A-L stable ESDIRK, 7 stages; defaults to exact Newton.</p></td>
+<td><p>A-L stable ESDIRK, 7 stages. Cubie uses exact Newton iterations
+by default.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">l_stable_sdirk_4</span></code></p></td>
 <td><p>4(3)</p></td>
 <td><p>Yes</p></td>
-<td><p>L-stable, 5 stages; defaults to exact Newton.</p></td>
+<td><p>L-stable, 5 stages. Cubie uses exact Newton iterations by
+default.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">eldirk32_euler</span></code></p></td>
 <td><p>2(3)</p></td>
 <td><p>Yes</p></td>
-<td><p>ELDIRK: implicit Euler and two explicit stages.</p></td>
+<td><p>ELDIRK: implicit Euler with two explicit stages.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eldirk32_trapezoidal</span></code></p></td>
 <td><p>2(3)</p></td>
 <td><p>Yes</p></td>
-<td><p>ELDIRK: trapezoidal rule and one explicit stage.</p></td>
+<td><p>ELDIRK: trapezoidal rule with one explicit stage.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">eldirk32_ellsiepen</span></code></p></td>
 <td><p>2(3)</p></td>
 <td><p>Yes</p></td>
-<td><p>ELDIRK: <code class="docutils literal notranslate"><span class="pre">sdirk_2_2</span></code> and one explicit stage.</p></td>
+<td><p>ELDIRK: <code class="docutils literal notranslate"><span class="pre">sdirk_2_2</span></code> with one explicit stage.</p></td>
 </tr>
 </tbody>
 </table>
@@ -476,33 +491,34 @@ control.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">firk_gauss_legendre_2</span></code></p></td>
 <td><p>4</p></td>
 <td><p>No</p></td>
-<td><p>2-stage Gauss–Legendre; default FIRK.</p></td>
+<td><p>Two-stage Gauss–Legendre. Default for <code class="docutils literal notranslate"><span class="pre">firk</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">firk_gauss_legendre_4</span></code></p></td>
 <td><p>8(2)</p></td>
 <td><p>Yes</p></td>
-<td><p>4-stage Gauss–Legendre. Cubie controls the step conservatively,
-because it estimates the error with a second-order method.</p></td>
+<td><p>Four-stage Gauss–Legendre. Cubie controls the step
+conservatively because it estimates the error at second order.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">radau_iia_3</span></code></p></td>
 <td><p>3(1)</p></td>
 <td><p>Yes</p></td>
-<td><p>2-stage Radau IIA; the cheapest of the family.</p></td>
+<td><p>Two-stage Radau IIA, the cheapest of the Radau methods.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">radau_iia_5</span></code> / <code class="docutils literal notranslate"><span class="pre">radau</span></code></p></td>
 <td><p>5(3)</p></td>
 <td><p>Yes</p></td>
-<td><p>3-stage Radau IIA; excellent for stiff problems. Cubie smooths
-its error estimate by default, which makes the estimate third
-order; with <code class="docutils literal notranslate"><span class="pre">use_smoothed_error=False</span></code> the order is 5(2).</p></td>
+<td><p>Three-stage Radau IIA, a strong choice for stiff problems. Cubie
+smooths the error estimate by default, giving a third-order
+estimate. If you set <code class="docutils literal notranslate"><span class="pre">use_smoothed_error=False</span></code>, the order is
+5(2).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">radau_iia_9</span></code></p></td>
 <td><p>9(5)</p></td>
 <td><p>Yes</p></td>
-<td><p>5-stage Radau IIA; for tight tolerances, five coupled stages
-per step. Defaults to BiCGSTAB with exact Newton. Cubie smooths
-its error estimate by default, which makes the estimate fifth
-order; with <code class="docutils literal notranslate"><span class="pre">use_smoothed_error=False</span></code> the order is 9(4).</p></td>
+<td><p>Five-stage Radau IIA for tight tolerances, with five coupled
+stages per step. Cubie uses BiCGSTAB with exact Newton iterations
+by default, and smooths the error estimate to fifth order. If you
+set <code class="docutils literal notranslate"><span class="pre">use_smoothed_error=False</span></code>, the order is 9(4).</p></td>
 </tr>
 </tbody>
 </table>
@@ -525,7 +541,7 @@ order; with <code class="docutils literal notranslate"><span class="pre">use_smo
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ros3p</span></code></p></td>
 <td><p>3(2)</p></td>
 <td><p>Yes</p></td>
-<td><p>Lang and Verwer (2001), 3 stages. The default Rosenbrock-W tableau.</p></td>
+<td><p>Lang and Verwer (2001), 3 stages. Default for <code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rodas3p</span></code></p></td>
 <td><p>3(2)</p></td>
@@ -535,7 +551,8 @@ order; with <code class="docutils literal notranslate"><span class="pre">use_smo
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rosenbrock23_sciml</span></code> / <code class="docutils literal notranslate"><span class="pre">rosenbrock23</span></code> / <code class="docutils literal notranslate"><span class="pre">ode23s</span></code></p></td>
 <td><p>2(3)</p></td>
 <td><p>Yes</p></td>
-<td><p>Shampine and Reichelt (1997), 3 stages; the method of MATLAB’s <code class="docutils literal notranslate"><span class="pre">ode23s</span></code>.</p></td>
+<td><p>Shampine and Reichelt (1997), 3 stages. Matches MATLAB’s
+<code class="docutils literal notranslate"><span class="pre">ode23s</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rosenbrock32</span></code></p></td>
 <td><p>3(2)</p></td>
@@ -728,12 +745,12 @@ order; with <code class="docutils literal notranslate"><span class="pre">use_smo
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">euler</span></code></p></td>
 <td><p>1</p></td>
 <td><p>No</p></td>
-<td><p>Forward Euler; explicit.</p></td>
+<td><p>Forward Euler (explicit).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backwards_euler</span></code></p></td>
 <td><p>1</p></td>
 <td><p>No</p></td>
-<td><p>Backward Euler; implicit, L-stable.</p></td>
+<td><p>Backward Euler (implicit, L-stable).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backwards_euler_pc</span></code></p></td>
 <td><p>1</p></td>
@@ -741,56 +758,69 @@ order; with <code class="docutils literal notranslate"><span class="pre">use_smo
 <td><p>Predictor-corrector backward Euler.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">crank_nicolson</span></code></p></td>
-<td><p>2</p></td>
+<td><p>2(1)</p></td>
 <td><p>Yes</p></td>
-<td><p>Implicit trapezoidal rule; a second backward-Euler solve
-provides the embedded error estimate.</p></td>
+<td><p>Implicit trapezoidal rule. Cubie estimates the error from a
+second backward-Euler solve.</p></td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="choosing-a-controller">
 <span id="id1"></span><h2>Choosing a Controller<a class="headerlink" href="#choosing-a-controller" title="Link to this heading"></a></h2>
-<p>Adaptive algorithms use an error controller to adjust the step size.
-Select one by name with the <code class="docutils literal notranslate"><span class="pre">step_controller</span></code> keyword argument:
-<code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code>.</p>
+<p>For adaptive algorithms, cubie uses a step-size controller to adjust the
+step size after each step. You can choose one by passing
+<code class="docutils literal notranslate"><span class="pre">step_controller</span></code> as <code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code>.</p>
 <dl>
-<dt><strong>fixed</strong></dt><dd><p>Constant step size; no error control.  Used automatically for
-methods without an error estimate.</p>
+<dt><strong>fixed</strong></dt><dd><p>Cubie takes constant steps with no error control. Cubie chooses this
+controller automatically for methods without an error estimate.</p>
 </dd>
-<dt><strong>i, pi, pid</strong></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">i</span></code>, <code class="docutils literal notranslate"><span class="pre">pi</span></code>, and <code class="docutils literal notranslate"><span class="pre">pid</span></code> controllers are all the same PID
-controller, but the <code class="docutils literal notranslate"><span class="pre">i</span></code> and <code class="docutils literal notranslate"><span class="pre">pi</span></code> device functions compile to
-more efficient code when you don’t need the additional gain terms.
-After every step they compare the estimated error with the
-tolerance (<code class="docutils literal notranslate"><span class="pre">atol</span> <span class="pre">+</span> <span class="pre">rtol</span> <span class="pre">*</span> <span class="pre">max(|this_state|,</span> <span class="pre">|last_state|)</span></code>) and
-propose a next-step size to bring the ratio of error/tolerance
-to 1.  Each gain term acts on the current error and a subset of
-previous errors:</p>
+<dt><strong>i, pi, pid</strong></dt><dd><p>After every step, cubie compares the estimated error against
+<code class="docutils literal notranslate"><span class="pre">atol</span> <span class="pre">+</span> <span class="pre">rtol</span> <span class="pre">*</span> <span class="pre">max(|this_state|,</span> <span class="pre">|last_state|)</span></code> and proposes the
+next step size to bring the ratio of error to tolerance toward 1. You
+can tune how cubie responds to current and recent error ratios with
+three gain arguments:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">integral_gain</span></code> multiplies by the error/tolerance ratio of the
-current step.  It sets how much this error adds to the running
-correction.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">proportional_gain</span></code> multiplies by how much the ratio changed
-since the previous step.  It sets how much the running correction
-is adjusted by the change in error.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">derivative_gain</span></code> multiplies by how much the change in the
-ratio changed over two steps.  It acts against large changes in
-the rate of change of error, damping the controller.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">integral_gain</span></code>, cubie scales the step-size adjustment by
+the current step’s error-to-tolerance ratio.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">proportional_gain</span></code>, cubie adjusts the step size according
+to how much that ratio changed since the previous step.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">derivative_gain</span></code>, cubie damps sharp changes in how quickly
+the ratio is changing over two steps.</p></li>
 </ul>
-<p>Passing gains without any <code class="docutils literal notranslate"><span class="pre">step_controller</span></code> selected will select
-the fastest of the <code class="docutils literal notranslate"><span class="pre">i</span></code>, <code class="docutils literal notranslate"><span class="pre">pi</span></code>, <code class="docutils literal notranslate"><span class="pre">pid</span></code> controllers that can
-provide your gains, or you can provide a string to select a common
-literature controller using the <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code> argument.</p>
+<p>If you pass gain arguments without naming a <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>,
+cubie chooses the simplest of <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> that
+uses every gain you gave. You can also choose a published controller
+by name with <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code>.</p>
 </dd>
-<dt><strong>gustafsson</strong></dt><dd><p>Predictive controller that accounts for the previous step’s error
-ratio.  Widely used with implicit methods; useful when step
-rejections are frequent.</p>
+<dt><strong>gustafsson</strong></dt><dd><p>Cubie predicts the next step size using both the current and previous
+error ratios, and shrinks the step when Newton iterations grow too
+high. This controller is widely used with implicit methods and helps
+when step rejections are frequent.</p>
 </dd>
 </dl>
-<p>Each algorithm family picks a default controller (<code class="docutils literal notranslate"><span class="pre">i</span></code> for ERK,
-<code class="docutils literal notranslate"><span class="pre">pi</span></code> for DIRK, <code class="docutils literal notranslate"><span class="pre">gustafsson</span></code> for FIRK and Rosenbrock, <code class="docutils literal notranslate"><span class="pre">fixed</span></code>
-without an error estimate); some tableaus override it.  To choose a
-different controller, pass its name:</p>
+<p>Cubie chooses a default step controller tuned for each algorithm, which
+you can override for your problem. The examples below use this
+Lotka–Volterra system:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+
+<span class="n">LV</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    dx = alpha * x - beta * x * y</span>
+<span class="sd">    dy = delta * x * y - gamma * y</span>
+<span class="sd">    """</span><span class="p">,</span>
+    <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">10.0</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">5.0</span><span class="p">},</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"alpha"</span><span class="p">:</span> <span class="mf">1.5</span><span class="p">,</span> <span class="s2">"beta"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"delta"</span><span class="p">:</span> <span class="mf">0.75</span><span class="p">,</span> <span class="s2">"gamma"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">x0_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<span class="n">alpha_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>To use a different controller, pass its name to
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> or
+<a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">solver</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">algorithm</span><span class="o">=</span><span class="s2">"dormand-prince-54"</span><span class="p">,</span>
@@ -801,9 +831,9 @@ different controller, pass its name:</p>
 </section>
 <section id="automatic-calibration">
 <h2>Automatic calibration<a class="headerlink" href="#automatic-calibration" title="Link to this heading"></a></h2>
-<p>The fastest algorithm order, linear solver type, preconditioner, and
-Newton variant depend on the system.  Given a representative batch,
-the solver can measure them directly:</p>
+<p>Because the fastest algorithm, linear solver, preconditioner and Newton
+settings depend on your system, you can let cubie measure them on a
+representative batch with <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.calibrate" title="cubie.batchsolving.solver.Solver.calibrate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.calibrate</span></code></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">solver</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ros3p"</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
 <span class="n">report</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">calibrate</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">x0_values</span><span class="p">},</span>
@@ -813,27 +843,22 @@ the solver can measure them directly:</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.calibrate" title="cubie.batchsolving.solver.Solver.calibrate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.calibrate</span></code></a>
-races different solver configurations on your problem: it compares a
-few orders of each algorithm family and, for the implicit families,
-the preconditioner, linear-solver, Newton-variant, smoothed-error,
-and dense-predictor settings.  Every candidate is timed on a few
-full-length solves and reported with its solve times and failed-run
-count.  Cubie resizes the batch it times so that a solve takes about
-20 ms where it can; pass <code class="docutils literal notranslate"><span class="pre">auto_size=False</span></code> to time your exact batch
-instead.  Cubie ranks candidates whose trajectories succeed (runs that
-don’t end in a step-size or convergence error) at a rate at least 95%
-of the best candidate’s rate by time.  Candidates below that threshold
-are ranked afterward, also by time, with their failure rates shown.
-By default cubie applies the winning configuration to the solver in
-place; pass <code class="docutils literal notranslate"><span class="pre">apply=False</span></code> to get the results of the race without
-modifying the solver.</p>
-<p><code class="docutils literal notranslate"><span class="pre">calibrate</span></code> compiles a large number of kernels, so allow half an
-hour for a bigger system.</p>
-<p>With the algorithm settled, <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.optimize" title="cubie.batchsolving.solver.Solver.optimize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.optimize</span></code></a> tries a few different
-configurations of where buffers sit in memory, which loops get
-unrolled, and how many threads run at once on the GPU to find the
-fastest configuration for your system:</p>
+<p>When you call <code class="docutils literal notranslate"><span class="pre">calibrate</span></code>, cubie races several algorithm orders and,
+for implicit methods, combinations of preconditioner, linear solver,
+Newton variant, smoothed-error and dense-predictor settings. Cubie times
+each candidate over full-length solves and reports its runtime and
+failed-run count. Cubie resizes your batch to a short timing run unless
+you pass <code class="docutils literal notranslate"><span class="pre">auto_size=False</span></code> to time your exact batch instead. Cubie
+ranks reliable candidates by speed ahead of candidates with frequent run
+failures, and shows failure rates in the report. By default, cubie
+applies the winning configuration to your solver in place. If you only
+want the report, pass <code class="docutils literal notranslate"><span class="pre">apply=False</span></code>.</p>
+<p>Because <code class="docutils literal notranslate"><span class="pre">calibrate</span></code> compiles many kernels, allow up to half an hour
+for a larger system.</p>
+<p>Once you have settled on an algorithm, you can call
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.optimize" title="cubie.batchsolving.solver.Solver.optimize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.optimize</span></code></a> to
+have cubie benchmark memory placement, loop unrolling and GPU launch
+settings for your system:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">report</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">x0_values</span><span class="p">},</span>
     <span class="p">{</span><span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha_values</span><span class="p">},</span>
@@ -842,10 +867,11 @@ fastest configuration for your system:</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
 </pre></div>
 </div>
-<p>Settings you gave explicitly, or ones that were set by an earlier
-<code class="docutils literal notranslate"><span class="pre">optimize</span></code>, stay fixed unless <code class="docutils literal notranslate"><span class="pre">force=True</span></code>. Like <code class="docutils literal notranslate"><span class="pre">calibrate()</span></code>,
-the fastest configuration is applied in place unless <code class="docutils literal notranslate"><span class="pre">apply=False</span></code>,
-and batches are autosized for a 20ms runtime unless <code class="docutils literal notranslate"><span class="pre">auto_size=False</span></code>.</p>
+<p>Cubie keeps any setting you gave explicitly, or any setting chosen by an
+earlier <code class="docutils literal notranslate"><span class="pre">optimize</span></code> call, unless you pass <code class="docutils literal notranslate"><span class="pre">force=True</span></code>. As with
+<code class="docutils literal notranslate"><span class="pre">calibrate</span></code>, cubie applies the winning settings in place unless you
+pass <code class="docutils literal notranslate"><span class="pre">apply=False</span></code>, and resizes your batch to a short timing run
+unless you pass <code class="docutils literal notranslate"><span class="pre">auto_size=False</span></code>.</p>
 </section>
 </section>
 

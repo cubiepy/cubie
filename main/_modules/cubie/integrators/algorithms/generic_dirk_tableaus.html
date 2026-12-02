@@ -128,11 +128,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -146,6 +150,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -262,13 +268,13 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.algorithms.generic_dirk_tableaus</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Tableaus for diagonally implicit Runge–Kutta (DIRK) methods.</span>
+<span></span><span class="sd">"""Tableaus for diagonally implicit Runge--Kutta (DIRK) methods.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`DIRKTableau`</span>
-<span class="sd">    Extends :class:`~base_algorithm_step.ButcherTableau` with a</span>
-<span class="sd">    ``diagonal()`` accessor for the :math:`A` matrix diagonal.</span>
+<span class="sd">    Extends :class:`ButcherTableau` with DIRK validation and</span>
+<span class="sd">    stage-classification helpers.</span>
 
 <span class="sd">Constants</span>
 <span class="sd">---------</span>
@@ -276,7 +282,7 @@
 <span class="sd">    Single-stage, second-order symplectic method.</span>
 
 <span class="sd">:data:`TRAPEZOIDAL_DIRK_TABLEAU`</span>
-<span class="sd">    Two-stage ESDIRK Crank–Nicolson (trapezoidal) rule.</span>
+<span class="sd">    Two-stage ESDIRK Crank--Nicolson (trapezoidal) rule.</span>
 
 <span class="sd">:data:`KVAERNO3_TABLEAU`</span>
 <span class="sd">    Four-stage, third-order A-L stable stiffly accurate ESDIRK method.</span>
@@ -288,10 +294,10 @@
 <span class="sd">    Two-stage, second-order L-stable SDIRK by Alexander.</span>
 
 <span class="sd">:data:`L_STABLE_DIRK3_TABLEAU`</span>
-<span class="sd">    Three-stage, third-order L-stable stiffly-accurate DIRK.</span>
+<span class="sd">    Three-stage, third-order L-stable stiffly accurate DIRK.</span>
 
 <span class="sd">:data:`L_STABLE_SDIRK4_TABLEAU`</span>
-<span class="sd">    Five-stage, fourth-order Hairer–Wanner L-stable SDIRK.</span>
+<span class="sd">    Five-stage, fourth-order Hairer--Wanner L-stable SDIRK.</span>
 
 <span class="sd">:data:`ELDIRK32_EULER_TABLEAU`</span>
 <span class="sd">    Implicit Euler with two explicit stages and a third-order estimate.</span>
@@ -303,17 +309,17 @@
 <span class="sd">    Ellsiepen SDIRK with an explicit third-order estimate stage.</span>
 
 <span class="sd">:data:`DIRK_TABLEAU_REGISTRY`</span>
-<span class="sd">    Name → tableau mapping for alias-based lookup.</span>
+<span class="sd">    Mapping from algorithm names to :class:`DIRKTableau` instances.</span>
 
 <span class="sd">:data:`DEFAULT_DIRK_TABLEAU`</span>
-<span class="sd">    Default tableau (three-stage L-stable DIRK).</span>
+<span class="sd">    Default DIRK tableau (three-stage L-stable DIRK).</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.generic_dirk.DIRKStep`</span>
-<span class="sd">    Step factory consuming these tableaus.</span>
+<span class="sd">    Step factory that uses these tableaus.</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`</span>
-<span class="sd">    Parent tableau class.</span>
+<span class="sd">    Parent tableau container.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Tuple</span>
@@ -329,19 +335,11 @@
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">DIRKTableau</span><span class="p">(</span><span class="n">ButcherTableau</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Coefficient tableau describing a diagonally implicit RK scheme.</span>
+<span class="w">    </span><span class="sd">"""Butcher tableau for a diagonally implicit Runge--Kutta method.</span>
 
-<span class="sd">    The tableau stores the Runge--Kutta coefficients required by</span>
-<span class="sd">    diagonally implicit methods, including singly diagonally implicit</span>
-<span class="sd">    (SDIRK) and explicit-first-stage diagonally implicit (ESDIRK) variants.</span>
-
-<span class="sd">    Methods</span>
-<span class="sd">    -------</span>
-<span class="sd">    diagonal(precision)</span>
-<span class="sd">        Return the diagonal elements of the :math:`A` matrix as a</span>
-<span class="sd">        precision-typed tuple.</span>
-<span class="sd">    prediction_source_stages</span>
-<span class="sd">        Return the history row each stage's starting guess reads.</span>
+<span class="sd">    You can use this tableau for singly diagonally implicit (SDIRK),</span>
+<span class="sd">    explicit-first-stage diagonally implicit (ESDIRK) and</span>
+<span class="sd">    trailing-explicit (ELDIRK) methods.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -375,7 +373,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">supports_smoothed_error</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether the last diagonal supplies a smoothing operator."""</span>
+<span class="w">        </span><span class="sd">"""Return whether the final stage has a nonzero diagonal."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="mf">0.0</span>
 
     <span class="nd">@property</span>
@@ -398,12 +396,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">prediction_source_stages</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the history row each stage's starting guess reads.</span>
+<span class="w">        </span><span class="sd">"""Return the history row index cubie reads for each stage.</span>
 
-<span class="sd">        A stage that repeats an earlier stage's time starts its</span>
-<span class="sd">        solve from that stage's converged increment; every other</span>
-<span class="sd">        stage starts from its own predicted increment. The array is</span>
-<span class="sd">        ``int32`` for direct use in device code.</span>
+<span class="sd">        When a stage shares its node with an earlier stage, cubie starts</span>
+<span class="sd">        that stage's solve from the earlier stage's converged increment.</span>
+<span class="sd">        For every other stage, cubie starts from that stage's predicted</span>
+<span class="sd">        increment. Cubie returns an ``int32`` array for device use.</span>
 <span class="sd">        """</span>
 
         <span class="n">latest_stage_at_node</span> <span class="o">=</span> <span class="p">{}</span>
@@ -448,9 +446,8 @@
 <span class="p">)</span>
 <span class="sd">"""DIRK tableau for the Crank--Nicolson (trapezoidal) rule.</span>
 
-<span class="sd">The first stage is explicit while the second stage is implicit, placing</span>
-<span class="sd">this scheme in the ESDIRK family. It is A-stable and time-reversible,</span>
-<span class="sd">which makes it a popular choice for moderately stiff problems.</span>
+<span class="sd">Two-stage ESDIRK method (explicit first stage, implicit second stage).</span>
+<span class="sd">A-stable and time-reversible, well suited to moderately stiff problems.</span>
 
 <span class="sd">References</span>
 <span class="sd">----------</span>
@@ -618,18 +615,14 @@
 <span class="p">)</span>
 <span class="sd">"""Two-stage, second-order SDIRK tableau by Alexander.</span>
 
-<span class="sd">The tableau is L-stable and singly diagonally implicit with diagonal</span>
-<span class="sd">coefficient :math:`1 - \\tfrac{1}{\\sqrt{2}}`. No natural embedded pair</span>
-<span class="sd">exists, so the method carries no error estimate and requires a fixed</span>
-<span class="sd">step controller; other implementations derive an estimate via divided</span>
-<span class="sd">differences.</span>
+<span class="sd">L-stable and singly diagonally implicit with diagonal coefficient</span>
+<span class="sd">:math:`1 - \\tfrac{1}{\\sqrt{2}}`. Has no embedded error estimate, so</span>
+<span class="sd">cubie runs it with fixed steps.</span>
 
 <span class="sd">References</span>
 <span class="sd">----------</span>
 <span class="sd">Alexander, R. (1977). Diagonally implicit Runge--Kutta methods for</span>
 <span class="sd">stiff ODEs. *SIAM Journal on Numerical Analysis*, 14(6), 1006-1021.</span>
-<span class="sd">Further cited with embedded weights in NASA's review:</span>
-<span class="sd">https://ntrs.nasa.gov/api/citations/20160005923/downloads/20160005923.pdf</span>
 <span class="sd">"""</span>
 <span class="n">SQRT6</span> <span class="o">=</span> <span class="mi">6</span><span class="o">**</span><span class="mf">0.5</span>
 <span class="n">ARCTAN_TERM</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">atan</span><span class="p">(</span><span class="n">SQRT2</span> <span class="o">/</span> <span class="mf">4.0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">3.0</span>
@@ -672,11 +665,10 @@
 <span class="p">)</span>
 <span class="sd">"""Three-stage, third-order L-stable DIRK method with stiff accuracy.</span>
 
-<span class="sd">The tableau follows the coefficients published in MOOSE's</span>
-<span class="sd">``LStableDirk3`` time integrator, derived from Alexander's family of</span>
-<span class="sd">L-stable singly diagonally implicit schemes. All stages share the</span>
-<span class="sd">diagonal value :math:`\\gamma`, and the last row equals the weight</span>
-<span class="sd">vector, so the method is stiffly accurate.</span>
+<span class="sd">Matches the coefficients published in MOOSE's ``LStableDirk3`` time</span>
+<span class="sd">integrator, derived from Alexander's L-stable singly diagonally</span>
+<span class="sd">implicit methods. All stages share the diagonal value :math:`\\gamma`,</span>
+<span class="sd">and the last row equals ``b``.</span>
 
 <span class="sd">References</span>
 <span class="sd">----------</span>
@@ -729,10 +721,9 @@
 <span class="p">)</span>
 <span class="sd">"""Hairer--Wanner L-stable SDIRK tableau of order four.</span>
 
-<span class="sd">The five-stage scheme delivers fourth-order accuracy with stiff</span>
-<span class="sd">accuracy, reusing :math:`\\gamma = 1/4` on the diagonal. The tableau</span>
-<span class="sd">matches the coefficients tabulated in Hairer and Wanner's *Solving</span>
-<span class="sd">Ordinary Differential Equations II* (Table 6.5).</span>
+<span class="sd">Five-stage, fourth-order stiffly accurate method with</span>
+<span class="sd">:math:`\\gamma = 1/4` on the diagonal, matching Table 6.5 of Hairer</span>
+<span class="sd">and Wanner (1996).</span>
 
 <span class="sd">References</span>
 <span class="sd">----------</span>

@@ -128,11 +128,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -146,6 +150,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -262,17 +268,17 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.algorithms.crank_nicolson</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Crank–Nicolson step with embedded backward Euler error estimation.</span>
+<span></span><span class="sd">"""Crank--Nicolson step with embedded backward-Euler error estimation.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`CrankNicolsonStepConfig`</span>
-<span class="sd">    Configuration container for the Crank–Nicolson step.</span>
+<span class="sd">    Configuration container for the Crank--Nicolson step.</span>
 
 <span class="sd">:class:`CrankNicolsonStep`</span>
-<span class="sd">    Second-order adaptive implicit step. The error estimate is the</span>
-<span class="sd">    difference between the Crank–Nicolson and backward Euler solutions,</span>
-<span class="sd">    computed by solving two implicit systems per step.</span>
+<span class="sd">    Second-order adaptive implicit step. Cubie solves both the</span>
+<span class="sd">    Crank--Nicolson update and a backward-Euler update on each step,</span>
+<span class="sd">    using their difference to estimate the local error.</span>
 
 <span class="sd">Constants</span>
 <span class="sd">---------</span>
@@ -282,7 +288,7 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`</span>
-<span class="sd">    Abstract parent managing the Newton–Krylov solver lifecycle.</span>
+<span class="sd">    Abstract base class for implicit integration steps.</span>
 <span class="sd">:class:`CrankNicolsonStepConfig`</span>
 <span class="sd">    Configuration for this step.</span>
 <span class="sd">"""</span>
@@ -317,26 +323,29 @@
 <span class="sd">"""Gustafsson controller defaults for Crank--Nicolson."""</span>
 
 
+<div class="viewcode-block" id="CrankNicolsonStepConfig">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStepConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">CrankNicolsonStepConfig</span><span class="p">(</span><span class="n">ImplicitStepConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Configuration for Crank-Nicolson step."""</span>
+<span class="w">    </span><span class="sd">"""Configuration for the Crank--Nicolson integration step."""</span>
 
     <span class="n">dxdt_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s1">'local'</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s1">'local'</span><span class="p">,</span> <span class="s1">'shared'</span><span class="p">])</span>
-    <span class="p">)</span>
+    <span class="p">)</span></div>
+
 
 
 <div class="viewcode-block" id="CrankNicolsonStep">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CrankNicolsonStep</span><span class="p">(</span><span class="n">ODEImplicitStep</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Crank–Nicolson step with embedded backward Euler error estimation."""</span>
+<span class="w">    </span><span class="sd">"""Second-order Crank--Nicolson step with embedded error control."""</span>
 
 <div class="viewcode-block" id="CrankNicolsonStep.family_defaults">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.family_defaults">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.family_defaults">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">family_defaults</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">tableau</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlgorithmDefaults</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the Crank-Nicolson defaults."""</span>
+<span class="w">        </span><span class="sd">"""Return the default settings for Crank--Nicolson."""</span>
         <span class="k">return</span> <span class="n">CN_DEFAULTS</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
 
 
@@ -344,7 +353,7 @@
     <span class="n">_PREFACTOR_STAGE_DATA</span> <span class="o">=</span> <span class="p">(((</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)),</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
 
 <div class="viewcode-block" id="CrankNicolsonStep.__init__">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.__init__">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -355,26 +364,28 @@
         <span class="n">get_solver_helper_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the Crank–Nicolson step configuration.</span>
+<span class="w">        </span><span class="sd">"""Initialise the Crank--Nicolson step configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        precision</span>
-<span class="sd">            Precision applied to device buffers.</span>
+<span class="sd">            Floating-point dtype for device buffers.</span>
 <span class="sd">        n_states</span>
-<span class="sd">            Number of state entries advanced per step.</span>
+<span class="sd">            Number of state variables advanced per step.</span>
 <span class="sd">        dxdt_fn</span>
-<span class="sd">            Device function for evaluating f(t, y) right-hand side.</span>
+<span class="sd">            Device function evaluating ``f(t, y)``.</span>
 <span class="sd">        observables_fn</span>
-<span class="sd">            Device function computing system observables.</span>
+<span class="sd">            Device function evaluating system observables.</span>
 <span class="sd">        drivers_fn</span>
-<span class="sd">            Optional device function evaluating drivers at arbitrary times.</span>
+<span class="sd">            Optional device function evaluating drivers at a given time.</span>
 <span class="sd">        get_solver_helper_fn</span>
-<span class="sd">            Callable returning device helpers used by the nonlinear solver.</span>
+<span class="sd">            Callable returning device helpers used by the nonlinear</span>
+<span class="sd">            solver.</span>
 <span class="sd">        **kwargs</span>
-<span class="sd">            Optional parameters passed to config classes. See</span>
-<span class="sd">            CrankNicolsonStepConfig, ImplicitStepConfig, and solver config</span>
-<span class="sd">            classes for available parameters. None values are ignored.</span>
+<span class="sd">            Optional parameters passed to</span>
+<span class="sd">            :class:`CrankNicolsonStepConfig`,</span>
+<span class="sd">            :class:`ImplicitStepConfig` and the owned solver configs.</span>
+<span class="sd">            ``None`` values are ignored.</span>
 <span class="sd">        """</span>
         <span class="n">beta</span> <span class="o">=</span> <span class="n">ALGO_CONSTANTS</span><span class="p">[</span><span class="s1">'operator_beta'</span><span class="p">]</span>
         <span class="n">gamma</span> <span class="o">=</span> <span class="n">ALGO_CONSTANTS</span><span class="p">[</span><span class="s1">'operator_gamma'</span><span class="p">]</span>
@@ -401,7 +412,7 @@
 
 
 <div class="viewcode-block" id="CrankNicolsonStep.register_buffers">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.register_buffers">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.register_buffers">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">register_buffers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Register buffers with buffer_registry."""</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
@@ -429,7 +440,7 @@
 
 
 <div class="viewcode-block" id="CrankNicolsonStep.build_step">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.CrankNicolsonStep.build_step">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/crank_nicolson_step.html#cubie.integrators.algorithms.CrankNicolsonStep.build_step">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build_step</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">dxdt_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
@@ -440,29 +451,29 @@
         <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
         <span class="n">n_drivers</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StepCache</span><span class="p">:</span>  <span class="c1"># pragma: no cover - cuda code</span>
-<span class="w">        </span><span class="sd">"""Build the device function for the Crank–Nicolson step.</span>
+<span class="w">        </span><span class="sd">"""Build the device function for the Crank--Nicolson step.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        dxdt_fn</span>
-<span class="sd">            Device function for evaluating f(t, y).</span>
+<span class="sd">            Device function evaluating ``f(t, y)``.</span>
 <span class="sd">        observables_fn</span>
-<span class="sd">            Device function for computing observables.</span>
+<span class="sd">            Device function evaluating system observables.</span>
 <span class="sd">        drivers_fn</span>
-<span class="sd">            Optional device function for evaluating drivers at time t.</span>
+<span class="sd">            Optional device function evaluating drivers at time ``t``.</span>
 <span class="sd">        solver_function</span>
-<span class="sd">            Device function for the Newton-Krylov nonlinear solver.</span>
+<span class="sd">            Device function for the nonlinear solver.</span>
 <span class="sd">        numba_precision</span>
-<span class="sd">            Numba precision corresponding to the configured precision.</span>
+<span class="sd">            Numba floating-point type for device buffers.</span>
 <span class="sd">        n</span>
-<span class="sd">            Dimension of the state vector.</span>
+<span class="sd">            Number of state variables.</span>
 <span class="sd">        n_drivers</span>
-<span class="sd">            Number of driver signals provided to the system.</span>
+<span class="sd">            Number of external driver signals.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        StepCache</span>
-<span class="sd">            Container holding the compiled step function and solver.</span>
+<span class="sd">            Container holding the compiled step and solver functions.</span>
 <span class="sd">        """</span>
         <span class="n">stage_coefficient</span> <span class="o">=</span> <span class="n">numba_precision</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
         <span class="n">be_coefficient</span> <span class="o">=</span> <span class="n">numba_precision</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
@@ -677,13 +688,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_multistage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``False`` because Crank–Nicolson is a single-stage method."""</span>
+<span class="w">        </span><span class="sd">"""Return ``False`` because Crank--Nicolson has one stage."""</span>
 
         <span class="k">return</span> <span class="kc">False</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">newton_solves_per_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Newton solves one step runs: Crank–Nicolson and backward Euler."""</span>
+<span class="w">        </span><span class="sd">"""Return ``2`` for the CN and backward-Euler solves."""</span>
         <span class="k">return</span> <span class="mi">2</span>
 
     <span class="c1"># Class attribute so alias queries need no instance.</span>
@@ -691,7 +702,10 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">uses_error</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True``: the error buffer doubles as the stage base."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` because cubie always allocates error storage.</span>
+
+<span class="sd">        Cubie always allocates the error buffer for Crank--Nicolson.</span>
+<span class="sd">        """</span>
 
         <span class="k">return</span> <span class="kc">True</span>
 
@@ -703,7 +717,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">order</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the classical order of the Crank–Nicolson method."""</span>
+<span class="w">        </span><span class="sd">"""Return the classical order of the Crank--Nicolson method."""</span>
 
         <span class="k">return</span> <span class="mi">2</span></div>
 

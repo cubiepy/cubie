@@ -128,11 +128,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -146,6 +150,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -267,39 +273,40 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`RosenbrockTableau`</span>
-<span class="sd">    Extends :class:`~base_algorithm_step.ButcherTableau` with ``C``,</span>
-<span class="sd">    ``gamma``, and ``gamma_stages`` fields and typed accessors.</span>
+<span class="sd">    Extends :class:`ButcherTableau` with ``C``, ``gamma`` and</span>
+<span class="sd">    ``gamma_stages`` fields.</span>
 
 <span class="sd">Constants</span>
 <span class="sd">---------</span>
 <span class="sd">:data:`ROS3P_TABLEAU`</span>
-<span class="sd">    Three-stage, third-order ROS3P tableau (Rang &amp; Angermann 2005).</span>
+<span class="sd">    Three-stage, third-order ROS3P tableau (Lang &amp; Verwer 2001).</span>
 
 <span class="sd">:data:`RODAS3P_TABLEAU`</span>
-<span class="sd">    Five-stage, third-order RODAS3P tableau (Kaps–Rentrop).</span>
+<span class="sd">    Five-stage, third-order RODAS3P tableau (Steinebach 2024).</span>
 
 <span class="sd">:data:`ROSENBROCK_23_SCIML_TABLEAU`</span>
-<span class="sd">    Three-stage, third-order SciML Rosenbrock-23 variant.</span>
+<span class="sd">    Three-stage, order 2(3) Rosenbrock-23 tableau (MATLAB ``ode23s``).</span>
 
 <span class="sd">:data:`ROSENBROCK_32_SCIML_TABLEAU`</span>
-<span class="sd">    Three-stage SciML Rosenbrock-32: third order, Rosenbrock23 embedded.</span>
+<span class="sd">    Three-stage, order 3(2) Rosenbrock-32 tableau.</span>
 
 <span class="sd">``ROS*``, ``RODAS*``, ``GRK4*``, ``VELD*4``, ``ROK4A``, ...</span>
-<span class="sd">    OrdinaryDiffEq.jl's Rosenbrock and Rodas tableaus, one constant per</span>
-<span class="sd">    registry entry.</span>
+<span class="sd">    Additional Rosenbrock and Rodas tableaus ported from</span>
+<span class="sd">    OrdinaryDiffEq.jl, one constant per registry entry.</span>
 
 <span class="sd">:data:`ROSENBROCK_TABLEAUS`</span>
-<span class="sd">    Name → tableau mapping for alias-based lookup.</span>
+<span class="sd">    Mapping from algorithm names to :class:`RosenbrockTableau`</span>
+<span class="sd">    instances.</span>
 
 <span class="sd">:data:`DEFAULT_ROSENBROCK_TABLEAU`</span>
-<span class="sd">    Default tableau (ROS3P).</span>
+<span class="sd">    Default Rosenbrock-W tableau (ROS3P).</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.generic_rosenbrock_w.GenericRosenbrockWStep`</span>
-<span class="sd">    Step factory consuming these tableaus.</span>
+<span class="sd">    Step factory that uses these tableaus.</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`</span>
-<span class="sd">    Parent tableau class.</span>
+<span class="sd">    Parent tableau container.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
@@ -316,27 +323,29 @@
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html#cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RosenbrockTableau</span><span class="p">(</span><span class="n">ButcherTableau</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Coefficient tableau describing a Rosenbrock-W integration scheme.</span>
+<span class="w">    </span><span class="sd">"""Butcher tableau for a Rosenbrock-W method.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    a</span>
 <span class="sd">        Lower-triangular matrix of stage coupling coefficients.</span>
 <span class="sd">    b</span>
-<span class="sd">        Weights applied to the stage increments when forming the solution.</span>
+<span class="sd">        Weights applied to the stage increments when forming the</span>
+<span class="sd">        solution.</span>
 <span class="sd">    c</span>
-<span class="sd">        Stage abscissae expressed as fractions of the step size.</span>
+<span class="sd">        Stage nodes expressed as fractions of the step size.</span>
 <span class="sd">    order</span>
-<span class="sd">        Classical order of the Rosenbrock-W method.</span>
+<span class="sd">        Classical order of accuracy of the Rosenbrock-W method.</span>
 <span class="sd">    b_hat</span>
-<span class="sd">        Optional embedded weights that deliver an error estimate.</span>
+<span class="sd">        Optional embedded weights used to compute an error estimate.</span>
+<span class="sd">    embedded_order</span>
+<span class="sd">        Classical order of the embedded companion method.</span>
 <span class="sd">    C</span>
-<span class="sd">        Lower-triangular matrix containing Jacobian update coefficients.</span>
+<span class="sd">        Lower-triangular matrix of stage-combination coefficients.</span>
 <span class="sd">    gamma</span>
-<span class="sd">        Diagonal shift applied to the stage Jacobian solves.</span>
+<span class="sd">        Diagonal shift applied to the stage linear solves.</span>
 <span class="sd">    gamma_stages</span>
-<span class="sd">        Optional per-stage diagonal shifts applied to the Jacobian solves.</span>
-
+<span class="sd">        Per-stage time-derivative weights.</span>
 <span class="sd">    """</span>
 
     <span class="n">C</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="nb">tuple</span><span class="p">)</span>

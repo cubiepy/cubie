@@ -128,11 +128,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -146,6 +150,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -262,17 +268,17 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.algorithms.ode_explicitstep</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Infrastructure for explicit integration step implementations.</span>
+<span></span><span class="sd">"""Base classes for explicit integration step implementations.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ExplicitStepConfig`</span>
-<span class="sd">    Configuration container for explicit ODE integration algorithms.</span>
-<span class="sd">    Inherits all fields from :class:`BaseStepConfig` without additions.</span>
+<span class="sd">    Configuration container for explicit ODE integration steps.</span>
 
 <span class="sd">:class:`ODEExplicitStep`</span>
-<span class="sd">    Abstract base for explicit algorithms. Provides :meth:`build` which</span>
-<span class="sd">    unpacks configuration and delegates to :meth:`build_step`.</span>
+<span class="sd">    Abstract base for explicit algorithms. Implements</span>
+<span class="sd">    :meth:`compile_step` by unpacking configuration and delegating to</span>
+<span class="sd">    :meth:`build_step`.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -297,24 +303,28 @@
 
 
 <div class="viewcode-block" id="ExplicitStepConfig">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html#cubie.integrators.ExplicitStepConfig">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html#cubie.integrators.algorithms.ExplicitStepConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ExplicitStepConfig</span><span class="p">(</span><span class="n">BaseStepConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Configuration settings for explicit ODE integration algorithms."""</span>
+<span class="w">    </span><span class="sd">"""Configuration settings for explicit ODE integration steps."""</span>
     <span class="k">pass</span></div>
 
 
 
+<div class="viewcode-block" id="ODEExplicitStep">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ODEExplicitStep">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ODEExplicitStep</span><span class="p">(</span><span class="n">BaseAlgorithmStep</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Base helper for explicit integration algorithms."""</span>
+<span class="w">    </span><span class="sd">"""Abstract base class for explicit ODE integration steps."""</span>
 
+<div class="viewcode-block" id="ODEExplicitStep.compile_step">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ODEExplicitStep.compile_step">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StepCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create and cache the device function for the explicit algorithm.</span>
+<span class="w">        </span><span class="sd">"""Build and return the compiled explicit step cache.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        StepCache</span>
-<span class="sd">            Container with the compiled step device function.</span>
+<span class="sd">            Container holding the compiled step device function.</span>
 <span class="sd">        """</span>
 
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
@@ -332,8 +342,11 @@
             <span class="n">n</span><span class="p">,</span>
             <span class="n">n_drivers</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="k">return</span> <span class="n">cache</span>
+        <span class="k">return</span> <span class="n">cache</span></div>
 
+
+<div class="viewcode-block" id="ODEExplicitStep.build_step">
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ODEExplicitStep.build_step">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">build_step</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -349,29 +362,32 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        dxdt_fn</span>
-<span class="sd">            Device function for evaluating the ODE right-hand side f(t, y).</span>
+<span class="sd">            Device function evaluating the ODE right-hand side</span>
+<span class="sd">            ``f(t, y)``.</span>
 <span class="sd">        observables_fn</span>
-<span class="sd">            Device helper that computes observables for the system.</span>
+<span class="sd">            Device function evaluating system observables.</span>
 <span class="sd">        drivers_fn</span>
-<span class="sd">            Optional device function evaluating drivers at arbitrary times.</span>
+<span class="sd">            Optional device function evaluating drivers at a given time.</span>
 <span class="sd">        numba_precision</span>
-<span class="sd">            Numba precision for compiled device buffers.</span>
+<span class="sd">            Numba floating-point type for compiled device buffers.</span>
 <span class="sd">        n</span>
-<span class="sd">            Dimension of the state vector.</span>
+<span class="sd">            Number of state variables.</span>
 <span class="sd">        n_drivers</span>
-<span class="sd">            Number of driver signals provided to the system.</span>
+<span class="sd">            Number of external driver signals.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        StepCache</span>
-<span class="sd">            Container holding the device step implementation.</span>
+<span class="sd">            Container holding the compiled step device function.</span>
 <span class="sd">        """</span>
-        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
+
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_implicit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``False`` to indicate the algorithm is explicit."""</span>
-        <span class="k">return</span> <span class="kc">False</span>
+<span class="w">        </span><span class="sd">"""Return ``False`` because this algorithm is explicit."""</span>
+        <span class="k">return</span> <span class="kc">False</span></div>
+
 </pre></div>
 
            </div>
