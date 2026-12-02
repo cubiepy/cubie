@@ -3,9 +3,11 @@
 Published Classes
 -----------------
 :class:`SolverSettings`
-    One field per setting a Solver accepts; ``None`` means not given.
+    Frozen record of the settings a user passed to a :class:`Solver`;
+    ``None`` marks an unset field.
 :class:`EffectiveSettings`
-    The settings in effect: the given ones plus the resolved ones.
+    Frozen record of every setting in effect for a :class:`Solver`,
+    combining user-given values with resolved defaults.
 """
 
 from typing import Any, Dict, List, Optional
@@ -43,7 +45,11 @@ def _owned_fields(cls: type, attributes: List[Attribute]) -> List[Attribute]:
 
 @frozen(field_transformer=_owned_fields)
 class SolverSettings(_CubieConfigBase):
-    """Every setting a Solver accepts; ``None`` means not given."""
+    """Hold every setting accepted by :class:`~cubie.Solver`.
+
+    Fields left unset hold ``None``. Array values are stored as
+    read-only copies and list values are stored as tuples.
+    """
 
     # -- Solver -------------------------------------------------------
     algorithm: Any = None
@@ -217,7 +223,11 @@ class SolverSettings(_CubieConfigBase):
 
 @frozen(field_transformer=_owned_fields)
 class EffectiveSettings(SolverSettings):
-    """The settings in effect: the given ones plus the resolved ones."""
+    """Hold every setting in effect for a :class:`~cubie.Solver`.
+
+    This record includes every value from :class:`SolverSettings`
+    together with the defaults and loop flags cubie resolved from them.
+    """
 
     is_adaptive: Optional[bool] = None
     save_last: Optional[bool] = None
