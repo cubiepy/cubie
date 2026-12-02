@@ -130,14 +130,15 @@ Adaptive Stepping
 
 With an adaptive method, cubie adjusts :math:`h` after every step to
 keep the estimated local error within the tolerances you choose. Cubie
-measures the scaled error as:
+measures the scaled error as a root-mean-square across states
+(differential states only on DAEs):
 
 .. math::
 
    \text{err} = \left\|
        \frac{x^{(p)} - x^{(q)}}
             {\text{atol} + \text{rtol} \cdot \max(|x_n|, |x^{(p)}|)}
-   \right\|
+   \right\|_{\text{RMS}}
 
 where :math:`x^{(p)}` and :math:`x^{(q)}` are the higher- and
 lower-order solutions from the embedded pair.

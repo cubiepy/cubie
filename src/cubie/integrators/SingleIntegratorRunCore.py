@@ -1,24 +1,25 @@
-"""Coordination layer for a single CUDA-based ODE integration.
+"""Coordination layer for a single CUDA ODE or DAE integration.
 
 Published Classes
 -----------------
 :class:`SingleIntegratorRunCache`
-    Attrs cache container for the compiled integrator device function.
+    Cache container holding the compiled integrator loop function.
 
 :class:`SingleIntegratorRunCore`
-    CUDAFactory that owns and wires the algorithm step, step controller,
-    output functions, and IVP loop into a single compilable unit.
+    CUDAFactory that wires the algorithm step, step controller, output
+    functions, DAE initialiser, starting-step estimator, and IVP loop
+    into one compilable unit.
 
 See Also
 --------
 :class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`
-    Property-aggregation subclass exposing read-only access.
+    Subclass adding read-only inspection properties.
 :class:`~cubie.integrators.loops.ode_loop.IVPLoop`
     Loop factory owned by this class.
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
     Output function factory owned by this class.
 :class:`~cubie.integrators.IntegratorRunSettings.IntegratorRunSettings`
-    Compile settings container used by this class.
+    Top-level compile settings container used by this class.
 """
 
 from typing import TYPE_CHECKING, Any, Callable, Dict, Optional, Tuple
@@ -62,19 +63,19 @@ if TYPE_CHECKING:  # pragma: no cover - imported for static typing only
 
 @define
 class SingleIntegratorRunCache(CUDADispatcherCache):
-    """Cache for SingleIntegratorRunCore device function.
+    """Hold the compiled loop device function for an integrator run.
 
-    Attributes
+    Parameters
     ----------
     loop_fn
-        Compiled CUDA loop callable ready for execution on device.
+        Compiled CUDA loop device function ready to execute on device.
     """
 
     loop_fn: Callable = field(eq=False)
 
 
 def _controller_name(controller: BaseStepController) -> str:
-    """Return the string name of the active controller."""
+    """Return the registry name of the active step controller."""
     for name, cls in _CONTROLLER_REGISTRY.items():
         if type(controller) is cls:
             return name
@@ -82,19 +83,21 @@ def _controller_name(controller: BaseStepController) -> str:
 
 
 class SingleIntegratorRunCore(CUDAFactory):
-    """Coordinate a single ODE integration loop and its dependencies.
+    """Assemble and compile a single ODE or DAE integration loop.
 
     Parameters
     ----------
     system
-        ODE system whose device functions drive the integration.
+        ODE or DAE system whose device functions drive the integration.
     drivers_fn
-        Device function that interpolates driver inputs.
+        Device function that interpolates time-dependent drivers, or
+        ``None`` when the system has no drivers.
     driver_derivative_fn
-        Device function giving the drivers' time derivative.
+        Device function giving the drivers' time derivative, or
+        ``None`` when the algorithm does not use driver derivatives.
     **settings
-        The settings in effect, as one flat dict; every child takes
-        its own keys from it.
+        Flat mapping of effective settings forwarded to each child
+        factory.
     """
 
     settings_keys = frozenset({"algorithm", "step_controller"})
@@ -139,24 +142,25 @@ class SingleIntegratorRunCore(CUDAFactory):
     # Update
     # ------------------------------------------------------------------
     def _update(self, updates: Dict[str, Any], silent: bool) -> set[str]:
-        """Update every child and recapture ``loop_fn``.
+        """Update every child factory and recapture ``loop_fn``.
 
         Parameters
         ----------
         updates
-            Setting names to new values.
+            Mapping of setting names to new values.
         silent
             Whether :meth:`update` ignores unrecognised names.
 
         Returns
         -------
         set[str]
-            Names this config and every child recognised.
+            Setting names recognised by this factory and its children.
 
         Notes
         -----
-        A new ``algorithm``, ``tableau`` or state count rebuilds the
-        step; a new ``step_controller`` swaps the controller.
+        This factory rebuilds the algorithm step when ``algorithm``,
+        ``tableau``, or the state count changes, and replaces the step
+        controller when ``step_controller`` changes.
         """
         system = self._system
         recognised = self.update_compile_settings(updates, silent=True)
@@ -225,14 +229,14 @@ class SingleIntegratorRunCore(CUDAFactory):
         return step
 
     def _swap_step(self, updates: Dict[str, Any]) -> None:
-        """Replace the step with one built from ``updates``."""
+        """Replace the algorithm step using ``updates``."""
         buffer_registry.clear_parent(self._algo_step)
         self._algo_step = self._new_step(
             {**self.compile_settings.init_kwargs, **updates}
         )
 
     def _step_inputs(self) -> Dict[str, Any]:
-        """Return what the step takes from the system and the drivers."""
+        """Return system and driver inputs required by the step."""
         config = self.compile_settings
         return BaseAlgorithmStep.system_inputs(
             self._system,
@@ -259,14 +263,14 @@ class SingleIntegratorRunCore(CUDAFactory):
         )
 
     def _swap_controller(self, updates: Dict[str, Any]) -> None:
-        """Replace the controller with one built from ``updates``."""
+        """Replace the step controller using ``updates``."""
         buffer_registry.clear_parent(self._step_controller)
         self._step_controller = self._new_controller(
             {**self.compile_settings.init_kwargs, **updates}
         )
 
     def _new_initialiser(self, settings: Dict[str, Any]) -> DAEInitialiser:
-        """Build the initialiser from the step's settings and ``settings``."""
+        """Build the DAE initialiser from step and run ``settings``."""
         return DAEInitialiser(
             **{
                 **self._algo_step.settings_dict,
@@ -293,7 +297,7 @@ class SingleIntegratorRunCore(CUDAFactory):
         )
 
     def _starting_step_inputs(self) -> Dict[str, Any]:
-        """Return what the estimator takes from the system and children."""
+        """Return system and child inputs for the starting step."""
         controller = self._step_controller.products
         return dict(
             **StartingStepEstimator.system_inputs(self._system),
@@ -306,7 +310,7 @@ class SingleIntegratorRunCore(CUDAFactory):
         )
 
     def _new_loop(self, settings: Dict[str, Any]) -> IVPLoop:
-        """Build the loop from ``settings`` and the children's products."""
+        """Build the IVP loop from ``settings`` and child products."""
         loop_settings, _ = merge_kwargs_into_settings(
             settings, ALL_LOOP_SETTINGS
         )
@@ -350,7 +354,7 @@ class SingleIntegratorRunCore(CUDAFactory):
         )
 
     def _register_loop_children(self) -> None:
-        """Register the step, controller and initialiser under the loop."""
+        """Register step, controller, initialiser, and estimator."""
         buffer_registry.register_child(
             self._loop, self._algo_step, name="algorithm"
         )
@@ -403,7 +407,7 @@ class SingleIntegratorRunCore(CUDAFactory):
 
     @property
     def settings_dict(self) -> Dict[str, Any]:
-        """Settings of this run and its children."""
+        """Return merged settings from this factory and its children."""
         settings = super().settings_dict
         for child in (
             self._loop,
@@ -418,22 +422,37 @@ class SingleIntegratorRunCore(CUDAFactory):
 
     @property
     def optimisation_candidates(self) -> Tuple[Dict[str, Any], ...]:
-        """Return the setting combinations ``Solver.optimize`` times."""
+        """Return setting combinations timed by ``Solver.optimize``."""
         return self._algo_step.optimisation_candidates
 
     @property
     def time_domain_outputs_requested(self) -> bool:
-        """Return True if time-domain outputs are requested in output_types."""
+        """Return ``True`` when you request time-domain outputs.
+
+        Unlike :attr:`has_time_domain_outputs`, this is ``True``
+        whenever you request time-domain outputs in ``output_types``,
+        even if loop save scheduling is disabled.
+        """
         return self._output_functions.has_time_domain_outputs
 
     @property
     def summary_outputs_requested(self) -> bool:
-        """Return True if summary outputs are requested in output_types."""
+        """Return ``True`` when you request summary metrics.
+
+        Unlike :attr:`has_summary_outputs`, this is ``True`` whenever
+        you request summary metrics in ``output_types``, even if loop
+        summary scheduling is disabled.
+        """
         return self._output_functions.has_summary_outputs
 
     @property
     def has_time_domain_outputs(self) -> bool:
-        """Return True if time-domain outputs will be produced by the loop"""
+        """Return ``True`` when cubie will write time-domain outputs.
+
+        This is ``True`` only when :attr:`time_domain_outputs_requested`
+        is ``True`` and cubie has active loop saving
+        (``save_regularly`` or ``save_last``).
+        """
         config = self._loop.compile_settings
         return self.time_domain_outputs_requested and (
             config.save_regularly or config.save_last
@@ -441,7 +460,12 @@ class SingleIntegratorRunCore(CUDAFactory):
 
     @property
     def has_summary_outputs(self) -> bool:
-        """Return True if summary outputs will be produced by the loop"""
+        """Return ``True`` when cubie will write summary outputs.
+
+        This is ``True`` only when :attr:`summary_outputs_requested` is
+        ``True`` and cubie has active loop summarising
+        (``summarise_regularly`` or ``summarise_last``).
+        """
         config = self._loop.compile_settings
         return self.summary_outputs_requested and (
             config.summarise_regularly or config.summarise_last

@@ -1,27 +1,24 @@
 """CUDA factory for dense stage prediction of implicit RK methods.
 
-After an implicit Runge--Kutta step converges, its stage increments
-sample the state's derivative curve at the stage times. Reading that
-curve ahead over the next step gives a far better Newton starting
-guess than reusing the previous increments unchanged; for
-collocation tableaus this is exactly the classical extrapolation of
-the collocation polynomial.
+After an implicit Runge--Kutta step converges, cubie can extrapolate
+its stage increments to the next step's stage times to form a better
+Newton starting guess than reusing the previous increments unchanged.
+For collocation tableaus this equals extrapolating the collocation
+polynomial.
 
-:class:`DenseStagePredictor` compiles that read-ahead as an in-place
-device function over a stage-major increment vector. The transform is
-a matrix whose entries are polynomials in the step-size ratio
-``next dt / previous dt``; the polynomial coefficients are fixed by
-the tableau and precomputed on the host, so the device evaluates one
-small polynomial per matrix entry and applies one matrix-vector
-product per state.
+:class:`DenseStagePredictor` compiles that extrapolation as an in-place
+device function over a stage-major increment vector. Cubie precomputes
+the ratio-polynomial coefficients from the tableau on the host so on
+the GPU cubie evaluates one small polynomial in
+``next dt / previous dt`` per matrix entry and applies one
+matrix-vector product per state.
 
-The predictor does not decide when prediction is valid: the calling
-algorithm owns the previous step size, judges first-step,
-rejected-step, and step-ratio-ceiling conditions, and passes the
-step ratio together with the verdict as a flag. The predictor
-evaluates the transform and commits it per lane through a
-predicated selection, leaving the vector unchanged when the flag is
-false.
+The calling algorithm tracks the previous step size, checks first-step,
+rejected-step, and step-ratio-ceiling conditions, and passes both the
+step ratio and a boolean flag. When the flag is ``True``, cubie
+extrapolates and updates the stage increments per lane through
+predicated selection, and leaves the vector unchanged when the flag is
+``False``.
 
 Published Functions
 -------------------
@@ -32,12 +29,15 @@ Published Functions
     Return the per-power coefficient matrices of the ratio polynomial.
 
 :func:`tableau_supports_dense_prediction`
-    Whether a tableau satisfies the transform's preconditions.
+    Return whether cubie can build a dense predictor for a tableau.
 
 Published Classes
 -----------------
 :class:`DenseStagePredictorConfig`
-    Attrs compile settings for the predictor factory.
+    Frozen compile settings for the predictor factory.
+
+:class:`DenseStagePredictorCache`
+    Cache container holding the compiled prediction device function.
 
 :class:`DenseStagePredictor`
     CUDAFactory building the in-place prediction device function.
@@ -45,9 +45,11 @@ Published Classes
 See Also
 --------
 :class:`~cubie.integrators.algorithms.generic_firk.FIRKStep`
-    Owns a predictor and applies it to its coupled stage vector.
+    Implicit FIRK step factory that applies dense prediction to its
+    coupled stage vector.
 :class:`~cubie.integrators.algorithms.generic_dirk.DIRKStep`
-    Owns a predictor and applies it to its stage-increment history.
+    Implicit DIRK step factory that applies dense prediction to its
+    stage-increment history.
 """
 
 from typing import Any, Callable, Dict, Set
@@ -76,17 +78,14 @@ from cubie.integrators.algorithms.base_algorithm_step import (
 
 
 MAX_NODE_AMPLIFICATION_RATIO = 10.0
-"""Largest amplification allowed relative to ideally spread nodes.
+"""Maximum error amplification relative to Gauss--Legendre nodes.
 
-The read-ahead multiplies each sample's contribution by its
-extrapolation weight, so the worst-row sum of absolute weights bounds
-how much sample error (the solver converges only to tolerance) is
-amplified into the guess. That sum grows with stage count even for
-the best possible node spread, so the check compares against the
-Gauss--Legendre nodes of the same stage count: clustered nodes push
-the ratio into the tens, where the guess is no better than carrying
-the increments unchanged, and such tableaus fail the precondition
-check instead.
+Cubie bounds how much extrapolation amplifies solver tolerance errors
+by comparing the worst row sum of absolute weights for a tableau's
+nodes against ideally spread Gauss--Legendre nodes of the same stage
+count. If a tableau has clustered nodes that exceed this ratio,
+:func:`tableau_supports_dense_prediction` returns ``False`` and cubie
+reuses the previous increments unchanged.
 """
 
 
@@ -178,35 +177,33 @@ def dense_predictor_matrix(
     tableau: ButcherTableau,
     step_ratio: float = 1.0,
 ) -> np_ndarray:
-    """Return the dense extrapolation matrix for *tableau*.
+    """Return the dense extrapolation matrix for ``tableau``.
 
-    Each converged stage increment is the step size times the state
-    derivative at that stage's time, so the previous step's
-    increments sample the derivative curve at the stage nodes. The
-    matrix reads the curve through those samples ahead at the next
-    step's stage times and rescales by the step-size ratio, mapping
-    previous increments to a starting guess for the next step's
-    increments. For collocation tableaus this equals extrapolating
-    the collocation polynomial itself. Repeated stage nodes each
-    contribute one sample (the last stage sharing the node), and
-    stages sharing a node share a predicted value.
+    Cubie builds a matrix that maps the previous step's converged stage
+    increments to a starting guess for the next step's stage increments
+    by extrapolating the derivative curve through the tableau's stage
+    nodes and rescaling by ``step_ratio``. For collocation tableaus
+    this matches extrapolating the collocation polynomial. When stages
+    share a node, cubie samples only the last stage at that node and
+    assigns the same predicted value to every stage sharing it.
 
     Parameters
     ----------
     tableau
-        Runge--Kutta tableau meeting the transform's preconditions.
+        Runge--Kutta tableau accepted by
+        :func:`tableau_supports_dense_prediction`.
     step_ratio
-        Size of the next step relative to the previous step.
+        Ratio of the next step size to the previous step size.
 
     Returns
     -------
     numpy.ndarray
-        Dense predictor matrix in float64.
+        Dense predictor matrix in ``float64``.
 
     Raises
     ------
     ValueError
-        If the tableau does not meet the transform's preconditions.
+        If ``tableau`` fails the node-amplification precondition.
     """
 
     stage_nodes = _validate_tableau(tableau)
@@ -222,9 +219,9 @@ def dense_predictor_ratio_coefficients(
 
     Each entry of the predictor matrix is a polynomial in the
     step-size ratio with no constant term and degree equal to the
-    number of distinct stage nodes. Expanding each stage-value weight
-    about the end of the previous step yields those polynomial
-    coefficients directly.
+    number of distinct stage nodes. Cubie computes those polynomial
+    coefficients directly by expanding each stage-value weight about
+    the end of the previous step.
 
     Parameters
     ----------
@@ -289,7 +286,23 @@ def dense_predictor_ratio_coefficients(
 def tableau_supports_dense_prediction(
     tableau: ButcherTableau,
 ) -> bool:
-    """Return whether *tableau* meets the transform preconditions."""
+    """Return ``True`` if ``tableau`` supports dense stage prediction.
+
+    Cubie verifies that extrapolating through the tableau's distinct
+    stage nodes does not exceed :data:`MAX_NODE_AMPLIFICATION_RATIO`
+    times the amplification of Gauss--Legendre nodes of the same count.
+
+    Parameters
+    ----------
+    tableau
+        Runge--Kutta tableau to check.
+
+    Returns
+    -------
+    bool
+        ``True`` if dense stage prediction is supported, ``False``
+        otherwise.
+    """
 
     try:
         _validate_tableau(tableau)
@@ -300,18 +313,21 @@ def tableau_supports_dense_prediction(
 
 @frozen
 class DenseStagePredictorConfig(CUDAFactoryConfig):
-    """Compile settings for :class:`DenseStagePredictor`.
+    """Store compile settings for :class:`DenseStagePredictor`.
 
-    Attributes
+    Parameters
     ----------
-    n : int
+    n_states
         Number of state variables per stage.
-    tableau : ButcherTableau
-        Tableau the prediction matrix derives from.
-    predictor_transform_location : str
-        Memory location of the transform matrix buffer.
-    predictor_previous_values_location : str
-        Memory location of the stage sample buffer.
+    tableau
+        Runge--Kutta tableau from which cubie derives the prediction
+        matrix.
+    predictor_transform_location
+        Memory location (``'local'`` or ``'shared'``) for the transform
+        matrix buffer.
+    predictor_previous_values_location
+        Memory location (``'local'`` or ``'shared'``) for the stage
+        sample buffer.
     """
 
     n_states: int = field(default=1, validator=getype_validator(int, 1))
@@ -328,41 +344,41 @@ class DenseStagePredictorConfig(CUDAFactoryConfig):
 
     @property
     def stage_count(self) -> int:
-        """Return the number of stages described by the tableau."""
+        """Return the number of stages in the tableau."""
 
         return self.tableau.stage_count
 
     @property
     def predict_first_stage(self) -> bool:
-        """Return whether the transform predicts the first stage.
+        """Return ``True`` when cubie predicts the first stage.
 
-        An explicit first stage is never solved, so its stored
-        sample is kept instead of predicted.
+        Cubie skips predicting an explicit first stage and keeps its
+        stored sample unchanged.
         """
 
         return not self.tableau.explicit_first_stage
 
     @property
     def first_predicted_row(self) -> int:
-        """Return the first stage row the transform predicts."""
+        """Return the index of the first stage row cubie predicts."""
 
         return 0 if self.predict_first_stage else 1
 
     @property
     def predicted_count(self) -> int:
-        """Return the number of stage rows the transform predicts."""
+        """Return the number of stage rows cubie predicts."""
 
         return self.stage_count - self.first_predicted_row
 
     @property
     def transform_size(self) -> int:
-        """Return the entry count of the predicted-rows transform."""
+        """Return the number of entries in the predicted transform."""
 
         return self.predicted_count * self.stage_count
 
     @property
     def ratio_coefficients(self) -> np_ndarray:
-        """Return the power-major coefficient stack, flat, in precision."""
+        """Return flattened polynomial coefficients in run precision."""
 
         coefficient_stack = dense_predictor_ratio_coefficients(
             self.tableau
@@ -373,37 +389,42 @@ class DenseStagePredictorConfig(CUDAFactoryConfig):
 
     @property
     def power_count(self) -> int:
-        """Return the number of ratio powers in the transform."""
+        """Return the number of ratio powers in the polynomial."""
 
         return len(self.tableau.prediction_sample_stages)
 
 
 @define
 class DenseStagePredictorCache(CUDADispatcherCache):
-    """Hold the compiled in-place prediction device function."""
+    """Hold the compiled in-place prediction device function.
+
+    Parameters
+    ----------
+    predictor_fn
+        Compiled CUDA device function that extrapolates stage
+        increments in place.
+    """
 
     predictor_fn: Callable = field(validator=is_device_validator)
 
 
 class DenseStagePredictor(CUDAFactory):
-    """Compile the in-place dense stage prediction transform.
+    """Compile an in-place dense stage prediction device function.
 
     The compiled device function has signature::
 
         predict(stage_increment, step_ratio, apply_flag, shared,
                 persistent_local)
 
-    ``stage_increment`` holds the previous step's converged stage
-    increments in stage-major layout. When ``apply_flag`` is true the
-    vector is transformed in place into the next step's Newton guess;
-    otherwise it is left unchanged. The calling algorithm owns the
-    previous step size and passes the ratio ``next dt / previous
-    dt``; it also folds first-step, rejected-step, and step-ratio
-    ceiling conditions into ``apply_flag``, which may vary by lane
-    (the commit is a predicated value selection, not a branch). An
-    explicit first stage is never solved, so its entries are left
-    untouched (its sample still feeds the read-ahead of the other
-    stages).
+    The calling step supplies the previous step's converged stage
+    increments in stage-major layout as ``stage_increment`` and
+    ``next dt / previous dt`` as ``step_ratio``. When ``apply_flag`` is
+    ``True``, cubie replaces the implicit stage entries in place with
+    the extrapolated Newton guess; otherwise cubie leaves
+    ``stage_increment`` unchanged. Because cubie commits via predicated
+    selection, ``apply_flag`` may vary across warp lanes. Cubie leaves
+    an explicit first stage untouched while still using its value to
+    extrapolate the remaining stages.
     """
 
     def __init__(

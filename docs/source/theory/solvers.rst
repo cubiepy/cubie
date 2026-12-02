@@ -91,18 +91,3 @@ and the series needs :math:`k \ge 1`.  ``"jacobi"`` takes
 solve and each further term folds in the off-diagonal coupling.  The
 mass term cancels out of :math:`N`, so the Jacobi splitting also
 serves systems with torn algebraic rows.
-
-Return Code Encoding
---------------------
-
-CuBIE encodes the Newton iteration count into the upper 16 bits of each
-step's integer return code:
-
-.. code-block:: python
-
-   iterations = (code >> 16) & 0xFFFF
-   status     = code & 0xFFFF   # compare with IntegratorReturnCodes
-
-This allows post-solve analysis of solver effort without extra output
-buffers.  See :doc:`/user_guide/using_the_solver/results` for how to access iteration
-counters.
