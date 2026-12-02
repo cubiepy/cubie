@@ -2,8 +2,10 @@ Solver Options
 ==============
 
 You can pass any option on this page as a keyword argument to
-:func:`~cubie.solve_ivp`, to :class:`~cubie.Solver`, or to
-:meth:`~cubie.Solver.solve` or :meth:`~cubie.Solver.update`. A solver
+:func:`~cubie.batchsolving.solver.solve_ivp`, to
+:class:`~cubie.batchsolving.solver.Solver`, or to
+:meth:`~cubie.batchsolving.solver.Solver.solve` or
+:meth:`~cubie.batchsolving.solver.Solver.update`. A solver
 keeps the options you give it for later solves. If you leave an option
 out, or pass ``None``, cubie uses its default, and if you misspell an
 option, cubie raises ``KeyError``.
@@ -16,7 +18,8 @@ treats each key as a keyword argument.
 Arguments of one solve
 ----------------------
 
-:meth:`~cubie.Solver.solve` and :func:`~cubie.solve_ivp` also take the
+:meth:`~cubie.batchsolving.solver.Solver.solve` and
+:func:`~cubie.batchsolving.solver.solve_ivp` also take the
 arguments below. You need to pass them to each solve that uses them,
 because the solver doesn't keep them for later solves.
 
@@ -78,12 +81,12 @@ Choosing the algorithm
 
     - Default: ``"tsit5"``
 
-**tableau** — the Butcher tableau for a general method name.
-    If you choose a general method name (``"erk"``, ``"dirk"``,
-    ``"firk"`` or ``"rosenbrock"``), you can pass a matching tableau
-    here to override its default tableau.
+**tableau** — the Butcher tableau for a bare algorithm group name.
+    When you select an algorithm with ``"erk"``, ``"dirk"``, ``"firk"``
+    or ``"rosenbrock"``, you can pass a matching tableau here to use it
+    in place of that group's default tableau.
 
-    - Default: the default tableau for the chosen method
+    - Default: the default tableau for the chosen algorithm group
 
 Controlling accuracy
 --------------------
@@ -152,9 +155,8 @@ Tuning the step controller
       algorithm (and always uses ``"fixed"`` for methods without an
       error estimate)
 
-Cubie sets its own defaults for the options below per algorithm, so
-you can leave them unset unless you are tuning a method for your
-problem.
+Cubie tunes the options below for each algorithm, so you rarely need to
+change them.
 
 **min_step_shrink** / **max_step_growth** — bounds on how much cubie changes the step size from one step to the next.
 
@@ -436,8 +438,9 @@ Performance
     - Default: ``True``
 
 **blocksize** — the number of threads in each CUDA block.
-    You can also pass ``blocksize`` to :meth:`~cubie.Solver.solve` to
-    set it for a single launch.
+    You can also pass ``blocksize`` to
+    :meth:`~cubie.batchsolving.solver.Solver.solve` to set it for a
+    single launch.
 
     - Default: chosen by cubie
 
