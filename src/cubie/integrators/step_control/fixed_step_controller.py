@@ -3,27 +3,27 @@
 Published Classes
 -----------------
 :class:`FixedStepControlConfig`
-    Configuration container for fixed-step controllers.
+    Configuration for fixed-step control.
 
     >>> from numpy import float32
-    >>> config = FixedStepControlConfig(precision=float32, dt=1e-3)
-    >>> config.dt
-    0.001
+    >>> config = FixedStepControlConfig(precision=float32, dt=0.25)
+    >>> float(config.dt)
+    0.25
 
 :class:`FixedStepController`
-    Controller that enforces a constant time step.
+    Controller that advances at a constant time step.
 
-    >>> from numpy import float64
-    >>> ctrl = FixedStepController(precision=float64, dt=0.01)
+    >>> from numpy import float32
+    >>> ctrl = FixedStepController(precision=float32, dt=0.01)
     >>> ctrl.is_adaptive
     False
 
 See Also
 --------
 :class:`~cubie.integrators.step_control.base_step_controller.BaseStepController`
-    Abstract base class for all controllers.
+    Abstract base class shared by all controllers.
 :class:`~cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig`
-    Base configuration class.
+    Base configuration class shared by all controllers.
 """
 
 from attrs import field, frozen
@@ -39,25 +39,34 @@ from cubie.integrators.step_control.base_step_controller import (
 )
 
 DEFAULT_FIXED_DT = 1e-3
-"""Fixed step when none is given."""
+"""Default fixed step size used when you leave ``dt`` unset."""
 
 
 @frozen
 class FixedStepControlConfig(BaseStepControllerConfig):
-    """Configuration for fixed-step integrator loops.
+    """Configuration for fixed-step integration.
 
-    Attributes
+    Parameters
     ----------
     precision
-        Precision used for numerical operations.
+        Floating-point dtype used for controller calculations.
     n_states
         Number of state variables controlled per step.
+    dt
+        Constant step size to advance on every step. Defaults to
+        :data:`DEFAULT_FIXED_DT`.
     atol
-        Absolute tolerance vector inherited from the base config. The
-        fixed controller never rejects steps, but implicit algorithms
-        derive their inner-solver tolerances from it.
+        Absolute tolerance vector. A fixed-step controller never
+        rejects steps, though implicit algorithms derive their
+        inner-solver tolerances from ``atol``.
     rtol
-        Relative tolerance vector, on the same terms as ``atol``.
+        Relative tolerance vector, used on the same terms as ``atol``.
+    mass_flags
+        Per-state mass-matrix flags, ``True`` for a differential state.
+        Defaults to all ``True``.
+    timestep_memory_location
+        Memory location for the controller history buffer (``"local"``
+        or ``"shared"``). Unused by fixed-step control.
     """
 
     _dt: float = field(
@@ -66,38 +75,42 @@ class FixedStepControlConfig(BaseStepControllerConfig):
 
     @property
     def dt(self) -> float:
-        """Return the fixed step size."""
+        """Return the constant step size."""
         return self.precision(self._dt)
 
     @property
     def dt_min(self) -> float:
-        """Return the minimum time step size."""
+        """Return the minimum step size, equal to ``dt``."""
         return self.dt
 
     @property
     def dt_max(self) -> float:
-        """Return the maximum step size."""
+        """Return the maximum step size, equal to ``dt``."""
         return self.dt
 
     @property
     def is_adaptive(self) -> bool:
-        """Return ``False`` because the controller is not adaptive."""
+        """Return ``False`` because fixed-step control never adapts."""
         return False
 
 
 
 class FixedStepController(BaseStepController):
-    """Controller that enforces a constant time step."""
+    """Step controller that accepts every step at a constant ``dt``.
+
+    Cubie uses this controller when you pass ``step_controller="fixed"``
+    or select an integration method without an embedded error estimate.
+    """
 
     _config_class = FixedStepControlConfig
 
     def compile_controller(self) -> ControllerCache:
-        """Return a device function that always accepts with fixed step.
+        """Compile a fixed-step device function that accepts every step.
 
         Returns
         -------
         ControllerCache
-            Cache containing the compiled fixed-step device function.
+            Cache holding the compiled fixed-step device function.
         """
         success = int32(CUBIE_RESULT_CODES.SUCCESS)
 
@@ -145,7 +158,7 @@ class FixedStepController(BaseStepController):
             Returns
             -------
             int32
-                Zero, indicating that the current step size should be kept.
+                ``SUCCESS`` (zero), keeping the current step size.
             """
             accept_out[0] = int32(1)
             return success

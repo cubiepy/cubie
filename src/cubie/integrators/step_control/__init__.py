@@ -1,26 +1,26 @@
-"""Step-size controller package.
+"""Step-size controllers for ODE and DAE integration loops.
 
 Published Classes
 -----------------
 :class:`FixedStepController`
-    Controller that enforces a constant time step.
+    Controller that advances at a constant time step.
 :class:`AdaptiveIController`
-    Integral-only adaptive step-size controller.
+    Integral adaptive step-size controller.
 :class:`AdaptivePIController`
-    Proportional--integral step-size controller.
+    Proportional--integral adaptive step-size controller.
 :class:`AdaptivePIDController`
-    Proportional--integral--derivative step-size controller.
+    Proportional--integral--derivative adaptive step-size controller.
 :class:`GustafssonController`
-    Gustafsson predictive controller for implicit integrators.
+    Gustafsson predictive step-size controller.
 
 Module-Level Functions
 ----------------------
 :func:`get_controller`
-    Resolve a controller class from a settings mapping.
+    Build a controller instance from a settings mapping.
 
-    >>> from numpy import float64
+    >>> from numpy import float32
     >>> ctrl = get_controller(
-    ...     precision=float64,
+    ...     precision=float32,
     ...     settings={"step_controller": "fixed", "dt": 0.01},
     ... )
     >>> ctrl.is_adaptive
@@ -29,9 +29,9 @@ Module-Level Functions
 See Also
 --------
 :class:`~cubie.integrators.step_control.base_step_controller.BaseStepController`
-    Abstract base class for all controllers.
+    Abstract base class shared by all controllers.
 :data:`~cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS`
-    Union of all accepted keyword arguments.
+    Union of all keyword arguments accepted across controllers.
 """
 
 from typing import Any, Dict, Mapping, Optional, Type
@@ -86,18 +86,19 @@ def get_controller(
     warn_on_unused: bool = False,
     **kwargs: Any,
 ) -> BaseStepController:
-    """Return a controller instance from a settings mapping.
+    """Build and return a step controller from a settings mapping.
 
     Parameters
     ----------
     precision
         Floating-point dtype used when compiling the controller.
     settings
-        Mapping of step control keyword arguments supplied by the caller.
-        Values in ``settings`` are merged with ``kwargs``. The mapping must
-        include ``"step_controller"`` to identify the controller factory.
+        Mapping of step-control keyword arguments. Must include
+        ``"step_controller"`` (``"fixed"``, ``"i"``, ``"pi"``,
+        ``"pid"`` or ``"gustafsson"``). Any ``kwargs`` override entries
+        in ``settings``.
     warn_on_unused
-        Emit a warning when unused settings remain after filtering.
+        Reserved flag accepted for interface compatibility.
     **kwargs
         Additional keyword arguments that override entries in
         ``settings``.
@@ -105,13 +106,13 @@ def get_controller(
     Returns
     -------
     BaseStepController
-        Instance of the requested controller.
+        Instance of the requested step controller.
 
     Raises
     ------
     ValueError
-        Raised when ``step_controller`` does not match a known controller type
-        or when required configuration keys are missing.
+        If ``step_controller`` is missing or does not match a known
+        controller name, or if the controller rejects the settings.
     """
 
     controller_settings = {}

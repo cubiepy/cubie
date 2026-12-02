@@ -3,21 +3,20 @@
 Published Classes
 -----------------
 :class:`GustafssonStepControlConfig`
-    Configuration for the Gustafsson controller, extending
+    Configuration for the Gustafsson predictive controller, extending
     :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
-    with damping and Newton iteration parameters.
+    with ``newton_target_iters``.
 
-    >>> from numpy import float64
-    >>> config = GustafssonStepControlConfig(precision=float64)
+    >>> from numpy import float32
+    >>> config = GustafssonStepControlConfig(precision=float32)
     >>> config.newton_target_iters
     5
 
 :class:`GustafssonController`
-    Adaptive controller using Gustafsson acceleration for implicit
-    integrators.
+    Gustafsson predictive adaptive step-size controller.
 
-    >>> from numpy import float64
-    >>> ctrl = GustafssonController(precision=float64, n_states=4)
+    >>> from numpy import float32
+    >>> ctrl = GustafssonController(precision=float32, n_states=4)
     >>> ctrl.is_adaptive
     True
 
@@ -50,12 +49,15 @@ from cubie.integrators.step_control.base_step_controller import ControllerCache
 
 @frozen
 class GustafssonStepControlConfig(AdaptiveStepControlConfig):
-    """Configuration for Gustafsson-like predictive controller.
+    """Configuration for the Gustafsson predictive step controller.
 
-    Notes
-    -----
-    Includes the reference Newton iteration count used by Gustafsson's
-    work-sensitive damping for implicit integrators.
+    Parameters
+    ----------
+    newton_target_iters
+        Reference Newton iteration count used to scale down proposed
+        step sizes as Newton iterations increase. Raising this value
+        softens the reduction, and lowering it strengthens the
+        reduction. Defaults to ``5``.
     """
 
     _newton_target_iters: int = field(
@@ -64,22 +66,28 @@ class GustafssonStepControlConfig(AdaptiveStepControlConfig):
     )
 
     def __attrs_post_init__(self):
+        """Run parent step-bound validation."""
         super().__attrs_post_init__()
 
     @property
     def newton_target_iters(self) -> int:
-        """Return the Newton-work reference used for gain damping."""
+        """Return the reference Newton iteration count."""
         return int(self._newton_target_iters)
 
 
 class GustafssonController(BaseAdaptiveStepController):
-    """Adaptive controller using Gustafsson acceleration."""
+    """Gustafsson predictive adaptive step-size controller.
+
+    Proposes the smaller of a Newton-iteration-damped basic step factor
+    and a predictive factor built from the previous step size and error
+    ratio. Select this controller with ``step_controller="gustafsson"``.
+    """
 
     _config_class = GustafssonStepControlConfig
 
     @property
     def newton_target_iters(self) -> int:
-        """Return the Newton-work reference used for gain damping."""
+        """Return the reference Newton iteration count."""
 
         return self.compile_settings.newton_target_iters
 
@@ -97,33 +105,37 @@ class GustafssonController(BaseAdaptiveStepController):
         safety: float,
         error_norm: Callable,
     ) -> ControllerCache:
-        """Create the device function for the Gustafsson controller.
+        """Build the CUDA device function for Gustafsson step control.
 
         Parameters
         ----------
         precision
-            Precision callable used to coerce scalars on device.
+            Floating-point dtype callable used to cast device constants.
         clamp
-            Callable that clamps proposed step sizes.
+            Device helper clamping a value between lower and upper
+            bounds.
         min_step_shrink
-            Most the step may shrink per adjustment.
+            Smallest factor by which cubie may shrink ``dt`` on one
+            adjustment.
         max_step_growth
-            Most the step may grow per adjustment.
+            Largest factor by which cubie may grow ``dt`` on one
+            adjustment.
         dt_min
-            Minimum permissible step size.
+            Minimum allowed step size.
         dt_max
-            Maximum permissible step size.
+            Maximum allowed step size.
         algorithm_order
             Order of the integration algorithm.
         safety
-            Safety factor used when scaling the step size.
+            Safety factor multiplying proposed step-size ratios.
         error_norm
-            Device function returning the mean squared scaled error.
+            Device function returning the mean-squared scaled error.
 
         Returns
         -------
-        Callable
-            CUDA device function implementing the Gustafsson controller.
+        ControllerCache
+            Cache holding the compiled Gustafsson controller device
+            function.
         """
         alloc_timestep_buffer = buffer_registry.get_allocator(
             "timestep_buffer", self

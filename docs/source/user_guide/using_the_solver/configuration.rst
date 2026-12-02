@@ -92,8 +92,8 @@ Controlling accuracy
 --------------------
 
 With an adaptive algorithm, cubie chooses each step size to keep the
-estimated error of the step below ``atol + rtol * |value|`` for every
-state.
+estimated error within ``atol + rtol * max(|this_state|, |last_state|)``
+across the states.
 
 **atol** — absolute error tolerance.
     This sets the error you accept when a state is near zero. You can
@@ -187,9 +187,10 @@ change them.
     setting ``step_controller``, cubie picks the simplest of ``i``,
     ``pi`` and ``pid`` that uses it.
 
-    - Defaults: tuned per controller (``integral_gain=1.0`` for ``i``;
+    - Defaults: tuned per controller. For ``i``, cubie uses
+      ``integral_gain=1.0``. For ``pi`` and ``pid``, cubie uses
       ``integral_gain=0.3``, ``proportional_gain=0.4`` and
-      ``derivative_gain=0.0`` for ``pi`` and ``pid``)
+      ``derivative_gain=0.0``.
 
 **filter_coefficients** — the exponents of the step law.
     You can pass a ``(beta1, beta2, beta3)`` triple for the step law
@@ -202,10 +203,12 @@ change them.
     - Default: the gains above (equivalent to ``"PI34"`` for ``pi`` and
       ``pid``)
 
-**newton_target_iters** — the Newton iteration count the ``gustafsson`` controller aims for.
-    With the ``gustafsson`` controller, cubie shrinks the step when the
-    Newton solve takes more iterations than this. Cubie doesn't stop
-    the Newton solve at this count.
+**newton_target_iters** — reference Newton iteration count for the ``gustafsson`` controller.
+    With the ``gustafsson`` controller, cubie scales down the proposed
+    step as Newton iterations increase. Raising this value softens that
+    reduction, and lowering it makes cubie shrink the step more strongly
+    when Newton solves take many iterations. Cubie doesn't stop the
+    Newton solve at this count.
 
     - Default: ``5``
 

@@ -3,18 +3,20 @@
 Published Classes
 -----------------
 :class:`PIStepControlConfig`
-    Configuration for proportional--integral controllers.
+    Configuration for proportional--integral adaptive step controllers.
 
-    >>> from numpy import float64
-    >>> config = PIStepControlConfig(precision=float64)
+    >>> from numpy import float32
+    >>> config = PIStepControlConfig(
+    ...     precision=float32, proportional_gain=0.5
+    ... )
     >>> float(config.proportional_gain)
-    0.4
+    0.5
 
 :class:`AdaptivePIController`
-    Proportional--integral step-size controller.
+    Proportional--integral adaptive step-size controller.
 
-    >>> from numpy import float64
-    >>> ctrl = AdaptivePIController(precision=float64, n_states=4)
+    >>> from numpy import float32
+    >>> ctrl = AdaptivePIController(precision=float32, n_states=4)
     >>> ctrl.is_adaptive
     True
 
@@ -47,19 +49,40 @@ from cubie.integrators.step_control.base_step_controller import ControllerCache
 
 @frozen
 class PIStepControlConfig(IStepControlConfig):
-    """Configuration for proportional–integral adaptive controllers."""
+    """Configuration for proportional--integral adaptive step control.
+
+    Parameters
+    ----------
+    integral_gain
+        Gain applied to the current step's error ratio. Accepts a float
+        or a callable of algorithm order. Defaults to ``0.3``.
+    proportional_gain
+        Gain applied to the change in error ratio since the previous
+        step. Accepts a float or a callable of algorithm order. Cubie
+        divides each gain by ``algorithm_order + 1`` at build time.
+        Defaults to ``0.4``.
+    """
 
     _integral_gain: Any = field(default=0.3, converter=gain_converter)
     _proportional_gain: Any = field(default=0.4, converter=gain_converter)
 
     @property
     def proportional_gain(self) -> float:
-        """Return the proportional gain; divided by order+1 at build."""
+        """Return the unscaled proportional gain.
+
+        Cubie divides this gain by ``algorithm_order + 1`` at build
+        time.
+        """
         return self._resolve_gain(self._proportional_gain)
 
 
 class AdaptivePIController(BaseAdaptiveStepController):
-    """Proportional–integral step-size controller."""
+    """Proportional--integral adaptive step-size controller.
+
+    Uses both the current and previous accepted error ratios to smooth
+    step-size changes across steps. Select this controller with
+    ``step_controller="pi"``.
+    """
 
     _config_class = PIStepControlConfig
 
@@ -87,33 +110,36 @@ class AdaptivePIController(BaseAdaptiveStepController):
         safety: float,
         error_norm: Callable,
     ) -> ControllerCache:
-        """Create the device function for the PI controller.
+        """Build the CUDA device function for PI step control.
 
         Parameters
         ----------
         precision
-            Precision callable used to coerce scalars on device.
+            Floating-point dtype callable used to cast device constants.
         clamp
-            Callable that clamps proposed step sizes.
+            Device helper clamping a value between lower and upper
+            bounds.
         min_step_shrink
-            Most the step may shrink per adjustment.
+            Smallest factor by which cubie may shrink ``dt`` on one
+            adjustment.
         max_step_growth
-            Most the step may grow per adjustment.
+            Largest factor by which cubie may grow ``dt`` on one
+            adjustment.
         dt_min
-            Minimum permissible step size.
+            Minimum allowed step size.
         dt_max
-            Maximum permissible step size.
+            Maximum allowed step size.
         algorithm_order
             Order of the integration algorithm.
         safety
-            Safety factor used when scaling the step size.
+            Safety factor multiplying proposed step-size ratios.
         error_norm
-            Device function returning the mean squared scaled error.
+            Device function returning the mean-squared scaled error.
 
         Returns
         -------
-        Callable
-            CUDA device function implementing the PI controller.
+        ControllerCache
+            Cache holding the compiled PI controller device function.
         """
         alloc_timestep_buffer = buffer_registry.get_allocator(
             "timestep_buffer", self

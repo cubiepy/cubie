@@ -6,4 +6,3 @@ BaseStepControllerConfig
 .. autoclass:: BaseStepControllerConfig
     :members:
     :show-inheritance:
-    :noindex:
