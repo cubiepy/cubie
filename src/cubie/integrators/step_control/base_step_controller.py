@@ -101,7 +101,7 @@ by parent components to filter kwargs before forwarding them.
    * - ``precision``
      - :class:`BaseStepControllerConfig`
      - Floating-point dtype for controller computations.
-   * - ``n``
+   * - ``n_states``
      - :class:`BaseStepControllerConfig`
      - Number of state variables controlled per step.
    * - ``step_controller``
@@ -109,8 +109,8 @@ by parent components to filter kwargs before forwarding them.
      - Controller type string (``'fixed'``, ``'i'``, ``'pi'``,
        ``'pid'``, ``'gustafsson'``).
    * - ``dt``
-     - :class:`~.fixed_step_controller.FixedStepControlConfig`
-     - Fixed step size.
+     - :class:`BaseStepControllerConfig`
+     - Fixed step size, or initial step size for adaptive controllers.
    * - ``dt_min``
      - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
      - Minimum permissible step size.

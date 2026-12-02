@@ -44,8 +44,9 @@ Cache Settings
 --------------
 
 You can configure the compiled-kernel cache with keyword arguments on
-:class:`~cubie.Solver`, :func:`~cubie.solve_ivp`, or
-:meth:`~cubie.Solver.update`:
+:class:`~cubie.batchsolving.solver.Solver`,
+:func:`~cubie.batchsolving.solver.solve_ivp`, or
+:meth:`~cubie.batchsolving.solver.Solver.update`:
 
 ``cache_enabled=True`` (default)
    Load compiled kernels from the disk cache and save new ones to it.
@@ -80,7 +81,8 @@ You can configure the compiled-kernel cache with keyword arguments on
 Clearing Caches
 ---------------
 
-Delete the ``generated/`` directory (or your custom cache directory) to
-clear cached generated files and compiled kernels. To bypass the kernel
-cache for a single solver without deleting files, pass
+You can clear both caches by deleting the ``generated/`` directory (or
+your custom cache directory), which holds the generated source files and,
+in its ``CUDA_cache_*`` subdirectories, the compiled kernels. If you want
+to skip the kernel cache for a single solver without deleting files, pass
 ``cache_enabled=False``.

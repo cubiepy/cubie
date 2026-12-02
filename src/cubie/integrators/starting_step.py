@@ -1,24 +1,25 @@
-"""Starting-step estimate for adaptive integrations.
+"""Starting-step estimation for adaptive integrations.
 
-Build a device function that returns a run's first step by Hairer's
-method. The function takes the step controller's error norm of the
-state, of its derivative and of the change in the derivative over one
-explicit Euler step, and returns a step from those three norms and the
-algorithm's order. On a mass-matrix system the function reads the
-differential rows only.
+:class:`StartingStepEstimator` compiles a device function that
+estimates a run's initial step size with Hairer's method. Cubie
+evaluates the step controller's scaled error norm on the initial state,
+its derivative, and the derivative change across one test explicit
+Euler step, then computes a starting step from those norms and the
+algorithm's order. On a mass-matrix system, cubie evaluates the norms
+over differential rows only.
 
-The function judges an RMS norm against Hairer's thresholds, as SciPy's
-``select_initial_step`` does. Hairer's Fortran judges the root of a sum
-of squares, so the thresholds are a factor of ``sqrt(n)`` off the
-Fortran's.
+Cubie compares an RMS norm against Hairer's thresholds, matching
+SciPy's ``select_initial_step``. Because Hairer's Fortran code uses an
+unnormalised root-sum-of-squares norm, the thresholds differ by a
+factor of ``sqrt(n)`` from the Fortran implementation.
 
 Published Classes
 -----------------
 :class:`StartingStepConfig`
-    Attrs configuration for the estimator factory.
+    Frozen compile settings for the estimator factory.
 
 :class:`StartingStepCache`
-    Cache container holding the compiled device function.
+    Cache container holding the compiled starting-step function.
 
 :class:`StartingStepEstimator`
     CUDAFactory compiling the starting-step device function.
@@ -26,7 +27,7 @@ Published Classes
 Constants
 ---------
 :data:`ALL_STARTING_STEP_PARAMETERS`
-    Names of the Solver settings :class:`StartingStepEstimator` takes.
+    Solver setting names accepted by :class:`StartingStepEstimator`.
 """
 
 from math import sqrt as math_sqrt
@@ -71,7 +72,7 @@ ALL_STARTING_STEP_PARAMETERS = (
     | ALL_UNROLL_PARAMETERS
     | ALL_JIT_PARAMETERS
 )
-""":class:`StartingStepEstimator` takes these settings from the Solver."""
+"""Solver setting names accepted by :class:`StartingStepEstimator`."""
 
 
 @frozen
@@ -201,21 +202,21 @@ class StartingStepConfig(CUDAFactoryConfig):
 
     @property
     def starting_step_max_growth(self) -> float:
-        """Return the cap on the estimate, in first guesses."""
+        """Return the max ratio of the estimate to the first guess."""
         return self.precision(self._starting_step_max_growth)
 
 
 @define
 class StartingStepCache(CUDADispatcherCache):
-    """Cache container for the compiled starting-step function.
+    """Hold the compiled starting-step device function.
 
-    Attributes
+    Parameters
     ----------
     starting_step_fn
-        Compiled device function that returns the starting step, or
+        Compiled device function returning the starting step, or
         ``None`` when no estimate is required.
     estimates_dt
-        Whether the run starts at an estimated step.
+        ``True`` when cubie estimates the starting step for each run.
     """
 
     starting_step_fn: Optional[Callable] = field(default=None, eq=False)
@@ -288,8 +289,9 @@ class StartingStepEstimator(CUDAFactory):
         Returns
         -------
         StartingStepCache
-            The compiled device function, or ``None`` in its place for
-            a fixed controller or a given ``dt``.
+            Cache whose ``starting_step_fn`` holds the compiled device
+            function, or is ``None`` when the controller is fixed-step
+            or ``dt`` is set.
         """
         config = self.compile_settings
         if not config.estimates_dt:
@@ -346,8 +348,8 @@ class StartingStepEstimator(CUDAFactory):
         ):
             """Return the starting step estimated at ``state``.
 
-            Overwrite ``proposed_state``, ``proposed_drivers``,
-            ``proposed_observables`` and ``error``.
+            Cubie overwrites ``proposed_state``, ``proposed_drivers``,
+            ``proposed_observables``, and ``error`` in place.
             """
             derivative = alloc_derivative(shared, persistent_local)
             dxdt_fn(
@@ -458,5 +460,5 @@ class StartingStepEstimator(CUDAFactory):
 
     @property
     def estimates_dt(self) -> bool:
-        """Return whether the run starts at an estimated step."""
+        """Return ``True`` when cubie estimates the starting step."""
         return self.get_cached_output("estimates_dt")

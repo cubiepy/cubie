@@ -7,8 +7,8 @@ algorithms, metrics, or other components cleanly.
 Component Ownership Tree
 ------------------------
 
-When you construct a :class:`~cubie.Solver`, cubie builds the following
-ownership hierarchy::
+When you construct a :class:`~cubie.batchsolving.solver.Solver`, cubie
+builds the following ownership hierarchy::
 
    Solver
    ├── SystemInterface
@@ -24,9 +24,9 @@ ownership hierarchy::
            ├── DAEInitialiser  (CUDAFactory)
            └── StartingStepEstimator  (CUDAFactory)
 
-:class:`~cubie.Solver` is the plain Python entry point that resolves
-user settings, builds input grids and returns results. Every
-CUDA-generating component beneath it subclasses
+:class:`~cubie.batchsolving.solver.Solver` is the plain Python entry
+point that resolves user settings, builds input grids and returns
+results. Every CUDA-generating component beneath it subclasses
 :class:`~cubie.CUDAFactory.CUDAFactory`.
 
 The CUDAFactory Lifecycle

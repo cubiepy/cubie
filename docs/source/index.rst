@@ -2,8 +2,8 @@ Cubie documentation
 ===================
 
 `cubie` provides GPU-accelerated tools for integrating large batches of initial
-value problems. The source code is available on `Github
-<https://github.com/ccam80/cubie>`__. If you're just getting started, check out
+value problems. The source code is available on `GitHub
+<https://github.com/cubiepy/cubie>`__. If you're just getting started, check out
 :doc:`Getting Started <getting_started/index>` and the rest of the
 :doc:`User Manual <user_guide/index>`. If you need specific details about a
 function or class, the :doc:`Reference Manual <API_reference/index>` is the
@@ -12,13 +12,12 @@ place to go.
 Features
 --------
 
-* GPU-Accelerated forward simulation of non-stiff and stiff systems of ODEs
+* GPU-accelerated batch integration of non-stiff and stiff ODEs and DAEs
 * Explicit, implicit, and semi-implicit Runge-Kutta methods
 * Rosenbrock-W methods
 * Adaptive time-stepping
 * Interpolation of arbitrary time-domain inputs (forcing terms)
-* Internal derivation of Jacobians using algorithmic symbolic differentiation with explicit chain-rule accumulation.
-* Internal codegen of jacobian product evaluation and time-derivative functions.
+* Automatic symbolic differentiation for implicit methods and structural simplification for DAEs
 
 Requirements
 ------------
