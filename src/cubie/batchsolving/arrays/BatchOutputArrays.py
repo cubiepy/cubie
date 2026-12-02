@@ -22,7 +22,7 @@ See Also
     Solver kernel that owns output array managers.
 """
 
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
     from cubie.batchsolving.BatchSolverKernel import BatchSolverKernel
@@ -37,10 +37,8 @@ from numpy import (
     float32 as np_float32,
     floating as np_floating,
     int32 as np_int32,
-    integer as np_integer,
     issubdtype as np_issubdtype,
 )
-from numpy.typing import NDArray
 
 from cubie.outputhandling.output_sizes import BatchOutputSizes
 from cubie.batchsolving.arrays.BaseArrayManager import (
@@ -53,8 +51,6 @@ from cubie.batchsolving import ArrayTypes
 from cubie.memory.chunk_buffer_pool import ChunkBufferPool
 from cubie.memory.mem_manager import HOST_STAGING_BYTES
 from cubie.batchsolving.writeback_watcher import WritebackWatcher
-
-ChunkIndices = Union[slice, NDArray[np_integer]]
 
 
 @define(slots=False)

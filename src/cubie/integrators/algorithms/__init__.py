@@ -325,7 +325,6 @@ def resolve_supplied_tableau(
 def get_algorithm_step(
     precision: type,
     settings: Optional[Mapping[str, Any]] = None,
-    warn_on_unused: bool = False,
     **kwargs: Any,
 ) -> BaseAlgorithmStep:
     """Resolve and construct an integration step from settings.
@@ -335,11 +334,9 @@ def get_algorithm_step(
     precision
         Floating-point dtype used for device computations.
     settings
-        Mapping of step settings. Must include ``"algorithm"`` (unless
-        passed in ``kwargs``) and may include any key from
+        Mapping of step settings. Include ``"algorithm"`` in
+        ``settings`` or ``kwargs``. You may also include any key from
         ``ALL_ALGORITHM_STEP_PARAMETERS``.
-    warn_on_unused
-        Accepted for interface compatibility.
     **kwargs
         Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS``.
         Cubie applies these after ``settings``.
