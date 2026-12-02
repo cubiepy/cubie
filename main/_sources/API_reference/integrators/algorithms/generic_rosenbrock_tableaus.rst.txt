@@ -11,8 +11,11 @@ instances. You can pass any key from this registry to
 :class:`~cubie.batchsolving.solver.Solver` or
 :func:`get_algorithm_step`.
 
-.. autodata:: ROSENBROCK_TABLEAUS
-    :annotation: Dict[str, RosenbrockTableau]
+.. py:data:: ROSENBROCK_TABLEAUS
+   :type: dict[str, ~cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau]
+
+   Cubie looks up built-in Rosenbrock-W tableaus in this dictionary by
+   algorithm name.
 
 When you pass ``algorithm="rosenbrock"`` without specifying a tableau,
 cubie uses the three-stage, third-order ROS3P tableau (``"ros3p"``).

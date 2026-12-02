@@ -11,8 +11,11 @@ instances. You can pass any key from this registry to
 :class:`~cubie.batchsolving.solver.Solver` or
 :func:`get_algorithm_step`.
 
-.. autodata:: FIRK_TABLEAU_REGISTRY
-    :annotation: Dict[str, FIRKTableau]
+.. py:data:: FIRK_TABLEAU_REGISTRY
+   :type: dict[str, ~cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau]
+
+   Cubie looks up built-in fully implicit Runge--Kutta tableaus in this
+   dictionary by algorithm name.
 
 When you pass ``algorithm="firk"`` without specifying a tableau, cubie
 uses the two-stage, fourth-order Gauss--Legendre tableau

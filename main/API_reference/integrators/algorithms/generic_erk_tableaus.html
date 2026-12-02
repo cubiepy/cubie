@@ -291,22 +291,9 @@ instances. You can pass any key from this registry to
 <a class="reference internal" href="get_algorithm_step.html#cubie.integrators.algorithms.get_algorithm_step" title="cubie.integrators.algorithms.get_algorithm_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code></a>.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ERK_TABLEAU_REGISTRY">
-<span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">ERK_TABLEAU_REGISTRY</span></span><span class="property"><span class="w"> </span><span class="pre">Dict[str,</span> <span class="pre">ERKTableau]</span></span><a class="headerlink" href="#cubie.integrators.algorithms.ERK_TABLEAU_REGISTRY" title="Link to this definition"></a></dt>
-<dd><p>dict() -&gt; new empty dictionary
-dict(mapping) -&gt; new dictionary initialized from a mapping object’s</p>
-<blockquote>
-<div><p>(key, value) pairs</p>
-</div></blockquote>
-<dl>
-<dt>dict(iterable) -&gt; new dictionary initialized as if via:</dt><dd><p>d = {}
-for k, v in iterable:</p>
-<blockquote>
-<div><p>d[k] = v</p>
-</div></blockquote>
-</dd>
-<dt>dict(<a href="#id1"><span class="problematic" id="id2">**</span></a>kwargs) -&gt; new dictionary initialized with the name=value pairs</dt><dd><p>in the keyword argument list.  For example:  dict(one=1, two=2)</p>
-</dd>
-</dl>
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">ERK_TABLEAU_REGISTRY</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau" title="cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau"><span class="pre">ERKTableau</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.integrators.algorithms.ERK_TABLEAU_REGISTRY" title="Link to this definition"></a></dt>
+<dd><p>Cubie looks up built-in explicit Runge–Kutta tableaus in this
+dictionary by algorithm name.</p>
 </dd></dl>
 
 <p>When you pass <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;erk&quot;</span></code> without specifying a tableau, cubie
@@ -314,8 +301,8 @@ uses <code class="xref py py-data docutils literal notranslate"><span class="pre
 (Tsitouras 5(4), <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code>).</p>
 <section id="available-aliases">
 <h2>Available aliases<a class="headerlink" href="#available-aliases" title="Link to this heading"></a></h2>
-<table class="docutils align-default" id="id13">
-<caption><span class="caption-text">Named explicit Runge–Kutta tableaus</span><a class="headerlink" href="#id13" title="Link to this table"></a></caption>
+<table class="docutils align-default" id="id11">
+<caption><span class="caption-text">Named explicit Runge–Kutta tableaus</span><a class="headerlink" href="#id11" title="Link to this table"></a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
 <th class="head"><p>Description</p></th>
@@ -325,44 +312,44 @@ uses <code class="xref py py-data docutils literal notranslate"><span class="pre
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;heun-21&quot;</span></code></p></td>
 <td><p>Heun’s second-order method.</p></td>
-<td><p><a class="reference internal" href="#heun1900" id="id3"><span>[Heun1900]</span></a></p></td>
+<td><p><a class="reference internal" href="#heun1900" id="id1"><span>[Heun1900]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;ralston-33&quot;</span></code></p></td>
 <td><p>Ralston’s third-order method with minimised error constants.</p></td>
-<td><p><a class="reference internal" href="#ralston1962" id="id4"><span>[Ralston1962]</span></a></p></td>
+<td><p><a class="reference internal" href="#ralston1962" id="id2"><span>[Ralston1962]</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;bogacki-shampine-32&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rk23&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ode23&quot;</span></code></p></td>
 <td><p>Bogacki–Shampine embedded 3(2) pair.</p></td>
-<td><p><a class="reference internal" href="#bogackishampine1989" id="id5"><span>[BogackiShampine1989]</span></a></p></td>
+<td><p><a class="reference internal" href="#bogackishampine1989" id="id3"><span>[BogackiShampine1989]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;classical-rk4&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rk4&quot;</span></code></p></td>
 <td><p>Classical fourth-order Runge–Kutta method.</p></td>
-<td><p><a class="reference internal" href="#kutta1901" id="id6"><span>[Kutta1901]</span></a></p></td>
+<td><p><a class="reference internal" href="#kutta1901" id="id4"><span>[Kutta1901]</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;cash-karp-54&quot;</span></code></p></td>
 <td><p>Cash–Karp embedded 5(4) pair.</p></td>
-<td><p><a class="reference internal" href="#cashkarp1990" id="id7"><span>[CashKarp1990]</span></a></p></td>
+<td><p><a class="reference internal" href="#cashkarp1990" id="id5"><span>[CashKarp1990]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;fehlberg-45&quot;</span></code></p></td>
 <td><p>Runge–Kutta–Fehlberg embedded 5(4) pair.</p></td>
-<td><p><a class="reference internal" href="#fehlberg1969" id="id8"><span>[Fehlberg1969]</span></a></p></td>
+<td><p><a class="reference internal" href="#fehlberg1969" id="id6"><span>[Fehlberg1969]</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dormand-prince-54&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dopri54&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rk45&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ode45&quot;</span></code></p></td>
 <td><p>Dormand–Prince embedded 5(4) pair.</p></td>
-<td><p><a class="reference internal" href="#dormandprince1980" id="id9"><span>[DormandPrince1980]</span></a></p></td>
+<td><p><a class="reference internal" href="#dormandprince1980" id="id7"><span>[DormandPrince1980]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code></p></td>
 <td><p>Tsitouras embedded 5(4) pair. Default for <code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>.</p></td>
-<td><p><a class="reference internal" href="#tsitouras2011" id="id10"><span>[Tsitouras2011]</span></a></p></td>
+<td><p><a class="reference internal" href="#tsitouras2011" id="id8"><span>[Tsitouras2011]</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;vern7&quot;</span></code></p></td>
 <td><p>Verner embedded 7(6) pair.</p></td>
-<td><p><a class="reference internal" href="#verner2010" id="id11"><span>[Verner2010]</span></a></p></td>
+<td><p><a class="reference internal" href="#verner2010" id="id9"><span>[Verner2010]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dormand-prince-853&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dop853&quot;</span></code></p></td>
 <td><p>Dormand–Prince 8(5,3) coefficients with a fifth-order embedded
 error estimate.</p></td>
-<td><p><a class="reference internal" href="#hairernorsettwanner1993" id="id12"><span>[HairerNorsettWanner1993]</span></a></p></td>
+<td><p><a class="reference internal" href="#hairernorsettwanner1993" id="id10"><span>[HairerNorsettWanner1993]</span></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -388,56 +375,56 @@ error estimate.</p></td>
 <h2>References<a class="headerlink" href="#references" title="Link to this heading"></a></h2>
 <div role="list" class="citation-list">
 <div class="citation" id="heun1900" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">Heun1900</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">Heun1900</a><span class="fn-bracket">]</span></span>
 <p>K. Heun. <em>Neue Methoden zur approximativen Integration der
 Differentialgleichungen einer unabhängigen Veränderlichen.</em> Z. Math. Phys.
 45, 1900.</p>
 </div>
 <div class="citation" id="ralston1962" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">Ralston1962</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">Ralston1962</a><span class="fn-bracket">]</span></span>
 <p>A. Ralston. “Runge-Kutta methods with minimum error bounds.”
 <em>Math. Comp.</em> 16, 1962.</p>
 </div>
 <div class="citation" id="bogackishampine1989" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">BogackiShampine1989</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">BogackiShampine1989</a><span class="fn-bracket">]</span></span>
 <p>P. Bogacki and L. F. Shampine. “A 3(2) pair of
 Runge-Kutta formulas.” <em>Appl. Math. Lett.</em> 2(4), 1989.</p>
 </div>
 <div class="citation" id="dormandprince1980" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">DormandPrince1980</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">DormandPrince1980</a><span class="fn-bracket">]</span></span>
 <p>J. R. Dormand and P. J. Prince. “A family of embedded
 Runge-Kutta formulae.” <em>J. Comput. Appl. Math.</em> 6(1), 1980.</p>
 </div>
 <div class="citation" id="kutta1901" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">Kutta1901</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">Kutta1901</a><span class="fn-bracket">]</span></span>
 <p>W. Kutta. “Beitrag zur näherungsweisen Integration totaler
 Differentialgleichungen.” <em>Zeitschr. Math. Phys.</em> 46, 1901.</p>
 </div>
 <div class="citation" id="cashkarp1990" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">CashKarp1990</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">CashKarp1990</a><span class="fn-bracket">]</span></span>
 <p>J. R. Cash and A. H. Karp. “A variable order Runge-Kutta
 method for initial value problems with rapidly varying right-hand sides.”
 <em>ACM Trans. Math. Softw.</em> 16(3), 1990.</p>
 </div>
 <div class="citation" id="fehlberg1969" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">Fehlberg1969</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">Fehlberg1969</a><span class="fn-bracket">]</span></span>
 <p>E. Fehlberg. <em>Low-order classical Runge-Kutta formulas with
 stepsize control and their application to some heat transfer problems.</em> NASA
 Technical Report 315, 1969.</p>
 </div>
 <div class="citation" id="tsitouras2011" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">Tsitouras2011</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">Tsitouras2011</a><span class="fn-bracket">]</span></span>
 <p>Ch. Tsitouras. “Runge-Kutta pairs of order 5(4) satisfying
 only the first column simplifying assumption.” <em>Comput. Math. Appl.</em> 62(2),
 2011.</p>
 </div>
 <div class="citation" id="verner2010" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">Verner2010</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">Verner2010</a><span class="fn-bracket">]</span></span>
 <p>J. H. Verner. “Numerically optimal Runge-Kutta pairs with
 interpolants.” <em>Numer. Algorithms</em> 53, 2010.</p>
 </div>
 <div class="citation" id="hairernorsettwanner1993" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">HairerNorsettWanner1993</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">HairerNorsettWanner1993</a><span class="fn-bracket">]</span></span>
 <p>E. Hairer, S. P. Nørsett, and G. Wanner.
 <em>Solving Ordinary Differential Equations I: Nonstiff Problems</em> (2nd ed.).
 Springer, 1993.</p>

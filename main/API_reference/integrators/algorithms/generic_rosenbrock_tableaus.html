@@ -291,22 +291,9 @@ instances. You can pass any key from this registry to
 <a class="reference internal" href="get_algorithm_step.html#cubie.integrators.algorithms.get_algorithm_step" title="cubie.integrators.algorithms.get_algorithm_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code></a>.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ROSENBROCK_TABLEAUS">
-<span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">ROSENBROCK_TABLEAUS</span></span><span class="property"><span class="w"> </span><span class="pre">Dict[str,</span> <span class="pre">RosenbrockTableau]</span></span><a class="headerlink" href="#cubie.integrators.algorithms.ROSENBROCK_TABLEAUS" title="Link to this definition"></a></dt>
-<dd><p>dict() -&gt; new empty dictionary
-dict(mapping) -&gt; new dictionary initialized from a mapping object’s</p>
-<blockquote>
-<div><p>(key, value) pairs</p>
-</div></blockquote>
-<dl>
-<dt>dict(iterable) -&gt; new dictionary initialized as if via:</dt><dd><p>d = {}
-for k, v in iterable:</p>
-<blockquote>
-<div><p>d[k] = v</p>
-</div></blockquote>
-</dd>
-<dt>dict(<a href="#id1"><span class="problematic" id="id2">**</span></a>kwargs) -&gt; new dictionary initialized with the name=value pairs</dt><dd><p>in the keyword argument list.  For example:  dict(one=1, two=2)</p>
-</dd>
-</dl>
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">ROSENBROCK_TABLEAUS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau" title="cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau"><span class="pre">RosenbrockTableau</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.integrators.algorithms.ROSENBROCK_TABLEAUS" title="Link to this definition"></a></dt>
+<dd><p>Cubie looks up built-in Rosenbrock-W tableaus in this dictionary by
+algorithm name.</p>
 </dd></dl>
 
 <p>When you pass <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;rosenbrock&quot;</span></code> without specifying a tableau,

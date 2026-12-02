@@ -292,22 +292,9 @@ instances. You can pass any key from this registry to
 <a class="reference internal" href="get_algorithm_step.html#cubie.integrators.algorithms.get_algorithm_step" title="cubie.integrators.algorithms.get_algorithm_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code></a>.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.FIRK_TABLEAU_REGISTRY">
-<span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">FIRK_TABLEAU_REGISTRY</span></span><span class="property"><span class="w"> </span><span class="pre">Dict[str,</span> <span class="pre">FIRKTableau]</span></span><a class="headerlink" href="#cubie.integrators.algorithms.FIRK_TABLEAU_REGISTRY" title="Link to this definition"></a></dt>
-<dd><p>dict() -&gt; new empty dictionary
-dict(mapping) -&gt; new dictionary initialized from a mapping object’s</p>
-<blockquote>
-<div><p>(key, value) pairs</p>
-</div></blockquote>
-<dl>
-<dt>dict(iterable) -&gt; new dictionary initialized as if via:</dt><dd><p>d = {}
-for k, v in iterable:</p>
-<blockquote>
-<div><p>d[k] = v</p>
-</div></blockquote>
-</dd>
-<dt>dict(<a href="#id1"><span class="problematic" id="id2">**</span></a>kwargs) -&gt; new dictionary initialized with the name=value pairs</dt><dd><p>in the keyword argument list.  For example:  dict(one=1, two=2)</p>
-</dd>
-</dl>
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">FIRK_TABLEAU_REGISTRY</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau" title="cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau"><span class="pre">FIRKTableau</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.integrators.algorithms.FIRK_TABLEAU_REGISTRY" title="Link to this definition"></a></dt>
+<dd><p>Cubie looks up built-in fully implicit Runge–Kutta tableaus in this
+dictionary by algorithm name.</p>
 </dd></dl>
 
 <p>When you pass <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;firk&quot;</span></code> without specifying a tableau, cubie
@@ -315,8 +302,8 @@ uses the two-stage, fourth-order Gauss–Legendre tableau
 (<code class="docutils literal notranslate"><span class="pre">&quot;firk_gauss_legendre_2&quot;</span></code>).</p>
 <section id="available-aliases">
 <h2>Available aliases<a class="headerlink" href="#available-aliases" title="Link to this heading"></a></h2>
-<table class="docutils align-default" id="id8">
-<caption><span class="caption-text">Named fully implicit Runge–Kutta tableaus</span><a class="headerlink" href="#id8" title="Link to this table"></a></caption>
+<table class="docutils align-default" id="id6">
+<caption><span class="caption-text">Named fully implicit Runge–Kutta tableaus</span><a class="headerlink" href="#id6" title="Link to this table"></a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
 <th class="head"><p>Description</p></th>
@@ -327,27 +314,27 @@ uses the two-stage, fourth-order Gauss–Legendre tableau
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;firk_gauss_legendre_2&quot;</span></code></p></td>
 <td><p>Two-stage, fourth-order Gauss–Legendre method with symplectic
 structure. Fixed-step, no embedded error estimate.</p></td>
-<td><p><a class="reference internal" href="#hairerlubichwanner2006firk" id="id3"><span>[HairerLubichWanner2006FIRK]</span></a></p></td>
+<td><p><a class="reference internal" href="#hairerlubichwanner2006firk" id="id1"><span>[HairerLubichWanner2006FIRK]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;firk_gauss_legendre_4&quot;</span></code></p></td>
 <td><p>Four-stage, eighth-order Gauss–Legendre method with a
 second-order embedded error estimate.</p></td>
-<td><p><a class="reference internal" href="#hairerlubichwanner2006firk" id="id4"><span>[HairerLubichWanner2006FIRK]</span></a></p></td>
+<td><p><a class="reference internal" href="#hairerlubichwanner2006firk" id="id2"><span>[HairerLubichWanner2006FIRK]</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;radau_iia_3&quot;</span></code></p></td>
 <td><p>Two-stage, third-order Radau IIA method with stiff accuracy and a
 first-order embedded error estimate.</p></td>
-<td><p><a class="reference internal" href="#hairerwanner1996firk" id="id5"><span>[HairerWanner1996FIRK]</span></a></p></td>
+<td><p><a class="reference internal" href="#hairerwanner1996firk" id="id3"><span>[HairerWanner1996FIRK]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;radau_iia_5&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;radau&quot;</span></code></p></td>
 <td><p>Three-stage, fifth-order Radau IIA method with stiff accuracy and
 a smoothed error estimate.</p></td>
-<td><p><a class="reference internal" href="#hairerwanner1996firk" id="id6"><span>[HairerWanner1996FIRK]</span></a></p></td>
+<td><p><a class="reference internal" href="#hairerwanner1996firk" id="id4"><span>[HairerWanner1996FIRK]</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;radau_iia_9&quot;</span></code></p></td>
 <td><p>Five-stage, ninth-order Radau IIA method with stiff accuracy and
 a smoothed error estimate.</p></td>
-<td><p><a class="reference internal" href="#hairerwanner1996firk" id="id7"><span>[HairerWanner1996FIRK]</span></a></p></td>
+<td><p><a class="reference internal" href="#hairerwanner1996firk" id="id5"><span>[HairerWanner1996FIRK]</span></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -432,13 +419,13 @@ weights.</p>
 <div role="list" class="citation-list">
 <div class="citation" id="hairerlubichwanner2006firk" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>HairerLubichWanner2006FIRK<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id4">2</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id2">2</a>)</span>
 <p>E. Hairer, C. Lubich, and G. Wanner.
 <em>Geometric Numerical Integration</em> (2nd ed.). Springer, 2006.</p>
 </div>
 <div class="citation" id="hairerwanner1996firk" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>HairerWanner1996FIRK<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id5">1</a>,<a role="doc-backlink" href="#id6">2</a>,<a role="doc-backlink" href="#id7">3</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id4">2</a>,<a role="doc-backlink" href="#id5">3</a>)</span>
 <p>E. Hairer and G. Wanner. <em>Solving Ordinary
 Differential Equations II: Stiff and Differential-Algebraic Problems</em>
 (2nd ed.). Springer, 1996.</p>
