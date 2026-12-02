@@ -292,10 +292,10 @@
 <p>Configuration for integral adaptive step-size control.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>integral_gain</strong> – Gain applied to the current step’s scaled error ratio. Accepts a
-float or a callable of algorithm order. Cubie divides this gain
-by <code class="docutils literal notranslate"><span class="pre">algorithm_order</span> <span class="pre">+</span> <span class="pre">1</span></code> when compiling the controller.
-Defaults to <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p>
+<dd class="field-odd"><p><strong>integral_gain</strong> – Gain applied to the current step’s scaled error ratio. You can
+pass a float or a callable of algorithm order. Cubie divides
+this gain by <code class="docutils literal notranslate"><span class="pre">algorithm_order</span> <span class="pre">+</span> <span class="pre">1</span></code> when compiling the
+controller. Defaults to <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p>
 </dd>
 </dl>
 <dl class="py property">

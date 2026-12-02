@@ -488,10 +488,10 @@ divides each gain by <code class="docutils literal notranslate"><span class="pre
 setting <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie picks the simplest of <code class="docutils literal notranslate"><span class="pre">i</span></code>,
 <code class="docutils literal notranslate"><span class="pre">pi</span></code> and <code class="docutils literal notranslate"><span class="pre">pid</span></code> that uses it.</p>
 <ul class="simple">
-<li><p>Defaults: tuned per controller. For <code class="docutils literal notranslate"><span class="pre">i</span></code>, cubie uses
-<code class="docutils literal notranslate"><span class="pre">integral_gain=1.0</span></code>. For <code class="docutils literal notranslate"><span class="pre">pi</span></code> and <code class="docutils literal notranslate"><span class="pre">pid</span></code>, cubie uses
+<li><p>Defaults: cubie chooses gains tuned for your algorithm and
+controller (typically <code class="docutils literal notranslate"><span class="pre">integral_gain=1.0</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">integral_gain=0.3</span></code>, <code class="docutils literal notranslate"><span class="pre">proportional_gain=0.4</span></code> and
-<code class="docutils literal notranslate"><span class="pre">derivative_gain=0.0</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">derivative_gain=0.0</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code>).</p></li>
 </ul>
 </dd>
 <dt><strong>filter_coefficients</strong> — the exponents of the step law.</dt><dd><p>You can pass a <code class="docutils literal notranslate"><span class="pre">(beta1,</span> <span class="pre">beta2,</span> <span class="pre">beta3)</span></code> triple for the step law

@@ -364,9 +364,10 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">GustafssonController</span><span class="p">(</span><span class="n">BaseAdaptiveStepController</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Gustafsson predictive adaptive step-size controller.</span>
 
-<span class="sd">    Proposes the smaller of a Newton-iteration-damped basic step factor</span>
-<span class="sd">    and a predictive factor built from the previous step size and error</span>
-<span class="sd">    ratio. Select this controller with ``step_controller="gustafsson"``.</span>
+<span class="sd">    Cubie proposes the smaller of a Newton-iteration-damped basic step</span>
+<span class="sd">    factor and a predictive factor built from the previous step size</span>
+<span class="sd">    and error ratio. You can select this controller with</span>
+<span class="sd">    ``step_controller="gustafsson"``.</span>
 <span class="sd">    """</span>
 
     <span class="n">_config_class</span> <span class="o">=</span> <span class="n">GustafssonStepControlConfig</span>
@@ -476,7 +477,7 @@
 <span class="sd">            error : device array</span>
 <span class="sd">                Estimated local error vector.</span>
 <span class="sd">            niters : int32</span>
-<span class="sd">                Iteration counters from the integrator loop.</span>
+<span class="sd">                Newton iteration count for the current step.</span>
 <span class="sd">            truncated : bool</span>
 <span class="sd">                True when the loop forced the step onto an output</span>
 <span class="sd">                boundary.</span>
@@ -490,7 +491,8 @@
 <span class="sd">            Returns</span>
 <span class="sd">            -------</span>
 <span class="sd">            int32</span>
-<span class="sd">                Non-zero when the step is rejected at the minimum size.</span>
+<span class="sd">                ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the</span>
+<span class="sd">                proposed step falls at or below ``dt_min``.</span>
 <span class="sd">            """</span>
             <span class="n">timestep_buffer</span> <span class="o">=</span> <span class="n">alloc_timestep_buffer</span><span class="p">(</span>
                 <span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_local</span>
@@ -501,7 +503,8 @@
             <span class="n">err_prev</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">timestep_buffer</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">precision</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span>
 
             <span class="n">nrm2</span> <span class="o">=</span> <span class="n">error_norm</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">state_prev</span><span class="p">)</span>
-            <span class="c1"># A non-finite norm rejects at min gain, not clamp's max.</span>
+            <span class="c1"># Cap non-finite norms so clamp selects min_step_shrink</span>
+            <span class="c1"># instead of dropping NaN to max_step_growth.</span>
             <span class="n">nrm2</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">nrm2</span> <span class="o">&lt;=</span> <span class="n">typed_large</span><span class="p">,</span> <span class="n">nrm2</span><span class="p">,</span> <span class="n">typed_large</span><span class="p">)</span>
 
             <span class="n">accept</span> <span class="o">=</span> <span class="n">nrm2</span> <span class="o">&lt;=</span> <span class="n">typed_one</span>
@@ -530,14 +533,14 @@
                 <span class="p">)</span>
                 <span class="n">gain</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">within_deadband</span><span class="p">,</span> <span class="n">typed_one</span><span class="p">,</span> <span class="n">gain</span><span class="p">)</span>
 
-            <span class="c1"># Rejected steps retry with the basic gain alone.</span>
+            <span class="c1"># On a rejected step, shrink using the basic gain alone.</span>
             <span class="n">gain_reject</span> <span class="o">=</span> <span class="n">clamp</span><span class="p">(</span><span class="n">gain_basic</span><span class="p">,</span> <span class="n">min_step_shrink</span><span class="p">,</span> <span class="n">max_step_growth</span><span class="p">)</span>
             <span class="n">gain</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">accept</span><span class="p">,</span> <span class="n">gain</span><span class="p">,</span> <span class="n">gain_reject</span><span class="p">)</span>
 
-            <span class="c1"># A truncated step's error norm carries no step-size</span>
-            <span class="c1"># info: on accept, freeze dt and report success. History</span>
-            <span class="c1"># commits only after ordinary accepted steps, so rejected</span>
-            <span class="c1"># or truncated attempts never overwrite it.</span>
+            <span class="c1"># When the loop truncates a step onto an output boundary</span>
+            <span class="c1"># and accepts it, keep dt unchanged and report success.</span>
+            <span class="c1"># Update the error history only after ordinary accepted</span>
+            <span class="c1"># steps so rejected or truncated attempts leave it intact.</span>
             <span class="n">freeze</span> <span class="o">=</span> <span class="n">accept</span> <span class="ow">and</span> <span class="n">truncated</span>
             <span class="n">commit_history</span> <span class="o">=</span> <span class="n">accept</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">truncated</span>
             <span class="n">dt_new_raw</span> <span class="o">=</span> <span class="n">current_dt</span> <span class="o">*</span> <span class="n">gain</span>

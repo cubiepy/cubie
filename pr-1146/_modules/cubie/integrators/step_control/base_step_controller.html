@@ -469,7 +469,10 @@
     <span class="s2">"h211pi"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
     <span class="s2">"h312pid"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">9.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">18.0</span><span class="p">),</span>
 <span class="p">}</span>
-<span class="sd">"""Named ``(beta1, beta2, beta3)`` presets, matched without case."""</span>
+<span class="sd">"""Named ``(beta1, beta2, beta3)`` presets.</span>
+
+<span class="sd">Cubie matches preset names case-insensitively.</span>
+<span class="sd">"""</span>
 
 
 <div class="viewcode-block" id="filter_coefficients_to_gains">
@@ -527,9 +530,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">minimal_gain_controller</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return the simplest gain controller that uses the given gains.</span>
 
-<span class="sd">    Checks ``filter_coefficients`` and any explicit gain keys in</span>
-<span class="sd">    ``settings`` and returns ``"i"``, ``"pi"`` or ``"pid"``, or</span>
-<span class="sd">    ``None`` when no gain settings are present.</span>
+<span class="sd">    Check ``filter_coefficients`` and any explicit gain keys in</span>
+<span class="sd">    ``settings``, and return ``"i"``, ``"pi"`` or ``"pid"``, or</span>
+<span class="sd">    ``None`` when ``settings`` specifies no gains.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -636,8 +639,9 @@
 <span class="sd">        Number of state variables controlled per step.</span>
 <span class="sd">    dt</span>
 <span class="sd">        Constant step size for fixed control, or initial step size for</span>
-<span class="sd">        adaptive control. Leave ``None`` on an adaptive controller so</span>
-<span class="sd">        cubie estimates a starting step for each run.</span>
+<span class="sd">        adaptive control. When you leave ``dt`` as ``None`` on an</span>
+<span class="sd">        adaptive controller, cubie estimates a starting step for each</span>
+<span class="sd">        run.</span>
 <span class="sd">    atol</span>
 <span class="sd">        Absolute tolerance scalar or per-state array. Adaptive</span>
 <span class="sd">        controllers scale their error norms with ``atol``, and implicit</span>
@@ -788,8 +792,9 @@
 <span class="sd">            Floating-point dtype used for controller calculations.</span>
 <span class="sd">        dt</span>
 <span class="sd">            Fixed step size, or initial step size for an adaptive</span>
-<span class="sd">            controller. Leave ``None`` so cubie estimates a starting</span>
-<span class="sd">            step for each run.</span>
+<span class="sd">            controller. When you leave ``dt`` as ``None`` on an</span>
+<span class="sd">            adaptive controller, cubie estimates a starting step for</span>
+<span class="sd">            each run.</span>
 <span class="sd">        n_states</span>
 <span class="sd">            Number of state variables controlled per step.</span>
 <span class="sd">        **kwargs</span>
@@ -876,9 +881,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">register_buffers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Register the controller's history buffer if it uses one.</span>
 
-<span class="sd">        Registers ``timestep_buffer`` with ``_timestep_buffer_elements``</span>
-<span class="sd">        slots in ``compile_settings.timestep_memory_location``.</span>
-<span class="sd">        Controllers without step history skip registration.</span>
+<span class="sd">        Register ``timestep_buffer`` with ``_timestep_buffer_elements``</span>
+<span class="sd">        slots in ``compile_settings.timestep_memory_location``. When</span>
+<span class="sd">        ``_timestep_buffer_elements`` is zero, register nothing.</span>
 <span class="sd">        """</span>
         <span class="n">size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_timestep_buffer_elements</span>
         <span class="k">if</span> <span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -966,7 +971,10 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">norm_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the error-norm function, or ``None`` if fixed."""</span>
+<span class="w">        </span><span class="sd">"""Return the error-norm function.</span>
+
+<span class="sd">        Return ``None`` on a fixed-step controller.</span>
+<span class="sd">        """</span>
 
         <span class="k">return</span> <span class="kc">None</span>
 
@@ -1010,14 +1018,15 @@
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        Cubie translates ``filter_coefficients`` into gains before</span>
-<span class="sd">        updating compile settings. Any remaining key in</span>
-<span class="sd">        :data:`ALL_STEP_CONTROLLER_PARAMETERS` counts as recognised and</span>
-<span class="sd">        emits a ``UserWarning`` unless ``silent`` is ``True``.</span>
+<span class="sd">        updating compile settings. Cubie treats any remaining key in</span>
+<span class="sd">        :data:`ALL_STEP_CONTROLLER_PARAMETERS` as recognised and issues</span>
+<span class="sd">        a ``UserWarning`` unless ``silent`` is ``True``.</span>
 <span class="sd">        """</span>
         <span class="n">recognised</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_filter_coefficients</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span>
         <span class="n">recognised</span> <span class="o">|=</span> <span class="bp">self</span><span class="o">.</span><span class="n">update_compile_settings</span><span class="p">(</span><span class="n">updates</span><span class="p">,</span> <span class="n">silent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-        <span class="c1"># Other controllers' parameters count as recognised; warn.</span>
+        <span class="c1"># Treat parameters from other controllers as recognised, and</span>
+        <span class="c1"># warn unless silenced.</span>
         <span class="n">inapplicable</span> <span class="o">=</span> <span class="p">(</span>
             <span class="nb">set</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span> <span class="o">-</span> <span class="n">recognised</span>
         <span class="p">)</span> <span class="o">&amp;</span> <span class="n">ALL_STEP_CONTROLLER_PARAMETERS</span>

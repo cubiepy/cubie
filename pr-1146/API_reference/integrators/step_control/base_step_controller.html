@@ -304,8 +304,9 @@ for an adaptive controller), set <code class="docutils literal notranslate"><spa
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>precision</strong> – Floating-point dtype used for controller calculations.</p></li>
 <li><p><strong>dt</strong> – Fixed step size, or initial step size for an adaptive
-controller. Leave <code class="docutils literal notranslate"><span class="pre">None</span></code> so cubie estimates a starting
-step for each run.</p></li>
+controller. When you leave <code class="docutils literal notranslate"><span class="pre">dt</span></code> as <code class="docutils literal notranslate"><span class="pre">None</span></code> on an
+adaptive controller, cubie estimates a starting step for
+each run.</p></li>
 <li><p><strong>n_states</strong> – Number of state variables controlled per step.</p></li>
 <li><p><strong>**kwargs</strong> – Additional keyword arguments forwarded to the controller’s
 configuration class.</p></li>
@@ -358,9 +359,9 @@ controller types.</p>
 </dl>
 <p class="rubric">Notes</p>
 <p>Cubie translates <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code> into gains before
-updating compile settings. Any remaining key in
-<a class="reference internal" href="#cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS" title="cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_STEP_CONTROLLER_PARAMETERS</span></code></a> counts as recognised and
-emits a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code> unless <code class="docutils literal notranslate"><span class="pre">silent</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+updating compile settings. Cubie treats any remaining key in
+<a class="reference internal" href="#cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS" title="cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_STEP_CONTROLLER_PARAMETERS</span></code></a> as recognised and issues
+a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code> unless <code class="docutils literal notranslate"><span class="pre">silent</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -449,16 +450,17 @@ error-norm device function filled in.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.BaseStepController.norm_fn">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">norm_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.BaseStepController.norm_fn" title="Link to this definition"></a></dt>
-<dd><p>Return the error-norm function, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if fixed.</p>
+<dd><p>Return the error-norm function.</p>
+<p>Return <code class="docutils literal notranslate"><span class="pre">None</span></code> on a fixed-step controller.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.BaseStepController.register_buffers">
 <span class="sig-name descname"><span class="pre">register_buffers</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/step_control/base_step_controller.html#BaseStepController.register_buffers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.BaseStepController.register_buffers" title="Link to this definition"></a></dt>
 <dd><p>Register the controller’s history buffer if it uses one.</p>
-<p>Registers <code class="docutils literal notranslate"><span class="pre">timestep_buffer</span></code> with <code class="docutils literal notranslate"><span class="pre">_timestep_buffer_elements</span></code>
-slots in <code class="docutils literal notranslate"><span class="pre">compile_settings.timestep_memory_location</span></code>.
-Controllers without step history skip registration.</p>
+<p>Register <code class="docutils literal notranslate"><span class="pre">timestep_buffer</span></code> with <code class="docutils literal notranslate"><span class="pre">_timestep_buffer_elements</span></code>
+slots in <code class="docutils literal notranslate"><span class="pre">compile_settings.timestep_memory_location</span></code>. When
+<code class="docutils literal notranslate"><span class="pre">_timestep_buffer_elements</span></code> is zero, register nothing.</p>
 </dd></dl>
 
 <dl class="py property">

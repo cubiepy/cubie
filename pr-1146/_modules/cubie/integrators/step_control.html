@@ -375,15 +375,16 @@
 <span class="sd">    precision</span>
 <span class="sd">        Floating-point dtype used when compiling the controller.</span>
 <span class="sd">    settings</span>
-<span class="sd">        Mapping of step-control keyword arguments. Must include</span>
+<span class="sd">        Mapping of step-control keyword arguments. Pass</span>
 <span class="sd">        ``"step_controller"`` (``"fixed"``, ``"i"``, ``"pi"``,</span>
-<span class="sd">        ``"pid"`` or ``"gustafsson"``). Any ``kwargs`` override entries</span>
-<span class="sd">        in ``settings``.</span>
+<span class="sd">        ``"pid"`` or ``"gustafsson"``) in ``settings`` or ``kwargs``.</span>
+<span class="sd">        When you pass a key in both, cubie uses the value from</span>
+<span class="sd">        ``kwargs``.</span>
 <span class="sd">    warn_on_unused</span>
 <span class="sd">        Reserved flag accepted for interface compatibility.</span>
 <span class="sd">    **kwargs</span>
-<span class="sd">        Additional keyword arguments that override entries in</span>
-<span class="sd">        ``settings``.</span>
+<span class="sd">        Additional step-control keyword arguments. When you also pass a</span>
+<span class="sd">        key in ``settings``, cubie uses the value given here.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

@@ -293,13 +293,14 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>precision</strong> – Floating-point dtype used when compiling the controller.</p></li>
-<li><p><strong>settings</strong> – Mapping of step-control keyword arguments. Must include
+<li><p><strong>settings</strong> – Mapping of step-control keyword arguments. Pass
 <code class="docutils literal notranslate"><span class="pre">&quot;step_controller&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code>). Any <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> override entries
-in <code class="docutils literal notranslate"><span class="pre">settings</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code>) in <code class="docutils literal notranslate"><span class="pre">settings</span></code> or <code class="docutils literal notranslate"><span class="pre">kwargs</span></code>.
+When you pass a key in both, cubie uses the value from
+<code class="docutils literal notranslate"><span class="pre">kwargs</span></code>.</p></li>
 <li><p><strong>warn_on_unused</strong> – Reserved flag accepted for interface compatibility.</p></li>
-<li><p><strong>**kwargs</strong> – Additional keyword arguments that override entries in
-<code class="docutils literal notranslate"><span class="pre">settings</span></code>.</p></li>
+<li><p><strong>**kwargs</strong> – Additional step-control keyword arguments. When you also pass a
+key in <code class="docutils literal notranslate"><span class="pre">settings</span></code>, cubie uses the value given here.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

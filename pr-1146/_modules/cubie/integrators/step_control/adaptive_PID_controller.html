@@ -341,7 +341,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    derivative_gain</span>
 <span class="sd">        Gain damping rapid changes in the error ratio across two</span>
-<span class="sd">        previous steps. Accepts a float or a callable of algorithm</span>
+<span class="sd">        previous steps. You can pass a float or a callable of algorithm</span>
 <span class="sd">        order. Cubie divides this gain by ``algorithm_order + 1`` at</span>
 <span class="sd">        build time. Defaults to ``0.0``.</span>
 <span class="sd">    """</span>
@@ -364,9 +364,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">AdaptivePIDController</span><span class="p">(</span><span class="n">BaseAdaptiveStepController</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Proportional--integral--derivative adaptive step-size controller.</span>
 
-<span class="sd">    Uses the current and two previous accepted error ratios to damp</span>
-<span class="sd">    sharp step-size oscillations. Select this controller with</span>
-<span class="sd">    ``step_controller="pid"``.</span>
+<span class="sd">    Cubie uses the current and two previous accepted error ratios to</span>
+<span class="sd">    damp sharp step-size oscillations. You can select this controller</span>
+<span class="sd">    with ``step_controller="pid"``.</span>
 <span class="sd">    """</span>
 
     <span class="n">_config_class</span> <span class="o">=</span> <span class="n">PIDStepControlConfig</span>
@@ -492,8 +492,8 @@
 <span class="sd">                Previous state vector.</span>
 <span class="sd">            error : device array</span>
 <span class="sd">                Estimated local error vector.</span>
-<span class="sd">            niters : device array</span>
-<span class="sd">                Iteration counters from the integrator loop.</span>
+<span class="sd">            niters : int32</span>
+<span class="sd">                Newton iteration count for the current step.</span>
 <span class="sd">            truncated : bool</span>
 <span class="sd">                True when the loop forced the step onto an output</span>
 <span class="sd">                boundary.</span>
@@ -507,7 +507,8 @@
 <span class="sd">            Returns</span>
 <span class="sd">            -------</span>
 <span class="sd">            int32</span>
-<span class="sd">                Non-zero when the step is rejected at the minimum size.</span>
+<span class="sd">                ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the</span>
+<span class="sd">                proposed step falls at or below ``dt_min``.</span>
 <span class="sd">            """</span>
             <span class="n">timestep_buffer</span> <span class="o">=</span> <span class="n">alloc_timestep_buffer</span><span class="p">(</span>
                 <span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_local</span>
@@ -538,14 +539,14 @@
                 <span class="p">)</span>
                 <span class="n">gain</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">within_deadband</span><span class="p">,</span> <span class="n">typed_one</span><span class="p">,</span> <span class="n">gain</span><span class="p">)</span>
 
-            <span class="c1"># Rejected steps retry on the current error alone.</span>
+            <span class="c1"># On a rejected step, shrink using the current error alone.</span>
             <span class="n">gain_reject</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">min_step_shrink</span><span class="p">,</span> <span class="n">safety</span> <span class="o">*</span> <span class="n">gain_current</span><span class="p">)</span>
             <span class="n">gain</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">accept</span><span class="p">,</span> <span class="n">gain</span><span class="p">,</span> <span class="n">gain_reject</span><span class="p">)</span>
 
-            <span class="c1"># A truncated step's error norm carries no step-size</span>
-            <span class="c1"># info: on accept, freeze dt and report success. History</span>
-            <span class="c1"># commits only after ordinary accepted steps, so rejected</span>
-            <span class="c1"># or truncated attempts never overwrite it.</span>
+            <span class="c1"># When the loop truncates a step onto an output boundary</span>
+            <span class="c1"># and accepts it, keep dt unchanged and report success.</span>
+            <span class="c1"># Update the error history only after ordinary accepted</span>
+            <span class="c1"># steps so rejected or truncated attempts leave it intact.</span>
             <span class="n">freeze</span> <span class="o">=</span> <span class="n">accept</span> <span class="ow">and</span> <span class="n">truncated</span>
             <span class="n">commit_history</span> <span class="o">=</span> <span class="n">accept</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">truncated</span>
             <span class="n">dt_new_raw</span> <span class="o">=</span> <span class="n">dt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">gain</span>

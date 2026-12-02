@@ -445,8 +445,8 @@
 <span class="sd">    n_states</span>
 <span class="sd">        Number of state variables controlled per step.</span>
 <span class="sd">    dt</span>
-<span class="sd">        Optional initial step size. Leave ``None`` so cubie estimates a</span>
-<span class="sd">        starting step for each run.</span>
+<span class="sd">        Optional initial step size. When you leave ``dt`` as ``None``,</span>
+<span class="sd">        cubie estimates a starting step for each run.</span>
 <span class="sd">    dt_min</span>
 <span class="sd">        Minimum allowed step size. Defaults to :data:`DEFAULT_DT_MIN`.</span>
 <span class="sd">    dt_max</span>
@@ -602,8 +602,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseAdaptiveStepController</span><span class="p">(</span><span class="n">BaseStepController</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Abstract base class for adaptive step-size controllers.</span>
 
-<span class="sd">    Manages the :class:`~cubie.integrators.norms.TwoRefMaskedScaledNorm`</span>
-<span class="sd">    error norm and forwards shared adaptive bounds and tolerances to</span>
+<span class="sd">    This base class creates and updates the</span>
+<span class="sd">    :class:`~cubie.integrators.norms.TwoRefMaskedScaledNorm` error norm</span>
+<span class="sd">    and forwards shared adaptive bounds and tolerances to</span>
 <span class="sd">    :meth:`build_controller`.</span>
 <span class="sd">    """</span>
 
@@ -625,8 +626,8 @@
 <span class="sd">        precision</span>
 <span class="sd">            Floating-point dtype used for controller calculations.</span>
 <span class="sd">        dt</span>
-<span class="sd">            Optional initial step size. Leave ``None`` so cubie</span>
-<span class="sd">            estimates a starting step for each run.</span>
+<span class="sd">            Optional initial step size. When you leave ``dt`` as</span>
+<span class="sd">            ``None``, cubie estimates a starting step for each run.</span>
 <span class="sd">        n_states</span>
 <span class="sd">            Number of state variables controlled per step.</span>
 <span class="sd">        **kwargs</span>

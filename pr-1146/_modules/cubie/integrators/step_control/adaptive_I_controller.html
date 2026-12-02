@@ -327,10 +327,10 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    integral_gain</span>
-<span class="sd">        Gain applied to the current step's scaled error ratio. Accepts a</span>
-<span class="sd">        float or a callable of algorithm order. Cubie divides this gain</span>
-<span class="sd">        by ``algorithm_order + 1`` when compiling the controller.</span>
-<span class="sd">        Defaults to ``1.0``.</span>
+<span class="sd">        Gain applied to the current step's scaled error ratio. You can</span>
+<span class="sd">        pass a float or a callable of algorithm order. Cubie divides</span>
+<span class="sd">        this gain by ``algorithm_order + 1`` when compiling the</span>
+<span class="sd">        controller. Defaults to ``1.0``.</span>
 <span class="sd">    """</span>
 
     <span class="n">_integral_gain</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">converter</span><span class="o">=</span><span class="n">gain_converter</span><span class="p">)</span>
@@ -347,9 +347,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">AdaptiveIController</span><span class="p">(</span><span class="n">BaseAdaptiveStepController</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Integral adaptive step-size controller.</span>
 
-<span class="sd">    Proposes the next step size from the current step's scaled error</span>
-<span class="sd">    ratio alone, without storing history across steps. Select this</span>
-<span class="sd">    controller with ``step_controller="i"``.</span>
+<span class="sd">    Cubie proposes the next step size from the current step's scaled</span>
+<span class="sd">    error ratio alone, without storing history across steps. You can</span>
+<span class="sd">    select this controller with ``step_controller="i"``.</span>
 <span class="sd">    """</span>
 
     <span class="n">_config_class</span> <span class="o">=</span> <span class="n">IStepControlConfig</span>
@@ -405,7 +405,7 @@
 <span class="sd">            Cache holding the compiled integral controller device</span>
 <span class="sd">            function.</span>
 <span class="sd">        """</span>
-        <span class="c1"># Sole exponent = integral gain; 2x divisor: nrm2 is squared.</span>
+        <span class="c1"># Divide by 2 because error_norm returns a squared mean norm.</span>
         <span class="n">order_exponent</span> <span class="o">=</span> <span class="n">precision</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">integral_gain</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">algorithm_order</span><span class="p">))</span>
         <span class="p">)</span>
@@ -454,8 +454,8 @@
 <span class="sd">                Previous state vector.</span>
 <span class="sd">            error : device array</span>
 <span class="sd">                Estimated local error vector.</span>
-<span class="sd">            niters : device array</span>
-<span class="sd">                Iteration counters from the integrator loop.</span>
+<span class="sd">            niters : int32</span>
+<span class="sd">                Newton iteration count for the current step.</span>
 <span class="sd">            truncated : bool</span>
 <span class="sd">                True when the loop forced the step onto an output</span>
 <span class="sd">                boundary.</span>
@@ -469,7 +469,8 @@
 <span class="sd">            Returns</span>
 <span class="sd">            -------</span>
 <span class="sd">            int32</span>
-<span class="sd">                Non-zero when the step is rejected at the minimum size.</span>
+<span class="sd">                ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the</span>
+<span class="sd">                proposed step falls at or below ``dt_min``.</span>
 <span class="sd">            """</span>
             <span class="n">nrm2</span> <span class="o">=</span> <span class="n">error_norm</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">state_prev</span><span class="p">)</span>
 
@@ -485,12 +486,13 @@
                 <span class="p">)</span>
                 <span class="n">gain</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">within_deadband</span><span class="p">,</span> <span class="n">typed_one</span><span class="p">,</span> <span class="n">gain</span><span class="p">)</span>
 
-            <span class="c1"># Rejected steps retry with the undeadbanded gain.</span>
+            <span class="c1"># On a rejected step, skip the deadband and shrink from</span>
+            <span class="c1"># gaintmp alone.</span>
             <span class="n">gain_reject</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">min_step_shrink</span><span class="p">,</span> <span class="n">gaintmp</span><span class="p">)</span>
             <span class="n">gain</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">accept</span><span class="p">,</span> <span class="n">gain</span><span class="p">,</span> <span class="n">gain_reject</span><span class="p">)</span>
 
-            <span class="c1"># A truncated step's error norm carries no step-size</span>
-            <span class="c1"># info: on accept, freeze dt and report success.</span>
+            <span class="c1"># When the loop truncates a step onto an output boundary</span>
+            <span class="c1"># and accepts it, keep dt unchanged and report success.</span>
             <span class="n">freeze</span> <span class="o">=</span> <span class="n">accept</span> <span class="ow">and</span> <span class="n">truncated</span>
             <span class="n">dt_new_raw</span> <span class="o">=</span> <span class="n">dt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">gain</span>
             <span class="n">dt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">freeze</span><span class="p">,</span> <span class="n">dt</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">clamp</span><span class="p">(</span><span class="n">dt_new_raw</span><span class="p">,</span> <span class="n">dt_min</span><span class="p">,</span> <span class="n">dt_max</span><span class="p">))</span>
