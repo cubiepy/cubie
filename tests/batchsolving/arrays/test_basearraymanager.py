@@ -379,7 +379,7 @@ class TestArrayContainer:
 
         with pytest.warns(
             UserWarning,
-            match="Device array with label 'nonexistent' does not exist",
+            match="Array with label 'nonexistent' does not exist",
         ):
             container.attach("nonexistent", test_array)
 
@@ -951,7 +951,7 @@ class TestUpdateHostArrays:
             ),
         }
 
-        with pytest.warns(UserWarning, match="does not exist"):
+        with pytest.warns(UserWarning, match="do not exist"):
             test_manager_with_sizing.update_host_arrays(new_arrays)
 
     def test_update_host_arrays_no_change(
@@ -1016,7 +1016,7 @@ class TestUpdateSizes:
 
         with pytest.raises(
             TypeError,
-            match="Expected the new sizes object to be the same size",
+            match="Expected the new sizes object to be the same type",
         ):
             test_manager_with_sizing.update_sizes(wrong_type_sizes)
 

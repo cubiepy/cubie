@@ -446,7 +446,7 @@ class ArrayContainer(ABC):
             self.set_array(label, array)
         except AttributeError:
             warn(
-                f"Device array with label '{label}' does not exist. ignoring",
+                f"Array with label '{label}' does not exist, ignoring.",
                 UserWarning,
             )
 
@@ -733,7 +733,7 @@ class BaseArrayManager(ABC):
         if not isinstance(sizes, type(self._sizes)):
             raise TypeError(
                 "Expected the new sizes object to be the "
-                f"same size as the previous one "
+                "same type as the previous one "
                 f"({type(self._sizes)}), got {type(sizes)}"
             )
         self._sizes = sizes
@@ -1025,7 +1025,7 @@ class BaseArrayManager(ABC):
 
         if any(badnames):
             warn(
-                f"Host arrays '{badnames}' does not exist, ignoring update",
+                f"Host arrays {badnames} do not exist, ignoring update.",
                 UserWarning,
             )
         mismatched = [
