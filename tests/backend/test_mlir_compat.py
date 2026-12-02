@@ -14,7 +14,18 @@ from cubie.odesystems.symbolic.codegen.lu_solver import LU_SOLVE_TEMPLATE
 
 
 def _generated_lu_source(leading_blank_lines=0):
-    """Build a module source string from ``LU_SOLVE_TEMPLATE``."""
+    """Build a module source string from ``LU_SOLVE_TEMPLATE``.
+
+    Parameters
+    ----------
+    leading_blank_lines
+        Number of empty lines cubie prepends before the header.
+
+    Returns
+    -------
+    str
+        Python module source containing one generated LU factory.
+    """
     header = (
         "\n" * leading_blank_lines
         + "from numba_cuda_mlir.types import int32\n"
@@ -30,7 +41,20 @@ def _generated_lu_source(leading_blank_lines=0):
 
 
 def _load_module(path, name):
-    """Load a temporary Python file as a fresh module."""
+    """Load a temporary Python file as a fresh module.
+
+    Parameters
+    ----------
+    path
+        Path to the Python source file to execute.
+    name
+        Module name assigned to the loaded spec.
+
+    Returns
+    -------
+    ModuleType
+        Executed module object loaded from ``path``.
+    """
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

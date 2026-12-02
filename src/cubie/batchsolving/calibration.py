@@ -258,9 +258,9 @@ def preconditioner_specs(
 ) -> List[CandidateSpec]:
     """Return one BiCGSTAB candidate per supported preconditioner pair.
 
-    Cubie omits Jacobi series orders above zero for FIRK algorithms,
-    because cubie supports only order zero on stacked multi-stage
-    solvers. Cubie drops pairs that fail for your system during build.
+    For FIRK algorithms, cubie includes only order-zero Jacobi alongside
+    the Neumann and unpreconditioned options. Cubie drops pairs that
+    fail for your system during build.
 
     Parameters
     ----------

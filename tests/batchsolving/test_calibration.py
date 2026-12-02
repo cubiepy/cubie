@@ -52,6 +52,7 @@ class TestCandidateSpecs:
             assert spec.settings_dict["inexact_newton"] is False
 
     def test_firk_preconditioners_use_order_zero_jacobi_only(self):
+        """Verify FIRK omits nonzero Jacobi preconditioner orders."""
         specs = preconditioner_specs("firk", "radau_iia_5")
         pairs = [
             (
