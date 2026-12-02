@@ -131,7 +131,13 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../integrators/index.html">Integrators</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integrators/single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integrators/integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integrators/cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integrators/dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integrators/starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integrators/norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../integrators/stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/algorithms.html">Algorithms</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
@@ -467,7 +473,7 @@ returned unchanged.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.solveresult.SolveResult.mask_error_runs">
-<span class="sig-name descname"><span class="pre">mask_error_runs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integrator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun" title="cubie.integrators.SingleIntegratorRun"><span class="pre">SingleIntegratorRun</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/solveresult.html#SolveResult.mask_error_runs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.solveresult.SolveResult.mask_error_runs" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">mask_error_runs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">integrator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun" title="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun"><span class="pre">SingleIntegratorRun</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/solveresult.html#SolveResult.mask_error_runs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.solveresult.SolveResult.mask_error_runs" title="Link to this definition"></a></dt>
 <dd><p>Overwrite the runs with nonzero status codes with NaN and warn.</p>
 <p>Call this method after you synchronize the solve’s stream.</p>
 <dl class="field-list simple">
@@ -540,7 +546,7 @@ corresponding NumPy array. The dictionary also includes a key
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Mapping from run index to the list of
-<code class="xref py py-class docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code> member names set
+<a class="reference internal" href="../integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES" title="cubie.result_codes.CUBIE_RESULT_CODES"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code></a> member names set
 in that run’s status word. Runs that completed successfully
 (status <code class="docutils literal notranslate"><span class="pre">0</span></code>) are omitted, so an empty mapping means every run
 succeeded.</p>

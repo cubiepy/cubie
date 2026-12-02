@@ -128,7 +128,13 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/integrators/index.html">Integrators</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
@@ -269,22 +275,22 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.SingleIntegratorRun</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Read-only property aggregation for single integrator runs.</span>
+<span></span><span class="sd">"""Read-only interface for inspecting a single-trajectory integrator.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`SingleIntegratorRun`</span>
 <span class="sd">    Subclass of</span>
 <span class="sd">    :class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`</span>
-<span class="sd">    that exposes compiled loop artifacts, controller settings, and</span>
-<span class="sd">    algorithm step metadata as read-only properties.</span>
+<span class="sd">    that exposes compiled loop artifacts, memory sizing, controller</span>
+<span class="sd">    settings, and output metadata as read-only properties.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`</span>
-<span class="sd">    Parent class providing initialisation, update, and compilation.</span>
+<span class="sd">    Base class providing component wiring, updates, and compilation.</span>
 <span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
-<span class="sd">    Primary consumer of these properties.</span>
+<span class="sd">    Batch kernel factory that consumes these properties.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span>
@@ -306,19 +312,21 @@
     <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.odesystems.baseODE</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseODE</span>
 
 
+<div class="viewcode-block" id="regular_event_count">
+<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.regular_event_count">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">regular_event_count</span><span class="p">(</span>
     <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">interval</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">precision</span><span class="p">:</span> <span class="nb">type</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Count the events of ``interval`` in ``duration`` at ``precision``.</span>
+<span class="w">    </span><span class="sd">"""Count scheduled events of ``interval`` within ``duration``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    duration</span>
-<span class="sd">        Integration duration in time units.</span>
+<span class="sd">        Integration duration in simulation time units.</span>
 <span class="sd">    interval</span>
-<span class="sd">        Scheduling interval in time units.</span>
+<span class="sd">        Spacing between scheduled events in simulation time units.</span>
 <span class="sd">    precision</span>
-<span class="sd">        Working float type of the run.</span>
+<span class="sd">        Working floating-point dtype of the run.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -331,20 +339,19 @@
     <span class="n">allowance</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
         <span class="mf">4.0</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">np_finfo</span><span class="p">(</span><span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span> <span class="o">*</span> <span class="n">total_events</span><span class="p">,</span> <span class="mf">0.49</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">np_floor</span><span class="p">(</span><span class="n">total_events</span> <span class="o">+</span> <span class="n">allowance</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">np_floor</span><span class="p">(</span><span class="n">total_events</span> <span class="o">+</span> <span class="n">allowance</span><span class="p">))</span></div>
+
 
 
 <div class="viewcode-block" id="SingleIntegratorRun">
-<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun">[docs]</a>
+<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SingleIntegratorRun</span><span class="p">(</span><span class="n">SingleIntegratorRunCore</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Expose aggregated read-only properties for integrator runs.</span>
+<span class="w">    </span><span class="sd">"""Build a single-trajectory integrator and expose its metadata.</span>
 
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    Instantiation, updates, and compilation are provided by</span>
-<span class="sd">    :class:`SingleIntegratorRunCore`. This subclass intentionally limits</span>
-<span class="sd">    itself to property-based access so that front-end utilities can inspect</span>
-<span class="sd">    compiled CUDA components without mutating internal state.</span>
+<span class="sd">    This class inherits component assembly, setting updates, and</span>
+<span class="sd">    compilation from :class:`SingleIntegratorRunCore` and adds</span>
+<span class="sd">    read-only properties for memory sizing, step bounds, tolerances,</span>
+<span class="sd">    and output layout.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># ------------------------------------------------------------------</span>
@@ -352,19 +359,19 @@
     <span class="c1"># ------------------------------------------------------------------</span>
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">algorithm</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the configured algorithm identifier."""</span>
+<span class="w">        </span><span class="sd">"""Return the configured algorithm name."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">algorithm</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">step_controller</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the configured step-controller identifier."""</span>
+<span class="w">        </span><span class="sd">"""Return the configured step-controller name."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">step_controller</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">solver_diagnostics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the step's solver settings reported when runs fail."""</span>
+<span class="w">        </span><span class="sd">"""Return the algorithm step's diagnostic settings."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step</span><span class="o">.</span><span class="n">solver_diagnostics</span>
 
@@ -386,8 +393,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">persistent_local_elements</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return total persistent local-memory elements required by the loop.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return persistent local-memory elements for the loop."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">persistent_local_buffer_size</span>
 
     <span class="nd">@property</span>
@@ -422,7 +428,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dxdt_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the derivative function used by the integration step."""</span>
+<span class="w">        </span><span class="sd">"""Return the derivative device function for the step."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step</span><span class="o">.</span><span class="n">dxdt_fn</span>
 
@@ -431,58 +437,57 @@
     <span class="c1"># ------------------------------------------------------------------</span>
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the loop save interval, or None if not configured."""</span>
+<span class="w">        </span><span class="sd">"""Return the save interval, or ``None`` if unset."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">save_every</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the loop summary interval, or None if not configured."""</span>
+<span class="w">        </span><span class="sd">"""Return the summary window length, or ``None`` if unset."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">summarise_every</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">sample_summaries_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the loop sample summaries interval, or None if not</span>
-<span class="sd">        configured.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return the summary sample interval, or ``None`` if unset."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">sample_summaries_every</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_last</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return True if end-of-run-only state saving is configured."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when cubie saves the end-of-run state."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">save_last</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_regularly</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return True if states save every ``save_every``."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` if cubie saves every ``save_every`` units."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">save_regularly</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_last</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return True if one summary over the whole run is configured."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when cubie writes one summary for the run."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summarise_last</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_regularly</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return True if a summary is written every ``summarise_every``."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when cubie writes a summary each window."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summarise_regularly</span>
 
 <div class="viewcode-block" id="SingleIntegratorRun.output_length">
-<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.output_length">[docs]</a>
+<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.output_length">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">output_length</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Calculate number of time-domain output samples for a duration.</span>
+<span class="w">        </span><span class="sd">"""Calculate the number of time-domain rows for ``duration``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        duration</span>
-<span class="sd">            Integration duration in time units.</span>
+<span class="sd">            Integration duration in simulation time units.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Number of output samples including initial and optionally final.</span>
+<span class="sd">            Number of saved time points, including the initial point</span>
+<span class="sd">            and the final point when ``save_last`` is enabled.</span>
 <span class="sd">        """</span>
         <span class="n">regular_samples</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">final_samples</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_last</span> <span class="k">else</span> <span class="mi">0</span>
@@ -495,9 +500,9 @@
 
 
 <div class="viewcode-block" id="SingleIntegratorRun.save_event_count">
-<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.save_event_count">[docs]</a>
+<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_event_count">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_event_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the number of scheduled save rows, initial included."""</span>
+<span class="w">        </span><span class="sd">"""Return the number of scheduled saves, including ``t0``."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_regularly</span><span class="p">:</span>
             <span class="k">return</span> <span class="mi">1</span>
         <span class="k">return</span> <span class="n">regular_event_count</span><span class="p">(</span>
@@ -506,7 +511,7 @@
 
 
 <div class="viewcode-block" id="SingleIntegratorRun.summary_sample_count">
-<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.summary_sample_count">[docs]</a>
+<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summary_sample_count">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_sample_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the number of scheduled summary samples."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">summarise_regularly</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">summarise_last</span><span class="p">):</span>
@@ -517,29 +522,24 @@
 
 
 <div class="viewcode-block" id="SingleIntegratorRun.summaries_length">
-<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.summaries_length">[docs]</a>
+<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summaries_length">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">summaries_length</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Calculate number of summary output rows for a duration.</span>
+<span class="w">        </span><span class="sd">"""Calculate the number of summary output rows for ``duration``.</span>
 
-<span class="sd">        ``summarise_last`` is one row. Otherwise the device writes one</span>
-<span class="sd">        summary row after every</span>
-<span class="sd">        ``samples_per_summary`` summary measurements. The number of</span>
-<span class="sd">        measurements in a run follows the same counting rule as</span>
-<span class="sd">        saves (:func:`regular_event_count`), and only a complete</span>
-<span class="sd">        window produces a row, so the row count is the measurement</span>
-<span class="sd">        count divided by the measurements per window, rounded down.</span>
-<span class="sd">        The measurements-per-window value is read from the loop</span>
-<span class="sd">        configuration, the same place the device code gets it.</span>
+<span class="sd">        When ``summarise_last`` is ``True``, this method returns ``1``.</span>
+<span class="sd">        Otherwise, it counts scheduled summary samples with</span>
+<span class="sd">        :func:`regular_event_count` and returns one row for each</span>
+<span class="sd">        complete window of ``samples_per_summary`` samples.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        duration</span>
-<span class="sd">            Integration duration in time units.</span>
+<span class="sd">            Integration duration in simulation time units.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Number of summary rows.</span>
+<span class="sd">            Number of summary rows written over ``duration``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">summarise_last</span><span class="p">:</span>
             <span class="k">return</span> <span class="mi">1</span>
@@ -559,7 +559,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile_flags</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return loop compile flags."""</span>
+<span class="w">        </span><span class="sd">"""Return the loop compile flags."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loop</span><span class="o">.</span><span class="n">compile_flags</span>
 
@@ -568,21 +568,21 @@
     <span class="c1"># ------------------------------------------------------------------</span>
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">atol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the absolute tolerance array."""</span>
+<span class="w">        </span><span class="sd">"""Return the absolute tolerance array, or ``None``."""</span>
 
         <span class="n">controller</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_step_controller</span>
         <span class="k">return</span> <span class="n">controller</span><span class="o">.</span><span class="n">atol</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">controller</span><span class="p">,</span> <span class="s2">"atol"</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">rtol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the relative tolerance array."""</span>
+<span class="w">        </span><span class="sd">"""Return the relative tolerance array, or ``None``."""</span>
 
         <span class="n">controller</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_step_controller</span>
         <span class="k">return</span> <span class="n">controller</span><span class="o">.</span><span class="n">rtol</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">controller</span><span class="p">,</span> <span class="s2">"rtol"</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the first step, or ``None`` when each run estimates it."""</span>
+<span class="w">        </span><span class="sd">"""Return the step size, or ``None`` when cubie estimates it."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_step_controller</span><span class="o">.</span><span class="n">dt</span>
 
     <span class="c1"># ------------------------------------------------------------------</span>
@@ -590,7 +590,7 @@
     <span class="c1"># ------------------------------------------------------------------</span>
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">threads_per_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the number of threads required by the step function."""</span>
+<span class="w">        </span><span class="sd">"""Return the thread count required by the step function."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step</span><span class="o">.</span><span class="n">threads_per_step</span>
 

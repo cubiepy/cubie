@@ -130,7 +130,13 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/integrators/index.html">Integrators</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/algorithms.html">Algorithms</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
@@ -379,12 +385,13 @@ problems.</p>
 <h2>Adaptive Stepping<a class="headerlink" href="#adaptive-stepping" title="Link to this heading"></a></h2>
 <p>With an adaptive method, cubie adjusts <span class="math notranslate nohighlight">\(h\)</span> after every step to
 keep the estimated local error within the tolerances you choose. Cubie
-measures the scaled error as:</p>
+measures the scaled error as a root-mean-square across states
+(differential states only on DAEs):</p>
 <div class="math notranslate nohighlight">
 \[\text{err} = \left\|
     \frac{x^{(p)} - x^{(q)}}
          {\text{atol} + \text{rtol} \cdot \max(|x_n|, |x^{(p)}|)}
-\right\|\]</div>
+\right\|_{\text{RMS}}\]</div>
 <p>where <span class="math notranslate nohighlight">\(x^{(p)}\)</span> and <span class="math notranslate nohighlight">\(x^{(q)}\)</span> are the higher- and
 lower-order solutions from the embedded pair.</p>
 <p>Cubie feeds this error estimate into a step-size <em>controller</em> to choose

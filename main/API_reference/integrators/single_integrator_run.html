@@ -21,7 +21,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="IntegratorReturnCodes" href="integrator_return_codes.html" />
+    <link rel="next" title="SingleIntegratorRunCore" href="single_integrator_run_core.html" />
     <link rel="prev" title="Integrators" href="index.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/version_switcher.js" data-version="main" data-versions="/cubie/versions.json" defer></script>
@@ -131,7 +131,13 @@
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="index.html">Integrators</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">SingleIntegratorRun</a></li>
-<li class="toctree-l3"><a class="reference internal" href="integrator_return_codes.html">IntegratorReturnCodes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="algorithms.html">Algorithms</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="algorithms/butcher_tableau.html">ButcherTableau</a></li>
 <li class="toctree-l4"><a class="reference internal" href="algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
@@ -276,85 +282,85 @@
   <section id="singleintegratorrun">
 <h1>SingleIntegratorRun<a class="headerlink" href="#singleintegratorrun" title="Link to this heading"></a></h1>
 <dl class="py class">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.</span></span><span class="sig-name descname"><span class="pre">SingleIntegratorRun</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../odesystems/base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><span class="pre">BaseODE</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">drivers_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">driver_derivative_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">settings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SingleIntegratorRunCore</span></code></p>
-<p>Expose aggregated read-only properties for integrator runs.</p>
-<p class="rubric">Notes</p>
-<p>Instantiation, updates, and compilation are provided by
-<code class="xref py py-class docutils literal notranslate"><span class="pre">SingleIntegratorRunCore</span></code>. This subclass intentionally limits
-itself to property-based access so that front-end utilities can inspect
-compiled CUDA components without mutating internal state.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.SingleIntegratorRun.</span></span><span class="sig-name descname"><span class="pre">SingleIntegratorRun</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../odesystems/base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><span class="pre">BaseODE</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">drivers_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">driver_derivative_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">settings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore" title="cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore"><code class="xref py py-class docutils literal notranslate"><span class="pre">SingleIntegratorRunCore</span></code></a></p>
+<p>Build a single-trajectory integrator and expose its metadata.</p>
+<p>This class inherits component assembly, setting updates, and
+compilation from <code class="xref py py-class docutils literal notranslate"><span class="pre">SingleIntegratorRunCore</span></code> and adds
+read-only properties for memory sizing, step bounds, tolerances,
+and output layout.</p>
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.algorithm">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">algorithm</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.algorithm" title="Link to this definition"></a></dt>
-<dd><p>Return the configured algorithm identifier.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.algorithm">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">algorithm</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.algorithm" title="Link to this definition"></a></dt>
+<dd><p>Return the configured algorithm name.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.atol">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">atol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.atol" title="Link to this definition"></a></dt>
-<dd><p>Return the absolute tolerance array.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.atol">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">atol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.atol" title="Link to this definition"></a></dt>
+<dd><p>Return the absolute tolerance array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.compile_flags">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">compile_flags</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.compile_flags" title="Link to this definition"></a></dt>
-<dd><p>Return loop compile flags.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.compile_flags">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">compile_flags</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.compile_flags" title="Link to this definition"></a></dt>
+<dd><p>Return the loop compile flags.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.dt">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.dt" title="Link to this definition"></a></dt>
-<dd><p>Return the first step, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when each run estimates it.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dt">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dt" title="Link to this definition"></a></dt>
+<dd><p>Return the step size, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie estimates it.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.dt_max">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.dt_max" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dt_max">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dt_max" title="Link to this definition"></a></dt>
 <dd><p>Return the maximum allowable step size.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.dt_min">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt_min</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.dt_min" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dt_min">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt_min</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dt_min" title="Link to this definition"></a></dt>
 <dd><p>Return the minimum allowable step size.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.dxdt_fn">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dxdt_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.dxdt_fn" title="Link to this definition"></a></dt>
-<dd><p>Return the derivative function used by the integration step.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dxdt_fn">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dxdt_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dxdt_fn" title="Link to this definition"></a></dt>
+<dd><p>Return the derivative device function for the step.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.is_adaptive">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_adaptive</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.is_adaptive" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.is_adaptive">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_adaptive</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.is_adaptive" title="Link to this definition"></a></dt>
 <dd><p>Return whether adaptive stepping is active.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.output_array_heights">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_array_heights</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.output_array_heights" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.output_array_heights">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_array_heights</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.output_array_heights" title="Link to this definition"></a></dt>
 <dd><p>Return the output array height descriptor.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.output_compile_flags">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_compile_flags</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.output_compile_flags" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.output_compile_flags">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_compile_flags</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.output_compile_flags" title="Link to this definition"></a></dt>
 <dd><p>Return the output compile flags.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.output_length">
-<span class="sig-name descname"><span class="pre">output_length</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun.output_length"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.output_length" title="Link to this definition"></a></dt>
-<dd><p>Calculate number of time-domain output samples for a duration.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.output_length">
+<span class="sig-name descname"><span class="pre">output_length</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun.output_length"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.output_length" title="Link to this definition"></a></dt>
+<dd><p>Calculate the number of time-domain rows for <code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>duration</strong> – Integration duration in time units.</p>
+<dd class="field-odd"><p><strong>duration</strong> – Integration duration in simulation time units.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Number of output samples including initial and optionally final.</p>
+<dd class="field-even"><p>Number of saved time points, including the initial point
+and the final point when <code class="docutils literal notranslate"><span class="pre">save_last</span></code> is enabled.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -363,133 +369,127 @@ compiled CUDA components without mutating internal state.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.output_types">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_types</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.output_types" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.output_types">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">output_types</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.output_types" title="Link to this definition"></a></dt>
 <dd><p>Return the configured output types.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.persistent_local_elements">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">persistent_local_elements</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.persistent_local_elements" title="Link to this definition"></a></dt>
-<dd><p>Return total persistent local-memory elements required by the loop.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.persistent_local_elements">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">persistent_local_elements</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.persistent_local_elements" title="Link to this definition"></a></dt>
+<dd><p>Return persistent local-memory elements for the loop.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.rtol">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rtol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.rtol" title="Link to this definition"></a></dt>
-<dd><p>Return the relative tolerance array.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.rtol">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rtol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.rtol" title="Link to this definition"></a></dt>
+<dd><p>Return the relative tolerance array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.sample_summaries_every">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sample_summaries_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.sample_summaries_every" title="Link to this definition"></a></dt>
-<dd><p>Return the loop sample summaries interval, or None if not
-configured.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.sample_summaries_every">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sample_summaries_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.sample_summaries_every" title="Link to this definition"></a></dt>
+<dd><p>Return the summary sample interval, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if unset.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.save_counters">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_counters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.save_counters" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_counters">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_counters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_counters" title="Link to this definition"></a></dt>
 <dd><p>Return whether iteration-counter saving is enabled.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.save_event_count">
-<span class="sig-name descname"><span class="pre">save_event_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun.save_event_count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.save_event_count" title="Link to this definition"></a></dt>
-<dd><p>Return the number of scheduled save rows, initial included.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_event_count">
+<span class="sig-name descname"><span class="pre">save_event_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun.save_event_count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_event_count" title="Link to this definition"></a></dt>
+<dd><p>Return the number of scheduled saves, including <code class="docutils literal notranslate"><span class="pre">t0</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.save_every">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.save_every" title="Link to this definition"></a></dt>
-<dd><p>Return the loop save interval, or None if not configured.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_every">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_every" title="Link to this definition"></a></dt>
+<dd><p>Return the save interval, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if unset.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.save_last">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_last</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.save_last" title="Link to this definition"></a></dt>
-<dd><p>Return True if end-of-run-only state saving is configured.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_last">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_last</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_last" title="Link to this definition"></a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie saves the end-of-run state.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.save_regularly">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_regularly</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.save_regularly" title="Link to this definition"></a></dt>
-<dd><p>Return True if states save every <code class="docutils literal notranslate"><span class="pre">save_every</span></code>.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_regularly">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_regularly</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_regularly" title="Link to this definition"></a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if cubie saves every <code class="docutils literal notranslate"><span class="pre">save_every</span></code> units.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.save_state_fn">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_state_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.save_state_fn" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_state_fn">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_state_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_state_fn" title="Link to this definition"></a></dt>
 <dd><p>Return the compiled state saving function.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.save_summaries_fn">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_summaries_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.save_summaries_fn" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_summaries_fn">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_summaries_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_summaries_fn" title="Link to this definition"></a></dt>
 <dd><p>Return the compiled summary saving function.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.save_time">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_time</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.save_time" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_time">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_time</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_time" title="Link to this definition"></a></dt>
 <dd><p>Return whether time saving is enabled.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.saved_observable_indices">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">saved_observable_indices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.saved_observable_indices" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.saved_observable_indices">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">saved_observable_indices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.saved_observable_indices" title="Link to this definition"></a></dt>
 <dd><p>Return the saved observable indices.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.saved_state_indices">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">saved_state_indices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.saved_state_indices" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.saved_state_indices">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">saved_state_indices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.saved_state_indices" title="Link to this definition"></a></dt>
 <dd><p>Return the saved state indices.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.shared_memory_bytes">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">shared_memory_bytes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.shared_memory_bytes" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.shared_memory_bytes">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">shared_memory_bytes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.shared_memory_bytes" title="Link to this definition"></a></dt>
 <dd><p>Return total shared-memory usage in bytes.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.shared_memory_elements">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">shared_memory_elements</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.shared_memory_elements" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.shared_memory_elements">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">shared_memory_elements</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.shared_memory_elements" title="Link to this definition"></a></dt>
 <dd><p>Return total shared-memory elements required by the loop.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.solver_diagnostics">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">solver_diagnostics</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.solver_diagnostics" title="Link to this definition"></a></dt>
-<dd><p>Return the step’s solver settings reported when runs fail.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.solver_diagnostics">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">solver_diagnostics</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.solver_diagnostics" title="Link to this definition"></a></dt>
+<dd><p>Return the algorithm step’s diagnostic settings.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.step_controller">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">step_controller</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.step_controller" title="Link to this definition"></a></dt>
-<dd><p>Return the configured step-controller identifier.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.step_controller">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">step_controller</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.step_controller" title="Link to this definition"></a></dt>
+<dd><p>Return the configured step-controller name.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.summaries_length">
-<span class="sig-name descname"><span class="pre">summaries_length</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun.summaries_length"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.summaries_length" title="Link to this definition"></a></dt>
-<dd><p>Calculate number of summary output rows for a duration.</p>
-<p><code class="docutils literal notranslate"><span class="pre">summarise_last</span></code> is one row. Otherwise the device writes one
-summary row after every
-<code class="docutils literal notranslate"><span class="pre">samples_per_summary</span></code> summary measurements. The number of
-measurements in a run follows the same counting rule as
-saves (<code class="xref py py-func docutils literal notranslate"><span class="pre">regular_event_count()</span></code>), and only a complete
-window produces a row, so the row count is the measurement
-count divided by the measurements per window, rounded down.
-The measurements-per-window value is read from the loop
-configuration, the same place the device code gets it.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summaries_length">
+<span class="sig-name descname"><span class="pre">summaries_length</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun.summaries_length"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summaries_length" title="Link to this definition"></a></dt>
+<dd><p>Calculate the number of summary output rows for <code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">summarise_last</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, this method returns <code class="docutils literal notranslate"><span class="pre">1</span></code>.
+Otherwise, it counts scheduled summary samples with
+<a class="reference internal" href="#cubie.integrators.SingleIntegratorRun.regular_event_count" title="cubie.integrators.SingleIntegratorRun.regular_event_count"><code class="xref py py-func docutils literal notranslate"><span class="pre">regular_event_count()</span></code></a> and returns one row for each
+complete window of <code class="docutils literal notranslate"><span class="pre">samples_per_summary</span></code> samples.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>duration</strong> – Integration duration in time units.</p>
+<dd class="field-odd"><p><strong>duration</strong> – Integration duration in simulation time units.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Number of summary rows.</p>
+<dd class="field-even"><p>Number of summary rows written over <code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -498,77 +498,98 @@ configuration, the same place the device code gets it.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.summarise_every">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.summarise_every" title="Link to this definition"></a></dt>
-<dd><p>Return the loop summary interval, or None if not configured.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarise_every">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarise_every" title="Link to this definition"></a></dt>
+<dd><p>Return the summary window length, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if unset.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.summarise_last">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_last</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.summarise_last" title="Link to this definition"></a></dt>
-<dd><p>Return True if one summary over the whole run is configured.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarise_last">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_last</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarise_last" title="Link to this definition"></a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie writes one summary for the run.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.summarise_regularly">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_regularly</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.summarise_regularly" title="Link to this definition"></a></dt>
-<dd><p>Return True if a summary is written every <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarise_regularly">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_regularly</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarise_regularly" title="Link to this definition"></a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie writes a summary each window.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.summarised_observable_indices">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_observable_indices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.summarised_observable_indices" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarised_observable_indices">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_observable_indices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarised_observable_indices" title="Link to this definition"></a></dt>
 <dd><p>Return the summarised observable indices.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.summarised_state_indices">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_state_indices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.summarised_state_indices" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarised_state_indices">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_state_indices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarised_state_indices" title="Link to this definition"></a></dt>
 <dd><p>Return the summarised state indices.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.summary_legend_per_variable">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary_legend_per_variable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.summary_legend_per_variable" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summary_legend_per_variable">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary_legend_per_variable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summary_legend_per_variable" title="Link to this definition"></a></dt>
 <dd><p>Return the summary legend per variable.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.summary_sample_count">
-<span class="sig-name descname"><span class="pre">summary_sample_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun.summary_sample_count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.summary_sample_count" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summary_sample_count">
+<span class="sig-name descname"><span class="pre">summary_sample_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#SingleIntegratorRun.summary_sample_count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summary_sample_count" title="Link to this definition"></a></dt>
 <dd><p>Return the number of scheduled summary samples.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.summary_unit_modifications">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary_unit_modifications</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.summary_unit_modifications" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summary_unit_modifications">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary_unit_modifications</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summary_unit_modifications" title="Link to this definition"></a></dt>
 <dd><p>Return the summary unit modifications.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.system">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">system</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../odesystems/base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><span class="pre">BaseODE</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.system" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.system">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">system</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../odesystems/base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><span class="pre">BaseODE</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.system" title="Link to this definition"></a></dt>
 <dd><p>Return the underlying ODE system.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.system_sizes">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">system_sizes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../odesystems/system_sizes.html#cubie.odesystems.SystemSizes" title="cubie.odesystems.ODEData.SystemSizes"><span class="pre">SystemSizes</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.system_sizes" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.system_sizes">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">system_sizes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../odesystems/system_sizes.html#cubie.odesystems.SystemSizes" title="cubie.odesystems.ODEData.SystemSizes"><span class="pre">SystemSizes</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.system_sizes" title="Link to this definition"></a></dt>
 <dd><p>Return the size descriptor for the ODE system.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.threads_per_step">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">threads_per_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.threads_per_step" title="Link to this definition"></a></dt>
-<dd><p>Return the number of threads required by the step function.</p>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.threads_per_step">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">threads_per_step</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.threads_per_step" title="Link to this definition"></a></dt>
+<dd><p>Return the thread count required by the step function.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.update_summaries_fn">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update_summaries_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.update_summaries_fn" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.update_summaries_fn">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update_summaries_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.update_summaries_fn" title="Link to this definition"></a></dt>
 <dd><p>Return the compiled summary update function.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.regular_event_count">
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.SingleIntegratorRun.</span></span><span class="sig-name descname"><span class="pre">regular_event_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">interval</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/SingleIntegratorRun.html#regular_event_count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.regular_event_count" title="Link to this definition"></a></dt>
+<dd><p>Count scheduled events of <code class="docutils literal notranslate"><span class="pre">interval</span></code> within <code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>duration</strong> – Integration duration in simulation time units.</p></li>
+<li><p><strong>interval</strong> – Spacing between scheduled events in simulation time units.</p></li>
+<li><p><strong>precision</strong> – Working floating-point dtype of the run.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of scheduled events, excluding the initial sample.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -578,7 +599,7 @@ configuration, the same place the device code gets it.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="index.html" class="btn btn-neutral float-left" title="Integrators" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="integrator_return_codes.html" class="btn btn-neutral float-right" title="IntegratorReturnCodes" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="single_integrator_run_core.html" class="btn btn-neutral float-right" title="SingleIntegratorRunCore" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

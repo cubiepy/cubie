@@ -130,7 +130,13 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/integrators/index.html">Integrators</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/algorithms.html">Algorithms</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
@@ -339,18 +345,6 @@ solve and each further term folds in the off-diagonal coupling.  The
 mass term cancels out of <span class="math notranslate nohighlight">\(N\)</span>, so the Jacobi splitting also
 serves systems with torn algebraic rows.</p>
 </section>
-</section>
-<section id="return-code-encoding">
-<h2>Return Code Encoding<a class="headerlink" href="#return-code-encoding" title="Link to this heading"></a></h2>
-<p>CuBIE encodes the Newton iteration count into the upper 16 bits of each
-step’s integer return code:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">iterations</span> <span class="o">=</span> <span class="p">(</span><span class="n">code</span> <span class="o">&gt;&gt;</span> <span class="mi">16</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFF</span>
-<span class="n">status</span>     <span class="o">=</span> <span class="n">code</span> <span class="o">&amp;</span> <span class="mh">0xFFFF</span>   <span class="c1"># compare with IntegratorReturnCodes</span>
-</pre></div>
-</div>
-<p>This allows post-solve analysis of solver effort without extra output
-buffers.  See <a class="reference internal" href="../user_guide/using_the_solver/results.html"><span class="doc">Working with Results</span></a> for how to access iteration
-counters.</p>
 </section>
 </section>
 

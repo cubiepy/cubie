@@ -131,7 +131,13 @@
 </li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Integrators</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="single_integrator_run.html">SingleIntegratorRun</a></li>
-<li class="toctree-l3"><a class="reference internal" href="integrator_return_codes.html">IntegratorReturnCodes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stage_predictors.html">Dense stage prediction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="algorithms.html">Algorithms</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="algorithms/butcher_tableau.html">ButcherTableau</a></li>
 <li class="toctree-l4"><a class="reference internal" href="algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
@@ -278,13 +284,12 @@
 <h2><code class="docutils literal notranslate"><span class="pre">cubie.integrators</span></code><a class="headerlink" href="#cubie-integrators" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 </div>
-<p>The <a class="reference internal" href="single_integrator_run.html#cubie.integrators.SingleIntegratorRun" title="cubie.integrators.SingleIntegratorRun"><code class="xref py py-class docutils literal notranslate"><span class="pre">SingleIntegratorRun</span></code></a> interface is the primary entry point. It creates
-a loop callable by combining controller, algorithm, and loop submodules as
-directed by the supplied <code class="xref py py-class docutils literal notranslate"><span class="pre">IntegratorRunSettings</span></code>.</p>
-<p>The <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators</span></code> package coordinates CUDA-based initial value
-problem integrations. It bundles algorithm factories, controller builders,
-matrix-free solver helpers, and loop orchestrators that combine CUDA device
-functions from ODE systems with adaptive or fixed step control.</p>
+<p>Cubie uses <code class="docutils literal notranslate"><span class="pre">cubie.integrators</span></code> to assemble and compile the CUDA device
+functions that integrate a single ODE or DAE trajectory. To run batch
+integrations directly, you can call
+<a class="reference internal" href="../batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> or
+<a class="reference internal" href="../batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>, which build and manage a
+<a class="reference internal" href="single_integrator_run.html"><span class="doc">SingleIntegratorRun</span></a> for you.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Subpackages</span></p>
 <ul>
@@ -298,21 +303,19 @@ functions from ODE systems with adaptive or fixed step control.</p>
 <section id="core-api">
 <h2>Core API<a class="headerlink" href="#core-api" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="single_integrator_run.html"><span class="doc">SingleIntegratorRun</span></a> – high-level integration driver.</p></li>
-<li><p><a class="reference internal" href="integrator_return_codes.html"><span class="doc">IntegratorReturnCodes</span></a> – enumerates loop exit statuses.</p></li>
+<li><p><a class="reference internal" href="single_integrator_run.html"><span class="doc">SingleIntegratorRun</span></a> – read-only interface to a compiled single-trajectory integrator.</p></li>
+<li><p><a class="reference internal" href="single_integrator_run_core.html"><span class="doc">SingleIntegratorRunCore</span></a> – factory that wires algorithm steps, controllers, output handlers, DAE initialisation, starting-step estimation, and the integration loop.</p></li>
+<li><p><a class="reference internal" href="integrator_run_settings.html"><span class="doc">IntegratorRunSettings</span></a> – top-level compile settings for a single integrator run.</p></li>
+<li><p><a class="reference internal" href="cubie_result_codes.html"><span class="doc">CUBIE_RESULT_CODES</span></a> – bit-flag status codes returned for each run and their host-side decoder.</p></li>
 </ul>
 </section>
-<section id="dependencies">
-<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
+<section id="supporting-factories">
+<h2>Supporting factories<a class="headerlink" href="#supporting-factories" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Implicit algorithms obtain Newton–Krylov helpers from
-<a class="reference internal" href="matrix_free_solvers.html#module-cubie.integrators.matrix_free_solvers" title="cubie.integrators.matrix_free_solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.matrix_free_solvers</span></code></a> via <code class="docutils literal notranslate"><span class="pre">get_solver_helper_fn</span></code>
-closures.</p></li>
-<li><p>Loop factories depend on <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.outputhandling</span></code> for compile flags and
-saving callbacks generated by
-<a class="reference internal" href="../outputhandling/output_functions.html#cubie.outputhandling.OutputFunctions" title="cubie.outputhandling.output_functions.OutputFunctions"><code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.outputhandling.output_functions.OutputFunctions</span></code></a>.</p></li>
-<li><p>Controllers operate alongside algorithm step objects exposed by
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.algorithms</span></code> to manage adaptive step sizes.</p></li>
+<li><p><a class="reference internal" href="dae_initialiser.html"><span class="doc">DAEInitialiser</span></a> – CUDA factory for consistent DAE initialisation at <code class="docutils literal notranslate"><span class="pre">t0</span></code>.</p></li>
+<li><p><a class="reference internal" href="starting_step.html"><span class="doc">StartingStepEstimator</span></a> – CUDA factory for Hairer’s starting-step estimate when <code class="docutils literal notranslate"><span class="pre">dt</span></code> is unset.</p></li>
+<li><p><a class="reference internal" href="norms.html"><span class="doc">Scaled norms</span></a> – CUDA factories for scaled vector, stage-tiled, correction, and masked norms.</p></li>
+<li><p><a class="reference internal" href="stage_predictors.html"><span class="doc">Dense stage prediction</span></a> – CUDA factory for in-place stage extrapolation to warm-start implicit Newton solves.</p></li>
 </ul>
 </section>
 </section>
