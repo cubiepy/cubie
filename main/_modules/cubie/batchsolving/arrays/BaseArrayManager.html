@@ -267,26 +267,24 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.batchsolving.arrays.BaseArrayManager</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Base utilities for managing batch arrays on host and device.</span>
+<span></span><span class="sd">"""Base classes for managing host and device batch arrays.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ManagedArray`</span>
-<span class="sd">    Metadata wrapper for a single managed array with shape, dtype,</span>
-<span class="sd">    stride order, and chunking information.</span>
+<span class="sd">    Metadata wrapper storing one array reference alongside its shape,</span>
+<span class="sd">    dtype, axis order, and chunk metadata.</span>
 
 <span class="sd">:class:`ArrayContainer`</span>
-<span class="sd">    Abstract attrs container storing per-array metadata and references.</span>
+<span class="sd">    Base attrs container grouping :class:`ManagedArray` slots by name.</span>
 
 <span class="sd">:class:`BaseArrayManager`</span>
-<span class="sd">    Abstract coordinator for host and device array allocation,</span>
-<span class="sd">    transfer, and chunking.</span>
+<span class="sd">    Abstract base class shared by input and output array managers.</span>
 
 <span class="sd">Notes</span>
 <span class="sd">-----</span>
-<span class="sd">Array chunking for memory management is performed along the run axis when</span>
-<span class="sd">batches exceed available GPU memory. The chunking process coordinates transfers</span>
-<span class="sd">and synchronization across chunks automatically.</span>
+<span class="sd">When a batch is too large to fit on the GPU at once, cubie splits it</span>
+<span class="sd">along the run axis automatically.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -295,7 +293,7 @@
 <span class="sd">:class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`</span>
 <span class="sd">    Concrete output array manager.</span>
 <span class="sd">:mod:`cubie.memory`</span>
-<span class="sd">    Memory management infrastructure used for allocation.</span>
+<span class="sd">    Memory management infrastructure used for GPU allocation.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
@@ -343,9 +341,25 @@
     <span class="n">host_array</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span>
     <span class="n">budget_bytes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">DeviceNDArrayBase</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">"""Yield contiguous ``(device_block, host_block)`` pairs of at most</span>
-<span class="sd">    ``budget_bytes``, cut along the leading axis and descending into</span>
-<span class="sd">    rows over budget, over the extent both arrays share on every axis.</span>
+<span class="w">    </span><span class="sd">"""Yield contiguous ``(device_block, host_block)`` slice pairs.</span>
+
+<span class="sd">    Cubie cuts along the leading axis over the extent shared by both</span>
+<span class="sd">    arrays so each block fits within ``budget_bytes``, descending into</span>
+<span class="sd">    individual rows when a single row exceeds ``budget_bytes``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    device_array</span>
+<span class="sd">        Device array participating in the transfer.</span>
+<span class="sd">    host_array</span>
+<span class="sd">        Host array paired with ``device_array``.</span>
+<span class="sd">    budget_bytes</span>
+<span class="sd">        Maximum byte size per yielded block.</span>
+
+<span class="sd">    Yields</span>
+<span class="sd">    ------</span>
+<span class="sd">    tuple[DeviceNDArrayBase, NDArray]</span>
+<span class="sd">        Paired contiguous device and host slices.</span>
 <span class="sd">    """</span>
     <span class="n">itemsize</span> <span class="o">=</span> <span class="n">device_array</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span>
     <span class="n">row_bytes</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">prod</span><span class="p">(</span><span class="n">device_array</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span> <span class="o">*</span> <span class="n">itemsize</span>
@@ -368,7 +382,40 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray">[docs]</a>
 <span class="nd">@define</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ManagedArray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Metadata wrapper for a single managed array."""</span>
+<span class="w">    </span><span class="sd">"""Store an array reference alongside its shape and chunk metadata.</span>
+
+<span class="sd">    Cubie uses ``ManagedArray`` slots inside :class:`ArrayContainer`</span>
+<span class="sd">    subclasses to track each host and device array's dtype, axis order,</span>
+<span class="sd">    memory backing, and run-axis chunking. You do not instantiate this</span>
+<span class="sd">    class directly.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dtype</span>
+<span class="sd">        NumPy scalar type expected for the array.</span>
+<span class="sd">    stride_order</span>
+<span class="sd">        Axis names in storage order (for example,</span>
+<span class="sd">        ``("time", "variable", "run")``).</span>
+<span class="sd">    default_shape</span>
+<span class="sd">        Fallback shape reported when no array is attached.</span>
+<span class="sd">    memory_type</span>
+<span class="sd">        Backing memory label: ``"device"``, ``"pinned"``, ``"host"``,</span>
+<span class="sd">        or ``"memmap"``.</span>
+<span class="sd">    is_chunked</span>
+<span class="sd">        Whether cubie may split this array along the ``"run"`` axis.</span>
+<span class="sd">    array</span>
+<span class="sd">        Array slot attribute (defaults to ``None``); cubie attaches</span>
+<span class="sd">        backing arrays through the :attr:`array` property.</span>
+<span class="sd">    chunked_shape</span>
+<span class="sd">        Per-chunk array shape assigned after GPU allocation, or</span>
+<span class="sd">        ``None``.</span>
+<span class="sd">    chunk_length</span>
+<span class="sd">        Number of runs per chunk along the ``"run"`` axis, or ``None``.</span>
+<span class="sd">    num_chunks</span>
+<span class="sd">        Total number of chunks across the batch.</span>
+<span class="sd">    num_runs</span>
+<span class="sd">        Total number of integration runs in the batch.</span>
+<span class="sd">    """</span>
 
     <span class="n">dtype</span><span class="p">:</span> <span class="nb">type</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">np_float32</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">type</span><span class="p">)</span>
@@ -436,7 +483,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">shape</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the current shape of the array."""</span>
+<span class="w">        </span><span class="sd">"""Return the attached array shape, or ``default_shape``."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_array</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_array</span><span class="o">.</span><span class="n">shape</span>
         <span class="k">else</span><span class="p">:</span>
@@ -444,12 +491,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">needs_chunked_transfer</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return True if this array requires chunked transfers.</span>
-
-<span class="sd">        Chunked transfers are needed when the array's full shape differs</span>
-<span class="sd">        from its per-chunk shape. This comparison replaces complex</span>
-<span class="sd">        is_chunked flag logic.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return whether ``shape`` differs from ``chunked_shape``."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunked_shape</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">False</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunked_shape</span>
@@ -459,7 +501,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">chunk_slice</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">DeviceNDArrayBase</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return a slice of the array for the specified chunk index.</span>
+<span class="w">        </span><span class="sd">"""Return the slice of this array for ``chunk_index``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -469,18 +511,20 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        Union[ndarray, DeviceNDArrayBase]</span>
-<span class="sd">            View or slice of the array for the specified chunk.</span>
+<span class="sd">            View of the array for ``chunk_index``, or the full array</span>
+<span class="sd">            when chunking is inactive.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        TypeError</span>
-<span class="sd">            If chunk_index is not an integer.</span>
+<span class="sd">            If ``chunk_index`` is not an integer.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        When chunking is inactive (is_chunked=False or _chunk_axis_index=None),</span>
-<span class="sd">        returns the full array. Otherwise computes slice based on stored</span>
-<span class="sd">        chunk parameters and _chunk_axis_index.</span>
+<span class="sd">        When ``is_chunked`` is ``False``, no ``"run"`` axis is present,</span>
+<span class="sd">        or ``chunk_length`` is ``None``, this method returns the full</span>
+<span class="sd">        array. Otherwise it slices along the ``"run"`` axis, extending</span>
+<span class="sd">        the final chunk to the end of that axis.</span>
 <span class="sd">        """</span>
         <span class="c1"># Validate chunk_index type</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chunk_index</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
@@ -512,14 +556,14 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">array</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">DeviceNDArrayBase</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Return the attached array reference."""</span>
+<span class="w">        </span><span class="sd">"""Return the attached array reference, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_array</span>
 
     <span class="nd">@array</span><span class="o">.</span><span class="n">setter</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">array</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">DeviceNDArrayBase</span><span class="p">]]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Attach an array and update stored shape metadata."""</span>
+<span class="w">        </span><span class="sd">"""Attach an array reference to this slot."""</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_array</span> <span class="o">=</span> <span class="n">value</span></div>
 
@@ -529,7 +573,12 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer">[docs]</a>
 <span class="nd">@define</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ArrayContainer</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Store per-array metadata and references for CUDA managers."""</span>
+<span class="w">    </span><span class="sd">"""Base container grouping :class:`ManagedArray` slots by name.</span>
+
+<span class="sd">    Cubie uses ``InputArrayContainer`` and ``OutputArrayContainer`` to</span>
+<span class="sd">    hold the host and device slots for a solver. You do not instantiate</span>
+<span class="sd">    this class directly.</span>
+<span class="sd">    """</span>
 
     <span class="n">_managed_map_cache</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ManagedArray</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span>
@@ -538,7 +587,7 @@
 <div class="viewcode-block" id="ArrayContainer._managed_map">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer._managed_map">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_managed_map</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ManagedArray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Map array labels to ManagedArray fields, built once."""</span>
+<span class="w">        </span><span class="sd">"""Return a cached mapping of slot names to managed arrays."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_managed_map_cache</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_managed_map_cache</span> <span class="o">=</span> <span class="p">{</span>
                 <span class="n">name</span><span class="p">:</span> <span class="n">value</span>
@@ -554,7 +603,7 @@
 <div class="viewcode-block" id="ArrayContainer.iter_managed_arrays">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.iter_managed_arrays">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">iter_managed_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ManagedArray</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Yield ``(label, managed)`` pairs for each array."""</span>
+<span class="w">        </span><span class="sd">"""Yield ``(label, managed)`` pairs for every slot."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_iter_field_items</span><span class="p">()</span></div>
 
@@ -562,7 +611,7 @@
 <div class="viewcode-block" id="ArrayContainer.array_names">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.array_names">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">array_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return array labels managed by this container."""</span>
+<span class="w">        </span><span class="sd">"""Return the slot names held by this container."""</span>
 
         <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_managed_map</span><span class="p">())</span></div>
 
@@ -570,7 +619,23 @@
 <div class="viewcode-block" id="ArrayContainer.get_managed_array">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.get_managed_array">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_managed_array</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ManagedArray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Retrieve the metadata wrapper for ``label``."""</span>
+<span class="w">        </span><span class="sd">"""Return the :class:`ManagedArray` slot for ``label``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        label</span>
+<span class="sd">            Name of the slot to retrieve.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        ManagedArray</span>
+<span class="sd">            Metadata wrapper for ``label``.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        AttributeError</span>
+<span class="sd">            If no slot named ``label`` exists on this container.</span>
+<span class="sd">        """</span>
 
         <span class="n">managed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_managed_map</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">managed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -585,7 +650,18 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">get_array</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">DeviceNDArrayBase</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Return the stored array for ``label``."""</span>
+<span class="w">        </span><span class="sd">"""Return the array stored in slot ``label``, or ``None``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        label</span>
+<span class="sd">            Name of the slot to read.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        AttributeError</span>
+<span class="sd">            If no slot named ``label`` exists on this container.</span>
+<span class="sd">        """</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_managed_array</span><span class="p">(</span><span class="n">label</span><span class="p">)</span><span class="o">.</span><span class="n">array</span></div>
 
@@ -595,14 +671,37 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">set_array</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">array</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="n">DeviceNDArrayBase</span><span class="p">]]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Attach an array reference to ``label``."""</span>
+<span class="w">        </span><span class="sd">"""Store ``array`` in slot ``label``.</span>
+
+<span class="sd">        Unlike :meth:`attach`, this method raises ``AttributeError``</span>
+<span class="sd">        when ``label`` does not exist on this container.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        label</span>
+<span class="sd">            Name of the slot to update.</span>
+<span class="sd">        array</span>
+<span class="sd">            Array reference to store, or ``None``.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        AttributeError</span>
+<span class="sd">            If no slot named ``label`` exists on this container.</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">get_managed_array</span><span class="p">(</span><span class="n">label</span><span class="p">)</span><span class="o">.</span><span class="n">array</span> <span class="o">=</span> <span class="n">array</span></div>
 
 
 <div class="viewcode-block" id="ArrayContainer.set_memory_type">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.set_memory_type">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_memory_type</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">memory_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Apply ``memory_type`` to all managed arrays."""</span>
+<span class="w">        </span><span class="sd">"""Set ``memory_type`` on every slot in this container.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        memory_type</span>
+<span class="sd">            Backing memory label (``"device"``, ``"pinned"``,</span>
+<span class="sd">            ``"host"``, or ``"memmap"``).</span>
+<span class="sd">        """</span>
 
         <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">managed</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">iter_managed_arrays</span><span class="p">():</span>
             <span class="n">managed</span><span class="o">.</span><span class="n">memory_type</span> <span class="o">=</span> <span class="n">memory_type</span></div>
@@ -610,7 +709,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">memory_type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the memory type of the first managed array."""</span>
+<span class="w">        </span><span class="sd">"""Return the memory type of the first managed slot."""</span>
 
         <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">managed</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">iter_managed_arrays</span><span class="p">():</span>
             <span class="k">return</span> <span class="n">managed</span><span class="o">.</span><span class="n">memory_type</span>
@@ -619,7 +718,7 @@
 <div class="viewcode-block" id="ArrayContainer.delete_all">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.delete_all">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">delete_all</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Delete all array references."""</span>
+<span class="w">        </span><span class="sd">"""Clear every array reference in this container to ``None``."""</span>
 
         <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">managed</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">iter_managed_arrays</span><span class="p">():</span>
             <span class="n">managed</span><span class="o">.</span><span class="n">array</span> <span class="o">=</span> <span class="kc">None</span></div>
@@ -628,7 +727,24 @@
 <div class="viewcode-block" id="ArrayContainer.attach">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.attach">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">attach</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">array</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Attach an array to this container."""</span>
+<span class="w">        </span><span class="sd">"""Store ``array`` in slot ``label``, warning if unknown.</span>
+
+<span class="sd">        Unlike :meth:`set_array`, this method emits a ``UserWarning``</span>
+<span class="sd">        and ignores the call when ``label`` does not exist on this</span>
+<span class="sd">        container.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        label</span>
+<span class="sd">            Name of the slot to update.</span>
+<span class="sd">        array</span>
+<span class="sd">            Array reference to store.</span>
+
+<span class="sd">        Warns</span>
+<span class="sd">        -----</span>
+<span class="sd">        UserWarning</span>
+<span class="sd">            If no slot named ``label`` exists on this container.</span>
+<span class="sd">        """</span>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_array</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">array</span><span class="p">)</span>
@@ -645,37 +761,44 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseArrayManager</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Coordinate allocation and transfer for batch host and device arrays.</span>
+<span class="w">    </span><span class="sd">"""Abstract base class for solver host and device array managers.</span>
+
+<span class="sd">    You do not construct ``BaseArrayManager`` directly. Cubie creates</span>
+<span class="sd">    :class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays` and</span>
+<span class="sd">    :class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`</span>
+<span class="sd">    instances for each solver to manage input attachment, GPU memory</span>
+<span class="sd">    allocation, run-axis chunking, and host output lifetime.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    _precision</span>
-<span class="sd">        Precision factory used to create new arrays.</span>
-<span class="sd">    _sizes</span>
-<span class="sd">        Size specifications for arrays managed by this instance.</span>
+<span class="sd">    precision</span>
+<span class="sd">        Floating-point dtype used for floating-point arrays.</span>
+<span class="sd">    sizes</span>
+<span class="sd">        Expected shapes for arrays managed by this instance, or</span>
+<span class="sd">        ``None``.</span>
 <span class="sd">    device</span>
-<span class="sd">        Container for device-side arrays.</span>
+<span class="sd">        Container holding device-side array slots.</span>
 <span class="sd">    host</span>
-<span class="sd">        Container for host-side arrays.</span>
-<span class="sd">    _chunks</span>
-<span class="sd">        Number of chunks for memory management. Chunking is always</span>
-<span class="sd">        performed along the run axis.</span>
-<span class="sd">    _stream_group</span>
-<span class="sd">        Stream group identifier for CUDA operations.</span>
-<span class="sd">    _memory_proportion</span>
-<span class="sd">        Proportion of available memory to use.</span>
-<span class="sd">    _needs_reallocation</span>
-<span class="sd">        Array names that require device reallocation.</span>
-<span class="sd">    _needs_overwrite</span>
-<span class="sd">        Array names that require host overwrite.</span>
-<span class="sd">    _memory_manager</span>
-<span class="sd">        Memory manager instance for handling GPU memory.</span>
+<span class="sd">        Container holding host-side array slots.</span>
+<span class="sd">    chunks</span>
+<span class="sd">        Number of chunks along the run axis.</span>
+<span class="sd">    stream_group</span>
+<span class="sd">        Stream group name used for CUDA allocation and transfers.</span>
+<span class="sd">    memory_proportion</span>
+<span class="sd">        Fraction of available GPU memory reserved for this manager, or</span>
+<span class="sd">        ``None`` to use the memory manager's default.</span>
+<span class="sd">    memory_manager</span>
+<span class="sd">        Memory manager used to allocate GPU buffers and streams.</span>
+<span class="sd">    memory_owner</span>
+<span class="sd">        Owner object grouping memory registrations for eviction, or</span>
+<span class="sd">        ``None`` to register under this manager.</span>
+<span class="sd">    num_runs</span>
+<span class="sd">        Total number of integration runs in the batch.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Subclasses must implement :meth:`update`, :meth:`finalise`, and</span>
-<span class="sd">    :meth:`initialise` to wire batching behaviour into host and device</span>
-<span class="sd">    execution paths.</span>
+<span class="sd">    Subclasses implement :meth:`update`, :meth:`initialise`, and</span>
+<span class="sd">    :meth:`finalise` to define per-solve and per-chunk behaviour.</span>
 <span class="sd">    """</span>
 
     <span class="n">_precision</span><span class="p">:</span> <span class="nb">type</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -724,37 +847,24 @@
     <span class="n">_finalizer</span><span class="p">:</span> <span class="nb">object</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Initialize the array manager after attrs initialization.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        This method registers with the memory manager and sets up</span>
-<span class="sd">        invalidation hooks.</span>
-
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Register with the memory manager and clear device slots."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">register_with_memory_manager</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_invalidate_hook</span><span class="p">()</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_chunked</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return True if arrays are being processed in multiple chunks."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when cubie splits the batch into chunks."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_chunks</span> <span class="o">&gt;</span> <span class="mi">1</span>
 
 <div class="viewcode-block" id="BaseArrayManager.set_array_runs">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.set_array_runs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_array_runs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num_runs</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Update num_runs in all ManagedArray instances.</span>
-
-<span class="sd">        This method sets the num_runs attribute to specify the total number</span>
-<span class="sd">        of runs in the batch. This value is used during allocation to</span>
-<span class="sd">        determine chunking behavior.</span>
+<span class="w">        </span><span class="sd">"""Set ``num_runs`` on this manager and every managed slot.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        num_runs : int</span>
-<span class="sd">            Total number of runs in the batch. Must be &gt;= 1.</span>
-
+<span class="sd">        num_runs</span>
+<span class="sd">            Total number of integration runs in the batch (at least 1).</span>
 <span class="sd">        """</span>
         <span class="c1"># Update the num_runs attribute</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">num_runs</span> <span class="o">=</span> <span class="n">num_runs</span>
@@ -764,13 +874,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_iter_managed_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ManagedArray</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Yield ``(label, managed)`` pairs for each managed array.</span>
+<span class="w">        </span><span class="sd">"""Yield ``(label, managed)`` pairs for device then host slots.</span>
 
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        Iterator[tuple[str, ManagedArray]]</span>
-<span class="sd">            Iterator over array labels and their metadata wrappers.</span>
+<span class="sd">        Yields</span>
+<span class="sd">        ------</span>
+<span class="sd">        tuple[str, ManagedArray]</span>
+<span class="sd">            Slot name and metadata wrapper.</span>
 <span class="sd">        """</span>
         <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">managed</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">iter_managed_arrays</span><span class="p">():</span>
             <span class="k">yield</span> <span class="n">label</span><span class="p">,</span> <span class="n">managed</span>
@@ -781,51 +890,32 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Update arrays from external data.</span>
-
-<span class="sd">        This method should handle updating the manager's arrays based on</span>
-<span class="sd">        provided input data and trigger reallocation/allocation as needed.</span>
+<span class="w">        </span><span class="sd">"""Refresh array state for a solve and queue GPU allocation.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        *args</span>
-<span class="sd">            Positional arguments passed by subclasses.</span>
+<span class="sd">            Positional arguments defined by subclasses.</span>
 <span class="sd">        **kwargs</span>
-<span class="sd">            Keyword arguments passed by subclasses.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        This is an abstract method that must be implemented by subclasses</span>
-<span class="sd">        with the desired behavior for updating arrays from external data.</span>
-
+<span class="sd">            Keyword arguments defined by subclasses.</span>
 <span class="sd">        """</span></div>
 
 
 <div class="viewcode-block" id="BaseArrayManager._on_allocation_complete">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._on_allocation_complete">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_on_allocation_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">ArrayResponse</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Callback for when the allocation response is received.</span>
+<span class="w">        </span><span class="sd">"""Attach allocated device arrays and record chunk metadata.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        response</span>
-<span class="sd">            Response object containing allocated arrays and metadata.</span>
+<span class="sd">            Allocation response from the memory manager.</span>
 
 <span class="sd">        Warns</span>
 <span class="sd">        -----</span>
 <span class="sd">        UserWarning</span>
-<span class="sd">            If a device array is not found in the allocation response.</span>
-
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Warnings are only issued if the response contains some arrays but</span>
-<span class="sd">        not the expected one, indicating a potential allocation mismatch.</span>
-
-<span class="sd">        Stores chunk parameters from response in ManagedArray objects for</span>
-<span class="sd">        both host and device containers.</span>
+<span class="sd">            If a label sent in the latest allocation request is missing</span>
+<span class="sd">            from a non-empty response.</span>
 <span class="sd">        """</span>
         <span class="n">chunked_shapes</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">chunked_shapes</span>
         <span class="n">arrays</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">arr</span>
@@ -872,13 +962,13 @@
 <div class="viewcode-block" id="BaseArrayManager._after_allocation">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._after_allocation">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_after_allocation</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Hook run once the chunk partition of an allocation is known."""</span></div>
+<span class="w">        </span><span class="sd">"""Run subclass setup once the chunk partition is known."""</span></div>
 
 
 <div class="viewcode-block" id="BaseArrayManager._request_shape">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._request_shape">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_request_shape</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Shape to request for ``label``; ``None`` while it has no data."""</span>
+<span class="w">        </span><span class="sd">"""Return the shape to request for ``label``, or ``None``."""</span>
         <span class="n">host_array</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">get_managed_array</span><span class="p">(</span><span class="n">label</span><span class="p">)</span><span class="o">.</span><span class="n">array</span>
         <span class="k">if</span> <span class="n">host_array</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
@@ -888,15 +978,7 @@
 <div class="viewcode-block" id="BaseArrayManager.register_with_memory_manager">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.register_with_memory_manager">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">register_with_memory_manager</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Register this instance with the MemoryManager.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        This method sets up the necessary hooks and callbacks for memory</span>
-<span class="sd">        management integration.</span>
-
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Register this manager and its teardown hooks."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
             <span class="bp">self</span><span class="p">,</span>
             <span class="n">proportion</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_memory_proportion</span><span class="p">,</span>
@@ -919,14 +1001,14 @@
 <div class="viewcode-block" id="BaseArrayManager._teardown_cleanups">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._teardown_cleanups">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_teardown_cleanups</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[],</span> <span class="kc">None</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Return cleanup calls that do not capture this manager."""</span>
+<span class="w">        </span><span class="sd">"""Return cleanup callables that do not capture ``self``."""</span>
         <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">delete_all</span><span class="p">]</span></div>
 
 
 <div class="viewcode-block" id="BaseArrayManager.close">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.close">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Release this manager's resources."""</span>
+<span class="w">        </span><span class="sd">"""Drain pending work and release this manager's resources."""</span>
         <span class="n">settings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">settings</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -944,24 +1026,18 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">request</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ArrayRequest</span><span class="p">],</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Send a request for allocation of device arrays.</span>
+<span class="w">        </span><span class="sd">"""Queue device allocation requests with the memory manager.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        request</span>
-<span class="sd">            Dictionary mapping array names to allocation requests.</span>
+<span class="sd">            Mapping from slot labels to ``ArrayRequest`` objects.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        If the object is the only instance in its stream group, or is on</span>
-<span class="sd">        the default group, then the request will be sent as a "single"</span>
-<span class="sd">        request and be allocated immediately. If the object shares a stream</span>
-<span class="sd">        group, then the response will be queued, and the allocation will be</span>
-<span class="sd">        grouped with other requests in the same group, until one of the</span>
-<span class="sd">        instances calls "process_queue" to process the queue. This behaviour</span>
-<span class="sd">        can be overridden by setting force_type to "single" or "group".</span>
-
+<span class="sd">        Cubie queues each request under this manager's stream group so</span>
+<span class="sd">        the memory manager can size and chunk all arrays in that group</span>
+<span class="sd">        together.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">queue_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">)</span></div>
 
@@ -969,15 +1045,7 @@
 <div class="viewcode-block" id="BaseArrayManager._invalidate_hook">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._invalidate_hook">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_invalidate_hook</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Drop all references and assign all arrays for reallocation.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        This method is called when the memory cache needs to be invalidated.</span>
-<span class="sd">        It clears all device array references and marks them for reallocation.</span>
-
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Clear device array references and queue full reallocation."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_needs_reallocation</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_needs_overwrite</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">delete_all</span><span class="p">()</span>
@@ -996,8 +1064,7 @@
         <span class="n">check_type</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">shape_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Check if two arrays are equal in shape and optionally content.</span>
+<span class="w">        </span><span class="sd">"""Check if two arrays match in shape and optionally values.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1006,16 +1073,17 @@
 <span class="sd">        arr2</span>
 <span class="sd">            Second array or ``None``.</span>
 <span class="sd">        check_type</span>
-<span class="sd">            Check dtype equality. Defaults to ``True``.</span>
+<span class="sd">            When ``True``, cubie also checks that both arrays have the</span>
+<span class="sd">            same dtype.</span>
 <span class="sd">        shape_only</span>
-<span class="sd">            Skip element comparison; only check shape and optionally dtype.</span>
-<span class="sd">            Faster for output arrays that will be overwritten. Defaults to</span>
-<span class="sd">            ``False``.</span>
+<span class="sd">            When ``True``, cubie compares only the shape (and dtype</span>
+<span class="sd">            when ``check_type`` is ``True``) without comparing</span>
+<span class="sd">            elements.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        bool</span>
-<span class="sd">            ``True`` if arrays are equal, ``False`` otherwise.</span>
+<span class="sd">            ``True`` when the arrays match under the requested checks.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">arr1</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">arr2</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">arr1</span> <span class="ow">is</span> <span class="n">arr2</span>
@@ -1032,19 +1100,17 @@
 <div class="viewcode-block" id="BaseArrayManager.update_sizes">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update_sizes">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">update_sizes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sizes</span><span class="p">:</span> <span class="n">ArraySizingClass</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Update the expected sizes for arrays in this manager.</span>
+<span class="w">        </span><span class="sd">"""Replace the configured sizes object for this manager.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        sizes</span>
-<span class="sd">            Array sizing configuration with new dimensions.</span>
+<span class="sd">            Array sizing object with updated dimensions.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        TypeError</span>
-<span class="sd">            If the new sizes object is not the same size as the existing one.</span>
-
+<span class="sd">            If ``sizes`` is not an instance of the current sizes type.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sizes</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sizes</span><span class="p">)):</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
@@ -1058,19 +1124,23 @@
 <div class="viewcode-block" id="BaseArrayManager.check_type">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.check_type">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">check_type</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arrays</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Check if the dtype of arrays matches their stored dtype.</span>
+<span class="w">        </span><span class="sd">"""Check whether each array matches its slot's expected dtype.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        arrays</span>
-<span class="sd">            Dictionary mapping array names to arrays.</span>
+<span class="sd">            Mapping from slot names to arrays (or ``None``).</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        Dict[str, bool]</span>
-<span class="sd">            Dictionary indicating whether each array matches the expected</span>
-<span class="sd">            precision.</span>
+<span class="sd">            Mapping indicating whether each array is ``None`` or</span>
+<span class="sd">            matches its slot's dtype.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        AttributeError</span>
+<span class="sd">            If a key in ``arrays`` is not a slot on the host container.</span>
 <span class="sd">        """</span>
         <span class="n">matches</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">array_name</span><span class="p">,</span> <span class="n">array</span> <span class="ow">in</span> <span class="n">arrays</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -1087,26 +1157,28 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">check_sizes</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">new_arrays</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">],</span> <span class="n">location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"host"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Check whether arrays match configured sizes and stride order.</span>
+<span class="w">        </span><span class="sd">"""Check whether each array matches its configured shape.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        new_arrays</span>
-<span class="sd">            Dictionary mapping array names to arrays.</span>
+<span class="sd">            Mapping from slot names to arrays.</span>
 <span class="sd">        location</span>
-<span class="sd">            ``"host"`` or ``"device"`` indicating which container to inspect.</span>
+<span class="sd">            ``"host"`` or ``"device"`` selecting which container's slot</span>
+<span class="sd">            names to validate against.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        Dict[str, bool]</span>
-<span class="sd">            Dictionary indicating whether each array matches its expected</span>
-<span class="sd">            shape.</span>
+<span class="sd">            Mapping indicating whether each array exists on the target</span>
+<span class="sd">            container and matches its expected shape. Cubie accepts any</span>
+<span class="sd">            length for ``None`` dimensions and accepts zero-size arrays</span>
+<span class="sd">            when their rank matches.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        AttributeError</span>
-<span class="sd">            If the location is neither ``"host"`` nor ``"device"``.</span>
+<span class="sd">            If ``location`` is not ``"host"`` or ``"device"``.</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">container</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">location</span><span class="p">)</span>
@@ -1147,14 +1219,12 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.finalise">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">finalise</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Execute post-chunk behaviour for device outputs.</span>
+<span class="w">        </span><span class="sd">"""Run post-chunk work after ``chunk_index`` finishes on device.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        chunk_index</span>
-<span class="sd">            Chunk index about to run on the device</span>
-
+<span class="sd">            Zero-based index of the chunk that finished on the device.</span>
 <span class="sd">        """</span></div>
 
 
@@ -1162,14 +1232,12 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.initialise">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">initialise</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Execute pre-chunk behaviour for device inputs.</span>
+<span class="w">        </span><span class="sd">"""Run pre-chunk work before ``chunk_index`` launches on device.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        chunk_index</span>
-<span class="sd">            Chunk index about to run on the device.</span>
-
+<span class="sd">            Zero-based index of the chunk about to run on the device.</span>
 <span class="sd">        """</span></div>
 
 
@@ -1178,20 +1246,20 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">check_incoming_arrays</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">arrays</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">],</span> <span class="n">location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"host"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Validate shape and precision for incoming arrays.</span>
+<span class="w">        </span><span class="sd">"""Check shape and dtype for each array in ``arrays``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        arrays</span>
-<span class="sd">            Dictionary mapping array names to arrays.</span>
+<span class="sd">            Mapping from slot names to arrays.</span>
 <span class="sd">        location</span>
-<span class="sd">            ``"host"`` or ``"device"`` indicating the target container.</span>
+<span class="sd">            ``"host"`` or ``"device"`` selecting the target container.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        Dict[str, bool]</span>
-<span class="sd">            Dictionary indicating whether each array is ready for attachment.</span>
+<span class="sd">            Mapping indicating whether each array matches both its</span>
+<span class="sd">            expected shape and expected dtype.</span>
 <span class="sd">        """</span>
         <span class="n">dims_ok</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_sizes</span><span class="p">(</span><span class="n">arrays</span><span class="p">,</span> <span class="n">location</span><span class="o">=</span><span class="n">location</span><span class="p">)</span>
         <span class="n">types_ok</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_type</span><span class="p">(</span><span class="n">arrays</span><span class="p">)</span>
@@ -1209,17 +1277,16 @@
         <span class="n">current_array</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
         <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Attach one incoming host array and record allocation needs.</span>
+<span class="w">        </span><span class="sd">"""Attach one host array and record allocation or upload needs.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        new_array</span>
-<span class="sd">            Replacement array for the slot.</span>
+<span class="sd">            Replacement host array for the slot.</span>
 <span class="sd">        current_array</span>
-<span class="sd">            Previously stored host array or ``None``.</span>
+<span class="sd">            Previously stored host array, or ``None``.</span>
 <span class="sd">        label</span>
-<span class="sd">            Array name used to index tracking lists.</span>
+<span class="sd">            Slot name to update.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1228,13 +1295,12 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Incoming arrays are attached verbatim: the slot records the</span>
-<span class="sd">        array's actual backing (pinned, pageable, or memmap) and</span>
-<span class="sd">        transfers read from it directly, so no copy is made. The one</span>
-<span class="sd">        exception is a dtype mismatch, which is cast once into a fresh</span>
-<span class="sd">        buffer. The solve reads input arrays when it runs — mutating a</span>
-<span class="sd">        submitted array between solves changes what the next solve</span>
-<span class="sd">        integrates.</span>
+<span class="sd">        When ``new_array`` matches the slot dtype, cubie attaches it</span>
+<span class="sd">        directly without copying and records its backing type. When its</span>
+<span class="sd">        dtype differs, cubie casts it once into a new array. Because</span>
+<span class="sd">        cubie reads attached input arrays when you run a solve, if you</span>
+<span class="sd">        modify a submitted array between solves, cubie uses the updated</span>
+<span class="sd">        values on the next solve.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">new_array</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"New array is None"</span><span class="p">)</span>
@@ -1274,13 +1340,20 @@
 <div class="viewcode-block" id="BaseArrayManager.loan_host_arrays">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.loan_host_arrays">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">loan_host_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Hand every host buffer to ``owner``, emptying the slots.</span>
+<span class="w">        </span><span class="sd">"""Hand every host buffer to ``owner`` and clear the host slots.</span>
 
-<span class="sd">        ``owner`` (a result object that already references the</span>
-<span class="sd">        arrays) keeps the data for as long as it lives. If it has</span>
-<span class="sd">        been garbage collected by the next solve, the buffers return</span>
-<span class="sd">        to their slots and are reused; otherwise the next solve</span>
-<span class="sd">        allocates fresh backing.</span>
+<span class="sd">        Cubie tracks ``owner`` (typically a</span>
+<span class="sd">        :class:`~cubie.batchsolving.solveresult.SolveResult`) with a</span>
+<span class="sd">        weak reference so its arrays stay intact for as long as you</span>
+<span class="sd">        keep ``owner``. If ``owner`` has been garbage collected before</span>
+<span class="sd">        the next solve, cubie reclaims and reuses those buffers;</span>
+<span class="sd">        otherwise cubie allocates fresh host buffers for the next</span>
+<span class="sd">        solve.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        owner</span>
+<span class="sd">            Object taking ownership of the current host arrays.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">reclaim_or_release_loan</span><span class="p">()</span>
         <span class="n">arrays</span> <span class="o">=</span> <span class="p">{}</span>
@@ -1295,12 +1368,13 @@
 <div class="viewcode-block" id="BaseArrayManager.reclaim_or_release_loan">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.reclaim_or_release_loan">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reclaim_or_release_loan</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Recover loaned host buffers if their owner was collected.</span>
+<span class="w">        </span><span class="sd">"""Reclaim loaned host buffers if ``owner`` was collected.</span>
 
-<span class="sd">        A live owner keeps its buffers: the loan record is dropped so</span>
-<span class="sd">        the arrays belong solely to the owner, and the next transfer</span>
-<span class="sd">        builds fresh backing. A collected owner cannot be holding</span>
-<span class="sd">        views, so the buffers return to their slots for reuse.</span>
+<span class="sd">        When the loan owner is still alive, cubie drops the loan record</span>
+<span class="sd">        so the owner keeps its arrays exclusively, and cubie allocates</span>
+<span class="sd">        fresh host buffers on the next transfer. When the owner has</span>
+<span class="sd">        been garbage collected, cubie returns the buffers to their host</span>
+<span class="sd">        slots for reuse.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loan</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -1318,13 +1392,7 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._host_memory_type">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_host_memory_type</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Classify a host array's actual backing.</span>
-
-<span class="sd">        ``"pinned"`` requires C-contiguous page-locked memory, which</span>
-<span class="sd">        transfers directly and asynchronously. Strided or pageable</span>
-<span class="sd">        arrays stage through bounded pinned blocks, and memmaps are</span>
-<span class="sd">        disk-backed.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Classify host array backing as pinned, memmap, or host."""</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="n">np_memmap</span><span class="p">):</span>
             <span class="k">return</span> <span class="s2">"memmap"</span>
         <span class="k">if</span> <span class="n">is_pinned_array</span><span class="p">(</span><span class="n">array</span><span class="p">)</span> <span class="ow">and</span> <span class="n">array</span><span class="o">.</span><span class="n">flags</span><span class="p">[</span><span class="s2">"C_CONTIGUOUS"</span><span class="p">]:</span>
@@ -1336,21 +1404,31 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._requires_staging">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_requires_staging</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span> <span class="n">memory_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether a host array needs pinned staging."""</span>
+<span class="w">        </span><span class="sd">"""Return whether ``memory_type`` requires staging buffers."""</span>
         <span class="k">return</span> <span class="n">memory_type</span> <span class="o">!=</span> <span class="s2">"pinned"</span></div>
 
 
 <div class="viewcode-block" id="BaseArrayManager.update_host_arrays">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update_host_arrays">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">update_host_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">new_arrays</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Update host arrays and record allocation requirements.</span>
+<span class="w">        </span><span class="sd">"""Validate shapes, attach host arrays, and record updates.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        new_arrays</span>
-<span class="sd">            Dictionary mapping array names to new host arrays.</span>
+<span class="sd">            Mapping from slot names to host arrays.</span>
 
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If any array in ``new_arrays`` does not match its expected</span>
+<span class="sd">            shape.</span>
+
+<span class="sd">        Warns</span>
+<span class="sd">        -----</span>
+<span class="sd">        UserWarning</span>
+<span class="sd">            If ``new_arrays`` contains slot names that do not exist on</span>
+<span class="sd">            the host container.</span>
 <span class="sd">        """</span>
         <span class="n">host_names</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">array_names</span><span class="p">())</span>
         <span class="n">badnames</span> <span class="o">=</span> <span class="p">[</span>
@@ -1386,17 +1464,13 @@
 <div class="viewcode-block" id="BaseArrayManager.allocate">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.allocate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">allocate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Queue allocation requests for arrays that need reallocation.</span>
+<span class="w">        </span><span class="sd">"""Queue GPU allocation requests for slots marked for update.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Builds :class:`ArrayRequest` objects for arrays marked for</span>
-<span class="sd">        reallocation and sets the ``unchunkable`` hint based on host metadata.</span>
-
-<span class="sd">        Chunking is always performed along the run axis by convention.</span>
-<span class="sd">        The specific axis index is determined by each array's chunk_axis_index.</span>
-
+<span class="sd">        Cubie builds an ``ArrayRequest`` for every slot queued for</span>
+<span class="sd">        reallocation, drops each slot's previous device reference, and</span>
+<span class="sd">        submits the requests to the memory manager.</span>
 <span class="sd">        """</span>
         <span class="n">requests</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">array_label</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_needs_reallocation</span><span class="p">)):</span>
@@ -1426,7 +1500,7 @@
 <div class="viewcode-block" id="BaseArrayManager.reset">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.reset">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Clear cached arrays and allocation tracking."""</span>
+<span class="w">        </span><span class="sd">"""Release host arrays and clear cached device allocations."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loan</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">owner_ref</span><span class="p">,</span> <span class="n">arrays</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loan</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_loan</span> <span class="o">=</span> <span class="kc">None</span>
@@ -1449,16 +1523,17 @@
         <span class="n">to_arrays</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span>
         <span class="n">stream</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Copy host arrays to the device using the memory manager.</span>
+<span class="w">        </span><span class="sd">"""Copy host arrays to device arrays through the memory manager.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        from_arrays</span>
-<span class="sd">            Host arrays to copy.</span>
+<span class="sd">            Source host arrays.</span>
 <span class="sd">        to_arrays</span>
 <span class="sd">            Destination device arrays.</span>
-
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream for the copy, or ``None`` to use this manager's</span>
+<span class="sd">            stream.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">to_device</span><span class="p">(</span>
             <span class="bp">self</span><span class="p">,</span> <span class="n">from_arrays</span><span class="p">,</span> <span class="n">to_arrays</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="n">stream</span>
@@ -1473,16 +1548,17 @@
         <span class="n">to_arrays</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span>
         <span class="n">stream</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Copy device arrays back to the host using the memory manager.</span>
+<span class="w">        </span><span class="sd">"""Copy device arrays to host arrays through the memory manager.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        from_arrays</span>
-<span class="sd">            Device arrays to copy.</span>
+<span class="sd">            Source device arrays.</span>
 <span class="sd">        to_arrays</span>
 <span class="sd">            Destination host arrays.</span>
-
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream for the copy, or ``None`` to use this manager's</span>
+<span class="sd">            stream.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">from_device</span><span class="p">(</span>
             <span class="bp">self</span><span class="p">,</span> <span class="n">from_arrays</span><span class="p">,</span> <span class="n">to_arrays</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="n">stream</span>

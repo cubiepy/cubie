@@ -267,17 +267,19 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.batchsolving.arrays.BatchOutputArrays</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Manage output array lifecycles for batch solver executions.</span>
+<span></span><span class="sd">"""Host and device output array containers and manager for batch solves.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`OutputArrayContainer`</span>
-<span class="sd">    Attrs container holding :class:`ManagedArray` fields for state,</span>
-<span class="sd">    observables, summaries, status codes, and iteration counters.</span>
+<span class="sd">    Container grouping ``state``, ``observables``, ``state_summaries``,</span>
+<span class="sd">    ``observable_summaries``, ``status_codes``, and</span>
+<span class="sd">    ``iteration_counters`` slots.</span>
 
 <span class="sd">:class:`OutputArrays`</span>
-<span class="sd">    Concrete :class:`BaseArrayManager` subclass coordinating device-to-host</span>
-<span class="sd">    transfers and async writeback for batch output data.</span>
+<span class="sd">    Concrete :class:`BaseArrayManager` subclass that holds output</span>
+<span class="sd">    arrays for a solver, transfers requested outputs to the host, and</span>
+<span class="sd">    hands ownership to each result object.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -285,10 +287,8 @@
 <span class="sd">    Abstract base providing allocation and transfer infrastructure.</span>
 <span class="sd">:class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`</span>
 <span class="sd">    Counterpart managing input arrays.</span>
-<span class="sd">:class:`~cubie.batchsolving.writeback_watcher.WritebackWatcher`</span>
-<span class="sd">    Background thread handling async writeback for chunked transfers.</span>
 <span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
-<span class="sd">    Primary consumer that owns output array instances.</span>
+<span class="sd">    Solver kernel that owns output array managers.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
@@ -330,7 +330,27 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_array_container.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer">[docs]</a>
 <span class="nd">@define</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">OutputArrayContainer</span><span class="p">(</span><span class="n">ArrayContainer</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Container for batch output arrays."""</span>
+<span class="w">    </span><span class="sd">"""Group host or device output array slots for a solver.</span>
+
+<span class="sd">    Cubie creates one host container and one device container inside</span>
+<span class="sd">    each :class:`OutputArrays` manager. You do not instantiate this</span>
+<span class="sd">    container directly.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    state</span>
+<span class="sd">        Slot holding the state trajectory array and its metadata.</span>
+<span class="sd">    observables</span>
+<span class="sd">        Slot holding the observables array and its metadata.</span>
+<span class="sd">    state_summaries</span>
+<span class="sd">        Slot holding the state summary array and its metadata.</span>
+<span class="sd">    observable_summaries</span>
+<span class="sd">        Slot holding the observable summary array and its metadata.</span>
+<span class="sd">    status_codes</span>
+<span class="sd">        Slot holding the per-run status code array and its metadata.</span>
+<span class="sd">    iteration_counters</span>
+<span class="sd">        Slot holding the iteration counter array and its metadata.</span>
+<span class="sd">    """</span>
 
     <span class="n">state</span><span class="p">:</span> <span class="n">ManagedArray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">ManagedArray</span><span class="p">(</span>
@@ -381,26 +401,18 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">host_factory</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">memory_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pinned"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"OutputArrayContainer"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Create a new host memory container.</span>
+<span class="w">        </span><span class="sd">"""Create a container configured for host memory.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        memory_type</span>
-<span class="sd">            Memory type for host arrays: "pinned" or "host".</span>
-<span class="sd">            Default is "pinned" for non-chunked operation.</span>
+<span class="sd">            Backing memory label applied to each slot (``"pinned"``,</span>
+<span class="sd">            ``"host"``, or ``"memmap"``); the default is ``"pinned"``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        OutputArrayContainer</span>
-<span class="sd">            A new container configured for the specified memory type.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Uses pinned (page-locked) memory to enable asynchronous</span>
-<span class="sd">        device-to-host transfers with CUDA streams. Using ``"host"``</span>
-<span class="sd">        memory type instead would result in pageable memory that blocks</span>
-<span class="sd">        async transfers due to required intermediate buffering.</span>
+<span class="sd">            Host-side container instance.</span>
 <span class="sd">        """</span>
         <span class="n">container</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
         <span class="n">container</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="n">memory_type</span><span class="p">)</span>
@@ -411,13 +423,12 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_array_container.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer.device_factory">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_factory</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"OutputArrayContainer"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Create a new device memory container.</span>
+<span class="w">        </span><span class="sd">"""Create a container configured for device memory.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        OutputArrayContainer</span>
-<span class="sd">            A new container configured for device memory.</span>
+<span class="sd">            Device-side container instance.</span>
 <span class="sd">        """</span>
         <span class="n">container</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
         <span class="n">container</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="s2">"device"</span><span class="p">)</span>
@@ -430,29 +441,44 @@
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">OutputArrays</span><span class="p">(</span><span class="n">BaseArrayManager</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Manage batch integration output arrays between host and device.</span>
+<span class="w">    </span><span class="sd">"""Hold host and device output arrays for a batch solver.</span>
 
-<span class="sd">    This class manages the allocation, transfer, and synchronization of output</span>
-<span class="sd">    arrays generated during batch integration operations. It handles state</span>
-<span class="sd">    trajectories, observables, summary statistics, and per-run status codes.</span>
+<span class="sd">    You do not construct ``OutputArrays`` directly; cubie creates one</span>
+<span class="sd">    for each solver via :meth:`from_solver` to hold state trajectories,</span>
+<span class="sd">    observables, summary statistics, per-run status codes, and</span>
+<span class="sd">    iteration counters.</span>
+
+<span class="sd">    After a host solve completes, cubie hands the host output arrays to</span>
+<span class="sd">    the returned :class:`~cubie.batchsolving.solveresult.SolveResult`.</span>
+<span class="sd">    Those arrays remain intact for as long as you keep that result, so</span>
+<span class="sd">    cubie will not overwrite data you are still using on a later solve.</span>
+
+<span class="sd">    When you run a solve with ``on_device=True``</span>
+<span class="sd">    (``transfer_outputs=False``), cubie keeps the outputs on the GPU</span>
+<span class="sd">    and skips allocating host output buffers.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    _sizes</span>
-<span class="sd">        Size specifications for the output arrays.</span>
+<span class="sd">    sizes</span>
+<span class="sd">        Expected shapes for the output arrays.</span>
 <span class="sd">    host</span>
-<span class="sd">        Container for host-side arrays.</span>
-<span class="sd">    device</span>
-<span class="sd">        Container for device-side arrays.</span>
-
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    This class is initialized with a BatchOutputSizes instance (which is drawn</span>
-<span class="sd">    from a solver instance using the from_solver factory method), which sets</span>
-<span class="sd">    the allowable 3D array sizes from the ODE system's data and run settings.</span>
-<span class="sd">    Once initialized, the object can be updated with a solver instance to</span>
-<span class="sd">    update the expected sizes, check the cache, and allocate if required.</span>
+<span class="sd">        Container holding host-side output array slots.</span>
+<span class="sd">    precision</span>
+<span class="sd">        Floating-point dtype used for floating-point output arrays.</span>
+<span class="sd">    chunks</span>
+<span class="sd">        Number of chunks along the run axis.</span>
+<span class="sd">    stream_group</span>
+<span class="sd">        Stream group name used for CUDA allocation and transfers.</span>
+<span class="sd">    memory_proportion</span>
+<span class="sd">        Fraction of available GPU memory reserved for this manager, or</span>
+<span class="sd">        ``None`` to use the memory manager's default.</span>
+<span class="sd">    memory_manager</span>
+<span class="sd">        Memory manager used to allocate GPU buffers and streams.</span>
+<span class="sd">    memory_owner</span>
+<span class="sd">        Owner object grouping memory registrations for eviction, or</span>
+<span class="sd">        ``None`` to register under this manager.</span>
+<span class="sd">    num_runs</span>
+<span class="sd">        Total number of integration runs in the batch.</span>
 <span class="sd">    """</span>
 
     <span class="n">_sizes</span><span class="p">:</span> <span class="n">BatchOutputSizes</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -486,14 +512,7 @@
     <span class="n">_transfer</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Configure default memory types after initialization.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Host containers use pinned memory to enable asynchronous</span>
-<span class="sd">        device-to-host transfers with CUDA streams.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Register this manager and initialize memory type labels."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__attrs_post_init__</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="s2">"pinned"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">set_memory_type</span><span class="p">(</span><span class="s2">"device"</span><span class="p">)</span>
@@ -505,16 +524,17 @@
         <span class="n">solver_instance</span><span class="p">:</span> <span class="s2">"BatchSolverKernel"</span><span class="p">,</span>
         <span class="n">transfer_outputs</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Size the device outputs for a run and queue their allocation.</span>
+<span class="w">        </span><span class="sd">"""Size device outputs for a solve and queue GPU allocation.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            The solver instance providing configuration and sizing information.</span>
+<span class="sd">            Solver kernel providing compile flags, sizes, precision,</span>
+<span class="sd">            and run count.</span>
 <span class="sd">        transfer_outputs</span>
-<span class="sd">            Whether the run copies its outputs to host buffers.</span>
-
+<span class="sd">            When ``True``, cubie prepares host buffers and copies</span>
+<span class="sd">            active outputs back after the solve. When ``False``, cubie</span>
+<span class="sd">            leaves outputs on the GPU without allocating host buffers.</span>
 <span class="sd">        """</span>
         <span class="n">cf</span> <span class="o">=</span> <span class="n">solver_instance</span><span class="o">.</span><span class="n">compile_flags</span>
         <span class="n">active</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"status_codes"</span><span class="p">}</span>  <span class="c1"># always written by the kernel</span>
@@ -536,62 +556,62 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Host state output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the host state trajectory array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Host observables output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the host observables array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Host state summary output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the host state summary array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">state_summaries</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observable_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Host observable summary output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the host observable summary array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">observable_summaries</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device state output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the device state trajectory array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device observables output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the device observables array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_state_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device state summary output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the device state summary array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">state_summaries</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_observable_summaries</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device observable summary output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the device observable summary array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">observable_summaries</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">status_codes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Host status code output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the host status code array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">status_codes</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_status_codes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device status code output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the device status code array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">status_codes</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">iteration_counters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Host iteration counters output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the host iteration counter array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">iteration_counters</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_iteration_counters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device iteration counters output array."""</span>
+<span class="w">        </span><span class="sd">"""Return the device iteration counter array, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">iteration_counters</span><span class="o">.</span><span class="n">array</span>
 
 <div class="viewcode-block" id="OutputArrays.from_solver">
@@ -600,20 +620,21 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">from_solver</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">solver_instance</span><span class="p">:</span> <span class="s2">"BatchSolverKernel"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"OutputArrays"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Create an OutputArrays instance from a solver.</span>
+<span class="w">        </span><span class="sd">"""Create an ``OutputArrays`` manager configured from a solver.</span>
 
-<span class="sd">        Does not allocate arrays, just sets up size specifications.</span>
+<span class="sd">        Cubie reads the expected output array shapes from</span>
+<span class="sd">        ``solver_instance`` without allocating GPU buffers.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            The solver instance to extract configuration from.</span>
+<span class="sd">            Solver kernel providing output sizes, precision, and memory</span>
+<span class="sd">            settings.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        OutputArrays</span>
-<span class="sd">            A new OutputArrays instance configured for the solver.</span>
+<span class="sd">            New output array manager configured for ``solver_instance``.</span>
 <span class="sd">        """</span>
         <span class="n">sizes</span> <span class="o">=</span> <span class="n">BatchOutputSizes</span><span class="o">.</span><span class="n">from_solver</span><span class="p">(</span><span class="n">solver_instance</span><span class="p">)</span><span class="o">.</span><span class="n">nonzero</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
@@ -630,19 +651,19 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">update_from_solver</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">solver_instance</span><span class="p">:</span> <span class="s2">"BatchSolverKernel"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Refresh sizes and precision from the solver.</span>
+<span class="w">        </span><span class="sd">"""Refresh expected shapes, precision, and run count.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            The solver instance to update from.</span>
+<span class="sd">            Solver kernel providing updated configuration.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        bool or None</span>
-<span class="sd">            ``True`` when the sizes changed and every device output is</span>
-<span class="sd">            queued for reallocation, ``None`` when they are unchanged.</span>
+<span class="sd">            ``True`` when sizes changed and cubie queued every device</span>
+<span class="sd">            output for reallocation, or ``None`` when sizes were</span>
+<span class="sd">            unchanged.</span>
 <span class="sd">        """</span>
         <span class="c1"># Only a transferring run takes a dead result's buffers back.</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_transfer</span><span class="p">:</span>
@@ -690,14 +711,14 @@
 <div class="viewcode-block" id="OutputArrays._request_shape">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._request_shape">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_request_shape</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Device shape of ``label`` from the sizes, never a host array."""</span>
+<span class="w">        </span><span class="sd">"""Return the configured device shape for ``label``."""</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sizes</span><span class="p">,</span> <span class="n">label</span><span class="p">))</span></div>
 
 
 <div class="viewcode-block" id="OutputArrays._host_fits">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._host_fits">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_host_fits</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">slot</span><span class="p">:</span> <span class="n">ManagedArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether the slot's host array has the sized shape and dtype."""</span>
+<span class="w">        </span><span class="sd">"""Return whether ``slot`` has the expected shape and dtype."""</span>
         <span class="n">array</span> <span class="o">=</span> <span class="n">slot</span><span class="o">.</span><span class="n">array</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="n">array</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
@@ -709,7 +730,7 @@
 <div class="viewcode-block" id="OutputArrays._after_allocation">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._after_allocation">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_after_allocation</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Back the host outputs once the run is known to transfer."""</span>
+<span class="w">        </span><span class="sd">"""Prepare host output buffers when the solve transfers."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_transfer</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_host_arrays</span><span class="p">()</span></div>
 
@@ -717,13 +738,13 @@
 <div class="viewcode-block" id="OutputArrays._ensure_host_arrays">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._ensure_host_arrays">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_host_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Give every output a host buffer the transfer can land in.</span>
+<span class="w">        </span><span class="sd">"""Ensure every output slot has a host buffer for transfers.</span>
 
-<span class="sd">        A buffer is kept when it has the sized shape and dtype and a</span>
-<span class="sd">        backing the run partition accepts: pinned only unchunked,</span>
-<span class="sd">        pageable only when the policy would not pin it, memmap always.</span>
-<span class="sd">        A new pinned buffer is zeroed only for an output no transfer</span>
-<span class="sd">        writes.</span>
+<span class="sd">        Cubie keeps an existing buffer when its shape, dtype, and</span>
+<span class="sd">        backing fit the run partition (pinned only when unchunked,</span>
+<span class="sd">        pageable only when the policy does not pin it, memmap always).</span>
+<span class="sd">        Cubie zeroes a new pinned buffer only for outputs that the</span>
+<span class="sd">        kernel does not write.</span>
 <span class="sd">        """</span>
         <span class="n">allow_pinned</span> <span class="o">=</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_chunked</span>
         <span class="n">manager</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span>
@@ -760,21 +781,22 @@
 <div class="viewcode-block" id="OutputArrays.finalise">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.finalise">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">finalise</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Queue device-to-host transfers for a chunk.</span>
+<span class="w">        </span><span class="sd">"""Copy active device outputs for a chunk back to the host.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        chunk_index</span>
-<span class="sd">            Indices for the chunk being finalized.</span>
+<span class="sd">            Zero-based index of the chunk that finished on the device.</span>
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream for the transfers, or ``None`` to use this</span>
+<span class="sd">            manager's stream.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Host slices are made contiguous before transfer to ensure</span>
-<span class="sd">        compatible strides with device arrays. For chunked mode, data</span>
-<span class="sd">        is transferred to pooled pinned buffers and submitted to the</span>
-<span class="sd">        watcher thread for async writeback. For non-chunked mode,</span>
-<span class="sd">        the writeback call is made immediately (but will happen</span>
-<span class="sd">        asynchronously).</span>
+<span class="sd">        On chunk 0, cubie ensures host output buffers exist before</span>
+<span class="sd">        copying. Cubie transfers only the outputs active for the</span>
+<span class="sd">        current solve; when cubie splits a batch into chunks, cubie</span>
+<span class="sd">        writes the slice for ``chunk_index`` along the run axis.</span>
 <span class="sd">        """</span>
         <span class="n">from_</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">to_</span> <span class="o">=</span> <span class="p">[]</span>
@@ -819,17 +841,13 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Stage one device output through pooled pinned buffers.</span>
 
-<span class="sd">        The host target may be a strided view (a chunk slice or a</span>
-<span class="sd">        memmap), so completed blocks are written through strided</span>
-<span class="sd">        assignment; flattening such a view would silently copy it and</span>
-<span class="sd">        discard the writeback. Blocks come from :func:`staging_blocks`,</span>
-<span class="sd">        and the buffer is trimmed to the host block's shape because the</span>
-<span class="sd">        device array can carry extra run-axis padding on the final</span>
-<span class="sd">        chunk. Each block is handed to the writeback watcher with its</span>
-<span class="sd">        own event: the watcher copies it to the host target and</span>
-<span class="sd">        releases the buffer as soon as its transfer lands, so this</span>
-<span class="sd">        method never blocks on the stream and the drain of one chunk</span>
-<span class="sd">        overlaps the next chunk's kernel.</span>
+<span class="sd">        Because the host target may be a strided view (a chunk slice or</span>
+<span class="sd">        a memmap), cubie writes completed blocks through strided</span>
+<span class="sd">        assignment rather than flattening. Cubie iterates over block</span>
+<span class="sd">        pairs from ``staging_blocks`` and submits each block with its</span>
+<span class="sd">        CUDA event to the writeback watcher, which trims any extra</span>
+<span class="sd">        run-axis padding, copies the data to the host target, and</span>
+<span class="sd">        releases the buffer once the transfer completes.</span>
 <span class="sd">        """</span>
         <span class="n">dtype</span> <span class="o">=</span> <span class="n">host_array</span><span class="o">.</span><span class="n">dtype</span>
         <span class="k">for</span> <span class="n">device_block</span><span class="p">,</span> <span class="n">host_block</span> <span class="ow">in</span> <span class="n">staging_blocks</span><span class="p">(</span>
@@ -866,16 +884,18 @@
 <div class="viewcode-block" id="OutputArrays.wait_pending">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.wait_pending">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">wait_pending</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Wait for all pending async writebacks to complete.</span>
+<span class="w">        </span><span class="sd">"""Wait for pending background host output copies to finish.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        timeout</span>
-<span class="sd">            Maximum seconds to wait. None waits indefinitely.</span>
+<span class="sd">            Maximum seconds to wait, or ``None`` to wait indefinitely.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Only applies to chunked mode with watcher-based writebacks.</span>
+<span class="sd">        Cubie waits only for background host copies here. If you also</span>
+<span class="sd">        want to wait for direct GPU stream copies, you should</span>
+<span class="sd">        synchronise the CUDA stream separately.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 
@@ -883,18 +903,14 @@
 <div class="viewcode-block" id="OutputArrays.initialise">
 <a class="viewcode-back" href="../../../../API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.initialise">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">initialise</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Initialize device arrays before kernel execution.</span>
+<span class="w">        </span><span class="sd">"""Prepare device output arrays before a chunk (no-op).</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        chunk_index</span>
-<span class="sd">            Indices for the chunk being initialized.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        No initialization to zeros is needed unless chunk calculations in time</span>
-<span class="sd">        leave a dangling sample at the end, which is possible but not expected.</span>
+<span class="sd">            Zero-based index of the chunk about to run on the device.</span>
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream associated with the chunk, or ``None``.</span>
 <span class="sd">        """</span>
         <span class="k">pass</span></div>
 

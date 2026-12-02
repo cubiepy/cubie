@@ -20,38 +20,65 @@ Arrays
    active_outputs
    output_arrays
 
-The ``batchsolving.arrays`` package coordinates host and device array
-management for batch solver runs. ``InputArrays`` and ``OutputArrays`` are the
-key classes: they collect stride metadata, request GPU allocations via
-:mod:`cubie.memory`, and expose helpers for copying data between the CPU and
-CUDA kernels. ``OutputArrays`` mirrors requested state, observable, and summary
-buffers on the host and GPU for every solver launch.
+You do not construct the classes in ``cubie.batchsolving.arrays``
+directly. Cubie creates an :class:`~BatchInputArrays.InputArrays`
+manager and an :class:`~BatchOutputArrays.OutputArrays` manager for each
+solver to hold the arrays you pass in and the arrays cubie returns.
 
-Base utilities
-^^^^^^^^^^^^^^
+How cubie handles your arrays
+-----------------------------
 
-* :doc:`ArrayContainer <array_container>` – attrs container shared by input and output managers.
-* :doc:`BaseArrayManager <base_array_manager>` – helper that manages host/device array bindings and synchronisation.
+* **Host input arrays:** When you pass a C-contiguous NumPy array in the
+  solver's expected shape and precision for initial values, parameters,
+  or driver coefficients, cubie reads from it directly without making a
+  copy. If the dtype, memory layout, or shape does not match, cubie
+  copies or casts the array before solving. Because cubie reads your
+  attached input arrays when you run a solve, if you modify an array you
+  already passed, cubie uses the updated values on the next solve.
+* **Device input arrays:** When you pass a CUDA device array for initial
+  values or parameters that already matches the solver's expected shape
+  and precision, cubie runs on it directly on the GPU without copying
+  from the host. You can use device inputs only when your batch fits on
+  the GPU in a single chunk.
+* **Output arrays and lifetime:** After a host solve completes, cubie
+  hands the host output arrays to the returned
+  :class:`~cubie.batchsolving.solveresult.SolveResult`. Those arrays
+  remain intact for as long as you keep that result, so cubie will not
+  overwrite data you are still using on a later solve.
+* **Large batches and device-only runs:** If your batch is too large to
+  fit on the GPU at once, cubie splits it along the run axis
+  automatically. When you run a solve with ``on_device=True``, cubie
+  keeps the outputs on the GPU and skips allocating host output arrays.
 
 Input arrays
-^^^^^^^^^^^^
-
-* :doc:`InputArrayContainer <input_array_container>` – checked attrs container describing solver inputs.
-* :doc:`InputArrays <input_arrays>` – handles allocation, host buffers, and CUDA copies for input data.
-
-Output arrays
-^^^^^^^^^^^^^
-
-* :doc:`OutputArrayContainer <output_array_container>` – attrs container for state, observables, and summary outputs.
-* :doc:`ActiveOutputs <active_outputs>` – boolean flags describing which outputs and summaries are requested.
-* :doc:`OutputArrays <output_arrays>` – prepares host/device arrays, handles CUDA transfers, and exposes host views.
-
-Dependencies
 ------------
 
-* :mod:`cubie.outputhandling.output_sizes` supplies ``BatchOutputSizes``
-  metadata for array shapes and active buffers.
-* :mod:`cubie.batchsolving.ArrayTypes` defines the array typing shared with
-  solver kernels.
-* :mod:`cubie._utils` offers ``slice_variable_dimension`` to convert chunk
-  indices into multidimensional slices.
+* :doc:`InputArrays <input_arrays>` – holds host and device input arrays
+  for a solver and transfers them to the GPU before each solve.
+* :doc:`InputArrayContainer <input_array_container>` – groups the
+  initial-value, parameter, and driver-coefficient array slots for host
+  or device storage.
+
+Output arrays
+-------------
+
+* :doc:`OutputArrays <output_arrays>` – holds host and device output
+  arrays for a solver, transfers requested results back to the host, and
+  hands ownership of host arrays to each
+  :class:`~cubie.batchsolving.solveresult.SolveResult`.
+* :doc:`OutputArrayContainer <output_array_container>` – groups the
+  state, observable, summary, status-code, and iteration-counter array
+  slots for host or device storage.
+* :doc:`ActiveOutputs <active_outputs>` – flags indicating which outputs
+  and summaries the solver records.
+
+Base utilities
+--------------
+
+* :doc:`BaseArrayManager <base_array_manager>` – abstract base class
+  shared by :class:`~BatchInputArrays.InputArrays` and
+  :class:`~BatchOutputArrays.OutputArrays`.
+* :doc:`ArrayContainer <array_container>` – base container shared by
+  input and output array containers.
+* :doc:`ManagedArray <managed_array>` – stores one array reference
+  alongside its shape, dtype, axis order, and chunk metadata.

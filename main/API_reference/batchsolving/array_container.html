@@ -278,65 +278,123 @@
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.batchsolving.arrays.BaseArrayManager.</span></span><span class="sig-name descname"><span class="pre">ArrayContainer</span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ArrayContainer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/abc.html#abc.ABC" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></a></p>
-<p>Store per-array metadata and references for CUDA managers.</p>
+<p>Base container grouping <a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><code class="xref py py-class docutils literal notranslate"><span class="pre">ManagedArray</span></code></a> slots by name.</p>
+<p>Cubie uses <code class="docutils literal notranslate"><span class="pre">InputArrayContainer</span></code> and <code class="docutils literal notranslate"><span class="pre">OutputArrayContainer</span></code> to
+hold the host and device slots for a solver. You do not instantiate
+this class directly.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer._managed_map">
 <span class="sig-name descname"><span class="pre">_managed_map</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><span class="pre">ManagedArray</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ArrayContainer._managed_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer._managed_map" title="Link to this definition"></a></dt>
-<dd><p>Map array labels to ManagedArray fields, built once.</p>
+<dd><p>Return a cached mapping of slot names to managed arrays.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.array_names">
 <span class="sig-name descname"><span class="pre">array_names</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ArrayContainer.array_names"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.array_names" title="Link to this definition"></a></dt>
-<dd><p>Return array labels managed by this container.</p>
+<dd><p>Return the slot names held by this container.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.attach">
 <span class="sig-name descname"><span class="pre">attach</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ArrayContainer.attach"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.attach" title="Link to this definition"></a></dt>
-<dd><p>Attach an array to this container.</p>
+<dd><p>Store <code class="docutils literal notranslate"><span class="pre">array</span></code> in slot <code class="docutils literal notranslate"><span class="pre">label</span></code>, warning if unknown.</p>
+<p>Unlike <a class="reference internal" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.set_array" title="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.set_array"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_array()</span></code></a>, this method emits a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code>
+and ignores the call when <code class="docutils literal notranslate"><span class="pre">label</span></code> does not exist on this
+container.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>label</strong> – Name of the slot to update.</p></li>
+<li><p><strong>array</strong> – Array reference to store.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Warns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>UserWarning</strong> – If no slot named <code class="docutils literal notranslate"><span class="pre">label</span></code> exists on this container.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.delete_all">
 <span class="sig-name descname"><span class="pre">delete_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ArrayContainer.delete_all"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.delete_all" title="Link to this definition"></a></dt>
-<dd><p>Delete all array references.</p>
+<dd><p>Clear every array reference in this container to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.get_array">
 <span class="sig-name descname"><span class="pre">get_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ArrayContainer.get_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.get_array" title="Link to this definition"></a></dt>
-<dd><p>Return the stored array for <code class="docutils literal notranslate"><span class="pre">label</span></code>.</p>
+<dd><p>Return the array stored in slot <code class="docutils literal notranslate"><span class="pre">label</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>label</strong> – Name of the slot to read.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AttributeError" title="(in Python v3.15)"><strong>AttributeError</strong></a> – If no slot named <code class="docutils literal notranslate"><span class="pre">label</span></code> exists on this container.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.get_managed_array">
 <span class="sig-name descname"><span class="pre">get_managed_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><span class="pre">ManagedArray</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ArrayContainer.get_managed_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.get_managed_array" title="Link to this definition"></a></dt>
-<dd><p>Retrieve the metadata wrapper for <code class="docutils literal notranslate"><span class="pre">label</span></code>.</p>
+<dd><p>Return the <a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><code class="xref py py-class docutils literal notranslate"><span class="pre">ManagedArray</span></code></a> slot for <code class="docutils literal notranslate"><span class="pre">label</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>label</strong> – Name of the slot to retrieve.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Metadata wrapper for <code class="docutils literal notranslate"><span class="pre">label</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray">ManagedArray</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AttributeError" title="(in Python v3.15)"><strong>AttributeError</strong></a> – If no slot named <code class="docutils literal notranslate"><span class="pre">label</span></code> exists on this container.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.iter_managed_arrays">
 <span class="sig-name descname"><span class="pre">iter_managed_arrays</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterator" title="(in Python v3.15)"><span class="pre">Iterator</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><span class="pre">ManagedArray</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ArrayContainer.iter_managed_arrays"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.iter_managed_arrays" title="Link to this definition"></a></dt>
-<dd><p>Yield <code class="docutils literal notranslate"><span class="pre">(label,</span> <span class="pre">managed)</span></code> pairs for each array.</p>
+<dd><p>Yield <code class="docutils literal notranslate"><span class="pre">(label,</span> <span class="pre">managed)</span></code> pairs for every slot.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.memory_type">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">memory_type</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.memory_type" title="Link to this definition"></a></dt>
-<dd><p>Return the memory type of the first managed array.</p>
+<dd><p>Return the memory type of the first managed slot.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.set_array">
 <span class="sig-name descname"><span class="pre">set_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ArrayContainer.set_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.set_array" title="Link to this definition"></a></dt>
-<dd><p>Attach an array reference to <code class="docutils literal notranslate"><span class="pre">label</span></code>.</p>
+<dd><p>Store <code class="docutils literal notranslate"><span class="pre">array</span></code> in slot <code class="docutils literal notranslate"><span class="pre">label</span></code>.</p>
+<p>Unlike <a class="reference internal" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.attach" title="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.attach"><code class="xref py py-meth docutils literal notranslate"><span class="pre">attach()</span></code></a>, this method raises <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>
+when <code class="docutils literal notranslate"><span class="pre">label</span></code> does not exist on this container.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>label</strong> – Name of the slot to update.</p></li>
+<li><p><strong>array</strong> – Array reference to store, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AttributeError" title="(in Python v3.15)"><strong>AttributeError</strong></a> – If no slot named <code class="docutils literal notranslate"><span class="pre">label</span></code> exists on this container.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.set_memory_type">
 <span class="sig-name descname"><span class="pre">set_memory_type</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">memory_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#ArrayContainer.set_memory_type"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.set_memory_type" title="Link to this definition"></a></dt>
-<dd><p>Apply <code class="docutils literal notranslate"><span class="pre">memory_type</span></code> to all managed arrays.</p>
+<dd><p>Set <code class="docutils literal notranslate"><span class="pre">memory_type</span></code> on every slot in this container.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>memory_type</strong> – Backing memory label (<code class="docutils literal notranslate"><span class="pre">&quot;device&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;host&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;memmap&quot;</span></code>).</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
