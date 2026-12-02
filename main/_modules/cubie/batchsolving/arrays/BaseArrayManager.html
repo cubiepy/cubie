@@ -757,7 +757,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">set_array</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">array</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
             <span class="n">warn</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Device array with label '</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">' does not exist. ignoring"</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"Array with label '</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">' does not exist, ignoring."</span><span class="p">,</span>
                 <span class="ne">UserWarning</span><span class="p">,</span>
             <span class="p">)</span></div>
 </div>
@@ -1080,7 +1080,7 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sizes</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sizes</span><span class="p">)):</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
                 <span class="s2">"Expected the new sizes object to be the "</span>
-                <span class="sa">f</span><span class="s2">"same size as the previous one "</span>
+                <span class="s2">"same type as the previous one "</span>
                 <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sizes</span><span class="p">)</span><span class="si">}</span><span class="s2">), got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">sizes</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_sizes</span> <span class="o">=</span> <span class="n">sizes</span></div>
@@ -1405,7 +1405,7 @@
 
         <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">badnames</span><span class="p">):</span>
             <span class="n">warn</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Host arrays '</span><span class="si">{</span><span class="n">badnames</span><span class="si">}</span><span class="s2">' does not exist, ignoring update"</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"Host arrays </span><span class="si">{</span><span class="n">badnames</span><span class="si">}</span><span class="s2"> do not exist, ignoring update."</span><span class="p">,</span>
                 <span class="ne">UserWarning</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="n">mismatched</span> <span class="o">=</span> <span class="p">[</span>
