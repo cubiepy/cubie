@@ -347,10 +347,10 @@ def worth_parallelising(
 def _can_spawn_workers() -> bool:
     """Return whether cubie can spawn workers without re-running main.
 
-    When you run a top-level script directly without a module spec,
-    Python executes ``__main__`` in every spawned worker. Cubie
-    compiles serially in that case, and whenever the current process is
-    a daemon or is starting a worker.
+    When you run a script or ordinary module directly, Python executes
+    ``__main__`` in every spawned worker. Cubie compiles serially in
+    those cases, and whenever the current process is a daemon or is
+    starting a worker.
 
     Returns
     -------
@@ -363,8 +363,9 @@ def _can_spawn_workers() -> bool:
     main = sys.modules.get("__main__")
     if main is None:
         return True
-    if getattr(main, "__spec__", None) is not None:
-        return True
+    mod_name = getattr(getattr(main, "__spec__", None), "name", None)
+    if mod_name is not None:
+        return mod_name == "__main__" or mod_name.endswith(".__main__")
     return getattr(main, "__file__", None) is None
 
 
@@ -406,6 +407,9 @@ class ComparisonRunner:
         Print progress lines.
     max_parallel
         Maximum compilations to run in parallel.
+    startup_seconds
+        Worker import cost in seconds used to decide when to spawn a
+        pool. Defaults to :data:`WORKER_STARTUP_SECONDS`.
     """
 
     def __init__(
@@ -418,9 +422,11 @@ class ComparisonRunner:
         t0: float = 0.0,
         verbose: bool = False,
         max_parallel: int = 4,
+        startup_seconds: Optional[float] = None,
     ) -> None:
         self._solver = solver
         self._max_parallel = int(max_parallel)
+        self._startup_seconds = startup_seconds
         self._grid = None
         if inits is not None:
             self._grid = (device_to_host(inits), device_to_host(params))
@@ -569,7 +575,10 @@ class ComparisonRunner:
         if (
             missing
             and worth_parallelising(
-                compile_seconds, len(missing), self._max_parallel
+                compile_seconds,
+                len(missing),
+                self._max_parallel,
+                startup_seconds=self._startup_seconds,
             )
             and _can_spawn_workers()
         ):

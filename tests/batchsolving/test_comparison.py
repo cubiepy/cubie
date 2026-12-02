@@ -367,6 +367,11 @@ def test_can_spawn_workers_guards_top_level_scripts(tmp_path):
         "print(_can_spawn_workers())\n",
         encoding="utf-8",
     )
+    (tmp_path / "spawn_probe_mod.py").write_text(
+        "from cubie.batchsolving.comparison import _can_spawn_workers\n"
+        "print(_can_spawn_workers())\n",
+        encoding="utf-8",
+    )
     env = dict(os.environ)
     existing_path = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = (
@@ -374,16 +379,26 @@ def test_can_spawn_workers_guards_top_level_scripts(tmp_path):
         if existing_path
         else str(tmp_path)
     )
-    module_run = subprocess.run(
+    package_run = subprocess.run(
         [sys.executable, "-m", "spawn_probe_pkg"],
         capture_output=True,
         text=True,
         check=True,
         env=env,
     )
-    assert module_run.stdout.strip() == "True"
+    assert package_run.stdout.strip() == "True"
+
+    ordinary_module_run = subprocess.run(
+        [sys.executable, "-m", "spawn_probe_mod"],
+        capture_output=True,
+        text=True,
+        check=True,
+        env=env,
+    )
+    assert ordinary_module_run.stdout.strip() == "False"
 
 
+@pytest.mark.nocudasim
 def test_unguarded_script_compiles_candidates_once(tmp_path):
     """Verify cubie compiles an unguarded script once without re-entry."""
     counter_path = tmp_path / "runs.txt"
@@ -397,8 +412,10 @@ def test_unguarded_script_compiles_candidates_once(tmp_path):
         "from cubie.batchsolving.comparison import (\n"
         "    Candidate,\n"
         "    ComparisonRunner,\n"
+        "    worth_parallelising,\n"
         ")\n"
         "from cubie.batchsolving.solver import Solver\n"
+        "from cubie.time_logger import default_timelogger\n"
         f"with open({str(counter_path)!r}, 'a', encoding='utf-8') as f:\n"
         "    f.write('ran\\n')\n"
         f"set_cache_root(Path({str(cache_dir)!r}))\n"
@@ -411,11 +428,23 @@ def test_unguarded_script_compiles_candidates_once(tmp_path):
         "candidates = [\n"
         "    Candidate('local', {'state_location': 'local'}),\n"
         "    Candidate('shared', {'state_location': 'shared'}),\n"
+        "    Candidate('obs', {'observables_location': 'shared'}),\n"
         "]\n"
         "try:\n"
-        "    with ComparisonRunner(solver, max_parallel=4) as runner:\n"
+        "    with ComparisonRunner(\n"
+        "        solver, max_parallel=4, startup_seconds=0.0\n"
+        "    ) as runner:\n"
         "        accepted = runner.compile(candidates)\n"
         "        assert accepted == candidates\n"
+        "        compile_seconds = default_timelogger.get_event_duration(\n"
+        "            'compile_cuda_kernel'\n"
+        "        )\n"
+        "        assert worth_parallelising(\n"
+        "            compile_seconds, 2, 4, startup_seconds=0.0\n"
+        "        ) is True\n"
+        "        for candidate in candidates:\n"
+        "            runner.select(candidate)\n"
+        "            assert solver.kernel.kernel_is_cached()\n"
         "finally:\n"
         "    solver.close()\n",
         encoding="utf-8",
