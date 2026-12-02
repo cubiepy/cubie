@@ -91,7 +91,8 @@ class LaunchResult:
     blocksize
         Threads per block; ``None`` for a rejected candidate.
     resident_blocks
-        Blocks per SM held resident; ``None`` = the default residency.
+        Blocks per SM held resident; ``None`` uses the default
+        residency.
     blocks_per_sm
         Resident blocks per SM the driver reported.
     times_ms
@@ -182,7 +183,8 @@ class OptimizeResult:
         Fastest launch of the top success tier, or ``None`` when
         nothing was timed.
     applied_settings
-        Settings applied to the calling solver, empty when none.
+        Settings applied to the calling solver, or an empty dict when
+        nothing was applied.
     runs
         Trajectories each timed solve integrated.
     duration
@@ -279,7 +281,7 @@ def _multiprocessors_filled(
     blocksize
         Threads per block.
     runs
-        Runs in the launch; pass ``None`` to count every SM.
+        Runs in the launch; ``None`` counts every SM.
     hardware
         The device's SM count.
     """
@@ -315,7 +317,7 @@ def default_launch(
     hardware
         The device's L2 size, SM count and instruction cache.
     runs
-        Runs in the launch; pass ``None`` to count every SM as filled.
+        Runs in the launch; ``None`` counts every SM as filled.
 
     Returns
     -------

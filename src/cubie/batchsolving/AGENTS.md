@@ -139,7 +139,7 @@ settings dict; summarised defaults to saved when every summarise input is `None`
   `BatchSolverKernel` is the only batch-wide view.
 - `RunParams` is frozen (duration/warmup/t0/runs + chunk metadata): `run_params[i]`
   returns a copy with chunk `i`'s run count (the last chunk takes the remainder);
-  `update_from_allocation` returns a copy with `num_chunks`/`chunk_length`.
+  `update_from_allocation` returns a copy with `num_chunks` and `chunk_length` set.
 - `duration`/`warmup`/`t0` are `float64` in `run()` and cast to `precision` per chunk at
   launch.
 - When the batch's arrays exceed available memory less the manager's headroom, the

@@ -9,6 +9,10 @@ Optimisation
 
 .. autofunction:: launch_candidates
 
+.. autofunction:: default_launch
+
+.. autofunction:: resident_blocks_within_l2
+
 .. autofunction:: apply_launch
 
 .. autoclass:: OptimizeResult

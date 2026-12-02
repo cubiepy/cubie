@@ -235,9 +235,11 @@ class Candidate:
     settings
         Solver settings applied through ``Solver.update``.
     blocksize
-        Threads per block of the launch; ``None`` uses the solver's.
+        Threads per block for the launch; ``None`` uses the solver's
+        block size.
     resident_blocks
-        Blocks per SM held resident; ``None`` uses the solver's.
+        Blocks per SM held resident; ``None`` uses the solver's
+        residency.
     """
 
     label: str
@@ -730,7 +732,7 @@ class ComparisonRunner:
 
         Every candidate solves :data:`SOLVES_PER_ROUND` times in each of
         :data:`ROUNDS` rounds; the second round reverses the order. A
-        rejected or failing candidate carries the error and no times.
+        rejected or failing candidate records its error and no times.
         """
         timings = [
             CandidateTiming(

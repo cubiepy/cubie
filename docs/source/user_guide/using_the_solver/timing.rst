@@ -1,12 +1,12 @@
 Timing Parameters
 =================
 
-CuBIE has three groups of timing parameters: **integration bounds** define
-the overall time span, **output timing** parameters control when results
-are saved, and **step size** parameters control how the integrator advances
-through time.
+You control timing in cubie with three groups of parameters:
+**integration bounds** for the overall time span, **output timing** for
+when cubie records results, and **step size** parameters for how cubie
+steps through time.
 
-We use this system in the examples on this page:
+Every example on this page uses this Lotka--Volterra system:
 
 .. code-block:: python
 
@@ -26,13 +26,13 @@ We use this system in the examples on this page:
 Integration Bounds
 ------------------
 
-Three parameters define the time span of integration:
+You set the time span of a solve with three arguments:
 
 duration
 ~~~~~~~~
 
-Total length of the recorded integration in simulation time units.
-This is the time span over which outputs are saved.
+The length of the recorded integration in simulation time units. Cubie
+saves outputs across this span.
 
 - **Default**: ``1.0``
 - **Type**: ``float``
@@ -47,8 +47,8 @@ This is the time span over which outputs are saved.
 t0
 ~~
 
-Starting time of the integration. Affects time-dependent drivers and
-the timestamps in output arrays.
+The starting time of the integration. Cubie uses ``t0`` when evaluating
+time-dependent equations or drivers and when recording output timestamps.
 
 - **Default**: ``0.0``
 - **Type**: ``float``
@@ -68,9 +68,9 @@ the timestamps in output arrays.
 settling_time
 ~~~~~~~~~~~~~
 
-Lead-in period before recording begins. The integrator runs for this
-duration starting from ``t0``, but no output is saved. This is useful
-for allowing transients to decay before collecting data.
+A lead-in period before cubie begins recording. Cubie integrates for
+``settling_time`` starting from ``t0`` without saving any output, so you
+can let initial transients decay before collecting data.
 
 - **Default**: ``0.0``
 - **Type**: ``float`` (non-negative)
@@ -87,8 +87,8 @@ for allowing transients to decay before collecting data.
    )
    # Cubie integrates from t=0 to t=150 and records from t=50 to t=150
 
-The total integration time is ``settling_time + duration``. The
-integration starts at ``t0`` and runs until ``t0 + settling_time + duration``.
+Cubie integrates for a total time of ``settling_time + duration``,
+running from ``t0`` to ``t0 + settling_time + duration``.
 
 .. code-block:: text
 
@@ -109,22 +109,23 @@ integration starts at ``t0`` and runs until ``t0 + settling_time + duration``.
 Output Timing Parameters
 ------------------------
 
-Output timing controls how often CuBIE records results during integration.
+You control how often cubie saves trajectories and updates summary
+metrics with three intervals:
 
 save_every
 ~~~~~~~~~~
 
-Time interval between saved state and observable snapshots. Each saved
-point includes the current time, state values, and observable values
-(depending on your ``output_types`` setting).
+The interval in simulation time units between saved state and observable
+snapshots. At each saved point, cubie records the requested time-domain
+outputs (states, observables, timestamps and iteration counters).
 
 - **Default**: If you leave ``save_every`` out, cubie saves only the
-  start and end of the recorded period.
+  start (``t0 + settling_time``) and end of the recorded period.
 - **Type**: ``float`` (simulation time units)
 
 .. code-block:: python
 
-   # Save state every 0.1 seconds of simulation time
+   # Save state every 0.1 simulation time units
    result = solve_ivp(
        LV,
        parameters={"b": b_values},
@@ -146,8 +147,8 @@ point includes the current time, state values, and observable values
 summarise_every
 ~~~~~~~~~~~~~~~
 
-Length of each summary window. Cubie splits the recorded integration into
-**fixed, non-overlapping windows**. At the end of each window, cubie
+The length of each summary window. Cubie splits the recorded integration
+into **fixed, non-overlapping windows**. At the end of each window, cubie
 computes the requested metrics from the samples taken during that window,
 writes them to the output, and resets the window statistics for the next
 window.
@@ -183,8 +184,8 @@ window.
 sample_summaries_every
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Spacing between samples within each summary window. At each sample time,
-cubie reads the summarised states and observables and updates every
+The spacing between samples within each summary window. At each sample
+time, cubie reads the summarised states and observables and updates every
 requested metric (for example, adding to a running sum for ``"mean"`` or
 updating the running maximum for ``"max"``).
 
@@ -208,9 +209,9 @@ updating the running maximum for ``"max"``).
        output_types=["mean", "max"],
    )
 
-Smaller values of ``sample_summaries_every`` give finer summaries and
-more accurate finite-difference derivatives, at the cost of extra solver
-stops and updates.
+When you use a smaller ``sample_summaries_every``, you get finer
+summaries and more accurate finite-difference derivatives, at the cost of
+extra stops during integration.
 
 Summary Window Behaviour
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -243,44 +244,49 @@ reverse.
 Step Size Parameters
 --------------------
 
-Adaptive controllers use three related parameters to control step sizes:
+With an adaptive controller, you can configure three step-size
+parameters:
 
-- ``dt``: Initial step size (starting point for adaptation)
-- ``dt_min``: Minimum allowable step size (floor)
-- ``dt_max``: Maximum allowable step size (ceiling)
+- ``dt``: the first step size.
+- ``dt_min``: the smallest step size cubie is allowed to take.
+- ``dt_max``: the largest step size cubie is allowed to take.
 
-Fixed-step controllers use only ``dt``, which becomes the constant step
-size throughout integration.
+With a fixed-step controller, cubie uses only ``dt``, taking constant
+steps of that size throughout the integration.
 
 If you use a fixed-step controller, set ``dt`` 10 to 100 times smaller
 than the sharpest corner in your system's solution. If you use an
 adaptive controller, set ``dt_max`` shorter than any quasi-periodic
-cycle in the solution, so that cubie can't step straight over a cycle
-and land back near where it started. If cubie reports
-``STEP_TOO_SMALL`` in a run's status code and ``dt_min`` is not much
-smaller than the sharpest feature in the solution, decrease ``dt_min``.
-If ``dt_min`` is already very small, try an algorithm designed for
-stiff systems (see
+cycle in the solution, so cubie can't step straight over a cycle and
+land back near where it started. If cubie reports ``STEP_TOO_SMALL`` in
+a run's status code and ``dt_min`` is not much smaller than the sharpest
+feature in the solution, lower ``dt_min``. If ``dt_min`` is already very
+small, try an algorithm designed for stiff systems (see
 :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`). When you
 give an adaptive controller no ``dt``, cubie estimates a starting step
-for each run. You only need to set ``dt`` if you run many short
-integrations and you know a starting step that suits them better than
-cubie's estimate.
+for each run with Hairer's method, which is the best choice in most
+cases. You only need to set ``dt`` if you run many short integrations
+and already know a starting step that suits them better than cubie's
+estimate.
 
-Default Behaviour
-~~~~~~~~~~~~~~~~~
+Defaults and derived bounds
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-When you leave out the step size parameters, cubie uses ``dt_min=1e-9``
-and ``dt_max=1.0`` for adaptive controllers, and estimates a starting
-``dt`` for each run automatically. Fixed-step controllers default to
-``dt=1e-3``.
+When you don't specify step-size parameters, cubie uses ``dt_min=1e-9``
+and ``dt_max=1.0`` for adaptive controllers (estimating ``dt`` for each
+run), and ``dt=1e-3`` for fixed-step controllers.
 
-When you give only some of the adaptive step parameters, cubie fills in
-the rest: if you give ``dt`` without bounds, cubie derives wide
-``dt_min`` and ``dt_max`` bounds around it; if you give only one bound,
-cubie uses the default for the other (or shifts it so that
-``dt_min <= dt_max``) and still estimates each run's starting step. You
-can inspect the resulting values on a ``Solver``:
+If you give an adaptive controller only some of ``dt``, ``dt_min`` and
+``dt_max``, cubie derives the missing bounds to stay consistent with the
+values you set:
+
+- If you give ``dt`` without one or both bounds, cubie sets a wide
+  window around ``dt`` for the missing bounds.
+- If you give only ``dt_min`` or only ``dt_max``, cubie keeps the
+  default for the other bound unless your value crosses it, in which
+  case cubie widens the other bound to stay clear of yours.
+
+You can inspect the resolved step sizes on a :class:`~cubie.Solver`:
 
 .. code-block:: python
 
@@ -299,22 +305,19 @@ can inspect the resulting values on a ``Solver``:
 Update Behaviour
 ~~~~~~~~~~~~~~~~
 
-When you call ``solver.update()`` to change step parameters mid-session,
-cubie tracks which values you set yourself and which it derived:
-
-- **User-set values** stay fixed and are never adjusted automatically.
-- **Derived values** are re-derived if you update the parameters they
-  depend on.
-
-For example, if you set only ``dt=0.01`` and later update to
-``dt=0.001``, cubie derives ``dt_min`` and ``dt_max`` again around your
-new ``dt``. If you had also set ``dt_min=1e-4`` yourself, cubie keeps it
-at ``1e-4`` and re-derives only ``dt_max``.
+When you call :meth:`~cubie.Solver.update` to change step parameters
+mid-session, cubie remembers which values you set explicitly and which
+ones it derived for you. Cubie never overrides a value you set, and
+recalculates only derived values if they become inconsistent with your
+changes. For example, if you set only ``dt=0.01`` and later update
+``dt=0.001``, cubie recalculates both bounds around the new ``dt``. If
+you had also set ``dt_min=1e-4`` explicitly, cubie keeps ``dt_min`` at
+``1e-4`` and recalculates only ``dt_max``.
 
 Complete Example
 ----------------
 
-This example shows all timing parameters working together:
+This example uses all three groups of timing parameters together:
 
 .. code-block:: python
 
