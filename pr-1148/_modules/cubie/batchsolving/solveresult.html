@@ -553,6 +553,8 @@
 <span class="sd">        Mapping from time-domain indices to labels.</span>
 <span class="sd">    summaries_legend</span>
 <span class="sd">        Mapping from summary indices to labels.</span>
+<span class="sd">    summarised_variable_legend</span>
+<span class="sd">        Mapping from summarised variable indices to labels with units.</span>
 <span class="sd">    parameter_legend</span>
 <span class="sd">        Mapping from parameter array indices to labels: each swept</span>
 <span class="sd">        parameter's name, with its unit in brackets unless it is</span>
@@ -612,6 +614,10 @@
         <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_optional</span><span class="p">(</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">dict</span><span class="p">)),</span>
     <span class="p">)</span>
     <span class="n">summaries_legend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="n">attrsFactory</span><span class="p">(</span><span class="nb">dict</span><span class="p">),</span>
+        <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_optional</span><span class="p">(</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">dict</span><span class="p">)),</span>
+    <span class="p">)</span>
+    <span class="n">summarised_variable_legend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">attrsFactory</span><span class="p">(</span><span class="nb">dict</span><span class="p">),</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_optional</span><span class="p">(</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">dict</span><span class="p">)),</span>
     <span class="p">)</span>
@@ -697,6 +703,9 @@
             <span class="n">iteration_counters</span><span class="o">=</span><span class="n">outputs</span><span class="o">.</span><span class="n">iteration_counters</span><span class="p">,</span>
             <span class="n">time_domain_legend</span><span class="o">=</span><span class="bp">cls</span><span class="o">.</span><span class="n">time_domain_legend_from_solver</span><span class="p">(</span><span class="n">solver</span><span class="p">),</span>
             <span class="n">summaries_legend</span><span class="o">=</span><span class="bp">cls</span><span class="o">.</span><span class="n">summary_legend_from_solver</span><span class="p">(</span><span class="n">solver</span><span class="p">),</span>
+            <span class="n">summarised_variable_legend</span><span class="o">=</span><span class="p">(</span>
+                <span class="bp">cls</span><span class="o">.</span><span class="n">summarised_variable_legend_from_solver</span><span class="p">(</span><span class="n">solver</span><span class="p">)</span>
+            <span class="p">),</span>
             <span class="n">parameter_legend</span><span class="o">=</span><span class="n">solver</span><span class="o">.</span><span class="n">parameter_legend</span><span class="p">,</span>
             <span class="n">fixed_parameter_values</span><span class="o">=</span><span class="n">solver</span><span class="o">.</span><span class="n">fixed_parameter_values</span><span class="p">,</span>
             <span class="n">solve_settings</span><span class="o">=</span><span class="n">solver</span><span class="o">.</span><span class="n">solve_info</span><span class="p">,</span>
@@ -986,8 +995,8 @@
         <span class="c1"># Resolve time index once (use first run's time for multi-run)</span>
         <span class="n">time_index</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">any_time_domain</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">time</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="c1"># time is (n_saves, n_runs); every run shares the save</span>
-            <span class="c1"># schedule, so the first run's samples index the frame.</span>
+            <span class="c1"># Every run shares the save schedule, so take the first</span>
+            <span class="c1"># run's time column to index the frame.</span>
             <span class="n">time_index</span> <span class="o">=</span> <span class="n">np_array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">subok</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
         <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_runs</span><span class="p">):</span>
@@ -1005,7 +1014,7 @@
                 <span class="p">)</span>
                 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">singlerun_array</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">time_headings</span><span class="p">)</span>
 
-                <span class="c1"># Create MultiIndex columns with run number as first level</span>
+                <span class="c1"># Build MultiIndex columns with run as the first level</span>
                 <span class="n">df</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_product</span><span class="p">(</span>
                     <span class="p">[[</span><span class="sa">f</span><span class="s2">"run_</span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
                 <span class="p">)</span>
@@ -1120,44 +1129,6 @@
 
         <span class="k">return</span> <span class="n">arrays</span>
 
-<div class="viewcode-block" id="SolveResult._summarised_variable_legend">
-<a class="viewcode-back" href="../../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult._summarised_variable_legend">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_summarised_variable_legend</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">indices_per_var</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the variable legend for per-summary arrays."""</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">solve_settings</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">labels</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">if</span> <span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_active_outputs</span><span class="o">.</span><span class="n">state_summaries</span>
-                <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">solve_settings</span><span class="o">.</span><span class="n">summarised_states</span>
-            <span class="p">):</span>
-                <span class="n">labels</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solve_settings</span><span class="o">.</span><span class="n">summarised_states</span><span class="p">)</span>
-            <span class="k">if</span> <span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_active_outputs</span><span class="o">.</span><span class="n">observable_summaries</span>
-                <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">solve_settings</span><span class="o">.</span><span class="n">summarised_observables</span>
-            <span class="p">):</span>
-                <span class="n">labels</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solve_settings</span><span class="o">.</span><span class="n">summarised_observables</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">labels</span><span class="p">:</span>
-                <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">(</span><span class="n">labels</span><span class="p">))</span>
-
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">summaries_legend</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_singlevar_summary_legend</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">{}</span>
-
-        <span class="n">first_offset</span><span class="p">,</span> <span class="n">first_metric</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
-            <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_singlevar_summary_legend</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
-        <span class="p">)</span>
-        <span class="n">suffix</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">first_metric</span><span class="si">}</span><span class="s2">"</span>
-        <span class="n">legend</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">var_idx</span><span class="p">,</span> <span class="n">legend_idx</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
-            <span class="nb">range</span><span class="p">(</span><span class="n">first_offset</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">summaries_legend</span><span class="p">),</span> <span class="n">indices_per_var</span><span class="p">)</span>
-        <span class="p">):</span>
-            <span class="n">entry</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">summaries_legend</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">legend_idx</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">entry</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">legend</span><span class="p">[</span><span class="n">var_idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="n">suffix</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">legend</span></div>
-
-
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">per_summary_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Split summaries_array into separate arrays by summary metric.</span>
@@ -1167,7 +1138,7 @@
 <span class="sd">        dict[str, Any]</span>
 <span class="sd">            Mapping from each summary metric name to its NumPy array,</span>
 <span class="sd">            plus ``"summary_legend"`` mapping each variable index to its</span>
-<span class="sd">            summarised variable label.</span>
+<span class="sd">            summarised variable label with units.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_active_outputs</span><span class="o">.</span><span class="n">state_summaries</span> <span class="ow">is</span> <span class="kc">False</span>
@@ -1179,7 +1150,11 @@
 
         <span class="n">singlevar_legend</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_singlevar_summary_legend</span>
         <span class="n">indices_per_var</span> <span class="o">=</span> <span class="n">np_amax</span><span class="p">([</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">singlevar_legend</span><span class="o">.</span><span class="n">keys</span><span class="p">()])</span> <span class="o">+</span> <span class="mi">1</span>
-        <span class="n">variable_legend</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_summarised_variable_legend</span><span class="p">(</span><span class="n">indices_per_var</span><span class="p">)</span>
+        <span class="n">variable_legend</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">summarised_variable_legend</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">summarised_variable_legend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="p">{}</span>
+        <span class="p">)</span>
         <span class="n">per_summary_arrays</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="k">for</span> <span class="n">offset</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">singlevar_legend</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -1266,6 +1241,28 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_legend_from_solver</span><span class="p">(</span><span class="n">solver</span><span class="p">:</span> <span class="s2">"Solver"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return a copy of the kernel build's summaries legend."""</span>
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">summaries_legend</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SolveResult.summarised_variable_legend_from_solver">
+<a class="viewcode-back" href="../../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.summarised_variable_legend_from_solver">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">summarised_variable_legend_from_solver</span><span class="p">(</span>
+        <span class="n">solver</span><span class="p">:</span> <span class="s2">"Solver"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return a copy of the build's summarised-variable legend.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        solver</span>
+<span class="sd">            Solver holding the compiled kernel build.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict[int, str]</span>
+<span class="sd">            Mapping from summarised variable indices to labels with</span>
+<span class="sd">            units.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">summarised_variable_legend</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="SolveResult.time_domain_legend_from_solver">
