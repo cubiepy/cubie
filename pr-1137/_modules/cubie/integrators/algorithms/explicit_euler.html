@@ -130,11 +130,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -148,6 +152,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -264,30 +270,19 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.algorithms.explicit_euler</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Explicit Euler step implementation.</span>
-
-<span class="sd">This module provides :class:`ExplicitEulerStep`, a single-stage,</span>
-<span class="sd">non-adaptive forward Euler integrator compiled as a CUDA device</span>
-<span class="sd">function through the :class:`CUDAFactory` pattern.</span>
+<span></span><span class="sd">"""Explicit forward Euler step implementation.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ExplicitEulerStep`</span>
-<span class="sd">    Forward Euler integration step.</span>
-
-<span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
-<span class="sd">    &gt;&gt;&gt; step = ExplicitEulerStep(precision=float32, n_states=4)</span>
-<span class="sd">    &gt;&gt;&gt; step.order</span>
-<span class="sd">    1</span>
-<span class="sd">    &gt;&gt;&gt; step.has_error_estimate</span>
-<span class="sd">    False</span>
+<span class="sd">    Single-stage, first-order explicit Euler integration step.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep`</span>
 <span class="sd">    Abstract base class for explicit integration steps.</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep`</span>
-<span class="sd">    Factory base managing compilation and caching.</span>
+<span class="sd">    Factory base class for integration steps.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span>
@@ -315,20 +310,20 @@
 
 
 <div class="viewcode-block" id="ExplicitEulerStep">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ExplicitEulerStep</span><span class="p">(</span><span class="n">ODEExplicitStep</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Forward Euler integration step for explicit ODE updates."""</span>
 
 <div class="viewcode-block" id="ExplicitEulerStep.family_defaults">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.family_defaults">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.family_defaults">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">family_defaults</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">tableau</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlgorithmDefaults</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the explicit Euler defaults."""</span>
+<span class="w">        </span><span class="sd">"""Return the default settings for explicit Euler."""</span>
         <span class="k">return</span> <span class="n">EE_DEFAULTS</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="ExplicitEulerStep.__init__">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.__init__">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -344,21 +339,21 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        precision</span>
-<span class="sd">            Precision applied to device buffers.</span>
+<span class="sd">            Floating-point dtype for device buffers.</span>
 <span class="sd">        n_states</span>
-<span class="sd">            Number of state entries advanced per step.</span>
+<span class="sd">            Number of state variables advanced per step.</span>
 <span class="sd">        dxdt_fn</span>
-<span class="sd">            Device function for evaluating f(t, y) right-hand side.</span>
+<span class="sd">            Device function evaluating ``f(t, y)``.</span>
 <span class="sd">        observables_fn</span>
-<span class="sd">            Device function computing system observables.</span>
+<span class="sd">            Device function evaluating system observables.</span>
 <span class="sd">        drivers_fn</span>
-<span class="sd">            Optional device function evaluating drivers at arbitrary times.</span>
+<span class="sd">            Optional device function evaluating drivers at a given time.</span>
 <span class="sd">        get_solver_helper_fn</span>
-<span class="sd">            Present for interface parity with implicit steps and ignored here.</span>
-<span class="sd">        **kwargs</span>
-<span class="sd">            Optional parameters passed to config classes. See</span>
-<span class="sd">            ExplicitStepConfig for available parameters. None values are</span>
+<span class="sd">            Accepted for interface parity with implicit steps and</span>
 <span class="sd">            ignored.</span>
+<span class="sd">        **kwargs</span>
+<span class="sd">            Optional configuration keywords accepted by</span>
+<span class="sd">            :class:`ExplicitStepConfig`. ``None`` values are ignored.</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="n">build_config</span><span class="p">(</span>
             <span class="n">ExplicitStepConfig</span><span class="p">,</span>
@@ -377,7 +372,7 @@
 
 
 <div class="viewcode-block" id="ExplicitEulerStep.build_step">
-<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.ExplicitEulerStep.build_step">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html#cubie.integrators.algorithms.ExplicitEulerStep.build_step">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build_step</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">dxdt_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
@@ -392,22 +387,22 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        dxdt_fn</span>
-<span class="sd">            Device function for evaluating f(t, y).</span>
+<span class="sd">            Device function evaluating ``f(t, y)``.</span>
 <span class="sd">        observables_fn</span>
-<span class="sd">            Device function for computing observables.</span>
+<span class="sd">            Device function evaluating system observables.</span>
 <span class="sd">        drivers_fn</span>
-<span class="sd">            Optional device function for evaluating drivers at time t.</span>
+<span class="sd">            Optional device function evaluating drivers at time ``t``.</span>
 <span class="sd">        numba_precision</span>
-<span class="sd">            Numba type for device buffers.</span>
+<span class="sd">            Numba floating-point type for device buffers.</span>
 <span class="sd">        n</span>
-<span class="sd">            State vector dimension.</span>
+<span class="sd">            Number of state variables.</span>
 <span class="sd">        n_drivers</span>
-<span class="sd">            Number of driver signals.</span>
+<span class="sd">            Number of external driver signals.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        StepCache</span>
-<span class="sd">            Compiled step function.</span>
+<span class="sd">            Container holding the compiled step device function.</span>
 <span class="sd">        """</span>
 
         <span class="n">has_evaluate_driver_at_t</span> <span class="o">=</span> <span class="n">drivers_fn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
@@ -542,7 +537,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_multistage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``False`` because explicit Euler is a single-stage method."""</span>
+<span class="w">        </span><span class="sd">"""Return ``False`` because explicit Euler has one stage."""</span>
         <span class="k">return</span> <span class="kc">False</span>
 
     <span class="c1"># Class attribute so alias queries need no instance.</span>

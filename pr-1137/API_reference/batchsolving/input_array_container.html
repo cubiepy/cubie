@@ -133,11 +133,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -151,6 +155,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/loops.html">Loops</a><ul>
@@ -274,11 +280,23 @@
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.batchsolving.arrays.BatchInputArrays.</span></span><span class="sig-name descname"><span class="pre">InputArrayContainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">initial_values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><span class="pre">ManagedArray</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><span class="pre">ManagedArray</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">driver_coefficients</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><span class="pre">ManagedArray</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchInputArrays.html#InputArrayContainer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer" title="cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayContainer</span></code></a></p>
-<p>Container for batch input arrays used by solver kernels.</p>
+<p>Group host or device input array slots for a solver.</p>
+<p>Cubie creates one host container and one device container inside
+each <a class="reference internal" href="input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays" title="cubie.batchsolving.arrays.BatchInputArrays.InputArrays"><code class="xref py py-class docutils literal notranslate"><span class="pre">InputArrays</span></code></a> manager. You do not instantiate this
+container directly.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>initial_values</strong> (<a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><em>cubie.batchsolving.arrays.BaseArrayManager.ManagedArray</em></a>) – Slot holding the initial-value array and its metadata.</p></li>
+<li><p><strong>parameters</strong> (<a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><em>cubie.batchsolving.arrays.BaseArrayManager.ManagedArray</em></a>) – Slot holding the parameter array and its metadata.</p></li>
+<li><p><strong>driver_coefficients</strong> (<a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><em>cubie.batchsolving.arrays.BaseArrayManager.ManagedArray</em></a>) – Slot holding the driver-coefficient array and its metadata.</p></li>
+</ul>
+</dd>
+</dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer.device_factory">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_factory</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer" title="cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer"><span class="pre">InputArrayContainer</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchInputArrays.html#InputArrayContainer.device_factory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer.device_factory" title="Link to this definition"></a></dt>
-<dd><p>Create a container configured for device memory transfers.</p>
+<dd><p>Create a container configured for device memory.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Device-side container instance.</p>
@@ -297,11 +315,11 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer.host_factory">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">host_factory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">memory_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'pinned'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer" title="cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer"><span class="pre">InputArrayContainer</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchInputArrays.html#InputArrayContainer.host_factory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer.host_factory" title="Link to this definition"></a></dt>
-<dd><p>Create a container configured for host memory transfers.</p>
+<dd><p>Create a container configured for host memory.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>memory_type</strong> – Memory type for host arrays: “pinned” or “host”.
-Default is “pinned” for non-chunked operation.</p>
+<dd class="field-odd"><p><strong>memory_type</strong> – Backing memory label applied to each slot (<code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;host&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;memmap&quot;</span></code>); the default is <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Host-side container instance.</p>
@@ -310,11 +328,6 @@ Default is “pinned” for non-chunked operation.</p>
 <dd class="field-odd"><p><a class="reference internal" href="#cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer" title="cubie.batchsolving.arrays.BatchInputArrays.InputArrayContainer">InputArrayContainer</a></p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Uses pinned (page-locked) memory to enable asynchronous
-host-to-device transfers with CUDA streams. Using <code class="docutils literal notranslate"><span class="pre">&quot;host&quot;</span></code>
-memory type instead would result in pageable memory that blocks
-async transfers due to required intermediate buffering.</p>
 </dd></dl>
 
 <dl class="py attribute">

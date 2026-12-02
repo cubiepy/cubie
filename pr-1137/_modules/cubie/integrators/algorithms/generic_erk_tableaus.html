@@ -130,11 +130,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -148,6 +152,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -264,38 +270,28 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.algorithms.generic_erk_tableaus</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Explicit Runge--Kutta tableau definitions used by generic ERK steps.</span>
-
-<span class="sd">Each tableau lists the literature source describing the coefficients</span>
-<span class="sd">so integrators can reference the original derivations.</span>
+<span></span><span class="sd">"""Explicit Runge--Kutta tableau definitions for :class:`ERKStep`.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ERKTableau`</span>
 <span class="sd">    Butcher tableau subclass for explicit Runge--Kutta methods.</span>
 
-<span class="sd">    &gt;&gt;&gt; tab = ERKTableau(</span>
-<span class="sd">    ...     a=((0.0, 0.0), (1.0, 0.0)),</span>
-<span class="sd">    ...     b=(0.5, 0.5), c=(0.0, 1.0), order=2,</span>
-<span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; tab.stage_count</span>
-<span class="sd">    2</span>
-
 <span class="sd">Module-Level Constants</span>
 <span class="sd">----------------------</span>
 <span class="sd">:data:`DEFAULT_ERK_TABLEAU`</span>
-<span class="sd">    Alias for :data:`TSITOURAS_54_TABLEAU`.</span>
+<span class="sd">    Default ERK tableau (:data:`TSITOURAS_54_TABLEAU`).</span>
 
 <span class="sd">:data:`ERK_TABLEAU_REGISTRY`</span>
-<span class="sd">    Mapping from human-readable identifiers (e.g. ``'rk45'``,</span>
-<span class="sd">    ``'tsit5'``) to :class:`ERKTableau` instances.</span>
+<span class="sd">    Mapping from algorithm names (such as ``"rk45"`` and ``"tsit5"``)</span>
+<span class="sd">    to :class:`ERKTableau` instances.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`</span>
-<span class="sd">    Parent class providing typed accessors and FSAL detection.</span>
+<span class="sd">    Parent tableau container.</span>
 <span class="sd">:class:`~cubie.integrators.algorithms.generic_erk.ERKStep`</span>
-<span class="sd">    Step factory that consumes these tableaus.</span>
+<span class="sd">    Step factory that uses these tableaus.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span>
@@ -309,13 +305,13 @@
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/generic_erk_tableaus.html#cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ERKTableau</span><span class="p">(</span><span class="n">ButcherTableau</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Coefficient tableau describing an explicit Runge--Kutta scheme.</span>
+<span class="w">    </span><span class="sd">"""Butcher tableau for an explicit Runge--Kutta method.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`</span>
-<span class="sd">        Parent class defining ``a``, ``b``, ``b_hat``, ``c``, and</span>
-<span class="sd">        ``order`` fields.</span>
+<span class="sd">        Parent class defining ``a``, ``b``, ``b_hat``, ``c``, ``order``</span>
+<span class="sd">        and ``embedded_order``.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -325,7 +321,7 @@
 
 
 
-<span class="c1">#: Heun's improved Euler method offering second-order accuracy.</span>
+<span class="c1">#: Heun's improved Euler method of second order.</span>
 <span class="c1">#: Heun, K. "Neue Methoden zur approximativen Integration der</span>
 <span class="c1">#: Differentialgleichungen einer unabhängigen Veränderlichen." *Z.</span>
 <span class="c1">#: Math. Phys.* 45 (1900).</span>
@@ -337,8 +333,8 @@
 <span class="p">)</span>
 
 <span class="c1">#: Ralston's third-order, three-stage explicit Runge--Kutta method.</span>
-<span class="c1">#: Ralston, A. "Runge-Kutta methods with minimum error bounds." *Math. Comp.*</span>
-<span class="c1">#: 16.80 (1962).</span>
+<span class="c1">#: Ralston, A. "Runge-Kutta methods with minimum error bounds."</span>
+<span class="c1">#: *Math. Comp.* 16.80 (1962).</span>
 <span class="n">RALSTON_33_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
     <span class="n">b</span><span class="o">=</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">/</span> <span class="mf">9.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span> <span class="o">/</span> <span class="mf">9.0</span><span class="p">),</span>
@@ -347,8 +343,8 @@
 <span class="p">)</span>
 
 <span class="c1">#: Bogacki--Shampine 3(2) tableau with an embedded error estimate.</span>
-<span class="c1">#: Bogacki, P. and Shampine, L. F. "An efficient Runge-Kutta (4,5) pair." *J.</span>
-<span class="c1">#: Comput. Appl. Math.* 46.1 (1993).</span>
+<span class="c1">#: Bogacki, P. and Shampine, L. F. "A 3(2) pair of Runge-Kutta</span>
+<span class="c1">#: formulas." *Appl. Math. Lett.* 2.4 (1989).</span>
 <span class="n">BOGACKI_SHAMPINE_32_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -460,9 +456,9 @@
 <span class="p">)</span>
 
 <span class="c1">#: Cash--Karp 5(4) tableau with an embedded error estimate.</span>
-<span class="c1">#: Cash, J. R. and Karp, A. H. "A variable order Runge-Kutta method for initial</span>
-<span class="c1">#: value problems with rapidly varying right-hand sides." *ACM Transactions on</span>
-<span class="c1">#: Mathematical Software* 16.3 (1990).</span>
+<span class="c1">#: Cash, J. R. and Karp, A. H. "A variable order Runge-Kutta method for</span>
+<span class="c1">#: initial value problems with rapidly varying right-hand sides." *ACM</span>
+<span class="c1">#: Transactions on Mathematical Software* 16.3 (1990).</span>
 <span class="n">CASH_KARP_54_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -524,9 +520,9 @@
 <span class="p">)</span>
 
 <span class="c1">#: Runge--Kutta--Fehlberg 5(4) tableau with an embedded error estimate.</span>
-<span class="c1">#: Fehlberg, E. "Low-order classical Runge-Kutta formulas with stepsize control</span>
-<span class="c1">#: and their application to some heat transfer problems." *NASA Technical</span>
-<span class="c1">#: Report* 315 (1969).</span>
+<span class="c1">#: Fehlberg, E. "Low-order classical Runge-Kutta formulas with stepsize</span>
+<span class="c1">#: control and their application to some heat transfer problems." *NASA</span>
+<span class="c1">#: Technical Report* 315 (1969).</span>
 <span class="n">FEHLBERG_45_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -795,9 +791,9 @@
 <span class="p">)</span>
 
 <span class="c1">#: Tsitouras 5(4) tableau (Tsit5) with an embedded error estimate.</span>
-<span class="c1">#: Tsitouras, Ch. (2011). "Runge–Kutta pairs of order 5(4) satisfying only the</span>
-<span class="c1">#: first column simplifying assumption." Applied Numerical Mathematics,</span>
-<span class="c1">#: 56(10–11).</span>
+<span class="c1">#: Tsitouras, Ch. (2011). "Runge--Kutta pairs of order 5(4) satisfying</span>
+<span class="c1">#: only the first column simplifying assumption." *Computers &amp;</span>
+<span class="c1">#: Mathematics with Applications*, 62(2), 770--775.</span>
 
 <span class="c1"># Note: the b_hat vector in the paper cited is not used in most libraries; it</span>
 <span class="c1"># represents the d=(b - b_hat) vector, and the final entry is incorrect (b7</span>
@@ -882,8 +878,8 @@
     <span class="n">embedded_order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1">#: Verner 7(6) explicit Runge--Kutta tableau (Vern7) with embedded error</span>
-<span class="c1">#: estimate.</span>
+<span class="c1">#: Verner 7(6) explicit Runge--Kutta tableau (Vern7) with an embedded</span>
+<span class="c1">#: error estimate.</span>
 <span class="c1">#: Constants obtained from Verner's website:</span>
 <span class="c1"># https://www.sfu.ca/~jverner/RKV76.IIa.Efficient.00001675585.240711.CoeffsOnlyRATandRAD</span>
 

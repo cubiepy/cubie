@@ -131,11 +131,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -149,6 +153,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/loops.html">Loops</a><ul>
@@ -265,20 +271,19 @@
              
   <section id="tutorial-3-stiff-systems-implicit-methods-and-drivers">
 <h1>Tutorial 3: Stiff Systems, Implicit Methods, and Drivers<a class="headerlink" href="#tutorial-3-stiff-systems-implicit-methods-and-drivers" title="Link to this heading"></a></h1>
-<p>A <em>stiff</em> system mixes fast and slow dynamics.  The trouble
-this causes is about stability rather than accuracy: an explicit
-method’s step size is capped by the fastest timescale in the system
-even after that fast component has decayed away, because larger steps
-make the method unstable.  An implicit method stays stable at large
-steps, so its step size is set by the accuracy you asked for instead.
-This tutorial solves a stiff oscillator with an implicit method,
-shows how to recognise and fix a failed solve, and adds a forcing
-signal.</p>
+<p>A <em>stiff</em> system mixes fast and slow dynamics. The difficulty is about
+stability rather than accuracy. If you use an explicit method, you have
+to keep the step size small enough for the fastest timescale even after
+that fast component has decayed, because larger steps become unstable.
+With an implicit method, cubie stays stable at large steps and chooses
+the step size for the accuracy you asked for instead. In this tutorial,
+you solve a stiff oscillator with an implicit method, inspect and fix a
+failed solve, and add a forcing signal.</p>
 <section id="step-1-a-stiff-test-problem">
 <h2>Step 1: A stiff test problem<a class="headerlink" href="#step-1-a-stiff-test-problem" title="Link to this heading"></a></h2>
-<p>The Van der Pol oscillator with a large damping parameter <code class="docutils literal notranslate"><span class="pre">mu</span></code> is a
-classic stiff benchmark.  It creeps along a slow branch, then relaxes
-almost instantaneously:</p>
+<p>You can build a classic stiff benchmark with the Van der Pol oscillator
+at large damping <code class="docutils literal notranslate"><span class="pre">mu</span></code>, where the trajectory moves slowly along one
+branch and then switches almost instantaneously:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
 
@@ -296,10 +301,10 @@ almost instantaneously:</p>
 </section>
 <section id="step-2-solve-with-an-implicit-method">
 <h2>Step 2: Solve with an implicit method<a class="headerlink" href="#step-2-solve-with-an-implicit-method" title="Link to this heading"></a></h2>
-<p>A stiff solver is selected through the same <code class="docutils literal notranslate"><span class="pre">method</span></code> keyword as
-any other.  <code class="docutils literal notranslate"><span class="pre">method=&quot;radau&quot;</span></code> selects Radau IIA of order 5, a fully
-implicit method that copes with the stiffest problems you are likely
-to meet:</p>
+<p>You select a stiff solver through the same <code class="docutils literal notranslate"><span class="pre">method</span></code> keyword as any
+other algorithm. When you pass <code class="docutils literal notranslate"><span class="pre">method=&quot;radau&quot;</span></code>, cubie uses fifth-order
+Radau IIA, a fully implicit method that handles the stiffest problems
+you are likely to meet:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">vdp</span><span class="p">,</span>
     <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span>
@@ -313,22 +318,23 @@ to meet:</p>
 <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">status_codes</span> <span class="o">==</span> <span class="mi">0</span><span class="p">),</span> <span class="n">result</span><span class="o">.</span><span class="n">status_messages</span>
 </pre></div>
 </div>
-<p>CuBIE derives the Jacobian your implicit solver needs symbolically
-from the equations, so there is nothing extra to supply.</p>
-<p>Radau is the big gun of the family, and its robustness costs
-iterations.  For mildly stiff problems, cheaper options include the
-linearly implicit Rosenbrock-W methods (<code class="docutils literal notranslate"><span class="pre">method=&quot;rosenbrock&quot;</span></code>,
-which skip Newton iteration entirely), <code class="docutils literal notranslate"><span class="pre">&quot;crank_nicolson&quot;</span></code>, and the
-DIRK family (<a class="reference internal" href="../user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>).</p>
+<p>Cubie derives the Jacobian symbolically from your equations, so you do
+not need to supply one.</p>
+<p>Radau IIA is cubie’s heaviest stiff solver, because cubie solves a
+coupled nonlinear system on every step. For mildly stiff problems, you
+can often run faster with a linearly implicit Rosenbrock-W method (pass
+<code class="docutils literal notranslate"><span class="pre">method=&quot;rosenbrock&quot;</span></code> so cubie solves linear stage systems without
+Newton iteration), <code class="docutils literal notranslate"><span class="pre">&quot;crank_nicolson&quot;</span></code> or a DIRK method (see
+<a class="reference internal" href="../user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>).</p>
 </section>
 <section id="step-3-when-the-solver-gives-up">
 <h2>Step 3: When the solver gives up<a class="headerlink" href="#step-3-when-the-solver-gives-up" title="Link to this heading"></a></h2>
-<p>An adaptive controller shrinks the step until the local error
-estimate meets your tolerances.  When the tolerances cannot be met at
-any allowed step size, the step collapses to the <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> floor and
-the run exits early with the <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code> status.  You can
-provoke this by asking a single-precision solve for tighter accuracy
-than single-precision arithmetic can deliver:</p>
+<p>With an adaptive controller, cubie shrinks the step size until the local
+error estimate meets your tolerances. If cubie cannot meet your
+tolerances at any allowed step size, it hits the <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> floor and
+stops the run early with the <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code> status. You can provoke
+this in single precision by asking for tighter accuracy than
+single-precision arithmetic can represent:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">vdp</span><span class="p">,</span>
     <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span>
@@ -343,33 +349,32 @@ than single-precision arithmetic can deliver:</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">status_messages</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># decoded flags for run 0</span>
 </pre></div>
 </div>
-<p>Status codes are bit flags, so a failing run can report several
-conditions at once (a Newton failure and the step-size collapse it
-caused, for example).  The flag to look for here is
-<code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code>.</p>
-<p>Two levers fix a <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code> exit:</p>
+<p>Because cubie stores status codes as bit flags, it can report several
+conditions for a failing run (for example, a Newton failure together
+with the <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code> exit it caused). Look for <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code>
+in <code class="docutils literal notranslate"><span class="pre">result.status_messages</span></code>.</p>
+<p>You have two levers to fix a <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code> exit:</p>
 <ol class="arabic simple">
-<li><p>Loosen <code class="docutils literal notranslate"><span class="pre">atol</span></code> and <code class="docutils literal notranslate"><span class="pre">rtol</span></code> to values the arithmetic and the
-problem can deliver.  If your states span different magnitude
-scales, pass a vector-valued <code class="docutils literal notranslate"><span class="pre">atol</span></code> with one entry per state
-(<code class="docutils literal notranslate"><span class="pre">atol=np.array([1e-6,</span> <span class="pre">1e-2])</span></code>) rather than tightening every
-state to suit the smallest one.</p></li>
-<li><p>Lower <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> (default <code class="docutils literal notranslate"><span class="pre">1e-9</span></code>) when the dynamics genuinely
-need steps smaller than the floor, for example when resolving a
-relaxation spike at high <code class="docutils literal notranslate"><span class="pre">mu</span></code>.</p></li>
+<li><p>Loosen <code class="docutils literal notranslate"><span class="pre">atol</span></code> and <code class="docutils literal notranslate"><span class="pre">rtol</span></code> to values that the precision and your
+problem can deliver. If your states span different magnitude scales,
+pass a vector-valued <code class="docutils literal notranslate"><span class="pre">atol</span></code> with one entry per state
+(<code class="docutils literal notranslate"><span class="pre">atol=np.array([1e-6,</span> <span class="pre">1e-2])</span></code>) rather than tightening every state
+to suit the smallest one.</p></li>
+<li><p>Lower <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> when your system genuinely needs smaller steps, for
+example to resolve a sharp spike at high <code class="docutils literal notranslate"><span class="pre">mu</span></code>.</p></li>
 </ol>
-<p>Failed runs are reported per run: <code class="docutils literal notranslate"><span class="pre">result.status_codes</span></code> holds one
-code per run and <code class="docutils literal notranslate"><span class="pre">result.status_messages</span></code> decodes them, so a batch
-where only the stiffest runs fail tells you which parameter values
+<p>Cubie reports failures per run in <code class="docutils literal notranslate"><span class="pre">result.status_codes</span></code> and decodes
+them in <code class="docutils literal notranslate"><span class="pre">result.status_messages</span></code>. When only the stiffest runs in a
+batch fail, you can read those messages to see which parameter values
 need attention.</p>
 </section>
 <section id="step-4-add-a-forcing-signal-driver">
 <h2>Step 4: Add a forcing signal (driver)<a class="headerlink" href="#step-4-add-a-forcing-signal-driver" title="Link to this heading"></a></h2>
-<p>Real experiments force their systems. A <em>driver</em> is a time-dependent
-input; here we drive the oscillator with a sampled signal, as if
-replaying a measurement. You can pass a <code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code>
-mapping each driver name to its array of samples, along with the sample
-times:</p>
+<p>In many models you need a time-dependent forcing signal, which cubie
+calls a <em>driver</em>. Here you drive the oscillator with a sampled signal,
+as if replaying a measurement. You pass the sampled values in a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code> dict keyed by driver
+name, together with the matching sample timestamps in <code class="docutils literal notranslate"><span class="pre">time</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">forced</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    dx = v</span>
@@ -399,20 +404,19 @@ times:</p>
 <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">status_codes</span> <span class="o">==</span> <span class="mi">0</span><span class="p">),</span> <span class="n">result</span><span class="o">.</span><span class="n">status_messages</span>
 </pre></div>
 </div>
-<p>This example uses the linearly implicit Rosenbrock-W method from the
-quicker end of the stiff family, together with explicit tolerances.
-Stating your tolerances is a good habit in general: the defaults are
-not tuned to your problem, and the failure modes of Step 3 are
-easier to reason about when you know what accuracy you asked for.</p>
-<p>CuBIE fits a cubic spline through your samples so adaptive steppers
-can evaluate the forcing at any time point, not just your sample
-times.  Interpolation options (polynomial order, periodic wrapping,
-boundary conditions) are covered in <a class="reference internal" href="../user_guide/defining_systems/drivers.html"><span class="doc">Drivers (Time-dependent functions)</span></a>.</p>
-<p>A sine wave is not really a sampled signal, though.  When the forcing
-has a closed form, you can write it directly into the equations using
-the time symbol <code class="docutils literal notranslate"><span class="pre">t</span></code>, and CuBIE substitutes the current simulation
-time as it integrates.  This form needs no driver arrays and
-introduces no interpolation error:</p>
+<p>Here you use a linearly implicit Rosenbrock-W method, which is often
+faster on moderately stiff problems, together with explicit tolerances.
+Stating your tolerances explicitly is a good habit because you always
+know what accuracy you asked for when diagnosing a failed solve.</p>
+<p>Cubie fits a cubic spline through your samples so it can evaluate the
+forcing at any intermediate time during an adaptive step, not only at
+your sample times. You can configure polynomial order, periodic wrapping and boundary
+conditions. See <a class="reference internal" href="../user_guide/defining_systems/drivers.html"><span class="doc">Drivers (Time-dependent functions)</span></a>.</p>
+<p>If your forcing has a closed-form expression, you can write it directly
+into the equations using the time symbol <code class="docutils literal notranslate"><span class="pre">t</span></code>, and cubie substitutes
+the current simulation time as it integrates. When you write the forcing
+in the equations, you need no driver arrays and introduce no
+interpolation error:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">driven</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    dx = v</span>
@@ -424,24 +428,23 @@ introduces no interpolation error:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Reserve sampled drivers for signals that only exist as data, such as
+<p>Use sampled drivers for signals that only exist as data, such as
 recorded measurements or stochastic inputs.</p>
 </section>
 <section id="recap">
 <h2>Recap<a class="headerlink" href="#recap" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>For a stiff system, start with <code class="docutils literal notranslate"><span class="pre">method=&quot;radau&quot;</span></code>, and step down to
-<code class="docutils literal notranslate"><span class="pre">&quot;rosenbrock&quot;</span></code> or a DIRK method if you don’t need that much
-stiffness handling.</p></li>
-<li><p>When runs fail with <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code>, loosen <code class="docutils literal notranslate"><span class="pre">atol</span></code>/<code class="docutils literal notranslate"><span class="pre">rtol</span></code> (or
-supply a per-state <code class="docutils literal notranslate"><span class="pre">atol</span></code> vector), and lower <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> if the
-dynamics genuinely need smaller steps.</p></li>
-<li><p>Define sampled forcing data with a <code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code>
-object, passing a dict of <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">samples}</span></code> together with either a
-<code class="docutils literal notranslate"><span class="pre">time</span></code> vector or a starting time <code class="docutils literal notranslate"><span class="pre">t0</span></code> and sample spacing
-<code class="docutils literal notranslate"><span class="pre">driver_sample_period</span></code>. When your forcing term has a closed form,
-write it directly into the equations with <code class="docutils literal notranslate"><span class="pre">t</span></code> and cubie will
-evaluate it for you.</p></li>
+<li><p>Pass <code class="docutils literal notranslate"><span class="pre">method=&quot;radau&quot;</span></code> to solve a very stiff system. Try
+<code class="docutils literal notranslate"><span class="pre">method=&quot;rosenbrock&quot;</span></code> or a DIRK method if you want a faster solve on
+a mildly stiff problem.</p></li>
+<li><p>When runs fail with <code class="docutils literal notranslate"><span class="pre">STEP_TOO_SMALL</span></code>, loosen <code class="docutils literal notranslate"><span class="pre">atol</span></code> and <code class="docutils literal notranslate"><span class="pre">rtol</span></code>
+(or pass a per-state <code class="docutils literal notranslate"><span class="pre">atol</span></code> vector), or lower <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> if the
+dynamics genuinely require smaller steps.</p></li>
+<li><p>Pass sampled forcing data in a <code class="docutils literal notranslate"><span class="pre">DriverSamples</span></code> object as a dict of
+<code class="docutils literal notranslate"><span class="pre">driver_name:</span> <span class="pre">samples</span></code> pairs with either a <code class="docutils literal notranslate"><span class="pre">time</span></code> array or <code class="docutils literal notranslate"><span class="pre">t0</span></code>
+and <code class="docutils literal notranslate"><span class="pre">driver_sample_period</span></code>. When you can write your forcing as a
+function of time, include <code class="docutils literal notranslate"><span class="pre">t</span></code> directly in your equations and cubie
+will evaluate it directly.</p></li>
 </ul>
 </section>
 </section>

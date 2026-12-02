@@ -133,11 +133,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3 current"><a class="reference internal" href="../algorithms.html">Algorithms</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -151,6 +155,8 @@
 <li class="toctree-l4"><a class="reference internal" href="generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../loops.html">Loops</a><ul>
@@ -270,11 +276,13 @@
              
   <section id="erk-tableau-registry">
 <h1>ERK tableau registry<a class="headerlink" href="#erk-tableau-registry" title="Link to this heading"></a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">ERK_TABLEAU_REGISTRY</span></code> maps human-friendly identifiers to
-<code class="xref py py-class docutils literal notranslate"><span class="pre">ERKTableau</span></code> instances. The
-registry powers <code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code> aliases and allows callers to select
-well-known explicit Runge–Kutta schemes without manually specifying the
-coefficients.</p>
+<p>Cubie stores its built-in explicit Runge–Kutta methods in
+<code class="docutils literal notranslate"><span class="pre">ERK_TABLEAU_REGISTRY</span></code> as
+<a class="reference internal" href="#cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau" title="cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau"><code class="xref py py-class docutils literal notranslate"><span class="pre">ERKTableau</span></code></a>
+instances. You can pass any key from this registry to
+<a class="reference internal" href="../../batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>,
+<a class="reference internal" href="../../batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> or
+<a class="reference internal" href="get_algorithm_step.html#cubie.integrators.algorithms.get_algorithm_step" title="cubie.integrators.algorithms.get_algorithm_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_algorithm_step()</span></code></a>.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ERK_TABLEAU_REGISTRY">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.</span></span><span class="sig-name descname"><span class="pre">ERK_TABLEAU_REGISTRY</span></span><span class="property"><span class="w"> </span><span class="pre">Dict[str,</span> <span class="pre">ERKTableau]</span></span><a class="headerlink" href="#cubie.integrators.algorithms.ERK_TABLEAU_REGISTRY" title="Link to this definition"></a></dt>
@@ -295,14 +303,13 @@ for k, v in iterable:</p>
 </dl>
 </dd></dl>
 
-<p>The default <a class="reference internal" href="generic_erk_step.html#cubie.integrators.algorithms.ERKStep" title="cubie.integrators.algorithms.ERKStep"><code class="xref py py-class docutils literal notranslate"><span class="pre">ERKStep</span></code></a> configuration uses
-<code class="xref py py-data docutils literal notranslate"><span class="pre">cubie.integrators.algorithms.generic_erk.DEFAULT_ERK_TABLEAU</span></code>, the
-Tsitouras 5(4) pair. The <code class="docutils literal notranslate"><span class="pre">&quot;dopri54&quot;</span></code> alias mirrors the longer
-<code class="docutils literal notranslate"><span class="pre">&quot;dormand-prince-54&quot;</span></code> key so existing controller presets continue to work.</p>
+<p>When you pass <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;erk&quot;</span></code> without specifying a tableau, cubie
+uses <code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_ERK_TABLEAU</span></code>
+(Tsitouras 5(4), <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code>).</p>
 <section id="available-aliases">
 <h2>Available aliases<a class="headerlink" href="#available-aliases" title="Link to this heading"></a></h2>
-<table class="docutils align-default" id="id10">
-<caption><span class="caption-text">Named explicit Runge–Kutta tableaus</span><a class="headerlink" href="#id10" title="Link to this table"></a></caption>
+<table class="docutils align-default" id="id13">
+<caption><span class="caption-text">Named explicit Runge–Kutta tableaus</span><a class="headerlink" href="#id13" title="Link to this table"></a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
 <th class="head"><p>Description</p></th>
@@ -311,32 +318,45 @@ Tsitouras 5(4) pair. The <code class="docutils literal notranslate"><span class=
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;heun-21&quot;</span></code></p></td>
-<td><p>Heun’s improved Euler method (order 2).</p></td>
+<td><p>Heun’s second-order method.</p></td>
 <td><p><a class="reference internal" href="#heun1900" id="id3"><span>[Heun1900]</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;ralston-33&quot;</span></code></p></td>
-<td><p>Ralston’s third-order method with minimized error constants.</p></td>
+<td><p>Ralston’s third-order method with minimised error constants.</p></td>
 <td><p><a class="reference internal" href="#ralston1962" id="id4"><span>[Ralston1962]</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;bogacki-shampine-32&quot;</span></code></p></td>
-<td><p>Bogacki–Shampine embedded 3(2) pair with FSAL property.</p></td>
-<td><p><a class="reference internal" href="#bogackishampine1993" id="id5"><span>[BogackiShampine1993]</span></a></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;bogacki-shampine-32&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rk23&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ode23&quot;</span></code></p></td>
+<td><p>Bogacki–Shampine embedded 3(2) pair.</p></td>
+<td><p><a class="reference internal" href="#bogackishampine1989" id="id5"><span>[BogackiShampine1989]</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dormand-prince-54&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;dopri54&quot;</span></code></p></td>
-<td><p>Dormand–Prince embedded 5(4) pair with FSAL property.</p></td>
-<td><p><a class="reference internal" href="#dormandprince1980" id="id6"><span>[DormandPrince1980]</span></a></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;classical-rk4&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rk4&quot;</span></code></p></td>
+<td><p>Classical fourth-order Runge–Kutta method.</p></td>
+<td><p><a class="reference internal" href="#kutta1901" id="id6"><span>[Kutta1901]</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;classical-rk4&quot;</span></code></p></td>
-<td><p>Classical fourth-order Runge–Kutta scheme.</p></td>
-<td><p><a class="reference internal" href="#kutta1901" id="id7"><span>[Kutta1901]</span></a></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;cash-karp-54&quot;</span></code></p></td>
+<td><p>Cash–Karp embedded 5(4) pair.</p></td>
+<td><p><a class="reference internal" href="#cashkarp1990" id="id7"><span>[CashKarp1990]</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;cash-karp-54&quot;</span></code></p></td>
-<td><p>Cash–Karp embedded 5(4) pair with adaptive control weights.</p></td>
-<td><p><a class="reference internal" href="#cashkarp1990" id="id8"><span>[CashKarp1990]</span></a></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;fehlberg-45&quot;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;fehlberg-45&quot;</span></code></p></td>
 <td><p>Runge–Kutta–Fehlberg embedded 5(4) pair.</p></td>
-<td><p><a class="reference internal" href="#fehlberg1969" id="id9"><span>[Fehlberg1969]</span></a></p></td>
+<td><p><a class="reference internal" href="#fehlberg1969" id="id8"><span>[Fehlberg1969]</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dormand-prince-54&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dopri54&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;rk45&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ode45&quot;</span></code></p></td>
+<td><p>Dormand–Prince embedded 5(4) pair.</p></td>
+<td><p><a class="reference internal" href="#dormandprince1980" id="id9"><span>[DormandPrince1980]</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code></p></td>
+<td><p>Tsitouras embedded 5(4) pair. Default for <code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>.</p></td>
+<td><p><a class="reference internal" href="#tsitouras2011" id="id10"><span>[Tsitouras2011]</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;vern7&quot;</span></code></p></td>
+<td><p>Verner embedded 7(6) pair.</p></td>
+<td><p><a class="reference internal" href="#verner2010" id="id11"><span>[Verner2010]</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;dormand-prince-853&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dop853&quot;</span></code></p></td>
+<td><p>Dormand–Prince 8(5,3) coefficients with a fifth-order embedded
+error estimate.</p></td>
+<td><p><a class="reference internal" href="#hairernorsettwanner1993" id="id12"><span>[HairerNorsettWanner1993]</span></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -346,12 +366,12 @@ Tsitouras 5(4) pair. The <code class="docutils literal notranslate"><span class=
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.algorithms.generic_erk_tableaus.</span></span><span class="sig-name descname"><span class="pre">ERKTableau</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">b_hat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embedded_order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense_prediction_ratio_float16</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense_prediction_ratio_float32</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense_prediction_ratio_float64</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">defaults</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/generic_erk_tableaus.html#ERKTableau"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code></p>
-<p>Coefficient tableau describing an explicit Runge–Kutta scheme.</p>
+<dd><p>Bases: <a class="reference internal" href="butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code></a></p>
+<p>Butcher tableau for an explicit Runge–Kutta method.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
-<dt><code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code></dt><dd><p>Parent class defining <code class="docutils literal notranslate"><span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">b_hat</span></code>, <code class="docutils literal notranslate"><span class="pre">c</span></code>, and <code class="docutils literal notranslate"><span class="pre">order</span></code> fields.</p>
+<dt><a class="reference internal" href="butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code></a></dt><dd><p>Parent class defining <code class="docutils literal notranslate"><span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">b_hat</span></code>, <code class="docutils literal notranslate"><span class="pre">c</span></code>, <code class="docutils literal notranslate"><span class="pre">order</span></code> and <code class="docutils literal notranslate"><span class="pre">embedded_order</span></code>.</p>
 </dd>
 </dl>
 </div>
@@ -369,35 +389,52 @@ Differentialgleichungen einer unabhängigen Veränderlichen.</em> Z. Math. Phys.
 </div>
 <div class="citation" id="ralston1962" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">Ralston1962</a><span class="fn-bracket">]</span></span>
-<p>A. Ralston. “Runge-Kutta methods with minimum error bounds.” <em>Math.
-Comp.</em> 16 (1962).</p>
+<p>A. Ralston. “Runge-Kutta methods with minimum error bounds.”
+<em>Math. Comp.</em> 16, 1962.</p>
 </div>
-<div class="citation" id="bogackishampine1993" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">BogackiShampine1993</a><span class="fn-bracket">]</span></span>
-<p>P. Bogacki and L. F. Shampine. “An efficient Runge-Kutta (4,5)
-pair.” <em>J. Comput. Appl. Math.</em> 46(1), 1993.</p>
+<div class="citation" id="bogackishampine1989" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">BogackiShampine1989</a><span class="fn-bracket">]</span></span>
+<p>P. Bogacki and L. F. Shampine. “A 3(2) pair of
+Runge-Kutta formulas.” <em>Appl. Math. Lett.</em> 2(4), 1989.</p>
 </div>
 <div class="citation" id="dormandprince1980" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">DormandPrince1980</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">DormandPrince1980</a><span class="fn-bracket">]</span></span>
 <p>J. R. Dormand and P. J. Prince. “A family of embedded
 Runge-Kutta formulae.” <em>J. Comput. Appl. Math.</em> 6(1), 1980.</p>
 </div>
 <div class="citation" id="kutta1901" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">Kutta1901</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">Kutta1901</a><span class="fn-bracket">]</span></span>
 <p>W. Kutta. “Beitrag zur näherungsweisen Integration totaler
 Differentialgleichungen.” <em>Zeitschr. Math. Phys.</em> 46, 1901.</p>
 </div>
 <div class="citation" id="cashkarp1990" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">CashKarp1990</a><span class="fn-bracket">]</span></span>
-<p>J. R. Cash and A. H. Karp. “A variable order Runge-Kutta method for
-initial value problems with rapidly varying right-hand sides.” <em>ACM Trans.
-Math. Softw.</em> 16(3), 1990.</p>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">CashKarp1990</a><span class="fn-bracket">]</span></span>
+<p>J. R. Cash and A. H. Karp. “A variable order Runge-Kutta
+method for initial value problems with rapidly varying right-hand sides.”
+<em>ACM Trans. Math. Softw.</em> 16(3), 1990.</p>
 </div>
 <div class="citation" id="fehlberg1969" role="doc-biblioentry">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">Fehlberg1969</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">Fehlberg1969</a><span class="fn-bracket">]</span></span>
 <p>E. Fehlberg. <em>Low-order classical Runge-Kutta formulas with
 stepsize control and their application to some heat transfer problems.</em> NASA
 Technical Report 315, 1969.</p>
+</div>
+<div class="citation" id="tsitouras2011" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">Tsitouras2011</a><span class="fn-bracket">]</span></span>
+<p>Ch. Tsitouras. “Runge-Kutta pairs of order 5(4) satisfying
+only the first column simplifying assumption.” <em>Comput. Math. Appl.</em> 62(2),
+2011.</p>
+</div>
+<div class="citation" id="verner2010" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">Verner2010</a><span class="fn-bracket">]</span></span>
+<p>J. H. Verner. “Numerically optimal Runge-Kutta pairs with
+interpolants.” <em>Numer. Algorithms</em> 53, 2010.</p>
+</div>
+<div class="citation" id="hairernorsettwanner1993" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">HairerNorsettWanner1993</a><span class="fn-bracket">]</span></span>
+<p>E. Hairer, S. P. Nørsett, and G. Wanner.
+<em>Solving Ordinary Differential Equations I: Nonstiff Problems</em> (2nd ed.).
+Springer, 1993.</p>
 </div>
 </div>
 </section>

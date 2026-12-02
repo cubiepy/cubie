@@ -133,11 +133,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -151,6 +155,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/loops.html">Loops</a><ul>
@@ -268,66 +274,84 @@
              
   <section id="adding-algorithms">
 <h1>Adding Algorithms<a class="headerlink" href="#adding-algorithms" title="Link to this heading"></a></h1>
-<p>CuBIE’s algorithm system is designed to make adding new integration
-methods straightforward, from simple tableau entries to entirely new
-algorithm families.</p>
+<p>You can extend cubie with new integration methods either by adding a
+Butcher tableau to an existing algorithm group or by writing a new
+step-function factory.</p>
 <section id="adding-an-erk-tableau">
 <h2>Adding an ERK Tableau<a class="headerlink" href="#adding-an-erk-tableau" title="Link to this heading"></a></h2>
-<p>The simplest case.  Add a new entry to <code class="docutils literal notranslate"><span class="pre">ERK_TABLEAU_REGISTRY</span></code> in
+<p>To add an explicit Runge–Kutta method, register an
+<code class="xref py py-class docutils literal notranslate"><span class="pre">ERKTableau</span></code> in
+<code class="docutils literal notranslate"><span class="pre">ERK_TABLEAU_REGISTRY</span></code> in
 <code class="docutils literal notranslate"><span class="pre">src/cubie/integrators/algorithms/generic_erk_tableaus.py</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ERK_TABLEAU_REGISTRY</span><span class="p">[</span><span class="s2">"my_method_43"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
-    <span class="n">a</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">...</span><span class="p">]),</span>       <span class="c1"># Butcher A matrix (lower-triangular)</span>
-    <span class="n">b</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">...</span><span class="p">]),</span>       <span class="c1"># weights</span>
-    <span class="n">b_hat</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">...</span><span class="p">]),</span>   <span class="c1"># embedded weights (or None if non-adaptive)</span>
-    <span class="n">c</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">...</span><span class="p">]),</span>       <span class="c1"># nodes</span>
-    <span class="n">order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
-    <span class="n">embedded_order</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>        <span class="c1"># order of b_hat</span>
-    <span class="n">name</span><span class="o">=</span><span class="s2">"my_method_43"</span><span class="p">,</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.integrators.algorithms.generic_erk_tableaus</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ERK_TABLEAU_REGISTRY</span><span class="p">,</span>
+    <span class="n">ERKTableau</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">ERK_TABLEAU_REGISTRY</span><span class="p">[</span><span class="s2">"heun_euler_21"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
+    <span class="n">a</span><span class="o">=</span><span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>  <span class="c1"># Butcher A matrix (lower-triangular)</span>
+    <span class="n">b</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span>                <span class="c1"># solution weights</span>
+    <span class="n">b_hat</span><span class="o">=</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>            <span class="c1"># embedded weights (or None if fixed-step)</span>
+    <span class="n">c</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>                <span class="c1"># stage nodes</span>
+    <span class="n">order</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">embedded_order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>            <span class="c1"># order of b_hat (required with b_hat)</span>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>The method is immediately available as
-<code class="docutils literal notranslate"><span class="pre">Solver(system,</span> <span class="pre">algorithm=&quot;my_method_43&quot;)</span></code>.</p>
+<p>Once registered in <code class="docutils literal notranslate"><span class="pre">generic_erk_tableaus.py</span></code>, users can select the
+method with <code class="docutils literal notranslate"><span class="pre">Solver(system,</span> <span class="pre">algorithm=&quot;heun_euler_21&quot;)</span></code>, or pass an
+unregistered tableau with <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;erk&quot;,</span> <span class="pre">tableau=my_tableau</span></code>.</p>
 </section>
 <section id="adding-a-dirk-firk-or-rosenbrock-tableau">
-<h2>Adding a DIRK, FIRK, or Rosenbrock Tableau<a class="headerlink" href="#adding-a-dirk-firk-or-rosenbrock-tableau" title="Link to this heading"></a></h2>
-<p>The process is analogous.  Each family has its own tableau registry and
-dataclass:</p>
+<h2>Adding a DIRK, FIRK or Rosenbrock Tableau<a class="headerlink" href="#adding-a-dirk-firk-or-rosenbrock-tableau" title="Link to this heading"></a></h2>
+<p>You follow the same pattern for the other tableau-driven algorithms,
+adding an entry to the corresponding registry and tableau dataclass:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">DIRK_TABLEAU_REGISTRY</span></code> in <code class="docutils literal notranslate"><span class="pre">generic_dirk_tableaus.py</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">FIRK_TABLEAU_REGISTRY</span></code> in <code class="docutils literal notranslate"><span class="pre">generic_firk_tableaus.py</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ROSENBROCK_TABLEAUS</span></code> in <code class="docutils literal notranslate"><span class="pre">generic_rosenbrockw_tableaus.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DIRK_TABLEAU_REGISTRY</span></code> and <code class="docutils literal notranslate"><span class="pre">DIRKTableau</span></code> in
+<code class="docutils literal notranslate"><span class="pre">generic_dirk_tableaus.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FIRK_TABLEAU_REGISTRY</span></code> and <code class="docutils literal notranslate"><span class="pre">FIRKTableau</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">RadauIIATableau</span></code>) in <code class="docutils literal notranslate"><span class="pre">generic_firk_tableaus.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ROSENBROCK_TABLEAUS</span></code> and <code class="docutils literal notranslate"><span class="pre">RosenbrockTableau</span></code> in
+<code class="docutils literal notranslate"><span class="pre">generic_rosenbrockw_tableaus.py</span></code></p></li>
 </ul>
-<p>FIRK tableaus must also supply a transformation matrix <code class="docutils literal notranslate"><span class="pre">T</span></code> and its
-inverse for the stage-coupled solver.</p>
 </section>
-<section id="adding-a-new-algorithm-family">
-<h2>Adding a New Algorithm Family<a class="headerlink" href="#adding-a-new-algorithm-family" title="Link to this heading"></a></h2>
-<p>For an entirely new algorithm type:</p>
-<ol class="arabic">
-<li><p><strong>Subclass</strong> <code class="docutils literal notranslate"><span class="pre">ODEExplicitStep</span></code> or <code class="docutils literal notranslate"><span class="pre">ODEImplicitStep</span></code> (in
-<code class="docutils literal notranslate"><span class="pre">src/cubie/integrators/algorithms/</span></code>).</p></li>
-<li><p><strong>Implement</strong> <code class="docutils literal notranslate"><span class="pre">build_step()</span></code>, which returns a CUDA device function
-that performs one integration step.</p></li>
-<li><p><strong>Register buffers</strong> via the buffer registry for any working arrays
-the step function needs (see <a class="reference internal" href="buffer_registry.html"><span class="doc">Buffer Registry</span></a>).</p></li>
-<li><p><strong>Register</strong> the new class in <code class="docutils literal notranslate"><span class="pre">_ALGORITHM_REGISTRY</span></code> in
-<code class="docutils literal notranslate"><span class="pre">src/cubie/integrators/algorithms/__init__.py</span></code>.</p></li>
-<li><p><strong>Declare defaults</strong>: pass <code class="docutils literal notranslate"><span class="pre">AlgorithmDefaults</span></code> to the base constructor.</p>
-<p>A tableau’s defaults override the family’s defaults.</p>
-</li>
+<section id="adding-a-new-algorithm-class">
+<h2>Adding a New Algorithm Class<a class="headerlink" href="#adding-a-new-algorithm-class" title="Link to this heading"></a></h2>
+<p>To implement an algorithm that does not fit one of the existing tableau
+factories:</p>
+<ol class="arabic simple">
+<li><p><strong>Subclass</strong> <a class="reference internal" href="../API_reference/integrators/algorithms/ode_explicit_step.html#cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep" title="cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODEExplicitStep</span></code></a>
+or <a class="reference internal" href="../API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep" title="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODEImplicitStep</span></code></a>
+in <code class="docutils literal notranslate"><span class="pre">src/cubie/integrators/algorithms/</span></code>.</p></li>
+<li><p><strong>Implement</strong> <code class="docutils literal notranslate"><span class="pre">build_step()</span></code> to return a
+<a class="reference internal" href="../API_reference/integrators/algorithms/step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache" title="cubie.integrators.algorithms.base_algorithm_step.StepCache"><code class="xref py py-class docutils literal notranslate"><span class="pre">StepCache</span></code></a>
+holding a compiled CUDA device function that advances one integration
+step.</p></li>
+<li><p><strong>Register buffers</strong> in <code class="docutils literal notranslate"><span class="pre">register_buffers()</span></code> through the buffer
+registry for any working arrays your step function needs (see
+<a class="reference internal" href="buffer_registry.html"><span class="doc">Buffer Registry</span></a>).</p></li>
+<li><p><strong>Register</strong> your class in <code class="docutils literal notranslate"><span class="pre">_ALGORITHM_REGISTRY</span></code> in
+<code class="docutils literal notranslate"><span class="pre">src/cubie/integrators/algorithms/__init__.py</span></code> and add any new
+keyword arguments to <code class="docutils literal notranslate"><span class="pre">ALL_ALGORITHM_STEP_PARAMETERS</span></code> in
+<code class="docutils literal notranslate"><span class="pre">base_algorithm_step.py</span></code>.</p></li>
+<li><p><strong>Declare defaults</strong> by implementing <code class="docutils literal notranslate"><span class="pre">family_defaults(cls,</span> <span class="pre">tableau=None)</span></code>
+and passing an
+<a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults" title="cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults"><code class="xref py py-class docutils literal notranslate"><span class="pre">AlgorithmDefaults</span></code></a>
+instance to the base constructor. When you set <code class="docutils literal notranslate"><span class="pre">defaults</span></code> on a
+tableau, cubie overlays them on top of the class defaults.</p></li>
 </ol>
 <section id="implicit-helpers">
 <h3>Implicit Helpers<a class="headerlink" href="#implicit-helpers" title="Link to this heading"></a></h3>
-<p>Implicit algorithms typically need Jacobian–vector products and solver
-infrastructure.  Use <code class="docutils literal notranslate"><span class="pre">build_implicit_helpers()</span></code> to request these from
-the ODE system’s code generator with a role name and a variant name:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">get_solver_helper</span><span class="p">(</span>
-    <span class="s2">"linear_operator"</span><span class="p">,</span> <span class="n">jacobian_at</span><span class="o">=</span><span class="s2">"step"</span>
-<span class="p">)</span>
+<p>When you write an implicit algorithm, you request Jacobian–vector
+products, residuals, preconditioners or direct LU solvers from the ODE
+system. Override <code class="docutils literal notranslate"><span class="pre">build_implicit_helpers()</span></code> and call
+<code class="docutils literal notranslate"><span class="pre">self.compile_settings.get_solver_helper_fn</span></code> with a role name and
+variant keyword arguments:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">get_fn</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">get_solver_helper_fn</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">get_fn</span><span class="p">(</span><span class="s2">"linear_operator"</span><span class="p">,</span> <span class="n">jacobian_at</span><span class="o">=</span><span class="s2">"step"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>A preconditioner is requested by its configured type name.</p>
+<p>Request a preconditioner using <code class="docutils literal notranslate"><span class="pre">self.compile_settings.preconditioner_type</span></code>.</p>
 </section>
 </section>
 </section>

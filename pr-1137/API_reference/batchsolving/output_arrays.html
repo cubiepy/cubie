@@ -133,11 +133,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -151,6 +155,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/loops.html">Loops</a><ul>
@@ -274,69 +280,75 @@
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.batchsolving.arrays.BatchOutputArrays.</span></span><span class="sig-name descname"><span class="pre">OutputArrays</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'numpy.float32'&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream_group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_proportion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_manager</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><span class="pre">MemoryManager</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MemoryManager(totalmem=8589934592</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">registry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream_groups</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">StreamGroups(groups={}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">streams</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{})</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'passive'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_auto_pool</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_manual_pool</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_queued_allocations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_group_chunk_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_usage_clock</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_pending_teardowns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pinned_max_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8589934592</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allocation_granule_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">33554432</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_pinned_lock</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;unlocked</span> <span class="pre">_thread.lock</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_pinned_live_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_pinned_releases</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">deque([])</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_idle_pinned</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_pinned_generation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_device_probe_error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_owner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_runs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sizes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">BatchOutputSizes</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">host</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="output_array_container.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer" title="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer"><span class="pre">OutputArrayContainer</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager" title="cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseArrayManager</span></code></a></p>
-<p>Manage batch integration output arrays between host and device.</p>
-<p>This class manages the allocation, transfer, and synchronization of output
-arrays generated during batch integration operations. It handles state
-trajectories, observables, summary statistics, and per-run status codes.</p>
+<p>Hold host and device output arrays for a batch solver.</p>
+<p>You do not construct <code class="docutils literal notranslate"><span class="pre">OutputArrays</span></code> directly; cubie creates one
+for each solver via <a class="reference internal" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.from_solver" title="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.from_solver"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_solver()</span></code></a> to hold state trajectories,
+observables, summary statistics, per-run status codes, and
+iteration counters.</p>
+<p>After a host solve completes, cubie hands the host output arrays to
+the returned <a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>.
+Those arrays remain intact for as long as you keep that result, so
+cubie will not overwrite data you are still using on a later solve.</p>
+<p>When you run a solve with <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>
+(<code class="docutils literal notranslate"><span class="pre">transfer_outputs=False</span></code>), cubie keeps the outputs on the GPU
+and skips allocating host output buffers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>_sizes</strong> (<em>cubie.outputhandling.output_sizes.BatchOutputSizes</em>) – Size specifications for the output arrays.</p></li>
-<li><p><strong>host</strong> (<a class="reference internal" href="output_array_container.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer" title="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer"><em>cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer</em></a>) – Container for host-side arrays.</p></li>
-<li><p><strong>device</strong> (<a class="reference internal" href="output_array_container.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer" title="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer"><em>cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer</em></a>) – Container for device-side arrays.</p></li>
+<li><p><strong>sizes</strong> – Expected shapes for the output arrays.</p></li>
+<li><p><strong>host</strong> (<a class="reference internal" href="output_array_container.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer" title="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer"><em>cubie.batchsolving.arrays.BatchOutputArrays.OutputArrayContainer</em></a>) – Container holding host-side output array slots.</p></li>
+<li><p><strong>precision</strong> – Floating-point dtype used for floating-point output arrays.</p></li>
+<li><p><strong>chunks</strong> – Number of chunks along the run axis.</p></li>
+<li><p><strong>stream_group</strong> – Stream group name used for CUDA allocation and transfers.</p></li>
+<li><p><strong>memory_proportion</strong> – Fraction of available GPU memory reserved for this manager, or
+<code class="docutils literal notranslate"><span class="pre">None</span></code> to use the memory manager’s default.</p></li>
+<li><p><strong>memory_manager</strong> – Memory manager used to allocate GPU buffers and streams.</p></li>
+<li><p><strong>memory_owner</strong> – Owner object grouping memory registrations for eviction, or
+<code class="docutils literal notranslate"><span class="pre">None</span></code> to register under this manager.</p></li>
+<li><p><strong>num_runs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Total number of integration runs in the batch.</p></li>
 </ul>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>This class is initialized with a BatchOutputSizes instance (which is drawn
-from a solver instance using the from_solver factory method), which sets
-the allowable 3D array sizes from the ODE system’s data and run settings.
-Once initialized, the object can be updated with a solver instance to
-update the expected sizes, check the cache, and allocate if required.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._after_allocation">
 <span class="sig-name descname"><span class="pre">_after_allocation</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays._after_allocation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._after_allocation" title="Link to this definition"></a></dt>
-<dd><p>Back the host outputs once the run is known to transfer.</p>
+<dd><p>Prepare host output buffers when the solve transfers.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._ensure_host_arrays">
 <span class="sig-name descname"><span class="pre">_ensure_host_arrays</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays._ensure_host_arrays"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._ensure_host_arrays" title="Link to this definition"></a></dt>
-<dd><p>Give every output a host buffer the transfer can land in.</p>
-<p>A buffer is kept when it has the sized shape and dtype and a
-backing the run partition accepts: pinned only unchunked,
-pageable only when the policy would not pin it, memmap always.
-A new pinned buffer is zeroed only for an output no transfer
-writes.</p>
+<dd><p>Ensure every output slot has a host buffer for transfers.</p>
+<p>Cubie keeps an existing buffer when its shape, dtype, and
+backing fit the run partition (pinned only when unchunked,
+pageable only when the policy does not pin it, memmap always).
+Cubie zeroes a new pinned buffer only for outputs that the
+kernel does not write.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._host_fits">
 <span class="sig-name descname"><span class="pre">_host_fits</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">slot</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray" title="cubie.batchsolving.arrays.BaseArrayManager.ManagedArray"><span class="pre">ManagedArray</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays._host_fits"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._host_fits" title="Link to this definition"></a></dt>
-<dd><p>Whether the slot’s host array has the sized shape and dtype.</p>
+<dd><p>Return whether <code class="docutils literal notranslate"><span class="pre">slot</span></code> has the expected shape and dtype.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._request_shape">
 <span class="sig-name descname"><span class="pre">_request_shape</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays._request_shape"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._request_shape" title="Link to this definition"></a></dt>
-<dd><p>Device shape of <code class="docutils literal notranslate"><span class="pre">label</span></code> from the sizes, never a host array.</p>
+<dd><p>Return the configured device shape for <code class="docutils literal notranslate"><span class="pre">label</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._stage_array">
 <span class="sig-name descname"><span class="pre">_stage_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">array_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device_array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">host_array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays._stage_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._stage_array" title="Link to this definition"></a></dt>
 <dd><p>Stage one device output through pooled pinned buffers.</p>
-<p>The host target may be a strided view (a chunk slice or a
-memmap), so completed blocks are written through strided
-assignment; flattening such a view would silently copy it and
-discard the writeback. Blocks come from <code class="xref py py-func docutils literal notranslate"><span class="pre">staging_blocks()</span></code>,
-and the buffer is trimmed to the host block’s shape because the
-device array can carry extra run-axis padding on the final
-chunk. Each block is handed to the writeback watcher with its
-own event: the watcher copies it to the host target and
-releases the buffer as soon as its transfer lands, so this
-method never blocks on the stream and the drain of one chunk
-overlaps the next chunk’s kernel.</p>
+<p>Because the host target may be a strided view (a chunk slice or
+a memmap), cubie writes completed blocks through strided
+assignment rather than flattening. Cubie iterates over block
+pairs from <code class="docutils literal notranslate"><span class="pre">staging_blocks</span></code> and submits each block with its
+CUDA event to the writeback watcher, which trims any extra
+run-axis padding, copies the data to the host target, and
+releases the buffer once the transfer completes.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -353,68 +365,72 @@ overlaps the next chunk’s kernel.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_iteration_counters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_iteration_counters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_iteration_counters" title="Link to this definition"></a></dt>
-<dd><p>Device iteration counters output array.</p>
+<dd><p>Return the device iteration counter array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_observable_summaries">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_observable_summaries</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_observable_summaries" title="Link to this definition"></a></dt>
-<dd><p>Device observable summary output array.</p>
+<dd><p>Return the device observable summary array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_observables" title="Link to this definition"></a></dt>
-<dd><p>Device observables output array.</p>
+<dd><p>Return the device observables array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_state">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_state" title="Link to this definition"></a></dt>
-<dd><p>Device state output array.</p>
+<dd><p>Return the device state trajectory array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_state_summaries">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_state_summaries</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_state_summaries" title="Link to this definition"></a></dt>
-<dd><p>Device state summary output array.</p>
+<dd><p>Return the device state summary array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_status_codes">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_status_codes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_status_codes" title="Link to this definition"></a></dt>
-<dd><p>Device status code output array.</p>
+<dd><p>Return the device status code array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.finalise">
 <span class="sig-name descname"><span class="pre">finalise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chunk_index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays.finalise"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.finalise" title="Link to this definition"></a></dt>
-<dd><p>Queue device-to-host transfers for a chunk.</p>
+<dd><p>Copy active device outputs for a chunk back to the host.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>chunk_index</strong> – Indices for the chunk being finalized.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>chunk_index</strong> – Zero-based index of the chunk that finished on the device.</p></li>
+<li><p><strong>stream</strong> – CUDA stream for the transfers, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to use this
+manager’s stream.</p></li>
+</ul>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Host slices are made contiguous before transfer to ensure
-compatible strides with device arrays. For chunked mode, data
-is transferred to pooled pinned buffers and submitted to the
-watcher thread for async writeback. For non-chunked mode,
-the writeback call is made immediately (but will happen
-asynchronously).</p>
+<p>On chunk 0, cubie ensures host output buffers exist before
+copying. Cubie transfers only the outputs active for the
+current solve; when cubie splits a batch into chunks, cubie
+writes the slice for <code class="docutils literal notranslate"><span class="pre">chunk_index</span></code> along the run axis.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.from_solver">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_solver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">solver_instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel"><span class="pre">BatchSolverKernel</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays" title="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays"><span class="pre">OutputArrays</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays.from_solver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.from_solver" title="Link to this definition"></a></dt>
-<dd><p>Create an OutputArrays instance from a solver.</p>
-<p>Does not allocate arrays, just sets up size specifications.</p>
+<dd><p>Create an <code class="docutils literal notranslate"><span class="pre">OutputArrays</span></code> manager configured from a solver.</p>
+<p>Cubie reads the expected output array shapes from
+<code class="docutils literal notranslate"><span class="pre">solver_instance</span></code> without allocating GPU buffers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>solver_instance</strong> – The solver instance to extract configuration from.</p>
+<dd class="field-odd"><p><strong>solver_instance</strong> – Solver kernel providing output sizes, precision, and memory
+settings.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A new OutputArrays instance configured for the solver.</p>
+<dd class="field-even"><p>New output array manager configured for <code class="docutils literal notranslate"><span class="pre">solver_instance</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays" title="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays">OutputArrays</a></p>
@@ -430,33 +446,33 @@ asynchronously).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.initialise">
 <span class="sig-name descname"><span class="pre">initialise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chunk_index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays.initialise"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.initialise" title="Link to this definition"></a></dt>
-<dd><p>Initialize device arrays before kernel execution.</p>
+<dd><p>Prepare device output arrays before a chunk (no-op).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>chunk_index</strong> – Indices for the chunk being initialized.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>chunk_index</strong> – Zero-based index of the chunk about to run on the device.</p></li>
+<li><p><strong>stream</strong> – CUDA stream associated with the chunk, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>No initialization to zeros is needed unless chunk calculations in time
-leave a dangling sample at the end, which is possible but not expected.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.iteration_counters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">iteration_counters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.iteration_counters" title="Link to this definition"></a></dt>
-<dd><p>Host iteration counters output array.</p>
+<dd><p>Return the host iteration counter array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.observable_summaries">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">observable_summaries</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.observable_summaries" title="Link to this definition"></a></dt>
-<dd><p>Host observable summary output array.</p>
+<dd><p>Return the host observable summary array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.observables" title="Link to this definition"></a></dt>
-<dd><p>Host observables output array.</p>
+<dd><p>Return the host observables array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -468,30 +484,33 @@ leave a dangling sample at the end, which is possible but not expected.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.state">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.state" title="Link to this definition"></a></dt>
-<dd><p>Host state output array.</p>
+<dd><p>Return the host state trajectory array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.state_summaries">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">state_summaries</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.state_summaries" title="Link to this definition"></a></dt>
-<dd><p>Host state summary output array.</p>
+<dd><p>Return the host state summary array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.status_codes">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">status_codes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">FakeCUDAArray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.status_codes" title="Link to this definition"></a></dt>
-<dd><p>Host status code output array.</p>
+<dd><p>Return the host status code array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.update">
 <span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">solver_instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel"><span class="pre">BatchSolverKernel</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">transfer_outputs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.update" title="Link to this definition"></a></dt>
-<dd><p>Size the device outputs for a run and queue their allocation.</p>
+<dd><p>Size device outputs for a solve and queue GPU allocation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>solver_instance</strong> – The solver instance providing configuration and sizing information.</p></li>
-<li><p><strong>transfer_outputs</strong> – Whether the run copies its outputs to host buffers.</p></li>
+<li><p><strong>solver_instance</strong> – Solver kernel providing compile flags, sizes, precision,
+and run count.</p></li>
+<li><p><strong>transfer_outputs</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie prepares host buffers and copies
+active outputs back after the solve. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie
+leaves outputs on the GPU without allocating host buffers.</p></li>
 </ul>
 </dd>
 </dl>
@@ -500,14 +519,15 @@ leave a dangling sample at the end, which is possible but not expected.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.update_from_solver">
 <span class="sig-name descname"><span class="pre">update_from_solver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">solver_instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel"><span class="pre">BatchSolverKernel</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays.update_from_solver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.update_from_solver" title="Link to this definition"></a></dt>
-<dd><p>Refresh sizes and precision from the solver.</p>
+<dd><p>Refresh expected shapes, precision, and run count.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>solver_instance</strong> – The solver instance to update from.</p>
+<dd class="field-odd"><p><strong>solver_instance</strong> – Solver kernel providing updated configuration.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when the sizes changed and every device output is
-queued for reallocation, <code class="docutils literal notranslate"><span class="pre">None</span></code> when they are unchanged.</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when sizes changed and cubie queued every device
+output for reallocation, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when sizes were
+unchanged.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a> or None</p>
@@ -518,14 +538,16 @@ queued for reallocation, <code class="docutils literal notranslate"><span class=
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.wait_pending">
 <span class="sig-name descname"><span class="pre">wait_pending</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BatchOutputArrays.html#OutputArrays.wait_pending"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.wait_pending" title="Link to this definition"></a></dt>
-<dd><p>Wait for all pending async writebacks to complete.</p>
+<dd><p>Wait for pending background host output copies to finish.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>timeout</strong> – Maximum seconds to wait. None waits indefinitely.</p>
+<dd class="field-odd"><p><strong>timeout</strong> – Maximum seconds to wait, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to wait indefinitely.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Only applies to chunked mode with watcher-based writebacks.</p>
+<p>Cubie waits only for background host copies here. If you also
+want to wait for direct GPU stream copies, you should
+synchronise the CUDA stream separately.</p>
 </dd></dl>
 
 </dd></dl>
