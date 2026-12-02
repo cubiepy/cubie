@@ -3,26 +3,24 @@ DIRKStep
 
 .. currentmodule:: cubie.integrators.algorithms
 
-:class:`DIRKStep` provides a diagonally implicit Runge--Kutta integrator that
-solves stage systems with the cached Newton--Krylov helpers supplied by
-:mod:`cubie.integrators.matrix_free_solvers`. The factory consumes
-:class:`~cubie.integrators.algorithms.generic_dirk.DIRKTableau` instances,
-supporting L-stable SDIRK and ESDIRK methods for stiff problems while
-preserving adaptive error control through embedded weights.
+With :class:`DIRKStep`, cubie builds a diagonally implicit
+Runge--Kutta step function for any
+:class:`~cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau`,
+solving each implicit stage with the Newton and linear solvers in
+:mod:`cubie.integrators.matrix_free_solvers`.
 
 Defaults
 --------
 
-When you select ``algorithm="dirk"``, cubie integrates with the
-``l_stable_dirk_3`` tableau (L-stable, stiffly accurate, three stages,
-order 3). That tableau has no embedded error estimate, so cubie runs it
-with fixed-step control by default; when you choose a DIRK tableau that
-provides an error estimate, cubie uses adaptive PI control (step-size
-growth clamped to 0.2–10.0×). Cubie runs one Newton–Krylov solve per
-stage using the shared defaults listed in :ref:`algorithm-defaults`.
-Cubie also runs the implicit-midpoint, SDIRK, ESDIRK, and ELDIRK methods
-on the :doc:`DIRK tableau registry <generic_dirk_tableaus>` page through
-this class.
+When you pass ``algorithm="dirk"``, cubie uses the ``l_stable_dirk_3``
+tableau (L-stable, stiffly accurate, three stages, order 3). Because
+that tableau has no embedded error estimate, cubie runs it with fixed
+steps by default. When you select a DIRK tableau that has an embedded
+error estimate, cubie uses an order-dependent PI controller by default
+(``safety=0.9``, step-size ratio clamped to 0.2--10.0) with
+``attempt_dense_prediction=False``. Cubie solves each implicit stage with the solver defaults listed in
+:ref:`algorithm-defaults`. Cubie uses this step class for every method
+on the :doc:`DIRK tableau registry <generic_dirk_tableaus>` page.
 
 .. autoclass:: DIRKStep
     :members:

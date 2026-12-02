@@ -2,8 +2,10 @@ Solver Options
 ==============
 
 Pass any option on this page as a keyword argument to
-:func:`~cubie.solve_ivp`, to :class:`~cubie.Solver`, or to
-:meth:`~cubie.Solver.solve` or :meth:`~cubie.Solver.update`. A solver
+:func:`~cubie.batchsolving.solver.solve_ivp`, to
+:class:`~cubie.batchsolving.solver.Solver`, or to
+:meth:`~cubie.batchsolving.solver.Solver.solve` or
+:meth:`~cubie.batchsolving.solver.Solver.update`. A solver
 keeps the options you give it for later solves. If you leave an option
 out, or pass ``None``, cubie uses its default, and if you misspell an
 option, cubie raises ``KeyError``.
@@ -16,7 +18,8 @@ treats each key as a keyword argument.
 Arguments of one solve
 ----------------------
 
-:meth:`~cubie.Solver.solve` and :func:`~cubie.solve_ivp` also take the
+:meth:`~cubie.batchsolving.solver.Solver.solve` and
+:func:`~cubie.batchsolving.solver.solve_ivp` also take the
 arguments below. Give them to each solve that needs them, because the
 solver doesn't keep them for later solves.
 
@@ -76,12 +79,12 @@ Choosing the algorithm
 
     - Default: ``"tsit5"``
 
-**tableau** — the Butcher tableau for a general algorithm name.
-    If you select an algorithm with ``erk``, ``dirk``, ``firk`` or
-    ``rosenbrock``, you can pass a matching tableau here to use it in
-    place of the default tableau.
+**tableau** — the Butcher tableau for a bare algorithm group name.
+    When you select an algorithm with ``"erk"``, ``"dirk"``, ``"firk"``
+    or ``"rosenbrock"``, you can pass a matching tableau here to use it
+    in place of that group's default tableau.
 
-    - Default: the default tableau for that algorithm group
+    - Default: the default tableau for the chosen algorithm group
 
 Controlling accuracy
 --------------------
@@ -155,9 +158,8 @@ Tuning the step controller
       with per-tableau overrides noted in
       :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`)
 
-Cubie sets its own defaults for the options below for each group of
-algorithms, so you can usually leave them alone unless you are tuning a
-specific problem.
+Cubie tunes the options below for each algorithm, so you rarely need to
+change them.
 
 **min_step_shrink** / **max_step_growth** — bounds on how much cubie changes the step size from one step to the next.
 
@@ -254,7 +256,8 @@ Newton options:
     Cubie ignores this option for tableaus that can't support the
     prediction.
 
-    - Default: ``True``, or ``False`` for adaptive DIRK tableaus
+    - Default: ``True``, or ``False`` for DIRK tableaus with an error
+      estimate
 
 Linear solver options:
 

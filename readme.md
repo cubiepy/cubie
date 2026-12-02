@@ -71,8 +71,8 @@ tearing before Cubie generates solver code.
       `radau_iia_9`, `firk_gauss_legendre_2` and `firk_gauss_legendre_4`.
     - Rosenbrock and Rosenbrock-W: choose from 37 methods, including `rosenbrock23`,
       `ros3p`, `rodas4`, `rodas4p`, `rodas5p`, `rodas6p` and the
-      `ros34pw` family.
-- You can use MATLAB and SciPy names such as `ode45`, `ode23s` or `Radau`,
+      `ros34pw` methods.
+- You can pass MATLAB and SciPy names such as `ode45`, `ode23s` or `Radau`,
   and Cubie picks the matching method. Read the
   [algorithm guide](https://cubiepy.github.io/cubie/main/user_guide/algorithms_and_tuning/choosing_algorithms.html)
   for help choosing one.

@@ -1,29 +1,25 @@
 GenericRosenbrockWStep
-=====================
+======================
 
 .. currentmodule:: cubie.integrators.algorithms
 
-:class:`GenericRosenbrockWStep` provides a linearly implicit Rosenbrock-W
-integrator that requires only one Jacobian factorisation per step. The factory
-consumes
-:class:`~cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau`
-instances and couples user-supplied device callbacks with matrix-free linear
-solves from :mod:`cubie.integrators.matrix_free_solvers`.
+With :class:`GenericRosenbrockWStep`, cubie builds a linearly implicit
+Rosenbrock-W step function for any
+:class:`~cubie.integrators.algorithms.generic_rosenbrockw_tableaus.RosenbrockTableau`,
+solving one linear system per stage with the linear solvers in
+:mod:`cubie.integrators.matrix_free_solvers`.
 
 Defaults
 --------
 
-``algorithm="rosenbrock"`` integrates with the ``ros3p`` tableau
-(three stages, order 3, with an embedded error estimate) under
-Gustafsson predictive control (step-size growth clamped to
-0.2–8.0×). Rosenbrock-W methods are linearly implicit —
-each stage performs one linear solve rather than a Newton
-iteration — so of the solver settings in
-:ref:`algorithm-defaults` only the Krylov and preconditioner
-defaults apply; the ``newton_*`` parameters do not. Named schemes
-are listed on the
-:doc:`Rosenbrock tableau registry <generic_rosenbrock_tableaus>`
-page.
+When you pass ``algorithm="rosenbrock"``, cubie uses the ``ros3p``
+tableau (three stages, order 3(2)) under Gustafsson predictive control
+(step-size ratio clamped to 0.2--8.0). With a Rosenbrock-W method,
+cubie solves one linear system per stage instead of running Newton
+iterations. Only the linear-solver and preconditioner defaults in
+:ref:`algorithm-defaults` apply, and cubie ignores ``newton_*``
+options. Cubie uses this step class for every method on the
+:doc:`Rosenbrock tableau registry <generic_rosenbrock_tableaus>` page.
 
 .. autoclass:: GenericRosenbrockWStep
     :members:
