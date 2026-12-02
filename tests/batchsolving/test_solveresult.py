@@ -15,6 +15,7 @@ from cubie.batchsolving.solveresult import (
     _failure_remedies,
 )
 from cubie.memory import MemoryManager
+from cubie.odesystems.symbolic import SymbolicODE
 from cubie.result_codes import CUBIE_RESULT_CODES
 
 Array = np.ndarray
@@ -715,7 +716,7 @@ class TestSummaryOnlyRegression:
         assert np.all(per_summary["max"] >= per_summary["min"])
 
     def test_summary_only_solve_as_pandas(self, solved_summary_only_solver):
-        """Return an empty time-domain frame and full summaries frame."""
+        """Return an empty time frame and populated summaries frame."""
         result = SolveResult.from_solver(solved_summary_only_solver)
         pandas_dict = result.as_pandas
         n_runs = solved_summary_only_solver.num_runs
@@ -917,24 +918,67 @@ def test_default_result_as_pandas_returns_empty_dataframes():
     assert pandas_dict["summaries"].empty
 
 
-def test_per_summary_legend_falls_back_to_summaries_legend():
-    """Derive summary_legend from summaries_legend if spec is absent."""
+def test_per_summary_legend_copies_summarised_variable_legend():
+    """Copy summarised_variable_legend into per_summary_arrays."""
     summaries = np.arange(24, dtype=np.float32).reshape(2, 4, 3)
     result = SolveResult(
         state_summaries=summaries,
-        summaries_legend={
-            0: "x1 mean",
-            1: "x1 max",
-            2: "o0 mean",
-            3: "o0 max",
-        },
+        time_domain_legend={0: "x0 [mV]"},
+        summarised_variable_legend={0: "x1 [mV]", 1: "o0 [nA]"},
         singlevar_summary_legend={0: "mean", 1: "max"},
         active_outputs=ActiveOutputs(state_summaries=True),
     )
     per_summary = result.per_summary_arrays
-    assert per_summary["summary_legend"] == {0: "x1", 1: "o0"}
+    assert per_summary["summary_legend"] == {0: "x1 [mV]", 1: "o0 [nA]"}
+    assert per_summary["summary_legend"] is not (
+        result.summarised_variable_legend
+    )
     assert per_summary["mean"].shape == (2, 2, 3)
     assert per_summary["max"].shape == (2, 2, 3)
+    assert SolveResult().summarised_variable_legend == {}
+
+
+def test_per_summary_legend_preserves_variable_units(precision):
+    """Preserve variable units in per_summary_arrays legends."""
+    ode = SymbolicODE.create(
+        dxdt=["dv = -k * v", "dx = -x", "i_out = k * v"],
+        states={"v": 1.0, "x": 0.5},
+        parameters={"k": 0.5},
+        observables=["i_out"],
+        state_units={"v": "mV"},
+        observable_units={"i_out": "nA"},
+        precision=precision,
+    )
+    with Solver(
+        ode,
+        algorithm="euler",
+        dt=0.01,
+        output_types=["mean", "dxdt_max"],
+        sample_summaries_every=0.01,
+        stream_group="summary_units",
+    ) as unit_solver:
+        result = unit_solver.solve(
+            initial_values={"v": [1.0, 2.0], "x": [0.5, 0.5]},
+            parameters={"k": [0.5, 1.0]},
+            duration=0.05,
+            grid_type="verbatim",
+        )
+        try:
+            expected_legend = {0: "v [mV]", 1: "x", 2: "i_out [nA]"}
+            assert result.time_domain_legend == {}
+            assert result.summarised_variable_legend == expected_legend
+            assert result.summaries_legend[1] == "v [mV]*s^-1 dxdt_max"
+            per_summary = result.per_summary_arrays
+            assert per_summary["summary_legend"] == expected_legend
+            assert (
+                result.as_numpy_per_summary["summary_legend"]
+                == expected_legend
+            )
+            var_axis = result._stride_order.index("variable")
+            assert per_summary["mean"].shape[var_axis] == 3
+            assert per_summary["dxdt_max"].shape[var_axis] == 3
+        finally:
+            result.close()
 
 
 def test_per_summary_legend_matches_summarised_variables(
@@ -973,7 +1017,7 @@ def test_per_summary_legend_matches_summarised_variables(
 def test_solve_with_negative_t0(
     solver_mutable, batch_input_arrays, driver_settings
 ):
-    """Solve a batch starting at a negative t0 and record shifted times."""
+    """Solve starting at negative t0 and record shifted sample times."""
     y0, params = batch_input_arrays
     t0 = -1.5
     duration = 0.1

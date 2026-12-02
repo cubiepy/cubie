@@ -268,6 +268,8 @@ class SolveResult:
         Mapping from time-domain indices to labels.
     summaries_legend
         Mapping from summary indices to labels.
+    summarised_variable_legend
+        Mapping from summarised variable indices to labels with units.
     parameter_legend
         Mapping from parameter array indices to labels: each swept
         parameter's name, with its unit in brackets unless it is
@@ -327,6 +329,10 @@ class SolveResult:
         validator=attrsval_optional(attrsval_instance_of(dict)),
     )
     summaries_legend: Optional[dict[int, str]] = field(
+        default=attrsFactory(dict),
+        validator=attrsval_optional(attrsval_instance_of(dict)),
+    )
+    summarised_variable_legend: Optional[dict[int, str]] = field(
         default=attrsFactory(dict),
         validator=attrsval_optional(attrsval_instance_of(dict)),
     )
@@ -410,6 +416,9 @@ class SolveResult:
             iteration_counters=outputs.iteration_counters,
             time_domain_legend=cls.time_domain_legend_from_solver(solver),
             summaries_legend=cls.summary_legend_from_solver(solver),
+            summarised_variable_legend=(
+                cls.summarised_variable_legend_from_solver(solver)
+            ),
             parameter_legend=solver.parameter_legend,
             fixed_parameter_values=solver.fixed_parameter_values,
             solve_settings=solver.solve_info,
@@ -683,8 +692,8 @@ class SolveResult:
         # Resolve time index once (use first run's time for multi-run)
         time_index = None
         if any_time_domain and self.time is not None and self.time.size > 0:
-            # time is (n_saves, n_runs); every run shares the save
-            # schedule, so the first run's samples index the frame.
+            # Every run shares the save schedule, so take the first
+            # run's time column to index the frame.
             time_index = np_array(self.time[:, 0], copy=True, subok=False)
 
         for run in range(n_runs):
@@ -702,7 +711,7 @@ class SolveResult:
                 )
                 df = pd.DataFrame(singlerun_array, columns=time_headings)
 
-                # Create MultiIndex columns with run number as first level
+                # Build MultiIndex columns with run as the first level
                 df.columns = pd.MultiIndex.from_product(
                     [[f"run_{run}"], df.columns]
                 )
@@ -817,41 +826,6 @@ class SolveResult:
 
         return arrays
 
-    def _summarised_variable_legend(
-        self, indices_per_var: int
-    ) -> dict[int, str]:
-        """Return the variable legend for per-summary arrays."""
-        if self.solve_settings is not None:
-            labels = []
-            if (
-                self._active_outputs.state_summaries
-                and self.solve_settings.summarised_states
-            ):
-                labels.extend(self.solve_settings.summarised_states)
-            if (
-                self._active_outputs.observable_summaries
-                and self.solve_settings.summarised_observables
-            ):
-                labels.extend(self.solve_settings.summarised_observables)
-            if labels:
-                return dict(enumerate(labels))
-
-        if not self.summaries_legend or not self._singlevar_summary_legend:
-            return {}
-
-        first_offset, first_metric = next(
-            iter(self._singlevar_summary_legend.items())
-        )
-        suffix = f" {first_metric}"
-        legend = {}
-        for var_idx, legend_idx in enumerate(
-            range(first_offset, len(self.summaries_legend), indices_per_var)
-        ):
-            entry = self.summaries_legend.get(legend_idx)
-            if entry is not None:
-                legend[var_idx] = entry.removesuffix(suffix)
-        return legend
-
     @property
     def per_summary_arrays(self) -> dict[str, Any]:
         """Split summaries_array into separate arrays by summary metric.
@@ -861,7 +835,7 @@ class SolveResult:
         dict[str, Any]
             Mapping from each summary metric name to its NumPy array,
             plus ``"summary_legend"`` mapping each variable index to its
-            summarised variable label.
+            summarised variable label with units.
         """
         if (
             self._active_outputs.state_summaries is False
@@ -873,7 +847,11 @@ class SolveResult:
 
         singlevar_legend = self._singlevar_summary_legend
         indices_per_var = np_amax([k for k in singlevar_legend.keys()]) + 1
-        variable_legend = self._summarised_variable_legend(indices_per_var)
+        variable_legend = (
+            self.summarised_variable_legend.copy()
+            if self.summarised_variable_legend is not None
+            else {}
+        )
         per_summary_arrays = {}
 
         for offset, label in singlevar_legend.items():
@@ -955,6 +933,25 @@ class SolveResult:
     def summary_legend_from_solver(solver: "Solver") -> dict[int, str]:
         """Return a copy of the kernel build's summaries legend."""
         return dict(solver.kernel.summaries_legend)
+
+    @staticmethod
+    def summarised_variable_legend_from_solver(
+        solver: "Solver",
+    ) -> dict[int, str]:
+        """Return a copy of the build's summarised-variable legend.
+
+        Parameters
+        ----------
+        solver
+            Solver holding the compiled kernel build.
+
+        Returns
+        -------
+        dict[int, str]
+            Mapping from summarised variable indices to labels with
+            units.
+        """
+        return dict(solver.kernel.summarised_variable_legend)
 
     @staticmethod
     def time_domain_legend_from_solver(solver: "Solver") -> dict[int, str]:
