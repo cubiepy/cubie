@@ -1708,8 +1708,9 @@ def generate_lu_prepare_blocks_code(
             )
             exprs.extend(block_exprs)
         description = (
-            "Factorises beta*M - gamma*h*d_k*J(state) for each\n"
-            "    distinct nonzero tableau diagonal d_k."
+            "Factorises beta*M - gamma*h*d_k*J(state) for each distinct\n"
+            "    nonzero tableau diagonal d_k, or beta*M - gamma*h*J(state)\n"
+            "    as one block when the tableau diagonal is all zero."
         )
     else:
         real_values, pair_values, _, _ = block_eigenstructure(
