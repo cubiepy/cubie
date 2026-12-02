@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.19.2](https://github.com/cubiepy/cubie/compare/v0.19.1...v0.19.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** lxml pinned to 6.2.0 (as 6.21 has no Windows wheel) ([#1134](https://github.com/cubiepy/cubie/issues/1134)) ([93ac8c5](https://github.com/cubiepy/cubie/commit/93ac8c5064275d0fc7fae9a64b6fe4dc01ff681a))
+* solver launches pass the run count as a NumPy int64 ([#1120](https://github.com/cubiepy/cubie/issues/1120)) ([ac39ef4](https://github.com/cubiepy/cubie/commit/ac39ef400405c9d23ea75f4f99d75580e856cd4f))
+
+
+### Documentation
+
+* **agents:** every docstring, public or private, uses numpydoc structure ([#1122](https://github.com/cubiepy/cubie/issues/1122)) ([7f74f3f](https://github.com/cubiepy/cubie/commit/7f74f3f8209d35495ec3208bde8721653b26679e))
+* **batchsolving/arrays:** input/output array lifetimes documented on arrays.rst and array-manager init docstrings fixed ([#1136](https://github.com/cubiepy/cubie/issues/1136)) ([0429e68](https://github.com/cubiepy/cubie/commit/0429e683bc793c14e8edb7a4fc94a89394476114))
+* **batchsolving:** solver, input, memory, caching and timing guides rewritten with runnable examples and missing batchsolving API pages ([#1137](https://github.com/cubiepy/cubie/issues/1137)) ([ca5231d](https://github.com/cubiepy/cubie/commit/ca5231def32d539de3215db5924fe5f1d3a47da9))
+* cubie logo and icon added to the docs tab and readme title ([#1127](https://github.com/cubiepy/cubie/issues/1127)) ([ee72c34](https://github.com/cubiepy/cubie/commit/ee72c34b3cd300460c5fe0cce39f558928758739))
+* **integrators/algorithms:** algorithm, stiff-system and developer guides rewritten and step and tableau API pages added ([#1141](https://github.com/cubiepy/cubie/issues/1141)) ([dd609df](https://github.com/cubiepy/cubie/commit/dd609dfd9ad479976c20c3c70517cc87bf5ba8d8))
+* **integrators:** IntegratorReturnCodes replaced by CUBIE_RESULT_CODES and API pages added for top-level integrator modules ([#1139](https://github.com/cubiepy/cubie/issues/1139)) ([14231ef](https://github.com/cubiepy/cubie/commit/14231efc6751679883b9f11b1d1a7494ff70b86b))
+* November 2026 updates for tsit5 defaults, combinatorial grids, Hairer starting steps and active VRAM limits ([#1138](https://github.com/cubiepy/cubie/issues/1138)) ([6db8cf8](https://github.com/cubiepy/cubie/commit/6db8cf8e222e67cff39feb1b5aa5cf1775df1081))
+* readme speedup plot shows the latest cubie_vs_cpu measurements ([#1117](https://github.com/cubiepy/cubie/issues/1117)) ([36be5ac](https://github.com/cubiepy/cubie/commit/36be5accd1e2c9a1e51b16298b401b1d047f6d8d))
+* Rosenbrock-W LU factors, LU pivot order and automatic launch choice match the code ([#1125](https://github.com/cubiepy/cubie/issues/1125)) ([ec5b387](https://github.com/cubiepy/cubie/commit/ec5b38739ae965c5bc0003d3e9768ff4dcdbdfb4))
+* summarymetrics guides, API pages, docstrings and AGENTS.md match current style and code ([#1133](https://github.com/cubiepy/cubie/issues/1133)) ([1646166](https://github.com/cubiepy/cubie/commit/164616651d99d882adf7bf9151de516de8a1570f))
+* wording errors lost in between commits ([#1121](https://github.com/cubiepy/cubie/issues/1121)) ([43285f2](https://github.com/cubiepy/cubie/commit/43285f2611b14ea6b2da4d1da89eddfa323654f5))
+
 ## [0.19.1](https://github.com/cubiepy/cubie/compare/v0.19.0...v0.19.1) (2026-11-20)
 
 
