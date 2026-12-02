@@ -312,8 +312,9 @@ whether outputs are saved regularly or only at the end).</p></li>
 <section id="cache-settings">
 <h2>Cache Settings<a class="headerlink" href="#cache-settings" title="Link to this heading"></a></h2>
 <p>You can configure the compiled-kernel cache with keyword arguments on
-<code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>, <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>, or
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code>:</p>
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>,
+<a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>, or
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>:</p>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">cache_enabled=True</span></code> (default)</dt><dd><p>Load compiled kernels from the disk cache and save new ones to it.
 Set <code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code> to compile without reading or writing the
@@ -345,9 +346,10 @@ the environment and defaults to <code class="docutils literal notranslate"><span
 </section>
 <section id="clearing-caches">
 <h2>Clearing Caches<a class="headerlink" href="#clearing-caches" title="Link to this heading"></a></h2>
-<p>Delete the <code class="docutils literal notranslate"><span class="pre">generated/</span></code> directory (or your custom cache directory) to
-clear cached generated files and compiled kernels. To bypass the kernel
-cache for a single solver without deleting files, pass
+<p>You can clear both caches by deleting the <code class="docutils literal notranslate"><span class="pre">generated/</span></code> directory (or
+your custom cache directory), which holds the generated source files and,
+in its <code class="docutils literal notranslate"><span class="pre">CUDA_cache_*</span></code> subdirectories, the compiled kernels. If you want
+to skip the kernel cache for a single solver without deleting files, pass
 <code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code>.</p>
 </section>
 </section>

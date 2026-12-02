@@ -131,13 +131,18 @@ together, and how cubie fills in the ones you leave out.
 
     - Defaults: ``dt_min=1e-9``, ``dt_max=1.0``
 
-**starting_step_state_fraction** / **starting_step_zero_norm** / **starting_step_target** / **starting_step_max_growth** — constants cubie uses when estimating an adaptive starting step.
-    Cubie first guesses the step that changes the state by
-    ``starting_step_state_fraction`` of its norm, or uses the geometric
-    mean of ``dt_min`` and ``dt_max`` when the state or its derivative
-    has a norm of ``starting_step_zero_norm`` or less. Cubie caps the
-    refined estimate at ``starting_step_max_growth`` times that first
-    guess. If you want a smaller starting step estimate, you can lower
+**starting_step_state_fraction** / **starting_step_zero_norm** / **starting_step_target** / **starting_step_max_growth** — tuning constants for cubie's starting-step estimate.
+    When you leave ``dt`` unset for an adaptive algorithm, cubie
+    estimates a first step from the initial state and its derivative.
+    Cubie first picks a step that changes the initial state by
+    ``starting_step_state_fraction`` of its scaled norm. When the
+    initial state or its derivative has a norm at or below
+    ``starting_step_zero_norm``, cubie starts from the geometric mean
+    of ``dt_min`` and ``dt_max`` instead. Cubie then refines that guess
+    using one test Euler step, targeting a local error of
+    ``starting_step_target``, and caps the returned step at
+    ``starting_step_max_growth`` times the first guess. If you want a
+    smaller starting-step estimate, you can lower
     ``starting_step_target``.
 
     - Defaults: ``starting_step_state_fraction=0.01``,
@@ -253,8 +258,9 @@ Newton options:
     Cubie ignores this option for tableaus that don't support stage
     prediction.
 
-    - Default: tuned per algorithm (``True`` for FIRK and fixed-step
-      DIRK; ``False`` for adaptive DIRK)
+    - Default: tuned per algorithm (``True`` for FIRK and DIRK tableaus
+      without an error estimate, and ``False`` for DIRK tableaus with an
+      error estimate)
 
 Linear solver options:
 
@@ -327,15 +333,16 @@ Error smoothing options:
 DAE options:
 
 **dae_initialisation** — make a DAE's initial values consistent.
-    Cubie solves for consistent algebraic states at the start of every
-    run, before the first step and the ``t0`` output, starting from the
-    initial values you gave. With ``"brown"``, cubie holds the
-    differential states fixed and solves for the algebraic ones. With
-    ``"shampine"``, cubie takes one backward Euler step of the starting
-    step size, which can move every state by up to ``O(dt)``. With
-    ``"none"``, cubie skips the solve. If the solve fails, cubie ends
-    the run at ``t0`` and sets ``DAE_INITIALISATION_FAILED`` in its
-    status code. Cubie ignores this option on systems that aren't DAEs.
+    At the start of every run, before the first step and the initial
+    save at ``t0``, cubie solves for consistent initial states
+    starting from the values you gave. With ``"brown"``, cubie holds
+    the differential states fixed and solves for the algebraic states.
+    With ``"shampine"``, cubie takes one backward Euler step of the
+    initial step size, which can adjust both differential and
+    algebraic states. With ``"none"``, cubie skips initialisation. If
+    initialisation fails, cubie ends the run at ``t0`` and sets
+    ``DAE_INITIALISATION_FAILED`` in its status code. Cubie ignores
+    this option on systems that aren't DAEs.
 
     - Default: ``"brown"``
 

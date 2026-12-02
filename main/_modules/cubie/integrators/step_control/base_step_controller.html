@@ -373,7 +373,7 @@
 <span class="sd">   * - ``precision``</span>
 <span class="sd">     - :class:`BaseStepControllerConfig`</span>
 <span class="sd">     - Floating-point dtype for controller computations.</span>
-<span class="sd">   * - ``n``</span>
+<span class="sd">   * - ``n_states``</span>
 <span class="sd">     - :class:`BaseStepControllerConfig`</span>
 <span class="sd">     - Number of state variables controlled per step.</span>
 <span class="sd">   * - ``step_controller``</span>
@@ -381,8 +381,8 @@
 <span class="sd">     - Controller type string (``'fixed'``, ``'i'``, ``'pi'``,</span>
 <span class="sd">       ``'pid'``, ``'gustafsson'``).</span>
 <span class="sd">   * - ``dt``</span>
-<span class="sd">     - :class:`~.fixed_step_controller.FixedStepControlConfig`</span>
-<span class="sd">     - Fixed step size.</span>
+<span class="sd">     - :class:`BaseStepControllerConfig`</span>
+<span class="sd">     - Fixed step size, or initial step size for adaptive controllers.</span>
 <span class="sd">   * - ``dt_min``</span>
 <span class="sd">     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`</span>
 <span class="sd">     - Minimum permissible step size.</span>

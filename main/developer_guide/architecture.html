@@ -278,8 +278,8 @@
 algorithms, metrics, or other components cleanly.</p>
 <section id="component-ownership-tree">
 <h2>Component Ownership Tree<a class="headerlink" href="#component-ownership-tree" title="Link to this heading"></a></h2>
-<p>When you construct a <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>, cubie builds the following
-ownership hierarchy:</p>
+<p>When you construct a <a class="reference internal" href="../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>, cubie
+builds the following ownership hierarchy:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Solver
 ├── SystemInterface
 ├── BatchInputHandler
@@ -295,9 +295,9 @@ ownership hierarchy:</p>
         └── StartingStepEstimator  (CUDAFactory)
 </pre></div>
 </div>
-<p><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> is the plain Python entry point that resolves
-user settings, builds input grids and returns results. Every
-CUDA-generating component beneath it subclasses
+<p><a class="reference internal" href="../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> is the plain Python entry
+point that resolves user settings, builds input grids and returns
+results. Every CUDA-generating component beneath it subclasses
 <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code>.</p>
 </section>
 <section id="the-cudafactory-lifecycle">

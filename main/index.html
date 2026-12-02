@@ -273,7 +273,7 @@
   <section id="cubie-documentation">
 <h1>Cubie documentation<a class="headerlink" href="#cubie-documentation" title="Link to this heading"></a></h1>
 <p><cite>cubie</cite> provides GPU-accelerated tools for integrating large batches of initial
-value problems. The source code is available on <a class="reference external" href="https://github.com/ccam80/cubie">Github</a>. If you’re just getting started, check out
+value problems. The source code is available on <a class="reference external" href="https://github.com/cubiepy/cubie">GitHub</a>. If you’re just getting started, check out
 <a class="reference internal" href="getting_started/index.html"><span class="doc">Getting Started</span></a> and the rest of the
 <a class="reference internal" href="user_guide/index.html"><span class="doc">User Manual</span></a>. If you need specific details about a
 function or class, the <a class="reference internal" href="API_reference/index.html"><span class="doc">Reference Manual</span></a> is the
@@ -281,13 +281,12 @@ place to go.</p>
 <section id="features">
 <h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>GPU-Accelerated forward simulation of non-stiff and stiff systems of ODEs</p></li>
+<li><p>GPU-accelerated batch integration of non-stiff and stiff ODEs and DAEs</p></li>
 <li><p>Explicit, implicit, and semi-implicit Runge-Kutta methods</p></li>
 <li><p>Rosenbrock-W methods</p></li>
 <li><p>Adaptive time-stepping</p></li>
 <li><p>Interpolation of arbitrary time-domain inputs (forcing terms)</p></li>
-<li><p>Internal derivation of Jacobians using algorithmic symbolic differentiation with explicit chain-rule accumulation.</p></li>
-<li><p>Internal codegen of jacobian product evaluation and time-derivative functions.</p></li>
+<li><p>Automatic symbolic differentiation for implicit methods and structural simplification for DAEs</p></li>
 </ul>
 </section>
 <section id="requirements">

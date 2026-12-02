@@ -419,12 +419,17 @@ and sets <code class="docutils literal notranslate"><span class="pre">STEP_TOO_S
 <li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">dt_min=1e-9</span></code>, <code class="docutils literal notranslate"><span class="pre">dt_max=1.0</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>starting_step_state_fraction</strong> / <strong>starting_step_zero_norm</strong> / <strong>starting_step_target</strong> / <strong>starting_step_max_growth</strong> — constants cubie uses when estimating an adaptive starting step.</dt><dd><p>Cubie first guesses the step that changes the state by
-<code class="docutils literal notranslate"><span class="pre">starting_step_state_fraction</span></code> of its norm, or uses the geometric
-mean of <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> when the state or its derivative
-has a norm of <code class="docutils literal notranslate"><span class="pre">starting_step_zero_norm</span></code> or less. Cubie caps the
-refined estimate at <code class="docutils literal notranslate"><span class="pre">starting_step_max_growth</span></code> times that first
-guess. If you want a smaller starting step estimate, you can lower
+<dt><strong>starting_step_state_fraction</strong> / <strong>starting_step_zero_norm</strong> / <strong>starting_step_target</strong> / <strong>starting_step_max_growth</strong> — tuning constants for cubie’s starting-step estimate.</dt><dd><p>When you leave <code class="docutils literal notranslate"><span class="pre">dt</span></code> unset for an adaptive algorithm, cubie
+estimates a first step from the initial state and its derivative.
+Cubie first picks a step that changes the initial state by
+<code class="docutils literal notranslate"><span class="pre">starting_step_state_fraction</span></code> of its scaled norm. When the
+initial state or its derivative has a norm at or below
+<code class="docutils literal notranslate"><span class="pre">starting_step_zero_norm</span></code>, cubie starts from the geometric mean
+of <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> instead. Cubie then refines that guess
+using one test Euler step, targeting a local error of
+<code class="docutils literal notranslate"><span class="pre">starting_step_target</span></code>, and caps the returned step at
+<code class="docutils literal notranslate"><span class="pre">starting_step_max_growth</span></code> times the first guess. If you want a
+smaller starting-step estimate, you can lower
 <code class="docutils literal notranslate"><span class="pre">starting_step_target</span></code>.</p>
 <ul class="simple">
 <li><p>Defaults: <code class="docutils literal notranslate"><span class="pre">starting_step_state_fraction=0.01</span></code>,
@@ -545,8 +550,9 @@ solves from a prediction built from the previous step’s stages.
 Cubie ignores this option for tableaus that don’t support stage
 prediction.</p>
 <ul class="simple">
-<li><p>Default: tuned per algorithm (<code class="docutils literal notranslate"><span class="pre">True</span></code> for FIRK and fixed-step
-DIRK; <code class="docutils literal notranslate"><span class="pre">False</span></code> for adaptive DIRK)</p></li>
+<li><p>Default: tuned per algorithm (<code class="docutils literal notranslate"><span class="pre">True</span></code> for FIRK and DIRK tableaus
+without an error estimate, and <code class="docutils literal notranslate"><span class="pre">False</span></code> for DIRK tableaus with an
+error estimate)</p></li>
 </ul>
 </dd>
 </dl>
@@ -628,15 +634,16 @@ linear solve enabled by <code class="docutils literal notranslate"><span class="
 </dl>
 <p>DAE options:</p>
 <dl class="simple">
-<dt><strong>dae_initialisation</strong> — make a DAE’s initial values consistent.</dt><dd><p>Cubie solves for consistent algebraic states at the start of every
-run, before the first step and the <code class="docutils literal notranslate"><span class="pre">t0</span></code> output, starting from the
-initial values you gave. With <code class="docutils literal notranslate"><span class="pre">&quot;brown&quot;</span></code>, cubie holds the
-differential states fixed and solves for the algebraic ones. With
-<code class="docutils literal notranslate"><span class="pre">&quot;shampine&quot;</span></code>, cubie takes one backward Euler step of the starting
-step size, which can move every state by up to <code class="docutils literal notranslate"><span class="pre">O(dt)</span></code>. With
-<code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>, cubie skips the solve. If the solve fails, cubie ends
-the run at <code class="docutils literal notranslate"><span class="pre">t0</span></code> and sets <code class="docutils literal notranslate"><span class="pre">DAE_INITIALISATION_FAILED</span></code> in its
-status code. Cubie ignores this option on systems that aren’t DAEs.</p>
+<dt><strong>dae_initialisation</strong> — make a DAE’s initial values consistent.</dt><dd><p>At the start of every run, before the first step and the initial
+save at <code class="docutils literal notranslate"><span class="pre">t0</span></code>, cubie solves for consistent initial states
+starting from the values you gave. With <code class="docutils literal notranslate"><span class="pre">&quot;brown&quot;</span></code>, cubie holds
+the differential states fixed and solves for the algebraic states.
+With <code class="docutils literal notranslate"><span class="pre">&quot;shampine&quot;</span></code>, cubie takes one backward Euler step of the
+initial step size, which can adjust both differential and
+algebraic states. With <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>, cubie skips initialisation. If
+initialisation fails, cubie ends the run at <code class="docutils literal notranslate"><span class="pre">t0</span></code> and sets
+<code class="docutils literal notranslate"><span class="pre">DAE_INITIALISATION_FAILED</span></code> in its status code. Cubie ignores
+this option on systems that aren’t DAEs.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;brown&quot;</span></code></p></li>
 </ul>
