@@ -1,21 +1,21 @@
 Caching and Recompilation
 =========================
 
-CuBIE uses two caching layers to avoid redundant work: a *code-generation
-cache* (Python source files) and Numba's *kernel disk cache* (compiled
-machine code).
+The first time you solve a system with a given configuration, cubie
+generates Python code for your equations and compiles it into GPU code.
+Cubie caches both on disk so later runs—including in new Python
+sessions—skip compilation.
 
-The ``generated/`` Directory
-----------------------------
+Where Cubie Stores Caches
+-------------------------
 
-When CuBIE first compiles a system, it writes generated Python files into
-a ``generated/`` directory inside the current working directory.  These
-files contain the CUDA device functions for the right-hand side,
-Jacobian helpers, and other system-specific code.
+Cubie writes generated system code into a ``generated/`` directory and
+stores compiled GPU kernels inside ``CUDA_cache_<hash>/`` subdirectories
+under each system folder.
 
-To relocate every cache layer at once, set the ``CUBIE_CACHE_DIR``
-environment variable to the desired directory before starting Python,
-or call :func:`cubie.cache_root.set_cache_root` at runtime (which takes
+To relocate every cache cubie writes at once, set the
+``CUBIE_CACHE_DIR`` environment variable before starting Python, or call
+:func:`cubie.cache_root.set_cache_root` at runtime (which takes
 precedence over the environment variable):
 
 .. code-block:: python
@@ -27,60 +27,60 @@ precedence over the environment variable):
 When Recompilation Happens
 --------------------------
 
-CuBIE recompiles when any of the following change:
+Cubie recompiles the GPU code when any of the following change:
 
-- The ODE equations.
-- Which parameters are swept, or the value of a parameter that
-  isn't (those values are compiled into the code).
+- The ODE or DAE equations.
+- Which parameters are swept, or the value of any fixed parameter
+  (cubie compiles fixed parameter values directly into the GPU code).
 - Floating-point precision (``float32`` vs ``float64``).
-- Algorithm choice or algorithm settings.
-- Output configuration (saved variables, summary metrics).
+- The integration algorithm or its settings.
+- Output configuration (output types, saved or summarised variables, and
+  whether outputs are saved regularly or only at the end).
 
-Changing the values of swept *parameters* or *initial values* does
-**not** trigger recompilation---those are runtime inputs.
-
-Numba Kernel Cache
-------------------
-
-After CuBIE generates Python source, Numba JIT-compiles it into GPU
-machine code.  CuBIE caches the compiled kernels to disk so that the
-second run with the same configuration skips the JIT step entirely.
-The kernel cache lives inside the ``generated/`` directory, under
-``generated/<system_name>/CUDA_cache_<hash>/``.
+Changing the values of swept parameters, initial values, ``duration``,
+``settling_time`` or ``t0`` does **not** trigger recompilation.
 
 Cache Settings
 --------------
 
-Pass these settings to the :class:`~cubie.Solver`, to
-:func:`~cubie.solve_ivp`, or to :meth:`~cubie.Solver.update`:
+You can configure the compiled-kernel cache with keyword arguments on
+:class:`~cubie.Solver`, :func:`~cubie.solve_ivp`, or
+:meth:`~cubie.Solver.update`:
 
 ``cache_enabled=True`` (default)
    Load compiled kernels from the disk cache and save new ones to it.
-
-``cache_enabled=False``
-   Compile every kernel without reading or writing the disk cache.
+   Set ``cache_enabled=False`` to compile without reading or writing the
+   disk cache.
 
 ``cache_dir="path/to/dir"``
-   Store the compiled-kernel cache in this directory.  The generated
-   Python source still goes to ``generated/`` in the working directory.
+   Store compiled kernels in this directory instead of the default cache
+   location.
 
 ``max_cache_entries=N``
-   Keep at most ``N`` compiled kernels per cache directory, removing
-   the least recently used kernel first.  ``0`` keeps every kernel.
-   The default comes from the ``CUBIE_MAX_CACHE_ENTRIES`` environment
-   variable and is ``0`` when it is unset.
+   Keep at most ``N`` compiled kernels in each cache directory, removing
+   the least recently used entry first. Set ``0`` to keep every kernel.
+   If you leave this out, cubie reads ``CUBIE_MAX_CACHE_ENTRIES`` from
+   the environment and defaults to ``0``.
 
 .. code-block:: python
 
-   solver = qb.Solver(system, algorithm="dormand-prince-54",
-                       cache_dir="/tmp/cubie_cache")
+   import cubie as qb
+
+   LV = qb.create_ODE_system(
+       """
+       dx = a*x - b*x*y
+       dy = -c*y + d*x*y
+       """,
+       parameters={"a": 0.1, "b": 0.02, "c": 0.3, "d": 0.01},
+       states={"x": 0.5, "y": 0.3},
+   )
+
+   solver = qb.Solver(LV, algorithm="ode45", cache_dir="/tmp/cubie_cache")
 
 Clearing Caches
 ---------------
 
-Delete the ``generated/`` directory to clear both caches: it holds the
-generated source files and, in the ``CUDA_cache_*`` subdirectories, the
-compiled kernels.  To skip the kernel cache for a single solver, pass
-``cache_enabled=False``.  If you have edited CuBIE's own code-generation
-internals, clear ``generated/`` manually — the kernel cache key does
-not account for package-code changes.
+Delete the ``generated/`` directory (or your custom cache directory) to
+clear cached generated files and compiled kernels. To bypass the kernel
+cache for a single solver without deleting files, pass
+``cache_enabled=False``.

@@ -311,10 +311,11 @@ class BatchSolverKernel(CUDAFactory):
 
     Notes
     -----
-    The kernel delegates integration logic to :class:`SingleIntegratorRun`
-    instances and expects upstream APIs to perform batch construction. It
-    executes the compiled loop function against kernel-managed memory slices
-    and distributes work across GPU threads for each input batch.
+    Cubie delegates per-run integration logic to
+    :class:`SingleIntegratorRun` and expects upstream APIs to perform
+    batch construction. Cubie executes the compiled loop function
+    against kernel-managed memory slices and distributes work across GPU
+    threads for each input batch.
     """
 
     settings_keys = frozenset(ALL_KERNEL_PARAMETERS)
@@ -528,12 +529,12 @@ class BatchSolverKernel(CUDAFactory):
 
         Notes
         -----
-        The kernel prepares array views, queues allocations, and executes the
-        device loop on each chunked workload. Shared-memory demand may reduce
-        the block size automatically, emitting a warning when the limit drops
-        below a warp. Every launch and transfer runs on this kernel's
-        memory-manager stream (:attr:`stream`); there is no per-run
-        stream selection.
+        Cubie prepares array views, queues allocations, and executes the
+        device loop on each chunked workload. When a kernel needs more
+        shared memory, cubie may reduce the block size automatically,
+        warning when the limit drops below a warp. Every launch and
+        transfer runs on this kernel's memory-manager stream
+        (:attr:`stream`); there is no per-run stream selection.
 
         Raises
         ------
@@ -574,7 +575,7 @@ class BatchSolverKernel(CUDAFactory):
             self._memory_manager.end_work(self, stream)
 
     def compile(self) -> None:
-        """Compile the kernel; ``RuntimeError`` once closed."""
+        """Compile the kernel, raising ``RuntimeError`` when closed."""
         if self._closed:
             raise RuntimeError(
                 "This solver has been closed and its GPU resources "
@@ -859,7 +860,8 @@ class BatchSolverKernel(CUDAFactory):
         Returns
         -------
         Callable
-            The configured launch; call it with the kernel arguments.
+            The configured launch callable accepting the kernel
+            arguments.
         """
         dispatcher = self.kernel
         return self._derived(
@@ -1471,6 +1473,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def device_function(self):
+        """Return the compiled integration kernel."""
         return self.get_cached_output("solver_kernel")
 
     def build(self) -> BatchSolverCache:
@@ -1708,7 +1711,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def save_every(self) -> Optional[float]:
-        """Interval between saved samples from the loop, or None if save_last
+        """Interval between saved samples, or ``None`` for start/end
         only.
         """
         return self.single_integrator.save_every

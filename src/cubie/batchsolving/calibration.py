@@ -415,7 +415,7 @@ def error_option_specs(
     representative
         Tableau alias the candidates run on.
     base_settings
-        Winning settings from the linear-solver stage, carried into
+        Winning settings from the linear-solver stage, passed into
         every candidate.
     precision
         Solve precision, deciding stage-predictor availability.
@@ -783,9 +783,11 @@ def _run_family(
     family: str,
     all_results: List[CandidateResult],
 ) -> None:
-    """Race one family's stages; recorded times carry winners
-    forward. Candidates the system cannot build drop individually
-    with the error message."""
+    """Race one family's stages and reuse recorded candidate times.
+
+    Candidates the system cannot build drop individually with their
+    error message.
+    """
     if family == "erk":
         race.emit("erk: orders")
         results, _ = race.run_stage(erk_specs(), "erk:orders")

@@ -12,39 +12,41 @@ Notes
 sets the system's swept parameters and fixed values to match it, and
 returns the values that vary between runs:
 
-- For a dict, the handler compiles in every entry that holds one value
-  and sweeps the others. Parameters left out keep their defaults.
-- For an array with a row for every parameter, the handler compiles in
-  every row that holds one value and sweeps the others.
-- For an array with a row per parameter the system sweeps now, the
-  handler keeps those parameters swept, compiles every other parameter
-  in at its default and takes the rows as the batch values.
-- For a 1D array while the system sweeps one parameter, the handler
-  takes each value as one run of that parameter. It raises
-  ``ValueError`` for a 1D array the same length as the total number of
-  parameters in the system, because it cannot tell whether you meant
-  one run or a sweep.
-- With ``fix_constant_parameters=False``, the handler sweeps every dict
-  entry and every row of a full-height array.
-- For ``None``, an empty dict, or an empty 1D array, the handler
-  compiles every parameter in at its default.
+- For a dict, cubie compiles in every entry that holds one value and
+  sweeps the others. Parameters left out keep their defaults.
+- For an array with a row for every parameter, cubie compiles in every
+  row that holds one value and sweeps the others.
+- For an array with a row per currently swept parameter, cubie keeps
+  those parameters swept, compiles every other parameter in at its
+  default and takes the rows as the batch values.
+- For a 1D array while the system sweeps one parameter, cubie takes
+  each value as one run of that parameter. Cubie raises ``ValueError``
+  for a 1D array the same length as the total number of parameters in
+  the system, because it cannot tell whether you meant one run or a
+  sweep.
+- With ``fix_constant_parameters=False``, cubie sweeps every dict entry
+  and every row of a full-height array.
+- For ``None``, an empty dict, or an empty 1D array, cubie compiles
+  every parameter in at its default.
 
-The handler raises ``ValueError`` for an array of any other height. It
-sets the system's parameters before it builds the arrays, because a
-fixed value can change which states the equations keep.
+Cubie raises ``ValueError`` for an array of any other height, and sets
+the system's parameters before building the arrays because a fixed
+value can change which states the equations keep.
 ``BatchInputHandler.__call__`` builds the arrays from three arguments:
 
 ``states``
-    Mapping or array containing state values only. One-dimensional
-    inputs override defaults for every run, while two-dimensional inputs
-    are treated as pre-built grids in (variable, run) format.
+    Mapping or array containing state values only. When you pass a
+    one-dimensional array, cubie overrides the defaults for every run;
+    when you pass a two-dimensional array, cubie treats it as a
+    pre-built grid in (variable, run) format.
 ``params``
-    Mapping or array of values for the swept parameters. The handler
-    reads them as it reads ``states``, except that it takes each value
-    of a 1D array as one run when the system sweeps one parameter.
+    Mapping or array of values for the swept parameters. Cubie reads
+    them as it reads ``states``, except that it takes each value of a
+    1D array as one run when the system sweeps one parameter.
 ``kind``
-    Controls how inputs are combined. ``"combinatorial"`` builds the
-    Cartesian product, while ``"verbatim"`` preserves column-wise groupings.
+    How cubie combines dict inputs. With ``"combinatorial"``, cubie
+    builds the Cartesian product; with ``"verbatim"``, cubie pairs
+    them run for run.
 
 When arrays are supplied directly they are treated as fully specified grids
 in (variable, run) format where each column represents a run configuration.
@@ -516,16 +518,16 @@ class BatchInputHandler:
     Parameters
     ----------
     system
-        The system the handler sets the swept parameters of and reads
-        the defaults from.
+        The system whose swept parameters cubie sets and whose defaults
+        cubie reads.
     memory_manager
         Manager that allocates materialised input arrays.
 
     Attributes
     ----------
     system
-        The system the handler sets the swept parameters of and reads
-        the defaults from.
+        The system whose swept parameters cubie sets and whose defaults
+        cubie reads.
     precision
         Floating-point precision for returned arrays.
     memory_manager
@@ -583,19 +585,19 @@ class BatchInputHandler:
             ``None``, a dict of parameter values, or a host or device
             array; see :meth:`set_swept_parameters`.
         kind
-            Pass ``"combinatorial"`` to build every combination of the
-            values in dict inputs, or ``"verbatim"`` to pair them run
-            for run.
+            Grid strategy for dict inputs: ``"combinatorial"`` builds
+            every combination of dict values, while ``"verbatim"``
+            pairs them run for run.
         fix_constant_parameters
-            Compile in every dict entry and every row of a full-height
-            parameter array that holds one value. Pass ``False`` to
-            sweep them instead.
+            When ``True`` (default), cubie compiles in every dict entry
+            and every row of a full-height parameter array that holds
+            one value. When ``False``, cubie sweeps them instead.
 
         Returns
         -------
         tuple
             ``(inits, params)``: the (state, run) and (swept parameter,
-            run) arrays for the system as it is now compiled.
+            run) arrays for the compiled system.
 
         Raises
         ------
@@ -605,9 +607,10 @@ class BatchInputHandler:
 
         Notes
         -----
-        Pass both inputs as arrays if you don't need them to be
-        interpreted or combined. To generate a Cartesian product, pass
-        dict inputs with ``kind="combinatorial"``.
+        If you already have (variable, run) arrays, you can pass both
+        inputs as arrays to skip grid construction. To build a
+        Cartesian product, you can pass dict inputs with
+        ``kind="combinatorial"``.
 
         Device arrays are used as prebuilt (variable, run) grids with
         no processing; they must already match the system precision
@@ -628,25 +631,24 @@ class BatchInputHandler:
     ) -> object:
         """Set the system's swept parameters to match a parameter input.
 
-        Pass ``None``, an empty dict or an empty 1D array to compile
-        every parameter in at its default. Name parameters in a dict,
-        or give an array a row for every parameter. The handler
-        compiles in each dict entry or row that holds one value and
-        sweeps the others; pass ``fix_constant_parameters=False`` to
-        sweep them all. Give any other array a row per parameter the
-        system sweeps now; the handler keeps those parameters swept and
-        compiles every other parameter in at its default. While the
-        system sweeps one parameter, you can give its values as a 1D
-        array with one value per run.
+        With ``None``, an empty dict or an empty 1D array, cubie
+        compiles every parameter at its default. With a dict or an
+        array that has a row per parameter, cubie compiles in each
+        entry or row that holds one value and sweeps the rest unless
+        ``fix_constant_parameters=False``. With an array that has one
+        row per currently swept parameter, cubie keeps those parameters
+        swept and compiles every other parameter at its default. When
+        the system sweeps one parameter, you can pass its values as a
+        1D array with one value per run.
 
         Parameters
         ----------
         parameters
             A dict, a host or device array, or ``None``.
         fix_constant_parameters
-            Compile in every dict entry and every row of a full-height
-            host array that holds one value. Pass ``False`` to sweep
-            them instead.
+            When ``True`` (default), cubie compiles in every dict entry
+            and every row of a full-height host array that holds one
+            value. When ``False``, cubie sweeps them instead.
 
         Returns
         -------
@@ -659,10 +661,10 @@ class BatchInputHandler:
         ValueError
             If an array's row count matches neither the swept
             parameters nor every parameter, or it has more than two
-            dimensions. Also if the system sweeps one parameter and you
+            dimensions, or if the system sweeps one parameter and you
             pass a 1D array with the same number of values as the
-            system has parameters, because the handler cannot tell one
-            run from a sweep.
+            system has parameters (because cubie cannot tell one run
+            from a sweep).
         """
         self.precision = self.system.precision
         system = self.system

@@ -20,8 +20,8 @@ Published Classes
 Ownership
 ---------
 A :class:`SolveResult` takes ownership of the host buffers the solve
-wrote — nothing is copied. Keep the result object alive for as long as
-its data is needed: once it is garbage collected, the solver reuses
+wrote — nothing is copied. You must keep the result object alive for as
+long as its data is needed: once it is garbage collected, cubie reuses
 the buffers on its next run. Arrays extracted from a result are only
 valid while the result lives. Disk-backed (spilled) results release
 their files on :meth:`SolveResult.close`, on context-manager exit, or
@@ -287,7 +287,7 @@ class SolveResult:
     stride_order
         Order of axes in the host arrays.
     save_time
-        Whether the state buffer carries a trailing time column.
+        Whether the state buffer includes a trailing time column.
     memory_manager
         Manager used to release disk-backed buffers.
     """
@@ -1078,5 +1078,5 @@ class DeviceSolveResult:
 
     @property
     def save_time(self) -> bool:
-        """Whether the state buffer carries a trailing time column."""
+        """Whether the state buffer includes a trailing time column."""
         return self._save_time

@@ -20,12 +20,12 @@ Failed Runs
 -----------
 
 When a run fails, cubie stops integrating it, fills its output with NaN,
-and records why in ``result.status_messages``. Look up the failed run's
-index in that dict to see the status codes cubie set for it; cubie can
-set more than one for a run. In an adaptive solve, cubie retries a failed
-implicit solve with a smaller step, so you will usually see the Newton and
-linear-solver codes together with ``STEP_TOO_SMALL``. In a fixed-step
-solve, cubie ends the run at the first failed step.
+and records why in ``result.status_messages``. You can look up the failed
+run's index in that dict to see the status codes cubie set for it. Cubie
+can set more than one status code for a run. In an adaptive solve, cubie
+retries a failed implicit solve with a smaller step, so you will usually
+see the Newton and linear-solver codes together with ``STEP_TOO_SMALL``.
+In a fixed-step solve, cubie ends the run at the first failed step.
 
 ``STEP_TOO_SMALL``
 ~~~~~~~~~~~~~~~~~~
@@ -100,8 +100,8 @@ numerical breakdown in BiCGSTAB. Switch to a different
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Cubie could not make the algebraic states of a DAE consistent with the
-equations at the start of the run, so it ended the run at ``t0`` with your
-starting values. See :doc:`/user_guide/using_the_solver/configuration`.
+equations at the start of the run, so cubie ended the run at ``t0`` with
+your starting values. See :doc:`/user_guide/using_the_solver/configuration`.
 
 - Give starting values for the algebraic states that are closer to
   consistent.
@@ -109,3 +109,23 @@ starting values. See :doc:`/user_guide/using_the_solver/configuration`.
   differential and algebraic starting values, or
   ``dae_initialisation="none"`` to skip initialisation when your starting
   values are already consistent.
+
+Running Out of GPU Memory
+-------------------------
+
+Cubie splits large batches into chunks automatically, so out-of-memory
+errors usually happen when another process is sharing the GPU or when
+old :class:`~cubie.batchsolving.solver.Solver` instances are still
+holding buffers.
+
+- Call :meth:`~cubie.batchsolving.solver.Solver.close` (or use
+  ``with Solver(...) as solver:``) when you finish with a solver to
+  release its GPU memory immediately.
+- Switch the shared memory manager to active limiting
+  (``cubie.default_memmgr.set_limit_mode("active")``) and lower
+  ``mem_proportion`` (for example, ``mem_proportion=0.5``) if other
+  processes share the GPU. Active mode applies to every solver sharing
+  ``default_memmgr`` (see :doc:`/user_guide/advanced/memory`).
+- Reduce the output size per run with ``save_variables``, a larger
+  ``save_every``, or summary metrics instead of full trajectories (see
+  :doc:`/user_guide/using_the_solver/results`).
