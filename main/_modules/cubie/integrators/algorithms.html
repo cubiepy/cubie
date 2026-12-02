@@ -616,7 +616,6 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">get_algorithm_step</span><span class="p">(</span>
     <span class="n">precision</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">warn_on_unused</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseAlgorithmStep</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Resolve and construct an integration step from settings.</span>
@@ -626,11 +625,9 @@
 <span class="sd">    precision</span>
 <span class="sd">        Floating-point dtype used for device computations.</span>
 <span class="sd">    settings</span>
-<span class="sd">        Mapping of step settings. Must include ``"algorithm"`` (unless</span>
-<span class="sd">        passed in ``kwargs``) and may include any key from</span>
+<span class="sd">        Mapping of step settings. Include ``"algorithm"`` in</span>
+<span class="sd">        ``settings`` or ``kwargs``. You may also include any key from</span>
 <span class="sd">        ``ALL_ALGORITHM_STEP_PARAMETERS``.</span>
-<span class="sd">    warn_on_unused</span>
-<span class="sd">        Accepted for interface compatibility.</span>
 <span class="sd">    **kwargs</span>
 <span class="sd">        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS``.</span>
 <span class="sd">        Cubie applies these after ``settings``.</span>

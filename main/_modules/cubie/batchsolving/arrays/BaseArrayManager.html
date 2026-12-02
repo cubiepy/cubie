@@ -318,7 +318,6 @@
     <span class="n">optional</span> <span class="k">as</span> <span class="n">attrsval_optional</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">array_equal</span> <span class="k">as</span> <span class="n">np_array_equal</span><span class="p">,</span>
     <span class="n">ascontiguousarray</span> <span class="k">as</span> <span class="n">np_ascontiguousarray</span><span class="p">,</span>
     <span class="n">float32</span> <span class="k">as</span> <span class="n">np_float32</span><span class="p">,</span>
     <span class="n">memmap</span> <span class="k">as</span> <span class="n">np_memmap</span><span class="p">,</span>
@@ -1061,48 +1060,6 @@
         <span class="c1"># Force the next update_from_solver to rebuild sizes, in case an</span>
         <span class="c1"># invalidating config change altered a size the signature misses.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_size_sig</span> <span class="o">=</span> <span class="kc">None</span></div>
-
-
-<div class="viewcode-block" id="BaseArrayManager._arrays_equal">
-<a class="viewcode-back" href="../../../../API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._arrays_equal">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_arrays_equal</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">arr1</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
-        <span class="n">arr2</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NDArray</span><span class="p">],</span>
-        <span class="n">check_type</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-        <span class="n">shape_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Check if two arrays match in shape and optionally values.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        arr1</span>
-<span class="sd">            First array or ``None``.</span>
-<span class="sd">        arr2</span>
-<span class="sd">            Second array or ``None``.</span>
-<span class="sd">        check_type</span>
-<span class="sd">            When ``True``, cubie also checks that both arrays have the</span>
-<span class="sd">            same dtype.</span>
-<span class="sd">        shape_only</span>
-<span class="sd">            When ``True``, cubie compares only the shape (and dtype</span>
-<span class="sd">            when ``check_type`` is ``True``) without comparing</span>
-<span class="sd">            elements.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        bool</span>
-<span class="sd">            ``True`` when the arrays match under the requested checks.</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="n">arr1</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">arr2</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">arr1</span> <span class="ow">is</span> <span class="n">arr2</span>
-        <span class="k">if</span> <span class="n">arr1</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">arr2</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">False</span>
-        <span class="k">if</span> <span class="n">check_type</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">arr1</span><span class="o">.</span><span class="n">dtype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">arr2</span><span class="o">.</span><span class="n">dtype</span><span class="p">:</span>
-                <span class="k">return</span> <span class="kc">False</span>
-        <span class="k">if</span> <span class="n">shape_only</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">True</span>
-        <span class="k">return</span> <span class="n">np_array_equal</span><span class="p">(</span><span class="n">arr1</span><span class="p">,</span> <span class="n">arr2</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="BaseArrayManager.update_sizes">
