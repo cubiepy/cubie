@@ -1,18 +1,17 @@
-"""Infrastructure for implicit integration step implementations.
+"""Base classes for implicit integration step implementations.
 
 Published Classes
 -----------------
 :class:`ImplicitStepConfig`
     Configuration container extending :class:`BaseStepConfig` with
-    implicit-specific fields (operator_beta, operator_gamma,
-    preconditioner order).
+    implicit-solver settings.
 
 :class:`ODEImplicitStep`
     Abstract base for implicit algorithms. Owns a
     :class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov`
     or
     :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase`
-    instance and delegates solver parameter updates.
+    instance and routes solver parameter updates.
 
 See Also
 --------
@@ -21,7 +20,7 @@ See Also
 :class:`~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep`
     Explicit counterpart.
 :class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov`
-    Nonlinear solver consumed by implicit steps.
+    Nonlinear solver used by implicit steps.
 """
 
 from abc import abstractmethod
@@ -71,7 +70,8 @@ _VALID_CORRECTION_TYPES = (
     "lu",
 )
 
-#: Correction type used when no algorithm or user setting selects one.
+#: Default linear solver choice when neither you nor the algorithm
+#: sets it.
 DEFAULT_LINEAR_CORRECTION_TYPE = "minimal_residual"
 
 #: Linear solve defaults overlaid on unset keys for mass-matrix systems.
@@ -117,24 +117,27 @@ class ImplicitStepConfig(BaseStepConfig):
     operator_gamma
         Stage-operator coefficient on the Jacobian term.
     preconditioner_order
-        Number of series terms the preconditioner carries; order zero
-        on ``'jacobi'`` is the plain diagonal solve. Unset, it takes
-        the type's default: two for ``'neumann'``, none for
-        ``'jacobi'``.
+        Number of terms in the preconditioner series. With ``"jacobi"``
+        at order zero, cubie performs a diagonal solve. When unset,
+        cubie uses the preconditioner type's default: ``2`` for
+        ``"neumann"`` and ``0`` for ``"jacobi"``.
+    preconditioner_type
+        Preconditioner choice: ``"jacobi"``, ``"neumann"`` or
+        ``"none"``.
     use_smoothed_error
-        Provide a smoothed error to the step-size controller.
+        Apply an extra linear solve to smooth the error estimate.
     inexact_newton
-        Freeze the Newton iteration matrix at the step-start state
-        (simplified Newton).
+        Freeze the Newton iteration matrix at the start of each step.
     prefactored
-        With ``inexact_newton`` and a direct solver on a diagonal
-        tableau, store finished step-start LU factors per distinct
-        tableau diagonal instead of frozen Jacobian entries.
-        Rosenbrock-W steps always prefactor.
+        With ``inexact_newton`` and ``linear_correction_type="lu"``,
+        reuse step-start LU factors per distinct tableau diagonal
+        instead of factorising on every solve. Rosenbrock-W steps always
+        prefactor.
     cached_auxiliaries_location
-        Buffer location for the step-start Jacobian cache.
+        Buffer location (``"local"`` or ``"shared"``) for the step-start
+        Jacobian cache.
     helper_operation_counts
-        Operator counts of the helpers the last build requested.
+        Operator counts of the helpers requested during the last build.
     """
 
     _operator_beta: float = field(
@@ -231,7 +234,7 @@ class ImplicitStepConfig(BaseStepConfig):
 
 
 class ODEImplicitStep(BaseAlgorithmStep):
-    """Base helper for implicit integration algorithms."""
+    """Abstract base class for implicit ODE integration steps."""
 
     # Union of parameters accepted by every linear solver class.
     _LINEAR_SOLVER_PARAMS = frozenset(
@@ -299,24 +302,15 @@ class ODEImplicitStep(BaseAlgorithmStep):
         config
             Configuration describing the implicit step.
         _defaults
-            Algorithm family (e.g. FIRK or DIRK) default settings for
-            other solver components.
+            Default settings for the step and its controller.
         **kwargs
-            Optional solver parameters (krylov_atol, krylov_max_iters,
-            newton_rtol, error_atol, etc.). None values are ignored and
-            defaults from solver config classes are used.
-            ``newton_norm`` supplies a :class:`CorrectionNorm` for
-            Newton solves; ``krylov_norm`` supplies a
-            :class:`ScaledNorm` for the linear solver's convergence
-            weighting; when absent each solver builds its default.
-
-        Notes
-        -----
-        The class attribute ``is_linear`` selects the solver
-        arrangement: linearly-implicit steps own their linear solver
-        directly, all others wrap it in a :class:`NewtonKrylov`. A
-        smoothing-capable tableau also gets the width-``n_states``
-        ``error_solver``, registered only while smoothing is on.
+            Optional solver parameters (such as ``krylov_atol``,
+            ``krylov_max_iters``, ``newton_rtol``, ``error_atol``).
+            ``None`` values are ignored and cubie falls back to the
+            solver config defaults. You can pass ``newton_norm`` to
+            supply a :class:`CorrectionNorm` and ``krylov_norm`` to
+            supply a :class:`ScaledNorm`. Otherwise cubie builds a
+            default norm for each solver.
         """
         super().__init__(config, _defaults)
 
@@ -390,7 +384,7 @@ class ODEImplicitStep(BaseAlgorithmStep):
         instance_label="krylov",
         **linear_kwargs,
     ):
-        """Construct the linear solver ``linear_correction_type`` selects."""
+        """Build the linear solver for ``linear_correction_type``."""
         correction_type = _validated_correction_type(
             linear_kwargs.pop(
                 "linear_correction_type",
@@ -410,20 +404,19 @@ class ODEImplicitStep(BaseAlgorithmStep):
         )
 
     def _swap_linear_solver(self, new_type: str) -> None:
-        """Swap the linear-solver class when the correction type demands.
+        """Swap the linear-solver class when ``new_type`` changes it.
 
-        A value that crosses the MR/BiCGSTAB class boundary rebuilds
-        the linear solver from the outgoing instance's
-        ``settings_dict`` and shared norm; the operator and
-        preconditioner device functions are re-injected by the next
-        ``build_implicit_helpers`` run. Same-type values and
-        within-class MR/SD switches change no class and are left to
-        the owned solver's own update.
+        When ``new_type`` selects a different linear-solver class,
+        cubie rebuilds the linear solver from the outgoing solver's
+        ``settings_dict`` and shared norm. Cubie re-injects the
+        operator and preconditioner device functions on the next
+        :meth:`build_implicit_helpers` call. Within-class changes are
+        handled by the existing solver's ``update``.
 
         Parameters
         ----------
         new_type
-            Correction strategy identifier from the pending update.
+            Linear correction strategy from the pending update.
         """
         new_type = _validated_correction_type(new_type)
         norm_reference = "state" if self.is_linear else "base_state"
@@ -451,10 +444,10 @@ class ODEImplicitStep(BaseAlgorithmStep):
         new_type: str,
         norm_reference: str,
     ) -> Optional[LinearSolverBase]:
-        """Return a rebuilt ``current`` when ``new_type`` changes class.
+        """Return a rebuilt solver when ``new_type`` changes class.
 
-        Returns ``None`` for a within-class change, which the owned
-        solver's own update handles.
+        Returns ``None`` for a within-class change so cubie can update
+        the existing solver in place.
         """
         if new_type == current.linear_correction_type:
             return None
@@ -471,22 +464,24 @@ class ODEImplicitStep(BaseAlgorithmStep):
         return replacement
 
     def _apply_updates(self, updates: Dict[str, Any]) -> Set[str]:
-        """Apply the step settings, then update the owned solvers.
+        """Apply step settings, then forward updates to owned solvers.
 
         Parameters
         ----------
         updates
-            Setting names to new values.
+            Mapping of setting names to new values.
 
         Returns
         -------
         set[str]
-            Names the step, its solvers and its predictor recognised.
+            Setting names accepted by the step, its solvers and its
+            predictor.
 
         Notes
         -----
-        A ``linear_correction_type`` of another solver class swaps the
-        linear solver before the updates reach it.
+        When ``linear_correction_type`` selects a different linear
+        solver class, cubie swaps the linear solver before forwarding
+        the remaining updates.
         """
         recognized = super()._apply_updates(updates)
 
@@ -518,7 +513,7 @@ class ODEImplicitStep(BaseAlgorithmStep):
 
     @property
     def smooth_error(self) -> bool:
-        """Return whether error smoothing compiles into the step."""
+        """Return whether error smoothing is active for this step."""
         return bool(
             self.compile_settings.smoothed_error_enabled
             and self.uses_error
@@ -526,12 +521,12 @@ class ODEImplicitStep(BaseAlgorithmStep):
 
     @property
     def dense_prediction(self) -> bool:
-        """Return whether dense stage prediction compiles into the step.
+        """Return whether dense stage prediction is active.
 
-        True only when the algorithm owns a predictor, prediction is
-        requested, the tableau meets the transform preconditions, and
-        the tableau carries a positive calibrated ratio ceiling for
-        the configured precision.
+        Returns ``True`` only when the step owns a predictor, prediction
+        is requested, the tableau supports stage prediction, and the
+        tableau has a positive step-ratio ceiling for the configured
+        precision.
         """
         if self.dense_predictor is None:
             return False
@@ -548,12 +543,12 @@ class ODEImplicitStep(BaseAlgorithmStep):
         )
 
     def compile_step(self) -> StepCache:
-        """Create and cache the device helpers for the implicit algorithm.
+        """Build and return the compiled implicit step cache.
 
         Returns
         -------
         StepCache
-            Container with the compiled step and nonlinear solver.
+            Container holding the compiled step and solver functions.
         """
         config = self.compile_settings
         dxdt_fn = config.dxdt_fn
@@ -591,24 +586,24 @@ class ODEImplicitStep(BaseAlgorithmStep):
         Parameters
         ----------
         dxdt_fn
-            Device function for evaluating the ODE right-hand side f(t, y).
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Device function for evaluating observables.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function evaluating drivers at arbitrary times.
+            Optional device function evaluating drivers at time ``t``.
         solver_function
-            Device function for running internal solver.
+            Device function for the nonlinear or linear solver.
         numba_precision
-            Numba precision for compiled device buffers.
+            Numba floating-point type for device buffers.
         n
-            Dimension of the state vector.
+            Number of state variables.
         n_drivers
-            Number of driver signals provided to the system.
+            Number of external driver signals.
 
         Returns
         -------
         StepCache
-            Container holding the device step implementation.
+            Container holding the compiled step device function.
         """
         raise NotImplementedError
 
@@ -794,26 +789,26 @@ class ODEImplicitStep(BaseAlgorithmStep):
 
     @property
     def newton_body_operation_count(self) -> int:
-        """Operator count of one Newton iteration's helpers."""
+        """Return the operator count of one Newton iteration."""
         return self.compile_settings.helper_operation_counts.total(
             self.NEWTON_HELPERS
         )
 
     @property
     def per_step_operation_count(self) -> int:
-        """Operator count of the helpers called once per step."""
+        """Return the operator count of helpers called once per step."""
         return self.compile_settings.helper_operation_counts.total(
             self.PER_STEP_HELPERS
         )
 
     @property
     def newton_solves_per_step(self) -> int:
-        """Newton solves one step runs."""
+        """Return the number of Newton solves performed on each step."""
         return 0 if self.is_linear else 1
 
     @property
     def step_operation_count(self) -> int:
-        """Operator count of one step with every Newton loop unrolled."""
+        """Return the operator count of one fully unrolled step."""
         solves = self.newton_solves_per_step
         operations = self.per_step_operation_count
         if solves > 0:
@@ -830,7 +825,7 @@ class ODEImplicitStep(BaseAlgorithmStep):
 
     @property
     def solver_fn_key(self) -> str:
-        """Return the config field the owned solver's product fills."""
+        """Return the config key for the owned solver function."""
         if self.is_linear:
             return "krylov_linear_solver_fn"
         return "newton_nonlinear_solver_fn"

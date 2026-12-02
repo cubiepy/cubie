@@ -1,4 +1,4 @@
-"""Diagonally implicit Runge–Kutta integration step implementation.
+"""Diagonally implicit Runge--Kutta integration step factory.
 
 Published Classes
 -----------------
@@ -6,30 +6,23 @@ Published Classes
     Configuration container for the DIRK step.
 
 :class:`DIRKStep`
-    Multi-stage implicit step supporting configurable DIRK Butcher
-    tableaus with FSAL and stage-skipping compile-time optimisations.
+    Diagonally implicit Runge--Kutta step factory for configurable
+    :class:`~cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau`
+    instances.
 
 Constants
 ---------
 :data:`DIRK_ADAPTIVE_DEFAULTS`
-    Default order-dependent PI controller settings for adaptive
-    tableaus.
+    Default order-dependent PI controller settings for tableaus with an
+    embedded error estimate.
 
 :data:`DIRK_FIXED_DEFAULTS`
-    Default fixed-step settings for errorless tableaus.
-
-Notes
------
-The step controller defaults are selected dynamically based on whether
-the tableau has an embedded error estimate. Tableaus with error
-estimates default to adaptive stepping with order-dependent PI
-controller defaults, while errorless tableaus default to fixed
-stepping.
+    Default fixed-step settings for tableaus without an error estimate.
 
 See Also
 --------
 :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`
-    Abstract parent managing the Newton–Krylov solver lifecycle.
+    Abstract base class for implicit integration steps.
 :class:`~cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau`
     Tableau class describing DIRK coefficients.
 :class:`DIRKStepConfig`
@@ -96,7 +89,7 @@ DIRK_ADAPTIVE_DEFAULTS = AlgorithmDefaults(
         "safety": 0.9,
     }
 )
-"""Defaults for adaptive DIRK tableaus."""
+"""Defaults for DIRK tableaus with an embedded error estimate."""
 
 
 DIRK_FIXED_DEFAULTS = AlgorithmDefaults(
@@ -105,44 +98,42 @@ DIRK_FIXED_DEFAULTS = AlgorithmDefaults(
         "step_controller": "fixed",
     }
 )
-"""Defaults for errorless DIRK tableaus."""
+"""Defaults for DIRK tableaus without an error estimate."""
 
 
 @frozen
 class DIRKStepConfig(ImplicitStepConfig):
-    """Configuration describing the DIRK integrator.
+    """Configuration for a diagonally implicit Runge--Kutta step.
 
-    Attributes
+    Parameters
     ----------
-    tableau : DIRKTableau
+    tableau
         Butcher tableau describing the diagonally implicit method.
-    attempt_dense_prediction : bool
-        Request dense stage prediction: accepted steps warm-start
-        each stage's Newton solve by reading the previous step's
-        stage curve ahead over the next step. Ignored when the
-        tableau does not meet the transform's preconditions.
-    predictor_fn : Callable or None
-        Compiled dense-prediction device function, piped through
-        compile settings so predictor rebuilds invalidate the step.
-    stage_increment_location : str
-        Buffer location for the working stage-increment vector.
-    stage_increment_history_location : str
-        Buffer location for the previous step's per-stage increment
-        history consumed by dense prediction.
-    previous_step_size_location : str
-        Buffer location for the previous-step-size scalar consumed
-        by dense prediction.
-    stage_base_location : str
+    attempt_dense_prediction
+        Warm-start each stage's Newton solve using a stage prediction
+        from the previous accepted step. Ignored when the tableau does
+        not support stage prediction.
+    predictor_fn
+        Compiled stage-prediction device function, or ``None``.
+    stage_increment_location
+        Buffer location (``"local"`` or ``"shared"``) for the working
+        stage increment.
+    stage_increment_history_location
+        Buffer location for the previous step's stage increment history.
+    previous_step_size_location
+        Buffer location for the previous step size scalar.
+    stage_base_location
         Buffer location for the stage base-state vector.
-    accumulator_location : str
+    accumulator_location
         Buffer location for the explicit stage accumulator.
-    stage_rhs_location : str
-        Buffer location for the cached stage effective derivative.
-    apply_mass_fn : Callable or None
-        Compiled mass-matrix product used by error smoothing.
-    inverse_mass_dxdt_fn : Callable or None
-        Compiled effective derivative ``M**-1 @ f`` for explicit
-        stages.
+    stage_rhs_location
+        Buffer location for the stage derivative vector.
+    apply_mass_fn
+        Compiled mass-matrix product used for error smoothing, or
+        ``None``.
+    inverse_mass_dxdt_fn
+        Compiled ``M**-1 @ f`` helper used for explicit stages, or
+        ``None``.
     """
 
     tableau: DIRKTableau = field(
@@ -181,7 +172,7 @@ class DIRKStepConfig(ImplicitStepConfig):
 
 
 class DIRKStep(ODEImplicitStep):
-    """Diagonally implicit Runge–Kutta step with an embedded error estimate."""
+    """Diagonally implicit Runge--Kutta step factory."""
 
     default_tableau = DEFAULT_DIRK_TABLEAU
     owns_error_solver = True
@@ -190,7 +181,7 @@ class DIRKStep(ODEImplicitStep):
 
     @classmethod
     def family_defaults(cls, tableau=None) -> AlgorithmDefaults:
-        """Adaptive or fixed defaults by the tableau's error estimate."""
+        """Return adaptive or fixed defaults from the tableau."""
         if tableau is None:
             tableau = cls.default_tableau
         if tableau.has_error_estimate:
@@ -212,51 +203,38 @@ class DIRKStep(ODEImplicitStep):
     ) -> None:
         """Initialise the DIRK step configuration.
 
-        This constructor creates a DIRK step object and automatically selects
-        appropriate default step controller settings based on whether the
-        tableau has an embedded error estimate. Tableaus with error estimates
-        default to adaptive stepping with order-dependent PI controller
-        defaults, while errorless tableaus default to fixed stepping.
+        When ``tableau`` has an embedded error estimate, cubie selects
+        order-dependent PI controller defaults
+        (:data:`DIRK_ADAPTIVE_DEFAULTS`). Otherwise cubie selects
+        fixed-step defaults (:data:`DIRK_FIXED_DEFAULTS`).
 
         Parameters
         ----------
         precision
-            Floating-point precision for CUDA computations.
+            Floating-point dtype for CUDA computations.
         n_states
             Number of state variables in the ODE system.
         dxdt_fn
-            Device function for evaluating f(t, y) right-hand side.
+            Device function evaluating ``f(t, y)``.
         observables_fn
-            Device function computing system observables.
+            Device function evaluating system observables.
         drivers_fn
-            Optional device function evaluating drivers at arbitrary times.
+            Optional device function evaluating drivers at a given time.
         get_solver_helper_fn
-            Factory function returning solver helper for Jacobian operations.
+            Callable returning device helpers for Jacobian operations.
         tableau
             DIRK tableau describing the coefficients. Defaults to
             :data:`DEFAULT_DIRK_TABLEAU`.
         n_drivers
-            Number of driver variables in the system.
+            Number of external driver signals.
         attempt_dense_prediction
-            Request dense stage prediction; ignored when the tableau
-            does not meet the transform's preconditions.
+            Warm-start Newton solves from the previous accepted step.
+            Cubie ignores this option when the tableau does not support
+            stage prediction.
         **kwargs
-            Optional parameters passed to config classes. See
-            DIRKStepConfig, ImplicitStepConfig, and solver config classes
-            for available parameters. None values are ignored.
-
-        Notes
-        -----
-        The step controller defaults are selected dynamically:
-
-        - If ``tableau.has_error_estimate`` is ``True``:
-          Uses :data:`DIRK_ADAPTIVE_DEFAULTS` (order-dependent PI
-          controller defaults)
-        - If ``tableau.has_error_estimate`` is ``False``:
-          Uses :data:`DIRK_FIXED_DEFAULTS` (fixed-step controller)
-
-        This automatic selection prevents incompatible configurations where
-        an adaptive controller is paired with an errorless tableau.
+            Optional parameters passed to :class:`DIRKStepConfig`,
+            :class:`ImplicitStepConfig` and the owned solver configs.
+            ``None`` values are ignored.
         """
         config = build_config(
             DIRKStepConfig,
@@ -1053,22 +1031,21 @@ class DIRKStep(ODEImplicitStep):
 
     @property
     def is_multistage(self) -> bool:
-        """Return ``True`` as the method has multiple stages."""
+        """Return ``True`` when the tableau has more than one stage."""
         return self.tableau.stage_count > 1
 
     @property
     def newton_solves_per_step(self) -> int:
-        """Newton solves one step runs: one per implicit stage."""
+        """Return the count of implicit-stage Newton solves per step."""
         return len(self.tableau.implicit_stages)
 
     @property
     def accumulator_elements(self) -> int:
-        """Elements of the explicit-stage accumulator."""
+        """Return the element count of the stage accumulator."""
         return max(self.tableau.stage_count - 1, 0) * self.n_states
 
     def performance_defaults(self, hardware: Any = None) -> Dict[str, Any]:
-        """Share a spilling Krylov accumulator while the GPU stays at least
-        half full."""
+        """Return default buffer placements for this DIRK step."""
         shared = (
             not self.uses_direct_solver
             and self.local_elements > MAX_REGISTERS_PER_THREAD
@@ -1080,8 +1057,7 @@ class DIRKStep(ODEImplicitStep):
 
     @property
     def optimisation_candidates(self) -> Tuple[Dict[str, Any], ...]:
-        """Newton unrolling crossed with ``accumulator`` placement, plus
-        rolled ``other_small`` at rolled Newton with a local accumulator."""
+        """Return unrolling and placement combinations to benchmark."""
         rolled = UnrollChoice.ROLLED
         cross = [
             {"unroll_newton_exits": unroll, "accumulator_location": location}
@@ -1097,12 +1073,12 @@ class DIRKStep(ODEImplicitStep):
 
     @property
     def has_error_estimate(self) -> bool:
-        """Return ``True`` when the tableau supplies an error estimate."""
+        """Return ``True`` when the tableau has an error estimate."""
         return self.tableau.has_error_estimate
 
     @property
     def is_implicit(self) -> bool:
-        """Return ``True`` because the method solves nonlinear systems."""
+        """Return ``True`` because cubie solves nonlinear systems."""
         return True
 
     @property
@@ -1112,5 +1088,5 @@ class DIRKStep(ODEImplicitStep):
 
     @property
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads that advance one state."""
+        """Return the number of CUDA threads cubie uses per state."""
         return 1

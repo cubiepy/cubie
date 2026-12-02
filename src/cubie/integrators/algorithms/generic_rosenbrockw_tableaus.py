@@ -3,39 +3,40 @@
 Published Classes
 -----------------
 :class:`RosenbrockTableau`
-    Extends :class:`~base_algorithm_step.ButcherTableau` with ``C``,
-    ``gamma``, and ``gamma_stages`` fields and typed accessors.
+    Extends :class:`ButcherTableau` with ``C``, ``gamma`` and
+    ``gamma_stages`` fields.
 
 Constants
 ---------
 :data:`ROS3P_TABLEAU`
-    Three-stage, third-order ROS3P tableau (Rang & Angermann 2005).
+    Three-stage, third-order ROS3P tableau (Lang & Verwer 2001).
 
 :data:`RODAS3P_TABLEAU`
-    Five-stage, third-order RODAS3P tableau (Kaps–Rentrop).
+    Five-stage, third-order RODAS3P tableau (Steinebach 2024).
 
 :data:`ROSENBROCK_23_SCIML_TABLEAU`
-    Three-stage, third-order SciML Rosenbrock-23 variant.
+    Three-stage, order 2(3) Rosenbrock-23 tableau (MATLAB ``ode23s``).
 
 :data:`ROSENBROCK_32_SCIML_TABLEAU`
-    Three-stage SciML Rosenbrock-32: third order, Rosenbrock23 embedded.
+    Three-stage, order 3(2) Rosenbrock-32 tableau.
 
 ``ROS*``, ``RODAS*``, ``GRK4*``, ``VELD*4``, ``ROK4A``, ...
-    OrdinaryDiffEq.jl's Rosenbrock and Rodas tableaus, one constant per
-    registry entry.
+    Additional Rosenbrock and Rodas tableaus ported from
+    OrdinaryDiffEq.jl, one constant per registry entry.
 
 :data:`ROSENBROCK_TABLEAUS`
-    Name → tableau mapping for alias-based lookup.
+    Mapping from algorithm names to :class:`RosenbrockTableau`
+    instances.
 
 :data:`DEFAULT_ROSENBROCK_TABLEAU`
-    Default tableau (ROS3P).
+    Default Rosenbrock-W tableau (ROS3P).
 
 See Also
 --------
 :class:`~cubie.integrators.algorithms.generic_rosenbrock_w.GenericRosenbrockWStep`
-    Step factory consuming these tableaus.
+    Step factory that uses these tableaus.
 :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
-    Parent tableau class.
+    Parent tableau container.
 """
 
 from math import sqrt
@@ -50,27 +51,29 @@ from cubie.integrators.algorithms.base_algorithm_step import ButcherTableau
 
 @attrs.frozen
 class RosenbrockTableau(ButcherTableau):
-    """Coefficient tableau describing a Rosenbrock-W integration scheme.
+    """Butcher tableau for a Rosenbrock-W method.
 
     Parameters
     ----------
     a
         Lower-triangular matrix of stage coupling coefficients.
     b
-        Weights applied to the stage increments when forming the solution.
+        Weights applied to the stage increments when forming the
+        solution.
     c
-        Stage abscissae expressed as fractions of the step size.
+        Stage nodes expressed as fractions of the step size.
     order
-        Classical order of the Rosenbrock-W method.
+        Classical order of accuracy of the Rosenbrock-W method.
     b_hat
-        Optional embedded weights that deliver an error estimate.
+        Optional embedded weights used to compute an error estimate.
+    embedded_order
+        Classical order of the embedded companion method.
     C
-        Lower-triangular matrix containing Jacobian update coefficients.
+        Lower-triangular matrix of stage-combination coefficients.
     gamma
-        Diagonal shift applied to the stage Jacobian solves.
+        Diagonal shift applied to the stage linear solves.
     gamma_stages
-        Optional per-stage diagonal shifts applied to the Jacobian solves.
-
+        Per-stage time-derivative weights.
     """
 
     C: Tuple[Tuple[float, ...], ...] = attrs.field(factory=tuple)

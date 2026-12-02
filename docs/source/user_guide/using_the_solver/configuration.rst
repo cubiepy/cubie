@@ -76,12 +76,12 @@ Choosing the algorithm
 
     - Default: ``"tsit5"``
 
-**tableau** — the Butcher tableau for a bare family name.
-    If you select an algorithm with ``erk``, ``dirk``, ``firk`` or
-    ``rosenbrock``, pass a tableau of that family here to use it in
-    place of the family's default tableau.
+**tableau** — the Butcher tableau for a bare algorithm group name.
+    When you select an algorithm with ``"erk"``, ``"dirk"``, ``"firk"``
+    or ``"rosenbrock"``, you can pass a matching tableau here to use it
+    in place of that group's default tableau.
 
-    - Default: the family's default tableau
+    - Default: the default tableau for the chosen algorithm group
 
 Controlling accuracy
 --------------------
@@ -150,8 +150,8 @@ Tuning the step controller
       ``"gustafsson"`` for FIRK and Rosenbrock-W. Cubie uses a
       different default for some tableaus.
 
-Cubie sets its own defaults for the options below for each algorithm
-family, so treat them as expert tuning.
+Cubie tunes the options below for each algorithm, so you rarely need to
+change them.
 
 **min_step_shrink** / **max_step_growth** — bounds on how much cubie changes the step size from one step to the next.
 

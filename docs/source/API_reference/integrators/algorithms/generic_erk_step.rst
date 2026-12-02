@@ -3,25 +3,22 @@ ERKStep
 
 .. currentmodule:: cubie.integrators.algorithms
 
-The :class:`ERKStep` factory wraps a configurable explicit Runge--Kutta
-integrator. It accepts any :class:`~cubie.integrators.algorithms.generic_erk.ERKTableau`
-and ships with adaptive integral step-control defaults. The factory performs
-staged right-hand-side evaluations on the GPU and supports optional driver
-and observable callbacks.
+With :class:`ERKStep`, cubie builds an explicit Runge--Kutta step
+function for any
+:class:`~cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau`.
 
 Defaults
 --------
 
-``algorithm="erk"`` integrates with the ``dormand-prince-54``
-tableau — explicit Dormand–Prince 5(4), seven stages, with an
-embedded fourth-order error estimate — under adaptive integral
-control (``integral_gain=1.2``, ``safety=0.9``, step-size growth clamped
-to 0.2–10.0×). ``dopri54``, ``rk45``, and ``ode45`` are aliases for
-the same scheme; the other named schemes in the
-:doc:`ERK tableau registry <generic_erk_tableaus>` resolve to this
-class too, falling back to fixed-step control when a tableau has no
-error estimate (:ref:`algorithm-defaults`). Explicit methods need no
-nonlinear or linear solver.
+When you pass ``algorithm="erk"``, cubie uses the ``tsit5`` tableau —
+Tsitouras 5(4), with an embedded fourth-order error estimate — under
+adaptive integral control (``integral_gain=1.2``, ``safety=0.9``,
+step-size ratio clamped to 0.2--10.0). Cubie uses this step class for
+every method on the :doc:`ERK tableau registry <generic_erk_tableaus>`
+page. If you select a tableau without an error estimate, cubie runs it
+with fixed steps (:ref:`algorithm-defaults`). Because explicit methods
+require no nonlinear or linear solve, cubie ignores implicit solver
+options.
 
 .. autoclass:: ERKStep
     :members:

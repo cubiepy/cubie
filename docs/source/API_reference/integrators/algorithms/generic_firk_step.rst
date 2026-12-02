@@ -3,25 +3,23 @@ FIRKStep
 
 .. currentmodule:: cubie.integrators.algorithms
 
-:class:`FIRKStep` provides a fully implicit Runge--Kutta integrator that solves
-coupled stage systems with the cached Newton--Krylov helpers supplied by
-:mod:`cubie.integrators.matrix_free_solvers`. The factory consumes
-:class:`~cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau`
-instances, exposing high-order Gauss--Legendre and Radau IIA schemes for stiff
-problems while preserving adaptive error control through embedded weights.
+With :class:`FIRKStep`, cubie builds a fully implicit Runge--Kutta step
+function for any
+:class:`~cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau`,
+solving all stages together as one coupled system with the solvers in
+:mod:`cubie.integrators.matrix_free_solvers`.
 
 Defaults
 --------
 
-``algorithm="firk"`` integrates with the ``firk_gauss_legendre_2``
-tableau (two-stage Gauss–Legendre, order 4), solving all stages
-together as one coupled Newton–Krylov system with the shared
-defaults listed in :ref:`algorithm-defaults`. The default tableau
-has no embedded error estimate, so it runs under fixed-step
-control; tableaus that provide one — ``radau`` (Radau IIA-5), for
-example — enable the family's Gustafsson predictive defaults
-(step-size growth clamped to 0.2–8.0×). Named schemes
-are listed on the
+When you pass ``algorithm="firk"``, cubie uses the
+``firk_gauss_legendre_2`` tableau (two-stage Gauss--Legendre, order 4)
+with the solver defaults listed in :ref:`algorithm-defaults`. Because
+that tableau has no embedded error estimate, cubie runs it with fixed
+steps by default. When you select a FIRK tableau with an embedded error estimate — such
+as ``radau`` (Radau IIA-5) — cubie enables Gustafsson predictive
+control (step-size ratio clamped to 0.2--8.0). Cubie uses this step
+class for every method on the
 :doc:`FIRK tableau registry <generic_firk_tableaus>` page.
 
 .. autoclass:: FIRKStep
