@@ -300,7 +300,13 @@ def test_repeated_solvers_do_not_grow_registry(
 
 
 def _pool_memory_bytes():
-    """Return ``(used, reserved)`` bytes in the default memory pool."""
+    """Return ``(used, reserved)`` bytes in the default memory pool.
+
+    Returns
+    -------
+    tuple[int, int]
+        Used and reserved byte counts of the current device pool.
+    """
     attribute = cuda_driver.CUmemPool_attribute
     device = cuda.get_current_device().id
     pool = cuda_driver.cuDeviceGetDefaultMemPool(

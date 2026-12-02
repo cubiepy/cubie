@@ -22,9 +22,9 @@ Ownership
 A :class:`SolveResult` takes ownership of the host buffers the solve
 wrote without copying them. Cubie keeps each buffer intact while you
 hold the result or any array or view extracted from it, and reuses
-unreferenced buffers on the next solve. Disk-backed (spilled) results
-release their files on :meth:`SolveResult.close`, on context-manager
-exit, or at garbage collection.
+unreferenced buffers on the next solve. For disk-backed (spilled)
+results, cubie releases the spill files on :meth:`SolveResult.close`,
+on context-manager exit, or at garbage collection.
 
 See Also
 --------
@@ -244,8 +244,8 @@ class SolveResult:
 
     Cubie keeps each buffer intact while you hold the result or any
     array or view extracted from it, and reuses unreferenced buffers on
-    its next run. Disk-backed (spilled) buffers release their files on
-    :meth:`close`, context exit, or collection.
+    its next run. For disk-backed (spilled) results, cubie releases the
+    spill files on :meth:`close`, context exit, or collection.
 
     Parameters
     ----------

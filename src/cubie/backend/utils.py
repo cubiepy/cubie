@@ -300,7 +300,20 @@ def _set_function_attribute(cufunc, attribute, value) -> None:
 
 
 def _compile(dispatcher: Any, args: Tuple) -> Tuple:
-    """Compile the specialization and return its signature."""
+    """Compile the specialization and return its signature.
+
+    Parameters
+    ----------
+    dispatcher
+        Kernel dispatcher to compile.
+    args
+        Sample kernel arguments defining the specialization.
+
+    Returns
+    -------
+    tuple
+        Argument type tuple of the compiled specialization.
+    """
     overloads_before = len(dispatcher.overloads)
     cache_hits = getattr(dispatcher, "_cache_hits", None)
     hits_before = 0 if cache_hits is None else sum(cache_hits.values())

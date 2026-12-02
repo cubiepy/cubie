@@ -632,8 +632,9 @@ class Solver(DerivedValues):
         **kwargs
             Additional options forwarded to :meth:`update`. See
             :doc:`/user_guide/using_the_solver/configuration` for all
-            options. Any system parameters passed as keyword arguments
-            raise ``KeyError``. Pass them in ``parameters`` instead.
+            options. If you pass a system parameter as a keyword
+            argument, cubie raises ``KeyError``. Pass system parameters
+            in ``parameters`` instead.
 
         Returns
         -------
@@ -643,9 +644,10 @@ class Solver(DerivedValues):
             hold the result or any array or view extracted from it, and
             reuses unreferenced buffers on its next run. ``as_numpy``,
             ``as_numpy_per_summary``, and ``as_pandas`` build RAM
-            copies on demand, and disk-backed results release their
-            spill files on ``close()`` or context exit. Cubie returns a
-            ``DeviceSolveResult`` when ``on_device`` is ``True``.
+            copies on demand, and cubie releases the spill files of
+            disk-backed results on ``close()`` or context exit. Cubie
+            returns a ``DeviceSolveResult`` when ``on_device`` is
+            ``True``.
 
         Notes
         -----
@@ -667,7 +669,8 @@ class Solver(DerivedValues):
         When ``on_device=True``, cubie returns without synchronizing.
         You can read the buffer contents once you synchronize the
         returned stream, and the next ``solve()`` on this solver
-        overwrites them. A chunked run raises ``ValueError``.
+        overwrites them. If the batch requires chunking, cubie raises
+        ``ValueError``.
         """
         if drivers is not None:
             kwargs["drivers"] = drivers
