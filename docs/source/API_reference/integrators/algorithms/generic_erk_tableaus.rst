@@ -11,8 +11,11 @@ instances. You can pass any key from this registry to
 :class:`~cubie.batchsolving.solver.Solver` or
 :func:`get_algorithm_step`.
 
-.. autodata:: ERK_TABLEAU_REGISTRY
-    :annotation: Dict[str, ERKTableau]
+.. py:data:: ERK_TABLEAU_REGISTRY
+   :type: dict[str, ~cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau]
+
+   Cubie looks up built-in explicit Runge--Kutta tableaus in this
+   dictionary by algorithm name.
 
 When you pass ``algorithm="erk"`` without specifying a tableau, cubie
 uses :data:`~cubie.integrators.algorithms.generic_erk_tableaus.DEFAULT_ERK_TABLEAU`

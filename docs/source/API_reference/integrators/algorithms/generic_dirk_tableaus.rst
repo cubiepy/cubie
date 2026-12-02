@@ -11,8 +11,11 @@ instances. You can pass any key from this registry to
 :class:`~cubie.batchsolving.solver.Solver` or
 :func:`get_algorithm_step`.
 
-.. autodata:: DIRK_TABLEAU_REGISTRY
-    :annotation: Dict[str, DIRKTableau]
+.. py:data:: DIRK_TABLEAU_REGISTRY
+   :type: dict[str, ~cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau]
+
+   Cubie looks up built-in diagonally implicit Runge--Kutta tableaus in
+   this dictionary by algorithm name.
 
 When you pass ``algorithm="dirk"`` without specifying a tableau, cubie
 uses ``"l_stable_dirk_3"`` — a three-stage, third-order L-stable,
