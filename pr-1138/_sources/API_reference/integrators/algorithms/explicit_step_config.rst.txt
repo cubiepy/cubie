@@ -1,7 +1,7 @@
 ExplicitStepConfig
 ==================
 
-.. currentmodule:: cubie.integrators
+.. currentmodule:: cubie.integrators.algorithms
 
 .. autoclass:: ExplicitStepConfig
     :members:

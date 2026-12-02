@@ -128,11 +128,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -146,6 +150,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -261,7 +267,7 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.algorithms</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Factories for explicit and implicit algorithm step implementations."""</span>
+<span></span><span class="sd">"""Step factories and tableau registries for ODE integration."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span> <span class="n">Union</span>
 
@@ -362,7 +368,24 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">resolve_alias</span><span class="p">(</span>
     <span class="n">alias</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Type</span><span class="p">[</span><span class="n">BaseAlgorithmStep</span><span class="p">],</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ButcherTableau</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">"""Return the step constructor and tableau associated with ``alias``."""</span>
+<span class="w">    </span><span class="sd">"""Return the step class and tableau registered for ``alias``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    alias</span>
+<span class="sd">        Case-insensitive algorithm name or tableau alias.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[type[BaseAlgorithmStep], ButcherTableau or None]</span>
+<span class="sd">        Matching step class and tableau, or ``None`` for a bare group</span>
+<span class="sd">        name or a tableau-free algorithm.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    KeyError</span>
+<span class="sd">        If ``alias`` is not registered.</span>
+<span class="sd">    """</span>
 
     <span class="n">key</span> <span class="o">=</span> <span class="n">alias</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_TABLEAU_REGISTRY_BY_ALGORITHM</span><span class="p">:</span>
@@ -370,24 +393,26 @@
     <span class="k">return</span> <span class="n">_TABLEAU_REGISTRY_BY_ALGORITHM</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
 
 
+<div class="viewcode-block" id="algorithm_is_adaptive">
+<a class="viewcode-back" href="../../../API_reference/integrators/algorithms/resolve_algorithm.html#cubie.integrators.algorithms.algorithm_is_adaptive">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">algorithm_is_adaptive</span><span class="p">(</span><span class="n">alias</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return whether ``alias`` carries an embedded error estimate.</span>
+<span class="w">    </span><span class="sd">"""Return whether ``alias`` has an embedded error estimate.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    alias</span>
-<span class="sd">        Algorithm alias registered in the tableau registry.</span>
+<span class="sd">        Case-insensitive algorithm name or tableau alias.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    bool</span>
-<span class="sd">        ``True`` when the algorithm produces an error estimate that an</span>
-<span class="sd">        adaptive controller can act on.</span>
+<span class="sd">        ``True`` when cubie can compute an error estimate for ``alias``</span>
+<span class="sd">        and use it with an adaptive step-size controller.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    KeyError</span>
-<span class="sd">        If ``alias`` is not a registered algorithm alias.</span>
+<span class="sd">        If ``alias`` is not registered.</span>
 <span class="sd">    """</span>
 
     <span class="n">algorithm_type</span><span class="p">,</span> <span class="n">tableau</span> <span class="o">=</span> <span class="n">resolve_alias</span><span class="p">(</span><span class="n">alias</span><span class="p">)</span>
@@ -395,23 +420,33 @@
         <span class="n">tableau</span> <span class="o">=</span> <span class="n">algorithm_type</span><span class="o">.</span><span class="n">default_tableau</span>
     <span class="k">if</span> <span class="n">tableau</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">tableau</span><span class="o">.</span><span class="n">has_error_estimate</span>
-    <span class="k">return</span> <span class="n">algorithm_type</span><span class="o">.</span><span class="n">has_error_estimate</span>
+    <span class="k">return</span> <span class="n">algorithm_type</span><span class="o">.</span><span class="n">has_error_estimate</span></div>
 
 
+
+<div class="viewcode-block" id="AlgorithmFacts">
+<a class="viewcode-back" href="../../../API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.AlgorithmFacts">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">AlgorithmFacts</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""What an algorithm choice fixes before a step is built.</span>
+<span class="w">    </span><span class="sd">"""Metadata describing an algorithm before cubie builds a step.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    step_class</span>
-<span class="sd">        The step class the choice selects.</span>
+<span class="sd">        Step class for the chosen algorithm.</span>
 <span class="sd">    tableau</span>
-<span class="sd">        The tableau in effect, ``None`` for fixed schemes.</span>
+<span class="sd">        Resolved tableau, or ``None`` for a tableau-free algorithm.</span>
 <span class="sd">    defaults</span>
-<span class="sd">        Family defaults overlaid with the tableau's.</span>
-<span class="sd">    has_error_estimate, is_implicit, is_linear</span>
-<span class="sd">        Flags of the step class and tableau.</span>
+<span class="sd">        Default controller and solver settings for the algorithm, with</span>
+<span class="sd">        any tableau-specific overrides applied.</span>
+<span class="sd">    has_error_estimate</span>
+<span class="sd">        ``True`` when cubie computes an embedded error estimate for the</span>
+<span class="sd">        algorithm.</span>
+<span class="sd">    is_implicit</span>
+<span class="sd">        ``True`` when cubie solves implicit or linear stage systems.</span>
+<span class="sd">    is_linear</span>
+<span class="sd">        ``True`` when cubie solves linear stage systems without Newton</span>
+<span class="sd">        iteration.</span>
 <span class="sd">    """</span>
 
     <span class="n">step_class</span><span class="p">:</span> <span class="n">Type</span><span class="p">[</span><span class="n">BaseAlgorithmStep</span><span class="p">]</span>
@@ -419,25 +454,45 @@
     <span class="n">defaults</span><span class="p">:</span> <span class="n">AlgorithmDefaults</span>
     <span class="n">has_error_estimate</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="n">is_implicit</span><span class="p">:</span> <span class="nb">bool</span>
-    <span class="n">is_linear</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="n">is_linear</span><span class="p">:</span> <span class="nb">bool</span></div>
 
 
+
+<div class="viewcode-block" id="resolve_algorithm">
+<a class="viewcode-back" href="../../../API_reference/integrators/algorithms/resolve_algorithm.html#cubie.integrators.algorithms.resolve_algorithm">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">resolve_algorithm</span><span class="p">(</span>
     <span class="n">algorithm</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ButcherTableau</span><span class="p">],</span>
     <span class="n">tableau</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ButcherTableau</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Type</span><span class="p">[</span><span class="n">BaseAlgorithmStep</span><span class="p">],</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ButcherTableau</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Return the step class and tableau for ``algorithm``.</span>
 
-<span class="sd">    A named tableau's alias keeps its tableau; a bare family alias</span>
-<span class="sd">    takes ``tableau``, or the family's ``default_tableau`` without</span>
-<span class="sd">    one.</span>
+<span class="sd">    When you pass a tableau alias, cubie returns that tableau and its</span>
+<span class="sd">    step class. When you pass a bare group name (``"erk"``, ``"dirk"``,</span>
+<span class="sd">    ``"firk"`` or ``"rosenbrock"``), cubie uses ``tableau`` if you</span>
+<span class="sd">    provide one, or that group's default tableau otherwise.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    algorithm</span>
+<span class="sd">        Algorithm name, tableau alias or :class:`ButcherTableau`</span>
+<span class="sd">        instance.</span>
+<span class="sd">    tableau</span>
+<span class="sd">        Optional tableau to use with a bare group name.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[type[BaseAlgorithmStep], ButcherTableau or None]</span>
+<span class="sd">        Matching step class and tableau, or ``None`` for a tableau-free</span>
+<span class="sd">        algorithm.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        Unknown ``algorithm``, or ``tableau`` of another family.</span>
+<span class="sd">        If ``algorithm`` is unknown or ``tableau`` does not match the</span>
+<span class="sd">        requested group.</span>
 <span class="sd">    TypeError</span>
-<span class="sd">        ``algorithm`` is neither a name nor a tableau.</span>
+<span class="sd">        If ``algorithm`` is neither a string nor a</span>
+<span class="sd">        :class:`ButcherTableau`.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">ButcherTableau</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">resolve_supplied_tableau</span><span class="p">(</span><span class="n">algorithm</span><span class="p">)</span>
@@ -460,19 +515,40 @@
             <span class="sa">f</span><span class="s2">"Tableau of type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">tableau</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not belong "</span>
             <span class="sa">f</span><span class="s2">"to algorithm '</span><span class="si">{</span><span class="n">algorithm</span><span class="si">}</span><span class="s2">'."</span>
         <span class="p">)</span>
-    <span class="k">return</span> <span class="n">step_class</span><span class="p">,</span> <span class="n">tableau</span>
+    <span class="k">return</span> <span class="n">step_class</span><span class="p">,</span> <span class="n">tableau</span></div>
 
 
+
+<div class="viewcode-block" id="algorithm_facts">
+<a class="viewcode-back" href="../../../API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.algorithm_facts">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">algorithm_facts</span><span class="p">(</span>
     <span class="n">algorithm</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ButcherTableau</span><span class="p">],</span>
     <span class="n">tableau</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ButcherTableau</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AlgorithmFacts</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the facts of ``algorithm`` per :func:`resolve_algorithm`.</span>
+<span class="w">    </span><span class="sd">"""Return an :class:`AlgorithmFacts` summary for ``algorithm``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    algorithm</span>
+<span class="sd">        Algorithm name, tableau alias or :class:`ButcherTableau`</span>
+<span class="sd">        instance.</span>
+<span class="sd">    tableau</span>
+<span class="sd">        Optional tableau to use with a bare group name.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    AlgorithmFacts</span>
+<span class="sd">        Step class, resolved tableau, merged default settings and</span>
+<span class="sd">        capability flags.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        Unknown ``algorithm``, or ``tableau`` of another family.</span>
+<span class="sd">        If ``algorithm`` is unknown or ``tableau`` does not match the</span>
+<span class="sd">        requested group.</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If ``algorithm`` is neither a string nor a</span>
+<span class="sd">        :class:`ButcherTableau`.</span>
 <span class="sd">    """</span>
     <span class="n">step_class</span><span class="p">,</span> <span class="n">tableau</span> <span class="o">=</span> <span class="n">resolve_algorithm</span><span class="p">(</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">tableau</span><span class="p">)</span>
     <span class="n">defaults</span> <span class="o">=</span> <span class="n">step_class</span><span class="o">.</span><span class="n">family_defaults</span><span class="p">(</span><span class="n">tableau</span><span class="p">)</span>
@@ -488,13 +564,30 @@
         <span class="n">has_error_estimate</span><span class="o">=</span><span class="n">has_error_estimate</span><span class="p">,</span>
         <span class="n">is_implicit</span><span class="o">=</span><span class="nb">issubclass</span><span class="p">(</span><span class="n">step_class</span><span class="p">,</span> <span class="n">ODEImplicitStep</span><span class="p">),</span>
         <span class="n">is_linear</span><span class="o">=</span><span class="n">step_class</span><span class="o">.</span><span class="n">is_linear</span><span class="p">,</span>
-    <span class="p">)</span>
+    <span class="p">)</span></div>
+
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">resolve_supplied_tableau</span><span class="p">(</span>
     <span class="n">tableau</span><span class="p">:</span> <span class="n">ButcherTableau</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Type</span><span class="p">[</span><span class="n">BaseAlgorithmStep</span><span class="p">],</span> <span class="n">ButcherTableau</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Return the step constructor matching ``tableau``."""</span>
+<span class="w">    </span><span class="sd">"""Return the step class matching ``tableau``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    tableau</span>
+<span class="sd">        Tableau instance to dispatch.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[type[BaseAlgorithmStep], ButcherTableau]</span>
+<span class="sd">        Matching step class and the supplied tableau.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If ``tableau`` is not an ERK, DIRK, FIRK or Rosenbrock tableau.</span>
+<span class="sd">    """</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">tableau</span><span class="p">,</span> <span class="n">ERKTableau</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">ERKStep</span><span class="p">,</span> <span class="n">tableau</span>
@@ -511,40 +604,42 @@
 
 
 <div class="viewcode-block" id="get_algorithm_step">
-<a class="viewcode-back" href="../../../API_reference/integrators/algorithms/get_algorithm_step.html#cubie.integrators.get_algorithm_step">[docs]</a>
+<a class="viewcode-back" href="../../../API_reference/integrators/algorithms/get_algorithm_step.html#cubie.integrators.algorithms.get_algorithm_step">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_algorithm_step</span><span class="p">(</span>
     <span class="n">precision</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">warn_on_unused</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseAlgorithmStep</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Thin factory which filters arguments and instantiates an algorithm.</span>
+<span class="w">    </span><span class="sd">"""Resolve and construct an integration step from settings.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    precision</span>
-<span class="sd">        Floating-point dtype used when compiling the step implementation.</span>
+<span class="sd">        Floating-point dtype used for device computations.</span>
 <span class="sd">    settings</span>
-<span class="sd">        Mapping of settings applied to the algorithm. Must include</span>
-<span class="sd">        ``"algorithm"`` and can contain any keywords from</span>
+<span class="sd">        Mapping of step settings. Must include ``"algorithm"`` (unless</span>
+<span class="sd">        passed in ``kwargs``) and may include any key from</span>
 <span class="sd">        ``ALL_ALGORITHM_STEP_PARAMETERS``.</span>
 <span class="sd">    warn_on_unused</span>
-<span class="sd">        If ``True``, issue a warning for settings that the selected algorithm</span>
-<span class="sd">        does not accept.</span>
+<span class="sd">        Accepted for interface compatibility.</span>
 <span class="sd">    **kwargs</span>
-<span class="sd">        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS``. These</span>
-<span class="sd">        override entries provided in ``settings``.</span>
+<span class="sd">        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS``.</span>
+<span class="sd">        Cubie applies these after ``settings``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    BaseAlgorithmStep</span>
-<span class="sd">        The requested step instance.</span>
+<span class="sd">        Constructed step factory instance.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        Raised when settings['algorithm'] does not match a known algorithm</span>
-<span class="sd">        type or when required configuration keys are missing.</span>
+<span class="sd">        If ``"algorithm"`` is missing, unknown, or paired with an</span>
+<span class="sd">        incompatible ``tableau``.</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If ``"algorithm"`` is neither a string nor a</span>
+<span class="sd">        :class:`ButcherTableau`.</span>
 <span class="sd">    """</span>
 
     <span class="n">algorithm_settings</span> <span class="o">=</span> <span class="p">{}</span>

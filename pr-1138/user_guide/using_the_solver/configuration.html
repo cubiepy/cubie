@@ -131,11 +131,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -149,6 +153,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/loops.html">Loops</a><ul>
@@ -268,8 +274,10 @@
   <section id="solver-options">
 <h1>Solver Options<a class="headerlink" href="#solver-options" title="Link to this heading"></a></h1>
 <p>Pass any option on this page as a keyword argument to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code>, to <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>, or to
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code> or <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code>. A solver
+<a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>, to
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>, or to
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> or
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>. A solver
 keeps the options you give it for later solves. If you leave an option
 out, or pass <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie uses its default, and if you misspell an
 option, cubie raises <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>.</p>
@@ -279,7 +287,8 @@ option, cubie raises <code class="docutils literal notranslate"><span class="pre
 treats each key as a keyword argument.</p>
 <section id="arguments-of-one-solve">
 <h2>Arguments of one solve<a class="headerlink" href="#arguments-of-one-solve" title="Link to this heading"></a></h2>
-<p><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code> and <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> also take the
+<p><a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> and
+<a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> also take the
 arguments below. Give them to each solve that needs them, because the
 solver doesn’t keep them for later solves.</p>
 <table class="docutils align-default">
@@ -355,11 +364,11 @@ copy to the host (see <a class="reference internal" href="results.html"><span cl
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code></p></li>
 </ul>
 </dd>
-<dt><strong>tableau</strong> — the Butcher tableau for a general algorithm name.</dt><dd><p>If you select an algorithm with <code class="docutils literal notranslate"><span class="pre">erk</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code>, <code class="docutils literal notranslate"><span class="pre">firk</span></code> or
-<code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>, you can pass a matching tableau here to use it in
-place of the default tableau.</p>
+<dt><strong>tableau</strong> — the Butcher tableau for a bare algorithm group name.</dt><dd><p>When you select an algorithm with <code class="docutils literal notranslate"><span class="pre">&quot;erk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dirk&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;firk&quot;</span></code>
+or <code class="docutils literal notranslate"><span class="pre">&quot;rosenbrock&quot;</span></code>, you can pass a matching tableau here to use it
+in place of that group’s default tableau.</p>
 <ul class="simple">
-<li><p>Default: the default tableau for that algorithm group</p></li>
+<li><p>Default: the default tableau for the chosen algorithm group</p></li>
 </ul>
 </dd>
 </dl>
@@ -438,9 +447,8 @@ with per-tableau overrides noted in
 </ul>
 </dd>
 </dl>
-<p>Cubie sets its own defaults for the options below for each group of
-algorithms, so you can usually leave them alone unless you are tuning a
-specific problem.</p>
+<p>Cubie tunes the options below for each algorithm, so you rarely need to
+change them.</p>
 <p><strong>min_step_shrink</strong> / <strong>max_step_growth</strong> — bounds on how much cubie changes the step size from one step to the next.</p>
 <blockquote>
 <div><ul class="simple">
@@ -538,7 +546,8 @@ solves from a prediction it makes from the previous step’s stages.
 Cubie ignores this option for tableaus that can’t support the
 prediction.</p>
 <ul class="simple">
-<li><p>Default: <code class="docutils literal notranslate"><span class="pre">True</span></code>, or <code class="docutils literal notranslate"><span class="pre">False</span></code> for adaptive DIRK tableaus</p></li>
+<li><p>Default: <code class="docutils literal notranslate"><span class="pre">True</span></code>, or <code class="docutils literal notranslate"><span class="pre">False</span></code> for DIRK tableaus with an error
+estimate</p></li>
 </ul>
 </dd>
 </dl>

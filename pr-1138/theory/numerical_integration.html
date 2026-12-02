@@ -130,11 +130,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/integrator_return_codes.html">IntegratorReturnCodes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
@@ -148,6 +152,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/loops.html">Loops</a><ul>
@@ -264,112 +270,128 @@
              
   <section id="numerical-integration">
 <h1>Numerical Integration<a class="headerlink" href="#numerical-integration" title="Link to this heading"></a></h1>
-<p>This page covers the mathematical foundations behind the ODE integration
-algorithms available in CuBIE. For a practical guide to choosing an
-algorithm, see <a class="reference internal" href="../user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>.</p>
+<p>Here you will find the mathematical ideas behind the ODE integration
+methods in cubie. If you already know the mathematics and want to pick a
+method for your problem, see
+<a class="reference internal" href="../user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a>.</p>
 <section id="euler-s-method">
 <h2>Euler’s Method<a class="headerlink" href="#euler-s-method" title="Link to this heading"></a></h2>
-<p>The simplest approach to solving an ODE numerically is Euler’s method.
-Given a state <span class="math notranslate nohighlight">\(x_n\)</span> at time <span class="math notranslate nohighlight">\(t_n\)</span>, we compute the next state by
-stepping in the direction of the derivative:</p>
+<p>When you know the current state <span class="math notranslate nohighlight">\(x_n\)</span> and its rate of change
+<span class="math notranslate nohighlight">\(f(t_n, x_n)\)</span>, the simplest way to move forward by a step
+<span class="math notranslate nohighlight">\(h\)</span> is to assume the slope stays constant over the whole step.
+With forward Euler, cubie advances the state as:</p>
 <div class="math notranslate nohighlight">
 \[x_{n+1} = x_n + h\, f(t_n, x_n)\]</div>
-<p>where <span class="math notranslate nohighlight">\(h\)</span> is the step size and <span class="math notranslate nohighlight">\(f\)</span> is the right-hand-side
-function.  This is a first-order method: halving <span class="math notranslate nohighlight">\(h\)</span> halves the local
-error.  It is simple and cheap, but its low accuracy makes it impractical
-for most real problems unless a very small step size is acceptable.</p>
+<p>Forward Euler is a first-order method. If you halve the step size
+<span class="math notranslate nohighlight">\(h\)</span>, you halve the error accumulated over a fixed interval. You
+can compute each step cheaply, but you usually have to take very small
+steps to get useful accuracy.</p>
 </section>
 <section id="runge-kutta-methods">
 <h2>Runge–Kutta Methods<a class="headerlink" href="#runge-kutta-methods" title="Link to this heading"></a></h2>
-<p>Runge–Kutta (RK) methods improve on Euler by evaluating <span class="math notranslate nohighlight">\(f\)</span> at
-several intermediate points within each step and combining the results.
-A general <span class="math notranslate nohighlight">\(s\)</span>-stage RK method computes <em>stages</em>:</p>
+<p>With a Runge–Kutta (RK) method, you get much higher accuracy from the
+same step size because cubie samples the derivative <span class="math notranslate nohighlight">\(f\)</span> at several
+intermediate points across the step and combines those slopes into a
+weighted average. For an <span class="math notranslate nohighlight">\(s\)</span>-stage method, cubie computes the
+stage slopes:</p>
 <div class="math notranslate nohighlight">
 \[k_i = f\!\Bigl(t_n + c_i h,\; x_n + h \sum_{j=1}^{s} a_{ij}\, k_j\Bigr),
 \qquad i = 1, \dots, s\]</div>
-<p>and then updates the state:</p>
+<p>and combines them to advance the state:</p>
 <div class="math notranslate nohighlight">
 \[x_{n+1} = x_n + h \sum_{i=1}^{s} b_i\, k_i.\]</div>
-<p>The coefficients <span class="math notranslate nohighlight">\(a_{ij}\)</span>, <span class="math notranslate nohighlight">\(b_i\)</span>, and <span class="math notranslate nohighlight">\(c_i\)</span> are collected
-in a <em>Butcher tableau</em>:</p>
+<p>Numerical analysts collect the coefficients <span class="math notranslate nohighlight">\(a_{ij}\)</span>, <span class="math notranslate nohighlight">\(b_i\)</span>
+and <span class="math notranslate nohighlight">\(c_i\)</span> in a <em>Butcher tableau</em>:</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}\begin{array}{c|c}
 \mathbf{c} &amp; A \\
 \hline
            &amp; \mathbf{b}^T
 \end{array}\end{split}\]</div>
-<p>The <em>order</em> of a method describes how quickly its error shrinks as
-<span class="math notranslate nohighlight">\(h \to 0\)</span>.  An order-<span class="math notranslate nohighlight">\(p\)</span> method has a local truncation error
-proportional to <span class="math notranslate nohighlight">\(h^{p+1}\)</span>.</p>
+<p>You can judge how quickly error shrinks with <span class="math notranslate nohighlight">\(h\)</span> from a method’s
+<em>order</em>. When you halve <span class="math notranslate nohighlight">\(h\)</span> with an order-<span class="math notranslate nohighlight">\(p\)</span> method, you
+cut the error over a fixed interval by roughly a factor of <span class="math notranslate nohighlight">\(2^p\)</span>,
+because the error on a single step scales as <span class="math notranslate nohighlight">\(h^{p+1}\)</span>.</p>
 <section id="embedded-error-pairs">
 <h3>Embedded Error Pairs<a class="headerlink" href="#embedded-error-pairs" title="Link to this heading"></a></h3>
-<p>Many practical RK methods come in <em>embedded pairs</em>: two methods of
-different orders that share the same stages.  The difference between their
-results provides a free error estimate without extra function evaluations.
-For example, the Dormand–Prince 5(4) pair uses the same six stages to
-produce both a fifth-order and a fourth-order solution; the gap between
-them estimates the local error and drives adaptive step-size control.</p>
+<p>To adjust the step size automatically, cubie needs an estimate of how
+much error each step introduced. Many Runge–Kutta methods include a
+second set of weights <span class="math notranslate nohighlight">\(\hat{b}_i\)</span>, which cubie combines with the
+same stage slopes to form a lower-order solution. Cubie compares the two
+solutions to estimate the local error without extra right-hand-side
+evaluations. For example, with Dormand–Prince 5(4), cubie computes a
+fifth-order solution and a fourth-order solution from the same stages
+and uses their difference to guide the next step size.</p>
 </section>
 </section>
 <section id="explicit-vs-implicit-methods">
 <h2>Explicit vs Implicit Methods<a class="headerlink" href="#explicit-vs-implicit-methods" title="Link to this heading"></a></h2>
-<p>In an <em>explicit</em> method the matrix <span class="math notranslate nohighlight">\(A\)</span> is strictly lower-triangular:
-each stage depends only on previously computed stages, so they can be
-evaluated sequentially in a single forward pass.</p>
-<p>In an <em>implicit</em> method <span class="math notranslate nohighlight">\(A\)</span> has entries on or above the diagonal,
-meaning stages depend on each other.  This produces a coupled system of
-nonlinear equations that must be solved at every step (see
-<a class="reference internal" href="solvers.html"><span class="doc">Nonlinear Solvers</span></a>).  The extra cost buys better stability, which matters for
-<em>stiff</em> problems.</p>
+<p>With an <em>explicit</em> method, the matrix <span class="math notranslate nohighlight">\(A\)</span> is strictly
+lower-triangular. Because you only need earlier stages to compute the
+next stage, cubie evaluates them directly one after another.</p>
+<p>With an <em>implicit</em> method, <span class="math notranslate nohighlight">\(A\)</span> has nonzero entries on or above the
+diagonal, so you cannot compute each stage from earlier stages alone. To
+advance one step, cubie has to solve a system of nonlinear equations
+(see <a class="reference internal" href="solvers.html"><span class="doc">Nonlinear Solvers</span></a>). You pay more work per step, and in return you can
+take much larger stable steps on <em>stiff</em> systems.</p>
 <section id="stiffness">
 <h3>Stiffness<a class="headerlink" href="#stiffness" title="Link to this heading"></a></h3>
-<p>A system is <em>stiff</em> when it contains dynamics on vastly different time
-scales.  The Jacobian <span class="math notranslate nohighlight">\(\partial f / \partial x\)</span> then has eigenvalues
-with large negative real parts, and explicit methods must take
-impractically small steps to remain stable.  Implicit methods avoid this
-because their stability regions extend far into the left half-plane.</p>
+<p>You have a <em>stiff</em> system when some components change much faster than
+others. Even after the fast components have settled down, if you use an
+explicit method you still have to keep the step size tiny or your
+numerical solution will blow up. In mathematical terms, when the
+Jacobian <span class="math notranslate nohighlight">\(\partial f / \partial x\)</span> has eigenvalues with large
+negative real parts, you cannot keep them inside an explicit method’s
+stability region without tiny steps. With an implicit method, you stay
+stable far into the left half of the complex plane, so cubie can choose
+the step size for accuracy rather than stability.</p>
 </section>
 </section>
-<section id="algorithm-families-in-cubie">
-<h2>Algorithm Families in CuBIE<a class="headerlink" href="#algorithm-families-in-cubie" title="Link to this heading"></a></h2>
+<section id="algorithm-groups-in-cubie">
+<h2>Algorithm Groups in Cubie<a class="headerlink" href="#algorithm-groups-in-cubie" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><strong>ERK (Explicit Runge–Kutta)</strong></dt><dd><p>Lower-triangular <span class="math notranslate nohighlight">\(A\)</span>.  Fast per step, best for non-stiff or
-mildly stiff problems.  CuBIE ships Dormand–Prince 5(4), Tsitouras
-5(4), Bogacki–Shampine 3(2), and others.</p>
+<dt><strong>ERK (Explicit Runge–Kutta)</strong></dt><dd><p>Strictly lower-triangular <span class="math notranslate nohighlight">\(A\)</span>. Fast per step and best suited to
+non-stiff problems. Cubie includes Tsitouras 5(4), Dormand–Prince
+5(4) and 8(5,3), Bogacki–Shampine 3(2), Verner 7(6) and others.</p>
 </dd>
-<dt><strong>DIRK (Diagonally Implicit Runge–Kutta)</strong></dt><dd><p><span class="math notranslate nohighlight">\(A\)</span> is lower-triangular with non-zero diagonal entries.  Each
-stage requires solving a single nonlinear system of size <span class="math notranslate nohighlight">\(n\)</span> (the
-number of states).  Good balance between stability and cost.</p>
+<dt><strong>DIRK (Diagonally Implicit Runge–Kutta)</strong></dt><dd><p>Lower-triangular <span class="math notranslate nohighlight">\(A\)</span> with nonzero entries on the diagonal. For
+each implicit stage, cubie solves one nonlinear system of size
+<span class="math notranslate nohighlight">\(n\)</span> (the number of states), giving you a middle ground between
+stability and cost per step.</p>
 </dd>
-<dt><strong>FIRK (Fully Implicit Runge–Kutta)</strong></dt><dd><p><span class="math notranslate nohighlight">\(A\)</span> is a full <span class="math notranslate nohighlight">\(s \times s\)</span> matrix.  All stages are coupled,
-requiring a system of size <span class="math notranslate nohighlight">\(s \times n\)</span>.  CuBIE provides
-Gauss–Legendre and Radau IIA methods, which achieve the highest
-possible order for their stage count.</p>
+<dt><strong>FIRK (Fully Implicit Runge–Kutta)</strong></dt><dd><p>Full <span class="math notranslate nohighlight">\(s \times s\)</span> matrix <span class="math notranslate nohighlight">\(A\)</span>. Because all stages are
+coupled, cubie solves a single nonlinear system of size
+<span class="math notranslate nohighlight">\(s \times n\)</span> per step. Cubie includes Gauss–Legendre and Radau
+IIA methods, giving you high order and strong stability for very
+stiff problems.</p>
 </dd>
-<dt><strong>Rosenbrock-W</strong></dt><dd><p>Linearly implicit methods that replace Newton iteration with a single
-linear solve per stage.  They require the Jacobian <span class="math notranslate nohighlight">\(J\)</span> and the
-time derivative <span class="math notranslate nohighlight">\(\partial f / \partial t\)</span>, but avoid the iterative
-convergence loop of fully implicit methods.  Well suited to moderately
-stiff problems where Newton iteration cost would dominate.</p>
+<dt><strong>Rosenbrock-W</strong></dt><dd><p>Linearly implicit methods. Instead of running Newton iterations,
+cubie evaluates the Jacobian <span class="math notranslate nohighlight">\(J\)</span> and the time derivative
+<span class="math notranslate nohighlight">\(\partial f / \partial t\)</span> and solves one linear system per
+stage. You can use these methods on mildly to moderately stiff
+problems.</p>
 </dd>
 </dl>
 </section>
 <section id="adaptive-stepping">
 <h2>Adaptive Stepping<a class="headerlink" href="#adaptive-stepping" title="Link to this heading"></a></h2>
-<p>Adaptive methods adjust <span class="math notranslate nohighlight">\(h\)</span> at every step to keep the estimated
-local error within user-specified tolerances.  The error is measured as:</p>
+<p>With an adaptive method, cubie adjusts <span class="math notranslate nohighlight">\(h\)</span> after every step to
+keep the estimated local error within the tolerances you choose. Cubie
+measures the scaled error as:</p>
 <div class="math notranslate nohighlight">
 \[\text{err} = \left\|
-    \frac{x^{(p)} - x^{(p-1)}}
-         {\text{atol} + \text{rtol} \cdot |x^{(p)}|}
+    \frac{x^{(p)} - x^{(q)}}
+         {\text{atol} + \text{rtol} \cdot \max(|x_n|, |x^{(p)}|)}
 \right\|\]</div>
-<p>where <span class="math notranslate nohighlight">\(x^{(p)}\)</span> and <span class="math notranslate nohighlight">\(x^{(p-1)}\)</span> are the higher- and
+<p>where <span class="math notranslate nohighlight">\(x^{(p)}\)</span> and <span class="math notranslate nohighlight">\(x^{(q)}\)</span> are the higher- and
 lower-order solutions from the embedded pair.</p>
-<p>A <em>controller</em> uses this error to propose the next step size.  CuBIE
-supports PI, PID, and Gustafsson controllers, each offering different
-trade-offs between responsiveness and smoothness of the step-size
-sequence.  See <a class="reference internal" href="../user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a> for practical
-guidance.</p>
+<p>Cubie feeds this error estimate into a step-size <em>controller</em> to choose
+the next step size. You can pick from integral (<code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>), PI (<code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code>),
+PID (<code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code>) and Gustafsson (<code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code>) controllers to balance
+how quickly cubie reacts to changes in error against how smoothly the
+step size varies. See
+<a class="reference internal" href="../user_guide/algorithms_and_tuning/choosing_algorithms.html"><span class="doc">Choosing an Algorithm</span></a> for
+practical guidance.</p>
 </section>
 </section>
 
