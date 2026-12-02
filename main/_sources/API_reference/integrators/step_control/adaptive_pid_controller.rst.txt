@@ -1,7 +1,7 @@
 AdaptivePIDController
 =====================
 
-.. currentmodule:: cubie.integrators
+.. currentmodule:: cubie.integrators.step_control
 
 .. autoclass:: AdaptivePIDController
     :members:

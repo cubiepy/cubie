@@ -176,6 +176,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/step_control.html">Step control</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/get_controller.html">get_controller</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/controller_cache.html">ControllerCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/fixed_step_controller.html">FixedStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
@@ -185,9 +186,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/i_step_control_config.html">IStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
 </ul>
 </li>
 </ul>
@@ -275,29 +278,29 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.step_control</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Step-size controller package.</span>
+<span></span><span class="sd">"""Step-size controllers for ODE and DAE integration loops.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`FixedStepController`</span>
-<span class="sd">    Controller that enforces a constant time step.</span>
+<span class="sd">    Controller that advances at a constant time step.</span>
 <span class="sd">:class:`AdaptiveIController`</span>
-<span class="sd">    Integral-only adaptive step-size controller.</span>
+<span class="sd">    Integral adaptive step-size controller.</span>
 <span class="sd">:class:`AdaptivePIController`</span>
-<span class="sd">    Proportional--integral step-size controller.</span>
+<span class="sd">    Proportional--integral adaptive step-size controller.</span>
 <span class="sd">:class:`AdaptivePIDController`</span>
-<span class="sd">    Proportional--integral--derivative step-size controller.</span>
+<span class="sd">    Proportional--integral--derivative adaptive step-size controller.</span>
 <span class="sd">:class:`GustafssonController`</span>
-<span class="sd">    Gustafsson predictive controller for implicit integrators.</span>
+<span class="sd">    Gustafsson predictive step-size controller.</span>
 
 <span class="sd">Module-Level Functions</span>
 <span class="sd">----------------------</span>
 <span class="sd">:func:`get_controller`</span>
-<span class="sd">    Resolve a controller class from a settings mapping.</span>
+<span class="sd">    Build a controller instance from a settings mapping.</span>
 
-<span class="sd">    &gt;&gt;&gt; from numpy import float64</span>
+<span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
 <span class="sd">    &gt;&gt;&gt; ctrl = get_controller(</span>
-<span class="sd">    ...     precision=float64,</span>
+<span class="sd">    ...     precision=float32,</span>
 <span class="sd">    ...     settings={"step_controller": "fixed", "dt": 0.01},</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; ctrl.is_adaptive</span>
@@ -306,9 +309,9 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.step_control.base_step_controller.BaseStepController`</span>
-<span class="sd">    Abstract base class for all controllers.</span>
+<span class="sd">    Abstract base class shared by all controllers.</span>
 <span class="sd">:data:`~cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS`</span>
-<span class="sd">    Union of all accepted keyword arguments.</span>
+<span class="sd">    Union of all keyword arguments accepted across controllers.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Type</span>
@@ -358,39 +361,41 @@
 
 
 <div class="viewcode-block" id="get_controller">
-<a class="viewcode-back" href="../../../API_reference/integrators/step_control/get_controller.html#cubie.integrators.get_controller">[docs]</a>
+<a class="viewcode-back" href="../../../API_reference/integrators/step_control/get_controller.html#cubie.integrators.step_control.get_controller">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_controller</span><span class="p">(</span>
     <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">warn_on_unused</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseStepController</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return a controller instance from a settings mapping.</span>
+<span class="w">    </span><span class="sd">"""Build and return a step controller from a settings mapping.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    precision</span>
 <span class="sd">        Floating-point dtype used when compiling the controller.</span>
 <span class="sd">    settings</span>
-<span class="sd">        Mapping of step control keyword arguments supplied by the caller.</span>
-<span class="sd">        Values in ``settings`` are merged with ``kwargs``. The mapping must</span>
-<span class="sd">        include ``"step_controller"`` to identify the controller factory.</span>
+<span class="sd">        Mapping of step-control keyword arguments. Pass</span>
+<span class="sd">        ``"step_controller"`` (``"fixed"``, ``"i"``, ``"pi"``,</span>
+<span class="sd">        ``"pid"`` or ``"gustafsson"``) in ``settings`` or ``kwargs``.</span>
+<span class="sd">        When you pass a key in both, cubie uses the value from</span>
+<span class="sd">        ``kwargs``.</span>
 <span class="sd">    warn_on_unused</span>
-<span class="sd">        Emit a warning when unused settings remain after filtering.</span>
+<span class="sd">        Reserved flag accepted for interface compatibility.</span>
 <span class="sd">    **kwargs</span>
-<span class="sd">        Additional keyword arguments that override entries in</span>
-<span class="sd">        ``settings``.</span>
+<span class="sd">        Additional step-control keyword arguments. When you also pass a</span>
+<span class="sd">        key in ``settings``, cubie uses the value given here.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    BaseStepController</span>
-<span class="sd">        Instance of the requested controller.</span>
+<span class="sd">        Instance of the requested step controller.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        Raised when ``step_controller`` does not match a known controller type</span>
-<span class="sd">        or when required configuration keys are missing.</span>
+<span class="sd">        If ``step_controller`` is missing or does not match a known</span>
+<span class="sd">        controller name, or if the controller rejects the settings.</span>
 <span class="sd">    """</span>
 
     <span class="n">controller_settings</span> <span class="o">=</span> <span class="p">{}</span>

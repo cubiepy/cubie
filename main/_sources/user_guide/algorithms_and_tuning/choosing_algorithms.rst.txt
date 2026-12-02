@@ -420,10 +420,10 @@ step size after each step. You can choose one by passing
    by name with ``filter_coefficients``.
 
 **gustafsson**
-   Cubie predicts the next step size using both the current and previous
-   error ratios, and shrinks the step when Newton iterations grow too
-   high. This controller is widely used with implicit methods and helps
-   when step rejections are frequent.
+   Cubie predicts the next step size using the previous step size and
+   both the current and previous error ratios, and scales down the step
+   as Newton iterations increase. This controller is widely used with
+   implicit methods and helps when step rejections are frequent.
 
 Cubie chooses a default step controller tuned for each algorithm, which
 you can override for your problem. The examples below use this

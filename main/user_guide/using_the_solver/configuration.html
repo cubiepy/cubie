@@ -179,6 +179,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/step_control.html">Step control</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/get_controller.html">get_controller</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/controller_cache.html">ControllerCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/fixed_step_controller.html">FixedStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
@@ -188,9 +189,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/i_step_control_config.html">IStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
 </ul>
 </li>
 </ul>
@@ -386,8 +389,8 @@ in place of that group’s default tableau.</p>
 <section id="controlling-accuracy">
 <h2>Controlling accuracy<a class="headerlink" href="#controlling-accuracy" title="Link to this heading"></a></h2>
 <p>With an adaptive algorithm, cubie chooses each step size to keep the
-estimated error of the step below <code class="docutils literal notranslate"><span class="pre">atol</span> <span class="pre">+</span> <span class="pre">rtol</span> <span class="pre">*</span> <span class="pre">|value|</span></code> for every
-state.</p>
+estimated error within <code class="docutils literal notranslate"><span class="pre">atol</span> <span class="pre">+</span> <span class="pre">rtol</span> <span class="pre">*</span> <span class="pre">max(|this_state|,</span> <span class="pre">|last_state|)</span></code>
+across the states.</p>
 <dl class="simple">
 <dt><strong>atol</strong> — absolute error tolerance.</dt><dd><p>This sets the error you accept when a state is near zero. You can
 pass a scalar for every state, or an array with one tolerance per
@@ -485,9 +488,10 @@ divides each gain by <code class="docutils literal notranslate"><span class="pre
 setting <code class="docutils literal notranslate"><span class="pre">step_controller</span></code>, cubie picks the simplest of <code class="docutils literal notranslate"><span class="pre">i</span></code>,
 <code class="docutils literal notranslate"><span class="pre">pi</span></code> and <code class="docutils literal notranslate"><span class="pre">pid</span></code> that uses it.</p>
 <ul class="simple">
-<li><p>Defaults: tuned per controller (<code class="docutils literal notranslate"><span class="pre">integral_gain=1.0</span></code> for <code class="docutils literal notranslate"><span class="pre">i</span></code>;
+<li><p>Defaults: cubie chooses gains tuned for your algorithm and
+controller (typically <code class="docutils literal notranslate"><span class="pre">integral_gain=1.0</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">integral_gain=0.3</span></code>, <code class="docutils literal notranslate"><span class="pre">proportional_gain=0.4</span></code> and
-<code class="docutils literal notranslate"><span class="pre">derivative_gain=0.0</span></code> for <code class="docutils literal notranslate"><span class="pre">pi</span></code> and <code class="docutils literal notranslate"><span class="pre">pid</span></code>)</p></li>
+<code class="docutils literal notranslate"><span class="pre">derivative_gain=0.0</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code>).</p></li>
 </ul>
 </dd>
 <dt><strong>filter_coefficients</strong> — the exponents of the step law.</dt><dd><p>You can pass a <code class="docutils literal notranslate"><span class="pre">(beta1,</span> <span class="pre">beta2,</span> <span class="pre">beta3)</span></code> triple for the step law
@@ -501,9 +505,11 @@ divides the exponents by <code class="docutils literal notranslate"><span class=
 <code class="docutils literal notranslate"><span class="pre">pid</span></code>)</p></li>
 </ul>
 </dd>
-<dt><strong>newton_target_iters</strong> — the Newton iteration count the <code class="docutils literal notranslate"><span class="pre">gustafsson</span></code> controller aims for.</dt><dd><p>With the <code class="docutils literal notranslate"><span class="pre">gustafsson</span></code> controller, cubie shrinks the step when the
-Newton solve takes more iterations than this. Cubie doesn’t stop
-the Newton solve at this count.</p>
+<dt><strong>newton_target_iters</strong> — reference Newton iteration count for the <code class="docutils literal notranslate"><span class="pre">gustafsson</span></code> controller.</dt><dd><p>With the <code class="docutils literal notranslate"><span class="pre">gustafsson</span></code> controller, cubie scales down the proposed
+step as Newton iterations increase. Raising this value softens that
+reduction, and lowering it makes cubie shrink the step more strongly
+when Newton solves take many iterations. Cubie doesn’t stop the
+Newton solve at this count.</p>
 <ul class="simple">
 <li><p>Default: <code class="docutils literal notranslate"><span class="pre">5</span></code></p></li>
 </ul>

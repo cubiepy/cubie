@@ -176,6 +176,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/step_control.html">Step control</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/get_controller.html">get_controller</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/controller_cache.html">ControllerCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/fixed_step_controller.html">FixedStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
@@ -185,9 +186,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/i_step_control_config.html">IStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
 </ul>
 </li>
 </ul>
@@ -281,21 +284,20 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`GustafssonStepControlConfig`</span>
-<span class="sd">    Configuration for the Gustafsson controller, extending</span>
+<span class="sd">    Configuration for the Gustafsson predictive controller, extending</span>
 <span class="sd">    :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`</span>
-<span class="sd">    with damping and Newton iteration parameters.</span>
+<span class="sd">    with ``newton_target_iters``.</span>
 
-<span class="sd">    &gt;&gt;&gt; from numpy import float64</span>
-<span class="sd">    &gt;&gt;&gt; config = GustafssonStepControlConfig(precision=float64)</span>
+<span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
+<span class="sd">    &gt;&gt;&gt; config = GustafssonStepControlConfig(precision=float32)</span>
 <span class="sd">    &gt;&gt;&gt; config.newton_target_iters</span>
 <span class="sd">    5</span>
 
 <span class="sd">:class:`GustafssonController`</span>
-<span class="sd">    Adaptive controller using Gustafsson acceleration for implicit</span>
-<span class="sd">    integrators.</span>
+<span class="sd">    Gustafsson predictive adaptive step-size controller.</span>
 
-<span class="sd">    &gt;&gt;&gt; from numpy import float64</span>
-<span class="sd">    &gt;&gt;&gt; ctrl = GustafssonController(precision=float64, n_states=4)</span>
+<span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
+<span class="sd">    &gt;&gt;&gt; ctrl = GustafssonController(precision=float32, n_states=4)</span>
 <span class="sd">    &gt;&gt;&gt; ctrl.is_adaptive</span>
 <span class="sd">    True</span>
 
@@ -327,15 +329,18 @@
 
 
 <div class="viewcode-block" id="GustafssonStepControlConfig">
-<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/gustafsson_step_control_config.html#cubie.integrators.GustafssonStepControlConfig">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/gustafsson_step_control_config.html#cubie.integrators.step_control.GustafssonStepControlConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GustafssonStepControlConfig</span><span class="p">(</span><span class="n">AdaptiveStepControlConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Configuration for Gustafsson-like predictive controller.</span>
+<span class="w">    </span><span class="sd">"""Configuration for the Gustafsson predictive step controller.</span>
 
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    Includes the reference Newton iteration count used by Gustafsson's</span>
-<span class="sd">    work-sensitive damping for implicit integrators.</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    newton_target_iters</span>
+<span class="sd">        Reference Newton iteration count used to scale down proposed</span>
+<span class="sd">        step sizes as Newton iterations increase. Raising this value</span>
+<span class="sd">        softens the reduction, and lowering it strengthens the</span>
+<span class="sd">        reduction. Defaults to ``5``.</span>
 <span class="sd">    """</span>
 
     <span class="n">_newton_target_iters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -344,32 +349,39 @@
     <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Run parent step-bound validation."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__attrs_post_init__</span><span class="p">()</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">newton_target_iters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the Newton-work reference used for gain damping."""</span>
+<span class="w">        </span><span class="sd">"""Return the reference Newton iteration count."""</span>
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_newton_target_iters</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="GustafssonController">
-<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/gustafsson_controller.html#cubie.integrators.GustafssonController">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/gustafsson_controller.html#cubie.integrators.step_control.GustafssonController">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">GustafssonController</span><span class="p">(</span><span class="n">BaseAdaptiveStepController</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Adaptive controller using Gustafsson acceleration."""</span>
+<span class="w">    </span><span class="sd">"""Gustafsson predictive adaptive step-size controller.</span>
+
+<span class="sd">    Cubie proposes the smaller of a Newton-iteration-damped basic step</span>
+<span class="sd">    factor and a predictive factor built from the previous step size</span>
+<span class="sd">    and error ratio. You can select this controller with</span>
+<span class="sd">    ``step_controller="gustafsson"``.</span>
+<span class="sd">    """</span>
 
     <span class="n">_config_class</span> <span class="o">=</span> <span class="n">GustafssonStepControlConfig</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">newton_target_iters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the Newton-work reference used for gain damping."""</span>
+<span class="w">        </span><span class="sd">"""Return the reference Newton iteration count."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">newton_target_iters</span>
 
     <span class="n">_timestep_buffer_elements</span> <span class="o">=</span> <span class="mi">2</span>  <span class="c1"># previous dt and error norm</span>
 
 <div class="viewcode-block" id="GustafssonController.build_controller">
-<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/gustafsson_controller.html#cubie.integrators.GustafssonController.build_controller">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/gustafsson_controller.html#cubie.integrators.step_control.GustafssonController.build_controller">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build_controller</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -382,33 +394,37 @@
         <span class="n">safety</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">error_norm</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ControllerCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create the device function for the Gustafsson controller.</span>
+<span class="w">        </span><span class="sd">"""Build the CUDA device function for Gustafsson step control.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        precision</span>
-<span class="sd">            Precision callable used to coerce scalars on device.</span>
+<span class="sd">            Floating-point dtype callable used to cast device constants.</span>
 <span class="sd">        clamp</span>
-<span class="sd">            Callable that clamps proposed step sizes.</span>
+<span class="sd">            Device helper clamping a value between lower and upper</span>
+<span class="sd">            bounds.</span>
 <span class="sd">        min_step_shrink</span>
-<span class="sd">            Most the step may shrink per adjustment.</span>
+<span class="sd">            Smallest factor by which cubie may shrink ``dt`` on one</span>
+<span class="sd">            adjustment.</span>
 <span class="sd">        max_step_growth</span>
-<span class="sd">            Most the step may grow per adjustment.</span>
+<span class="sd">            Largest factor by which cubie may grow ``dt`` on one</span>
+<span class="sd">            adjustment.</span>
 <span class="sd">        dt_min</span>
-<span class="sd">            Minimum permissible step size.</span>
+<span class="sd">            Minimum allowed step size.</span>
 <span class="sd">        dt_max</span>
-<span class="sd">            Maximum permissible step size.</span>
+<span class="sd">            Maximum allowed step size.</span>
 <span class="sd">        algorithm_order</span>
 <span class="sd">            Order of the integration algorithm.</span>
 <span class="sd">        safety</span>
-<span class="sd">            Safety factor used when scaling the step size.</span>
+<span class="sd">            Safety factor multiplying proposed step-size ratios.</span>
 <span class="sd">        error_norm</span>
-<span class="sd">            Device function returning the mean squared scaled error.</span>
+<span class="sd">            Device function returning the mean-squared scaled error.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Callable</span>
-<span class="sd">            CUDA device function implementing the Gustafsson controller.</span>
+<span class="sd">        ControllerCache</span>
+<span class="sd">            Cache holding the compiled Gustafsson controller device</span>
+<span class="sd">            function.</span>
 <span class="sd">        """</span>
         <span class="n">alloc_timestep_buffer</span> <span class="o">=</span> <span class="n">buffer_registry</span><span class="o">.</span><span class="n">get_allocator</span><span class="p">(</span>
             <span class="s2">"timestep_buffer"</span><span class="p">,</span> <span class="bp">self</span>
@@ -461,7 +477,7 @@
 <span class="sd">            error : device array</span>
 <span class="sd">                Estimated local error vector.</span>
 <span class="sd">            niters : int32</span>
-<span class="sd">                Iteration counters from the integrator loop.</span>
+<span class="sd">                Newton iteration count for the current step.</span>
 <span class="sd">            truncated : bool</span>
 <span class="sd">                True when the loop forced the step onto an output</span>
 <span class="sd">                boundary.</span>
@@ -475,7 +491,8 @@
 <span class="sd">            Returns</span>
 <span class="sd">            -------</span>
 <span class="sd">            int32</span>
-<span class="sd">                Non-zero when the step is rejected at the minimum size.</span>
+<span class="sd">                ``SUCCESS`` (zero), or ``STEP_TOO_SMALL`` when the</span>
+<span class="sd">                proposed step falls at or below ``dt_min``.</span>
 <span class="sd">            """</span>
             <span class="n">timestep_buffer</span> <span class="o">=</span> <span class="n">alloc_timestep_buffer</span><span class="p">(</span>
                 <span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_local</span>
@@ -486,7 +503,8 @@
             <span class="n">err_prev</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">timestep_buffer</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">precision</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span>
 
             <span class="n">nrm2</span> <span class="o">=</span> <span class="n">error_norm</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">state_prev</span><span class="p">)</span>
-            <span class="c1"># A non-finite norm rejects at min gain, not clamp's max.</span>
+            <span class="c1"># Cap non-finite norms so clamp selects min_step_shrink</span>
+            <span class="c1"># instead of dropping NaN to max_step_growth.</span>
             <span class="n">nrm2</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">nrm2</span> <span class="o">&lt;=</span> <span class="n">typed_large</span><span class="p">,</span> <span class="n">nrm2</span><span class="p">,</span> <span class="n">typed_large</span><span class="p">)</span>
 
             <span class="n">accept</span> <span class="o">=</span> <span class="n">nrm2</span> <span class="o">&lt;=</span> <span class="n">typed_one</span>
@@ -515,14 +533,14 @@
                 <span class="p">)</span>
                 <span class="n">gain</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">within_deadband</span><span class="p">,</span> <span class="n">typed_one</span><span class="p">,</span> <span class="n">gain</span><span class="p">)</span>
 
-            <span class="c1"># Rejected steps retry with the basic gain alone.</span>
+            <span class="c1"># On a rejected step, shrink using the basic gain alone.</span>
             <span class="n">gain_reject</span> <span class="o">=</span> <span class="n">clamp</span><span class="p">(</span><span class="n">gain_basic</span><span class="p">,</span> <span class="n">min_step_shrink</span><span class="p">,</span> <span class="n">max_step_growth</span><span class="p">)</span>
             <span class="n">gain</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">accept</span><span class="p">,</span> <span class="n">gain</span><span class="p">,</span> <span class="n">gain_reject</span><span class="p">)</span>
 
-            <span class="c1"># A truncated step's error norm carries no step-size</span>
-            <span class="c1"># info: on accept, freeze dt and report success. History</span>
-            <span class="c1"># commits only after ordinary accepted steps, so rejected</span>
-            <span class="c1"># or truncated attempts never overwrite it.</span>
+            <span class="c1"># When the loop truncates a step onto an output boundary</span>
+            <span class="c1"># and accepts it, keep dt unchanged and report success.</span>
+            <span class="c1"># Update the error history only after ordinary accepted</span>
+            <span class="c1"># steps so rejected or truncated attempts leave it intact.</span>
             <span class="n">freeze</span> <span class="o">=</span> <span class="n">accept</span> <span class="ow">and</span> <span class="n">truncated</span>
             <span class="n">commit_history</span> <span class="o">=</span> <span class="n">accept</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">truncated</span>
             <span class="n">dt_new_raw</span> <span class="o">=</span> <span class="n">current_dt</span> <span class="o">*</span> <span class="n">gain</span>

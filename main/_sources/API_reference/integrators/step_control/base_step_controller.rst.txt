@@ -6,3 +6,5 @@ BaseStepController
 .. autoclass:: BaseStepController
     :members:
     :show-inheritance:
+
+.. autodata:: ALL_STEP_CONTROLLER_PARAMETERS

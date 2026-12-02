@@ -179,6 +179,7 @@
 <li class="toctree-l3 current"><a class="current reference internal" href="#">Step control</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="step_control/get_controller.html">get_controller</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="step_control/controller_cache.html">ControllerCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_control/fixed_step_controller.html">FixedStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
@@ -188,9 +189,11 @@
 <li class="toctree-l4"><a class="reference internal" href="step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="step_control/i_step_control_config.html">IStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
 </ul>
 </li>
 </ul>
@@ -285,90 +288,154 @@
 <h2><code class="docutils literal notranslate"><span class="pre">cubie.integrators.step_control</span></code><a class="headerlink" href="#cubie-integrators-step-control" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 </div>
-<p>The step control package encapsulates the configuration and compilation
-machinery used to build CUDA device functions that manage integrator time-step
-selection. Fixed, integral, proportional–integral, proportional–integral–
-derivative, and Gustafsson-style predictive controllers share a common
-configuration interface that feeds the <code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code> compilation
-pipeline.</p>
+<p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.step_control</span></code>, cubie builds the CUDA device
+functions that decide whether to accept each integration step and choose
+the next step size. You normally select a controller through the
+<code class="docutils literal notranslate"><span class="pre">step_controller</span></code> option on <a class="reference internal" href="../batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>
+or <a class="reference internal" href="../batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> (see
+<a class="reference internal" href="../../user_guide/algorithms_and_tuning/choosing_algorithms.html#choosing-a-controller"><span class="std std-ref">Choosing a Controller</span></a> and
+<a class="reference internal" href="../../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>).</p>
+<p>Cubie provides fixed-step control alongside four adaptive controllers:
+integral (<code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>), proportional–integral (<code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code>),
+proportional–integral–derivative (<code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code>) and Gustafsson predictive
+control (<code class="docutils literal notranslate"><span class="pre">&quot;gustafsson&quot;</span></code>).</p>
 </section>
 <section id="controller-interfaces">
 <h2>Controller interfaces<a class="headerlink" href="#controller-interfaces" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="step_control/base_step_controller.html"><span class="doc">BaseStepController</span></a> – abstract base for all controllers.</p></li>
-<li><p><a class="reference internal" href="step_control/base_adaptive_step_controller.html"><span class="doc">BaseAdaptiveStepController</span></a> – adds adaptive gain handling.</p></li>
-<li><p><a class="reference internal" href="step_control/fixed_step_controller.html"><span class="doc">FixedStepController</span></a> – returns constant time steps.</p></li>
-<li><p><a class="reference internal" href="step_control/adaptive_i_controller.html"><span class="doc">AdaptiveIController</span></a> – integral-only adaptive controller.</p></li>
-<li><p><a class="reference internal" href="step_control/adaptive_pi_controller.html"><span class="doc">AdaptivePIController</span></a> – proportional–integral controller.</p></li>
-<li><p><a class="reference internal" href="step_control/adaptive_pid_controller.html"><span class="doc">AdaptivePIDController</span></a> – proportional–integral–derivative controller.</p></li>
-<li><p><a class="reference internal" href="step_control/gustafsson_controller.html"><span class="doc">GustafssonController</span></a> – Gustafsson PI controller variant.</p></li>
-<li><p><a class="reference internal" href="step_control/get_controller.html"><span class="doc">get_controller</span></a> – resolves controller implementations from settings.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="step_control/get_controller.html"><span class="doc">get_controller</span></a></p></td>
+<td><p>Factory function for building a step controller from settings.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="step_control/base_step_controller.html"><span class="doc">BaseStepController</span></a></p></td>
+<td><p>Abstract base class shared by all step controllers.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="step_control/controller_cache.html"><span class="doc">ControllerCache</span></a></p></td>
+<td><p>Container holding a compiled controller device function and its
+settings.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="step_control/base_adaptive_step_controller.html"><span class="doc">BaseAdaptiveStepController</span></a></p></td>
+<td><p>Abstract base class for adaptive step controllers.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="step_control/fixed_step_controller.html"><span class="doc">FixedStepController</span></a></p></td>
+<td><p>Fixed-step controller for integrating at a constant step size.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="step_control/adaptive_i_controller.html"><span class="doc">AdaptiveIController</span></a></p></td>
+<td><p>Integral adaptive step controller.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="step_control/adaptive_pi_controller.html"><span class="doc">AdaptivePIController</span></a></p></td>
+<td><p>Proportional–integral adaptive step controller.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="step_control/adaptive_pid_controller.html"><span class="doc">AdaptivePIDController</span></a></p></td>
+<td><p>Proportional–integral–derivative adaptive step controller.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="step_control/gustafsson_controller.html"><span class="doc">GustafssonController</span></a></p></td>
+<td><p>Gustafsson predictive adaptive step controller.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="configuration-objects">
 <h2>Configuration objects<a class="headerlink" href="#configuration-objects" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="step_control/base_step_controller_config.html"><span class="doc">BaseStepControllerConfig</span></a> – base attrs configuration shared by all
-controllers.</p></li>
-<li><p><a class="reference internal" href="step_control/adaptive_step_control_config.html"><span class="doc">AdaptiveStepControlConfig</span></a> – configuration used by adaptive
-controllers.</p></li>
-<li><p><a class="reference internal" href="step_control/fixed_step_control_config.html"><span class="doc">FixedStepControlConfig</span></a> – fixed-step configuration container.</p></li>
-<li><p><a class="reference internal" href="step_control/pi_step_control_config.html"><span class="doc">PIStepControlConfig</span></a> – proportional–integral gain configuration.</p></li>
-<li><p><a class="reference internal" href="step_control/pid_step_control_config.html"><span class="doc">PIDStepControlConfig</span></a> – proportional–integral–derivative configuration.</p></li>
-<li><p><a class="reference internal" href="step_control/gustafsson_step_control_config.html"><span class="doc">GustafssonStepControlConfig</span></a> – Gustafsson controller configuration.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="step_control/base_step_controller_config.html"><span class="doc">BaseStepControllerConfig</span></a></p></td>
+<td><p>Base configuration shared by all step controllers.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="step_control/adaptive_step_control_config.html"><span class="doc">AdaptiveStepControlConfig</span></a></p></td>
+<td><p>Shared configuration for adaptive controllers.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="step_control/fixed_step_control_config.html"><span class="doc">FixedStepControlConfig</span></a></p></td>
+<td><p>Configuration for fixed-step control.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="step_control/i_step_control_config.html"><span class="doc">IStepControlConfig</span></a></p></td>
+<td><p>Configuration for integral control.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="step_control/pi_step_control_config.html"><span class="doc">PIStepControlConfig</span></a></p></td>
+<td><p>Configuration for proportional–integral control.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="step_control/pid_step_control_config.html"><span class="doc">PIDStepControlConfig</span></a></p></td>
+<td><p>Configuration for proportional–integral–derivative control.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="step_control/gustafsson_step_control_config.html"><span class="doc">GustafssonStepControlConfig</span></a></p></td>
+<td><p>Configuration for Gustafsson predictive control.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="step_control/filter_and_gain_helpers.html"><span class="doc">Filter and gain helpers</span></a></p></td>
+<td><p>Filter-coefficient presets and gain-resolution helpers.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="dependencies">
-<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p>Relies on <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code> for compile-time caching of CUDA device
-functions.</p></li>
-<li><p>Requires Numba CUDA support during runtime to JIT the device controllers.</p></li>
-<li><p>Pulls validators and clamp helpers from <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie._utils</span></code> when building
-device functions.</p></li>
-</ul>
-</section>
-<section id="suggested-controller-parameters">
-<h2>Suggested controller parameters<a class="headerlink" href="#suggested-controller-parameters" title="Link to this heading"></a></h2>
-<p>The default proportional, integral, and derivative gains mirror the
-recommendations from Söderlind and Wang while matching the guidance in
-<a class="reference external" href="https://github.com/SciML/OrdinaryDiffEq.jl">OrdinaryDiffEq.jl</a>. Common
-choices include:</p>
+<section id="controller-gains-and-filter-presets">
+<h2>Controller gains and filter presets<a class="headerlink" href="#controller-gains-and-filter-presets" title="Link to this heading"></a></h2>
+<p>For the <code class="docutils literal notranslate"><span class="pre">&quot;i&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pi&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;pid&quot;</span></code> controllers, you normally tune
+how cubie adjusts the step size by passing <code class="docutils literal notranslate"><span class="pre">integral_gain</span></code>,
+<code class="docutils literal notranslate"><span class="pre">proportional_gain</span></code> and <code class="docutils literal notranslate"><span class="pre">derivative_gain</span></code> directly to
+<a class="reference internal" href="../batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> or
+<a class="reference internal" href="../batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>. For each gain, you can
+pass a float or a callable of algorithm order, and cubie divides each
+gain by <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code> when compiling the controller.</p>
+<p>If you want one of the standard digital-filter presets from Söderlind
+and Wang (as in
+<a class="reference external" href="https://github.com/SciML/OrdinaryDiffEq.jl">OrdinaryDiffEq.jl</a>), or
+you already have filter exponents <code class="docutils literal notranslate"><span class="pre">(beta1,</span> <span class="pre">beta2,</span> <span class="pre">beta3)</span></code>, you can
+pass a preset name from the table below or a <code class="docutils literal notranslate"><span class="pre">(beta1,</span> <span class="pre">beta2,</span> <span class="pre">beta3)</span></code>
+tuple as <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code> instead. Cubie converts those
+exponents into <code class="docutils literal notranslate"><span class="pre">integral_gain</span></code>, <code class="docutils literal notranslate"><span class="pre">proportional_gain</span></code> and
+<code class="docutils literal notranslate"><span class="pre">derivative_gain</span></code> before dividing by <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code>.</p>
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Controller</p></th>
+<tr class="row-odd"><th class="head"><p>Preset</p></th>
 <th class="head"><p><code class="docutils literal notranslate"><span class="pre">beta1</span></code></p></th>
 <th class="head"><p><code class="docutils literal notranslate"><span class="pre">beta2</span></code></p></th>
 <th class="head"><p><code class="docutils literal notranslate"><span class="pre">beta3</span></code></p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>basic</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;basic&quot;</span></code></p></td>
 <td><p>1.00</p></td>
 <td><p>0.00</p></td>
 <td><p>0</p></td>
 </tr>
-<tr class="row-odd"><td><p>PI42</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;PI42&quot;</span></code></p></td>
 <td><p>0.60</p></td>
 <td><p>-0.20</p></td>
 <td><p>0</p></td>
 </tr>
-<tr class="row-even"><td><p>PI33</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;PI33&quot;</span></code></p></td>
 <td><p>2/3</p></td>
 <td><p>-1/3</p></td>
 <td><p>0</p></td>
 </tr>
-<tr class="row-odd"><td><p>PI34</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;PI34&quot;</span></code></p></td>
 <td><p>0.70</p></td>
 <td><p>-0.40</p></td>
 <td><p>0</p></td>
 </tr>
-<tr class="row-even"><td><p>H211PI</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;H211PI&quot;</span></code></p></td>
 <td><p>1/6</p></td>
 <td><p>1/6</p></td>
 <td><p>0</p></td>
 </tr>
-<tr class="row-odd"><td><p>H312PID</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;H312PID&quot;</span></code></p></td>
 <td><p>1/18</p></td>
 <td><p>1/9</p></td>
 <td><p>1/18</p></td>

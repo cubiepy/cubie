@@ -176,6 +176,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/step_control.html">Step control</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/get_controller.html">get_controller</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/controller_cache.html">ControllerCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/fixed_step_controller.html">FixedStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
@@ -185,9 +186,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/i_step_control_config.html">IStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
 </ul>
 </li>
 </ul>
@@ -281,27 +284,27 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`FixedStepControlConfig`</span>
-<span class="sd">    Configuration container for fixed-step controllers.</span>
+<span class="sd">    Configuration for fixed-step control.</span>
 
 <span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
-<span class="sd">    &gt;&gt;&gt; config = FixedStepControlConfig(precision=float32, dt=1e-3)</span>
-<span class="sd">    &gt;&gt;&gt; config.dt</span>
-<span class="sd">    0.001</span>
+<span class="sd">    &gt;&gt;&gt; config = FixedStepControlConfig(precision=float32, dt=0.25)</span>
+<span class="sd">    &gt;&gt;&gt; float(config.dt)</span>
+<span class="sd">    0.25</span>
 
 <span class="sd">:class:`FixedStepController`</span>
-<span class="sd">    Controller that enforces a constant time step.</span>
+<span class="sd">    Controller that advances at a constant time step.</span>
 
-<span class="sd">    &gt;&gt;&gt; from numpy import float64</span>
-<span class="sd">    &gt;&gt;&gt; ctrl = FixedStepController(precision=float64, dt=0.01)</span>
+<span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
+<span class="sd">    &gt;&gt;&gt; ctrl = FixedStepController(precision=float32, dt=0.01)</span>
 <span class="sd">    &gt;&gt;&gt; ctrl.is_adaptive</span>
 <span class="sd">    False</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.step_control.base_step_controller.BaseStepController`</span>
-<span class="sd">    Abstract base class for all controllers.</span>
+<span class="sd">    Abstract base class shared by all controllers.</span>
 <span class="sd">:class:`~cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig`</span>
-<span class="sd">    Base configuration class.</span>
+<span class="sd">    Base configuration class shared by all controllers.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">attrs</span><span class="w"> </span><span class="kn">import</span> <span class="n">field</span><span class="p">,</span> <span class="n">frozen</span>
@@ -317,27 +320,36 @@
 <span class="p">)</span>
 
 <span class="n">DEFAULT_FIXED_DT</span> <span class="o">=</span> <span class="mf">1e-3</span>
-<span class="sd">"""Fixed step when none is given."""</span>
+<span class="sd">"""Default fixed step size used when you leave ``dt`` unset."""</span>
 
 
 <div class="viewcode-block" id="FixedStepControlConfig">
 <a class="viewcode-back" href="../../../../API_reference/integrators/step_control/fixed_step_control_config.html#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FixedStepControlConfig</span><span class="p">(</span><span class="n">BaseStepControllerConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Configuration for fixed-step integrator loops.</span>
+<span class="w">    </span><span class="sd">"""Configuration for fixed-step integration.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    precision</span>
-<span class="sd">        Precision used for numerical operations.</span>
+<span class="sd">        Floating-point dtype used for controller calculations.</span>
 <span class="sd">    n_states</span>
 <span class="sd">        Number of state variables controlled per step.</span>
+<span class="sd">    dt</span>
+<span class="sd">        Constant step size to advance on every step. Defaults to</span>
+<span class="sd">        :data:`DEFAULT_FIXED_DT`.</span>
 <span class="sd">    atol</span>
-<span class="sd">        Absolute tolerance vector inherited from the base config. The</span>
-<span class="sd">        fixed controller never rejects steps, but implicit algorithms</span>
-<span class="sd">        derive their inner-solver tolerances from it.</span>
+<span class="sd">        Absolute tolerance vector. A fixed-step controller never</span>
+<span class="sd">        rejects steps, though implicit algorithms derive their</span>
+<span class="sd">        inner-solver tolerances from ``atol``.</span>
 <span class="sd">    rtol</span>
-<span class="sd">        Relative tolerance vector, on the same terms as ``atol``.</span>
+<span class="sd">        Relative tolerance vector, used on the same terms as ``atol``.</span>
+<span class="sd">    mass_flags</span>
+<span class="sd">        Per-state mass-matrix flags, ``True`` for a differential state.</span>
+<span class="sd">        Defaults to all ``True``.</span>
+<span class="sd">    timestep_memory_location</span>
+<span class="sd">        Memory location for the controller history buffer (``"local"``</span>
+<span class="sd">        or ``"shared"``). Unused by fixed-step control.</span>
 <span class="sd">    """</span>
 
     <span class="n">_dt</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -346,22 +358,22 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the fixed step size."""</span>
+<span class="w">        </span><span class="sd">"""Return the constant step size."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dt</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt_min</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the minimum time step size."""</span>
+<span class="w">        </span><span class="sd">"""Return the minimum step size, equal to ``dt``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">dt</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt_max</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the maximum step size."""</span>
+<span class="w">        </span><span class="sd">"""Return the maximum step size, equal to ``dt``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">dt</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_adaptive</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``False`` because the controller is not adaptive."""</span>
+<span class="w">        </span><span class="sd">"""Return ``False`` because fixed-step control never adapts."""</span>
         <span class="k">return</span> <span class="kc">False</span></div>
 
 
@@ -370,19 +382,23 @@
 <div class="viewcode-block" id="FixedStepController">
 <a class="viewcode-back" href="../../../../API_reference/integrators/step_control/fixed_step_controller.html#cubie.integrators.step_control.fixed_step_controller.FixedStepController">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FixedStepController</span><span class="p">(</span><span class="n">BaseStepController</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Controller that enforces a constant time step."""</span>
+<span class="w">    </span><span class="sd">"""Step controller that accepts every step at a constant ``dt``.</span>
+
+<span class="sd">    Cubie uses this controller when you pass ``step_controller="fixed"``</span>
+<span class="sd">    or select an integration method without an embedded error estimate.</span>
+<span class="sd">    """</span>
 
     <span class="n">_config_class</span> <span class="o">=</span> <span class="n">FixedStepControlConfig</span>
 
 <div class="viewcode-block" id="FixedStepController.compile_controller">
 <a class="viewcode-back" href="../../../../API_reference/integrators/step_control/fixed_step_controller.html#cubie.integrators.step_control.fixed_step_controller.FixedStepController.compile_controller">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile_controller</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ControllerCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a device function that always accepts with fixed step.</span>
+<span class="w">        </span><span class="sd">"""Compile a fixed-step device function that accepts every step.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ControllerCache</span>
-<span class="sd">            Cache containing the compiled fixed-step device function.</span>
+<span class="sd">            Cache holding the compiled fixed-step device function.</span>
 <span class="sd">        """</span>
         <span class="n">success</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="n">CUBIE_RESULT_CODES</span><span class="o">.</span><span class="n">SUCCESS</span><span class="p">)</span>
 
@@ -416,7 +432,7 @@
 <span class="sd">            error : device array</span>
 <span class="sd">                Estimated local error vector.</span>
 <span class="sd">            niters : int32</span>
-<span class="sd">                Iteration counters from the integrator loop.</span>
+<span class="sd">                Newton iteration count for the current step.</span>
 <span class="sd">            truncated : bool</span>
 <span class="sd">                True when the loop forced the step onto an output</span>
 <span class="sd">                boundary. Unused.</span>
@@ -430,7 +446,7 @@
 <span class="sd">            Returns</span>
 <span class="sd">            -------</span>
 <span class="sd">            int32</span>
-<span class="sd">                Zero, indicating that the current step size should be kept.</span>
+<span class="sd">                ``SUCCESS`` (zero), keeping the current step size.</span>
 <span class="sd">            """</span>
             <span class="n">accept_out</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">success</span>

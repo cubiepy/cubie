@@ -179,6 +179,7 @@
 <li class="toctree-l3 current"><a class="reference internal" href="../step_control.html">Step control</a><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="get_controller.html">get_controller</a></li>
 <li class="toctree-l4"><a class="reference internal" href="base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="controller_cache.html">ControllerCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="fixed_step_controller.html">FixedStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="adaptive_i_controller.html">AdaptiveIController</a></li>
@@ -188,9 +189,11 @@
 <li class="toctree-l4"><a class="reference internal" href="base_step_controller_config.html">BaseStepControllerConfig</a></li>
 <li class="toctree-l4 current"><a class="current reference internal" href="#">AdaptiveStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="i_step_control_config.html">IStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="pi_step_control_config.html">PIStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="pid_step_control_config.html">PIDStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="filter_and_gain_helpers.html">Filter and gain helpers</a></li>
 </ul>
 </li>
 </ul>
@@ -285,81 +288,200 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.step_control.adaptive_step_controller.</span></span><span class="sig-name descname"><span class="pre">AdaptiveStepControlConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_states</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mass_flags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestep_memory_location</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'local'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">atol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">array([1.e-06])</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rtol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">array([1.e-06])</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-09</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">algorithm_order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_step_shrink</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_step_growth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">safety</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deadband_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deadband_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">jit_flags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">JITFlags</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unroll</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">UnrollFlags</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/step_control/adaptive_step_controller.html#AdaptiveStepControlConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseStepControllerConfig</span></code></p>
-<p>Configuration for adaptive step controllers.</p>
-<p class="rubric">Notes</p>
-<p>Parameters influencing compilation should live here so that device
-functions are rebuilt when they change.</p>
+<dd><p>Bases: <a class="reference internal" href="base_step_controller_config.html#cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig" title="cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseStepControllerConfig</span></code></a></p>
+<p>Configuration shared by all adaptive step-size controllers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>precision</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>[</em><em>numpy.float16</em><em>] </em><em>| </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>[</em><em>numpy.float32</em><em>] </em><em>| </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>[</em><em>numpy.float64</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><em>numpy.dtype</em></a><em>[</em><em>numpy.float16</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><em>numpy.dtype</em></a><em>[</em><em>numpy.float32</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><em>numpy.dtype</em></a><em>[</em><em>numpy.float64</em><em>]</em>) – Floating-point dtype used for controller calculations.</p></li>
+<li><p><strong>n_states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of state variables controlled per step.</p></li>
+<li><p><strong>dt</strong> – Optional initial step size. When you leave <code class="docutils literal notranslate"><span class="pre">dt</span></code> as <code class="docutils literal notranslate"><span class="pre">None</span></code>,
+cubie estimates a starting step for each run.</p></li>
+<li><p><strong>dt_min</strong> – Minimum allowed step size. Defaults to <a class="reference internal" href="#cubie.integrators.step_control.adaptive_step_controller.DEFAULT_DT_MIN" title="cubie.integrators.step_control.adaptive_step_controller.DEFAULT_DT_MIN"><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_DT_MIN</span></code></a>.</p></li>
+<li><p><strong>dt_max</strong> – Maximum allowed step size. Defaults to <a class="reference internal" href="#cubie.integrators.step_control.adaptive_step_controller.DEFAULT_DT_MAX" title="cubie.integrators.step_control.adaptive_step_controller.DEFAULT_DT_MAX"><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_DT_MAX</span></code></a>.</p></li>
+<li><p><strong>atol</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a>) – Absolute error tolerance scalar or per-state array.</p></li>
+<li><p><strong>rtol</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a>) – Relative error tolerance scalar or per-state array.</p></li>
+<li><p><strong>mass_flags</strong> – Per-state mass-matrix flags, <code class="docutils literal notranslate"><span class="pre">True</span></code> for a differential state.
+Defaults to all <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+<li><p><strong>algorithm_order</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Order of the integration algorithm used to scale step-size
+proposals.</p></li>
+<li><p><strong>min_step_shrink</strong> – Smallest factor by which cubie may shrink <code class="docutils literal notranslate"><span class="pre">dt</span></code> on a single
+step adjustment (in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">0.95]</span></code>).</p></li>
+<li><p><strong>max_step_growth</strong> – Largest factor by which cubie may grow <code class="docutils literal notranslate"><span class="pre">dt</span></code> on a single step
+adjustment (at least <code class="docutils literal notranslate"><span class="pre">1.0</span></code>).</p></li>
+<li><p><strong>safety</strong> – Safety factor in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> multiplying every proposed
+step-size ratio.</p></li>
+<li><p><strong>deadband_min</strong> – Lower bound (in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1.0]</span></code>) of the step-size ratio deadband.
+When a proposed accepted ratio falls between <code class="docutils literal notranslate"><span class="pre">deadband_min</span></code>
+and <code class="docutils literal notranslate"><span class="pre">deadband_max</span></code>, cubie keeps <code class="docutils literal notranslate"><span class="pre">dt</span></code> unchanged.</p></li>
+<li><p><strong>deadband_max</strong> – Upper bound (at least <code class="docutils literal notranslate"><span class="pre">1.0</span></code>) of the step-size ratio deadband.
+Setting both bounds to <code class="docutils literal notranslate"><span class="pre">1.0</span></code> disables the deadband.</p></li>
+<li><p><strong>timestep_memory_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the controller history buffer (<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>
+or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>).</p></li>
+<li><p><strong>norm_fn</strong> (<em>Callable</em><em> | </em><em>None</em>) – Compiled device function returning the mean-squared scaled
+error norm.</p></li>
+</ul>
+</dd>
+</dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig._resolve_gain">
 <span class="sig-name descname"><span class="pre">_resolve_gain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gain</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/step_control/adaptive_step_controller.html#AdaptiveStepControlConfig._resolve_gain"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig._resolve_gain" title="Link to this definition"></a></dt>
-<dd><p>Return a gain as a precision float at the algorithm order.</p>
+<dd><p>Resolve a gain at <code class="docutils literal notranslate"><span class="pre">algorithm_order</span></code> in target precision.</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.algorithm_order">
 <span class="sig-name descname"><span class="pre">algorithm_order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.algorithm_order" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Order of the integration algorithm.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.deadband_max">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">deadband_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.deadband_max" title="Link to this definition"></a></dt>
-<dd><p>Return the upper gain threshold for the unity deadband.</p>
+<dd><p>Return the upper bound of the step-size ratio deadband.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.deadband_min">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">deadband_min</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.deadband_min" title="Link to this definition"></a></dt>
-<dd><p>Return the lower gain threshold for the unity deadband.</p>
+<dd><p>Return the lower bound of the step-size ratio deadband.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.dt">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.dt" title="Link to this definition"></a></dt>
-<dd><p>Return the given initial step, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when not given.</p>
+<dd><p>Return the configured initial step, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if unset.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.dt_max">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.dt_max" title="Link to this definition"></a></dt>
-<dd><p>Return the maximum permissible step size.</p>
+<dd><p>Return the maximum allowed step size.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.dt_min">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt_min</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.dt_min" title="Link to this definition"></a></dt>
-<dd><p>Return the minimum permissible step size.</p>
+<dd><p>Return the minimum allowed step size.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.is_adaptive">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_adaptive</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.is_adaptive" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> because the controller adapts step size.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> because adaptive controllers vary <code class="docutils literal notranslate"><span class="pre">dt</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.max_step_growth">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">max_step_growth</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.max_step_growth" title="Link to this definition"></a></dt>
-<dd><p>Return the most the step may grow per adjustment.</p>
+<dd><p>Return the largest allowed step-size growth factor.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.min_step_shrink">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">min_step_shrink</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.min_step_shrink" title="Link to this definition"></a></dt>
-<dd><p>Return the most the step may shrink per adjustment.</p>
+<dd><p>Return the smallest allowed step-size shrink factor.</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.norm_fn">
 <span class="sig-name descname"><span class="pre">norm_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.norm_fn" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Compiled CUDA device function evaluating the scaled error norm.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.safety">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">safety</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.safety" title="Link to this definition"></a></dt>
-<dd><p>Return the safety scaling factor.</p>
+<dd><p>Return the safety factor applied to proposed step ratios.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.step_control.adaptive_step_controller.</span></span><span class="sig-name descname"><span class="pre">OrderDependentGain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/step_control/adaptive_step_controller.html#OrderDependentGain"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Wrap a callable that computes a controller gain from step order.</p>
+<p>Cubie compares, hashes and caches instances by the callable’s source
+text so equal gain functions reuse compiled controllers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>fn</strong> – Pure callable taking the integer algorithm order and returning a
+numeric gain.</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/step_control/adaptive_step_controller.html#OrderDependentGain.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain.__init__" title="Link to this definition"></a></dt>
+<dd><p>Store the callable and capture its source text.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain._cubie_canonical_">
+<span class="sig-name descname"><span class="pre">_cubie_canonical_</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/step_control/adaptive_step_controller.html#OrderDependentGain._cubie_canonical_"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain._cubie_canonical_" title="Link to this definition"></a></dt>
+<dd><p>Return the canonical source key for cache hashing.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain.fn">
+<span class="sig-name descname"><span class="pre">fn</span></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain.fn" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain.source">
+<span class="sig-name descname"><span class="pre">source</span></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain.source" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.gain_converter">
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.step_control.adaptive_step_controller.</span></span><span class="sig-name descname"><span class="pre">gain_converter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/step_control/adaptive_step_controller.html#gain_converter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.gain_converter" title="Link to this definition"></a></dt>
+<dd><p>Convert a gain spec to a float or <a class="reference internal" href="#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain" title="cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain"><code class="xref py py-class docutils literal notranslate"><span class="pre">OrderDependentGain</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – Numeric gain, callable of algorithm order, or an existing
+<a class="reference internal" href="#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain" title="cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain"><code class="xref py py-class docutils literal notranslate"><span class="pre">OrderDependentGain</span></code></a>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted gain value ready to store on a controller config.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or <a class="reference internal" href="#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain" title="cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain">OrderDependentGain</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.default_starting_step">
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.step_control.adaptive_step_controller.</span></span><span class="sig-name descname"><span class="pre">default_starting_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dt_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/step_control/adaptive_step_controller.html#default_starting_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.default_starting_step" title="Link to this definition"></a></dt>
+<dd><p>Return the geometric mean of <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dt_min</strong> – Minimum allowed step size.</p></li>
+<li><p><strong>dt_max</strong> – Maximum allowed step size.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Geometric mean <code class="docutils literal notranslate"><span class="pre">sqrt(dt_min</span> <span class="pre">*</span> <span class="pre">dt_max)</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.DEFAULT_DT_MIN">
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.step_control.adaptive_step_controller.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_DT_MIN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1e-09</span></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.DEFAULT_DT_MIN" title="Link to this definition"></a></dt>
+<dd><p>Default minimum adaptive step size when <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> is unset.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.DEFAULT_DT_MAX">
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.step_control.adaptive_step_controller.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_DT_MAX</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.DEFAULT_DT_MAX" title="Link to this definition"></a></dt>
+<dd><p>Default maximum adaptive step size when <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> is unset.</p>
 </dd></dl>
 
 </section>

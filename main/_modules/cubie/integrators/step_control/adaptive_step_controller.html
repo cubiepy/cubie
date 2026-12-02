@@ -176,6 +176,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/step_control.html">Step control</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/get_controller.html">get_controller</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/controller_cache.html">ControllerCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/fixed_step_controller.html">FixedStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
@@ -185,9 +186,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/i_step_control_config.html">IStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
 </ul>
 </li>
 </ul>
@@ -276,27 +279,31 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.step_control.adaptive_step_controller</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Shared infrastructure for adaptive step-size controllers.</span>
+<span></span><span class="sd">"""Shared base classes and helpers for adaptive step-size controllers.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`AdaptiveStepControlConfig`</span>
-<span class="sd">    Attrs configuration shared by all adaptive controllers.</span>
+<span class="sd">    Configuration shared by all adaptive step-size controllers.</span>
 
-<span class="sd">    &gt;&gt;&gt; from numpy import float64</span>
-<span class="sd">    &gt;&gt;&gt; config = AdaptiveStepControlConfig(precision=float64)</span>
+<span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
+<span class="sd">    &gt;&gt;&gt; config = AdaptiveStepControlConfig(precision=float32)</span>
 <span class="sd">    &gt;&gt;&gt; config.is_adaptive</span>
 <span class="sd">    True</span>
 
 <span class="sd">:class:`BaseAdaptiveStepController`</span>
-<span class="sd">    Abstract factory base for adaptive controllers.</span>
+<span class="sd">    Abstract factory base class for adaptive step-size controllers.</span>
+
+<span class="sd">:class:`OrderDependentGain`</span>
+<span class="sd">    Wrapper representing a controller gain as a function of algorithm</span>
+<span class="sd">    order.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.step_control.base_step_controller.BaseStepController`</span>
-<span class="sd">    Abstract base class for all controllers.</span>
+<span class="sd">    Abstract base class shared by all controllers.</span>
 <span class="sd">:class:`~cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig`</span>
-<span class="sd">    Base configuration class.</span>
+<span class="sd">    Base configuration class shared by all controllers.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">abstractmethod</span>
@@ -321,68 +328,161 @@
 <span class="p">)</span>
 
 
+<div class="viewcode-block" id="OrderDependentGain">
+<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">OrderDependentGain</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""A controller gain as a pure callable of the algorithm order.</span>
+<span class="w">    </span><span class="sd">"""Wrap a callable that computes a controller gain from step order.</span>
 
-<span class="sd">    Equality, hashing, and canonical identity key on the callable's</span>
-<span class="sd">    source text.</span>
+<span class="sd">    Cubie compares, hashes and caches instances by the callable's source</span>
+<span class="sd">    text so equal gain functions reuse compiled controllers.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fn</span>
+<span class="sd">        Pure callable taking the integer algorithm order and returning a</span>
+<span class="sd">        numeric gain.</span>
 <span class="sd">    """</span>
 
     <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"fn"</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">)</span>
 
+<div class="viewcode-block" id="OrderDependentGain.__init__">
+<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">int</span><span class="p">],</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Store the callable and capture its source text."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">fn</span> <span class="o">=</span> <span class="n">fn</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="n">getsource</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="n">getsource</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Evaluate the wrapped gain function at ``order``."""</span>
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fn</span><span class="p">(</span><span class="n">order</span><span class="p">))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when two wrappers share the same source."""</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">OrderDependentGain</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">source</span>
         <span class="k">return</span> <span class="bp">NotImplemented</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the hash of the wrapped callable's source text."""</span>
         <span class="k">return</span> <span class="nb">hash</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a developer-readable representation of the wrapper."""</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"OrderDependentGain(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fn</span><span class="si">!r}</span><span class="s2">)"</span>
 
+<div class="viewcode-block" id="OrderDependentGain._cubie_canonical_">
+<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.OrderDependentGain._cubie_canonical_">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_cubie_canonical_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span>
+<span class="w">        </span><span class="sd">"""Return the canonical source key for cache hashing."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span></div>
+</div>
 
 
+
+<div class="viewcode-block" id="gain_converter">
+<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.gain_converter">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">gain_converter</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Coerce a gain spec to a float or an order-dependent gain."""</span>
+<span class="w">    </span><span class="sd">"""Convert a gain spec to a float or :class:`OrderDependentGain`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    value</span>
+<span class="sd">        Numeric gain, callable of algorithm order, or an existing</span>
+<span class="sd">        :class:`OrderDependentGain`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float or OrderDependentGain</span>
+<span class="sd">        Converted gain value ready to store on a controller config.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">OrderDependentGain</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">value</span>
     <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">OrderDependentGain</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span></div>
+
 
 
 <span class="n">DEFAULT_DT_MIN</span> <span class="o">=</span> <span class="mf">1e-9</span>
-<span class="sd">"""Minimum step when none is given."""</span>
+<span class="sd">"""Default minimum adaptive step size when ``dt_min`` is unset."""</span>
 
 <span class="n">DEFAULT_DT_MAX</span> <span class="o">=</span> <span class="mf">1.0</span>
-<span class="sd">"""Maximum step when none is given."""</span>
+<span class="sd">"""Default maximum adaptive step size when ``dt_max`` is unset."""</span>
 
 
+<div class="viewcode-block" id="default_starting_step">
+<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.default_starting_step">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">default_starting_step</span><span class="p">(</span><span class="n">dt_min</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dt_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the geometric mean of the step bounds."""</span>
-    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dt_min</span> <span class="o">*</span> <span class="n">dt_max</span><span class="p">))</span>
+<span class="w">    </span><span class="sd">"""Return the geometric mean of ``dt_min`` and ``dt_max``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dt_min</span>
+<span class="sd">        Minimum allowed step size.</span>
+<span class="sd">    dt_max</span>
+<span class="sd">        Maximum allowed step size.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">        Geometric mean ``sqrt(dt_min * dt_max)``.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dt_min</span> <span class="o">*</span> <span class="n">dt_max</span><span class="p">))</span></div>
+
 
 
 <div class="viewcode-block" id="AdaptiveStepControlConfig">
 <a class="viewcode-back" href="../../../../API_reference/integrators/step_control/adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">AdaptiveStepControlConfig</span><span class="p">(</span><span class="n">BaseStepControllerConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Configuration for adaptive step controllers.</span>
+<span class="w">    </span><span class="sd">"""Configuration shared by all adaptive step-size controllers.</span>
 
-<span class="sd">    Notes</span>
-<span class="sd">    -----</span>
-<span class="sd">    Parameters influencing compilation should live here so that device</span>
-<span class="sd">    functions are rebuilt when they change.</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    precision</span>
+<span class="sd">        Floating-point dtype used for controller calculations.</span>
+<span class="sd">    n_states</span>
+<span class="sd">        Number of state variables controlled per step.</span>
+<span class="sd">    dt</span>
+<span class="sd">        Optional initial step size. When you leave ``dt`` as ``None``,</span>
+<span class="sd">        cubie estimates a starting step for each run.</span>
+<span class="sd">    dt_min</span>
+<span class="sd">        Minimum allowed step size. Defaults to :data:`DEFAULT_DT_MIN`.</span>
+<span class="sd">    dt_max</span>
+<span class="sd">        Maximum allowed step size. Defaults to :data:`DEFAULT_DT_MAX`.</span>
+<span class="sd">    atol</span>
+<span class="sd">        Absolute error tolerance scalar or per-state array.</span>
+<span class="sd">    rtol</span>
+<span class="sd">        Relative error tolerance scalar or per-state array.</span>
+<span class="sd">    mass_flags</span>
+<span class="sd">        Per-state mass-matrix flags, ``True`` for a differential state.</span>
+<span class="sd">        Defaults to all ``True``.</span>
+<span class="sd">    algorithm_order</span>
+<span class="sd">        Order of the integration algorithm used to scale step-size</span>
+<span class="sd">        proposals.</span>
+<span class="sd">    min_step_shrink</span>
+<span class="sd">        Smallest factor by which cubie may shrink ``dt`` on a single</span>
+<span class="sd">        step adjustment (in ``[0, 0.95]``).</span>
+<span class="sd">    max_step_growth</span>
+<span class="sd">        Largest factor by which cubie may grow ``dt`` on a single step</span>
+<span class="sd">        adjustment (at least ``1.0``).</span>
+<span class="sd">    safety</span>
+<span class="sd">        Safety factor in ``[0, 1]`` multiplying every proposed</span>
+<span class="sd">        step-size ratio.</span>
+<span class="sd">    deadband_min</span>
+<span class="sd">        Lower bound (in ``[0, 1.0]``) of the step-size ratio deadband.</span>
+<span class="sd">        When a proposed accepted ratio falls between ``deadband_min``</span>
+<span class="sd">        and ``deadband_max``, cubie keeps ``dt`` unchanged.</span>
+<span class="sd">    deadband_max</span>
+<span class="sd">        Upper bound (at least ``1.0``) of the step-size ratio deadband.</span>
+<span class="sd">        Setting both bounds to ``1.0`` disables the deadband.</span>
+<span class="sd">    timestep_memory_location</span>
+<span class="sd">        Memory location for the controller history buffer (``"local"``</span>
+<span class="sd">        or ``"shared"``).</span>
+<span class="sd">    norm_fn</span>
+<span class="sd">        Compiled device function returning the mean-squared scaled</span>
+<span class="sd">        error norm.</span>
 <span class="sd">    """</span>
 
     <span class="n">_dt_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -391,6 +491,7 @@
     <span class="n">_dt_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">DEFAULT_DT_MAX</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
     <span class="p">)</span>
+    <span class="c1">#: Order of the integration algorithm.</span>
     <span class="n">algorithm_order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
     <span class="n">_min_step_shrink</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
@@ -412,10 +513,11 @@
         <span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
     <span class="p">)</span>
+    <span class="c1">#: Compiled CUDA device function evaluating the scaled error norm.</span>
     <span class="n">norm_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Reject step bounds that contradict each other."""</span>
+<span class="w">        </span><span class="sd">"""Check that ``dt_min``, ``dt`` and ``dt_max`` are ordered."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__attrs_post_init__</span><span class="p">()</span>
         <span class="n">dt</span><span class="p">,</span> <span class="n">dt_min</span><span class="p">,</span> <span class="n">dt_max</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dt</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dt_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dt_max</span>
         <span class="k">if</span> <span class="n">dt_max</span> <span class="o">&lt;</span> <span class="n">dt_min</span><span class="p">:</span>
@@ -437,7 +539,7 @@
 <div class="viewcode-block" id="AdaptiveStepControlConfig._resolve_gain">
 <a class="viewcode-back" href="../../../../API_reference/integrators/step_control/adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig._resolve_gain">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gain</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a gain as a precision float at the algorithm order."""</span>
+<span class="w">        </span><span class="sd">"""Resolve a gain at ``algorithm_order`` in target precision."""</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">gain</span><span class="p">,</span> <span class="n">OrderDependentGain</span><span class="p">):</span>
             <span class="n">gain</span> <span class="o">=</span> <span class="n">gain</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">algorithm_order</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="n">gain</span><span class="p">)</span></div>
@@ -445,50 +547,50 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt_min</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the minimum permissible step size."""</span>
+<span class="w">        </span><span class="sd">"""Return the minimum allowed step size."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dt_min</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt_max</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the maximum permissible step size."""</span>
+<span class="w">        </span><span class="sd">"""Return the maximum allowed step size."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dt_max</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the given initial step, or ``None`` when not given."""</span>
+<span class="w">        </span><span class="sd">"""Return the configured initial step, or ``None`` if unset."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dt</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dt</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_adaptive</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` because the controller adapts step size."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` because adaptive controllers vary ``dt``."""</span>
         <span class="k">return</span> <span class="kc">True</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">min_step_shrink</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the most the step may shrink per adjustment."""</span>
+<span class="w">        </span><span class="sd">"""Return the smallest allowed step-size shrink factor."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_min_step_shrink</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">max_step_growth</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the most the step may grow per adjustment."""</span>
+<span class="w">        </span><span class="sd">"""Return the largest allowed step-size growth factor."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_max_step_growth</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">safety</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the safety scaling factor."""</span>
+<span class="w">        </span><span class="sd">"""Return the safety factor applied to proposed step ratios."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_safety</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">deadband_min</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the lower gain threshold for the unity deadband."""</span>
+<span class="w">        </span><span class="sd">"""Return the lower bound of the step-size ratio deadband."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_deadband_min</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">deadband_max</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the upper gain threshold for the unity deadband."""</span>
+<span class="w">        </span><span class="sd">"""Return the upper bound of the step-size ratio deadband."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_deadband_max</span><span class="p">)</span></div>
 
@@ -498,10 +600,18 @@
 <div class="viewcode-block" id="BaseAdaptiveStepController">
 <a class="viewcode-back" href="../../../../API_reference/integrators/step_control/base_adaptive_step_controller.html#cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseAdaptiveStepController</span><span class="p">(</span><span class="n">BaseStepController</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Base class for adaptive step-size controllers; owns ``norm``."""</span>
+<span class="w">    </span><span class="sd">"""Abstract base class for adaptive step-size controllers.</span>
+
+<span class="sd">    This base class creates and updates the</span>
+<span class="sd">    :class:`~cubie.integrators.norms.TwoRefMaskedScaledNorm` error norm</span>
+<span class="sd">    and forwards shared adaptive bounds and tolerances to</span>
+<span class="sd">    :meth:`build_controller`.</span>
+<span class="sd">    """</span>
 
     <span class="n">_config_class</span> <span class="o">=</span> <span class="n">AdaptiveStepControlConfig</span>
 
+<div class="viewcode-block" id="BaseAdaptiveStepController.__init__">
+<a class="viewcode-back" href="../../../../API_reference/integrators/step_control/base_adaptive_step_controller.html#cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -509,6 +619,21 @@
         <span class="n">n_states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialise the adaptive controller and its error norm.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        precision</span>
+<span class="sd">            Floating-point dtype used for controller calculations.</span>
+<span class="sd">        dt</span>
+<span class="sd">            Optional initial step size. When you leave ``dt`` as</span>
+<span class="sd">            ``None``, cubie estimates a starting step for each run.</span>
+<span class="sd">        n_states</span>
+<span class="sd">            Number of state variables controlled per step.</span>
+<span class="sd">        **kwargs</span>
+<span class="sd">            Additional keyword arguments forwarded to the controller's</span>
+<span class="sd">            configuration class.</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="n">dt</span><span class="p">,</span> <span class="n">n_states</span><span class="o">=</span><span class="n">n_states</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">norm</span> <span class="o">=</span> <span class="n">TwoRefMaskedScaledNorm</span><span class="p">(</span>
@@ -524,28 +649,27 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">update_compile_settings</span><span class="p">(</span>
             <span class="p">{</span><span class="s2">"norm_fn"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">device_function</span><span class="p">},</span>
             <span class="n">silent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="p">)</span></div>
+
 
 <div class="viewcode-block" id="BaseAdaptiveStepController._update">
 <a class="viewcode-back" href="../../../../API_reference/integrators/step_control/base_adaptive_step_controller.html#cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController._update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">updates</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="n">silent</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Update the owned norm, then the controller.</span>
+<span class="w">        </span><span class="sd">"""Update the owned error norm, then update the controller.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        updates</span>
-<span class="sd">            Setting names to new values; gains the norm's ``norm_fn``.</span>
+<span class="sd">            Mapping of setting names to new values. Cubie adds the</span>
+<span class="sd">            recompiled ``norm_fn`` before forwarding to the base update.</span>
 <span class="sd">        silent</span>
-<span class="sd">            Suppress the other-controller parameter warning.</span>
+<span class="sd">            When ``True``, suppress the warning for parameters belonging</span>
+<span class="sd">            to other controller types.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        set[str]</span>
-<span class="sd">            Names the controller recognised.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        The norm's ``solver_width`` follows ``n_states``.</span>
+<span class="sd">            Parameter names recognised by the controller.</span>
 <span class="sd">        """</span>
         <span class="n">norm_updates</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span>
         <span class="k">if</span> <span class="s2">"n_states"</span> <span class="ow">in</span> <span class="n">norm_updates</span><span class="p">:</span>
@@ -558,12 +682,12 @@
 <div class="viewcode-block" id="BaseAdaptiveStepController.compile_controller">
 <a class="viewcode-back" href="../../../../API_reference/integrators/step_control/base_adaptive_step_controller.html#cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController.compile_controller">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile_controller</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ControllerCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Construct the device function implementing the controller.</span>
+<span class="w">        </span><span class="sd">"""Compile the adaptive step-controller device function.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ControllerCache</span>
-<span class="sd">            Cache containing the compiled adaptive controller device</span>
+<span class="sd">            Cache holding the compiled adaptive controller device</span>
 <span class="sd">            function.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">build_controller</span><span class="p">(</span>
@@ -594,76 +718,80 @@
         <span class="n">safety</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
         <span class="n">error_norm</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ControllerCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create the device function for the specific controller.</span>
+<span class="w">        </span><span class="sd">"""Build the CUDA device function for an adaptive controller.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        precision</span>
-<span class="sd">            Precision callable used to coerce values.</span>
+<span class="sd">            Floating-point dtype callable used to cast constants.</span>
 <span class="sd">        clamp</span>
-<span class="sd">            Callable that limits step updates.</span>
+<span class="sd">            Device helper clamping a value between lower and upper</span>
+<span class="sd">            bounds.</span>
 <span class="sd">        min_step_shrink</span>
-<span class="sd">            Most the step may shrink per adjustment.</span>
+<span class="sd">            Smallest factor by which cubie may shrink ``dt`` on one</span>
+<span class="sd">            adjustment.</span>
 <span class="sd">        max_step_growth</span>
-<span class="sd">            Most the step may grow per adjustment.</span>
+<span class="sd">            Largest factor by which cubie may grow ``dt`` on one</span>
+<span class="sd">            adjustment.</span>
 <span class="sd">        dt_min</span>
-<span class="sd">            Minimum permissible step size.</span>
+<span class="sd">            Minimum allowed step size.</span>
 <span class="sd">        dt_max</span>
-<span class="sd">            Maximum permissible step size.</span>
+<span class="sd">            Maximum allowed step size.</span>
 <span class="sd">        algorithm_order</span>
 <span class="sd">            Order of the integration algorithm.</span>
 <span class="sd">        safety</span>
-<span class="sd">            Safety factor used when scaling the step size.</span>
+<span class="sd">            Safety factor multiplying proposed step-size ratios.</span>
 <span class="sd">        error_norm</span>
-<span class="sd">            Device function ``(error, state, state_prev) -&gt; nrm2``.</span>
+<span class="sd">            Device function ``(error, state, state_prev) -&gt; nrm2``</span>
+<span class="sd">            returning the mean-squared scaled error norm.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ControllerCache</span>
-<span class="sd">            Cache containing the compiled controller device function.</span>
+<span class="sd">            Cache holding the compiled controller device function.</span>
 <span class="sd">        """</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">min_step_shrink</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the most the step may shrink per adjustment."""</span>
+<span class="w">        </span><span class="sd">"""Return the smallest allowed step-size shrink factor."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">min_step_shrink</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">max_step_growth</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the most the step may grow per adjustment."""</span>
+<span class="w">        </span><span class="sd">"""Return the largest allowed step-size growth factor."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">max_step_growth</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">safety</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the safety scaling factor."""</span>
+<span class="w">        </span><span class="sd">"""Return the safety factor applied to proposed step ratios."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">safety</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">deadband_min</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the lower gain threshold for unity selection."""</span>
+<span class="w">        </span><span class="sd">"""Return the lower bound of the step-size ratio deadband."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">deadband_min</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">deadband_max</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the upper gain threshold for unity selection."""</span>
+<span class="w">        </span><span class="sd">"""Return the upper bound of the step-size ratio deadband."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">deadband_max</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">algorithm_order</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the integration algorithm order assumed by the controller."""</span>
+<span class="w">        </span><span class="sd">"""Return the integration algorithm order."""</span>
 
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">algorithm_order</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">norm_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the error-norm device function."""</span>
+<span class="w">        </span><span class="sd">"""Return the compiled error-norm device function."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">norm_fn</span></div>
 

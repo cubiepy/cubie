@@ -21,7 +21,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="PIStepControlConfig" href="pi_step_control_config.html" />
+    <link rel="next" title="IStepControlConfig" href="i_step_control_config.html" />
     <link rel="prev" title="AdaptiveStepControlConfig" href="adaptive_step_control_config.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/version_switcher.js" data-version="main" data-versions="/cubie/versions.json" defer></script>
@@ -179,6 +179,7 @@
 <li class="toctree-l3 current"><a class="reference internal" href="../step_control.html">Step control</a><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="get_controller.html">get_controller</a></li>
 <li class="toctree-l4"><a class="reference internal" href="base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="controller_cache.html">ControllerCache</a></li>
 <li class="toctree-l4"><a class="reference internal" href="base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="fixed_step_controller.html">FixedStepController</a></li>
 <li class="toctree-l4"><a class="reference internal" href="adaptive_i_controller.html">AdaptiveIController</a></li>
@@ -188,9 +189,11 @@
 <li class="toctree-l4"><a class="reference internal" href="base_step_controller_config.html">BaseStepControllerConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
 <li class="toctree-l4 current"><a class="current reference internal" href="#">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="i_step_control_config.html">IStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="pi_step_control_config.html">PIStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="pid_step_control_config.html">PIDStepControlConfig</a></li>
 <li class="toctree-l4"><a class="reference internal" href="gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="filter_and_gain_helpers.html">Filter and gain helpers</a></li>
 </ul>
 </li>
 </ul>
@@ -285,78 +288,56 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.step_control.fixed_step_controller.</span></span><span class="sig-name descname"><span class="pre">FixedStepControlConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_states</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mass_flags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestep_memory_location</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'local'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">atol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">array([1.e-06])</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rtol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">array([1.e-06])</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">jit_flags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">JITFlags</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unroll</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">UnrollFlags</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/step_control/fixed_step_controller.html#FixedStepControlConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseStepControllerConfig</span></code></p>
-<p>Configuration for fixed-step integrator loops.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.precision">
-<span class="sig-name descname"><span class="pre">precision</span></span><a class="headerlink" href="#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.precision" title="Link to this definition"></a></dt>
-<dd><p>Precision used for numerical operations.</p>
+<dd><p>Bases: <a class="reference internal" href="base_step_controller_config.html#cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig" title="cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseStepControllerConfig</span></code></a></p>
+<p>Configuration for fixed-step integration.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)">type</a>[numpy.float16] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)">type</a>[numpy.float32] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)">type</a>[numpy.float64] | <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)">numpy.dtype</a>[numpy.float16] | <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)">numpy.dtype</a>[numpy.float32] | <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)">numpy.dtype</a>[numpy.float64]</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>precision</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>[</em><em>numpy.float16</em><em>] </em><em>| </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>[</em><em>numpy.float32</em><em>] </em><em>| </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>[</em><em>numpy.float64</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><em>numpy.dtype</em></a><em>[</em><em>numpy.float16</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><em>numpy.dtype</em></a><em>[</em><em>numpy.float32</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><em>numpy.dtype</em></a><em>[</em><em>numpy.float64</em><em>]</em>) – Floating-point dtype used for controller calculations.</p></li>
+<li><p><strong>n_states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of state variables controlled per step.</p></li>
+<li><p><strong>dt</strong> – Constant step size to advance on every step. Defaults to
+<a class="reference internal" href="#cubie.integrators.step_control.fixed_step_controller.DEFAULT_FIXED_DT" title="cubie.integrators.step_control.fixed_step_controller.DEFAULT_FIXED_DT"><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_FIXED_DT</span></code></a>.</p></li>
+<li><p><strong>atol</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a>) – Absolute tolerance vector. A fixed-step controller never
+rejects steps, though implicit algorithms derive their
+inner-solver tolerances from <code class="docutils literal notranslate"><span class="pre">atol</span></code>.</p></li>
+<li><p><strong>rtol</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a>) – Relative tolerance vector, used on the same terms as <code class="docutils literal notranslate"><span class="pre">atol</span></code>.</p></li>
+<li><p><strong>mass_flags</strong> – Per-state mass-matrix flags, <code class="docutils literal notranslate"><span class="pre">True</span></code> for a differential state.
+Defaults to all <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+<li><p><strong>timestep_memory_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location for the controller history buffer (<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code>
+or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code>). Unused by fixed-step control.</p></li>
+</ul>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.n_states">
-<span class="sig-name descname"><span class="pre">n_states</span></span><a class="headerlink" href="#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.n_states" title="Link to this definition"></a></dt>
-<dd><p>Number of state variables controlled per step.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.atol">
-<span class="sig-name descname"><span class="pre">atol</span></span><a class="headerlink" href="#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.atol" title="Link to this definition"></a></dt>
-<dd><p>Absolute tolerance vector inherited from the base config. The
-fixed controller never rejects steps, but implicit algorithms
-derive their inner-solver tolerances from it.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.rtol">
-<span class="sig-name descname"><span class="pre">rtol</span></span><a class="headerlink" href="#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.rtol" title="Link to this definition"></a></dt>
-<dd><p>Relative tolerance vector, on the same terms as <code class="docutils literal notranslate"><span class="pre">atol</span></code>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
-</dd>
-</dl>
-</dd></dl>
-
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.dt">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.dt" title="Link to this definition"></a></dt>
-<dd><p>Return the fixed step size.</p>
+<dd><p>Return the constant step size.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.dt_max">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.dt_max" title="Link to this definition"></a></dt>
-<dd><p>Return the maximum step size.</p>
+<dd><p>Return the maximum step size, equal to <code class="docutils literal notranslate"><span class="pre">dt</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.dt_min">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt_min</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.dt_min" title="Link to this definition"></a></dt>
-<dd><p>Return the minimum time step size.</p>
+<dd><p>Return the minimum step size, equal to <code class="docutils literal notranslate"><span class="pre">dt</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.is_adaptive">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_adaptive</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.fixed_step_controller.FixedStepControlConfig.is_adaptive" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">False</span></code> because the controller is not adaptive.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">False</span></code> because fixed-step control never adapts.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cubie.integrators.step_control.fixed_step_controller.DEFAULT_FIXED_DT">
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.step_control.fixed_step_controller.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_FIXED_DT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.001</span></span><a class="headerlink" href="#cubie.integrators.step_control.fixed_step_controller.DEFAULT_FIXED_DT" title="Link to this definition"></a></dt>
+<dd><p>Default fixed step size used when you leave <code class="docutils literal notranslate"><span class="pre">dt</span></code> unset.</p>
 </dd></dl>
 
 </section>
@@ -366,7 +347,7 @@ derive their inner-solver tolerances from it.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="adaptive_step_control_config.html" class="btn btn-neutral float-left" title="AdaptiveStepControlConfig" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="pi_step_control_config.html" class="btn btn-neutral float-right" title="PIStepControlConfig" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="i_step_control_config.html" class="btn btn-neutral float-right" title="IStepControlConfig" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
