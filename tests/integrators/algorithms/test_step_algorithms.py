@@ -461,7 +461,6 @@ def test_algorithm_factory_resolves_tableau_alias(
             "dt": 1e-3,
             "get_solver_helper_fn": system.get_solver_helper,
         },
-        warn_on_unused=False,
     )
     assert isinstance(step, expected_step_type)
     tableau_value = getattr(step, "tableau", None)

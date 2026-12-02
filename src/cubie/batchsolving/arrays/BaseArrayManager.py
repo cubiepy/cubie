@@ -41,7 +41,6 @@ from attrs.validators import (
     optional as attrsval_optional,
 )
 from numpy import (
-    array_equal as np_array_equal,
     ascontiguousarray as np_ascontiguousarray,
     float32 as np_float32,
     memmap as np_memmap,
@@ -717,45 +716,6 @@ class BaseArrayManager(ABC):
         # Force the next update_from_solver to rebuild sizes, in case an
         # invalidating config change altered a size the signature misses.
         self._size_sig = None
-
-    def _arrays_equal(
-        self,
-        arr1: Optional[NDArray],
-        arr2: Optional[NDArray],
-        check_type: bool = True,
-        shape_only: bool = False,
-    ) -> bool:
-        """Check if two arrays match in shape and optionally values.
-
-        Parameters
-        ----------
-        arr1
-            First array or ``None``.
-        arr2
-            Second array or ``None``.
-        check_type
-            When ``True``, cubie also checks that both arrays have the
-            same dtype.
-        shape_only
-            When ``True``, cubie compares only the shape (and dtype
-            when ``check_type`` is ``True``) without comparing
-            elements.
-
-        Returns
-        -------
-        bool
-            ``True`` when the arrays match under the requested checks.
-        """
-        if arr1 is None or arr2 is None:
-            return arr1 is arr2
-        if arr1.shape != arr2.shape:
-            return False
-        if check_type:
-            if arr1.dtype is not arr2.dtype:
-                return False
-        if shape_only:
-            return True
-        return np_array_equal(arr1, arr2)
 
     def update_sizes(self, sizes: ArraySizingClass) -> None:
         """Replace the configured sizes object for this manager.
