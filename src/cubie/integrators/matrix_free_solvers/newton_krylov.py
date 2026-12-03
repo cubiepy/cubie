@@ -1,11 +1,12 @@
-"""Newton--Krylov solver factories for matrix-free integrators.
+"""Newton--Krylov nonlinear solver factory for implicit integrators.
 
-This module wraps a linear solver provided by
-:mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to build
-Newton iterations suitable for CUDA device execution. The solve
-accepts when the warm-started contraction estimate bounds the update
-error below the scaled tolerance, or when an update stops contracting
-and is under tolerance. A non-finite update exits early.
+Cubie wraps a linear solver from
+:mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to
+build CUDA device functions for nonlinear implicit stage solves. Cubie
+accepts a solve when the warm-started contraction estimate bounds the
+remaining error below tolerance, or when an update stops contracting
+while already within tolerance. Cubie exits early if an update norm is
+non-finite.
 
 Published Classes
 -----------------
@@ -17,18 +18,17 @@ Published Classes
     function.
 
 :class:`NewtonKrylov`
-    CUDAFactory subclass that compiles a damped Newton--Krylov
-    solver wrapping a
-    :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase`.
+    Factory that compiles a Newton--Krylov nonlinear solver wrapping a
+    :class:`LinearSolverBase`.
 
 See Also
 --------
-:class:`~cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver`
+:class:`MatrixFreeSolver`
     Parent factory providing norm and tolerance management.
-:class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase`
-    Inner linear solver used for the Newton correction equation.
+:class:`LinearSolverBase`
+    Inner linear solver used for each Newton update.
 :mod:`cubie.integrators.algorithms.ode_implicitstep`
-    Implicit step base class that creates :class:`NewtonKrylov`
+    Implicit step base class that builds :class:`NewtonKrylov`
     instances.
 """
 
@@ -68,57 +68,69 @@ from cubie.integrators.norms import CorrectionNorm, DIRKCorrectionNorm
 
 @frozen
 class NewtonKrylovConfig(MatrixFreeSolverConfig):
-    """Configuration for NewtonKrylov solver compilation.
+    """Configuration for :class:`NewtonKrylov` solver compilation.
 
-    Attributes
+    Parameters
     ----------
     precision : PrecisionDType
-        Numerical precision for computations.
-    solver_width : int
-        Solver vector length.
-    max_iters : int
-        Maximum Newton iterations permitted, defaulting to eight.
-    norm_fn : Optional[Callable]
-        Compiled correction norm for convergence checks.
-    residual_fn : Optional[Callable]
-        Device function evaluating residuals.
-    krylov_linear_solver_fn : Optional[Callable]
-        Device function for solving linear systems.
-    delta_location : str
-        Memory location for delta buffer.
-    residual_location : str
-        Memory location for residual buffer.
-    krylov_iters_local_location : str
-        Memory location for the single-element Krylov iteration
-        counter buffer.
-    prev_theta_location : str
-        Memory location for the persistent contraction-estimate
+        Floating-point precision for device calculations.
+    solver_width : int, default=0
+        Length of the nonlinear solver vector (must be at least ``1``).
+    max_iters : int, default=8
+        Maximum Newton iterations per nonlinear solve.
+    use_cached_auxiliaries : bool, default=False
+        Whether cubie evaluates the linear solver at ``step_start``
+        using cached Jacobian auxiliaries (inexact Newton).
+    norm_fn : Callable, optional
+        Compiled correction norm device function for convergence
+        checks.
+    residual_fn : Callable, optional
+        Device function evaluating the nonlinear stage residual.
+    krylov_linear_solver_fn : Callable, optional
+        Compiled inner linear solver device function.
+    delta_location : {"local", "shared"}, default="local"
+        Memory location for the Newton update buffer.
+    residual_location : {"local", "shared"}, default="local"
+        Memory location for the nonlinear residual buffer.
+    krylov_iters_local_location : {"local", "shared"}, default="local"
+        Memory location for the single-element linear iteration counter
         buffer.
+    prev_theta_location : {"local", "shared"}, default="local"
+        Memory location for the persistent contraction-estimate buffer.
 
     Notes
     -----
-    Tolerance arrays (newton_atol, newton_rtol) are managed by the solver's
-    norm factory and accessed via NewtonKrylov.newton_atol/newton_rtol
-    properties.
+    Cubie stores ``newton_atol`` and ``newton_rtol`` on the solver's
+    :class:`~cubie.integrators.norms.CorrectionNorm`, which you can
+    read through :attr:`NewtonKrylov.newton_atol` and
+    :attr:`NewtonKrylov.newton_rtol`.
     """
 
+    #: Maximum Newton iterations per nonlinear solve.
     max_iters: int = field(
         default=8,
         validator=inrangetype_validator(int, 1, 32767),
         metadata={"prefixed": True},
     )
+    #: Whether cubie solves at ``step_start`` with cached auxiliaries.
     use_cached_auxiliaries: bool = field(default=False)
+    #: Device function evaluating the nonlinear stage residual.
     residual_fn: Optional[Callable] = device_function_field()
+    #: Compiled inner linear solver device function.
     krylov_linear_solver_fn: Optional[Callable] = device_function_field()
+    #: Memory location for the Newton update buffer.
     delta_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Memory location for the nonlinear residual buffer.
     residual_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Memory location for the single-element linear iteration counter.
     krylov_iters_local_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Memory location for the persistent contraction-estimate buffer.
     prev_theta_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
@@ -126,36 +138,40 @@ class NewtonKrylovConfig(MatrixFreeSolverConfig):
 
 @define
 class NewtonKrylovCache(CUDADispatcherCache):
-    """Cache container for NewtonKrylov outputs.
+    """Cache container for a compiled Newton--Krylov device function.
 
-    Attributes
+    Parameters
     ----------
     nonlinear_solver_fn : Callable
-        Compiled CUDA device function for Newton-Krylov solving.
+        Compiled CUDA device function that solves one nonlinear system.
     """
 
+    #: Compiled CUDA device function that solves one nonlinear system.
     nonlinear_solver_fn: Callable = field(validator=is_device_validator)
 
 
 class NewtonKrylov(MatrixFreeSolver):
-    """Factory for Newton--Krylov solver device functions.
+    """Factory for Newton--Krylov nonlinear solver device functions.
 
-    Uses a matrix-free linear solver for each Newton correction.
+    Cubie wraps an inner linear solver from
+    :mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to
+    compute each Newton update.
 
     Parameters
     ----------
     precision : PrecisionDType
-        Numerical precision for computations.
+        Floating-point precision for device calculations.
     solver_width : int
-        Solver vector length.
+        Length of the nonlinear solver vector.
     linear_solver : LinearSolverBase
-        :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase`
-        instance for solving linear systems.
+        Inner linear solver built with ``zero_initial_guess=True``.
+    norm : CorrectionNorm, optional
+        Correction norm factory. If you omit it, cubie creates a
+        :class:`~cubie.integrators.norms.DIRKCorrectionNorm`.
     **kwargs
-        Forwarded to :class:`NewtonKrylovConfig` and the norm
-        factory. Includes prefixed tolerance parameters
-        (``newton_atol``, ``newton_rtol``).
-
+        Settings forwarded to :class:`NewtonKrylovConfig` and the norm
+        factory, including ``newton_atol``, ``newton_rtol``, and
+        ``newton_max_iters``.
     """
 
     def __init__(
@@ -166,21 +182,21 @@ class NewtonKrylov(MatrixFreeSolver):
         norm: Optional[CorrectionNorm] = None,
         **kwargs,
     ) -> None:
-        """Initialize NewtonKrylov with parameters.
+        """Initialise the Newton--Krylov solver factory.
 
         Parameters
         ----------
         precision : PrecisionDType
-            Numerical precision for computations.
+            Floating-point precision for device calculations.
         solver_width : int
-            Solver vector length.
+            Length of the nonlinear solver vector.
         linear_solver : LinearSolverBase
-            Inner linear solver, constructed with
-            ``zero_initial_guess=True``.
+            Inner linear solver built with ``zero_initial_guess=True``.
         norm : CorrectionNorm, optional
-            Correction norm. Defaults to DIRK scaling.
+            Correction norm factory. Defaults to DIRK scaling.
         **kwargs
-            Newton solver settings.
+            Settings forwarded to :class:`NewtonKrylovConfig` and the
+            norm factory.
         """
 
         if norm is None:
@@ -217,7 +233,7 @@ class NewtonKrylov(MatrixFreeSolver):
         self.register_buffers()
 
     def _require_child_zero_guess(self) -> None:
-        """Reject a linear solver not built for a zero guess."""
+        """Require a linear solver built with ``zero_initial_guess``."""
         if not self.linear_solver.compile_settings.zero_initial_guess:
             raise ValueError(
                 "NewtonKrylov requires a linear solver constructed "
@@ -225,8 +241,7 @@ class NewtonKrylov(MatrixFreeSolver):
             )
 
     def register_buffers(self) -> None:
-        """Register buffers according to locations in compile settings."""
-        # Register buffers with buffer_registry
+        """Register Newton buffers and the child linear solver."""
         config = self.compile_settings
 
         buffer_registry.register(
@@ -245,7 +260,7 @@ class NewtonKrylov(MatrixFreeSolver):
             config.krylov_iters_local_location,
             dtype=np_int32,
         )
-        # Warm-started contraction estimate carried between solves.
+        # Persist the warm-started contraction estimate across solves.
         buffer_registry.register(
             "prev_theta",
             self,
@@ -253,18 +268,24 @@ class NewtonKrylov(MatrixFreeSolver):
             config.prev_theta_location,
             persistent=True,
         )
-        # Record the linear solver as a child at registration time so
-        # clear_parent cascades reach it before this solver has built;
-        # build refreshes the same named registration with real sizes.
+        # Register the linear solver as a child at init so clear_parent
+        # cascades reach it before build refreshes the sizes.
         buffer_registry.register_child(
             self, self.linear_solver, name="linear_solver"
         )
 
     def build(self) -> NewtonKrylovCache:
-        """Compile the Newton solver."""
+        """Compile and cache the Newton--Krylov device function.
+
+        Returns
+        -------
+        NewtonKrylovCache
+            Container holding the compiled nonlinear solver device
+            function.
+        """
         config = self.compile_settings
 
-        # Extract parameters from config
+        # Capture injected device callbacks.
         residual_fn = config.residual_fn
         linear_solver_fn = config.krylov_linear_solver_fn
         correction_norm_fn = config.norm_fn
@@ -280,31 +301,29 @@ class NewtonKrylov(MatrixFreeSolver):
             CUBIE_RESULT_CODES.MAX_NEWTON_ITERATIONS_EXCEEDED
         )
         newton_divergence = int32(CUBIE_RESULT_CODES.NEWTON_DIVERGENCE)
-        # Largest finite value; comparison against it is False for
-        # inf and NaN.
+        # Comparing <= typed_huge returns False for inf and NaN.
         typed_huge = numba_precision(float(np_finfo(config.precision).max))
         # Acceptance bound on eta * ||dz||.
         kappa = numba_precision(0.01)
         # First-iteration acceptance bound on ||dz||.
         first_iteration_bound = numba_precision(1.0e-5)
-        # Decay floor on the carried contraction estimate.
+        # Floor the contraction estimate against rapid decay.
         theta_decay = numba_precision(0.3)
-        # Growth ratio that flags divergence.
+        # Contraction ratio above which cubie flags divergence.
         theta_divergence_bound = numba_precision(2.0)
         n_val = int32(n)
         unroll_solver_element = config.unroll.unroll_solver_element
         unroll_newton_exits = config.unroll.unroll_newton_exits
 
-        # Get allocators from buffer_registry
+        # Fetch scratch buffer allocators.
         get_alloc = buffer_registry.get_allocator
         alloc_delta = get_alloc("delta", self)
         alloc_residual = get_alloc("residual", self)
         alloc_krylov_iters_local = get_alloc("krylov_iters_local", self)
         alloc_prev_theta = get_alloc("prev_theta", self)
 
-        # Get child allocators for linear solver. Named registration
-        # keeps re-registration idempotent if the linear solver
-        # instance is ever replaced.
+        # Fetch child allocators under a fixed name so replacing the
+        # linear solver keeps registration idempotent.
         alloc_lin_shared, alloc_lin_persistent = (
             buffer_registry.get_child_allocators(
                 self, self.linear_solver, name="linear_solver"
@@ -329,9 +348,48 @@ class NewtonKrylov(MatrixFreeSolver):
             persistent_scratch,
             counters,
         ):
-            """Solve the nonlinear system."""
+            """Solve the nonlinear stage system in place.
 
-            # Allocate buffers from registry
+            Parameters
+            ----------
+            stage_increment
+                Initial stage increment guess, updated in place with
+                the converged solution.
+            parameters
+                Model parameters forwarded to the residual and linear
+                solver.
+            drivers
+                External drivers forwarded to the residual and linear
+                solver.
+            cached_aux
+                Cached Jacobian auxiliaries or precomputed LU factors.
+            t
+                Stage evaluation time.
+            h
+                Step size.
+            a_ij
+                Tableau stage coefficient.
+            base_state
+                Stage base state passed to the residual and linear
+                solver.
+            step_start
+                State at the start of the integration step.
+            shared_scratch
+                Shared scratch memory pool.
+            persistent_scratch
+                Persistent local scratch memory pool.
+            counters
+                Length-2 ``int32`` array accumulating Newton iterations
+                in entry ``0`` and linear iterations in entry ``1``.
+
+            Returns
+            -------
+            int32
+                Bit-flag status word from
+                :class:`~cubie.result_codes.CUBIE_RESULT_CODES`.
+            """
+
+            # Allocate scratch vectors from the buffer registry.
             delta = alloc_delta(shared_scratch, persistent_scratch)
             residual = alloc_residual(shared_scratch, persistent_scratch)
             prev_theta_store = alloc_prev_theta(
@@ -345,16 +403,16 @@ class NewtonKrylov(MatrixFreeSolver):
                 shared_scratch, persistent_scratch
             )
 
-            # Warm-started contraction estimate; zero marks a fresh
-            # scratch buffer or a failed previous solve. Callers zero
-            # the persistent scratch before the first solve.
+            # Warm-start theta from persistent scratch. Callers zero
+            # persistent scratch before the first solve, so 0 maps to
+            # 1.0.
             stored_theta = prev_theta_store[0]
             prev_theta = cuda.selp(
                 stored_theta > typed_zero, stored_theta, typed_one
             )
 
-            # RMS norm of the previous accepted full-step correction;
-            # zero marks unavailable contraction history.
+            # Track the previous full-step correction norm. Zero means
+            # no contraction history is available yet.
             ndz_prev = typed_zero
 
             converged = False
@@ -389,7 +447,7 @@ class NewtonKrylov(MatrixFreeSolver):
                     delta[i] = typed_zero
 
                 krylov_iters_local[0] = int32(0)
-                # The frozen solve evaluates at the step start.
+                # Evaluate frozen-Jacobian linear solves at step_start.
                 if use_cached_auxiliaries:
                     solve_state = step_start
                 else:
@@ -429,8 +487,8 @@ class NewtonKrylov(MatrixFreeSolver):
                 )
                 ndz = numba_precision(math_sqrt(norm2_dz))
 
-                # A failed linear solve yields no usable correction:
-                # nothing commits and no contraction evidence accrues.
+                # Skip committing and updating contraction history when
+                # the linear solve fails.
                 judged = active & (lin_status == success)
                 history = ndz_prev > typed_zero
                 ndz_prev_safe = cuda.selp(history, ndz_prev, typed_one)
@@ -446,7 +504,7 @@ class NewtonKrylov(MatrixFreeSolver):
                     theta * ndz < kappa * (typed_one - theta)
                 )
 
-                # Flag if theta is growing, exit if non-finite.
+                # Flag growing theta and exit on non-finite norms.
                 nonfinite = judged & (not (norm2_dz <= typed_huge))
                 diverged = diverged | (
                     judged
@@ -454,7 +512,7 @@ class NewtonKrylov(MatrixFreeSolver):
                     & (theta > theta_divergence_bound)
                     & (ndz > typed_one)
                 )
-                # Accept a non-contracting update under tolerance.
+                # Accept a non-contracting update already under 1.0.
                 converged_floor = (
                     judged
                     & history
@@ -482,7 +540,7 @@ class NewtonKrylov(MatrixFreeSolver):
                 ndz_prev = cuda.selp(commit, ndz, typed_zero)
                 prev_theta = cuda.selp(judged & history, theta, prev_theta)
 
-            # Store contraction history; failed solves reset it to 1.
+            # Save clamped contraction history, or reset to 1 on fail.
             prev_theta_store[0] = cuda.selp(
                 converged, min(prev_theta, typed_one), typed_one
             )
@@ -509,23 +567,25 @@ class NewtonKrylov(MatrixFreeSolver):
         return NewtonKrylovCache(nonlinear_solver_fn=nonlinear_solver_fn)
 
     def _update(self, updates: Dict[str, Any], silent: bool) -> Set[str]:
-        """Update the linear solver, then Newton's settings and buffers.
+        """Update the child linear solver, Newton settings, and buffers.
+
+        Cubie inserts the recompiled ``krylov_linear_solver_fn`` into
+        ``updates`` before updating Newton compile settings.
 
         Parameters
         ----------
-        updates
-            Setting names to new values; gains
-            ``krylov_linear_solver_fn``.
-        silent
-            Whether :meth:`update` ignores unrecognised names.
+        updates : dict of str to Any
+            Mapping of setting names to new values.
+        silent : bool
+            Whether :meth:`update` ignores unrecognised setting names.
 
         Returns
         -------
-        set[str]
-            Names the linear solver, norm, Newton settings and buffer
-            registry recognised.
+        set of str
+            Setting names recognised by the linear solver, norm, Newton
+            config, or buffer registry.
         """
-        # Guard any swapped-in linear solver before it compiles.
+        # Verify any replaced linear solver before compiling it.
         self._require_child_zero_guess()
         recognized = self.linear_solver.update(updates, silent=True)
         updates["krylov_linear_solver_fn"] = (
@@ -540,41 +600,37 @@ class NewtonKrylov(MatrixFreeSolver):
 
     @property
     def device_function(self) -> Callable:
-        """Return cached Newton-Krylov solver device function."""
+        """Return the cached Newton--Krylov solver device function."""
         return self.get_cached_output("nonlinear_solver_fn")
 
     @property
     def newton_atol(self) -> ndarray:
-        """Return absolute tolerance array."""
+        """Return the Newton absolute tolerance array."""
         return self.norm.atol
 
     @property
     def newton_rtol(self) -> ndarray:
-        """Return relative tolerance array."""
+        """Return the Newton relative tolerance array."""
         return self.norm.rtol
 
     @property
     def newton_max_iters(self) -> int:
-        """Return maximum Newton iterations."""
+        """Return the maximum number of Newton iterations."""
         return self.max_iters
 
     @property
     def krylov_atol(self) -> ndarray:
-        """Return the Krylov absolute tolerance array from nested linear
-        solver.
-        """
+        """Return the Krylov absolute tolerance array."""
         return self.linear_solver.atol
 
     @property
     def krylov_rtol(self) -> ndarray:
-        """Return the Krylov relative tolerance array from nested linear
-        solver.
-        """
+        """Return the Krylov relative tolerance array."""
         return self.linear_solver.rtol
 
     @property
     def krylov_max_iters(self) -> int:
-        """Return max linear iterations from nested linear solver."""
+        """Return the maximum number of linear iterations."""
         return self.linear_solver.max_iters
 
     @property
@@ -589,5 +645,5 @@ class NewtonKrylov(MatrixFreeSolver):
 
     @property
     def linear_correction_type(self) -> str:
-        """Return correction type from nested linear solver."""
+        """Return the inner linear solver's correction strategy."""
         return self.linear_solver.linear_correction_type

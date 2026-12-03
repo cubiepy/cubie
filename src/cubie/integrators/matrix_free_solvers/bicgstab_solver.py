@@ -1,8 +1,7 @@
-"""Matrix-free BiCGSTAB linear solver.
+"""Matrix-free preconditioned BiCGSTAB linear solver factory.
 
-This module builds CUDA device functions that implement the
-Bi-Conjugate Gradient Stabilized algorithm without forming
-Jacobian matrices explicitly.
+Cubie builds CUDA device functions that run the Bi-Conjugate Gradient
+Stabilized (BiCGSTAB) algorithm without forming a Jacobian matrix.
 
 Published Classes
 -----------------
@@ -10,14 +9,14 @@ Published Classes
     Attrs configuration for the BiCGSTAB solver factory.
 
 :class:`BiCGSTABSolver`
-    CUDAFactory subclass that compiles a preconditioned BiCGSTAB
-    solver for use inside Newton--Krylov iterations.
+    Factory that compiles a preconditioned BiCGSTAB linear solver for
+    implicit and Rosenbrock-W steps.
 
 See Also
 --------
-:class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase`
-    Abstract parent providing shared infrastructure.
-:class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov`
+:class:`IterativeLinearSolverBase`
+    Abstract parent providing shared iterative linear-solver plumbing.
+:class:`NewtonKrylov`
     Newton--Krylov solver that wraps a linear solver.
 """
 
@@ -41,28 +40,34 @@ from cubie.result_codes import CUBIE_RESULT_CODES
 
 @frozen
 class BiCGSTABSolverConfig(IterativeLinearSolverConfig):
-    """Configuration for BiCGSTABSolver compilation."""
+    """Configuration for :class:`BiCGSTABSolver` compilation.
+
+    Uses the configuration fields of
+    :class:`IterativeLinearSolverConfig` without adding extra fields.
+    """
 
     def __attrs_post_init__(self):
+        """Validate base configuration fields after initialisation."""
         super().__attrs_post_init__()
 
 
 class BiCGSTABSolver(IterativeLinearSolverBase):
     """Factory for BiCGSTAB linear solver device functions.
 
-    Implements the Bi-Conjugate Gradient Stabilized algorithm
-    for solving linear systems without forming Jacobian matrices.
-    Uses 5 work vectors: r0_hat, p, v, tmp, s_hat.
+    Cubie compiles preconditioned Bi-Conjugate Gradient Stabilized
+    iterations to solve linear systems using five scratch work vectors
+    (``r0_hat``, ``p``, ``v``, ``tmp``, and ``s_hat``) and two operator
+    applications per iteration.
 
     Parameters
     ----------
     precision : PrecisionDType
-        Numerical precision for computations.
+        Floating-point precision for device calculations.
     solver_width : int
-        Length of residual and search-direction vectors.
+        Length of the residual and search-direction vectors.
     **kwargs
-        Forwarded to :class:`BiCGSTABSolverConfig` and the norm
-        factory.
+        Settings forwarded to :class:`BiCGSTABSolverConfig` and the
+        norm factory.
     """
 
     def __init__(
@@ -71,6 +76,18 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
         solver_width: int,
         **kwargs,
     ) -> None:
+        """Initialise the BiCGSTAB linear solver factory.
+
+        Parameters
+        ----------
+        precision : PrecisionDType
+            Floating-point precision for device calculations.
+        solver_width : int
+            Length of the residual and search-direction vectors.
+        **kwargs
+            Settings forwarded to :class:`BiCGSTABSolverConfig` and the
+            norm factory.
+        """
         super().__init__(
             config_class=BiCGSTABSolverConfig,
             precision=precision,
@@ -79,7 +96,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
         )
 
     def register_buffers(self) -> None:
-        """Register 7 device buffers with buffer_registry."""
+        """Register the five BiCGSTAB buffers with the registry."""
         config = self.compile_settings
         for name, loc in [
             ("bicg_r0_hat", config.r0_hat_location),
@@ -94,25 +111,26 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
 
     @property
     def linear_correction_type(self) -> str:
-        """Return 'bicgstab' as the correction strategy."""
+        """Return ``"bicgstab"`` as the linear correction strategy."""
         return "bicgstab"
 
     def build(self) -> LinearSolverCache:
-        """Compile BiCGSTAB solver device function.
+        """Compile and cache the BiCGSTAB linear solver device function.
 
         Returns
         -------
         LinearSolverCache
-            Container with compiled linear_solver device function.
+            Container holding the compiled linear solver device
+            function.
         """
         config = self.compile_settings
 
-        # Device Functions
+        # Capture injected device callbacks.
         operator_apply_fn = config.operator_apply_fn
         preconditioner = config.preconditioner_fn
         scaled_norm_fn = config.norm_fn
 
-        # Config parameters
+        # Capture scalar compile settings.
         n = config.solver_width
         max_iters = config.max_iters
         precision = config.precision
@@ -122,7 +140,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
         reference_is_state = config.norm_reference == "state"
         jit_kwargs = self.jit_kwargs
 
-        # Convert types for device function
+        # Cast compile-time constants to device types.
         n_val = int32(n)
         unroll_solver_element = config.unroll.unroll_solver_element
         unroll_krylov_exits = config.unroll.unroll_krylov_exits
@@ -138,15 +156,12 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
         )
         bicgstab_breakdown = int32(CUBIE_RESULT_CODES.BICGSTAB_BREAKDOWN)
 
-        # Breakdown thresholds: absolute floors for rho and omega,
-        # plus relative overflow guards on every recurrence quotient.
-        # A quotient whose magnitude would exceed ``dot_clamp`` is a
-        # breakdown: computing it would poison x, r, or p with values
-        # the elementwise clamps cannot repair once they reach inf or
-        # NaN (NaN passes through selp comparisons untouched). Keeping
-        # every scalar and vector element within ``dot_clamp`` keeps
-        # all products finite (clamp**2 is representable in both
-        # precisions), so breakdown detection stays functional.
+        # Set absolute floors for rho and omega plus overflow guards
+        # on recurrence quotients. Flag any quotient above dot_clamp
+        # as a breakdown before it creates inf or NaN, because NaN
+        # passes through selp comparisons untouched. Keeping every
+        # element within dot_clamp keeps all squared products finite
+        # in both precisions.
         if precision == np_float32:
             breakdown_tol_rho = precision_numba(1e-30)
             breakdown_tol_omega = precision_numba(1e-30)
@@ -160,7 +175,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
             breakdown_tol_omega = precision_numba(1e-200)
             dot_clamp = precision_numba(1e150)
 
-        # Get allocators from buffer_registry
+        # Fetch scratch buffer allocators.
         get_alloc = buffer_registry.get_allocator
         alloc_r0_hat = get_alloc("bicg_r0_hat", self)
         alloc_p = get_alloc("bicg_p", self)
@@ -170,14 +185,16 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
 
         # no cover: start
 
-        # Bind the norm's scaling reference at compile time.
+        # Bind the norm scaling reference at compile time.
         if reference_is_state:
             @cuda.jit(device=True, inline=True, **jit_kwargs)
             def weighted_norm(values, state, base_state):
+                """Return the scaled norm against ``state``."""
                 return scaled_norm_fn(values, state)
         else:
             @cuda.jit(device=True, inline=True, **jit_kwargs)
             def weighted_norm(values, state, base_state):
+                """Return the scaled norm against ``base_state``."""
                 return scaled_norm_fn(values, base_state)
 
         @cuda.jit(
@@ -202,51 +219,58 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
         ):
             """Run one preconditioned BiCGSTAB solve.
 
+            Cubie overwrites ``rhs`` with the final residual and ``x``
+            with the solution.
+
             Parameters
             ----------
             state
-                State vector forwarded to operator/preconditioner.
+                State vector forwarded to the operator and
+                preconditioner.
             parameters
-                Model parameters forwarded to operator/preconditioner.
+                Model parameters forwarded to the operator and
+                preconditioner.
             drivers
-                External drivers forwarded to operator/preconditioner.
+                External drivers forwarded to the operator and
+                preconditioner.
             base_state
-                Base state for n-stage operators.
+                Base state for stage-level operators.
             cached_aux
-                Cached auxiliary values; may be zero-length.
+                Cached auxiliary values, which may have length zero.
             t
-                Stage time.
+                Stage evaluation time.
             h
                 Step size used by the operator evaluation.
             a_ij
-                Stage coefficient.
+                Tableau stage coefficient.
             rhs
-                Right-hand side; overwritten with running residual.
+                Right-hand side vector, overwritten with the running
+                residual.
             x
-                Initial guess; overwritten with final solution.
+                Initial guess vector, overwritten with the solution.
             shared
-                Shared memory pool.
+                Shared scratch memory pool.
             persistent_local
-                Persistent local memory pool.
+                Persistent local scratch memory pool.
             krylov_iters_out
-                Single-element int32 array receiving iteration count.
+                Single-element ``int32`` array receiving the iteration
+                count.
 
             Returns
             -------
             int32
-                ``0`` on convergence, ``4`` when iteration limit
-                reached, ``128`` on BiCGSTAB breakdown.
+                ``0`` on convergence, ``4`` when cubie reaches
+                ``max_iters``, or ``128`` on BiCGSTAB breakdown.
             """
 
-            # Allocate buffers
+            # Allocate scratch vectors from the buffer registry.
             r0_hat = alloc_r0_hat(shared, persistent_local)
             p = alloc_p(shared, persistent_local)
             v = alloc_v(shared, persistent_local)
             tmp = alloc_tmp(shared, persistent_local)
             s_hat = alloc_s_hat(shared, persistent_local)
 
-            # ── INIT ────────────────────────────────────
-            # Target: ||r|| <= floor + reduction * ||b||.
+            # Target ||r|| <= floor + reduction * ||b||.
             rhs_norm2 = weighted_norm(rhs, state, base_state)
             tol = typed_floor + typed_reduction * precision_numba(
                 math_sqrt(rhs_norm2)
@@ -255,9 +279,9 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
 
             mask = cuda.activemask()
             if zero_initial_guess:
-                # A zero guess leaves the residual equal to rhs.
+                # A zero guess leaves the initial residual equal to b.
                 converged = rhs_norm2 <= tol2
-                # Warp-uniform zero-iteration exit skips seeding.
+                # Skip seeding when every active lane has converged.
                 if cuda.all_sync(mask, converged):
                     krylov_iters_out[0] = int32(0)
                     return success
@@ -268,7 +292,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                     t, h, a_ij, x, tmp,
                 )
 
-            # I1-I5 fused: seed r, r0_hat, p, rho_prev in one pass.
+            # Seed r, r0_hat, p, and rho_prev in one pass.
             rho_prev = typed_zero
             for i in unroll_if(range(n_val), unroll_solver_element):
                 if zero_initial_guess:
@@ -289,7 +313,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                 sq = cuda.selp(sq > dot_clamp, dot_clamp, sq)
                 rho_prev += sq
 
-            # I6: initial convergence check on the seeded residual.
+            # Check initial convergence on the seeded residual.
             if not zero_initial_guess:
                 acc = weighted_norm(rhs, state, base_state)
                 converged = acc <= tol2
@@ -308,9 +332,9 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                     iter_count,
                 )
 
-                # ── Step 1: tmp = P(p), jvp = v ─────
-                # p is maintained within the clamp budget, so the
-                # unpreconditioned copy needs no re-clamp.
+                # Step 1: compute tmp = P(p) using v as JVP scratch.
+                # p is already clamped, so the unpreconditioned copy
+                # needs no extra clamping.
                 if preconditioned:
                     preconditioner(
                         state, parameters, drivers, cached_aux,
@@ -327,7 +351,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                     for i in unroll_if(range(n_val), unroll_solver_element):
                         tmp[i] = p[i]
 
-                # ── Step 2-3 fused: v = clamp(A(tmp)) and
+                # Steps 2-3: clamp v = A(tmp) and accumulate
                 # dot_r0v = <r0_hat, v> in one pass.
                 operator_apply_fn(
                     state, parameters, drivers, cached_aux, base_state,
@@ -343,8 +367,8 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                     prod = cuda.selp(prod > dot_clamp, dot_clamp, prod)
                     prod = cuda.selp(prod < -dot_clamp, -dot_clamp, prod)
                     dot_r0v += prod
-                # Pivot breakdown: <r0_hat, v> vanished relative to
-                # rho, so the quotient would exceed the clamp budget.
+                # Flag pivot breakdown when <r0_hat, v> vanishes
+                # relative to rho_prev.
                 alpha_overflow = (
                     abs(rho_prev) > abs(dot_r0v) * dot_clamp
                 )
@@ -358,20 +382,21 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                     typed_zero,
                 )
 
-                # ── Step 4-5 fused: x += alpha*tmp and
-                # s = r - alpha*v. Frozen lanes multiply by zero
-                # instead of predicating each element.
+                # Steps 4-5: update x += alpha * tmp and
+                # s = r - alpha * v. Multiply by zero on finished
+                # lanes instead of predicating each element.
                 alpha_eff = cuda.selp(finished, typed_zero, alpha)
                 for i in unroll_if(range(n_val), unroll_solver_element):
                     x[i] = x[i] + alpha_eff * tmp[i]
                     rhs[i] = rhs[i] - alpha_eff * v[i]
 
-                # ── Step 6: half-step convergence check ─
+                # Step 6: check convergence at the half-step.
                 acc = weighted_norm(rhs, state, base_state)
                 converged = converged or (acc <= tol2)
                 finished = converged or broken
 
-                # ── Step 7: s_hat = clamp(P(s)), jvp = tmp
+                # Step 7: compute clamped s_hat = P(s) with tmp as
+                # JVP scratch.
                 if preconditioned:
                     preconditioner(
                         state, parameters, drivers, cached_aux,
@@ -391,8 +416,8 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                         si = cuda.selp(si < -dot_clamp, -dot_clamp, si)
                         s_hat[i] = si
 
-                # ── Step 8-9 fused: tmp = clamp(A(s_hat)),
-                # omega = <tmp,s>/<tmp,tmp> in the same pass.
+                # Steps 8-9: clamp tmp = A(s_hat) and compute
+                # omega = <tmp, s> / <tmp, tmp> in one pass.
                 operator_apply_fn(
                     state, parameters, drivers, cached_aux, base_state,
                     t, h, a_ij, s_hat, tmp,
@@ -411,8 +436,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                     sq = ti * ti
                     sq = cuda.selp(sq > dot_clamp, dot_clamp, sq)
                     dot_tt += sq
-                # An overflowing quotient zeroes omega; the absolute
-                # omega floor in Step 14 then labels the breakdown.
+                # Zero omega on overflow so Step 14 flags breakdown.
                 omega_overflow = abs(dot_ts) > dot_tt * dot_clamp
                 omega = cuda.selp(
                     (dot_tt != typed_zero) and (not omega_overflow),
@@ -420,18 +444,18 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                     typed_zero,
                 )
 
-                # ── Step 10-11 fused: x += omega*s_hat and
-                # r = s - omega*tmp, zero-multiplied when frozen.
+                # Steps 10-11: update x += omega * s_hat and
+                # r = s - omega * tmp, zero-multiplied when finished.
                 omega_eff = cuda.selp(finished, typed_zero, omega)
                 for i in unroll_if(range(n_val), unroll_solver_element):
                     x[i] = x[i] + omega_eff * s_hat[i]
                     rhs[i] = rhs[i] - omega_eff * tmp[i]
 
-                # ── Step 12: full-step convergence check ─
+                # Step 12: check convergence at the full step.
                 acc = weighted_norm(rhs, state, base_state)
                 converged = converged or (acc <= tol2)
 
-                # ── Step 13: rho_new = <r0_hat, r> ──────
+                # Step 13: compute rho_new = <r0_hat, r>.
                 rho_new = typed_zero
                 for i in unroll_if(range(n_val), unroll_solver_element):
                     prod = r0_hat[i] * rhs[i]
@@ -439,7 +463,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                     prod = cuda.selp(prod < -dot_clamp, -dot_clamp, prod)
                     rho_new += prod
 
-                # ── Step 14-15: breakdown detection ──────
+                # Steps 14-15: detect rho or omega breakdown.
                 rho_bad = abs(rho_new) < breakdown_tol_rho
                 omega_bad = abs(omega) < breakdown_tol_omega
                 broken = broken or (
@@ -447,10 +471,8 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                 )
                 finished = converged or broken
 
-                # ── Step 16: beta ────────────────────────
-                # A factor exceeding the clamp budget (omega tiny
-                # relative to alpha, or rho rebounding relative to
-                # rho_prev) is a breakdown; beta would poison p.
+                # Step 16: compute beta and flag overflow breakdown
+                # before beta can poison p.
                 beta_overflow = (
                     abs(rho_new) > abs(rho_prev) * dot_clamp
                 ) or (
@@ -466,7 +488,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                     typed_zero,
                 )
 
-                # ── Step 17: p = r + beta*(p - omega*v) ──
+                # Step 17: update p = r + beta * (p - omega * v).
                 for i in unroll_if(range(n_val), unroll_solver_element):
                     p[i] = cuda.selp(
                         not finished,
@@ -480,12 +502,12 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
                         p[i] < -dot_clamp, -dot_clamp, p[i]
                     )
 
-                # ── Step 18: rho_prev = rho_new ─────────
+                # Step 18: store rho_prev for the next iteration.
                 rho_prev = cuda.selp(
                     not finished, rho_new, rho_prev
                 )
 
-            # ── Exit ────────────────────────────────────
+            # Report convergence, breakdown, or iteration exhaustion.
             final_status = cuda.selp(
                 converged, success,
                 cuda.selp(

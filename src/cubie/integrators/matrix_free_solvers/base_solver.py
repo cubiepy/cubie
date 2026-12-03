@@ -1,30 +1,32 @@
-"""Base configuration for matrix-free solver factories.
+"""Base classes for linear and nonlinear solver factories.
 
-This module provides shared configuration infrastructure for the
-Newton and Krylov solvers in
+Cubie shares configuration, norm management, and prefixed tolerance
+handling across the solver factories in
 :mod:`cubie.integrators.matrix_free_solvers`.
 
 Published Classes
 -----------------
 :class:`MatrixFreeSolverConfig`
-    Attrs configuration base for solver factories, extending
-    :class:`~cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig`
-    with vector size and norm device function fields.
+    Base attrs configuration extending
+    :class:`~cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig` with
+    the solver vector width and norm device function.
 
 :class:`MatrixFreeSolver`
-    Factory base class managing a :class:`~cubie.integrators.norms.ScaledNorm`
-    instance and prefixed tolerance parameter extraction.
+    Base factory managing a :class:`~cubie.integrators.norms.ScaledNorm`
+    instance and forwarding prefixed tolerance settings.
 
 See Also
 --------
-:class:`~cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver`
-    Concrete MR/SD linear solver subclass.
-:class:`~cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver`
-    Concrete BiCGSTAB linear solver subclass.
-:class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov`
-    Concrete Newton--Krylov solver subclass.
+:class:`MRLinearSolver`
+    Preconditioned steepest-descent and minimal-residual linear solver.
+:class:`BiCGSTABSolver`
+    Preconditioned BiCGSTAB linear solver.
+:class:`LUSolver`
+    Direct sparse LU linear solver.
+:class:`NewtonKrylov`
+    Newton--Krylov nonlinear solver.
 :class:`~cubie.CUDAFactory.MultipleInstanceCUDAFactory`
-    Parent factory providing prefixed parameter support.
+    Parent factory providing prefixed parameter handling.
 """
 
 from typing import Any, Callable, Dict, Optional, Set
@@ -46,47 +48,55 @@ from cubie.integrators.norms import ScaledNorm
 
 @frozen
 class MatrixFreeSolverConfig(MultipleInstanceCUDAFactoryConfig):
-    """Base configuration for matrix-free solver factories.
+    """Base configuration shared by solver factories.
 
-    Provides common attributes shared by LinearSolverBaseConfig and
-    NewtonKrylovConfig including precision, vector size, and
-    Numba/CUDA type accessors.
-
-    Attributes
+    Parameters
     ----------
     precision : PrecisionDType
-        Numerical precision for computations.
-    solver_width : int
-        Solver vector length (must be >= 1).
-    norm_fn : Optional[Callable]
-        Compiled norm function for convergence checks. Updated when
-        norm factory rebuilds; changes invalidate solver cache.
+        Floating-point precision for device calculations.
+    solver_width : int, default=0
+        Length of the solver vector (must be at least ``1``).
+    norm_fn : Callable, optional
+        Compiled norm device function for convergence checks. When the
+        norm factory rebuilds, cubie updates this field and invalidates
+        the solver cache.
     """
 
+    #: Length of the solver vector (must be at least ``1``).
     solver_width: int = field(
         default=0, validator=getype_validator(int, 1)
     )
+    #: Compiled norm device function for convergence checks.
     norm_fn: Optional[Callable] = device_function_field(prefixed=True)
 
     def __attrs_post_init__(self):
+        """Validate base configuration fields after initialisation."""
         super().__attrs_post_init__()
 
 
 class MatrixFreeSolver(MultipleInstanceCUDAFactory):
-    """Base factory for matrix-free solver device functions.
+    """Base factory for linear and nonlinear solver device functions.
 
-    Provides shared infrastructure for tolerance parameter mapping
-    and norm factory management. Subclasses set `solver_type`
-    to enable automatic mapping of prefixed parameters (e.g.,
-    "krylov_atol" -> "atol" for norm updates).
+    When you subclass :class:`MatrixFreeSolver`, set ``solver_type`` so
+    cubie maps prefixed tolerance settings (for example,
+    ``krylov_atol`` to ``atol``) to the owned
+    :class:`~cubie.integrators.norms.ScaledNorm` instance.
 
-    Attributes
+    Parameters
     ----------
+    precision : PrecisionDType
+        Floating-point precision for device calculations.
     solver_type : str
-        Prefix for tolerance parameters (e.g., "krylov_" or "newton_").
-        Set by subclasses.
-    norm : ScaledNorm
-        Factory for scaled norm device function used in convergence checks.
+        Prefix for tolerance and configuration settings, such as
+        ``"krylov"`` or ``"newton"``.
+    solver_width : int
+        Length of the solver vector.
+    norm : ScaledNorm, optional
+        Norm factory owned by this solver. If you omit it, cubie creates
+        a default :class:`~cubie.integrators.norms.ScaledNorm`.
+    **kwargs
+        Settings forwarded to the default norm factory. If you omit
+        ``n_states``, cubie defaults it to ``solver_width``.
     """
 
     def __init__(
@@ -97,20 +107,22 @@ class MatrixFreeSolver(MultipleInstanceCUDAFactory):
         norm: Optional[ScaledNorm] = None,
         **kwargs,
     ) -> None:
-        """Initialize base solver with norm factory.
+        """Initialise the base solver and its norm factory.
 
         Parameters
         ----------
         precision : PrecisionDType
-            Numerical precision for computations.
+            Floating-point precision for device calculations.
         solver_type : str
-            Prefix for tolerance parameters (e.g., "krylov" or "newton").
+            Prefix for tolerance and configuration settings, such as
+            ``"krylov"`` or ``"newton"``.
         solver_width : int
-            Solver vector length.
+            Length of the solver vector.
         norm : ScaledNorm, optional
-            Norm owned by the solver.
+            Norm factory owned by this solver.
         **kwargs
-            Default-norm settings; ``n_states`` defaults to the width.
+            Settings forwarded to the default norm factory. If you omit
+            ``n_states``, cubie defaults it to ``solver_width``.
         """
         self.solver_type = solver_type
         super().__init__(instance_label=solver_type)
@@ -126,19 +138,23 @@ class MatrixFreeSolver(MultipleInstanceCUDAFactory):
         self.norm = norm
 
     def _update(self, updates: Dict[str, Any], silent: bool) -> Set[str]:
-        """Update the owned norm, then the solver settings.
+        """Update the owned norm and then the solver compile settings.
+
+        Cubie inserts the prefixed ``norm_fn`` entry into ``updates``
+        before applying the solver settings so a rebuilt norm
+        invalidates the solver cache.
 
         Parameters
         ----------
-        updates
-            Setting names to new values; gains the prefixed ``norm_fn``.
-        silent
-            Whether :meth:`update` ignores unrecognised names.
+        updates : dict of str to Any
+            Mapping of setting names to new values.
+        silent : bool
+            Whether :meth:`update` ignores unrecognised setting names.
 
         Returns
         -------
-        set[str]
-            Names the norm and the solver settings recognised.
+        set of str
+            Setting names recognised by the norm or solver config.
         """
         recognized = self.norm.update(updates, silent=True)
         updates[self.prefixed("norm_fn")] = self.norm.device_function
@@ -148,17 +164,17 @@ class MatrixFreeSolver(MultipleInstanceCUDAFactory):
 
     @property
     def atol(self) -> ndarray:
-        """Absolute tolerance for the solver."""
+        """Return the absolute tolerance array."""
         return self.norm.atol
 
     @property
     def rtol(self) -> ndarray:
-        """Relative tolerance for the solver."""
+        """Return the relative tolerance array."""
         return self.norm.rtol
 
     @property
     def max_iters(self) -> int:
-        """Maximum iterations allowed for the solver."""
+        """Return the maximum number of solver iterations."""
         return self.compile_settings.max_iters
 
     @property
