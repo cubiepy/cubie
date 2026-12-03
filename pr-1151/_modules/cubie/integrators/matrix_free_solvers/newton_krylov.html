@@ -385,9 +385,9 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The owned :class:`~cubie.integrators.norms.CorrectionNorm` factory</span>
-<span class="sd">    stores ``newton_atol`` and ``newton_rtol``, which you read through</span>
-<span class="sd">    :attr:`NewtonKrylov.newton_atol` and</span>
+<span class="sd">    Cubie stores ``newton_atol`` and ``newton_rtol`` on the solver's</span>
+<span class="sd">    :class:`~cubie.integrators.norms.CorrectionNorm`, which you can</span>
+<span class="sd">    read through :attr:`NewtonKrylov.newton_atol` and</span>
 <span class="sd">    :attr:`NewtonKrylov.newton_rtol`.</span>
 <span class="sd">    """</span>
 
@@ -444,7 +444,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">NewtonKrylov</span><span class="p">(</span><span class="n">MatrixFreeSolver</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Factory for Newton--Krylov nonlinear solver device functions.</span>
 
-<span class="sd">    Wraps an inner linear solver from</span>
+<span class="sd">    Cubie wraps an inner linear solver from</span>
 <span class="sd">    :mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to</span>
 <span class="sd">    compute each Newton update.</span>
 

@@ -327,8 +327,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">BiCGSTABSolverConfig</span><span class="p">(</span><span class="n">IterativeLinearSolverConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Configuration for :class:`BiCGSTABSolver` compilation.</span>
 
-<span class="sd">    Inherits all configuration fields from</span>
-<span class="sd">    :class:`IterativeLinearSolverConfig`.</span>
+<span class="sd">    Uses the configuration fields of</span>
+<span class="sd">    :class:`IterativeLinearSolverConfig` without adding extra fields.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -342,8 +342,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">BiCGSTABSolver</span><span class="p">(</span><span class="n">IterativeLinearSolverBase</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Factory for BiCGSTAB linear solver device functions.</span>
 
-<span class="sd">    Compiles preconditioned Bi-Conjugate Gradient Stabilized iterations</span>
-<span class="sd">    that solve linear systems using five scratch work vectors</span>
+<span class="sd">    Cubie compiles preconditioned Bi-Conjugate Gradient Stabilized</span>
+<span class="sd">    iterations to solve linear systems using five scratch work vectors</span>
 <span class="sd">    (``r0_hat``, ``p``, ``v``, ``tmp``, and ``s_hat``) and two operator</span>
 <span class="sd">    applications per iteration.</span>
 
@@ -515,8 +515,8 @@
         <span class="p">):</span>
 <span class="w">            </span><span class="sd">"""Run one preconditioned BiCGSTAB solve.</span>
 
-<span class="sd">            Overwrites ``rhs`` with the final residual and ``x`` with</span>
-<span class="sd">            the solution.</span>
+<span class="sd">            Cubie overwrites ``rhs`` with the final residual and ``x``</span>
+<span class="sd">            with the solution.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>

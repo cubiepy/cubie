@@ -350,9 +350,11 @@ that pattern. Cubie solves each linear system directly without
 iterating. When you combine <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">inexact_newton=True</span></code> and
 <code class="docutils literal notranslate"><span class="pre">prefactored=True</span></code>, cubie factorises the frozen matrix once per
 step and reuses those factors across every Newton update. Direct LU
-is cubie’s default for most DIRK, FIRK, and Rosenbrock-W methods and
-for every DAE (on ODEs, <code class="docutils literal notranslate"><span class="pre">radau_iia_9</span></code> uses <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code> by
-default), and is usually the most reliable choice for stiff systems.</p>
+is cubie’s default for every DAE and for most DIRK, FIRK, and
+Rosenbrock-W methods (see
+<a class="reference internal" href="../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a> for per-method
+defaults), and is usually the most reliable choice for stiff
+systems.</p>
 </dd>
 <dt><strong>Matrix-free iterative solvers (``”minimal_residual”``, ``”steepest_descent”``, ``”bicgstab”``)</strong></dt><dd><p>Instead of storing <span class="math notranslate nohighlight">\(M\)</span>, cubie evaluates only the action of
 <span class="math notranslate nohighlight">\(M\)</span> on a vector:</p>
@@ -368,8 +370,8 @@ iterative solver on non-symmetric or stiffer linear systems.</p>
 <p>Cubie stops an iterative linear solve once the scaled residual drops
 below <code class="docutils literal notranslate"><span class="pre">krylov_residual_floor</span> <span class="pre">+</span> <span class="pre">krylov_residual_reduction</span> <span class="pre">*</span> <span class="pre">||b||</span></code>,
 where <code class="docutils literal notranslate"><span class="pre">||b||</span></code> is the scaled norm of the initial right-hand side.
-The relative term stops cubie from solving early Newton updates more
-tightly than the outer Newton iteration needs.</p>
+With that relative term, cubie avoids solving early Newton updates
+more tightly than the outer Newton iteration needs.</p>
 </dd>
 </dl>
 <section id="preconditioning">
@@ -391,11 +393,12 @@ splitting with <code class="docutils literal notranslate"><span class="pre">prec
 <ul class="simple">
 <li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> (the default), cubie sets <span class="math notranslate nohighlight">\(D\)</span> to the diagonal
 of <span class="math notranslate nohighlight">\(M\)</span>. At <code class="docutils literal notranslate"><span class="pre">preconditioner_order=0</span></code>, cubie performs a plain
-diagonal scaling. On single-stage linear systems, each higher order
-adds one series term that accounts for off-diagonal coupling. On
-coupled FIRK methods, cubie supports only <code class="docutils literal notranslate"><span class="pre">preconditioner_order=0</span></code>
-with <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>. Because cubie keeps the mass matrix in <span class="math notranslate nohighlight">\(D\)</span>,
-you can use <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> on DAEs as well as ODEs.</p></li>
+diagonal scaling. On single-stage linear systems, when you increase
+<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code>, cubie adds more series terms to capture
+off-diagonal coupling. On coupled FIRK methods, cubie supports only
+<code class="docutils literal notranslate"><span class="pre">preconditioner_order=0</span></code> with <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>. Because cubie keeps the
+mass matrix in <span class="math notranslate nohighlight">\(D\)</span>, you can use <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> on DAEs as well as
+ODEs.</p></li>
 <li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, cubie sets <span class="math notranslate nohighlight">\(D = \beta I\)</span> and places the
 entire scaled Jacobian in <span class="math notranslate nohighlight">\(N\)</span>, so you need
 <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> of at least <code class="docutils literal notranslate"><span class="pre">1</span></code>. Cubie rejects
@@ -403,10 +406,11 @@ entire scaled Jacobian in <span class="math notranslate nohighlight">\(N\)</span
 <li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>, cubie skips preconditioning altogether, which is
 often fastest on non-stiff or weakly coupled problems.</p></li>
 </ul>
-<p>Because <span class="math notranslate nohighlight">\(P^{-1} M = I - G^{k+1}\)</span>, extra series terms help only
-when the splitting converges (<span class="math notranslate nohighlight">\(\rho(G) &lt; 1\)</span>). If your system has
-strong off-diagonal coupling, keep <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> low or
-switch to <code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code>.</p>
+<p>Because <span class="math notranslate nohighlight">\(P^{-1} M = I - G^{k+1}\)</span>, increasing
+<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> helps only when the splitting converges
+(<span class="math notranslate nohighlight">\(\rho(G) &lt; 1\)</span>). If your system has strong off-diagonal coupling,
+keep <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> low or switch to
+<code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code>.</p>
 </section>
 </section>
 </section>

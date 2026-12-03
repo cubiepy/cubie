@@ -416,11 +416,10 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Every linear solver config stores the full set of buffer location</span>
-<span class="sd">    fields, and each concrete solver registers only the buffers it</span>
-<span class="sd">    needs. Cubie exports every location field through</span>
-<span class="sd">    ``settings_dict`` so switching linear solver types preserves</span>
-<span class="sd">    location settings.</span>
+<span class="sd">    Cubie keeps the full set of buffer-location fields on every linear</span>
+<span class="sd">    solver configuration so switching ``linear_correction_type``</span>
+<span class="sd">    preserves your location settings, while each solver registers only</span>
+<span class="sd">    the buffers it uses.</span>
 <span class="sd">    """</span>
 
     <span class="c1">#: Whether cubie can assume the caller passes a zero initial guess.</span>
@@ -486,8 +485,7 @@
 <span class="sd">        Factor by which cubie must reduce the weighted residual</span>
 <span class="sd">        relative to the initial weighted right-hand side. If you pass</span>
 <span class="sd">        ``None``, cubie defaults to machine epsilon for the configured</span>
-<span class="sd">        precision. For adaptive runs,</span>
-<span class="sd">        :class:`SingleIntegratorRunCore` passes the controller's</span>
+<span class="sd">        precision. For adaptive runs, cubie passes the controller's</span>
 <span class="sd">        minimum ``rtol``, divided by 100 for linearly implicit steps.</span>
 <span class="sd">    residual_floor : float, optional</span>
 <span class="sd">        Absolute term in the stopping test, in weighted-norm units</span>
@@ -568,9 +566,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LinearSolverBase</span><span class="p">(</span><span class="n">MatrixFreeSolver</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Abstract factory base shared by all linear solver factories.</span>
 
-<span class="sd">    Provides buffer registration, update forwarding, and cached</span>
-<span class="sd">    compilation plumbing for both iterative matrix-free linear solvers</span>
-<span class="sd">    and the direct sparse LU solver.</span>
+<span class="sd">    Cubie uses this base class to share buffer registration, update</span>
+<span class="sd">    forwarding, and cached compilation across iterative matrix-free</span>
+<span class="sd">    linear solvers and the direct sparse LU solver.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

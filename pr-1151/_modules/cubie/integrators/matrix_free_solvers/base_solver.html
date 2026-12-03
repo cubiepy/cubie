@@ -365,8 +365,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">MatrixFreeSolver</span><span class="p">(</span><span class="n">MultipleInstanceCUDAFactory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Base factory for linear and nonlinear solver device functions.</span>
 
-<span class="sd">    Subclasses set ``solver_type`` so cubie maps prefixed tolerance</span>
-<span class="sd">    settings (for example, ``krylov_atol`` to ``atol``) to the owned</span>
+<span class="sd">    When you subclass :class:`MatrixFreeSolver`, set ``solver_type`` so</span>
+<span class="sd">    cubie maps prefixed tolerance settings (for example,</span>
+<span class="sd">    ``krylov_atol`` to ``atol``) to the owned</span>
 <span class="sd">    :class:`~cubie.integrators.norms.ScaledNorm` instance.</span>
 
 <span class="sd">    Parameters</span>

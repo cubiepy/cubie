@@ -285,11 +285,11 @@
 
 <span class="sd">Cubie wraps a generated ``lu_solve`` device function (see</span>
 <span class="sd">:mod:`cubie.odesystems.symbolic.codegen.lu_solver`) in the linear</span>
-<span class="sd">solver contract shared with the iterative solvers. :class:`LUSolver`</span>
-<span class="sd">solves ``beta * M - gamma * a_ij * h * J`` directly in one pass and</span>
-<span class="sd">reports one iteration. With a prefactored ``lu_solve``, cubie reuses</span>
-<span class="sd">LU factors computed at the start of the step. Otherwise, cubie</span>
-<span class="sd">factorises the matrix on each call.</span>
+<span class="sd">solver contract shared with the iterative solvers. Cubie solves</span>
+<span class="sd">``beta * M - gamma * a_ij * h * J`` directly in one pass and reports</span>
+<span class="sd">one iteration. With a prefactored ``lu_solve``, cubie reuses LU factors</span>
+<span class="sd">computed at the start of the step. Otherwise, cubie factorises the</span>
+<span class="sd">matrix on each call.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -358,7 +358,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LUSolver</span><span class="p">(</span><span class="n">LinearSolverBase</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Factory for direct sparse LU linear solver device functions.</span>
 
-<span class="sd">    Wraps a generated ``lu_solve`` device function in the calling</span>
+<span class="sd">    Cubie wraps a generated ``lu_solve`` device function in the calling</span>
 <span class="sd">    contract shared with the iterative linear solvers.</span>
 
 <span class="sd">    Parameters</span>
