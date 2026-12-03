@@ -350,8 +350,9 @@ that pattern. Cubie solves each linear system directly without
 iterating. When you combine <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">inexact_newton=True</span></code> and
 <code class="docutils literal notranslate"><span class="pre">prefactored=True</span></code>, cubie factorises the frozen matrix once per
 step and reuses those factors across every Newton update. Direct LU
-is cubie’s default for DIRK, FIRK, Rosenbrock-W and all DAEs, and is
-usually the most reliable choice for stiff systems.</p>
+is cubie’s default for most DIRK, FIRK, and Rosenbrock-W methods and
+for every DAE (on ODEs, <code class="docutils literal notranslate"><span class="pre">radau_iia_9</span></code> uses <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code> by
+default), and is usually the most reliable choice for stiff systems.</p>
 </dd>
 <dt><strong>Matrix-free iterative solvers (``”minimal_residual”``, ``”steepest_descent”``, ``”bicgstab”``)</strong></dt><dd><p>Instead of storing <span class="math notranslate nohighlight">\(M\)</span>, cubie evaluates only the action of
 <span class="math notranslate nohighlight">\(M\)</span> on a vector:</p>
@@ -390,9 +391,11 @@ splitting with <code class="docutils literal notranslate"><span class="pre">prec
 <ul class="simple">
 <li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> (the default), cubie sets <span class="math notranslate nohighlight">\(D\)</span> to the diagonal
 of <span class="math notranslate nohighlight">\(M\)</span>. At <code class="docutils literal notranslate"><span class="pre">preconditioner_order=0</span></code>, cubie performs a plain
-diagonal scaling. Each higher order adds one series term that accounts
-for off-diagonal coupling. Because cubie keeps the mass matrix in
-<span class="math notranslate nohighlight">\(D\)</span>, you can use <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> on DAEs as well as ODEs.</p></li>
+diagonal scaling. On single-stage linear systems, each higher order
+adds one series term that accounts for off-diagonal coupling. On
+coupled FIRK methods, cubie supports only <code class="docutils literal notranslate"><span class="pre">preconditioner_order=0</span></code>
+with <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>. Because cubie keeps the mass matrix in <span class="math notranslate nohighlight">\(D\)</span>,
+you can use <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> on DAEs as well as ODEs.</p></li>
 <li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, cubie sets <span class="math notranslate nohighlight">\(D = \beta I\)</span> and places the
 entire scaled Jacobian in <span class="math notranslate nohighlight">\(N\)</span>, so you need
 <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> of at least <code class="docutils literal notranslate"><span class="pre">1</span></code>. Cubie rejects
