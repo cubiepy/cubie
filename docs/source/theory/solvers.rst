@@ -84,8 +84,9 @@ chosen with ``linear_correction_type`` (see
    iterating. When you combine ``"lu"`` with ``inexact_newton=True`` and
    ``prefactored=True``, cubie factorises the frozen matrix once per
    step and reuses those factors across every Newton update. Direct LU
-   is cubie's default for DIRK, FIRK, Rosenbrock-W and all DAEs, and is
-   usually the most reliable choice for stiff systems.
+   is cubie's default for most DIRK, FIRK, and Rosenbrock-W methods and
+   for every DAE (on ODEs, ``radau_iia_9`` uses ``"bicgstab"`` by
+   default), and is usually the most reliable choice for stiff systems.
 
 **Matrix-free iterative solvers (``"minimal_residual"``, ``"steepest_descent"``, ``"bicgstab"``)**
    Instead of storing :math:`M`, cubie evaluates only the action of
@@ -133,9 +134,11 @@ splitting with ``preconditioner_type`` and the truncation order
 
 - With ``"jacobi"`` (the default), cubie sets :math:`D` to the diagonal
   of :math:`M`. At ``preconditioner_order=0``, cubie performs a plain
-  diagonal scaling. Each higher order adds one series term that accounts
-  for off-diagonal coupling. Because cubie keeps the mass matrix in
-  :math:`D`, you can use ``"jacobi"`` on DAEs as well as ODEs.
+  diagonal scaling. On single-stage linear systems, each higher order
+  adds one series term that accounts for off-diagonal coupling. On
+  coupled FIRK methods, cubie supports only ``preconditioner_order=0``
+  with ``"jacobi"``. Because cubie keeps the mass matrix in :math:`D`,
+  you can use ``"jacobi"`` on DAEs as well as ODEs.
 - With ``"neumann"``, cubie sets :math:`D = \beta I` and places the
   entire scaled Jacobian in :math:`N`, so you need
   ``preconditioner_order`` of at least ``1``. Cubie rejects
