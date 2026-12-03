@@ -42,8 +42,8 @@ from cubie.result_codes import CUBIE_RESULT_CODES
 class BiCGSTABSolverConfig(IterativeLinearSolverConfig):
     """Configuration for :class:`BiCGSTABSolver` compilation.
 
-    Inherits all configuration fields from
-    :class:`IterativeLinearSolverConfig`.
+    Uses the configuration fields of
+    :class:`IterativeLinearSolverConfig` without adding extra fields.
     """
 
     def __attrs_post_init__(self):
@@ -54,8 +54,8 @@ class BiCGSTABSolverConfig(IterativeLinearSolverConfig):
 class BiCGSTABSolver(IterativeLinearSolverBase):
     """Factory for BiCGSTAB linear solver device functions.
 
-    Compiles preconditioned Bi-Conjugate Gradient Stabilized iterations
-    that solve linear systems using five scratch work vectors
+    Cubie compiles preconditioned Bi-Conjugate Gradient Stabilized
+    iterations to solve linear systems using five scratch work vectors
     (``r0_hat``, ``p``, ``v``, ``tmp``, and ``s_hat``) and two operator
     applications per iteration.
 
@@ -219,8 +219,8 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
         ):
             """Run one preconditioned BiCGSTAB solve.
 
-            Overwrites ``rhs`` with the final residual and ``x`` with
-            the solution.
+            Cubie overwrites ``rhs`` with the final residual and ``x``
+            with the solution.
 
             Parameters
             ----------

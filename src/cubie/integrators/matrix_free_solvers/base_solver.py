@@ -77,8 +77,9 @@ class MatrixFreeSolverConfig(MultipleInstanceCUDAFactoryConfig):
 class MatrixFreeSolver(MultipleInstanceCUDAFactory):
     """Base factory for linear and nonlinear solver device functions.
 
-    Subclasses set ``solver_type`` so cubie maps prefixed tolerance
-    settings (for example, ``krylov_atol`` to ``atol``) to the owned
+    When you subclass :class:`MatrixFreeSolver`, set ``solver_type`` so
+    cubie maps prefixed tolerance settings (for example,
+    ``krylov_atol`` to ``atol``) to the owned
     :class:`~cubie.integrators.norms.ScaledNorm` instance.
 
     Parameters

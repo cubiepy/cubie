@@ -65,8 +65,8 @@ class MRLinearSolverConfig(IterativeLinearSolverConfig):
 class MRLinearSolver(IterativeLinearSolverBase):
     """Factory for MR/SD linear solver device functions.
 
-    Compiles steepest-descent or minimal-residual iterations that solve
-    linear systems using only matrix--vector products.
+    Cubie compiles steepest-descent or minimal-residual iterations to
+    solve linear systems using only matrix--vector products.
 
     Parameters
     ----------
@@ -211,8 +211,8 @@ class MRLinearSolver(IterativeLinearSolverBase):
         ):
             """Run one preconditioned SD or MR linear solve.
 
-            Overwrites ``rhs`` with the final residual and ``x`` with
-            the solution.
+            Cubie overwrites ``rhs`` with the final residual and ``x``
+            with the solution.
 
             Parameters
             ----------

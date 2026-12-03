@@ -98,15 +98,16 @@ and `NewtonKrylov`. Access each compiled device callable through its
   (divided by 100 for `is_linear` steps, or machine epsilon for non-adaptive
   runs), and `krylov_residual_floor` equals `sqrt(eps)`. Unset
   `krylov_max_iters` resolves to `ceil(1.5 * solver_width)`.
-- **Newton stopping test:** Consecutive full updates estimate the contraction
-  factor `theta` (floored at `0.3 * prev_theta`, warm-started from `prev_theta`,
-  stored clamped to 1, and reset by any failed solve). Cubie accepts the solve
-  when `theta / (1 - theta) * ||dz|| < 1/100`, on a first-iteration update with
-  `||dz|| < 1e-5`, or when `||dz|| >= ||dz_prev||` while `||dz|| <= 1`. A
-  non-finite norm exits immediately with `NEWTON_DIVERGENCE`. Otherwise an
-  unconverged solve stops at `newton_max_iters` and adds `NEWTON_DIVERGENCE` if
-  any update with `||dz|| > 1` had `theta > 2`. If the linear solver fails,
-  cubie commits nothing and clears the contraction history.
+- **Newton stopping test:** Cubie estimates the contraction factor `theta` from
+  consecutive full updates (floored at `0.3 * prev_theta`, warm-started from
+  `prev_theta`, stored clamped to 1, and reset by any failed solve). Cubie
+  accepts the solve when `theta / (1 - theta) * ||dz|| < 1/100`, on a
+  first-iteration update with `||dz|| < 1e-5`, or when `||dz|| >= ||dz_prev||`
+  while `||dz|| <= 1`. When an update norm is non-finite, cubie exits
+  immediately with `NEWTON_DIVERGENCE`. Otherwise, cubie stops an unconverged
+  solve at `newton_max_iters` and adds `NEWTON_DIVERGENCE` if any update with
+  `||dz|| > 1` had `theta > 2`. If the linear solver fails, cubie commits
+  nothing and clears the contraction history.
 - **No line search:** When a Newton solve diverges, cubie returns a nonzero
   status so the adaptive step controller can reject the step.
 

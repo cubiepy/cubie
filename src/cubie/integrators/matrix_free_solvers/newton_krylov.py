@@ -100,9 +100,9 @@ class NewtonKrylovConfig(MatrixFreeSolverConfig):
 
     Notes
     -----
-    The owned :class:`~cubie.integrators.norms.CorrectionNorm` factory
-    stores ``newton_atol`` and ``newton_rtol``, which you read through
-    :attr:`NewtonKrylov.newton_atol` and
+    Cubie stores ``newton_atol`` and ``newton_rtol`` on the solver's
+    :class:`~cubie.integrators.norms.CorrectionNorm`, which you can
+    read through :attr:`NewtonKrylov.newton_atol` and
     :attr:`NewtonKrylov.newton_rtol`.
     """
 
@@ -153,7 +153,7 @@ class NewtonKrylovCache(CUDADispatcherCache):
 class NewtonKrylov(MatrixFreeSolver):
     """Factory for Newton--Krylov nonlinear solver device functions.
 
-    Wraps an inner linear solver from
+    Cubie wraps an inner linear solver from
     :mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to
     compute each Newton update.
 

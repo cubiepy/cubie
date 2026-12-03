@@ -84,9 +84,11 @@ chosen with ``linear_correction_type`` (see
    iterating. When you combine ``"lu"`` with ``inexact_newton=True`` and
    ``prefactored=True``, cubie factorises the frozen matrix once per
    step and reuses those factors across every Newton update. Direct LU
-   is cubie's default for most DIRK, FIRK, and Rosenbrock-W methods and
-   for every DAE (on ODEs, ``radau_iia_9`` uses ``"bicgstab"`` by
-   default), and is usually the most reliable choice for stiff systems.
+   is cubie's default for every DAE and for most DIRK, FIRK, and
+   Rosenbrock-W methods (see
+   :doc:`/user_guide/using_the_solver/configuration` for per-method
+   defaults), and is usually the most reliable choice for stiff
+   systems.
 
 **Matrix-free iterative solvers (``"minimal_residual"``, ``"steepest_descent"``, ``"bicgstab"``)**
    Instead of storing :math:`M`, cubie evaluates only the action of
@@ -107,8 +109,8 @@ chosen with ``linear_correction_type`` (see
    Cubie stops an iterative linear solve once the scaled residual drops
    below ``krylov_residual_floor + krylov_residual_reduction * ||b||``,
    where ``||b||`` is the scaled norm of the initial right-hand side.
-   The relative term stops cubie from solving early Newton updates more
-   tightly than the outer Newton iteration needs.
+   With that relative term, cubie avoids solving early Newton updates
+   more tightly than the outer Newton iteration needs.
 
 Preconditioning
 ^^^^^^^^^^^^^^^
@@ -134,11 +136,12 @@ splitting with ``preconditioner_type`` and the truncation order
 
 - With ``"jacobi"`` (the default), cubie sets :math:`D` to the diagonal
   of :math:`M`. At ``preconditioner_order=0``, cubie performs a plain
-  diagonal scaling. On single-stage linear systems, each higher order
-  adds one series term that accounts for off-diagonal coupling. On
-  coupled FIRK methods, cubie supports only ``preconditioner_order=0``
-  with ``"jacobi"``. Because cubie keeps the mass matrix in :math:`D`,
-  you can use ``"jacobi"`` on DAEs as well as ODEs.
+  diagonal scaling. On single-stage linear systems, when you increase
+  ``preconditioner_order``, cubie adds more series terms to capture
+  off-diagonal coupling. On coupled FIRK methods, cubie supports only
+  ``preconditioner_order=0`` with ``"jacobi"``. Because cubie keeps the
+  mass matrix in :math:`D`, you can use ``"jacobi"`` on DAEs as well as
+  ODEs.
 - With ``"neumann"``, cubie sets :math:`D = \beta I` and places the
   entire scaled Jacobian in :math:`N`, so you need
   ``preconditioner_order`` of at least ``1``. Cubie rejects
@@ -146,7 +149,8 @@ splitting with ``preconditioner_type`` and the truncation order
 - With ``"none"``, cubie skips preconditioning altogether, which is
   often fastest on non-stiff or weakly coupled problems.
 
-Because :math:`P^{-1} M = I - G^{k+1}`, extra series terms help only
-when the splitting converges (:math:`\rho(G) < 1`). If your system has
-strong off-diagonal coupling, keep ``preconditioner_order`` low or
-switch to ``linear_correction_type="lu"``.
+Because :math:`P^{-1} M = I - G^{k+1}`, increasing
+``preconditioner_order`` helps only when the splitting converges
+(:math:`\rho(G) < 1`). If your system has strong off-diagonal coupling,
+keep ``preconditioner_order`` low or switch to
+``linear_correction_type="lu"``.

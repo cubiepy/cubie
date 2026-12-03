@@ -131,11 +131,10 @@ class LinearSolverBaseConfig(MatrixFreeSolverConfig):
 
     Notes
     -----
-    Every linear solver config stores the full set of buffer location
-    fields, and each concrete solver registers only the buffers it
-    needs. Cubie exports every location field through
-    ``settings_dict`` so switching linear solver types preserves
-    location settings.
+    Cubie keeps the full set of buffer-location fields on every linear
+    solver configuration so switching ``linear_correction_type``
+    preserves your location settings, while each solver registers only
+    the buffers it uses.
     """
 
     #: Whether cubie can assume the caller passes a zero initial guess.
@@ -198,8 +197,7 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
         Factor by which cubie must reduce the weighted residual
         relative to the initial weighted right-hand side. If you pass
         ``None``, cubie defaults to machine epsilon for the configured
-        precision. For adaptive runs,
-        :class:`SingleIntegratorRunCore` passes the controller's
+        precision. For adaptive runs, cubie passes the controller's
         minimum ``rtol``, divided by 100 for linearly implicit steps.
     residual_floor : float, optional
         Absolute term in the stopping test, in weighted-norm units
@@ -274,9 +272,9 @@ class LinearSolverCache(CUDADispatcherCache):
 class LinearSolverBase(MatrixFreeSolver):
     """Abstract factory base shared by all linear solver factories.
 
-    Provides buffer registration, update forwarding, and cached
-    compilation plumbing for both iterative matrix-free linear solvers
-    and the direct sparse LU solver.
+    Cubie uses this base class to share buffer registration, update
+    forwarding, and cached compilation across iterative matrix-free
+    linear solvers and the direct sparse LU solver.
 
     Parameters
     ----------
