@@ -168,9 +168,12 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_factory.html">LinearSolver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html">NewtonKrylov</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/solver_ret_codes.html">SolverRetCodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/step_control.html">Step control</a><ul>
@@ -278,14 +281,15 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.matrix_free_solvers.newton_krylov</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Newton--Krylov solver factories for matrix-free integrators.</span>
+<span></span><span class="sd">"""Newton--Krylov nonlinear solver factory for implicit integrators.</span>
 
-<span class="sd">This module wraps a linear solver provided by</span>
-<span class="sd">:mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to build</span>
-<span class="sd">Newton iterations suitable for CUDA device execution. The solve</span>
-<span class="sd">accepts when the warm-started contraction estimate bounds the update</span>
-<span class="sd">error below the scaled tolerance, or when an update stops contracting</span>
-<span class="sd">and is under tolerance. A non-finite update exits early.</span>
+<span class="sd">Cubie wraps a linear solver from</span>
+<span class="sd">:mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to</span>
+<span class="sd">build CUDA device functions for nonlinear implicit stage solves. Cubie</span>
+<span class="sd">accepts a solve when the warm-started contraction estimate bounds the</span>
+<span class="sd">remaining error below tolerance, or when an update stops contracting</span>
+<span class="sd">while already within tolerance. Cubie exits early if an update norm is</span>
+<span class="sd">non-finite.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -297,18 +301,17 @@
 <span class="sd">    function.</span>
 
 <span class="sd">:class:`NewtonKrylov`</span>
-<span class="sd">    CUDAFactory subclass that compiles a damped Newton--Krylov</span>
-<span class="sd">    solver wrapping a</span>
-<span class="sd">    :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase`.</span>
+<span class="sd">    Factory that compiles a Newton--Krylov nonlinear solver wrapping a</span>
+<span class="sd">    :class:`LinearSolverBase`.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`~cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver`</span>
+<span class="sd">:class:`MatrixFreeSolver`</span>
 <span class="sd">    Parent factory providing norm and tolerance management.</span>
-<span class="sd">:class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase`</span>
-<span class="sd">    Inner linear solver used for the Newton correction equation.</span>
+<span class="sd">:class:`LinearSolverBase`</span>
+<span class="sd">    Inner linear solver used for each Newton update.</span>
 <span class="sd">:mod:`cubie.integrators.algorithms.ode_implicitstep`</span>
-<span class="sd">    Implicit step base class that creates :class:`NewtonKrylov`</span>
+<span class="sd">    Implicit step base class that builds :class:`NewtonKrylov`</span>
 <span class="sd">    instances.</span>
 <span class="sd">"""</span>
 
@@ -347,60 +350,72 @@
 
 
 <div class="viewcode-block" id="NewtonKrylovConfig">
-<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">NewtonKrylovConfig</span><span class="p">(</span><span class="n">MatrixFreeSolverConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Configuration for NewtonKrylov solver compilation.</span>
+<span class="w">    </span><span class="sd">"""Configuration for :class:`NewtonKrylov` solver compilation.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    precision : PrecisionDType</span>
-<span class="sd">        Numerical precision for computations.</span>
-<span class="sd">    solver_width : int</span>
-<span class="sd">        Solver vector length.</span>
-<span class="sd">    max_iters : int</span>
-<span class="sd">        Maximum Newton iterations permitted, defaulting to eight.</span>
-<span class="sd">    norm_fn : Optional[Callable]</span>
-<span class="sd">        Compiled correction norm for convergence checks.</span>
-<span class="sd">    residual_fn : Optional[Callable]</span>
-<span class="sd">        Device function evaluating residuals.</span>
-<span class="sd">    krylov_linear_solver_fn : Optional[Callable]</span>
-<span class="sd">        Device function for solving linear systems.</span>
-<span class="sd">    delta_location : str</span>
-<span class="sd">        Memory location for delta buffer.</span>
-<span class="sd">    residual_location : str</span>
-<span class="sd">        Memory location for residual buffer.</span>
-<span class="sd">    krylov_iters_local_location : str</span>
-<span class="sd">        Memory location for the single-element Krylov iteration</span>
-<span class="sd">        counter buffer.</span>
-<span class="sd">    prev_theta_location : str</span>
-<span class="sd">        Memory location for the persistent contraction-estimate</span>
+<span class="sd">        Floating-point precision for device calculations.</span>
+<span class="sd">    solver_width : int, default=0</span>
+<span class="sd">        Length of the nonlinear solver vector (must be at least ``1``).</span>
+<span class="sd">    max_iters : int, default=8</span>
+<span class="sd">        Maximum Newton iterations per nonlinear solve.</span>
+<span class="sd">    use_cached_auxiliaries : bool, default=False</span>
+<span class="sd">        Whether cubie evaluates the linear solver at ``step_start``</span>
+<span class="sd">        using cached Jacobian auxiliaries (inexact Newton).</span>
+<span class="sd">    norm_fn : Callable, optional</span>
+<span class="sd">        Compiled correction norm device function for convergence</span>
+<span class="sd">        checks.</span>
+<span class="sd">    residual_fn : Callable, optional</span>
+<span class="sd">        Device function evaluating the nonlinear stage residual.</span>
+<span class="sd">    krylov_linear_solver_fn : Callable, optional</span>
+<span class="sd">        Compiled inner linear solver device function.</span>
+<span class="sd">    delta_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the Newton update buffer.</span>
+<span class="sd">    residual_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the nonlinear residual buffer.</span>
+<span class="sd">    krylov_iters_local_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the single-element linear iteration counter</span>
 <span class="sd">        buffer.</span>
+<span class="sd">    prev_theta_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the persistent contraction-estimate buffer.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Tolerance arrays (newton_atol, newton_rtol) are managed by the solver's</span>
-<span class="sd">    norm factory and accessed via NewtonKrylov.newton_atol/newton_rtol</span>
-<span class="sd">    properties.</span>
+<span class="sd">    Cubie stores ``newton_atol`` and ``newton_rtol`` on the solver's</span>
+<span class="sd">    :class:`~cubie.integrators.norms.CorrectionNorm`, which you can</span>
+<span class="sd">    read through :attr:`NewtonKrylov.newton_atol` and</span>
+<span class="sd">    :attr:`NewtonKrylov.newton_rtol`.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Maximum Newton iterations per nonlinear solve.</span>
     <span class="n">max_iters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">inrangetype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">32767</span><span class="p">),</span>
         <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"prefixed"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
     <span class="p">)</span>
+    <span class="c1">#: Whether cubie solves at ``step_start`` with cached auxiliaries.</span>
     <span class="n">use_cached_auxiliaries</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="c1">#: Device function evaluating the nonlinear stage residual.</span>
     <span class="n">residual_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Compiled inner linear solver device function.</span>
     <span class="n">krylov_linear_solver_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Memory location for the Newton update buffer.</span>
     <span class="n">delta_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the nonlinear residual buffer.</span>
     <span class="n">residual_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the single-element linear iteration counter.</span>
     <span class="n">krylov_iters_local_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the persistent contraction-estimate buffer.</span>
     <span class="n">prev_theta_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span></div>
@@ -408,46 +423,50 @@
 
 
 <div class="viewcode-block" id="NewtonKrylovCache">
-<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovCache">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovCache">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">NewtonKrylovCache</span><span class="p">(</span><span class="n">CUDADispatcherCache</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Cache container for NewtonKrylov outputs.</span>
+<span class="w">    </span><span class="sd">"""Cache container for a compiled Newton--Krylov device function.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    nonlinear_solver_fn : Callable</span>
-<span class="sd">        Compiled CUDA device function for Newton-Krylov solving.</span>
+<span class="sd">        Compiled CUDA device function that solves one nonlinear system.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Compiled CUDA device function that solves one nonlinear system.</span>
     <span class="n">nonlinear_solver_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">is_device_validator</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="NewtonKrylov">
-<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">NewtonKrylov</span><span class="p">(</span><span class="n">MatrixFreeSolver</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Factory for Newton--Krylov solver device functions.</span>
+<span class="w">    </span><span class="sd">"""Factory for Newton--Krylov nonlinear solver device functions.</span>
 
-<span class="sd">    Uses a matrix-free linear solver for each Newton correction.</span>
+<span class="sd">    Cubie wraps an inner linear solver from</span>
+<span class="sd">    :mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to</span>
+<span class="sd">    compute each Newton update.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    precision : PrecisionDType</span>
-<span class="sd">        Numerical precision for computations.</span>
+<span class="sd">        Floating-point precision for device calculations.</span>
 <span class="sd">    solver_width : int</span>
-<span class="sd">        Solver vector length.</span>
+<span class="sd">        Length of the nonlinear solver vector.</span>
 <span class="sd">    linear_solver : LinearSolverBase</span>
-<span class="sd">        :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase`</span>
-<span class="sd">        instance for solving linear systems.</span>
+<span class="sd">        Inner linear solver built with ``zero_initial_guess=True``.</span>
+<span class="sd">    norm : CorrectionNorm, optional</span>
+<span class="sd">        Correction norm factory. If you omit it, cubie creates a</span>
+<span class="sd">        :class:`~cubie.integrators.norms.DIRKCorrectionNorm`.</span>
 <span class="sd">    **kwargs</span>
-<span class="sd">        Forwarded to :class:`NewtonKrylovConfig` and the norm</span>
-<span class="sd">        factory. Includes prefixed tolerance parameters</span>
-<span class="sd">        (``newton_atol``, ``newton_rtol``).</span>
-
+<span class="sd">        Settings forwarded to :class:`NewtonKrylovConfig` and the norm</span>
+<span class="sd">        factory, including ``newton_atol``, ``newton_rtol``, and</span>
+<span class="sd">        ``newton_max_iters``.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="NewtonKrylov.__init__">
-<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.__init__">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -456,21 +475,21 @@
         <span class="n">norm</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">CorrectionNorm</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize NewtonKrylov with parameters.</span>
+<span class="w">        </span><span class="sd">"""Initialise the Newton--Krylov solver factory.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        precision : PrecisionDType</span>
-<span class="sd">            Numerical precision for computations.</span>
+<span class="sd">            Floating-point precision for device calculations.</span>
 <span class="sd">        solver_width : int</span>
-<span class="sd">            Solver vector length.</span>
+<span class="sd">            Length of the nonlinear solver vector.</span>
 <span class="sd">        linear_solver : LinearSolverBase</span>
-<span class="sd">            Inner linear solver, constructed with</span>
-<span class="sd">            ``zero_initial_guess=True``.</span>
+<span class="sd">            Inner linear solver built with ``zero_initial_guess=True``.</span>
 <span class="sd">        norm : CorrectionNorm, optional</span>
-<span class="sd">            Correction norm. Defaults to DIRK scaling.</span>
+<span class="sd">            Correction norm factory. Defaults to DIRK scaling.</span>
 <span class="sd">        **kwargs</span>
-<span class="sd">            Newton solver settings.</span>
+<span class="sd">            Settings forwarded to :class:`NewtonKrylovConfig` and the</span>
+<span class="sd">            norm factory.</span>
 <span class="sd">        """</span>
 
         <span class="k">if</span> <span class="n">norm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -508,9 +527,9 @@
 
 
 <div class="viewcode-block" id="NewtonKrylov._require_child_zero_guess">
-<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov._require_child_zero_guess">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov._require_child_zero_guess">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_require_child_zero_guess</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Reject a linear solver not built for a zero guess."""</span>
+<span class="w">        </span><span class="sd">"""Require a linear solver built with ``zero_initial_guess``."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">zero_initial_guess</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"NewtonKrylov requires a linear solver constructed "</span>
@@ -519,10 +538,9 @@
 
 
 <div class="viewcode-block" id="NewtonKrylov.register_buffers">
-<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.register_buffers">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.register_buffers">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">register_buffers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Register buffers according to locations in compile settings."""</span>
-        <span class="c1"># Register buffers with buffer_registry</span>
+<span class="w">        </span><span class="sd">"""Register Newton buffers and the child linear solver."""</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
 
         <span class="n">buffer_registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
@@ -541,7 +559,7 @@
             <span class="n">config</span><span class="o">.</span><span class="n">krylov_iters_local_location</span><span class="p">,</span>
             <span class="n">dtype</span><span class="o">=</span><span class="n">np_int32</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="c1"># Warm-started contraction estimate carried between solves.</span>
+        <span class="c1"># Persist the warm-started contraction estimate across solves.</span>
         <span class="n">buffer_registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
             <span class="s2">"prev_theta"</span><span class="p">,</span>
             <span class="bp">self</span><span class="p">,</span>
@@ -549,21 +567,27 @@
             <span class="n">config</span><span class="o">.</span><span class="n">prev_theta_location</span><span class="p">,</span>
             <span class="n">persistent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="c1"># Record the linear solver as a child at registration time so</span>
-        <span class="c1"># clear_parent cascades reach it before this solver has built;</span>
-        <span class="c1"># build refreshes the same named registration with real sizes.</span>
+        <span class="c1"># Register the linear solver as a child at init so clear_parent</span>
+        <span class="c1"># cascades reach it before build refreshes the sizes.</span>
         <span class="n">buffer_registry</span><span class="o">.</span><span class="n">register_child</span><span class="p">(</span>
             <span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"linear_solver"</span>
         <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="NewtonKrylov.build">
-<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.build">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NewtonKrylovCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compile the Newton solver."""</span>
+<span class="w">        </span><span class="sd">"""Compile and cache the Newton--Krylov device function.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        NewtonKrylovCache</span>
+<span class="sd">            Container holding the compiled nonlinear solver device</span>
+<span class="sd">            function.</span>
+<span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
 
-        <span class="c1"># Extract parameters from config</span>
+        <span class="c1"># Capture injected device callbacks.</span>
         <span class="n">residual_fn</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">residual_fn</span>
         <span class="n">linear_solver_fn</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">krylov_linear_solver_fn</span>
         <span class="n">correction_norm_fn</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">norm_fn</span>
@@ -579,31 +603,29 @@
             <span class="n">CUBIE_RESULT_CODES</span><span class="o">.</span><span class="n">MAX_NEWTON_ITERATIONS_EXCEEDED</span>
         <span class="p">)</span>
         <span class="n">newton_divergence</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="n">CUBIE_RESULT_CODES</span><span class="o">.</span><span class="n">NEWTON_DIVERGENCE</span><span class="p">)</span>
-        <span class="c1"># Largest finite value; comparison against it is False for</span>
-        <span class="c1"># inf and NaN.</span>
+        <span class="c1"># Comparing &lt;= typed_huge returns False for inf and NaN.</span>
         <span class="n">typed_huge</span> <span class="o">=</span> <span class="n">numba_precision</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np_finfo</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">))</span>
         <span class="c1"># Acceptance bound on eta * ||dz||.</span>
         <span class="n">kappa</span> <span class="o">=</span> <span class="n">numba_precision</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
         <span class="c1"># First-iteration acceptance bound on ||dz||.</span>
         <span class="n">first_iteration_bound</span> <span class="o">=</span> <span class="n">numba_precision</span><span class="p">(</span><span class="mf">1.0e-5</span><span class="p">)</span>
-        <span class="c1"># Decay floor on the carried contraction estimate.</span>
+        <span class="c1"># Floor the contraction estimate against rapid decay.</span>
         <span class="n">theta_decay</span> <span class="o">=</span> <span class="n">numba_precision</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)</span>
-        <span class="c1"># Growth ratio that flags divergence.</span>
+        <span class="c1"># Contraction ratio above which cubie flags divergence.</span>
         <span class="n">theta_divergence_bound</span> <span class="o">=</span> <span class="n">numba_precision</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>
         <span class="n">n_val</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
         <span class="n">unroll_solver_element</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">unroll</span><span class="o">.</span><span class="n">unroll_solver_element</span>
         <span class="n">unroll_newton_exits</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">unroll</span><span class="o">.</span><span class="n">unroll_newton_exits</span>
 
-        <span class="c1"># Get allocators from buffer_registry</span>
+        <span class="c1"># Fetch scratch buffer allocators.</span>
         <span class="n">get_alloc</span> <span class="o">=</span> <span class="n">buffer_registry</span><span class="o">.</span><span class="n">get_allocator</span>
         <span class="n">alloc_delta</span> <span class="o">=</span> <span class="n">get_alloc</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
         <span class="n">alloc_residual</span> <span class="o">=</span> <span class="n">get_alloc</span><span class="p">(</span><span class="s2">"residual"</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
         <span class="n">alloc_krylov_iters_local</span> <span class="o">=</span> <span class="n">get_alloc</span><span class="p">(</span><span class="s2">"krylov_iters_local"</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
         <span class="n">alloc_prev_theta</span> <span class="o">=</span> <span class="n">get_alloc</span><span class="p">(</span><span class="s2">"prev_theta"</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
 
-        <span class="c1"># Get child allocators for linear solver. Named registration</span>
-        <span class="c1"># keeps re-registration idempotent if the linear solver</span>
-        <span class="c1"># instance is ever replaced.</span>
+        <span class="c1"># Fetch child allocators under a fixed name so replacing the</span>
+        <span class="c1"># linear solver keeps registration idempotent.</span>
         <span class="n">alloc_lin_shared</span><span class="p">,</span> <span class="n">alloc_lin_persistent</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">buffer_registry</span><span class="o">.</span><span class="n">get_child_allocators</span><span class="p">(</span>
                 <span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"linear_solver"</span>
@@ -628,9 +650,48 @@
             <span class="n">persistent_scratch</span><span class="p">,</span>
             <span class="n">counters</span><span class="p">,</span>
         <span class="p">):</span>
-<span class="w">            </span><span class="sd">"""Solve the nonlinear system."""</span>
+<span class="w">            </span><span class="sd">"""Solve the nonlinear stage system in place.</span>
 
-            <span class="c1"># Allocate buffers from registry</span>
+<span class="sd">            Parameters</span>
+<span class="sd">            ----------</span>
+<span class="sd">            stage_increment</span>
+<span class="sd">                Initial stage increment guess, updated in place with</span>
+<span class="sd">                the converged solution.</span>
+<span class="sd">            parameters</span>
+<span class="sd">                Model parameters forwarded to the residual and linear</span>
+<span class="sd">                solver.</span>
+<span class="sd">            drivers</span>
+<span class="sd">                External drivers forwarded to the residual and linear</span>
+<span class="sd">                solver.</span>
+<span class="sd">            cached_aux</span>
+<span class="sd">                Cached Jacobian auxiliaries or precomputed LU factors.</span>
+<span class="sd">            t</span>
+<span class="sd">                Stage evaluation time.</span>
+<span class="sd">            h</span>
+<span class="sd">                Step size.</span>
+<span class="sd">            a_ij</span>
+<span class="sd">                Tableau stage coefficient.</span>
+<span class="sd">            base_state</span>
+<span class="sd">                Stage base state passed to the residual and linear</span>
+<span class="sd">                solver.</span>
+<span class="sd">            step_start</span>
+<span class="sd">                State at the start of the integration step.</span>
+<span class="sd">            shared_scratch</span>
+<span class="sd">                Shared scratch memory pool.</span>
+<span class="sd">            persistent_scratch</span>
+<span class="sd">                Persistent local scratch memory pool.</span>
+<span class="sd">            counters</span>
+<span class="sd">                Length-2 ``int32`` array accumulating Newton iterations</span>
+<span class="sd">                in entry ``0`` and linear iterations in entry ``1``.</span>
+
+<span class="sd">            Returns</span>
+<span class="sd">            -------</span>
+<span class="sd">            int32</span>
+<span class="sd">                Bit-flag status word from</span>
+<span class="sd">                :class:`~cubie.result_codes.CUBIE_RESULT_CODES`.</span>
+<span class="sd">            """</span>
+
+            <span class="c1"># Allocate scratch vectors from the buffer registry.</span>
             <span class="n">delta</span> <span class="o">=</span> <span class="n">alloc_delta</span><span class="p">(</span><span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_scratch</span><span class="p">)</span>
             <span class="n">residual</span> <span class="o">=</span> <span class="n">alloc_residual</span><span class="p">(</span><span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_scratch</span><span class="p">)</span>
             <span class="n">prev_theta_store</span> <span class="o">=</span> <span class="n">alloc_prev_theta</span><span class="p">(</span>
@@ -644,16 +705,16 @@
                 <span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_scratch</span>
             <span class="p">)</span>
 
-            <span class="c1"># Warm-started contraction estimate; zero marks a fresh</span>
-            <span class="c1"># scratch buffer or a failed previous solve. Callers zero</span>
-            <span class="c1"># the persistent scratch before the first solve.</span>
+            <span class="c1"># Warm-start theta from persistent scratch. Callers zero</span>
+            <span class="c1"># persistent scratch before the first solve, so 0 maps to</span>
+            <span class="c1"># 1.0.</span>
             <span class="n">stored_theta</span> <span class="o">=</span> <span class="n">prev_theta_store</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
             <span class="n">prev_theta</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span>
                 <span class="n">stored_theta</span> <span class="o">&gt;</span> <span class="n">typed_zero</span><span class="p">,</span> <span class="n">stored_theta</span><span class="p">,</span> <span class="n">typed_one</span>
             <span class="p">)</span>
 
-            <span class="c1"># RMS norm of the previous accepted full-step correction;</span>
-            <span class="c1"># zero marks unavailable contraction history.</span>
+            <span class="c1"># Track the previous full-step correction norm. Zero means</span>
+            <span class="c1"># no contraction history is available yet.</span>
             <span class="n">ndz_prev</span> <span class="o">=</span> <span class="n">typed_zero</span>
 
             <span class="n">converged</span> <span class="o">=</span> <span class="kc">False</span>
@@ -688,7 +749,7 @@
                     <span class="n">delta</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">typed_zero</span>
 
                 <span class="n">krylov_iters_local</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-                <span class="c1"># The frozen solve evaluates at the step start.</span>
+                <span class="c1"># Evaluate frozen-Jacobian linear solves at step_start.</span>
                 <span class="k">if</span> <span class="n">use_cached_auxiliaries</span><span class="p">:</span>
                     <span class="n">solve_state</span> <span class="o">=</span> <span class="n">step_start</span>
                 <span class="k">else</span><span class="p">:</span>
@@ -728,8 +789,8 @@
                 <span class="p">)</span>
                 <span class="n">ndz</span> <span class="o">=</span> <span class="n">numba_precision</span><span class="p">(</span><span class="n">math_sqrt</span><span class="p">(</span><span class="n">norm2_dz</span><span class="p">))</span>
 
-                <span class="c1"># A failed linear solve yields no usable correction:</span>
-                <span class="c1"># nothing commits and no contraction evidence accrues.</span>
+                <span class="c1"># Skip committing and updating contraction history when</span>
+                <span class="c1"># the linear solve fails.</span>
                 <span class="n">judged</span> <span class="o">=</span> <span class="n">active</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">lin_status</span> <span class="o">==</span> <span class="n">success</span><span class="p">)</span>
                 <span class="n">history</span> <span class="o">=</span> <span class="n">ndz_prev</span> <span class="o">&gt;</span> <span class="n">typed_zero</span>
                 <span class="n">ndz_prev_safe</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">ndz_prev</span><span class="p">,</span> <span class="n">typed_one</span><span class="p">)</span>
@@ -745,7 +806,7 @@
                     <span class="n">theta</span> <span class="o">*</span> <span class="n">ndz</span> <span class="o">&lt;</span> <span class="n">kappa</span> <span class="o">*</span> <span class="p">(</span><span class="n">typed_one</span> <span class="o">-</span> <span class="n">theta</span><span class="p">)</span>
                 <span class="p">)</span>
 
-                <span class="c1"># Flag if theta is growing, exit if non-finite.</span>
+                <span class="c1"># Flag growing theta and exit on non-finite norms.</span>
                 <span class="n">nonfinite</span> <span class="o">=</span> <span class="n">judged</span> <span class="o">&amp;</span> <span class="p">(</span><span class="ow">not</span> <span class="p">(</span><span class="n">norm2_dz</span> <span class="o">&lt;=</span> <span class="n">typed_huge</span><span class="p">))</span>
                 <span class="n">diverged</span> <span class="o">=</span> <span class="n">diverged</span> <span class="o">|</span> <span class="p">(</span>
                     <span class="n">judged</span>
@@ -753,7 +814,7 @@
                     <span class="o">&amp;</span> <span class="p">(</span><span class="n">theta</span> <span class="o">&gt;</span> <span class="n">theta_divergence_bound</span><span class="p">)</span>
                     <span class="o">&amp;</span> <span class="p">(</span><span class="n">ndz</span> <span class="o">&gt;</span> <span class="n">typed_one</span><span class="p">)</span>
                 <span class="p">)</span>
-                <span class="c1"># Accept a non-contracting update under tolerance.</span>
+                <span class="c1"># Accept a non-contracting update already under 1.0.</span>
                 <span class="n">converged_floor</span> <span class="o">=</span> <span class="p">(</span>
                     <span class="n">judged</span>
                     <span class="o">&amp;</span> <span class="n">history</span>
@@ -781,7 +842,7 @@
                 <span class="n">ndz_prev</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">commit</span><span class="p">,</span> <span class="n">ndz</span><span class="p">,</span> <span class="n">typed_zero</span><span class="p">)</span>
                 <span class="n">prev_theta</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">judged</span> <span class="o">&amp;</span> <span class="n">history</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">prev_theta</span><span class="p">)</span>
 
-            <span class="c1"># Store contraction history; failed solves reset it to 1.</span>
+            <span class="c1"># Save clamped contraction history, or reset to 1 on fail.</span>
             <span class="n">prev_theta_store</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span>
                 <span class="n">converged</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">prev_theta</span><span class="p">,</span> <span class="n">typed_one</span><span class="p">),</span> <span class="n">typed_one</span>
             <span class="p">)</span>
@@ -809,25 +870,27 @@
 
 
 <div class="viewcode-block" id="NewtonKrylov._update">
-<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov._update">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov._update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">updates</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">silent</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Update the linear solver, then Newton's settings and buffers.</span>
+<span class="w">        </span><span class="sd">"""Update the child linear solver, Newton settings, and buffers.</span>
+
+<span class="sd">        Cubie inserts the recompiled ``krylov_linear_solver_fn`` into</span>
+<span class="sd">        ``updates`` before updating Newton compile settings.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        updates</span>
-<span class="sd">            Setting names to new values; gains</span>
-<span class="sd">            ``krylov_linear_solver_fn``.</span>
-<span class="sd">        silent</span>
-<span class="sd">            Whether :meth:`update` ignores unrecognised names.</span>
+<span class="sd">        updates : dict of str to Any</span>
+<span class="sd">            Mapping of setting names to new values.</span>
+<span class="sd">        silent : bool</span>
+<span class="sd">            Whether :meth:`update` ignores unrecognised setting names.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        set[str]</span>
-<span class="sd">            Names the linear solver, norm, Newton settings and buffer</span>
-<span class="sd">            registry recognised.</span>
+<span class="sd">        set of str</span>
+<span class="sd">            Setting names recognised by the linear solver, norm, Newton</span>
+<span class="sd">            config, or buffer registry.</span>
 <span class="sd">        """</span>
-        <span class="c1"># Guard any swapped-in linear solver before it compiles.</span>
+        <span class="c1"># Verify any replaced linear solver before compiling it.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_require_child_zero_guess</span><span class="p">()</span>
         <span class="n">recognized</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">updates</span><span class="p">,</span> <span class="n">silent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">updates</span><span class="p">[</span><span class="s2">"krylov_linear_solver_fn"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
@@ -843,41 +906,37 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_function</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return cached Newton-Krylov solver device function."""</span>
+<span class="w">        </span><span class="sd">"""Return the cached Newton--Krylov solver device function."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"nonlinear_solver_fn"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">newton_atol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return absolute tolerance array."""</span>
+<span class="w">        </span><span class="sd">"""Return the Newton absolute tolerance array."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">atol</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">newton_rtol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return relative tolerance array."""</span>
+<span class="w">        </span><span class="sd">"""Return the Newton relative tolerance array."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">rtol</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">newton_max_iters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return maximum Newton iterations."""</span>
+<span class="w">        </span><span class="sd">"""Return the maximum number of Newton iterations."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_iters</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">krylov_atol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the Krylov absolute tolerance array from nested linear</span>
-<span class="sd">        solver.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return the Krylov absolute tolerance array."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span><span class="o">.</span><span class="n">atol</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">krylov_rtol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the Krylov relative tolerance array from nested linear</span>
-<span class="sd">        solver.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Return the Krylov relative tolerance array."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span><span class="o">.</span><span class="n">rtol</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">krylov_max_iters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return max linear iterations from nested linear solver."""</span>
+<span class="w">        </span><span class="sd">"""Return the maximum number of linear iterations."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span><span class="o">.</span><span class="n">max_iters</span>
 
     <span class="nd">@property</span>
@@ -892,7 +951,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">linear_correction_type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return correction type from nested linear solver."""</span>
+<span class="w">        </span><span class="sd">"""Return the inner linear solver's correction strategy."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span><span class="o">.</span><span class="n">linear_correction_type</span></div>
 
 </pre></div>
