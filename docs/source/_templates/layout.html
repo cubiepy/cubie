@@ -1,0 +1,7 @@
+{% extends "!layout.html" %}
+
+{# Show the logo in the narrow-screen header bar, as the sidebar does. #}
+{%- block mobile_nav %}
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="{{ pathto(root_doc) }}"><img src="{{ logo_url }}" class="logo" alt="{{ project }}"/></a>
+{%- endblock %}
