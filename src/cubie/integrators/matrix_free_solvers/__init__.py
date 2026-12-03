@@ -1,7 +1,8 @@
-"""Matrix-free solver factories used by integrator kernels.
+"""Linear and nonlinear solver factories for implicit integrators.
 
-The package exposes CUDA device function factories for linear and nonlinear
-solvers that are consumed by modules in :mod:`cubie.integrators`.
+Cubie uses these CUDA device-function factories in
+:mod:`cubie.integrators` to solve the linear and nonlinear stage
+equations of implicit and Rosenbrock-W integration steps.
 """
 
 from cubie.result_codes import CUBIE_RESULT_CODES

@@ -1,7 +1,7 @@
 NewtonKrylov
 ============
 
-.. currentmodule:: cubie.integrators.matrix_free_solvers
+.. currentmodule:: cubie.integrators.matrix_free_solvers.newton_krylov
 
 .. autoclass:: NewtonKrylov
     :members:

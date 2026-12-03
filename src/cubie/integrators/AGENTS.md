@@ -34,7 +34,7 @@ each have their own `AGENTS.md`.
 |-----------|---------|
 | `algorithms/` | Step-function factories + `get_algorithm_step()` (see `algorithms/AGENTS.md`). |
 | `loops/` | `IVPLoop` and `ODELoopConfig` (see `loops/AGENTS.md`). |
-| `matrix_free_solvers/` | Matrix-free linear (steepest-descent / minimal-residual) and Newton-Krylov solvers (see `matrix_free_solvers/AGENTS.md`). |
+| `matrix_free_solvers/` | Matrix-free iterative linear solvers, direct sparse LU solver, and Newton--Krylov nonlinear solver (see `matrix_free_solvers/AGENTS.md`). |
 | `step_control/` | Fixed/adaptive step-size controllers + `get_controller()` (see `step_control/AGENTS.md`). |
 
 ## CUBIE_RESULT_CODES

@@ -1,12 +1,12 @@
-"""Direct sparse LU linear solver.
+"""Direct sparse LU linear solver factory.
 
-Wraps the generated ``lu_solve`` device function (see
+Cubie wraps a generated ``lu_solve`` device function (see
 :mod:`cubie.odesystems.symbolic.codegen.lu_solver`) in the linear
-solver calling contract shared with the iterative solvers.
-:class:`LUSolver` solves ``beta*M - gamma*a_ij*h*J`` exactly in each
-call and reports one iteration. With a prefactored ``lu_solve``, it
-reuses LU factors computed at the start of the step. Otherwise it
-factorises the matrix in each call.
+solver contract shared with the iterative solvers. :class:`LUSolver`
+solves ``beta * M - gamma * a_ij * h * J`` directly in one pass and
+reports one iteration. With a prefactored ``lu_solve``, cubie reuses
+LU factors computed at the start of the step. Otherwise, cubie
+factorises the matrix on each call.
 
 Published Classes
 -----------------
@@ -14,15 +14,15 @@ Published Classes
     Attrs configuration for the direct LU solver factory.
 
 :class:`LUSolver`
-    CUDAFactory subclass that compiles the direct solve into the
+    Factory that compiles the direct sparse LU solve into the shared
     linear solver device contract.
 
 See Also
 --------
-:class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase`
-    Abstract parent providing shared infrastructure.
+:class:`LinearSolverBase`
+    Abstract parent providing shared linear-solver plumbing.
 :mod:`cubie.odesystems.symbolic.codegen.lu_solver`
-    Generates the device function this factory wraps.
+    Code generator for the wrapped ``lu_solve`` device function.
 """
 
 from typing import Callable, Optional
@@ -46,38 +46,42 @@ from cubie.integrators.matrix_free_solvers.linear_solver_base import (
 
 @frozen
 class LUSolverConfig(LinearSolverBaseConfig):
-    """Configuration for LUSolver compilation.
+    """Configuration for :class:`LUSolver` compilation.
 
-    Attributes
+    Parameters
     ----------
-    lu_solve_fn : Optional[Callable]
-        Injected generated direct-solve device function.
-    lu_nnz : int
-        Factor buffer length; zero for substitution-only variants.
+    lu_solve_fn : Callable, optional
+        Generated direct-solve device function injected by the step.
+    lu_nnz : int, default=0
+        Length of the per-call factor buffer. Cubie sets this to ``0``
+        for substitution-only prefactored variants.
     """
 
+    #: Generated direct-solve device function injected by the step.
     lu_solve_fn: Optional[Callable] = device_function_field()
+    #: Length of the per-call factor buffer (``0`` when prefactored).
     lu_nnz: int = field(
         default=0, validator=getype_validator(int, 0)
     )
-    # The direct solve ignores the incoming guess in ``x``.
+    #: Always ``True`` because the direct solve ignores the guess ``x``.
     zero_initial_guess: bool = field(default=True, init=False)
 
 
 class LUSolver(LinearSolverBase):
-    """Factory for direct sparse LU solver device functions.
+    """Factory for direct sparse LU linear solver device functions.
 
-    Wraps the generated ``lu_solve`` helper in the shared linear
-    solver contract.
+    Wraps a generated ``lu_solve`` device function in the calling
+    contract shared with the iterative linear solvers.
 
     Parameters
     ----------
     precision : PrecisionDType
-        Numerical precision for computations.
+        Floating-point precision for device calculations.
     solver_width : int
         Length of the right-hand side and solution vectors.
     **kwargs
-        Forwarded to :class:`LUSolverConfig` and the norm factory.
+        Settings forwarded to :class:`LUSolverConfig` and the norm
+        factory.
     """
 
     def __init__(
@@ -86,6 +90,18 @@ class LUSolver(LinearSolverBase):
         solver_width: int,
         **kwargs,
     ) -> None:
+        """Initialise the direct LU linear solver factory.
+
+        Parameters
+        ----------
+        precision : PrecisionDType
+            Floating-point precision for device calculations.
+        solver_width : int
+            Length of the right-hand side and solution vectors.
+        **kwargs
+            Settings forwarded to :class:`LUSolverConfig` and the norm
+            factory.
+        """
         super().__init__(
             config_class=LUSolverConfig,
             precision=precision,
@@ -94,7 +110,7 @@ class LUSolver(LinearSolverBase):
         )
 
     def register_buffers(self) -> None:
-        """Register the factor buffer with buffer_registry."""
+        """Register the LU factor buffer with ``buffer_registry``."""
         config = self.compile_settings
         buffer_registry.register(
             "lu_factor",
@@ -105,21 +121,21 @@ class LUSolver(LinearSolverBase):
 
     @property
     def linear_correction_type(self) -> str:
-        """Return ``"lu"`` as the correction strategy."""
+        """Return ``"lu"`` as the linear correction strategy."""
         return "lu"
 
     @property
     def max_iters(self) -> int:
-        """Return the one-pass iteration cap of a direct solve."""
+        """Return ``1`` for the single-pass direct solve."""
         return 1
 
     def build(self) -> LinearSolverCache:
-        """Compile the direct solve into the linear solver contract.
+        """Compile the direct LU solve into the linear solver contract.
 
         Returns
         -------
         LinearSolverCache
-            Container with the compiled linear_solver device
+            Container holding the compiled linear solver device
             function.
         """
         config = self.compile_settings
@@ -151,7 +167,42 @@ class LUSolver(LinearSolverBase):
             persistent_local,
             krylov_iters_out,
         ):
-            """Run one direct LU solve; writes x, reports one iteration."""
+            """Run one direct sparse LU solve and write ``x``.
+
+            Parameters
+            ----------
+            state
+                State vector forwarded to the LU solver.
+            parameters
+                Model parameters forwarded to the LU solver.
+            drivers
+                External drivers forwarded to the LU solver.
+            base_state
+                Base state for stage-level operators.
+            cached_aux
+                Cached auxiliary values or precomputed LU factors.
+            t
+                Stage evaluation time.
+            h
+                Step size.
+            a_ij
+                Tableau stage coefficient.
+            rhs
+                Right-hand side vector (read-only).
+            x
+                Output array receiving the solution vector.
+            shared
+                Shared scratch memory pool.
+            persistent_local
+                Persistent local scratch memory pool.
+            krylov_iters_out
+                Single-element ``int32`` array set to ``1``.
+
+            Returns
+            -------
+            int32
+                Status code returned by ``lu_solve`` (always ``0``).
+            """
             factor = alloc_factor(shared, persistent_local)
             krylov_iters_out[0] = int32(1)
             return lu_solve(

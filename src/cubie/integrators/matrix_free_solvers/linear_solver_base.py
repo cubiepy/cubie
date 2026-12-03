@@ -1,12 +1,22 @@
-"""Base classes for matrix-free linear solvers.
+"""Base classes for linear solver device-function factories.
 
 Published Classes
 -----------------
-:class:`LinearSolverBaseConfig` — configuration shared by every linear solver.
-:class:`IterativeLinearSolverConfig` — adds the iterative stopping surface.
-:class:`LinearSolverCache` — holds the compiled solver device function.
-:class:`LinearSolverBase` — factory base shared by every linear solver.
-:class:`IterativeLinearSolverBase` — adds the iterative tolerance surface.
+:class:`LinearSolverBaseConfig`
+    Configuration shared by direct and iterative linear solvers.
+
+:class:`IterativeLinearSolverConfig`
+    Configuration adding iterative stopping rules and operator
+    callbacks.
+
+:class:`LinearSolverCache`
+    Cache container holding the compiled linear solver device function.
+
+:class:`LinearSolverBase`
+    Abstract factory base shared by all linear solvers.
+
+:class:`IterativeLinearSolverBase`
+    Abstract factory base adding the ``krylov_*`` tolerance properties.
 """
 
 from abc import abstractmethod
@@ -36,14 +46,42 @@ from cubie.integrators.norms import ScaledNorm
 
 
 def _default_residual_reduction(value, self_):
-    """Resolve ``None`` to machine epsilon; round to the precision."""
+    """Resolve an unset residual reduction to machine epsilon.
+
+    Parameters
+    ----------
+    value : float or None
+        Requested relative residual reduction factor, or ``None`` to
+        use machine epsilon for the configured precision.
+    self_ : IterativeLinearSolverConfig
+        Configuration instance supplying ``precision``.
+
+    Returns
+    -------
+    float
+        Residual reduction rounded to the configured precision.
+    """
     if value is None:
         value = np_finfo(self_.precision).eps
     return float(self_.precision(value))
 
 
 def _default_residual_floor(value, self_):
-    """Resolve ``None`` to ``sqrt(eps)``; round to the precision."""
+    """Resolve an unset residual floor to the square root of epsilon.
+
+    Parameters
+    ----------
+    value : float or None
+        Requested absolute residual floor, or ``None`` to use the
+        square root of machine epsilon for the configured precision.
+    self_ : IterativeLinearSolverConfig
+        Configuration instance supplying ``precision``.
+
+    Returns
+    -------
+    float
+        Residual floor rounded to the configured precision.
+    """
     if value is None:
         value = float(np_finfo(self_.precision).eps) ** 0.5
     return float(self_.precision(value))
@@ -51,75 +89,93 @@ def _default_residual_floor(value, self_):
 
 @frozen
 class LinearSolverBaseConfig(MatrixFreeSolverConfig):
-    """Configuration shared by every linear solver.
+    """Configuration shared by all linear solver factories.
 
-    Attributes
+    Parameters
     ----------
-    zero_initial_guess : bool
-        Whether every caller zeroes ``x`` before the solve, letting the
-        initial residual skip the ``A @ x`` evaluation. Derived from
-        solver ownership at construction (Newton-owned solves pass
-        ``not is_linear``; direct solves pin ``True``), so the
-        ``constructor_only`` tag makes ``update()`` treat the key as
-        unrecognised while correction-type hot swaps, which rebuild
-        from ``settings_dict``, still carry it through construction.
-    norm_reference : str
-        Which device-function argument the weighted norm scales
-        against: ``"state"`` (direct solves, where the first argument
-        holds the model state) or ``"base_state"`` (Newton-owned
-        solves, where the first argument holds the stage increment).
-    lu_factor_location : str
-        Memory location for the LU per-call factor buffer.
-    preconditioned_vec_location : str
-        Memory location for the MR preconditioned_vec buffer.
-    temp_location : str
-        Memory location for the MR temp buffer.
-    r0_hat_location : str
-        Memory location for the BiCGSTAB r0_hat buffer (witness
-        vector).
-    p_location : str
-        Memory location for the BiCGSTAB p buffer.
-    v_location : str
-        Memory location for the BiCGSTAB v buffer.
-    tmp_location : str
-        Memory location for the BiCGSTAB tmp buffer.
-    s_hat_location : str
-        Memory location for the BiCGSTAB s_hat buffer.
+    precision : PrecisionDType
+        Floating-point precision for device calculations.
+    solver_width : int, default=0
+        Length of the linear system vectors (must be at least ``1``).
+    norm_fn : Callable, optional
+        Compiled norm device function for convergence checks.
+    zero_initial_guess : bool, default=False
+        Whether cubie can assume the caller zeroes ``x`` before every
+        solve. When ``True``, cubie skips evaluating ``A @ x`` for the
+        initial residual. Cubie marks this field constructor-only so
+        ``update()`` ignores it while solver hot swaps pass it through
+        ``settings_dict``.
+    norm_reference : {"state", "base_state"}, default="state"
+        Device-function argument that cubie passes as the scaling
+        reference to the weighted norm. Use ``"state"`` for direct
+        linear solves where the first argument is the model state, or
+        ``"base_state"`` for Newton-owned solves where the first
+        argument is the stage increment.
+    lu_factor_location : {"local", "shared"}, default="local"
+        Memory location for the direct LU factor buffer.
+    preconditioned_vec_location : {"local", "shared"}, default="local"
+        Memory location for the MR/SD preconditioned vector buffer.
+    temp_location : {"local", "shared"}, default="local"
+        Memory location for the MR/SD temporary buffer.
+    r0_hat_location : {"local", "shared"}, default="local"
+        Memory location for the BiCGSTAB shadow residual buffer.
+    p_location : {"local", "shared"}, default="local"
+        Memory location for the BiCGSTAB search direction buffer.
+    v_location : {"local", "shared"}, default="local"
+        Memory location for the BiCGSTAB operator-product buffer.
+    tmp_location : {"local", "shared"}, default="local"
+        Memory location for the BiCGSTAB temporary buffer.
+    s_hat_location : {"local", "shared"}, default="local"
+        Memory location for the BiCGSTAB preconditioned residual
+        buffer.
 
     Notes
     -----
-    Every solver class stores the full location set and registers
-    only the buffers it uses; ``settings_dict`` exports them all.
+    Every linear solver config stores the full set of buffer location
+    fields, and each concrete solver registers only the buffers it
+    needs. Cubie exports every location field through
+    ``settings_dict`` so switching linear solver types preserves
+    location settings.
     """
 
+    #: Whether cubie can assume the caller passes a zero initial guess.
     zero_initial_guess: bool = field(
         default=False, metadata={"constructor_only": True}
     )
+    #: Argument passed as the scaling reference to the weighted norm.
     norm_reference: str = field(
         default="state",
         validator=validators.in_(["state", "base_state"]),
     )
+    #: Memory location for the direct LU factor buffer.
     lu_factor_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Memory location for the MR/SD preconditioned vector buffer.
     preconditioned_vec_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Memory location for the MR/SD temporary buffer.
     temp_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Memory location for the BiCGSTAB shadow residual buffer.
     r0_hat_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Memory location for the BiCGSTAB search direction buffer.
     p_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Memory location for the BiCGSTAB operator-product buffer.
     v_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Memory location for the BiCGSTAB temporary buffer.
     tmp_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
+    #: Memory location for the BiCGSTAB preconditioned residual buffer.
     s_hat_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
@@ -127,30 +183,29 @@ class LinearSolverBaseConfig(MatrixFreeSolverConfig):
 
 @frozen
 class IterativeLinearSolverConfig(LinearSolverBaseConfig):
-    """Configuration base for iterative linear solvers.
+    """Configuration base for iterative matrix-free linear solvers.
 
-    Attributes
+    Parameters
     ----------
-    _max_iters : Optional[int]
-        Maximum linear iterations permitted. ``None`` resolves to
-        ``ceil(1.5 * solver_width)``.
-    operator_apply_fn : Optional[Callable]
-        Device function applying operator F @ v.
-    preconditioner_fn : Optional[Callable]
-        Device function for approximate inverse preconditioner.
-    _residual_reduction : Optional[float]
-        Factor the weighted residual must fall below, relative to the
-        weighted right-hand side, for the solve to stop. ``None``
-        resolves to machine epsilon at construction so the floor
-        criterion governs;
-        :class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`
-        derives the adaptive controller's ``rtol``, divided by one
-        hundred for linearly-implicit (``is_linear``) steps.
-    _residual_floor : Optional[float]
-        Absolute term of the stopping rule, in weighted-norm units
-        (one sits at the ``krylov_atol``/``krylov_rtol`` envelope).
-        ``None`` resolves to ``sqrt(eps)`` of the configured
-        precision at construction.
+    max_iters : int, optional
+        Maximum linear iterations per solve. If you pass ``None``,
+        cubie uses ``ceil(1.5 * solver_width)``.
+    operator_apply_fn : Callable, optional
+        Device function applying the linear operator ``F @ v``.
+    preconditioner_fn : Callable, optional
+        Device function applying an approximate inverse preconditioner.
+    residual_reduction : float, optional
+        Factor by which cubie must reduce the weighted residual
+        relative to the initial weighted right-hand side. If you pass
+        ``None``, cubie defaults to machine epsilon for the configured
+        precision. For adaptive runs,
+        :class:`SingleIntegratorRunCore` passes the controller's
+        minimum ``rtol``, divided by 100 for linearly implicit steps.
+    residual_floor : float, optional
+        Absolute term in the stopping test, in weighted-norm units
+        where ``1.0`` matches the ``krylov_atol`` and ``krylov_rtol``
+        envelope. If you pass ``None``, cubie defaults to the square
+        root of machine epsilon for the configured precision.
     """
 
     _max_iters: Optional[int] = field(
@@ -160,7 +215,9 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
         ),
         metadata={"prefixed": True},
     )
+    #: Device function applying the linear operator ``F @ v``.
     operator_apply_fn: Optional[Callable] = device_function_field()
+    #: Device function applying an approximate inverse preconditioner.
     preconditioner_fn: Optional[Callable] = device_function_field()
     _residual_reduction: Optional[float] = field(
         default=None,
@@ -179,14 +236,14 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
 
     @property
     def max_iters(self) -> int:
-        """Return the cap; unset resolves to ``ceil(1.5 * width)``."""
+        """Return the linear iteration cap."""
         if self._max_iters is None:
             return (3 * self.solver_width + 1) // 2
         return self._max_iters
 
     @property
     def residual_reduction(self) -> float:
-        """Return the relative stopping factor in configured precision."""
+        """Return the relative stopping factor in solver precision."""
         return self.precision(self._residual_reduction)
 
     @property
@@ -196,53 +253,56 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
 
     @property
     def largest_finite(self) -> float:
-        """Return ``finfo.max`` in configured precision."""
+        """Return the largest finite float in configured precision."""
         return self.precision(np_finfo(self.precision).max)
 
 
 @define
 class LinearSolverCache(CUDADispatcherCache):
-    """Cache container for linear solver outputs.
+    """Cache container holding a compiled linear solver device function.
 
-    Attributes
+    Parameters
     ----------
     linear_solver_fn : Callable
-        Compiled CUDA device function for linear solving.
+        Compiled CUDA device function that solves one linear system.
     """
 
+    #: Compiled CUDA device function that solves one linear system.
     linear_solver_fn: Callable = field(validator=is_device_validator)
 
 
 class LinearSolverBase(MatrixFreeSolver):
-    """Abstract factory base for linear solver device functions.
+    """Abstract factory base shared by all linear solver factories.
 
-    Provides shared infrastructure for iterative linear solvers
-    including buffer registration, update delegation, and tolerance
-    property forwarding.
+    Provides buffer registration, update forwarding, and cached
+    compilation plumbing for both iterative matrix-free linear solvers
+    and the direct sparse LU solver.
 
     Parameters
     ----------
     config_class : type
-        Attrs config class for the concrete solver variant.
+        Attrs config class for the concrete linear solver.
     precision : PrecisionDType
-        Numerical precision for computations.
+        Floating-point precision for device calculations.
     solver_width : int
-        Length of residual and search-direction vectors.
-    instance_label : str
-        Prefix for tolerance parameters.
+        Length of the right-hand side and solution vectors.
+    instance_label : str, default="krylov"
+        Prefix for tolerance and configuration settings.
     norm : ScaledNorm, optional
-        Weighted norm used for convergence checks.
+        Weighted norm factory used for convergence checks.
     **kwargs
-        Forwarded to config class and the norm factory.
+        Settings forwarded to ``config_class`` and the norm factory.
 
     See Also
     --------
     :class:`LinearSolverBaseConfig`
         Base configuration for linear solvers.
-    :class:`~cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver`
-        MR/SD concrete subclass.
-    :class:`~cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver`
-        BiCGSTAB concrete subclass.
+    :class:`MRLinearSolver`
+        Preconditioned steepest-descent and minimal-residual solver.
+    :class:`BiCGSTABSolver`
+        Preconditioned BiCGSTAB solver.
+    :class:`LUSolver`
+        Direct sparse LU solver.
     """
 
     def __init__(
@@ -254,6 +314,24 @@ class LinearSolverBase(MatrixFreeSolver):
         norm: Optional[ScaledNorm] = None,
         **kwargs,
     ) -> None:
+        """Initialise the linear solver factory and register buffers.
+
+        Parameters
+        ----------
+        config_class : type
+            Attrs config class for the concrete linear solver.
+        precision : PrecisionDType
+            Floating-point precision for device calculations.
+        solver_width : int
+            Length of the right-hand side and solution vectors.
+        instance_label : str, default="krylov"
+            Prefix for tolerance and configuration settings.
+        norm : ScaledNorm, optional
+            Weighted norm factory used for convergence checks.
+        **kwargs
+            Settings forwarded to ``config_class`` and the norm
+            factory.
+        """
         config = build_config(
             config_class,
             required={
@@ -277,40 +355,41 @@ class LinearSolverBase(MatrixFreeSolver):
 
     @abstractmethod
     def register_buffers(self) -> None:
-        """Register device buffers with buffer_registry."""
+        """Register scratch buffers with ``buffer_registry``."""
         ...
 
     @abstractmethod
     def build(self) -> LinearSolverCache:
-        """Compile linear solver device function.
+        """Compile and cache the linear solver device function.
 
         Returns
         -------
         LinearSolverCache
-            Container with compiled linear_solver device function.
+            Container holding the compiled linear solver device
+            function.
         """
         ...
 
     @property
     @abstractmethod
     def linear_correction_type(self) -> str:
-        """Return the correction strategy identifier."""
+        """Return the linear correction strategy identifier."""
         ...
 
     def _update(self, updates: Dict[str, Any], silent: bool) -> Set[str]:
-        """Update the norm and solver settings, then the buffers.
+        """Update the norm, solver settings, and buffer registrations.
 
         Parameters
         ----------
-        updates
-            Setting names to new values.
-        silent
-            Whether :meth:`update` ignores unrecognised names.
+        updates : dict of str to Any
+            Mapping of setting names to new values.
+        silent : bool
+            Whether :meth:`update` ignores unrecognised setting names.
 
         Returns
         -------
-        set[str]
-            Names the solver and the buffer registry recognised.
+        set of str
+            Setting names recognised by the solver or buffer registry.
         """
         recognized = super()._update(updates, silent)
         recognized |= buffer_registry.update(
@@ -321,12 +400,12 @@ class LinearSolverBase(MatrixFreeSolver):
 
     @property
     def device_function(self) -> Callable:
-        """Return cached linear solver device function."""
+        """Return the cached linear solver device function."""
         return self.get_cached_output("linear_solver_fn")
 
     @property
     def settings_dict(self) -> Dict[str, Any]:
-        """Return the settings plus the correction type and guess policy."""
+        """Return the solver settings with strategy and guess policy."""
         settings = super().settings_dict
         settings["linear_correction_type"] = self.linear_correction_type
         settings["zero_initial_guess"] = (
@@ -336,21 +415,21 @@ class LinearSolverBase(MatrixFreeSolver):
 
 
 class IterativeLinearSolverBase(LinearSolverBase):
-    """Factory base adding the krylov tolerance surface."""
+    """Abstract base exposing ``krylov_*`` tolerance properties."""
 
     @property
     def krylov_atol(self) -> ndarray:
-        """Return absolute tolerance array."""
+        """Return the Krylov absolute tolerance array."""
         return self.atol
 
     @property
     def krylov_rtol(self) -> ndarray:
-        """Return relative tolerance array."""
+        """Return the Krylov relative tolerance array."""
         return self.rtol
 
     @property
     def krylov_max_iters(self) -> int:
-        """Return maximum iterations."""
+        """Return the maximum number of linear iterations."""
         return self.max_iters
 
     @property
@@ -360,5 +439,5 @@ class IterativeLinearSolverBase(LinearSolverBase):
 
     @property
     def krylov_residual_floor(self) -> float:
-        """Return the weighted-residual floor."""
+        """Return the weighted-residual stopping floor."""
         return self.compile_settings.residual_floor
