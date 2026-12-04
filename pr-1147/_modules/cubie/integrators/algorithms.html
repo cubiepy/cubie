@@ -368,20 +368,6 @@
     <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">constructor</span> <span class="ow">in</span> <span class="n">_ALGORITHM_REGISTRY</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
 <span class="p">}</span>
 
-<span class="c1"># Register the "provided_" names that get given to tableaus the user</span>
-<span class="c1"># provides.</span>
-<span class="n">_PROVIDED_TABLEAU_NAMES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
-    <span class="sa">f</span><span class="s2">"provided_</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
-    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">constructor</span> <span class="ow">in</span> <span class="n">_ALGORITHM_REGISTRY</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">constructor</span><span class="o">.</span><span class="n">default_tableau</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-<span class="p">)</span>
-
-<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_PROVIDED_TABLEAU_NAMES</span><span class="p">:</span>
-    <span class="n">_TABLEAU_REGISTRY_BY_ALGORITHM</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">_ALGORITHM_REGISTRY</span><span class="p">[</span><span class="n">name</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"provided_"</span><span class="p">)],</span>
-        <span class="kc">None</span><span class="p">,</span>
-    <span class="p">)</span>
-
 <span class="k">for</span> <span class="n">alias</span><span class="p">,</span> <span class="n">tableau</span> <span class="ow">in</span> <span class="n">ERK_TABLEAU_REGISTRY</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">_TABLEAU_REGISTRY_BY_ALGORITHM</span><span class="p">[</span><span class="n">alias</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">ERKStep</span><span class="p">,</span> <span class="n">tableau</span><span class="p">)</span>
 
@@ -524,8 +510,8 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If ``algorithm`` is unknown, ``tableau`` does not match the</span>
-<span class="sd">        requested group, or a ``provided_`` name has no ``tableau``.</span>
+<span class="sd">        If ``algorithm`` is unknown or ``tableau`` does not match the</span>
+<span class="sd">        requested group.</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If ``algorithm`` is neither a string nor a</span>
 <span class="sd">        :class:`ButcherTableau`.</span>
@@ -544,8 +530,6 @@
     <span class="k">if</span> <span class="n">registry_tableau</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">step_class</span><span class="p">,</span> <span class="n">registry_tableau</span>
     <span class="k">if</span> <span class="n">tableau</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">algorithm</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">_PROVIDED_TABLEAU_NAMES</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Algorithm '</span><span class="si">{</span><span class="n">algorithm</span><span class="si">}</span><span class="s2">' needs a tableau."</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">step_class</span><span class="p">,</span> <span class="n">step_class</span><span class="o">.</span><span class="n">default_tableau</span>
     <span class="n">tableau_class</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">resolve_supplied_tableau</span><span class="p">(</span><span class="n">tableau</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">tableau_class</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">step_class</span><span class="p">:</span>
