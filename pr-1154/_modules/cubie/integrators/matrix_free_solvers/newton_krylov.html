@@ -944,7 +944,12 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">krylov_residual_reduction</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the relative stopping factor, or ``None``.</span>
 
-<span class="sd">        Return ``None`` when cubie uses a direct linear solver.</span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float or None</span>
+<span class="sd">            Relative residual reduction factor when cubie uses an</span>
+<span class="sd">            iterative linear solver, or ``None`` when cubie uses a</span>
+<span class="sd">            direct linear solver.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span><span class="o">.</span><span class="n">krylov_residual_reduction</span>
 
@@ -952,7 +957,12 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">krylov_residual_floor</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the weighted-residual floor, or ``None``.</span>
 
-<span class="sd">        Return ``None`` when cubie uses a direct linear solver.</span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float or None</span>
+<span class="sd">            Weighted-residual stopping floor when cubie uses an</span>
+<span class="sd">            iterative linear solver, or ``None`` when cubie uses a</span>
+<span class="sd">            direct linear solver.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span><span class="o">.</span><span class="n">krylov_residual_floor</span>
 
