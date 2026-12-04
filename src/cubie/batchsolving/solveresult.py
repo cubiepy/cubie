@@ -19,13 +19,14 @@ Published Classes
 
 Ownership
 ---------
-A :class:`SolveResult` takes ownership of the host buffers the solve
-wrote without copying them. Keep the result object alive for as long
-as you need its data: once it is garbage collected, cubie reuses the
-buffers on its next run, so arrays you extract from a result are valid
-only while the result lives. For disk-backed (spilled)
-results, cubie releases the spill files on :meth:`SolveResult.close`,
-on context-manager exit, or at garbage collection.
+A :class:`SolveResult` holds the arrays the solve wrote its outputs
+into, without copying them. Keep the result object alive for as long
+as you need its data: once it is garbage collected, cubie writes the
+next solve's outputs into the same arrays, so arrays you extract from
+a result are valid only while the result lives. Cubie keeps results
+too large for RAM in files on disk and deletes those files on
+:meth:`SolveResult.close`, on context-manager exit, or at garbage
+collection.
 
 See Also
 --------
@@ -232,22 +233,22 @@ class SolveSpec:
 
 @define
 class SolveResult:
-    """Own the host outputs of one solve and derive views on demand.
+    """Hold the output arrays of one solve and derive views on demand.
 
-    Cubie hands the solve's host buffers directly to the result without
-    copying. ``state`` (with its time column when time is saved),
-    ``observables``, the summary buffers, ``status_codes``, and
-    ``iteration_counters`` are the arrays the kernel wrote. Cubie
+    ``state`` (with its time column when time is saved),
+    ``observables``, the summary arrays, ``status_codes``, and
+    ``iteration_counters`` are the arrays the solve wrote its outputs
+    into; cubie hands them to the result without copying. Cubie
     builds combined representations (:attr:`time_domain_array`,
     :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,
     :attr:`as_pandas`, :attr:`as_numpy_per_summary`) lazily on first
     access.
 
     Keep the result object alive while you need its data: once it is
-    garbage collected, cubie reuses the buffers on its next run, so
-    arrays you extract from a dead result are not safe to read. For
-    disk-backed (spilled) results, cubie releases the
-    spill files on :meth:`close`, context exit, or collection.
+    garbage collected, cubie writes the next solve's outputs into the
+    same arrays, so arrays you extract from a dead result are not safe
+    to read. Cubie keeps results too large for RAM in files on disk and
+    deletes those files on :meth:`close`, context exit, or collection.
 
     Parameters
     ----------
@@ -374,12 +375,13 @@ class SolveResult:
         solver: "Solver",
         nan_error_trajectories: bool = True,
     ) -> "SolveResult":
-        """Create a :class:`SolveResult` owning the solver's buffers.
+        """Create a :class:`SolveResult` from the solver's last solve.
 
-        Cubie hands the solver's host output buffers to the result
-        without copying. While you keep the result, the next run
-        allocates fresh backing, and cubie reuses the buffers once the
-        result is garbage collected.
+        Cubie hands the arrays the solve wrote its outputs into to the
+        result without copying. While you keep the result, the next
+        solve writes into new arrays; once the result is garbage
+        collected, cubie writes the next solve's outputs into the same
+        arrays.
 
         Parameters
         ----------

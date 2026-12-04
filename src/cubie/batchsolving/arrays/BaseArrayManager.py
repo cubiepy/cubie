@@ -969,7 +969,7 @@ class BaseArrayManager(ABC):
         so the owner keeps its arrays exclusively, and cubie allocates
         fresh host buffers on the next transfer. When the owner has
         been garbage collected, cubie returns the buffers to their host
-        slots for reuse, except a spill buffer the owner closed.
+        slots for reuse, except a memmap buffer the owner closed.
         """
         if self._loan is None:
             return

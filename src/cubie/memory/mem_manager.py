@@ -1626,7 +1626,7 @@ class MemoryManager:
         cleanup.detach()
 
     def host_array_released(self, array: ndarray) -> bool:
-        """Return whether ``array`` is a spill array already released."""
+        """Return whether ``array`` is a released memmap array."""
         cleanup = getattr(array, "_cubie_spill_cleanup", None)
         return cleanup is not None and not cleanup.alive
 

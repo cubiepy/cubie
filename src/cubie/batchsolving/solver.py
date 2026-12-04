@@ -639,13 +639,14 @@ class Solver(DerivedValues):
         Returns
         -------
         SolveResult or DeviceSolveResult
-            ``SolveResult`` owning the solve's host output buffers
-            without copying. Keep the result alive while you need its
-            data: once it is garbage collected, cubie reuses the
-            buffers on its next run. ``as_numpy``,
-            ``as_numpy_per_summary``, and ``as_pandas`` build RAM
-            copies on demand, and cubie releases the spill files of
-            disk-backed results on ``close()`` or context exit. Cubie
+            ``SolveResult`` holding the arrays the solve wrote its
+            outputs into, without copying them. Keep the result alive
+            while you need its data: once it is garbage collected,
+            cubie writes the next solve's outputs into the same
+            arrays. ``as_numpy``, ``as_numpy_per_summary``, and
+            ``as_pandas`` build copies in RAM on demand. Cubie keeps
+            results too large for RAM in files on disk and deletes
+            those files on ``close()`` or context exit. Cubie
             returns a ``DeviceSolveResult`` when ``on_device`` is
             ``True``.
 

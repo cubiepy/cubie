@@ -130,7 +130,7 @@ weakref-tracked loan for the returned `SolveResult` and empties the host
 slots. `reclaim_or_release_loan()` (called in
 `OutputArrays.update_from_solver` for transferring runs and in
 `SolveResult.from_solver`) returns buffers to their slots when the owner
-has been garbage collected, except a spill buffer the owner closed
+has been garbage collected, except a memmap buffer the owner closed
 (`MemoryManager.host_array_released`); when the owner is still alive,
 cubie drops the loan record so the owner keeps the buffers and cubie
 allocates fresh backing on the next transfer.
