@@ -1347,7 +1347,7 @@
 <span class="sd">        so the owner keeps its arrays exclusively, and cubie allocates</span>
 <span class="sd">        fresh host buffers on the next transfer. When the owner has</span>
 <span class="sd">        been garbage collected, cubie returns the buffers to their host</span>
-<span class="sd">        slots for reuse, except a spill buffer the owner closed.</span>
+<span class="sd">        slots for reuse, except a memmap buffer the owner closed.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loan</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>

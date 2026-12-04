@@ -948,13 +948,14 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SolveResult or DeviceSolveResult</span>
-<span class="sd">            ``SolveResult`` owning the solve's host output buffers</span>
-<span class="sd">            without copying. Keep the result alive while you need its</span>
-<span class="sd">            data: once it is garbage collected, cubie reuses the</span>
-<span class="sd">            buffers on its next run. ``as_numpy``,</span>
-<span class="sd">            ``as_numpy_per_summary``, and ``as_pandas`` build RAM</span>
-<span class="sd">            copies on demand, and cubie releases the spill files of</span>
-<span class="sd">            disk-backed results on ``close()`` or context exit. Cubie</span>
+<span class="sd">            ``SolveResult`` holding the arrays the solve wrote its</span>
+<span class="sd">            outputs into, without copying them. Keep the result alive</span>
+<span class="sd">            while you need its data: once it is garbage collected,</span>
+<span class="sd">            cubie writes the next solve's outputs into the same</span>
+<span class="sd">            arrays. ``as_numpy``, ``as_numpy_per_summary``, and</span>
+<span class="sd">            ``as_pandas`` build copies in RAM on demand. Cubie keeps</span>
+<span class="sd">            results too large for RAM in files on disk and deletes</span>
+<span class="sd">            those files on ``close()`` or context exit. Cubie</span>
 <span class="sd">            returns a ``DeviceSolveResult`` when ``on_device`` is</span>
 <span class="sd">            ``True``.</span>
 
