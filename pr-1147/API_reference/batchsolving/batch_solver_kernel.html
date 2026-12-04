@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BatchSolverKernel &mdash; cubie 0.0.4 documentation</title>
+  <title>BatchSolverKernel &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=1b720227" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=19f373f8" />
 
   
     <link rel="shortcut icon" href="../../_static/favicon.svg"/>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="../../_static/documentation_options.js?v=587b3f23"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -31,12 +31,13 @@
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+        <div class="wy-side-nav-search"  style="background: #141821" >
 
           
           
-          <a href="../../index.html" class="icon icon-home">
-            cubie
+          <a href="../../index.html">
+            
+              <img src="../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -171,9 +172,12 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/linear_solver_factory.html">LinearSolver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/newton_krylov_solver_factory.html">NewtonKrylov</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/solver_ret_codes.html">SolverRetCodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/step_control.html">Step control</a><ul>
@@ -260,9 +264,9 @@
       </div>
     </nav>
 
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">cubie</a>
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../index.html"><img src="../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
       </nav>
 
       <div class="wy-nav-content">
@@ -497,12 +501,6 @@ manager.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._time_domain_legend">
-<span class="sig-name descname"><span class="pre">_time_domain_legend</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/BatchSolverKernel.html#BatchSolverKernel._time_domain_legend"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._time_domain_legend" title="Link to this definition"></a></dt>
-<dd><p>Map time-domain output rows to labels with units.</p>
-</dd></dl>
-
-<dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._update">
 <span class="sig-name descname"><span class="pre">_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">updates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">silent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Set" title="(in Python v3.15)"><span class="pre">Set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/BatchSolverKernel.html#BatchSolverKernel._update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._update" title="Link to this definition"></a></dt>
 <dd><p>Update the memory manager, interpolator, run and kernel.</p>
@@ -528,6 +526,27 @@ compile flags last.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._variable_legend">
+<span class="sig-name descname"><span class="pre">_variable_legend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state_indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">observable_indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/BatchSolverKernel.html#BatchSolverKernel._variable_legend"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._variable_legend" title="Link to this definition"></a></dt>
+<dd><p>Format state and observable labels with units by row index.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>state_indices</strong> (<em>Any</em>) – Indices of state variables to include in the legend.</p></li>
+<li><p><strong>observable_indices</strong> (<em>Any</em>) – Indices of observable variables to include in the legend.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Mapping from contiguous variable indices to labels with
+units.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._variable_units">
 <span class="sig-name descname"><span class="pre">_variable_units</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/BatchSolverKernel.html#BatchSolverKernel._variable_units"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._variable_units" title="Link to this definition"></a></dt>
 <dd><p>Return the system’s state and observable units by label.</p>
@@ -541,8 +560,8 @@ compile flags last.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.algorithm">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">algorithm</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="../integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><span class="pre">ButcherTableau</span></a></span><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.algorithm" title="Link to this definition"></a></dt>
-<dd><p>Return the selected integration algorithm name or tableau.</p>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">algorithm</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.algorithm" title="Link to this definition"></a></dt>
+<dd><p>Return the name of the selected integration algorithm.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -554,7 +573,15 @@ compile flags last.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.build">
 <span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">BatchSolverCache</span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/BatchSolverKernel.html#BatchSolverKernel.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.build" title="Link to this definition"></a></dt>
-<dd><p>Compile the integration kernel and return it with its memos.</p>
+<dd><p>Compile the integration kernel and return its build cache.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Compiled kernel and per-build cached metadata.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>BatchSolverCache</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -728,11 +755,9 @@ were supplied on device.</p>
 <dd><p>Return the name cubie gives the compiled kernel on the GPU.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Configured name, or <code class="docutils literal notranslate"><span class="pre">{algorithm}_{system</span> <span class="pre">name}</span></code> when
+<dd class="field-odd"><p>The configured name, or <code class="docutils literal notranslate"><span class="pre">{algorithm}_{system</span> <span class="pre">name}</span></code> when
 unset, with the LTO state appended and illegal identifier
-characters replaced. When you pass a
-<code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code>, cubie uses its class name as the
-algorithm prefix.</p>
+characters replaced.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
@@ -1084,6 +1109,21 @@ precision workloads where the skew preserves alignment.</p>
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.summarised_state_indices">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_state_indices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.summarised_state_indices" title="Link to this definition"></a></dt>
 <dd><p>Indices of summarised state variables.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.summarised_variable_legend">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_variable_legend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.summarised_variable_legend" title="Link to this definition"></a></dt>
+<dd><p>Return labels of the summarised variables from the build.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Mapping from summarised variable indices to labels with
+units.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py property">

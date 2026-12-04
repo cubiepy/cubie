@@ -76,7 +76,9 @@ Choosing the algorithm
 **algorithm** — the integration algorithm.
     You can pass an algorithm name (see
     :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`) or a
-    :class:`~cubie.integrators.algorithms.ButcherTableau`.
+    :class:`~cubie.integrators.algorithms.ButcherTableau`. When you
+    pass a tableau, read its group name, such as ``"erk"``, from
+    ``Solver.algorithm``.
     ``solve_ivp`` calls this option ``method``.
 
     - Default: ``"tsit5"``

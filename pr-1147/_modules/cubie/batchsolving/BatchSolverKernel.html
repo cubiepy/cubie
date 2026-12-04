@@ -5,16 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cubie.batchsolving.BatchSolverKernel &mdash; cubie 0.0.4 documentation</title>
+  <title>cubie.batchsolving.BatchSolverKernel &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1b720227" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=19f373f8" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.svg"/>
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="../../../_static/documentation_options.js?v=587b3f23"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -28,12 +28,13 @@
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+        <div class="wy-side-nav-search"  style="background: #141821" >
 
           
           
-          <a href="../../../index.html" class="icon icon-home">
-            cubie
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -168,9 +169,12 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/linear_solver_factory.html">LinearSolver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html">NewtonKrylov</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/solver_ret_codes.html">SolverRetCodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/step_control.html">Step control</a><ul>
@@ -257,9 +261,9 @@
       </div>
     </nav>
 
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">cubie</a>
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../../index.html"><img src="../../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
       </nav>
 
       <div class="wy-nav-content">
@@ -391,7 +395,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling.output_config</span><span class="w"> </span><span class="kn">import</span> <span class="n">OutputCompileFlags</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling.output_sizes</span><span class="w"> </span><span class="kn">import</span> <span class="n">OutputArrayHeights</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.integrators.SingleIntegratorRun</span><span class="w"> </span><span class="kn">import</span> <span class="n">SingleIntegratorRun</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.integrators.algorithms.base_algorithm_step</span><span class="w"> </span><span class="kn">import</span> <span class="n">ButcherTableau</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">getype_validator</span><span class="p">,</span>
     <span class="n">merge_kwargs_into_settings</span><span class="p">,</span>
@@ -445,7 +448,7 @@
 
     <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
     <span class="n">warmup</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
-    <span class="n">t0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+    <span class="n">t0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">)))</span>
     <span class="n">runs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
     <span class="n">num_chunks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
@@ -561,7 +564,29 @@
 
 <span class="nd">@define</span><span class="p">()</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">BatchSolverCache</span><span class="p">(</span><span class="n">CUDADispatcherCache</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Compiled kernel plus the per-build memos of its consumers."""</span>
+<span class="w">    </span><span class="sd">"""Hold the compiled kernel and per-build cached metadata.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    solver_kernel : int or Callable</span>
+<span class="sd">        Compiled CUDA batch kernel, or ``-1`` before compilation.</span>
+<span class="sd">    signature : tuple or None</span>
+<span class="sd">        Compiled kernel signature when cached.</span>
+<span class="sd">    output_array_heights : OutputArrayHeights or None</span>
+<span class="sd">        Per-variable output heights for the active build.</span>
+<span class="sd">    duration_counts : dict[float, DurationCounts]</span>
+<span class="sd">        Cached event counts keyed by integration duration.</span>
+<span class="sd">    launch_geometries : dict[tuple, tuple[int, int]]</span>
+<span class="sd">        Cached block size and shared-memory pairs by launch key.</span>
+<span class="sd">    default_launches : dict[tuple, tuple[int, Optional[int]]]</span>
+<span class="sd">        Cached default launch configurations by launch key.</span>
+<span class="sd">    time_domain_legend : dict[int, str]</span>
+<span class="sd">        Mapping from time-domain output row indices to formatted labels.</span>
+<span class="sd">    summaries_legend : dict[int, str]</span>
+<span class="sd">        Mapping from summary output row indices to formatted labels.</span>
+<span class="sd">    summarised_variable_legend : dict[int, str]</span>
+<span class="sd">        Mapping from summarised variable indices to formatted labels.</span>
+<span class="sd">    """</span>
 
     <span class="n">solver_kernel</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">signature</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
@@ -573,6 +598,7 @@
     <span class="p">)</span>
     <span class="n">time_domain_legend</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
     <span class="n">summaries_legend</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+    <span class="n">summarised_variable_legend</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
 
 
 <span class="n">DYNAMIC_SHARED_PAD_STEP</span> <span class="o">=</span> <span class="mi">256</span>
@@ -1861,12 +1887,24 @@
 <div class="viewcode-block" id="BatchSolverKernel.build">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BatchSolverCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compile the integration kernel and return it with its memos."""</span>
+<span class="w">        </span><span class="sd">"""Compile the integration kernel and return its build cache.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        BatchSolverCache</span>
+<span class="sd">            Compiled kernel and per-build cached metadata.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="n">BatchSolverCache</span><span class="p">(</span>
             <span class="n">solver_kernel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">build_kernel</span><span class="p">(),</span>
             <span class="n">output_array_heights</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">single_integrator</span><span class="o">.</span><span class="n">output_array_heights</span><span class="p">,</span>
-            <span class="n">time_domain_legend</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_domain_legend</span><span class="p">(),</span>
+            <span class="n">time_domain_legend</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_variable_legend</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">saved_state_indices</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">saved_observable_indices</span>
+            <span class="p">),</span>
             <span class="n">summaries_legend</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_summaries_legend</span><span class="p">(),</span>
+            <span class="n">summarised_variable_legend</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_variable_legend</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">summarised_state_indices</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">summarised_observable_indices</span><span class="p">,</span>
+            <span class="p">),</span>
         <span class="p">)</span></div>
 
 
@@ -1881,16 +1919,32 @@
         <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="BatchSolverKernel._time_domain_legend">
-<a class="viewcode-back" href="../../../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._time_domain_legend">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_time_domain_legend</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Map time-domain output rows to labels with units."""</span>
+<div class="viewcode-block" id="BatchSolverKernel._variable_legend">
+<a class="viewcode-back" href="../../../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._variable_legend">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_variable_legend</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">state_indices</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">observable_indices</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Format state and observable labels with units by row index.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        state_indices : Any</span>
+<span class="sd">            Indices of state variables to include in the legend.</span>
+<span class="sd">        observable_indices : Any</span>
+<span class="sd">            Indices of observable variables to include in the legend.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict[int, str]</span>
+<span class="sd">            Mapping from contiguous variable indices to labels with</span>
+<span class="sd">            units.</span>
+<span class="sd">        """</span>
         <span class="n">system</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">system</span>
         <span class="n">state_units</span><span class="p">,</span> <span class="n">obs_units</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_variable_units</span><span class="p">()</span>
-        <span class="n">state_labels</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">get_labels</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">saved_state_indices</span><span class="p">)</span>
-        <span class="n">obs_labels</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">get_labels</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">saved_observable_indices</span>
-        <span class="p">)</span>
+        <span class="n">state_labels</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">get_labels</span><span class="p">(</span><span class="n">state_indices</span><span class="p">)</span>
+        <span class="n">obs_labels</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">get_labels</span><span class="p">(</span><span class="n">observable_indices</span><span class="p">)</span>
         <span class="n">legend</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">state_labels</span><span class="p">):</span>
             <span class="n">unit</span> <span class="o">=</span> <span class="n">state_units</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="s2">"dimensionless"</span><span class="p">)</span>
@@ -2056,8 +2110,8 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">compile_settings</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_known_system_config</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">algorithm</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ButcherTableau</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the selected integration algorithm name or tableau."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">algorithm</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the name of the selected integration algorithm."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">single_integrator</span><span class="o">.</span><span class="n">algorithm</span>
 
@@ -2068,21 +2122,14 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        str</span>
-<span class="sd">            Configured name, or ``{algorithm}_{system name}`` when</span>
+<span class="sd">            The configured name, or ``{algorithm}_{system name}`` when</span>
 <span class="sd">            unset, with the LTO state appended and illegal identifier</span>
-<span class="sd">            characters replaced. When you pass a</span>
-<span class="sd">            :class:`ButcherTableau`, cubie uses its class name as the</span>
-<span class="sd">            algorithm prefix.</span>
+<span class="sd">            characters replaced.</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="n">name</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">kernel_name</span>
         <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">algo_label</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span>
-                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
-                <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-            <span class="p">)</span>
-            <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">algo_label</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_system_name</span><span class="si">}</span><span class="s2">"</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_system_name</span><span class="si">}</span><span class="s2">"</span>
         <span class="n">lto_state</span> <span class="o">=</span> <span class="s2">"ltoon"</span> <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">jit_flags</span><span class="o">.</span><span class="n">lto</span> <span class="k">else</span> <span class="s2">"ltooff"</span>
         <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\W"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">lto_state</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
@@ -2158,6 +2205,18 @@
 <span class="w">        </span><span class="sd">"""Labels of the summary output rows, from the build."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"summaries_legend"</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">summarised_variable_legend</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return labels of the summarised variables from the build.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict[int, str]</span>
+<span class="sd">            Mapping from summarised variable indices to labels with</span>
+<span class="sd">            units.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"summarised_variable_legend"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_legend_per_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
