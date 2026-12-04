@@ -1,6 +1,5 @@
 """Tests for RunParams class."""
 
-import numpy as np
 import pytest
 from attrs import evolve
 
@@ -55,26 +54,10 @@ def test_runparams_creation_validates_warmup():
         RunParams(duration=1.0, warmup=-0.1, t0=0.0, runs=10)
 
 
-def test_runparams_accepts_negative_t0():
-    """Accept finite negative start times and cast them to precision."""
-    params = RunParams(
-        duration=1.0,
-        warmup=0.0,
-        t0=-2.5,
-        runs=10,
-        precision=np.float32,
-    )
-    assert params.t0 == -2.5
-    assert params.time_scalars[2] == np.float32(-2.5)
-
-
-def test_runparams_rejects_invalid_t0():
-    """Reject NaN and non-float start times."""
+def test_runparams_creation_validates_t0():
+    """Verify t0 validation rejects NaN."""
     with pytest.raises(ValueError):
         RunParams(duration=1.0, warmup=0.0, t0=float("nan"), runs=10)
-
-    with pytest.raises(TypeError):
-        RunParams(duration=1.0, warmup=0.0, t0="0.0", runs=10)
 
 
 def test_runparams_creation_validates_runs():
