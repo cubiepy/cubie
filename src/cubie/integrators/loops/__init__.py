@@ -1,4 +1,4 @@
-"""Loop factories that coordinate CUDA-based integration runs."""
+"""CUDA integration-loop factory for single-trajectory runs."""
 
 from cubie.integrators.loops.ode_loop import (
     IVPLoop,
