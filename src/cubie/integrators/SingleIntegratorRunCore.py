@@ -34,10 +34,7 @@ from cubie.CUDAFactory import (
 from cubie._utils import merge_kwargs_into_settings
 from cubie.buffer_registry import buffer_registry
 from cubie.integrators.IntegratorRunSettings import IntegratorRunSettings
-from cubie.integrators.algorithms import (
-    algorithm_facts,
-    get_algorithm_step,
-)
+from cubie.integrators.algorithms import get_algorithm_step
 from cubie.integrators.algorithms.base_algorithm_step import (
     BaseAlgorithmStep,
 )
@@ -169,15 +166,7 @@ class SingleIntegratorRunCore(CUDAFactory):
         )
 
         config = self.compile_settings
-        step_config = self._algo_step.compile_settings
-        updates["tableau"] = algorithm_facts(
-            config.algorithm, updates.get("tableau")
-        ).tableau
-        if (
-            config.algorithm != self._algo_step_algorithm
-            or updates["tableau"] != step_config.tableau
-            or system.sizes.states != step_config.n_states
-        ):
+        if self._step_selection() != self._built_selection:
             self._swap_step(updates)
         recognised |= self._algo_step.update(
             {**updates, **self._step_inputs()}, silent=True
@@ -214,17 +203,24 @@ class SingleIntegratorRunCore(CUDAFactory):
     # ------------------------------------------------------------------
     # Children
     # ------------------------------------------------------------------
+    def _step_selection(self) -> Tuple[str, Any, int]:
+        """Return the settings that decide which step object is built."""
+        config = self.compile_settings
+        return (config.algorithm, config.tableau, self._system.sizes.states)
+
     def _new_step(self, settings: Dict[str, Any]) -> BaseAlgorithmStep:
         """Build the algorithm step named in the compile settings."""
+        config = self.compile_settings
         step_settings = {
             **settings,
             **self._step_inputs(),
-            "algorithm": self.compile_settings.algorithm,
+            "algorithm": config.algorithm,
+            "tableau": config.tableau,
         }
         step = get_algorithm_step(
             precision=self.precision, settings=step_settings
         )
-        self._algo_step_algorithm = self.compile_settings.algorithm
+        self._built_selection = self._step_selection()
         self._check_algorithm_consumes_mass(step)
         return step
 
@@ -259,7 +255,6 @@ class SingleIntegratorRunCore(CUDAFactory):
         return get_controller(
             precision=self.precision,
             settings=controller_settings,
-            warn_on_unused=False,
         )
 
     def _swap_controller(self, updates: Dict[str, Any]) -> None:

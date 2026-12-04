@@ -75,6 +75,10 @@ _ALGORITHM_REGISTRY = {
     "rosenbrock": GenericRosenbrockWStep,
 }
 
+_FAMILY_BY_STEP_CLASS = {
+    constructor: key for key, constructor in _ALGORITHM_REGISTRY.items()
+}
+
 _TABLEAU_REGISTRY_BY_ALGORITHM = {
     key: (constructor, None)
     for key, constructor in _ALGORITHM_REGISTRY.items()
@@ -160,6 +164,8 @@ class AlgorithmFacts:
     ----------
     step_class
         Step class for the chosen algorithm.
+    family
+        Name the step class is registered under, such as ``"erk"``.
     tableau
         Resolved tableau, or ``None`` for a tableau-free algorithm.
     defaults
@@ -176,6 +182,7 @@ class AlgorithmFacts:
     """
 
     step_class: Type[BaseAlgorithmStep]
+    family: str
     tableau: Optional[ButcherTableau]
     defaults: AlgorithmDefaults
     has_error_estimate: bool
@@ -258,8 +265,8 @@ def algorithm_facts(
     Returns
     -------
     AlgorithmFacts
-        Step class, resolved tableau, merged default settings and
-        capability flags.
+        Step class, family name, resolved tableau, merged default
+        settings and capability flags.
 
     Raises
     ------
@@ -279,6 +286,7 @@ def algorithm_facts(
         has_error_estimate = step_class.has_error_estimate
     return AlgorithmFacts(
         step_class=step_class,
+        family=_FAMILY_BY_STEP_CLASS[step_class],
         tableau=tableau,
         defaults=defaults,
         has_error_estimate=has_error_estimate,
