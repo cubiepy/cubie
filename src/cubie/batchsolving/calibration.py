@@ -258,8 +258,20 @@ def preconditioner_specs(
 ) -> List[CandidateSpec]:
     """Return one BiCGSTAB candidate per preconditioner pair.
 
-    Pairs the package rejects for the system fail at build and are
-    reported as dropped candidates.
+    Cubie drops pairs that fail for your system during build.
+
+    Parameters
+    ----------
+    family
+        Implicit method key (``"dirk"``, ``"firk"``, or
+        ``"rosenbrock"``).
+    representative
+        Tableau alias that cubie runs the candidates on.
+
+    Returns
+    -------
+    list of CandidateSpec
+        BiCGSTAB candidates for each preconditioner pair.
     """
     newton = ()
     if family != "rosenbrock":
