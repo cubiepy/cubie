@@ -31,14 +31,29 @@ def test_lu_solver_reports_single_pass_max_iters():
     assert solver.max_iters == 1
 
 
-def test_lu_solver_exposes_krylov_property_surface(precision):
+@pytest.mark.parametrize("system_setup", ["linear"], indirect=True)
+@pytest.mark.parametrize(
+    "matrixfree_settings_override",
+    [_LU_SETTINGS],
+    ids=["lu"],
+    indirect=True,
+)
+def test_lu_solver_exposes_krylov_property_surface(
+    linear_solver_instance,
+):
     """Verify LUSolver exposes the shared krylov_* property surface."""
-    solver = LUSolver(precision=precision, solver_width=3)
-    assert solver.krylov_max_iters == 1
-    assert solver.krylov_residual_reduction is None
-    assert solver.krylov_residual_floor is None
-    assert np.array_equal(solver.krylov_atol, solver.atol)
-    assert np.array_equal(solver.krylov_rtol, solver.rtol)
+    assert isinstance(linear_solver_instance, LUSolver)
+    assert linear_solver_instance.krylov_max_iters == 1
+    assert linear_solver_instance.krylov_residual_reduction is None
+    assert linear_solver_instance.krylov_residual_floor is None
+    assert np.array_equal(
+        linear_solver_instance.krylov_atol,
+        linear_solver_instance.atol,
+    )
+    assert np.array_equal(
+        linear_solver_instance.krylov_rtol,
+        linear_solver_instance.rtol,
+    )
 
 
 # Direct solves reach the dense reference in one reported iteration.

@@ -433,8 +433,12 @@ class LinearSolverBase(MatrixFreeSolver):
     def krylov_residual_reduction(self) -> Optional[float]:
         """Return the relative residual stopping factor, or ``None``.
 
-        Return ``None`` when cubie uses a direct linear solver without
-        an iterative residual-stopping test.
+        Returns
+        -------
+        float or None
+            Relative residual reduction factor when cubie uses an
+            iterative linear solver, or ``None`` when cubie uses a
+            direct linear solver without an iterative stopping test.
         """
         return None
 
@@ -442,8 +446,12 @@ class LinearSolverBase(MatrixFreeSolver):
     def krylov_residual_floor(self) -> Optional[float]:
         """Return the weighted-residual stopping floor, or ``None``.
 
-        Return ``None`` when cubie uses a direct linear solver without
-        an iterative residual-stopping test.
+        Returns
+        -------
+        float or None
+            Weighted-residual stopping floor when cubie uses an
+            iterative linear solver, or ``None`` when cubie uses a
+            direct linear solver without an iterative stopping test.
         """
         return None
 
