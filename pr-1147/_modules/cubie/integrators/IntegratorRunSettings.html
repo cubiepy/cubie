@@ -315,6 +315,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">device_function_field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.CUDAFactory</span><span class="w"> </span><span class="kn">import</span> <span class="n">CUDAFactoryConfig</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.integrators.algorithms.base_algorithm_step</span><span class="w"> </span><span class="kn">import</span> <span class="n">ButcherTableau</span>
 
 
 <div class="viewcode-block" id="IntegratorRunSettings">
@@ -329,6 +330,8 @@
 <span class="sd">        Floating-point precision used for integration.</span>
 <span class="sd">    algorithm</span>
 <span class="sd">        Name of the integration algorithm.</span>
+<span class="sd">    tableau</span>
+<span class="sd">        Tableau for an algorithm name that takes one, or ``None``.</span>
 <span class="sd">    step_controller</span>
 <span class="sd">        Name of the step-size controller.</span>
 <span class="sd">    drivers_fn</span>
@@ -345,6 +348,12 @@
         <span class="n">default</span><span class="o">=</span><span class="s2">"tsit5"</span><span class="p">,</span>
         <span class="n">converter</span><span class="o">=</span><span class="nb">str</span><span class="o">.</span><span class="n">lower</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">tableau</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ButcherTableau</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">optional</span><span class="p">(</span>
+            <span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="n">ButcherTableau</span><span class="p">)</span>
+        <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">step_controller</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">,</span>

@@ -461,13 +461,8 @@
 
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="n">step_config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step</span><span class="o">.</span><span class="n">compile_settings</span>
-        <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step_algorithm</span><span class="p">:</span>
-            <span class="c1"># Fill in the current tableau when the caller's settings</span>
-            <span class="c1"># leave it out, so the lookup below does not replace it with</span>
-            <span class="c1"># the default.</span>
-            <span class="n">updates</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"tableau"</span><span class="p">,</span> <span class="n">step_config</span><span class="o">.</span><span class="n">tableau</span><span class="p">)</span>
         <span class="n">updates</span><span class="p">[</span><span class="s2">"tableau"</span><span class="p">]</span> <span class="o">=</span> <span class="n">algorithm_facts</span><span class="p">(</span>
-            <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">updates</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tableau"</span><span class="p">)</span>
+            <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">tableau</span>
         <span class="p">)</span><span class="o">.</span><span class="n">tableau</span>
         <span class="k">if</span> <span class="p">(</span>
             <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step_algorithm</span>
