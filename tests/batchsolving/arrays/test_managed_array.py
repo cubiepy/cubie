@@ -2,7 +2,6 @@
 
 import numpy as np
 
-from cubie._cudasim_extensions import cuda
 from cubie.batchsolving.arrays.BaseArrayManager import ManagedArray
 
 
@@ -56,7 +55,7 @@ def test_managed_array_chunk_fields_accept_valid_values():
 
 
 def test_managed_array_preserves_supplied_host_array():
-    """Keep a matching-dtype host array and its values."""
+    """A slot keeps the array given at construction."""
     source = np.array(
         [[1.5, -2.0, 3.25], [4.0, 0.5, -6.0]], dtype=np.float32
     )
@@ -70,37 +69,3 @@ def test_managed_array_preserves_supplied_host_array():
     assert managed.array is source
     assert managed.shape == (2, 3)
     np.testing.assert_array_equal(managed.array, source)
-
-
-def test_managed_array_coerces_supplied_host_array_dtype():
-    """Cast a supplied host array when its dtype differs."""
-    source = np.array([[1, 2], [3, 4]], dtype=np.int32)
-    managed = ManagedArray(
-        dtype=np.float32,
-        stride_order=("variable", "run"),
-        memory_type="host",
-        array=source,
-    )
-
-    assert managed.array.dtype == np.float32
-    np.testing.assert_array_equal(
-        managed.array,
-        np.array([[1.0, 2.0], [3.0, 4.0]], dtype=np.float32),
-    )
-
-
-def test_managed_array_preserves_supplied_device_array():
-    """Keep a supplied device array reference and its values."""
-    host_values = np.array([[2.5, -1.0], [0.75, 3.5]], dtype=np.float32)
-    device_values = cuda.to_device(host_values)
-    managed = ManagedArray(
-        dtype=np.float32,
-        stride_order=("variable", "run"),
-        memory_type="device",
-        array=device_values,
-    )
-
-    assert managed.array is device_values
-    np.testing.assert_array_equal(
-        managed.array.copy_to_host(), host_values
-    )

@@ -43,9 +43,8 @@ How cubie handles your arrays
 * **Output arrays and lifetime:** After a host solve completes, cubie
   hands the host output arrays to the returned
   :class:`~cubie.batchsolving.solveresult.SolveResult`. Those arrays
-  remain intact for as long as you keep the result or any array or view
-  extracted from it, so cubie will not overwrite data you are still
-  using on a later solve.
+  remain intact for as long as you keep that result, so cubie will not
+  overwrite data you are still using on a later solve.
 * **Large batches and device-only runs:** If your batch is too large to
   fit on the GPU at once, cubie splits it along the run axis
   automatically. When you run a solve with ``on_device=True``, cubie

@@ -38,10 +38,9 @@ and sets device slots to `"device"`.
 
 ## ManagedArray and chunking
 - `ManagedArray.__attrs_post_init__` initializes `_array` with a
-  `np_zeros` placeholder when `array` is `None`, or coerces a supplied
-  host array to `dtype`. `OutputArrays` clears host slots to `None`
-  after a loan or a device-only run until cubie backs them on the next
-  transfer.
+  `np_zeros` placeholder when `array` is `None`. `OutputArrays` clears
+  host slots to `None` after a loan or a device-only run until cubie
+  backs them on the next transfer.
 - Cubie chunks along the `"run"` axis (`stride_order.index("run")`).
   Cubie does not chunk arrays without `"run"` or with `is_chunked=False`
   (`driver_coefficients`). `needs_chunked_transfer` returns `True` only
@@ -130,11 +129,11 @@ budget.
 weakref-tracked loan for the returned `SolveResult` and empties the host
 slots. `reclaim_or_release_loan()` (called in
 `OutputArrays.update_from_solver` for transferring runs and in
-`SolveResult.from_solver`) returns unreferenced buffers to their slots
-when the owner has been garbage collected and leaves any buffer still
-referenced by a caller array or view with that caller. When the owner
-is still alive, cubie drops the loan record so the owner keeps the
-buffers and cubie allocates fresh backing on the next transfer.
+`SolveResult.from_solver`) returns buffers to their slots when the owner
+has been garbage collected, except a spill buffer the owner closed
+(`MemoryManager.host_array_released`); when the owner is still alive,
+cubie drops the loan record so the owner keeps the buffers and cubie
+allocates fresh backing on the next transfer.
 
 ## Writeback and teardown
 The transfer and writeback watchers release pinned buffers once each

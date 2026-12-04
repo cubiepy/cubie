@@ -612,9 +612,6 @@ class BatchSolverKernel(CUDAFactory):
         if cached is not None and cached[0] is precision:
             return cached[1]
         stream = self.stream
-        settings = self.memory_manager.registry.get(id(self))
-        if settings is not None:
-            settings.last_stream = stream
         allocate = self.memory_manager.allocate
 
         def unit(ndim, dtype):
@@ -729,9 +726,9 @@ class BatchSolverKernel(CUDAFactory):
                 precision=precision,
             )
 
-        # An attached table is a cached build output, so skip upload.
+        # An attached table is a cached build output: nothing to upload.
         driver_coefficients = self.driver_interpolator.coefficients
-        attached = self.input_arrays.driver_coefficients
+        attached = self.input_arrays.host.driver_coefficients.array
         if driver_coefficients is attached:
             driver_coefficients = None
         self.input_arrays.update(self, inits, params, driver_coefficients)
@@ -784,10 +781,10 @@ class BatchSolverKernel(CUDAFactory):
                     "batch size."
                 )
 
+        first_chunk_args = self._kernel_launch_args(self.run_params[0])
         blocksize, dynamic_sharedmem = self.launch_geometry(
             blocksize, runs=self.run_params[0].runs
         )
-        first_chunk_args = self._kernel_launch_args(self.run_params[0])
         threads_per_loop = self.single_integrator.threads_per_step
         runsperblock = int(blocksize / self.single_integrator.threads_per_step)
 
@@ -1913,12 +1910,9 @@ class BatchSolverKernel(CUDAFactory):
         return self.input_arrays.parameters
 
     @property
-    def driver_coefficients(self) -> Any:
-        """Return the driver coefficients used in the last run.
+    def driver_coefficients(self) -> Optional[NDArray[floating]]:
+        """Horner-ordered driver coefficients on the host."""
 
-        Cubie returns the caller's device array when you pass driver
-        coefficients on the GPU, or the host array otherwise.
-        """
         return self.input_arrays.driver_coefficients
 
     @property

@@ -29,7 +29,6 @@ See Also
 
 from abc import ABC, abstractmethod
 from math import prod
-from sys import getrefcount
 from typing import Any, Callable, Dict, Iterator, List, Optional, Union
 from warnings import warn
 from weakref import finalize, ref as weakref_ref
@@ -42,9 +41,7 @@ from attrs.validators import (
     optional as attrsval_optional,
 )
 from numpy import (
-    asarray as np_asarray,
     ascontiguousarray as np_ascontiguousarray,
-    dtype as np_dtype,
     float32 as np_float32,
     memmap as np_memmap,
     zeros as np_zeros,
@@ -55,7 +52,6 @@ from numpy.typing import NDArray
 from cubie._utils import (
     ensure_nonzero_size,
     getype_validator,
-    is_device_array,
     opt_gttype_validator,
 )
 from cubie._cudasim_extensions import DeviceNDArrayBase
@@ -205,18 +201,11 @@ class ManagedArray:
     )
 
     def __attrs_post_init__(self):
-        """Initialize the backing array and run-axis index."""
         stride_order = self.stride_order
         if self._array is None:
             shape = self.shape
             defaultshape = shape if shape else (1,) * len(stride_order)
             self._array = np_zeros(defaultshape, dtype=self.dtype)
-        elif not is_device_array(self._array):
-            if (
-                not isinstance(self._array, ndarray)
-                or self._array.dtype != np_dtype(self.dtype)
-            ):
-                self._array = np_asarray(self._array, dtype=self.dtype)
 
         if "run" in stride_order:
             self._chunk_axis_index = stride_order.index("run")
@@ -540,9 +529,9 @@ class BaseArrayManager(ABC):
     # unchanged, update_from_solver skips rebuilding the size objects.
     _size_sig: object = field(default=None, init=False)
     # Host buffers loaned to a result object: (weakref to the owner,
-    # label -> array, label -> memory type). Once the owner and all
-    # caller views of a buffer are collected, cubie returns the buffer
-    # to its slot. Otherwise the next transfer allocates fresh backing.
+    # label -> array, label -> memory type). If the owner is collected
+    # before the next solve the buffers return to their slots;
+    # otherwise the next transfer builds fresh backing.
     _loan: Optional[tuple] = field(
         default=None, init=False, eq=False, repr=False
     )
@@ -953,11 +942,11 @@ class BaseArrayManager(ABC):
 
         Cubie tracks ``owner`` (typically a
         :class:`~cubie.batchsolving.solveresult.SolveResult`) with a
-        weak reference so its arrays stay intact while you keep
-        ``owner`` or any view of those arrays. Once ``owner`` has been
-        garbage collected, cubie reclaims unreferenced buffers on the
-        next solve and allocates fresh backing for any buffer you still
-        hold.
+        weak reference so its arrays stay intact for as long as you
+        keep ``owner``. If ``owner`` has been garbage collected before
+        the next solve, cubie reclaims and reuses those buffers;
+        otherwise cubie allocates fresh host buffers for the next
+        solve.
 
         Parameters
         ----------
@@ -974,14 +963,13 @@ class BaseArrayManager(ABC):
         self._loan = (weakref_ref(owner), arrays, types)
 
     def reclaim_or_release_loan(self) -> None:
-        """Reclaim loaned host buffers that have no live references.
+        """Reclaim loaned host buffers if ``owner`` was collected.
 
         When the loan owner is still alive, cubie drops the loan record
         so the owner keeps its arrays exclusively, and cubie allocates
-        fresh host buffers on the next transfer. Once the owner has
-        been garbage collected, cubie returns each unreferenced buffer
-        to its host slot for reuse and leaves any buffer you still
-        reference with your array or view.
+        fresh host buffers on the next transfer. When the owner has
+        been garbage collected, cubie returns the buffers to their host
+        slots for reuse, except a spill buffer the owner closed.
         """
         if self._loan is None:
             return
@@ -989,14 +977,9 @@ class BaseArrayManager(ABC):
         self._loan = None
         if owner_ref() is not None:
             return
-        probe = object()
-        sole_refcount = getrefcount(probe)
-        for label in list(arrays):
-            array = arrays.pop(label)
-            if array is None or getrefcount(array) > sole_refcount:
-                continue
-            cleanup = getattr(array, "_cubie_spill_cleanup", None)
-            if cleanup is not None and not cleanup.alive:
+        released = self._memory_manager.host_array_released
+        for label, array in arrays.items():
+            if released(array):
                 continue
             managed = self.host.get_managed_array(label)
             managed.array = array
@@ -1105,16 +1088,9 @@ class BaseArrayManager(ABC):
             owner_ref, arrays, _ = self._loan
             self._loan = None
             if owner_ref() is None:
-                probe = object()
-                sole_refcount = getrefcount(probe)
-                # Release only buffers that have no surviving view.
-                for label in list(arrays):
-                    array = arrays.pop(label)
-                    if (
-                        array is not None
-                        and getrefcount(array) <= sole_refcount
-                    ):
-                        self._memory_manager.release_host_array(array)
+                # No owner survives to use or release these buffers.
+                for array in arrays.values():
+                    self._memory_manager.release_host_array(array)
         for _, managed in self.host.iter_managed_arrays():
             if managed.array is not None:
                 self._memory_manager.release_host_array(managed.array)
@@ -1164,3 +1140,4 @@ class BaseArrayManager(ABC):
         self._memory_manager.from_device(
             self, from_arrays, to_arrays, stream=stream
         )
+

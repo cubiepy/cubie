@@ -1,5 +1,4 @@
 from pathlib import Path
-import weakref
 
 import numpy as np
 import pandas as pd
@@ -48,6 +47,8 @@ def test_dropped_result_buffers_are_reused(
     solver_mutable, batch_input_arrays, driver_settings
 ):
     """A collected result's buffers return to the solver for reuse."""
+    import weakref
+
     y0, params = batch_input_arrays
     solve_kwargs = dict(drivers=driver_settings, duration=0.1)
 
@@ -57,40 +58,6 @@ def test_dropped_result_buffers_are_reused(
     second = solver_mutable.solve(y0, params, **solve_kwargs)
     assert second.state is buffer_ref()
     second.close()
-
-
-def test_dropped_result_preserves_live_extracted_arrays_and_views(
-    solver_mutable, batch_input_arrays, driver_settings
-):
-    """Keep live arrays and views intact after the result is dropped."""
-    y0, params = batch_input_arrays
-    solve_kwargs = dict(drivers=driver_settings, duration=0.1)
-
-    # Extract .state directly while dropping the SolveResult instance.
-    extracted_state = solver_mutable.solve(y0, params, **solve_kwargs).state
-    expected_state = extracted_state.copy()
-
-    shifted_y0 = y0 + np.float32(1.0)
-    second = solver_mutable.solve(shifted_y0, params, **solve_kwargs)
-    assert second.state is not extracted_state
-    assert not np.array_equal(second.state, expected_state)
-    np.testing.assert_array_equal(extracted_state, expected_state)
-    second.close()
-
-    # Extract a strided slice view while dropping the SolveResult.
-    state_slice = solver_mutable.solve(
-        y0, params, **solve_kwargs
-    ).state[:, 0, :]
-    expected_slice = state_slice.copy()
-    status_ref = weakref.ref(
-        solver_mutable.kernel.output_arrays._loan[1]["status_codes"]
-    )
-
-    third = solver_mutable.solve(shifted_y0, params, **solve_kwargs)
-    # Keep held views intact while returning unreferenced slots.
-    assert third.status_codes is status_ref()
-    np.testing.assert_array_equal(state_slice, expected_slice)
-    third.close()
 
 
 def test_spill_result_context_releases_shared_mapping():

@@ -585,17 +585,17 @@ class Solver(DerivedValues):
         initial_values
             Initial state values for each integration run. Accepts
             dictionaries mapping state names to values for grid
-            construction, or pre-built arrays in ``(n_states, n_runs)``
-            format for fast-path execution. Cubie uses device arrays
-            (CuPy or Numba) in place without host-to-device transfer,
-            and they must already match the system precision. ``None``
+            construction, or pre-built arrays in (n_states, n_runs)
+            format for fast-path execution. Device arrays (CuPy or
+            Numba) are used in place with no host-to-device transfer;
+            they must already match the system precision. ``None``
             starts every run from the system's default initial values.
         parameters
             Parameter values for each run, as a dict mapping parameter
             names to values or as an array with one row per parameter
             or one row per swept parameter (in alphabetical order by
             name). Cubie uses the default of every parameter you leave
-            out and compiles in each parameter given one value. See
+            out and compiles in each parameter given one value; see
             ``fix_constant_parameters``. When sweeping one parameter,
             you can pass its values as a 1D array.
         drivers
@@ -608,22 +608,21 @@ class Solver(DerivedValues):
         t0
             Initial integration time. Default ``0.0``.
         blocksize
-            CUDA block size for this launch, or ``None`` to let cubie
-            choose.
+            CUDA block size for this launch; ``None`` lets the solver
+            pick.
         grid_type
             Grid strategy for dict inputs: ``"combinatorial"``
             (default) solves every combination of values, while
             ``"verbatim"`` pairs them run for run.
         nan_error_trajectories
             When ``True`` (default), cubie overwrites runs with nonzero
-            status codes with NaN. When ``False``, cubie returns all
-            trajectories unchanged. Cubie ignores this option when
-            ``on_device=True``.
+            status codes with NaN. When ``False``, all trajectories are
+            returned unchanged. Ignored when ``on_device=True``.
         on_device
             When ``True``, cubie skips the device-to-host copy of the
             output arrays and returns a :class:`DeviceSolveResult`
             holding the solver's device output buffers plus the CUDA
-            stream the solve ran on. See Notes. Default ``False``.
+            stream the solve ran on; see Notes. Default ``False``.
         fix_constant_parameters
             When ``True`` (default), cubie compiles parameters that
             stay constant across a batch directly into the GPU code so
@@ -632,45 +631,42 @@ class Solver(DerivedValues):
         **kwargs
             Additional options forwarded to :meth:`update`. See
             :doc:`/user_guide/using_the_solver/configuration` for all
-            options. If you pass a system parameter as a keyword
-            argument, cubie raises ``KeyError``. Pass system parameters
-            in ``parameters`` instead.
+            options. Any system parameters passed as keyword arguments
+            raise ``KeyError``; you should pass them in ``parameters``
+            instead.
 
         Returns
         -------
         SolveResult or DeviceSolveResult
-            ``SolveResult`` owning the solve's host output buffers
-            without copying. Cubie keeps each buffer intact while you
-            hold the result or any array or view extracted from it, and
-            reuses unreferenced buffers on its next run. ``as_numpy``,
+            ``SolveResult`` owning the solve's host output buffers —
+            nothing is copied. You must keep it alive while its data is
+            needed: once it is garbage collected, cubie reuses the
+            buffers on its next run. ``as_numpy``,
             ``as_numpy_per_summary``, and ``as_pandas`` build RAM
-            copies on demand, and cubie releases the spill files of
-            disk-backed results on ``close()`` or context exit. Cubie
-            returns a ``DeviceSolveResult`` when ``on_device`` is
-            ``True``.
+            representations on demand; disk-backed results release
+            their spill files on ``close()`` or context exit.
+            ``DeviceSolveResult`` when ``on_device`` is ``True``.
 
         Notes
         -----
-        Cubie handles inputs according to their type:
+        Input type detection determines the processing path:
 
-        - For dictionary inputs, cubie builds a grid via
-          :class:`BatchInputHandler`.
-        - For pre-built NumPy arrays with matching shapes, cubie skips
-          grid construction.
-        - For device arrays, cubie uses them in place without grid
-          construction or host-to-device transfer.
-        - With :attr:`device_initial_values` and
-          :attr:`device_parameters`, cubie re-runs the previous solve's
-          inputs without uploading new data.
+        - Dictionary inputs trigger grid construction via
+          :class:`BatchInputHandler`
+        - Pre-built numpy arrays with correct shapes skip grid
+          construction for improved performance
+        - Device arrays are used in place: no grid construction and
+          no host-to-device transfer
+        - :attr:`device_initial_values`/:attr:`device_parameters`
+          re-run the previous solve's inputs with nothing uploaded
 
-        When GPU memory is insufficient for the full batch, cubie
-        splits arrays along the run axis automatically.
+        When GPU memory is insufficient for the full batch, arrays are
+        automatically chunked along the run axis.
 
-        When ``on_device=True``, cubie returns without synchronizing.
-        You can read the buffer contents once you synchronize the
-        returned stream, and the next ``solve()`` on this solver
-        overwrites them. If the batch requires chunking, cubie raises
-        ``ValueError``.
+        ``on_device=True`` returns without synchronizing: buffer
+        contents are valid once the returned stream is synchronized,
+        and the next ``solve()`` on this solver overwrites them. A
+        chunked run raises ``ValueError``.
         """
         if drivers is not None:
             kwargs["drivers"] = drivers

@@ -1625,6 +1625,11 @@ class MemoryManager:
             raise OSError(f"Could not remove spill file '{path}'") from error
         cleanup.detach()
 
+    def host_array_released(self, array: ndarray) -> bool:
+        """Return whether ``array`` is a spill array already released."""
+        cleanup = getattr(array, "_cubie_spill_cleanup", None)
+        return cleanup is not None and not cleanup.alive
+
     def get_available_memory(self, group: str) -> int:
         """
         Get available memory for an entire stream group.

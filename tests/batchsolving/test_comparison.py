@@ -1,7 +1,6 @@
 """Tests for the shared candidate comparison runner."""
 
 import gc
-import weakref
 
 import numpy as np
 import pytest
@@ -271,7 +270,7 @@ def test_device_only_solve_keeps_a_dead_result_loan_for_the_next_host_solve(
     )
     outputs = solver.kernel.output_arrays
     dropped = solver.solve(inits, params, **kwargs)
-    loaned_state = weakref.ref(dropped.state)
+    loaned_state = dropped.state
     expected = np.array(dropped.time_domain_array)
     del dropped
     gc.collect()
@@ -280,7 +279,7 @@ def test_device_only_solve_keeps_a_dead_result_loan_for_the_next_host_solve(
     for _, slot in outputs.host.iter_managed_arrays():
         assert slot.array is None
     second = solver.solve(inits, params, **kwargs)
-    assert second.state is loaned_state()
+    assert second.state is loaned_state
     np.testing.assert_array_equal(second.time_domain_array, expected)
 
 

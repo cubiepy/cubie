@@ -1,13 +1,12 @@
 """Solver resource cleanup tests."""
 
 import gc
-import weakref
 
 import numpy as np
 import pytest
 
 from cubie.batchsolving.solver import solve_ivp
-from cubie._cudasim_extensions import cuda, cuda_driver
+from cubie._cudasim_extensions import cuda
 from tests._utils import _build_solver_instance
 
 
@@ -297,124 +296,3 @@ def test_repeated_solvers_do_not_grow_registry(
     # final drain covers the last solver.
     manager._purge_dead_instances()
     assert len(manager.registry) <= baseline
-
-
-def _pool_memory_bytes():
-    """Return ``(used, reserved)`` bytes in the default memory pool.
-
-    Returns
-    -------
-    tuple[int, int]
-        Used and reserved byte counts of the current device pool.
-    """
-    attribute = cuda_driver.CUmemPool_attribute
-    device = cuda.get_current_device().id
-    pool = cuda_driver.cuDeviceGetDefaultMemPool(
-        cuda_driver.CUdevice(device)
-    )[1]
-    used = int(
-        cuda_driver.cuMemPoolGetAttribute(
-            pool, attribute.CU_MEMPOOL_ATTR_USED_MEM_CURRENT
-        )[1]
-    )
-    reserved = int(
-        cuda_driver.cuMemPoolGetAttribute(
-            pool, attribute.CU_MEMPOOL_ATTR_RESERVED_MEM_CURRENT
-        )[1]
-    )
-    return used, reserved
-
-
-@pytest.mark.nocudasim
-def test_close_releases_device_memory_after_cold_compile(
-    system,
-    solver_settings,
-    driver_settings,
-    batch_input_arrays,
-    thread_mem_manager,
-    tmp_path,
-):
-    """Close frees device memory immediately after a cold compile."""
-    manager = thread_mem_manager
-    gc.collect()
-    manager._purge_dead_instances()
-    manager.release_idle_memory(keep_recent=False)
-    baseline_used, _ = _pool_memory_bytes()
-
-    cold_settings = {
-        **solver_settings,
-        "stream_group": "cold_compile_close",
-        "cache_dir": tmp_path / "cold_solve_cache",
-    }
-    solver = _build_solver_instance(
-        system=system,
-        solver_settings=cold_settings,
-        driver_settings=driver_settings,
-        memory_manager=manager,
-    )
-    assert not solver.kernel.kernel_is_cached()
-
-    y0, params = batch_input_arrays
-    result = solver.solve(
-        y0, params, drivers=driver_settings, duration=0.1
-    )
-    state_gpu_ref = weakref.ref(
-        solver.kernel.output_arrays.device_state.gpu_data
-    )
-    inits_gpu_ref = weakref.ref(
-        solver.kernel.input_arrays.device_initial_values.gpu_data
-    )
-    used_during_solve, _ = _pool_memory_bytes()
-    assert used_during_solve > baseline_used
-    del result
-
-    solver.close()
-
-    assert state_gpu_ref() is None
-    assert inits_gpu_ref() is None
-    used_after_close, reserved_after_close = _pool_memory_bytes()
-    assert used_after_close == baseline_used
-    if baseline_used == 0:
-        assert reserved_after_close == 0
-
-
-@pytest.mark.nocudasim
-def test_close_releases_pool_after_cold_compile_only(
-    system,
-    solver_settings,
-    driver_settings,
-    batch_input_arrays,
-    thread_mem_manager,
-    tmp_path,
-):
-    """Close returns specialization pool memory after compile alone."""
-    manager = thread_mem_manager
-    gc.collect()
-    manager._purge_dead_instances()
-    manager.release_idle_memory(keep_recent=False)
-    baseline_used, _ = _pool_memory_bytes()
-
-    cold_settings = {
-        **solver_settings,
-        "stream_group": "cold_compile_only_close",
-        "cache_dir": tmp_path / "cold_compile_only_cache",
-    }
-    solver = _build_solver_instance(
-        system=system,
-        solver_settings=cold_settings,
-        driver_settings=driver_settings,
-        memory_manager=manager,
-    )
-    _, params = batch_input_arrays
-    solver.compile(parameters=params)
-    spec_gpu_ref = weakref.ref(
-        solver.kernel._specialization_cache[1][0].gpu_data
-    )
-
-    solver.close()
-
-    assert spec_gpu_ref() is None
-    used_after_close, reserved_after_close = _pool_memory_bytes()
-    assert used_after_close == baseline_used
-    if baseline_used == 0:
-        assert reserved_after_close == 0
