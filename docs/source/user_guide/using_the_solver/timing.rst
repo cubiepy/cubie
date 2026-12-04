@@ -223,9 +223,9 @@ sliding windows:
    variables and updates each metric.
 2. Every ``summarise_every`` time units, cubie finalises the metrics for
    the completed window, writes the results, and resets each window's
-   statistics. Derivative and peak metrics keep the last one or two
-   samples across the boundary so finite differences and peak checks stay
-   continuous between windows.
+   statistics. For derivative and peak metrics, cubie keeps the last one
+   or two samples across the boundary so finite differences and peak
+   checks stay continuous between windows.
 
 .. code-block:: text
 

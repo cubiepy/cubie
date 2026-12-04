@@ -1,16 +1,17 @@
-"""Configuration container for CUDA-based integration loops.
+"""Configuration container for CUDA integration loops.
 
 Published Classes
 -----------------
 :class:`ODELoopConfig`
-    Attrs container holding system sizes, buffer locations, output compile
-    flags, timing intervals, and device function references required to
-    compile an :class:`~cubie.integrators.loops.ode_loop.IVPLoop`.
+    Frozen configuration holding system sizes, buffer locations, output
+    flags, timing intervals, and device function references for
+    compiling an :class:`~cubie.integrators.loops.ode_loop.IVPLoop`.
 
     >>> from numpy import float32
     >>> from cubie.outputhandling.output_config import OutputCompileFlags
     >>> config = ODELoopConfig(
-    ...     precision=float32, n_states=4,
+    ...     precision=float32,
+    ...     n_states=4,
     ...     compile_flags=OutputCompileFlags(),
     ... )
     >>> config.n_states
@@ -19,11 +20,11 @@ Published Classes
 See Also
 --------
 :class:`~cubie.integrators.loops.ode_loop.IVPLoop`
-    Loop factory that consumes this configuration.
+    Loop factory that builds from this configuration.
 :class:`~cubie.CUDAFactory.CUDAFactoryConfig`
-    Parent configuration class providing precision and hashing.
+    Base configuration class providing precision and hashing.
 :class:`~cubie.outputhandling.output_config.OutputCompileFlags`
-    Compile flags governing save and summary cadence.
+    Compile flags selecting which outputs cubie records.
 """
 
 from typing import Callable, Optional
@@ -42,7 +43,12 @@ from cubie.outputhandling.output_config import OutputCompileFlags
 
 @frozen
 class ODELoopConfig(CUDAFactoryConfig):
-    """Compile-critical settings for an integrator loop.
+    """Compile-critical settings for a CUDA integration loop.
+
+    Hold the system dimensions, per-buffer memory locations, output
+    flags, save and summary intervals, and compiled device callbacks
+    that :class:`~cubie.integrators.loops.ode_loop.IVPLoop` uses to
+    build a trajectory loop.
 
     Parameters
     ----------
@@ -55,64 +61,74 @@ class ODELoopConfig(CUDAFactoryConfig):
     n_observables
         Number of observable variables.
     n_error
-        Number of error elements (typically equals ``n_states`` for
+        Number of error elements (typically equal to ``n_states`` for
         adaptive methods).
     n_counters
-        Number of counter elements.
+        Number of iteration counter elements per save row.
     state_summaries_buffer_height
-        Height of state summary buffer.
+        Number of elements in the per-thread state summary buffer.
     observable_summaries_buffer_height
-        Height of observable summary buffer.
+        Number of elements in the per-thread observable summary buffer.
     compile_flags
-        Output configuration governing save and summary cadence.
+        Output flags selecting which time-domain and summary arrays
+        cubie writes.
     save_every
-        Save interval; ``None`` saves the final state only.
+        Simulation-time interval between regular snapshot saves, or
+        ``None`` when regular saving is disabled.
     summarise_every
-        Summary window; ``None`` writes one summary at the end of the run.
+        Length of each regular summary window in simulation time units,
+        or ``None`` when cubie writes one summary at the end of the run.
     sample_summaries_every
-        Interval between summary metric updates.
+        Simulation-time interval between summary samples.
     save_last
-        When ``True``, the loop saves the final state regardless of
-        ``save_every`` alignment.
+        When ``True``, cubie saves the final state at the end of the
+        run regardless of ``save_every`` alignment.
     save_regularly
-        When ``True``, state saves occur at ``save_every`` intervals.
+        When ``True``, cubie saves snapshots at ``save_every``
+        intervals.
     summarise_last
-        When ``True``, one summary is written at the end of the run.
+        When ``True``, cubie writes one summary at the end of the run.
     summarise_regularly
-        When ``True``, a summary is written every ``summarise_every``.
+        When ``True``, cubie writes a summary at the end of each
+        ``summarise_every`` window.
     save_state_fn
-        Device function that records state and observable snapshots.
+        Device function that writes state, observable, and counter
+        snapshots.
     update_summaries_fn
-        Device function that accumulates summary statistics.
+        Device function that updates running summary buffers from one
+        sample.
     save_summaries_fn
-        Device function that writes summary statistics to output buffers.
+        Device function that finalises summary buffers into output
+        arrays and resets them for the next window.
     step_controller_fn
-        Device function that updates the timestep and acceptance flag.
+        Device function that evaluates step acceptance and selects the
+        next step size.
     step_fn
-        Device function that advances the solution by one tentative step.
+        Device function that advances the system by one candidate step.
     drivers_fn
-        Device function that evaluates driver signals for a given time.
+        Device function that evaluates driver signals at a given time.
     observables_fn
-        Device function that evaluates observables for the current state.
+        Device function that computes observables from the state,
+        parameters, drivers, and time.
     initialise_state_fn
-        Device function correcting the state at ``t0`` to a
-        consistent DAE starting point; a no-op on non-DAE
-        configurations.
+        Device function that solves for consistent DAE initial states
+        at ``t0``; a no-op returning ``0`` for non-DAE systems.
     starting_step_fn
-        Device function returning each run's starting step, or
-        ``None`` to start every run at ``dt``.
+        Device function that estimates each run's starting step size,
+        or ``None`` to start every run from ``dt``.
     dt
-        Initial timestep prior to controller feedback, or ``None`` when
+        Initial step size before controller updates, or ``None`` when
         ``starting_step_fn`` estimates it.
     is_adaptive
-        Whether the loop operates with an adaptive controller.
+        When ``True``, cubie runs the loop with an adaptive step
+        controller; when ``False``, cubie steps at a fixed size.
     state_location, proposed_state_location, parameters_location, \
     drivers_location, proposed_drivers_location, observables_location, \
     proposed_observables_location, error_location, counters_location, \
     state_summary_location, observable_summary_location, dt_location, \
     accept_step_location, proposed_counters_location
-        Memory location for the corresponding buffer (``'local'`` or
-        ``'shared'``).
+        Memory location (``"local"`` or ``"shared"``) for each loop
+        buffer.
     """
 
     # System size parameters
@@ -228,23 +244,26 @@ class ODELoopConfig(CUDAFactoryConfig):
 
     @property
     def samples_per_summary(self):
-        """Return the number of update samples per summary interval.
+        """Return the number of samples in each regular summary window.
 
-        When both ``summarise_every`` and ``sample_summaries_every`` are
-        set, the ratio must be close to an integer.  A small deviation
-        (≤ 0.01) is accepted with a warning; larger deviations raise
-        ``ValueError``.
+        When ``summarise_regularly`` is ``True``, cubie divides
+        ``summarise_every`` by ``sample_summaries_every`` and rounds to
+        the nearest integer. If the ratio differs from that integer by
+        at most ``0.01``, cubie emits a warning when the product differs
+        from ``summarise_every`` and returns the rounded count; for
+        larger deviations, cubie raises ``ValueError``.
 
         Returns
         -------
         int
-            Number of samples per summary, or ``0`` without a window.
+            Number of samples per summary window, or ``0`` when
+            ``summarise_regularly`` is ``False``.
 
         Raises
         ------
         ValueError
-            If ``summarise_every`` is not an integer multiple of
-            ``sample_summaries_every``.
+            If ``summarise_every`` is not within ``0.01`` samples of an
+            integer multiple of ``sample_summaries_every``.
         """
         summarise_every = self.summarise_every
         sample_summaries_every = self.sample_summaries_every
@@ -280,28 +299,28 @@ class ODELoopConfig(CUDAFactoryConfig):
 
     @property
     def save_every(self) -> Optional[float]:
-        """Return the output save interval, or None if not configured."""
+        """Return the save interval in run precision, or ``None``."""
         if self._save_every is None:
             return None
         return self.precision(self._save_every)
 
     @property
     def summarise_every(self) -> Optional[float]:
-        """Return the summary interval, or None if not configured."""
+        """Return the summary window in run precision, or ``None``."""
         if self._summarise_every is None:
             return None
         return self.precision(self._summarise_every)
 
     @property
     def sample_summaries_every(self) -> Optional[float]:
-        """Return the summary sampling interval, or None if not configured."""
+        """Return the summary sample interval, or ``None``."""
         if self._sample_summaries_every is None:
             return None
         return self.precision(self._sample_summaries_every)
 
     @property
     def dt(self) -> Optional[float]:
-        """Return the initial timestep, or ``None`` when not given."""
+        """Return the initial step size, or ``None``."""
         if self._dt is None:
             return None
         return self.precision(self._dt)

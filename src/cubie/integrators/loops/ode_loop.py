@@ -1,18 +1,21 @@
-"""Outer integration loop factory for CUDA-based ODE solvers.
+"""Integration loop factory for single-trajectory CUDA runs.
 
 Published Classes
 -----------------
 :class:`IVPLoopCache`
-    Attrs cache container for the compiled loop device function.
+    Cache container holding the compiled loop device function.
 
 :class:`IVPLoop`
-    CUDAFactory that registers loop buffers and compiles a CUDA device
-    function coordinating step, controller, save, and summary callbacks.
+    :class:`~cubie.CUDAFactory.CUDAFactory` that registers loop buffers
+    and compiles the per-thread CUDA device function coordinating step,
+    controller, initialisation, starting-step, save, and summary
+    callbacks.
 
     >>> from numpy import float32
     >>> from cubie.outputhandling.output_config import OutputCompileFlags
     >>> loop = IVPLoop(
-    ...     precision=float32, n_states=4,
+    ...     precision=float32,
+    ...     n_states=4,
     ...     compile_flags=OutputCompileFlags(),
     ... )
     >>> loop.save_every is None
@@ -21,15 +24,15 @@ Published Classes
 Constants
 ---------
 :data:`ALL_LOOP_SETTINGS`
-    Set of recognised loop configuration parameter names accepted by
-    :class:`IVPLoop` and forwarded through ``**kwargs``.
+    Set of recognised loop setting names accepted by :class:`IVPLoop`
+    and forwarded through ``**kwargs``.
 
 See Also
 --------
 :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-    Configuration container consumed by this factory.
+    Configuration container used by this factory.
 :class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`
-    Parent coordinator that owns and configures the loop.
+    Parent factory that wires and configures the loop.
 :class:`~cubie.CUDAFactory.CUDAFactory`
     Base factory class providing compilation and caching.
 """
@@ -58,12 +61,12 @@ from cubie.outputhandling import OutputCompileFlags
 
 @define
 class IVPLoopCache(CUDADispatcherCache):
-    """Cache for IVP loop device function.
+    """Cache container holding a compiled integration loop function.
 
     Attributes
     ----------
     loop_fn
-        Compiled CUDA device function that executes the integration loop.
+        Compiled CUDA device function that runs one trajectory.
     """
 
     loop_fn: Callable = field()
@@ -94,12 +97,14 @@ ALL_LOOP_SETTINGS = {
     "accept_step_location",
     "proposed_counters_location",
 } | ALL_UNROLL_PARAMETERS | ALL_JIT_PARAMETERS
-"""Compile-critical loop configuration parameters accepted by
-:class:`IVPLoop`.
+"""Compile-critical loop setting names accepted by :class:`IVPLoop`.
 
-These parameters can be passed as keyword arguments to :class:`IVPLoop`
-or to :meth:`IVPLoop.update`.  Parent components use this set to filter
-``**kwargs`` before forwarding.
+You can pass these setting names as keyword arguments to
+:class:`IVPLoop` or :meth:`IVPLoop.update`. Parent factories filter
+forwarded keyword arguments against this set. In addition to the
+loop-specific parameters below, this set includes all unroll settings
+from :data:`~cubie.CUDAFactory.ALL_UNROLL_PARAMETERS` and JIT compiler
+flags from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.
 
 .. list-table:: Parameter Summary
    :header-rows: 1
@@ -109,7 +114,7 @@ or to :meth:`IVPLoop.update`.  Parent components use this set to filter
      - Description
    * - ``save_every``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Interval between accepted state saves.
+     - Interval between regularly saved state snapshots.
    * - ``summarise_every``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
      - Summary window length; ``None`` writes one summary at the end.
@@ -118,39 +123,45 @@ or to :meth:`IVPLoop.update`.  Parent components use this set to filter
      - Interval between summary samples.
    * - ``dt``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Initial timestep.
+     - Initial step size.
    * - ``is_adaptive``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Whether the loop uses adaptive stepping.
+     - Whether cubie runs the loop with an adaptive step controller.
    * - ``save_last``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
      - Save the final state regardless of interval alignment.
    * - ``save_regularly``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Enable periodic state saving.
+     - Save snapshots at ``save_every`` intervals.
    * - ``summarise_last``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
      - Write one summary at the end of the run.
    * - ``summarise_regularly``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Write a summary at every ``summarise_every`` window.
+     - Write a summary at the end of each ``summarise_every`` window.
    * - ``state_location`` … ``proposed_counters_location``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Memory location (``'local'`` or ``'shared'``) for each buffer.
+     - Memory location (``"local"`` or ``"shared"``) for each buffer.
 """
 
 
 class IVPLoop(CUDAFactory):
-    """Factory for CUDA device loops that advance an IVP integration.
+    """Factory for the CUDA device loop that integrates one trajectory.
+
+    Register the loop's working buffers and compile a CUDA device
+    function that initialises the state, steps through time with the
+    configured algorithm and controller, and writes scheduled state
+    snapshots and summary metrics.
 
     Parameters
     ----------
     precision
-        Precision used for state and observable updates.
+        Floating-point precision used for state and observable updates.
     n_states
         Number of state variables.
     compile_flags
-        Output configuration that drives save and summary behaviour.
+        Output flags selecting which time-domain and summary arrays
+        cubie writes.
     n_parameters
         Number of parameters.
     n_drivers
@@ -158,45 +169,51 @@ class IVPLoop(CUDAFactory):
     n_observables
         Number of observable variables.
     n_error
-        Number of error elements (typically equals n_states for adaptive).
+        Number of error elements (typically equal to ``n_states`` for
+        adaptive methods).
     n_counters
-        Number of counter elements.
+        Number of iteration counter elements per save row.
     state_summaries_buffer_height
-        Height of state summary buffer.
+        Number of elements in the per-thread state summary buffer.
     observable_summaries_buffer_height
-        Height of observable summary buffer.
+        Number of elements in the per-thread observable summary buffer.
     save_every
-        Interval between accepted saves; ``None`` saves the final state
-        only.
+        Simulation-time interval between regular snapshot saves, or
+        ``None`` when regular saving is disabled.
     summarise_every
-        Interval between summary saves; ``None`` summarises once at the
-        end of the run.
+        Length of each regular summary window in simulation time units,
+        or ``None`` when cubie writes one summary at the end of the run.
     sample_summaries_every
-        Interval between summary metric updates. Must be an integer divisor
-        of ``summarise_every``.
+        Simulation-time interval between summary samples. When
+        ``summarise_regularly`` is enabled, ``summarise_every`` must be
+        an integer multiple of this interval.
     save_state_fn
-        Device function that writes state and observable snapshots.
+        Device function that writes state, observable, and counter
+        snapshots.
     update_summaries_fn
-        Device function that accumulates summary statistics.
+        Device function that updates running summary buffers from one
+        sample.
     save_summaries_fn
-        Device function that commits summary statistics to output buffers.
+        Device function that finalises summary buffers into output
+        arrays and resets them for the next window.
     step_controller_fn
-        Device function that updates the timestep and accept flag.
+        Device function that evaluates step acceptance and selects the
+        next step size.
     step_fn
-        Device function that advances the solution by one tentative step.
+        Device function that advances the system by one candidate step.
     drivers_fn
-        Device function that evaluates drivers for a given time.
+        Device function that evaluates driver signals at a given time.
     observables_fn
-        Device function that computes observables for proposed states.
+        Device function that computes observables from the state,
+        parameters, drivers, and time.
     **kwargs
-        Optional parameters passed to ODELoopConfig. Available parameters
-        include dt, is_adaptive, and buffer location
-        parameters (state_location, proposed_state_location,
-        parameters_location, drivers_location, proposed_drivers_location,
-        observables_location, proposed_observables_location, error_location,
-        counters_location, state_summary_location,
-        observable_summary_location, dt_location, accept_step_location).
-        None values are ignored.
+        Optional fields accepted by
+        :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
+        (such as ``dt``, ``is_adaptive``, ``save_last``,
+        ``save_regularly``, ``summarise_last``,
+        ``summarise_regularly``, ``initialise_state_fn``,
+        ``starting_step_fn``, buffer ``*_location`` settings, and
+        unroll or JIT options). ``None`` values are ignored.
     """
 
     settings_keys = frozenset(ALL_LOOP_SETTINGS)
@@ -225,59 +242,7 @@ class IVPLoop(CUDAFactory):
         observables_fn: Optional[Callable] = None,
         **kwargs,
     ) -> None:
-        """Initialise the IVP loop configuration.
-
-        Parameters
-        ----------
-        precision
-            Precision used for state and observable updates.
-        n_states
-            Number of state variables.
-        compile_flags
-            Output configuration that drives save and summary behaviour.
-        n_parameters
-            Number of parameters.
-        n_drivers
-            Number of driver variables.
-        n_observables
-            Number of observable variables.
-        n_error
-            Number of error elements (typically equals n_states for adaptive).
-        n_counters
-            Number of counter elements.
-        state_summaries_buffer_height
-            Height of state summary buffer.
-        observable_summaries_buffer_height
-            Height of observable summary buffer.
-        save_every
-            Interval between accepted saves; ``None`` saves the final state
-            only.
-        summarise_every
-            Interval between summary saves; ``None`` summarises once at
-            the end of the run.
-        sample_summaries_every
-            Interval between summary metric updates. Must be an integer divisor
-            of ``summarise_every``.
-        save_state_fn
-            Device function that writes state and observable snapshots.
-        update_summaries_fn
-            Device function that accumulates summary statistics.
-        save_summaries_fn
-            Device function that commits summary statistics to output buffers.
-        step_controller_fn
-            Device function that updates the timestep and accept flag.
-        step_fn
-            Device function that advances the solution by one tentative step.
-        drivers_fn
-            Device function that evaluates drivers for a given time.
-        observables_fn
-            Device function that computes observables for proposed states.
-        **kwargs
-            Optional parameters passed to ODELoopConfig. See ODELoopConfig
-            for available parameters including dt, is_adaptive, and buffer
-            location parameters (state_location, proposed_state_location,
-            etc.). None values are ignored.
-        """
+        """Initialise the loop config and register its buffers."""
         super().__init__()
 
         config = build_config(
@@ -312,7 +277,7 @@ class IVPLoop(CUDAFactory):
         self.register_buffers()
 
     def register_buffers(self) -> None:
-        """Register buffers according to locations in compile settings."""
+        """Register the loop buffers with the buffer registry."""
         config = self.compile_settings
         n_states = config.n_states
         n_parameters = config.n_parameters
@@ -407,12 +372,12 @@ class IVPLoop(CUDAFactory):
         )
 
     def build(self) -> IVPLoopCache:
-        """Compile the CUDA device loop.
+        """Compile and return the CUDA integration loop device function.
 
         Returns
         -------
         IVPLoopCache
-            Cache containing the compiled loop device function.
+            Cache container holding the compiled loop device function.
         """
         config = self.compile_settings
 
@@ -533,43 +498,45 @@ class IVPLoop(CUDAFactory):
             save_count,
             summary_count,
         ):  # pragma: no cover - CUDA fns not marked in coverage
-            """Advance an integration using a compiled CUDA device loop.
+            """Integrate a single trajectory inside the CUDA loop.
 
-            The loop terminates when every output schedule has fired
-            its scheduled number of events, or when an irrecoverable
-            step failure or stagnation is detected.
+            Exit once every enabled output schedule reaches its target
+            count, or when an irrecoverable step failure, step-size
+            underflow, or stagnation occurs.
 
             Parameters
             ----------
             initial_states
-                1d Device array containing the initial state vector.
+                1D device array containing the initial state vector.
             parameters
-                1d Device array containing static parameters.
+                1D device array containing static parameters.
             driver_coefficients
-                3d Device array containing precomputed spline coefficients.
+                3D device array containing precomputed spline
+                coefficients.
             shared_scratch
-                1d Device array providing shared-memory work buffers.
+                1D device array providing shared-memory work buffers.
             persistent_local
-                1d Device array providing persistent local memory buffers.
+                1D device array providing persistent local-memory
+                buffers.
             state_output
-                2d Device array storing accepted state snapshots.
+                2D device array storing accepted state snapshots.
             observables_output
-                2d Device array storing accepted observable snapshots.
+                2D device array storing accepted observable snapshots.
             state_summaries_output
-                Device array storing aggregated state summaries.
+                2D device array storing finalised state summaries.
             observable_summaries_output
-                Device array storing aggregated observable summaries.
+                2D device array storing finalised observable summaries.
             iteration_counters_output
-                Device array storing iteration counter values at each save.
+                2D device array storing per-save iteration counters.
             duration
-                Total integration duration.
+                Recorded integration duration after ``settling_time``.
             settling_time
-                Lead-in time before samples are collected.
+                Lead-in duration before cubie begins recording output.
             t0
                 Initial integration time.
             save_count
-                Number of scheduled save rows, initial included
-                (:meth:`SingleIntegratorRun.save_event_count`).
+                Number of scheduled save rows, including the initial
+                save (:meth:`SingleIntegratorRun.save_event_count`).
             summary_count
                 Number of scheduled summary samples
                 (:meth:`SingleIntegratorRun.summary_sample_count`).
@@ -577,7 +544,9 @@ class IVPLoop(CUDAFactory):
             Returns
             -------
             int
-                Status code aggregating errors and iteration counts.
+                Bit-flag status word from
+                :class:`~cubie.result_codes.CUBIE_RESULT_CODES`
+                indicating success or the failure condition.
             """
             t = float64(t0)
             t_prec = narrow_time(t)
@@ -1151,28 +1120,27 @@ class IVPLoop(CUDAFactory):
 
     @property
     def save_every(self) -> Optional[float]:
-        """Return the save interval, or None if not configured."""
+        """Return the save interval in run precision, or ``None``."""
         return self.compile_settings.save_every
 
     @property
     def summarise_every(self) -> Optional[float]:
-        """Return the summary interval, or None if not configured."""
+        """Return the summary window in run precision, or ``None``."""
         return self.compile_settings.summarise_every
 
     @property
     def sample_summaries_every(self) -> Optional[float]:
-        """Return the summary sampling interval, or None if not configured."""
+        """Return the summary sample interval, or ``None``."""
         return self.compile_settings.sample_summaries_every
 
     @property
     def compile_flags(self) -> OutputCompileFlags:
-        """Return the output compile flags associated with the loop."""
-
+        """Return the output compile flags for the loop."""
         return self.compile_settings.compile_flags
 
     @property
     def device_function(self):
-        """Return the compiled CUDA loop function.
+        """Return the compiled CUDA integration loop device function.
 
         Returns
         -------
@@ -1183,56 +1151,47 @@ class IVPLoop(CUDAFactory):
 
     @property
     def save_state_fn(self) -> Optional[Callable]:
-        """Return the cached state saving device function."""
-
+        """Return the configured state-saving device function."""
         return self.compile_settings.save_state_fn
 
     @property
     def update_summaries_fn(self) -> Optional[Callable]:
-        """Return the cached summary update device function."""
-
+        """Return the configured summary-update device function."""
         return self.compile_settings.update_summaries_fn
 
     @property
     def save_summaries_fn(self) -> Optional[Callable]:
-        """Return the cached summary saving device function."""
-
+        """Return the configured summary-saving device function."""
         return self.compile_settings.save_summaries_fn
 
     @property
     def step_controller_fn(self) -> Optional[Callable]:
-        """Return the device function implementing step control."""
-
+        """Return the configured step-controller device function."""
         return self.compile_settings.step_controller_fn
 
     @property
     def step_fn(self) -> Optional[Callable]:
-        """Return the algorithm step device function used by the loop."""
-
+        """Return the configured algorithm step device function."""
         return self.compile_settings.step_fn
 
     @property
     def drivers_fn(self) -> Optional[Callable]:
-        """Return the driver evaluation device function used by the loop."""
-
+        """Return the configured driver-evaluation device function."""
         return self.compile_settings.drivers_fn
 
     @property
     def observables_fn(self) -> Optional[Callable]:
-        """Return the observables device function used by the loop."""
-
+        """Return the configured observables device function."""
         return self.compile_settings.observables_fn
 
     @property
     def dt(self) -> Optional[float]:
-        """Return the initial step size provided to the loop."""
-
+        """Return the initial step size, or ``None``."""
         return self.compile_settings.dt
 
     @property
     def is_adaptive(self) -> Optional[bool]:
-        """Return whether the loop operates in adaptive mode."""
-
+        """Return whether cubie runs the loop in adaptive mode."""
         return self.compile_settings.is_adaptive
 
     def _update(self, updates: dict[str, object], silent: bool) -> Set[str]:
