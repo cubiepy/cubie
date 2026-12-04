@@ -318,10 +318,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">merge_kwargs_into_settings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.buffer_registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">buffer_registry</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.integrators.IntegratorRunSettings</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegratorRunSettings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.integrators.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">algorithm_facts</span><span class="p">,</span>
-    <span class="n">get_algorithm_step</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.integrators.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_algorithm_step</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.integrators.algorithms.base_algorithm_step</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">BaseAlgorithmStep</span><span class="p">,</span>
 <span class="p">)</span>
@@ -460,15 +457,7 @@
         <span class="p">)</span>
 
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
-        <span class="n">step_config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step</span><span class="o">.</span><span class="n">compile_settings</span>
-        <span class="n">updates</span><span class="p">[</span><span class="s2">"tableau"</span><span class="p">]</span> <span class="o">=</span> <span class="n">algorithm_facts</span><span class="p">(</span>
-            <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">tableau</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">tableau</span>
-        <span class="k">if</span> <span class="p">(</span>
-            <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step_algorithm</span>
-            <span class="ow">or</span> <span class="n">updates</span><span class="p">[</span><span class="s2">"tableau"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">step_config</span><span class="o">.</span><span class="n">tableau</span>
-            <span class="ow">or</span> <span class="n">system</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">states</span> <span class="o">!=</span> <span class="n">step_config</span><span class="o">.</span><span class="n">n_states</span>
-        <span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_step_selection</span><span class="p">()</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_built_selection</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_swap_step</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span>
         <span class="n">recognised</span> <span class="o">|=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
             <span class="p">{</span><span class="o">**</span><span class="n">updates</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_step_inputs</span><span class="p">()},</span> <span class="n">silent</span><span class="o">=</span><span class="kc">True</span>
@@ -506,19 +495,29 @@
     <span class="c1"># ------------------------------------------------------------------</span>
     <span class="c1"># Children</span>
     <span class="c1"># ------------------------------------------------------------------</span>
+<div class="viewcode-block" id="SingleIntegratorRunCore._step_selection">
+<a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore._step_selection">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_step_selection</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the settings that decide which step object is built."""</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">tableau</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_system</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">states</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="SingleIntegratorRunCore._new_step">
 <a class="viewcode-back" href="../../../API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore._new_step">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_new_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">BaseAlgorithmStep</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Build the algorithm step named in the compile settings."""</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="n">step_settings</span> <span class="o">=</span> <span class="p">{</span>
             <span class="o">**</span><span class="n">settings</span><span class="p">,</span>
             <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_step_inputs</span><span class="p">(),</span>
-            <span class="s2">"algorithm"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span>
+            <span class="s2">"algorithm"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span>
+            <span class="s2">"tableau"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">tableau</span><span class="p">,</span>
         <span class="p">}</span>
         <span class="n">step</span> <span class="o">=</span> <span class="n">get_algorithm_step</span><span class="p">(</span>
             <span class="n">precision</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">,</span> <span class="n">settings</span><span class="o">=</span><span class="n">step_settings</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step_algorithm</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">algorithm</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_built_selection</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_step_selection</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_algorithm_consumes_mass</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">step</span></div>
 
