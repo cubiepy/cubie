@@ -8,7 +8,7 @@ Published Classes
     compiling an :class:`~cubie.integrators.loops.ode_loop.IVPLoop`.
 
     >>> from numpy import float32
-    >>> from cubie.outputhandling.output_config import OutputCompileFlags
+    >>> from cubie.outputhandling import OutputCompileFlags
     >>> config = ODELoopConfig(
     ...     precision=float32,
     ...     n_states=4,
@@ -45,10 +45,11 @@ from cubie.outputhandling.output_config import OutputCompileFlags
 class ODELoopConfig(CUDAFactoryConfig):
     """Compile-critical settings for a CUDA integration loop.
 
-    Hold the system dimensions, per-buffer memory locations, output
-    flags, save and summary intervals, and compiled device callbacks
-    that :class:`~cubie.integrators.loops.ode_loop.IVPLoop` uses to
-    build a trajectory loop.
+    Cubie stores the system dimensions, per-buffer memory locations,
+    output flags, save and summary intervals, and compiled device
+    callbacks here for
+    :class:`~cubie.integrators.loops.ode_loop.IVPLoop` to build a
+    trajectory loop.
 
     Parameters
     ----------
@@ -112,7 +113,7 @@ class ODELoopConfig(CUDAFactoryConfig):
         parameters, drivers, and time.
     initialise_state_fn
         Device function that solves for consistent DAE initial states
-        at ``t0``; a no-op returning ``0`` for non-DAE systems.
+        at ``t0``, or a no-op returning ``0`` for non-DAE systems.
     starting_step_fn
         Device function that estimates each run's starting step size,
         or ``None`` to start every run from ``dt``.
@@ -120,8 +121,8 @@ class ODELoopConfig(CUDAFactoryConfig):
         Initial step size before controller updates, or ``None`` when
         ``starting_step_fn`` estimates it.
     is_adaptive
-        When ``True``, cubie runs the loop with an adaptive step
-        controller; when ``False``, cubie steps at a fixed size.
+        Whether cubie runs the loop with an adaptive step controller
+        instead of stepping at a fixed size.
     state_location, proposed_state_location, parameters_location, \
     drivers_location, proposed_drivers_location, observables_location, \
     proposed_observables_location, error_location, counters_location, \
@@ -132,65 +133,88 @@ class ODELoopConfig(CUDAFactoryConfig):
     """
 
     # System size parameters
+    #: Number of state variables.
     n_states: int = field(default=0, validator=getype_validator(int, 0))
+    #: Number of system parameters.
     n_parameters: int = field(default=0, validator=getype_validator(int, 0))
+    #: Number of driver signals.
     n_drivers: int = field(default=0, validator=getype_validator(int, 0))
+    #: Number of observable variables.
     n_observables: int = field(default=0, validator=getype_validator(int, 0))
+    #: Number of error-estimate entries.
     n_error: int = field(default=0, validator=getype_validator(int, 0))
+    #: Number of iteration counters per save row.
     n_counters: int = field(default=0, validator=getype_validator(int, 0))
 
     # Array sizes
+    #: Number of elements in the state summary buffer.
     state_summaries_buffer_height: int = field(
         default=0, validator=getype_validator(int, 0)
     )
+    #: Number of elements in the observable summary buffer.
     observable_summaries_buffer_height: int = field(
         default=0, validator=getype_validator(int, 0)
     )
 
     # Buffer location settings
+    #: Memory location for the state buffer ("local" or "shared").
     state_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the proposed state buffer.
     proposed_state_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the parameters buffer.
     parameters_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the drivers buffer.
     drivers_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the proposed drivers buffer.
     proposed_drivers_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the observables buffer.
     observables_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the proposed observables buffer.
     proposed_observables_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the error buffer.
     error_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the iteration counters buffer.
     counters_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the state summary buffer.
     state_summary_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the observable summary buffer.
     observable_summary_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the step-size buffer.
     dt_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the step-acceptance flag buffer.
     accept_step_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
+    #: Memory location for the per-step counters buffer.
     proposed_counters_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
 
+    #: Output flags selecting which arrays cubie writes.
     compile_flags: OutputCompileFlags = field(
         factory=OutputCompileFlags,
         validator=validators.instance_of(OutputCompileFlags),
@@ -208,38 +232,53 @@ class ODELoopConfig(CUDAFactoryConfig):
     )
 
     # Flags for end-of-run behavior
+    #: Whether cubie saves the state at the end of the run.
     save_last: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
+    #: Whether cubie saves snapshots at ``save_every`` intervals.
     save_regularly: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
+    #: Whether cubie writes one summary at the end of the run.
     summarise_last: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
+    #: Whether cubie writes summaries at ``summarise_every`` intervals.
     summarise_regularly: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
 
+    #: Device function that writes state, observable, and counter rows.
     save_state_fn: Optional[Callable] = device_function_field()
+    #: Device function that updates running summary buffers.
     update_summaries_fn: Optional[Callable] = device_function_field()
+    #: Device function that finalises and resets summary buffers.
     save_summaries_fn: Optional[Callable] = device_function_field()
+    #: Device function that accepts steps and picks the next step size.
     step_controller_fn: Optional[Callable] = device_function_field()
+    #: Device function that computes one candidate integration step.
     step_fn: Optional[Callable] = device_function_field()
+    #: Device function that evaluates driver signals at a time.
     drivers_fn: Optional[Callable] = device_function_field()
+    #: Device function that computes observables from the state.
     observables_fn: Optional[Callable] = device_function_field()
+    #: Device function that computes consistent DAE states at ``t0``.
     initialise_state_fn: Optional[Callable] = device_function_field()
+    #: Device function that estimates each run's starting step size.
     starting_step_fn: Optional[Callable] = device_function_field()
     _dt: Optional[float] = field(
         default=0.01,
         validator=opt_gttype_validator(float, 0),
     )
+    #: Whether cubie runs with an adaptive step controller.
     is_adaptive: Optional[bool] = field(
         default=False,
         validator=validators.optional(validators.instance_of(bool)),
     )
 
     def __attrs_post_init__(self):
+        """Validate base configuration fields after initialisation."""
         super().__attrs_post_init__()
 
     @property
@@ -247,11 +286,10 @@ class ODELoopConfig(CUDAFactoryConfig):
         """Return the number of samples in each regular summary window.
 
         When ``summarise_regularly`` is ``True``, cubie divides
-        ``summarise_every`` by ``sample_summaries_every`` and rounds to
-        the nearest integer. If the ratio differs from that integer by
-        at most ``0.01``, cubie emits a warning when the product differs
-        from ``summarise_every`` and returns the rounded count; for
-        larger deviations, cubie raises ``ValueError``.
+        ``summarise_every`` by ``sample_summaries_every``, adjusts tiny
+        floating-point rounding differences with a warning, and raises
+        ``ValueError`` if ``summarise_every`` is not an integer multiple
+        of ``sample_summaries_every``.
 
         Returns
         -------
@@ -262,8 +300,8 @@ class ODELoopConfig(CUDAFactoryConfig):
         Raises
         ------
         ValueError
-            If ``summarise_every`` is not within ``0.01`` samples of an
-            integer multiple of ``sample_summaries_every``.
+            If ``summarise_every`` is not an integer multiple of
+            ``sample_summaries_every``.
         """
         summarise_every = self.summarise_every
         sample_summaries_every = self.sample_summaries_every
@@ -274,8 +312,7 @@ class ODELoopConfig(CUDAFactoryConfig):
         raw_ratio = summarise_every / sample_summaries_every
         samples_per_summary = int(round(raw_ratio))
 
-        # How close is this to an integer multiple? Warn if it needs slight
-        # adjustment, raise if the arguments aren't even multiples.
+        # Warn on float rounding drift and reject non-multiples.
         deviation = abs(raw_ratio - samples_per_summary)
         if deviation <= 0.01:
             adjusted = samples_per_summary * self.sample_summaries_every

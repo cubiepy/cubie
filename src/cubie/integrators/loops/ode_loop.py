@@ -12,7 +12,7 @@ Published Classes
     callbacks.
 
     >>> from numpy import float32
-    >>> from cubie.outputhandling.output_config import OutputCompileFlags
+    >>> from cubie.outputhandling import OutputCompileFlags
     >>> loop = IVPLoop(
     ...     precision=float32,
     ...     n_states=4,
@@ -63,12 +63,13 @@ from cubie.outputhandling import OutputCompileFlags
 class IVPLoopCache(CUDADispatcherCache):
     """Cache container holding a compiled integration loop function.
 
-    Attributes
+    Parameters
     ----------
-    loop_fn
+    loop_fn : Callable
         Compiled CUDA device function that runs one trajectory.
     """
 
+    #: Compiled CUDA device function that runs one trajectory.
     loop_fn: Callable = field()
 
 
@@ -117,7 +118,8 @@ flags from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.
      - Interval between regularly saved state snapshots.
    * - ``summarise_every``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Summary window length; ``None`` writes one summary at the end.
+     - Summary window length, or ``None`` for a single end-of-run
+       summary.
    * - ``sample_summaries_every``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
      - Interval between summary samples.
@@ -148,9 +150,9 @@ flags from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.
 class IVPLoop(CUDAFactory):
     """Factory for the CUDA device loop that integrates one trajectory.
 
-    Register the loop's working buffers and compile a CUDA device
-    function that initialises the state, steps through time with the
-    configured algorithm and controller, and writes scheduled state
+    Cubie registers the loop's working buffers and compiles a CUDA
+    device function that initialises the state, steps through time with
+    the configured algorithm and controller, and writes scheduled state
     snapshots and summary metrics.
 
     Parameters
@@ -500,9 +502,9 @@ class IVPLoop(CUDAFactory):
         ):  # pragma: no cover - CUDA fns not marked in coverage
             """Integrate a single trajectory inside the CUDA loop.
 
-            Exit once every enabled output schedule reaches its target
-            count, or when an irrecoverable step failure, step-size
-            underflow, or stagnation occurs.
+            Cubie exits once it completes every enabled output schedule,
+            or stops early on an irrecoverable step failure, step-size
+            underflow, or stagnation.
 
             Parameters
             ----------
@@ -555,9 +557,9 @@ class IVPLoop(CUDAFactory):
             if fixed_mode:
                 t_end64 = float64(t_end)
 
-            # ----------------------------------------------------------- #
+            # ------------------------------------------------------- #
             # Allocate buffers using registry allocators
-            # ----------------------------------------------------------- #
+            # ------------------------------------------------------- #
             state_buffer = alloc_state(shared_scratch, persistent_local)
             state_proposal_buffer = alloc_proposed_state(
                 shared_scratch, persistent_local
@@ -615,7 +617,7 @@ class IVPLoop(CUDAFactory):
             starting_step_persistent = alloc_starting_step_persistent(
                 shared_scratch, persistent_local
             )
-            # --------------------------------------------------------------- #
+            # ------------------------------------------------------- #
 
             first_step_flag = True
             prev_step_accepted_flag = True
@@ -628,15 +630,15 @@ class IVPLoop(CUDAFactory):
             if fixed_mode:
                 next_save64 = float64(next_save)
                 next_summary64 = float64(next_update_summary)
-            # --------------------------------------------------------------- #
-            #                       Seed t=0 values                           #
-            # --------------------------------------------------------------- #
+            # ------------------------------------------------------- #
+            #                     Seed t=0 values                     #
+            # ------------------------------------------------------- #
             for k in unroll_if(range(n_states), unroll_other_small):
                 state_buffer[k] = initial_states[k]
             for k in unroll_if(range(n_parameters), unroll_other_small):
                 parameters_buffer[k] = parameters[k]
 
-            # Seed initial observables from initial state.
+            # Evaluate initial drivers at t0.
             if drivers_fn is not None and n_drivers > int32(0):
                 drivers_fn(
                     t_prec,
@@ -676,7 +678,7 @@ class IVPLoop(CUDAFactory):
             # Set next save for `settling_time`, or save first value if
             # starting at t0
             if settling_time == 0.0:
-                # Save initial state at t0, then advance to first interval save
+                # Save at t0, then advance to the first interval save.
                 if save_regularly:
                     next_save = precision(next_save + save_every)
                     if fixed_mode:
@@ -701,7 +703,8 @@ class IVPLoop(CUDAFactory):
                 )
                 save_idx += int32(1)
 
-                # Reset the summary buffers; the divisor is irrelevant.
+                # Zero the summary accumulators before stepping
+                # (divisor unused).
                 if summarise:
                     statesumm_idx = summary_idx * summarise_state_bool
                     obsumm_idx = summary_idx * summarise_obs_bool
@@ -715,9 +718,9 @@ class IVPLoop(CUDAFactory):
 
             status = int32(success | init_status)
             iteration_status = int32(0)
-            # Estimate this run's starting step. Use the proposal and
-            # error buffers as scratch: the first step writes them before
-            # it reads them.
+            # Estimate this run's starting step. Reuse the proposal and
+            # error buffers as scratch since the first step overwrites
+            # them before reading.
             if starting_step_fn is None:
                 dt_raw = initial_dt
             else:
@@ -753,15 +756,15 @@ class IVPLoop(CUDAFactory):
             at_end = False
             save_finished = False
             summary_finished = False
-            # --------------------------------------------------------------- #
-            #                        Main Loop                                #
-            # --------------------------------------------------------------- #
+            # ------------------------------------------------------- #
+            #                        Main Loop                        #
+            # ------------------------------------------------------- #
             while True:
-                # ----------------------------------------------------------- #
-                #               Events due - end, update, save                #
-                # ----------------------------------------------------------- #
+                # --------------------------------------------------- #
+                #           Events due - end, update, save            #
+                # --------------------------------------------------- #
                 if save_regularly or summarise:
-                    # Loop continues until every schedule's count is met.
+                    # Keep stepping until every schedule finishes.
                     finished = True
                     if save_regularly:
                         save_finished = bool_(save_idx >= save_count)
@@ -772,9 +775,9 @@ class IVPLoop(CUDAFactory):
                         )
                         finished &= summary_finished
                 else:
-                    # No scheduled outputs; finish when time reaches t_end.
-                    # >= keeps a step that lands exactly on t_end inside the
-                    # save_last window below.
+                    # Without regular schedules, finish once time
+                    # reaches t_end. Use >= so a step landing on t_end
+                    # still enters the save_last branch below.
                     finished = bool_(t_next >= t_end)
 
                 if save_last or summarise_last:
@@ -807,29 +810,30 @@ class IVPLoop(CUDAFactory):
                         do_update_summary = False
                     do_final_summary = False
 
-                    # Clamp to the nearest due event; at_end is one at t_end.
+                    # Clamp to the nearest due event, treating at_end
+                    # as due at t_end.
                     dt_eff = dt_raw
                     truncated = False
-                    # Fixed mode starts the event and its f64 copy at t_end.
+                    # Start the fixed-mode event and f64 copy at t_end.
                     if fixed_mode:
                         next_event = t_end
                         next_event64 = t_end64
                     # If an event is due
                     if do_save or do_update_summary or at_end:
-                        # Adaptive mode starts the event at t_end only here.
+                        # Start the adaptive-mode event at t_end here.
                         if not fixed_mode:
                             next_event = t_end
-                        # On a save event, pull the event time back to it
+                        # Pull the event time back to a due save.
                         if do_save and save_regularly:
                             next_event = fmin(next_event, next_save)
-                            # and the f64 copy follows the f32 choice.
+                            # Keep the f64 copy aligned with f32.
                             if fixed_mode:
                                 next_event64 = cuda.selp(
                                     next_event == next_save,
                                     next_save64,
                                     next_event64,
                                 )
-                        # On a summary event, the same
+                        # Pull the event time back to a due summary.
                         if do_update_summary and summarise:
                             next_event = fmin(
                                 next_event, next_update_summary
@@ -840,12 +844,13 @@ class IVPLoop(CUDAFactory):
                                     next_summary64,
                                     next_event64,
                                 )
-                        # Clamp the step to the event; never lengthen it.
+                        # Shorten the step to hit next_event without
+                        # lengthening dt_raw.
                         gap = precision(next_event - t_prec)
                         dt_eff = fmin(gap, dt_raw)
                         truncated = bool_(dt_eff != dt_raw)
                         if save_last or summarise_last:
-                            # A due event on t_end makes this the end step.
+                            # Mark a due t_end event as the end step.
                             at_end |= bool_(next_event == t_end)
 
                     if save_last:
@@ -905,10 +910,8 @@ class IVPLoop(CUDAFactory):
                     niters = proposed_counters[0]
                     iteration_status = int32(iteration_status | step_status)
 
-                    # A nonzero step status indicates step failure (e.g.,
-                    # solver convergence failure). In adaptive mode this should
-                    # reject the step and trigger a timestep reduction; in
-                    # fixed mode it is irrecoverable.
+                    # Reject failed steps in adaptive mode, or abort
+                    # in fixed mode.
                     step_failed = bool_(step_status != int32(0))
                     irrecoverable = bool_(
                         irrecoverable or (fixed_mode and step_failed)
@@ -938,8 +941,8 @@ class IVPLoop(CUDAFactory):
                             iteration_status | controller_status
                         )
 
-                        # Controller may signal irrecoverable error via status
-                        # bit
+                        # Abort if the controller signals
+                        # STEP_TOO_SMALL.
                         irrecoverable = bool_(
                             irrecoverable
                             or ((controller_status & step_too_small)
@@ -956,7 +959,7 @@ class IVPLoop(CUDAFactory):
                             range(n_counters), unroll_other_small
                         ):
                             if i < int32(2):
-                                # Write newton, krylov iterations from buffer
+                                # Add Newton and Krylov counts.
                                 counters_since_save[i] += proposed_counters[i]
                             elif i == int32(2):
                                 # Increment total steps counter
@@ -965,9 +968,9 @@ class IVPLoop(CUDAFactory):
                                 # Increment rejected steps counter
                                 counters_since_save[i] += int32(1)
 
-                    # test for stagnation - we might have one small step
-                    # which doesn't nudge t if we're right up against a save
-                    # boundary, so we call 2 stale t values in a row "stagnant"
+                    # Allow one boundary clamp that leaves t unchanged,
+                    # and mark two consecutive non-advancing steps as
+                    # stagnant.
                     stagnant_counts = cuda.selp(
                         time_advances,
                         int32(0),
@@ -982,14 +985,9 @@ class IVPLoop(CUDAFactory):
                     )
                     irrecoverable = bool_(irrecoverable or stagnant)
 
-                    # Fold the iteration's accumulated status bits into the
-                    # persistent status word only when the run ends
-                    # irrecoverably.  The accumulator is cleared whenever a
-                    # step is accepted, so a save event (which requires an
-                    # accepted step) delivers the cleared value and transient
-                    # bits from rejected-then-recovered attempts never reach
-                    # the persistent word.  The fatal iteration's bits are
-                    # committed before the reset, preserving diagnosability.
+                    # Commit iteration_status to status before clearing
+                    # on accept, so transient bits from recovered
+                    # rejections never reach the caller.
                     status = cuda.selp(
                         irrecoverable,
                         int32(status | iteration_status),
@@ -1000,7 +998,8 @@ class IVPLoop(CUDAFactory):
 
                     t = cuda.selp(accept, t_proposal, t)
                     t_prec = cuda.selp(accept, t_prec_proposal, t_prec)
-                    # Adaptive mode's next step time is available now.
+                    # Compute the next unclamped step target from the
+                    # updated dt_raw.
                     if not fixed_mode:
                         t_next64 = t + float64(dt_raw)
                         t_next = narrow_time(t_next64)
@@ -1086,7 +1085,7 @@ class IVPLoop(CUDAFactory):
                         update_idx += int32(1)
 
                         if summarise_regularly:
-                            # Save summary when enough updates collected
+                            # Flush once enough samples accumulate.
                             if update_idx % samples_per_summary == int32(0):
                                 statesumm_idx = (
                                     summary_idx * summarise_state_bool

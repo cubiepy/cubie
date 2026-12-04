@@ -33,7 +33,7 @@ Newton and Krylov counts). The step controller writes the next step size to
 `DAEInitialiser`, and `StartingStepEstimator` as children `'algorithm'`,
 `'controller'`, `'initialiser'` (aliasing `algorithm_shared`), and
 `'starting_step'` before `IVPLoop.build()` runs. Inside `build()`, `IVPLoop`
-fetches their `*_shared` and `*_persistent` allocators from the buffer registry;
+fetches their `*_shared` and `*_persistent` allocators from the buffer registry.
 `IVPLoop` never calls `get_child_allocators()` itself.
 
 ## Consistent initialisation
@@ -67,7 +67,7 @@ stream and clamps each step so it does not overshoot the next due event:
   calls `update_summaries_fn` to accumulate one sample, then advances
   `next_update_summary` by `sample_summaries_every`.
 - `summarise_every`: `ODELoopConfig` computes `samples_per_summary =
-  round(summarise_every / sample_summaries_every)`; every `samples_per_summary`
+  round(summarise_every / sample_summaries_every)`. Every `samples_per_summary`
   samples, `loop_fn` calls `save_summaries_fn` to flush the window to the next
   summary row.
 - `summarise_last`: `loop_fn` samples on the `sample_summaries_every` grid and
@@ -76,7 +76,7 @@ stream and clamps each step so it does not overshoot the next due event:
 
 `loop_fn` writes outputs only on accepted steps (`do_save &= accept`, and the
 same for summaries). It enables the regular grids when `save_regularly` or
-`summarise` is true; otherwise it applies only `save_last`. `at_end` marks the
+`summarise` is true. Otherwise it applies only `save_last`. `at_end` marks the
 step that lands on `t_end`.
 
 ## Loop behaviour
@@ -85,7 +85,7 @@ step that lands on `t_end`.
   has completed `save_count` saves and `summary_count` summary samples, or on an
   `irrecoverable` condition: a fixed-mode step failure, `STEP_TOO_SMALL` from
   the controller, or two consecutive steps that fail to advance `t`
-  (`STAGNATION`; a single stalled step does not trigger it).
+  (`STAGNATION`, which a single stalled step does not trigger).
 - `loop_fn` accumulates step, controller, and stagnation status bits in
   `iteration_status`, folds `iteration_status` into the persistent `status` word
   only when `irrecoverable` is true, and clears `iteration_status` on every
@@ -114,7 +114,7 @@ step that lands on `t_end`.
   property on every `build()`.
 - `ALL_LOOP_SETTINGS` lists the setting names parent factories filter updates
   against (the loop timing, mode, and buffer-location fields plus
-  `ALL_UNROLL_PARAMETERS` and `ALL_JIT_PARAMETERS`); add any new externally
+  `ALL_UNROLL_PARAMETERS` and `ALL_JIT_PARAMETERS`). Add any new externally
   configurable `ODELoopConfig` field to it.
 - `tests/integrators/cpu_reference/loops.py` (`run_reference_loop()`) provides
   the CPU reference for loop behaviour.
@@ -122,12 +122,16 @@ step that lands on `t_end`.
 ## Dependencies
 ### Internal
 - `cubie.CUDAFactory` (`ALL_JIT_PARAMETERS`, `ALL_UNROLL_PARAMETERS`,
-  `CUDAFactory`, `CUDADispatcherCache`, `CUDAFactoryConfig`, `build_config`);
-  `cubie.buffer_registry`; `cubie.result_codes` (`CUBIE_RESULT_CODES`);
-  `cubie._utils` (`PrecisionDType`, `device_function_field`, `getype_validator`,
-  `opt_gttype_validator`); `cubie._cudasim_extensions` (`cuda`, `fmin`);
-  `cubie.backend.intrinsics` (`narrow_f64`, `unroll_if`);
-  `cubie.outputhandling.output_config` (`OutputCompileFlags`).
+  `CUDAFactory`, `CUDADispatcherCache`, `CUDAFactoryConfig`, `build_config`)
+- `cubie.buffer_registry`
+- `cubie.result_codes` (`CUBIE_RESULT_CODES`)
+- `cubie._utils` (`PrecisionDType`, `device_function_field`, `getype_validator`,
+  `opt_gttype_validator`)
+- `cubie._cudasim_extensions` (`cuda`, `fmin`)
+- `cubie.backend.intrinsics` (`narrow_f64`, `unroll_if`)
+- `cubie.outputhandling.output_config` (`OutputCompileFlags`)
+
 ### External
-- `numba_cuda_mlir.types` (`boolean as bool_`, `float32`, `float64`, `int32`);
-  `numpy` (`int32 as np_int32`, for the integer-typed buffers); `attrs`.
+- `numba_cuda_mlir.types` (`boolean as bool_`, `float32`, `float64`, `int32`)
+- `numpy` (`int32 as np_int32`, for the integer-typed buffers)
+- `attrs`
