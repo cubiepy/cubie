@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.19.3](https://github.com/cubiepy/cubie/compare/v0.19.2...v0.19.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* **backend:** cycle broken in mlir backend, disk-backed buffers freed after close ([#1150](https://github.com/cubiepy/cubie/issues/1150)) ([7753386](https://github.com/cubiepy/cubie/commit/77533865fdd9b9faf38a7a2f7aa30f599caf963b))
+* **batchsolving:** negative t0 accepted, summary array legends added, and summary-only runs dont break as_pandas ([#1148](https://github.com/cubiepy/cubie/issues/1148)) ([e59314f](https://github.com/cubiepy/cubie/commit/e59314f8add4698121ad73b85214b335a42d96fe))
+* **integrators:** default krylov properties added to LinearSolverBase for direct solvers ([#1154](https://github.com/cubiepy/cubie/issues/1154)) ([273c5f7](https://github.com/cubiepy/cubie/commit/273c5f70e92b355799e37a06dbbaf4482c3db7b1))
+* **integrators:** MatrixFreeSolver exported from matrix_free_solvers ([#1153](https://github.com/cubiepy/cubie/issues/1153)) ([54c7ace](https://github.com/cubiepy/cubie/commit/54c7ace65df2bb14ca49c4caa3fdd6e1693a6df8))
+* update repo URLs, array manager messages, and LU prepare description ([#1143](https://github.com/cubiepy/cubie/issues/1143)) ([dd41506](https://github.com/cubiepy/cubie/commit/dd41506024196b72ead28633a8eea5014e2622f3))
+
+
+### Documentation
+
+* cubie-ise the sidebar ([#1152](https://github.com/cubiepy/cubie/issues/1152)) ([eaeacd6](https://github.com/cubiepy/cubie/commit/eaeacd61fecb57ea45f4518901aa2873faa4aac4))
+* **integrators/algorithms:** tableau registries documented with py:data and dict.__doc__ warnings cleared ([#1144](https://github.com/cubiepy/cubie/issues/1144)) ([278917f](https://github.com/cubiepy/cubie/commit/278917f9cd43788cce7ce388f084de57604df117))
+* **integrators/matrix_free_solvers:** theory/solvers.rst rewritten and MR, BiCGSTAB, LU, and NewtonKrylov API pages added ([#1151](https://github.com/cubiepy/cubie/issues/1151)) ([b7cb578](https://github.com/cubiepy/cubie/commit/b7cb5786a632b47a31a53e640ab3295916fe3195))
+* **integrators/step_control:** ControllerCache, IStepControlConfig, and gain-helper API pages added and Gustafsson docs, docstrings, and AGENTS.md updated ([#1146](https://github.com/cubiepy/cubie/issues/1146)) ([6ae5fc8](https://github.com/cubiepy/cubie/commit/6ae5fc855ae9aa5661e52ea46bf5e5966300f45c))
+
 ## [0.19.2](https://github.com/cubiepy/cubie/compare/v0.19.1...v0.19.2) (2026-12-02)
 
 
