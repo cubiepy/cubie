@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BaseArrayManager &mdash; cubie 0.0.4 documentation</title>
+  <title>BaseArrayManager &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=1b720227" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=19f373f8" />
 
   
     <link rel="shortcut icon" href="../../_static/favicon.svg"/>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="../../_static/documentation_options.js?v=587b3f23"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -31,12 +31,13 @@
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+        <div class="wy-side-nav-search"  style="background: #141821" >
 
           
           
-          <a href="../../index.html" class="icon icon-home">
-            cubie
+          <a href="../../index.html">
+            
+              <img src="../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -171,9 +172,12 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/linear_solver_factory.html">LinearSolver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/newton_krylov_solver_factory.html">NewtonKrylov</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/solver_ret_codes.html">SolverRetCodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../integrators/step_control.html">Step control</a><ul>
@@ -260,9 +264,9 @@
       </div>
     </nav>
 
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">cubie</a>
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../index.html"><img src="../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
       </nav>
 
       <div class="wy-nav-content">
@@ -538,11 +542,11 @@ stream.</p></li>
 <dd><p>Hand every host buffer to <code class="docutils literal notranslate"><span class="pre">owner</span></code> and clear the host slots.</p>
 <p>Cubie tracks <code class="docutils literal notranslate"><span class="pre">owner</span></code> (typically a
 <a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>) with a
-weak reference so its arrays stay intact while you keep
-<code class="docutils literal notranslate"><span class="pre">owner</span></code> or any view of those arrays. Once <code class="docutils literal notranslate"><span class="pre">owner</span></code> has been
-garbage collected, cubie reclaims unreferenced buffers on the
-next solve and allocates fresh backing for any buffer you still
-hold.</p>
+weak reference so its arrays stay intact for as long as you
+keep <code class="docutils literal notranslate"><span class="pre">owner</span></code>. If <code class="docutils literal notranslate"><span class="pre">owner</span></code> has been garbage collected before
+the next solve, cubie reclaims and reuses those buffers;
+otherwise cubie allocates fresh host buffers for the next
+solve.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>owner</strong> – Object taking ownership of the current host arrays.</p>
@@ -558,13 +562,12 @@ hold.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.reclaim_or_release_loan">
 <span class="sig-name descname"><span class="pre">reclaim_or_release_loan</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/arrays/BaseArrayManager.html#BaseArrayManager.reclaim_or_release_loan"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.reclaim_or_release_loan" title="Link to this definition"></a></dt>
-<dd><p>Reclaim loaned host buffers that have no live references.</p>
+<dd><p>Reclaim loaned host buffers if <code class="docutils literal notranslate"><span class="pre">owner</span></code> was collected.</p>
 <p>When the loan owner is still alive, cubie drops the loan record
 so the owner keeps its arrays exclusively, and cubie allocates
-fresh host buffers on the next transfer. Once the owner has
-been garbage collected, cubie returns each unreferenced buffer
-to its host slot for reuse and leaves any buffer you still
-reference with your array or view.</p>
+fresh host buffers on the next transfer. When the owner has
+been garbage collected, cubie returns the buffers to their host
+slots for reuse, except a spill buffer the owner closed.</p>
 </dd></dl>
 
 <dl class="py method">

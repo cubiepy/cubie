@@ -5,16 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cubie.integrators.matrix_free_solvers.linear_solver_base &mdash; cubie 0.0.4 documentation</title>
+  <title>cubie.integrators.matrix_free_solvers.linear_solver_base &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1b720227" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=19f373f8" />
 
   
     <link rel="shortcut icon" href="../../../../_static/favicon.svg"/>
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="../../../../_static/documentation_options.js?v=587b3f23"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/js/theme.js"></script>
@@ -28,12 +28,13 @@
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+        <div class="wy-side-nav-search"  style="background: #141821" >
 
           
           
-          <a href="../../../../index.html" class="icon icon-home">
-            cubie
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
@@ -168,9 +169,12 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_factory.html">LinearSolver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html">NewtonKrylov</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/solver_ret_codes.html">SolverRetCodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/integrators/step_control.html">Step control</a><ul>
@@ -257,9 +261,9 @@
       </div>
     </nav>
 
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../../index.html">cubie</a>
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../../../index.html"><img src="../../../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
       </nav>
 
       <div class="wy-nav-content">
@@ -278,15 +282,25 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.matrix_free_solvers.linear_solver_base</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Base classes for matrix-free linear solvers.</span>
+<span></span><span class="sd">"""Base classes for linear solver device-function factories.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
-<span class="sd">:class:`LinearSolverBaseConfig` — configuration shared by every linear solver.</span>
-<span class="sd">:class:`IterativeLinearSolverConfig` — adds the iterative stopping surface.</span>
-<span class="sd">:class:`LinearSolverCache` — holds the compiled solver device function.</span>
-<span class="sd">:class:`LinearSolverBase` — factory base shared by every linear solver.</span>
-<span class="sd">:class:`IterativeLinearSolverBase` — adds the iterative tolerance surface.</span>
+<span class="sd">:class:`LinearSolverBaseConfig`</span>
+<span class="sd">    Configuration shared by direct and iterative linear solvers.</span>
+
+<span class="sd">:class:`IterativeLinearSolverConfig`</span>
+<span class="sd">    Configuration adding iterative stopping rules and operator</span>
+<span class="sd">    callbacks.</span>
+
+<span class="sd">:class:`LinearSolverCache`</span>
+<span class="sd">    Cache container holding the compiled linear solver device function.</span>
+
+<span class="sd">:class:`LinearSolverBase`</span>
+<span class="sd">    Abstract factory base shared by all linear solvers.</span>
+
+<span class="sd">:class:`IterativeLinearSolverBase`</span>
+<span class="sd">    Abstract factory base adding the ``krylov_*`` tolerance properties.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">abstractmethod</span>
@@ -316,121 +330,169 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_default_residual_reduction</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">self_</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Resolve ``None`` to machine epsilon; round to the precision."""</span>
+<span class="w">    </span><span class="sd">"""Resolve an unset residual reduction to machine epsilon.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    value : float or None</span>
+<span class="sd">        Requested relative residual reduction factor, or ``None`` to</span>
+<span class="sd">        use machine epsilon for the configured precision.</span>
+<span class="sd">    self_ : IterativeLinearSolverConfig</span>
+<span class="sd">        Configuration instance supplying ``precision``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">        Residual reduction rounded to the configured precision.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">value</span> <span class="o">=</span> <span class="n">np_finfo</span><span class="p">(</span><span class="n">self_</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span>
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">self_</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_default_residual_floor</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">self_</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Resolve ``None`` to ``sqrt(eps)``; round to the precision."""</span>
+<span class="w">    </span><span class="sd">"""Resolve an unset residual floor to the square root of epsilon.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    value : float or None</span>
+<span class="sd">        Requested absolute residual floor, or ``None`` to use the</span>
+<span class="sd">        square root of machine epsilon for the configured precision.</span>
+<span class="sd">    self_ : IterativeLinearSolverConfig</span>
+<span class="sd">        Configuration instance supplying ``precision``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">        Residual floor rounded to the configured precision.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np_finfo</span><span class="p">(</span><span class="n">self_</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span>
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">self_</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
 
 
+<div class="viewcode-block" id="LinearSolverBaseConfig">
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">LinearSolverBaseConfig</span><span class="p">(</span><span class="n">MatrixFreeSolverConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Configuration shared by every linear solver.</span>
+<span class="w">    </span><span class="sd">"""Configuration shared by all linear solver factories.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    zero_initial_guess : bool</span>
-<span class="sd">        Whether every caller zeroes ``x`` before the solve, letting the</span>
-<span class="sd">        initial residual skip the ``A @ x`` evaluation. Derived from</span>
-<span class="sd">        solver ownership at construction (Newton-owned solves pass</span>
-<span class="sd">        ``not is_linear``; direct solves pin ``True``), so the</span>
-<span class="sd">        ``constructor_only`` tag makes ``update()`` treat the key as</span>
-<span class="sd">        unrecognised while correction-type hot swaps, which rebuild</span>
-<span class="sd">        from ``settings_dict``, still carry it through construction.</span>
-<span class="sd">    norm_reference : str</span>
-<span class="sd">        Which device-function argument the weighted norm scales</span>
-<span class="sd">        against: ``"state"`` (direct solves, where the first argument</span>
-<span class="sd">        holds the model state) or ``"base_state"`` (Newton-owned</span>
-<span class="sd">        solves, where the first argument holds the stage increment).</span>
-<span class="sd">    lu_factor_location : str</span>
-<span class="sd">        Memory location for the LU per-call factor buffer.</span>
-<span class="sd">    preconditioned_vec_location : str</span>
-<span class="sd">        Memory location for the MR preconditioned_vec buffer.</span>
-<span class="sd">    temp_location : str</span>
-<span class="sd">        Memory location for the MR temp buffer.</span>
-<span class="sd">    r0_hat_location : str</span>
-<span class="sd">        Memory location for the BiCGSTAB r0_hat buffer (witness</span>
-<span class="sd">        vector).</span>
-<span class="sd">    p_location : str</span>
-<span class="sd">        Memory location for the BiCGSTAB p buffer.</span>
-<span class="sd">    v_location : str</span>
-<span class="sd">        Memory location for the BiCGSTAB v buffer.</span>
-<span class="sd">    tmp_location : str</span>
-<span class="sd">        Memory location for the BiCGSTAB tmp buffer.</span>
-<span class="sd">    s_hat_location : str</span>
-<span class="sd">        Memory location for the BiCGSTAB s_hat buffer.</span>
+<span class="sd">    precision : PrecisionDType</span>
+<span class="sd">        Floating-point precision for device calculations.</span>
+<span class="sd">    solver_width : int, default=0</span>
+<span class="sd">        Length of the linear system vectors (must be at least ``1``).</span>
+<span class="sd">    norm_fn : Callable, optional</span>
+<span class="sd">        Compiled norm device function for convergence checks.</span>
+<span class="sd">    zero_initial_guess : bool, default=False</span>
+<span class="sd">        Whether cubie can assume the caller zeroes ``x`` before every</span>
+<span class="sd">        solve. When ``True``, cubie skips evaluating ``A @ x`` for the</span>
+<span class="sd">        initial residual. Cubie marks this field constructor-only so</span>
+<span class="sd">        ``update()`` ignores it while solver hot swaps pass it through</span>
+<span class="sd">        ``settings_dict``.</span>
+<span class="sd">    norm_reference : {"state", "base_state"}, default="state"</span>
+<span class="sd">        Device-function argument that cubie passes as the scaling</span>
+<span class="sd">        reference to the weighted norm. Use ``"state"`` for direct</span>
+<span class="sd">        linear solves where the first argument is the model state, or</span>
+<span class="sd">        ``"base_state"`` for Newton-owned solves where the first</span>
+<span class="sd">        argument is the stage increment.</span>
+<span class="sd">    lu_factor_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the direct LU factor buffer.</span>
+<span class="sd">    preconditioned_vec_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the MR/SD preconditioned vector buffer.</span>
+<span class="sd">    temp_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the MR/SD temporary buffer.</span>
+<span class="sd">    r0_hat_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the BiCGSTAB shadow residual buffer.</span>
+<span class="sd">    p_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the BiCGSTAB search direction buffer.</span>
+<span class="sd">    v_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the BiCGSTAB operator-product buffer.</span>
+<span class="sd">    tmp_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the BiCGSTAB temporary buffer.</span>
+<span class="sd">    s_hat_location : {"local", "shared"}, default="local"</span>
+<span class="sd">        Memory location for the BiCGSTAB preconditioned residual</span>
+<span class="sd">        buffer.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Every solver class stores the full location set and registers</span>
-<span class="sd">    only the buffers it uses; ``settings_dict`` exports them all.</span>
+<span class="sd">    Cubie keeps the full set of buffer-location fields on every linear</span>
+<span class="sd">    solver configuration so switching ``linear_correction_type``</span>
+<span class="sd">    preserves your location settings, while each solver registers only</span>
+<span class="sd">    the buffers it uses.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Whether cubie can assume the caller passes a zero initial guess.</span>
     <span class="n">zero_initial_guess</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"constructor_only"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
     <span class="p">)</span>
+    <span class="c1">#: Argument passed as the scaling reference to the weighted norm.</span>
     <span class="n">norm_reference</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"state"</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">"base_state"</span><span class="p">]),</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the direct LU factor buffer.</span>
     <span class="n">lu_factor_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the MR/SD preconditioned vector buffer.</span>
     <span class="n">preconditioned_vec_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the MR/SD temporary buffer.</span>
     <span class="n">temp_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the BiCGSTAB shadow residual buffer.</span>
     <span class="n">r0_hat_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the BiCGSTAB search direction buffer.</span>
     <span class="n">p_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the BiCGSTAB operator-product buffer.</span>
     <span class="n">v_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the BiCGSTAB temporary buffer.</span>
     <span class="n">tmp_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the BiCGSTAB preconditioned residual buffer.</span>
     <span class="n">s_hat_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
-    <span class="p">)</span>
+    <span class="p">)</span></div>
 
 
+
+<div class="viewcode-block" id="IterativeLinearSolverConfig">
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">IterativeLinearSolverConfig</span><span class="p">(</span><span class="n">LinearSolverBaseConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Configuration base for iterative linear solvers.</span>
+<span class="w">    </span><span class="sd">"""Configuration base for iterative matrix-free linear solvers.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    _max_iters : Optional[int]</span>
-<span class="sd">        Maximum linear iterations permitted. ``None`` resolves to</span>
-<span class="sd">        ``ceil(1.5 * solver_width)``.</span>
-<span class="sd">    operator_apply_fn : Optional[Callable]</span>
-<span class="sd">        Device function applying operator F @ v.</span>
-<span class="sd">    preconditioner_fn : Optional[Callable]</span>
-<span class="sd">        Device function for approximate inverse preconditioner.</span>
-<span class="sd">    _residual_reduction : Optional[float]</span>
-<span class="sd">        Factor the weighted residual must fall below, relative to the</span>
-<span class="sd">        weighted right-hand side, for the solve to stop. ``None``</span>
-<span class="sd">        resolves to machine epsilon at construction so the floor</span>
-<span class="sd">        criterion governs;</span>
-<span class="sd">        :class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`</span>
-<span class="sd">        derives the adaptive controller's ``rtol``, divided by one</span>
-<span class="sd">        hundred for linearly-implicit (``is_linear``) steps.</span>
-<span class="sd">    _residual_floor : Optional[float]</span>
-<span class="sd">        Absolute term of the stopping rule, in weighted-norm units</span>
-<span class="sd">        (one sits at the ``krylov_atol``/``krylov_rtol`` envelope).</span>
-<span class="sd">        ``None`` resolves to ``sqrt(eps)`` of the configured</span>
-<span class="sd">        precision at construction.</span>
+<span class="sd">    max_iters : int, optional</span>
+<span class="sd">        Maximum linear iterations per solve. If you pass ``None``,</span>
+<span class="sd">        cubie uses ``ceil(1.5 * solver_width)``.</span>
+<span class="sd">    operator_apply_fn : Callable, optional</span>
+<span class="sd">        Device function applying the linear operator ``F @ v``.</span>
+<span class="sd">    preconditioner_fn : Callable, optional</span>
+<span class="sd">        Device function applying an approximate inverse preconditioner.</span>
+<span class="sd">    residual_reduction : float, optional</span>
+<span class="sd">        Factor by which cubie must reduce the weighted residual</span>
+<span class="sd">        relative to the initial weighted right-hand side. If you pass</span>
+<span class="sd">        ``None``, cubie defaults to machine epsilon for the configured</span>
+<span class="sd">        precision. For adaptive runs, cubie passes the controller's</span>
+<span class="sd">        minimum ``rtol``, divided by 100 for linearly implicit steps.</span>
+<span class="sd">    residual_floor : float, optional</span>
+<span class="sd">        Absolute term in the stopping test, in weighted-norm units</span>
+<span class="sd">        where ``1.0`` matches the ``krylov_atol`` and ``krylov_rtol``</span>
+<span class="sd">        envelope. If you pass ``None``, cubie defaults to the square</span>
+<span class="sd">        root of machine epsilon for the configured precision.</span>
 <span class="sd">    """</span>
 
     <span class="n">_max_iters</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -440,7 +502,9 @@
         <span class="p">),</span>
         <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"prefixed"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
     <span class="p">)</span>
+    <span class="c1">#: Device function applying the linear operator ``F @ v``.</span>
     <span class="n">operator_apply_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Device function applying an approximate inverse preconditioner.</span>
     <span class="n">preconditioner_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
     <span class="n">_residual_reduction</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -459,14 +523,14 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">max_iters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the cap; unset resolves to ``ceil(1.5 * width)``."""</span>
+<span class="w">        </span><span class="sd">"""Return the linear iteration cap."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_iters</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver_width</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_iters</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">residual_reduction</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the relative stopping factor in configured precision."""</span>
+<span class="w">        </span><span class="sd">"""Return the relative stopping factor in solver precision."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_residual_reduction</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -476,58 +540,66 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">largest_finite</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``finfo.max`` in configured precision."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="n">np_finfo</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">)</span>
+<span class="w">        </span><span class="sd">"""Return the largest finite float in configured precision."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="n">np_finfo</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">)</span></div>
+
 
 
 <div class="viewcode-block" id="LinearSolverCache">
-<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_factory.html#cubie.integrators.matrix_free_solvers.LinearSolverCache">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverCache">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">LinearSolverCache</span><span class="p">(</span><span class="n">CUDADispatcherCache</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Cache container for linear solver outputs.</span>
+<span class="w">    </span><span class="sd">"""Cache container holding a compiled linear solver device function.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    linear_solver_fn : Callable</span>
-<span class="sd">        Compiled CUDA device function for linear solving.</span>
+<span class="sd">        Compiled CUDA device function that solves one linear system.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Compiled CUDA device function that solves one linear system.</span>
     <span class="n">linear_solver_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">is_device_validator</span><span class="p">)</span></div>
 
 
 
+<div class="viewcode-block" id="LinearSolverBase">
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LinearSolverBase</span><span class="p">(</span><span class="n">MatrixFreeSolver</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Abstract factory base for linear solver device functions.</span>
+<span class="w">    </span><span class="sd">"""Abstract factory base shared by all linear solver factories.</span>
 
-<span class="sd">    Provides shared infrastructure for iterative linear solvers</span>
-<span class="sd">    including buffer registration, update delegation, and tolerance</span>
-<span class="sd">    property forwarding.</span>
+<span class="sd">    Cubie uses this base class to share buffer registration, update</span>
+<span class="sd">    forwarding, and cached compilation across iterative matrix-free</span>
+<span class="sd">    linear solvers and the direct sparse LU solver.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    config_class : type</span>
-<span class="sd">        Attrs config class for the concrete solver variant.</span>
+<span class="sd">        Attrs config class for the concrete linear solver.</span>
 <span class="sd">    precision : PrecisionDType</span>
-<span class="sd">        Numerical precision for computations.</span>
+<span class="sd">        Floating-point precision for device calculations.</span>
 <span class="sd">    solver_width : int</span>
-<span class="sd">        Length of residual and search-direction vectors.</span>
-<span class="sd">    instance_label : str</span>
-<span class="sd">        Prefix for tolerance parameters.</span>
+<span class="sd">        Length of the right-hand side and solution vectors.</span>
+<span class="sd">    instance_label : str, default="krylov"</span>
+<span class="sd">        Prefix for tolerance and configuration settings.</span>
 <span class="sd">    norm : ScaledNorm, optional</span>
-<span class="sd">        Weighted norm used for convergence checks.</span>
+<span class="sd">        Weighted norm factory used for convergence checks.</span>
 <span class="sd">    **kwargs</span>
-<span class="sd">        Forwarded to config class and the norm factory.</span>
+<span class="sd">        Settings forwarded to ``config_class`` and the norm factory.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    :class:`LinearSolverBaseConfig`</span>
 <span class="sd">        Base configuration for linear solvers.</span>
-<span class="sd">    :class:`~cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver`</span>
-<span class="sd">        MR/SD concrete subclass.</span>
-<span class="sd">    :class:`~cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver`</span>
-<span class="sd">        BiCGSTAB concrete subclass.</span>
+<span class="sd">    :class:`MRLinearSolver`</span>
+<span class="sd">        Preconditioned steepest-descent and minimal-residual solver.</span>
+<span class="sd">    :class:`BiCGSTABSolver`</span>
+<span class="sd">        Preconditioned BiCGSTAB solver.</span>
+<span class="sd">    :class:`LUSolver`</span>
+<span class="sd">        Direct sparse LU solver.</span>
 <span class="sd">    """</span>
 
+<div class="viewcode-block" id="LinearSolverBase.__init__">
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">config_class</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span>
@@ -537,6 +609,24 @@
         <span class="n">norm</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ScaledNorm</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialise the linear solver factory and register buffers.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        config_class : type</span>
+<span class="sd">            Attrs config class for the concrete linear solver.</span>
+<span class="sd">        precision : PrecisionDType</span>
+<span class="sd">            Floating-point precision for device calculations.</span>
+<span class="sd">        solver_width : int</span>
+<span class="sd">            Length of the right-hand side and solution vectors.</span>
+<span class="sd">        instance_label : str, default="krylov"</span>
+<span class="sd">            Prefix for tolerance and configuration settings.</span>
+<span class="sd">        norm : ScaledNorm, optional</span>
+<span class="sd">            Weighted norm factory used for convergence checks.</span>
+<span class="sd">        **kwargs</span>
+<span class="sd">            Settings forwarded to ``config_class`` and the norm</span>
+<span class="sd">            factory.</span>
+<span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="n">build_config</span><span class="p">(</span>
             <span class="n">config_class</span><span class="p">,</span>
             <span class="n">required</span><span class="o">=</span><span class="p">{</span>
@@ -556,84 +646,98 @@
         <span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">setup_compile_settings</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">register_buffers</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">register_buffers</span><span class="p">()</span></div>
 
+
+<div class="viewcode-block" id="LinearSolverBase.register_buffers">
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase.register_buffers">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">register_buffers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Register device buffers with buffer_registry."""</span>
-        <span class="o">...</span>
+<span class="w">        </span><span class="sd">"""Register scratch buffers with ``buffer_registry``."""</span>
+        <span class="o">...</span></div>
 
+
+<div class="viewcode-block" id="LinearSolverBase.build">
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase.build">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LinearSolverCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compile linear solver device function.</span>
+<span class="w">        </span><span class="sd">"""Compile and cache the linear solver device function.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        LinearSolverCache</span>
-<span class="sd">            Container with compiled linear_solver device function.</span>
+<span class="sd">            Container holding the compiled linear solver device</span>
+<span class="sd">            function.</span>
 <span class="sd">        """</span>
-        <span class="o">...</span>
+        <span class="o">...</span></div>
+
 
     <span class="nd">@property</span>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">linear_correction_type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the correction strategy identifier."""</span>
+<span class="w">        </span><span class="sd">"""Return the linear correction strategy identifier."""</span>
         <span class="o">...</span>
 
+<div class="viewcode-block" id="LinearSolverBase._update">
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase._update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">updates</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">silent</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Update the norm and solver settings, then the buffers.</span>
+<span class="w">        </span><span class="sd">"""Update the norm, solver settings, and buffer registrations.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        updates</span>
-<span class="sd">            Setting names to new values.</span>
-<span class="sd">        silent</span>
-<span class="sd">            Whether :meth:`update` ignores unrecognised names.</span>
+<span class="sd">        updates : dict of str to Any</span>
+<span class="sd">            Mapping of setting names to new values.</span>
+<span class="sd">        silent : bool</span>
+<span class="sd">            Whether :meth:`update` ignores unrecognised setting names.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        set[str]</span>
-<span class="sd">            Names the solver and the buffer registry recognised.</span>
+<span class="sd">        set of str</span>
+<span class="sd">            Setting names recognised by the solver or buffer registry.</span>
 <span class="sd">        """</span>
         <span class="n">recognized</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_update</span><span class="p">(</span><span class="n">updates</span><span class="p">,</span> <span class="n">silent</span><span class="p">)</span>
         <span class="n">recognized</span> <span class="o">|=</span> <span class="n">buffer_registry</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
             <span class="bp">self</span><span class="p">,</span> <span class="n">updates_dict</span><span class="o">=</span><span class="n">updates</span><span class="p">,</span> <span class="n">silent</span><span class="o">=</span><span class="kc">True</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">register_buffers</span><span class="p">()</span>
-        <span class="k">return</span> <span class="n">recognized</span>
+        <span class="k">return</span> <span class="n">recognized</span></div>
+
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_function</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return cached linear solver device function."""</span>
+<span class="w">        </span><span class="sd">"""Return the cached linear solver device function."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"linear_solver_fn"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">settings_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the settings plus the correction type and guess policy."""</span>
+<span class="w">        </span><span class="sd">"""Return the solver settings with strategy and guess policy."""</span>
         <span class="n">settings</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">settings_dict</span>
         <span class="n">settings</span><span class="p">[</span><span class="s2">"linear_correction_type"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_correction_type</span>
         <span class="n">settings</span><span class="p">[</span><span class="s2">"zero_initial_guess"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">zero_initial_guess</span>
         <span class="p">)</span>
-        <span class="k">return</span> <span class="n">settings</span>
+        <span class="k">return</span> <span class="n">settings</span></div>
 
 
+
+<div class="viewcode-block" id="IterativeLinearSolverBase">
+<a class="viewcode-back" href="../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">IterativeLinearSolverBase</span><span class="p">(</span><span class="n">LinearSolverBase</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Factory base adding the krylov tolerance surface."""</span>
+<span class="w">    </span><span class="sd">"""Abstract base exposing ``krylov_*`` tolerance properties."""</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">krylov_atol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return absolute tolerance array."""</span>
+<span class="w">        </span><span class="sd">"""Return the Krylov absolute tolerance array."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">atol</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">krylov_rtol</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return relative tolerance array."""</span>
+<span class="w">        </span><span class="sd">"""Return the Krylov relative tolerance array."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">rtol</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">krylov_max_iters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return maximum iterations."""</span>
+<span class="w">        </span><span class="sd">"""Return the maximum number of linear iterations."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_iters</span>
 
     <span class="nd">@property</span>
@@ -643,8 +747,9 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">krylov_residual_floor</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the weighted-residual floor."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">residual_floor</span>
+<span class="w">        </span><span class="sd">"""Return the weighted-residual stopping floor."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">residual_floor</span></div>
+
 </pre></div>
 
            </div>

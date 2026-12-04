@@ -5,16 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cubie.batchsolving.solver &mdash; cubie 0.0.4 documentation</title>
+  <title>cubie.batchsolving.solver &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1b720227" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=19f373f8" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.svg"/>
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="../../../_static/documentation_options.js?v=587b3f23"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -28,12 +28,13 @@
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+        <div class="wy-side-nav-search"  style="background: #141821" >
 
           
           
-          <a href="../../../index.html" class="icon icon-home">
-            cubie
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -168,9 +169,12 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/linear_solver_factory.html">LinearSolver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html">NewtonKrylov</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/solver_ret_codes.html">SolverRetCodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/step_control.html">Step control</a><ul>
@@ -257,9 +261,9 @@
       </div>
     </nav>
 
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">cubie</a>
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../../index.html"><img src="../../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
       </nav>
 
       <div class="wy-nav-content">
@@ -890,17 +894,17 @@
 <span class="sd">        initial_values</span>
 <span class="sd">            Initial state values for each integration run. Accepts</span>
 <span class="sd">            dictionaries mapping state names to values for grid</span>
-<span class="sd">            construction, or pre-built arrays in ``(n_states, n_runs)``</span>
-<span class="sd">            format for fast-path execution. Cubie uses device arrays</span>
-<span class="sd">            (CuPy or Numba) in place without host-to-device transfer,</span>
-<span class="sd">            and they must already match the system precision. ``None``</span>
+<span class="sd">            construction, or pre-built arrays in (n_states, n_runs)</span>
+<span class="sd">            format for fast-path execution. Device arrays (CuPy or</span>
+<span class="sd">            Numba) are used in place with no host-to-device transfer;</span>
+<span class="sd">            they must already match the system precision. ``None``</span>
 <span class="sd">            starts every run from the system's default initial values.</span>
 <span class="sd">        parameters</span>
 <span class="sd">            Parameter values for each run, as a dict mapping parameter</span>
 <span class="sd">            names to values or as an array with one row per parameter</span>
 <span class="sd">            or one row per swept parameter (in alphabetical order by</span>
 <span class="sd">            name). Cubie uses the default of every parameter you leave</span>
-<span class="sd">            out and compiles in each parameter given one value. See</span>
+<span class="sd">            out and compiles in each parameter given one value; see</span>
 <span class="sd">            ``fix_constant_parameters``. When sweeping one parameter,</span>
 <span class="sd">            you can pass its values as a 1D array.</span>
 <span class="sd">        drivers</span>
@@ -913,22 +917,21 @@
 <span class="sd">        t0</span>
 <span class="sd">            Initial integration time. Default ``0.0``.</span>
 <span class="sd">        blocksize</span>
-<span class="sd">            CUDA block size for this launch, or ``None`` to let cubie</span>
-<span class="sd">            choose.</span>
+<span class="sd">            CUDA block size for this launch; ``None`` lets the solver</span>
+<span class="sd">            pick.</span>
 <span class="sd">        grid_type</span>
 <span class="sd">            Grid strategy for dict inputs: ``"combinatorial"``</span>
 <span class="sd">            (default) solves every combination of values, while</span>
 <span class="sd">            ``"verbatim"`` pairs them run for run.</span>
 <span class="sd">        nan_error_trajectories</span>
 <span class="sd">            When ``True`` (default), cubie overwrites runs with nonzero</span>
-<span class="sd">            status codes with NaN. When ``False``, cubie returns all</span>
-<span class="sd">            trajectories unchanged. Cubie ignores this option when</span>
-<span class="sd">            ``on_device=True``.</span>
+<span class="sd">            status codes with NaN. When ``False``, all trajectories are</span>
+<span class="sd">            returned unchanged. Ignored when ``on_device=True``.</span>
 <span class="sd">        on_device</span>
 <span class="sd">            When ``True``, cubie skips the device-to-host copy of the</span>
 <span class="sd">            output arrays and returns a :class:`DeviceSolveResult`</span>
 <span class="sd">            holding the solver's device output buffers plus the CUDA</span>
-<span class="sd">            stream the solve ran on. See Notes. Default ``False``.</span>
+<span class="sd">            stream the solve ran on; see Notes. Default ``False``.</span>
 <span class="sd">        fix_constant_parameters</span>
 <span class="sd">            When ``True`` (default), cubie compiles parameters that</span>
 <span class="sd">            stay constant across a batch directly into the GPU code so</span>
@@ -937,45 +940,42 @@
 <span class="sd">        **kwargs</span>
 <span class="sd">            Additional options forwarded to :meth:`update`. See</span>
 <span class="sd">            :doc:`/user_guide/using_the_solver/configuration` for all</span>
-<span class="sd">            options. If you pass a system parameter as a keyword</span>
-<span class="sd">            argument, cubie raises ``KeyError``. Pass system parameters</span>
-<span class="sd">            in ``parameters`` instead.</span>
+<span class="sd">            options. Any system parameters passed as keyword arguments</span>
+<span class="sd">            raise ``KeyError``; you should pass them in ``parameters``</span>
+<span class="sd">            instead.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SolveResult or DeviceSolveResult</span>
-<span class="sd">            ``SolveResult`` owning the solve's host output buffers</span>
-<span class="sd">            without copying. Cubie keeps each buffer intact while you</span>
-<span class="sd">            hold the result or any array or view extracted from it, and</span>
-<span class="sd">            reuses unreferenced buffers on its next run. ``as_numpy``,</span>
+<span class="sd">            ``SolveResult`` owning the solve's host output buffers —</span>
+<span class="sd">            nothing is copied. You must keep it alive while its data is</span>
+<span class="sd">            needed: once it is garbage collected, cubie reuses the</span>
+<span class="sd">            buffers on its next run. ``as_numpy``,</span>
 <span class="sd">            ``as_numpy_per_summary``, and ``as_pandas`` build RAM</span>
-<span class="sd">            copies on demand, and cubie releases the spill files of</span>
-<span class="sd">            disk-backed results on ``close()`` or context exit. Cubie</span>
-<span class="sd">            returns a ``DeviceSolveResult`` when ``on_device`` is</span>
-<span class="sd">            ``True``.</span>
+<span class="sd">            representations on demand; disk-backed results release</span>
+<span class="sd">            their spill files on ``close()`` or context exit.</span>
+<span class="sd">            ``DeviceSolveResult`` when ``on_device`` is ``True``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie handles inputs according to their type:</span>
+<span class="sd">        Input type detection determines the processing path:</span>
 
-<span class="sd">        - For dictionary inputs, cubie builds a grid via</span>
-<span class="sd">          :class:`BatchInputHandler`.</span>
-<span class="sd">        - For pre-built NumPy arrays with matching shapes, cubie skips</span>
-<span class="sd">          grid construction.</span>
-<span class="sd">        - For device arrays, cubie uses them in place without grid</span>
-<span class="sd">          construction or host-to-device transfer.</span>
-<span class="sd">        - With :attr:`device_initial_values` and</span>
-<span class="sd">          :attr:`device_parameters`, cubie re-runs the previous solve's</span>
-<span class="sd">          inputs without uploading new data.</span>
+<span class="sd">        - Dictionary inputs trigger grid construction via</span>
+<span class="sd">          :class:`BatchInputHandler`</span>
+<span class="sd">        - Pre-built numpy arrays with correct shapes skip grid</span>
+<span class="sd">          construction for improved performance</span>
+<span class="sd">        - Device arrays are used in place: no grid construction and</span>
+<span class="sd">          no host-to-device transfer</span>
+<span class="sd">        - :attr:`device_initial_values`/:attr:`device_parameters`</span>
+<span class="sd">          re-run the previous solve's inputs with nothing uploaded</span>
 
-<span class="sd">        When GPU memory is insufficient for the full batch, cubie</span>
-<span class="sd">        splits arrays along the run axis automatically.</span>
+<span class="sd">        When GPU memory is insufficient for the full batch, arrays are</span>
+<span class="sd">        automatically chunked along the run axis.</span>
 
-<span class="sd">        When ``on_device=True``, cubie returns without synchronizing.</span>
-<span class="sd">        You can read the buffer contents once you synchronize the</span>
-<span class="sd">        returned stream, and the next ``solve()`` on this solver</span>
-<span class="sd">        overwrites them. If the batch requires chunking, cubie raises</span>
-<span class="sd">        ``ValueError``.</span>
+<span class="sd">        ``on_device=True`` returns without synchronizing: buffer</span>
+<span class="sd">        contents are valid once the returned stream is synchronized,</span>
+<span class="sd">        and the next ``solve()`` on this solver overwrites them. A</span>
+<span class="sd">        chunked run raises ``ValueError``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">drivers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">kwargs</span><span class="p">[</span><span class="s2">"drivers"</span><span class="p">]</span> <span class="o">=</span> <span class="n">drivers</span>
