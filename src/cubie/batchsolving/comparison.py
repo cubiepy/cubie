@@ -320,7 +320,7 @@ def worth_parallelising(
     max_parallel: int,
     startup_seconds: Optional[float] = None,
 ) -> bool:
-    """Whether starting workers beats compiling ``misses`` serially.
+    """Whether spawning workers beats compiling ``misses`` serially.
 
     Parameters
     ----------
@@ -563,7 +563,7 @@ class ComparisonRunner:
     def _compile_in_workers(
         self, candidates: Sequence[Candidate]
     ) -> List[Candidate]:
-        """Compile ``candidates`` into the kernel cache in workers.
+        """Compile ``candidates`` into the kernel cache in spawned workers.
 
         Returns
         -------
@@ -571,7 +571,7 @@ class ComparisonRunner:
             The candidates no worker compiled, because the workers
             could not load the system.
         """
-        # Send the system as bytes; each worker builds its own solver.
+        # Pickled into spawned workers; the manager holds CUDA state.
         system_bytes = pickle.dumps(self._solver.system)
         cache_root = get_cache_root_override()
         workers = min(self._max_parallel, len(candidates))
