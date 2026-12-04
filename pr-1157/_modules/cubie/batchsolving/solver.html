@@ -575,10 +575,11 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    SolveResult</span>
-<span class="sd">        ``SolveResult`` holding the solve's output arrays. ``as_numpy``,</span>
-<span class="sd">        ``as_numpy_per_summary``, and ``as_pandas`` build copies in RAM</span>
-<span class="sd">        on demand. Cubie keeps results too large for RAM in files on</span>
-<span class="sd">        disk and deletes those files on ``close()`` or context exit.</span>
+<span class="sd">        ``SolveResult`` holding the solve's output arrays. When you</span>
+<span class="sd">        access ``as_numpy``, ``as_numpy_per_summary``, or ``as_pandas``,</span>
+<span class="sd">        cubie builds copies in RAM on demand. Cubie keeps results too</span>
+<span class="sd">        large for RAM in files on disk and deletes those files on</span>
+<span class="sd">        ``close()`` or context exit.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">BaseODE</span><span class="p">):</span>
         <span class="n">system</span> <span class="o">=</span> <span class="n">_system_from_equations</span><span class="p">(</span>
@@ -892,9 +893,9 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        initial_values</span>
-<span class="sd">            Initial state values for each integration run. Accepts</span>
-<span class="sd">            dictionaries mapping state names to values for grid</span>
-<span class="sd">            construction, or pre-built arrays in ``(n_states, n_runs)``</span>
+<span class="sd">            Initial state values for each integration run. You can pass</span>
+<span class="sd">            a dictionary mapping state names to values for grid</span>
+<span class="sd">            construction, or a pre-built array in ``(n_states, n_runs)``</span>
 <span class="sd">            format for fast-path execution. Cubie uses device arrays</span>
 <span class="sd">            (CuPy or Numba) in place without host-to-device transfer,</span>
 <span class="sd">            and they must already match the system precision. ``None``</span>
@@ -951,12 +952,12 @@
 <span class="sd">            ``SolveResult`` holding the arrays cubie wrote the outputs</span>
 <span class="sd">            into, without copying them. Keep the result alive while you</span>
 <span class="sd">            need its data: once it is garbage collected, cubie writes</span>
-<span class="sd">            the next solve's outputs into the same arrays. ``as_numpy``,</span>
-<span class="sd">            ``as_numpy_per_summary``, and ``as_pandas`` build copies in</span>
-<span class="sd">            RAM on demand. Cubie keeps results too large for RAM in</span>
-<span class="sd">            files on disk and deletes those files on ``close()`` or</span>
-<span class="sd">            context exit. Cubie returns a ``DeviceSolveResult`` when</span>
-<span class="sd">            ``on_device`` is ``True``.</span>
+<span class="sd">            the next solve's outputs into the same arrays. When you</span>
+<span class="sd">            access ``as_numpy``, ``as_numpy_per_summary``, or</span>
+<span class="sd">            ``as_pandas``, cubie builds copies in RAM on demand. Cubie</span>
+<span class="sd">            keeps results too large for RAM in files on disk and deletes</span>
+<span class="sd">            those files on ``close()`` or context exit. Cubie returns a</span>
+<span class="sd">            ``DeviceSolveResult`` when ``on_device`` is ``True``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -977,9 +978,9 @@
 
 <span class="sd">        When ``on_device=True``, cubie returns without synchronizing.</span>
 <span class="sd">        You can read the buffer contents once you synchronize the</span>
-<span class="sd">        returned stream, and the next ``solve()`` on this solver</span>
-<span class="sd">        overwrites them. If the batch requires chunking, cubie raises</span>
-<span class="sd">        ``ValueError``.</span>
+<span class="sd">        returned stream, and cubie overwrites them on the next</span>
+<span class="sd">        ``solve()`` call on this solver. If the batch requires chunking,</span>
+<span class="sd">        cubie raises ``ValueError``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">drivers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">kwargs</span><span class="p">[</span><span class="s2">"drivers"</span><span class="p">]</span> <span class="o">=</span> <span class="n">drivers</span>
@@ -1030,7 +1031,7 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SolveResult</span>
-<span class="sd">            Result owning the solve's host buffers.</span>
+<span class="sd">            Result holding the solve's output arrays.</span>
 <span class="sd">        """</span>
         <span class="c1"># Build the result while the kernel runs.</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">SolveResult</span><span class="o">.</span><span class="n">from_solver</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nan_error_trajectories</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>

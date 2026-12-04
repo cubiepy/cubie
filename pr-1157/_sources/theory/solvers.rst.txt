@@ -38,9 +38,9 @@ Newton Iteration
 With Newton's method, cubie turns a nonlinear root-finding problem into
 a short sequence of linear equations. Starting from an initial guess
 :math:`K^{(0)}` (which cubie extrapolates from the previous step when
-the method supports stage prediction), cubie linearises :math:`G` around
-the current guess, solves for a correction :math:`\Delta K`, and adds
-that correction to the guess:
+available), cubie linearises :math:`G` around the current guess, solves
+for a correction :math:`\Delta K`, and adds that correction to the
+guess:
 
 .. math::
 
@@ -53,13 +53,14 @@ coefficients.
 On most DIRK and FIRK methods, cubie uses *inexact* (simplified) Newton
 by default (``inexact_newton=True``), evaluating the Jacobian once at
 the start of the step and reusing the same matrix across every Newton
-iteration. When your equations are strongly nonlinear and a frozen
-Jacobian converges slowly, you can set ``inexact_newton=False`` so cubie
-updates the Jacobian on every iteration.
+iteration. When your equations are strongly nonlinear and cubie
+converges slowly with a frozen Jacobian, you can set
+``inexact_newton=False`` so cubie updates the Jacobian on every
+iteration.
 
 After each update, cubie checks how quickly the corrections are
 shrinking relative to your ``newton_atol`` and ``newton_rtol``
-tolerances. If the updates stop shrinking or diverge, or if cubie
+tolerances. If cubie sees the updates stop shrinking or diverge, or
 reaches ``newton_max_iters`` without converging, cubie rejects the step.
 Under an adaptive step controller, cubie retries the step with a smaller
 step size :math:`h`.
@@ -67,12 +68,12 @@ step size :math:`h`.
 Linear Solvers
 --------------
 
-Every Newton update—and every stage of a Rosenbrock-W method—requires
-cubie to solve a linear system :math:`M \Delta K = r`. For an
-:math:`s`-stage coupled method on an :math:`n`-state system, this linear
-system has :math:`s \times n` unknowns. Storing a dense matrix per
-trajectory across thousands of parallel GPU runs would exhaust device
-memory quickly.
+On every Newton update—and on every stage of a Rosenbrock-W
+method—cubie solves a linear system :math:`M \Delta K = r` of
+:math:`s \times n` unknowns for an :math:`s`-stage coupled method on an
+:math:`n`-state system. If cubie stored a dense :math:`M` per trajectory
+across thousands of parallel GPU runs, you would quickly run out of GPU
+memory.
 
 Cubie avoids dense matrices by giving you two kinds of linear solver,
 chosen with ``linear_correction_type`` (see
@@ -113,16 +114,16 @@ chosen with ``linear_correction_type`` (see
    below ``krylov_residual_floor + krylov_residual_reduction * ||b||``,
    where ``||b||`` is the scaled norm of the initial right-hand side.
    With that relative term, cubie avoids solving early Newton updates
-   more tightly than the outer Newton iteration needs.
+   more tightly than cubie needs for the outer Newton iteration.
 
 Preconditioning
 ^^^^^^^^^^^^^^^
 
-An iterative linear solver can take many iterations when a system is
-stiff or when its variables span wide scales. With a preconditioner, you
-ask cubie to solve an easier equivalent system
-:math:`P^{-1} M x = P^{-1} b`, where :math:`P` approximates :math:`M`
-and cubie can apply :math:`P^{-1}` cheaply.
+Cubie can take many linear iterations when a system is stiff or when its
+variables span wide scales. With a preconditioner, you ask cubie to
+solve an easier equivalent system :math:`P^{-1} M x = P^{-1} b`, where
+:math:`P` approximates :math:`M` and cubie can apply :math:`P^{-1}`
+cheaply.
 
 Cubie builds :math:`P^{-1}` without factorising a matrix by splitting
 :math:`M = D - N` and truncating a power series:
@@ -132,10 +133,9 @@ Cubie builds :math:`P^{-1}` without factorising a matrix by splitting
    P^{-1} \approx \left(I + G + G^2 + \cdots + G^k\right) D^{-1},
    \qquad G = D^{-1} N
 
-Each term in the series needs only a vector product, so cubie applies
-the preconditioner using the same matrix-free products. You select the
-splitting with ``preconditioner_type`` and the truncation order
-:math:`k` with ``preconditioner_order``:
+To apply each term in the series, cubie computes one matrix-free vector
+product. You select the splitting with ``preconditioner_type`` and the
+truncation order :math:`k` with ``preconditioner_order``:
 
 - With ``"jacobi"`` (the default), cubie sets :math:`D` to the diagonal
   of :math:`M`. At ``preconditioner_order=0``, cubie performs a plain
@@ -151,9 +151,10 @@ splitting with ``preconditioner_type`` and the truncation order
 - With ``"none"``, cubie skips preconditioning altogether, which is
   often fastest on non-stiff or weakly coupled problems.
 
-Because :math:`P^{-1} M = I - G^{k+1}`, adding terms helps only when
-powers of :math:`G` shrink (:math:`\rho(G) < 1`)—meaning small
-off-diagonal coupling for ``"jacobi"``, or a small scaled Jacobian
-overall for ``"neumann"``. If your system is strongly coupled or very
-stiff, keep ``preconditioner_order`` low or switch to
+Because :math:`P^{-1} M = I - G^{k+1}`, you gain accuracy from a higher
+``preconditioner_order`` only when powers of :math:`G` shrink
+(:math:`\rho(G) < 1`)—meaning weak off-diagonal coupling for
+``"jacobi"``, or a small scaled Jacobian overall for ``"neumann"``. If
+your system is strongly coupled or very stiff, keep
+``preconditioner_order`` low or switch to
 ``linear_correction_type="lu"``.

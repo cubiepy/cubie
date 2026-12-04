@@ -673,11 +673,11 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SolveResult"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a :class:`SolveResult` from the solver's last solve.</span>
 
-<span class="sd">        Cubie hands the arrays it wrote the outputs into to the result</span>
-<span class="sd">        without copying. While you keep the result, cubie writes the</span>
-<span class="sd">        next solve's outputs into new arrays; once the result is garbage</span>
-<span class="sd">        collected, cubie writes the next solve's outputs into the same</span>
-<span class="sd">        arrays.</span>
+<span class="sd">        Cubie gives the result the arrays it wrote the outputs into,</span>
+<span class="sd">        without copying them. While you keep the result, cubie writes</span>
+<span class="sd">        the next solve's outputs into new arrays. Once the result is</span>
+<span class="sd">        garbage collected, cubie writes the next solve's outputs into</span>
+<span class="sd">        the same arrays.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1004,9 +1004,10 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">summaries_array</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">summaries_legend</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
         <span class="p">)</span>
 
-        <span class="c1"># We set the index after concat because pandas raises when it</span>
+        <span class="c1"># Set the index after concat because pandas raises when it</span>
         <span class="c1"># aligns frames on duplicated float32 times. Every run saves at</span>
-        <span class="c1"># the same times, so we index the frame by the first run's.</span>
+        <span class="c1"># the same times, so cubie indexes the frame with the first</span>
+        <span class="c1"># run's times.</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">time</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">time_domain_df</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
             <span class="n">time_domain_df</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">np_array</span><span class="p">(</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">subok</span><span class="o">=</span><span class="kc">False</span>
@@ -1027,11 +1028,12 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        dict[str, Optional[NDArray]]</span>
-<span class="sd">            Dictionary containing copies of time, time_domain_array,</span>
-<span class="sd">            summaries_array, time_domain_legend, summaries_legend,</span>
-<span class="sd">            parameter_legend, fixed_parameter_values and</span>
-<span class="sd">            iteration_counters.</span>
+<span class="sd">        dict[str, Any]</span>
+<span class="sd">            Dictionary containing copies of ``time``,</span>
+<span class="sd">            ``time_domain_array``, ``summaries_array``,</span>
+<span class="sd">            ``time_domain_legend``, ``summaries_legend``,</span>
+<span class="sd">            ``parameter_legend``, ``fixed_parameter_values``, and</span>
+<span class="sd">            ``iteration_counters``.</span>
 <span class="sd">        """</span>
         <span class="n">counters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">iteration_counters</span>
         <span class="k">return</span> <span class="p">{</span>

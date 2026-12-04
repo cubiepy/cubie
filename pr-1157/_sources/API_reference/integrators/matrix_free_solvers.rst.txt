@@ -56,8 +56,7 @@ Nonlinear solver
    * - Page
      - Description
    * - :doc:`NewtonKrylov <matrix_free_solvers/newton_krylov>`
-     - Nonlinear Newton solver factory that delegates each linear step
-       to a linear solver factory.
+     - Nonlinear Newton solver factory for implicit integration stages.
 
 Base classes
 ------------
@@ -69,8 +68,8 @@ Base classes
    * - Page
      - Description
    * - :doc:`MatrixFreeSolver <matrix_free_solvers/base_solver>`
-     - Shared factory base managing the convergence norm and prefixed
-       tolerance settings.
+     - Shared factory base for convergence norms and prefixed tolerance
+       settings.
    * - :doc:`LinearSolverBase <matrix_free_solvers/linear_solver_base>`
      - Abstract linear solver bases, shared configuration classes, and
        the linear solver cache container.
