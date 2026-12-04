@@ -12,3 +12,4 @@ IVPLoop
     :show-inheritance:
 
 .. autodata:: ALL_LOOP_SETTINGS
+    :no-value:

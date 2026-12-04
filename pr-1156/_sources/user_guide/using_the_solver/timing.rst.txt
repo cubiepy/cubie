@@ -189,7 +189,7 @@ time, cubie reads the summarised states and observables and updates every
 requested metric (for example, adding to a running sum for ``"mean"`` or
 updating the running maximum for ``"max"``).
 
-- **Required** whenever you request summary outputs; cubie raises
+- **Required** whenever you request summary outputs. Cubie raises
   ``ValueError`` if you omit it.
 - **Type**: ``float`` (simulation time units)
 - **Constraint**: When you set ``summarise_every``, it must be an integer
@@ -223,9 +223,9 @@ sliding windows:
    variables and updates each metric.
 2. Every ``summarise_every`` time units, cubie finalises the metrics for
    the completed window, writes the results, and resets each window's
-   statistics. For derivative and peak metrics, cubie keeps the last one
-   or two samples across the boundary so finite differences and peak
-   checks stay continuous between windows.
+   statistics. For derivative and peak metrics, cubie continues tracking
+   slopes and peaks across window boundaries rather than starting over
+   in each window.
 
 .. code-block:: text
 
@@ -339,7 +339,7 @@ This example uses all three groups of timing parameters together:
        sample_summaries_every=0.05,  # Sample for summaries every 0.05 units
 
        # Step size (adaptive controller)
-       dt=0.01,               # Start at 0.01; cubie derives dt_min and dt_max
+       dt=0.01,               # Start at 0.01 (cubie derives dt_min and dt_max)
 
        # What to save
        output_types=["state", "mean", "max"],
