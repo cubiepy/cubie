@@ -48,10 +48,7 @@ system's settings moved (`kernel.system_config_stale`) and rebuilds the kernel â
 `InputArrays.update`/`OutputArrays.update`, calls `memory_manager.allocate_queue(self)`
 (which may split the batch into chunks) and launches per chunk. For a host solve,
 `Solver._host_result` builds the `SolveResult` while the kernel runs, then synchronizes
-and masks the failed runs. Keep the result out of the locals of `solve`: the first
-compile leaves a reference cycle through the `solve` frame, Python frees what that frame
-holds only when the cycle collector runs, and `OutputArrays` cannot reclaim the result's
-buffers until then.
+and masks the failed runs.
 
 The handler sets the swept parameters before it builds the arrays, because a compiled-in
 value can change which states a DAE keeps.

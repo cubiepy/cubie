@@ -2582,3 +2582,28 @@ def test_staging_blocks_empty_for_zero_size():
     device = np.zeros((0, 5), dtype=np.float32)
     host = np.zeros((0, 5), dtype=np.float32)
     assert list(staging_blocks(device, host, 1024)) == []
+
+
+class _LoanOwner:
+    """Weakly referenceable owner for a host-buffer loan."""
+
+
+def test_reclaim_skips_a_spill_buffer_its_owner_released(test_arrmgr):
+    """A collected owner's closed spill buffer stays out of its slot."""
+    manager = test_arrmgr
+    memory_manager = manager._memory_manager
+    kept = manager.host.arr1.array
+    spilled = memory_manager.create_host_array(
+        kept.shape, kept.dtype, "memmap"
+    )
+    manager.host.arr2.array = spilled
+    manager.host.arr2.memory_type = "memmap"
+    owner = _LoanOwner()
+    manager.loan_host_arrays(owner)
+    memory_manager.release_host_array(spilled)
+    del owner
+
+    manager.reclaim_or_release_loan()
+
+    assert manager.host.arr1.array is kept
+    assert manager.host.arr2.array is None

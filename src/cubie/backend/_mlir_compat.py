@@ -32,6 +32,7 @@ from numba_cuda_mlir.lowering import builtins as _lbuiltins
 from numba_cuda_mlir.lowering import math as _lmath
 from numba_cuda_mlir.lowering import numpy as _lnumpy
 from numba_cuda_mlir.numba_cuda import types
+from numba_cuda_mlir.numba_cuda import utils as _nb_utils
 from numba_cuda_mlir.numba_cuda.core import (
     errors as _nb_errors,
 )
@@ -51,6 +52,8 @@ from numba_cuda_mlir.numba_cuda.core import (
     untyped_passes as _nb_untyped_passes,
 )
 from numba_cuda_mlir.numba_cuda import typing as _nb_typing
+from numba_cuda_mlir.numba_cuda.types import functions as _nb_functions
+from numba_cuda_mlir.numba_cuda.typing import context as _nb_context
 from numba_cuda_mlir.numba_cuda.typing import templates as _nb_templates
 from numba_cuda_mlir.numba_cuda.typing.templates import signature
 from numba_cuda_mlir.typing import math as _tmath
@@ -2084,6 +2087,117 @@ def apply_device_array_readonly() -> None:
 
 
 apply_device_array_readonly()
+
+
+# ------------------------------------------------------------------ #
+# typing-exception-frame-cycles                                      #
+# ------------------------------------------------------------------ #
+
+
+# Delete each caught typing exception from the frame's locals before
+# leaving the frame, so that Python frees the locals of the compile's
+# callers without the cycle collector.
+
+
+def resolve_value_type(self, val):
+    """
+    Return the numba type of a Python value that is being used
+    as a runtime constant.
+    ValueError is raised for unsupported types.
+    """
+    try:
+        ty = _nb_context.typeof(val, _nb_context.Purpose.constant)
+    except ValueError as e:
+        # Make sure the exception doesn't hold a reference to the user
+        # value.
+        typeof_exc = _nb_utils.erase_traceback(e)
+    else:
+        return ty
+
+    try:
+        if isinstance(val, types.ExternalFunction):
+            return val
+
+        # Try to look up target specific typing information
+        ty = self._get_global_type(val)
+        if ty is not None:
+            return ty
+
+        raise typeof_exc
+    finally:
+        del typeof_exc
+
+
+def get_call_type(self, context, args, kws):
+    prefer_lit = [True, False]  # old behavior preferring literal
+    prefer_not = [False, True]  # new behavior preferring non-literal
+    failures = _nb_functions._ResolutionFailures(
+        context, self, args, kws, depth=self._depth
+    )
+
+    order = _nb_utils.order_by_target_specificity(
+        self.templates, fnkey=self.key[0]
+    )
+
+    self._depth += 1
+
+    try:
+        for temp_cls in order:
+            temp = temp_cls(context)
+            # The template can override the default and prefer literal
+            # args
+            choice = prefer_lit if temp.prefer_literal else prefer_not
+            for uselit in choice:
+                try:
+                    if uselit:
+                        sig = temp.apply(args, kws)
+                    else:
+                        nolitargs = tuple(
+                            [
+                                _nb_functions._unlit_non_poison(a)
+                                for a in args
+                            ]
+                        )
+                        nolitkws = {
+                            k: _nb_functions._unlit_non_poison(v)
+                            for k, v in kws.items()
+                        }
+                        sig = temp.apply(nolitargs, nolitkws)
+                except Exception as e:  # noqa: PERF203
+                    if not isinstance(e, _nb_errors.NumbaError):
+                        raise e
+                    sig = None
+                    failures.add_error(temp, False, e, uselit)
+                else:
+                    if sig is not None:
+                        self._impl_keys[sig.args] = temp.get_impl_key(sig)
+                        self._depth -= 1
+                        return sig
+                    else:
+                        registered_sigs = getattr(temp, "cases", None)
+                        if registered_sigs is not None:
+                            msg = "No match for registered cases:\n%s"
+                            msg = msg % "\n".join(
+                                " * {}".format(x) for x in registered_sigs
+                            )
+                        else:
+                            msg = "No match."
+                        failures.add_error(temp, True, msg, uselit)
+
+        failures.raise_error()
+    finally:
+        # Delete the failure records so that their tracebacks stop
+        # referencing this frame.
+        del failures
+
+
+def apply_typing_exception_frame_cycles() -> None:
+    """Install the typing methods that delete their caught exceptions."""
+    _nb_context.BaseContext.resolve_value_type = resolve_value_type
+    _nb_functions.BaseFunction.get_call_type = get_call_type
+
+
+apply_typing_exception_frame_cycles()
 
 
 # ------------------------------------------------------------------ #

@@ -201,6 +201,7 @@ class ManagedArray:
     )
 
     def __attrs_post_init__(self):
+        """Initialize the backing array and run-axis index."""
         shape = self.shape
         stride_order = self.stride_order
         defaultshape = shape if shape else (1,) * len(stride_order)
@@ -968,7 +969,7 @@ class BaseArrayManager(ABC):
         so the owner keeps its arrays exclusively, and cubie allocates
         fresh host buffers on the next transfer. When the owner has
         been garbage collected, cubie returns the buffers to their host
-        slots for reuse.
+        slots for reuse, except a memmap buffer the owner closed.
         """
         if self._loan is None:
             return
@@ -976,7 +977,10 @@ class BaseArrayManager(ABC):
         self._loan = None
         if owner_ref() is not None:
             return
+        released = self._memory_manager.host_array_released
         for label, array in arrays.items():
+            if released(array):
+                continue
             managed = self.host.get_managed_array(label)
             managed.array = array
             managed.memory_type = types[label]

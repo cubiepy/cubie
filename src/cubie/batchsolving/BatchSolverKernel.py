@@ -749,7 +749,7 @@ class BatchSolverKernel(CUDAFactory):
                 precision=precision,
             )
 
-        # An attached table is a cached build output: nothing to upload.
+        # An attached table is a cached build output, so skip upload.
         driver_coefficients = self.driver_interpolator.coefficients
         attached = self.input_arrays.host.driver_coefficients.array
         if driver_coefficients is attached:

@@ -83,6 +83,8 @@ Supporting pieces:
   cache root. Pageable and memmap transfers stage through the pinned pool, charged to
   the same budget (the first buffer per label may exceed it). Spill settings live on the
   solver kernel.
+- `release_host_array(array)` closes a memmap host array and removes its file; check
+  `host_array_released(array)` before returning a loaned memmap array to a slot.
 - Chunk parameters are cached per `(stream group, owner)`. Partial reallocations reuse
   the cached partition; a full reallocation of the owner's registrations picks a new
   one. A cached partition is reused only when it covers the batch exactly
