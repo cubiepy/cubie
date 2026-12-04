@@ -1,10 +1,9 @@
-"""Compile candidate kernels in a process started on this module.
+"""Compile candidate kernels in a worker process.
 
-:class:`~cubie.batchsolving.comparison.ComparisonRunner` starts each
-worker with ``python -m cubie.batchsolving._compile_worker``, so a
-worker imports cubie and never the caller's script. The worker reads
-one pickled ``(search path, share)`` pair from standard input and
-writes the pickled result of :func:`compile_share` to standard output.
+Start a worker with ``python -m cubie.batchsolving._compile_worker``.
+Write one pickled ``(search path, share)`` pair to its standard input
+and read the pickled result of :func:`compile_share` from its standard
+output.
 
 Published Functions
 -------------------
@@ -37,9 +36,7 @@ def compile_share(
     -------
     list of str or None
         One error message per candidate, empty for a candidate that
-        compiled. ``None`` when this process cannot load the system,
-        as when the system holds a function defined in the caller's
-        script.
+        compiled, or ``None`` if this process cannot load the system.
     """
     system_bytes, cache_root, settings_sets = share
     try:
@@ -55,11 +52,12 @@ def compile_share(
 def main() -> None:
     """Read a share, compile it and write its result."""
     # Keep the result on its own descriptor and point descriptor 1 at
-    # standard error, so nothing the compile prints joins the result.
+    # standard error, so that compiler output stays out of the result.
     results = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     search_path, share = pickle.load(sys.stdin.buffer)
-    # The system may name modules importable only on the caller's path.
+    # Use the caller's search path, because the system may name
+    # modules found only there.
     sys.path[:] = search_path
     with results:
         pickle.dump(compile_share(share), results)

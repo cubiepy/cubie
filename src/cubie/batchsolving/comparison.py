@@ -568,16 +568,16 @@ class ComparisonRunner:
         Returns
         -------
         list of Candidate
-            The candidates left to compile in this process, because
-            the workers could not load the system.
+            The candidates no worker compiled, because the workers
+            could not load the system.
         """
-        # Pickled for the workers; the manager holds CUDA state.
+        # Send the system as bytes; each worker builds its own solver.
         system_bytes = pickle.dumps(self._solver.system)
         cache_root = get_cache_root_override()
         workers = min(self._max_parallel, len(candidates))
         shares = [candidates[index::workers] for index in range(workers)]
-        # Each worker runs cubie's own module, so the caller's script is
-        # never imported and needs no ``__main__`` guard.
+        # Start each worker on cubie's own module, so that no worker
+        # imports the caller's script.
         command = [sys.executable, "-m", "cubie.batchsolving._compile_worker"]
         processes = [
             subprocess.Popen(
@@ -601,7 +601,8 @@ class ComparisonRunner:
                     with process.stdin:
                         pickle.dump(message, process.stdin)
                 except OSError:
-                    # The worker died; its exit code is reported below.
+                    # A worker that has exited closes its pipe. We
+                    # report its exit code below.
                     pass
             for process, share in zip(processes, shares):
                 output = process.stdout.read()

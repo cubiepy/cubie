@@ -205,11 +205,11 @@ a swept or fixed parameter can change which driver derivatives the reduced equat
 - `run_optimization(compile_only=True)` compiles the candidate kernels and runs nothing.
 - `ComparisonRunner.compile` compiles the first uncached candidate itself and, when
   `worth_parallelising` says the rest are cheaper in parallel, splits them between
-  `max_parallel` worker processes started on `_compile_worker`. A worker imports cubie
-  and never the caller's script, so the script needs no `__main__` guard. We compile
-  the candidates in the calling process instead when a worker cannot load the system,
-  which happens when the system holds a function defined in the caller's script. We
-  reject the candidates of a worker that exits with an error.
+  `max_parallel` worker processes. We start each worker on `_compile_worker`, so no
+  worker imports the caller's script and the script needs no `__main__` guard. A worker
+  cannot load a system that holds a function defined in the caller's script; we compile
+  that system's candidates in the calling process instead. We reject the candidates of
+  a worker that exits with an error.
 
 ## Dependencies
 ### Internal
