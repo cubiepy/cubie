@@ -6,7 +6,10 @@ equations of implicit and Rosenbrock-W integration steps.
 """
 
 from cubie.result_codes import CUBIE_RESULT_CODES
-from .base_solver import MatrixFreeSolverConfig
+from .base_solver import (
+    MatrixFreeSolver,
+    MatrixFreeSolverConfig,
+)
 from .linear_solver_base import (
     IterativeLinearSolverBase,
     IterativeLinearSolverConfig,
@@ -45,6 +48,7 @@ __all__ = [
     "BiCGSTABSolverConfig",
     "LUSolver",
     "LUSolverConfig",
+    "MatrixFreeSolver",
     "MatrixFreeSolverConfig",
     "NewtonKrylov",
     "NewtonKrylovConfig",
