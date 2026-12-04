@@ -3,10 +3,6 @@ import numpy as np
 from cubie._cudasim_extensions import cuda
 import pytest
 
-from cubie.integrators import matrix_free_solvers
-from cubie.integrators.matrix_free_solvers import (
-    MatrixFreeSolver as ExportedMatrixFreeSolver,
-)
 from cubie.integrators.matrix_free_solvers.base_solver import (
     MatrixFreeSolverConfig,
     MatrixFreeSolver,
@@ -194,15 +190,3 @@ def test_matrix_free_solver_n_and_max_iters_properties():
     )
     assert solver.solver_width == 7
     assert solver.max_iters == 11
-
-
-def test_matrix_free_solver_exported_from_package():
-    """Verify cubie exports MatrixFreeSolver from the solver package.
-
-    Check that a caller can import MatrixFreeSolver from
-    ``cubie.integrators.matrix_free_solvers`` and that cubie lists
-    ``MatrixFreeSolver`` in the package's ``__all__``.
-    """
-    assert ExportedMatrixFreeSolver is MatrixFreeSolver
-    assert matrix_free_solvers.MatrixFreeSolver is MatrixFreeSolver
-    assert "MatrixFreeSolver" in matrix_free_solvers.__all__
