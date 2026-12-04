@@ -869,13 +869,19 @@ class ODEImplicitStep(BaseAlgorithmStep):
         return int(self.solver.krylov_max_iters)
 
     @property
-    def krylov_residual_reduction(self) -> float:
-        """Return the linear solver's relative stopping factor."""
+    def krylov_residual_reduction(self) -> Optional[float]:
+        """Return the relative stopping factor, or ``None``.
+
+        Return ``None`` when cubie uses a direct linear solver.
+        """
         return self.solver.krylov_residual_reduction
 
     @property
-    def krylov_residual_floor(self) -> float:
-        """Return the linear solver's weighted-residual floor."""
+    def krylov_residual_floor(self) -> Optional[float]:
+        """Return the weighted-residual floor, or ``None``.
+
+        Return ``None`` when cubie uses a direct linear solver.
+        """
         return self.solver.krylov_residual_floor
 
     @property

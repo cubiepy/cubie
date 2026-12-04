@@ -13,10 +13,12 @@ Published Classes
     Cache container holding the compiled linear solver device function.
 
 :class:`LinearSolverBase`
-    Abstract factory base shared by all linear solvers.
+    Abstract factory base shared by all linear solvers, exposing the
+    ``krylov_*`` tolerance and stopping properties.
 
 :class:`IterativeLinearSolverBase`
-    Abstract factory base adding the ``krylov_*`` tolerance properties.
+    Abstract factory base overriding the iterative ``krylov_*``
+    residual-stopping properties.
 """
 
 from abc import abstractmethod
@@ -273,8 +275,9 @@ class LinearSolverBase(MatrixFreeSolver):
     """Abstract factory base shared by all linear solver factories.
 
     Cubie uses this base class to share buffer registration, update
-    forwarding, and cached compilation across iterative matrix-free
-    linear solvers and the direct sparse LU solver.
+    forwarding, ``krylov_*`` properties, and cached compilation across
+    iterative matrix-free linear solvers and the direct sparse LU
+    solver.
 
     Parameters
     ----------
@@ -411,10 +414,6 @@ class LinearSolverBase(MatrixFreeSolver):
         )
         return settings
 
-
-class IterativeLinearSolverBase(LinearSolverBase):
-    """Abstract base exposing ``krylov_*`` tolerance properties."""
-
     @property
     def krylov_atol(self) -> ndarray:
         """Return the Krylov absolute tolerance array."""
@@ -429,6 +428,33 @@ class IterativeLinearSolverBase(LinearSolverBase):
     def krylov_max_iters(self) -> int:
         """Return the maximum number of linear iterations."""
         return self.max_iters
+
+    @property
+    def krylov_residual_reduction(self) -> Optional[float]:
+        """Return the relative residual stopping factor, or ``None``.
+
+        Return ``None`` when cubie uses a direct linear solver without
+        an iterative residual-stopping test.
+        """
+        return None
+
+    @property
+    def krylov_residual_floor(self) -> Optional[float]:
+        """Return the weighted-residual stopping floor, or ``None``.
+
+        Return ``None`` when cubie uses a direct linear solver without
+        an iterative residual-stopping test.
+        """
+        return None
+
+
+class IterativeLinearSolverBase(LinearSolverBase):
+    """Abstract base for iterative matrix-free linear solvers.
+
+    Cubie overrides ``krylov_residual_reduction`` and
+    ``krylov_residual_floor`` on this base class to return the
+    configured iterative stopping settings.
+    """
 
     @property
     def krylov_residual_reduction(self) -> float:
