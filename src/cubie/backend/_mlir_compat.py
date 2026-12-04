@@ -1366,6 +1366,50 @@ def apply_inlined_callee_ast_transforms() -> None:
     _ast_transforms.reads_parameters = reads_parameters
     _ast_transforms.transform_inline_callee = transform_inline_callee
 
+    stock_get_function_ast = _ast_common.get_function_ast
+
+    def get_function_ast(func):
+        """Parse and return the AST for ``func``, or ``None``.
+
+        Cubie catches ``SyntaxError`` from source inspection and checks
+        that the parsed top-level definition matches ``func``.
+
+        Parameters
+        ----------
+        func
+            Callable whose source cubie inspects for AST transforms.
+
+        Returns
+        -------
+        ast.Module or None
+            Parsed module for ``func``, or ``None`` when source lookup
+            fails or resolves to a different definition.
+        """
+        try:
+            tree = stock_get_function_ast(func)
+        except SyntaxError:
+            return None
+        if tree is None:
+            return None
+        unwrapped = inspect.unwrap(func)
+        code = getattr(unwrapped, "__code__", None)
+        co_name = getattr(code, "co_name", None)
+        if co_name is not None and co_name != "<lambda>":
+            if not tree.body:
+                return None
+            first = tree.body[0]
+            if (
+                not isinstance(
+                    first, (ast.FunctionDef, ast.AsyncFunctionDef)
+                )
+                or first.name != co_name
+            ):
+                return None
+        return tree
+
+    _ast_common.get_function_ast = get_function_ast
+    _ast_transforms.get_function_ast = get_function_ast
+
     stock_recompile_function = _ast_common.recompile_function
 
     def recompile_function(func, tree, stored_values=None):

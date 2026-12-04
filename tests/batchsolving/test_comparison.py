@@ -1,6 +1,9 @@
 """Tests for the shared candidate comparison runner."""
 
 import gc
+import os
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -323,3 +326,164 @@ def test_runner_stages_the_batch_on_the_device(
         runner.set_batch(4 * inits.shape[1])
         assert runner.runs == 4 * inits.shape[1]
         assert runner.staged_bytes == 4 * (inits.nbytes + params.nbytes)
+
+
+def test_can_spawn_workers_guards_top_level_scripts(tmp_path):
+    """Check that cubie skips worker pools for top-level scripts."""
+    script = tmp_path / "unguarded_probe.py"
+    script.write_text(
+        "from cubie.batchsolving.comparison import _can_spawn_workers\n"
+        "print(_can_spawn_workers())\n",
+        encoding="utf-8",
+    )
+    script_run = subprocess.run(
+        [sys.executable, str(script)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert script_run.stdout.strip() == "False"
+
+    command_run = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "from cubie.batchsolving.comparison import "
+                "_can_spawn_workers; print(_can_spawn_workers())"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert command_run.stdout.strip() == "True"
+
+    package_dir = tmp_path / "spawn_probe_pkg"
+    package_dir.mkdir()
+    (package_dir / "__init__.py").write_text("", encoding="utf-8")
+    (package_dir / "__main__.py").write_text(
+        "from cubie.batchsolving.comparison import _can_spawn_workers\n"
+        "print(_can_spawn_workers())\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "spawn_probe_mod.py").write_text(
+        "from cubie.batchsolving.comparison import _can_spawn_workers\n"
+        "print(_can_spawn_workers())\n",
+        encoding="utf-8",
+    )
+    env = dict(os.environ)
+    existing_path = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = (
+        f"{tmp_path}{os.pathsep}{existing_path}"
+        if existing_path
+        else str(tmp_path)
+    )
+    package_run = subprocess.run(
+        [sys.executable, "-m", "spawn_probe_pkg"],
+        capture_output=True,
+        text=True,
+        check=True,
+        env=env,
+    )
+    assert package_run.stdout.strip() == "True"
+
+    ordinary_module_run = subprocess.run(
+        [sys.executable, "-m", "spawn_probe_mod"],
+        capture_output=True,
+        text=True,
+        check=True,
+        env=env,
+    )
+    assert ordinary_module_run.stdout.strip() == "False"
+
+
+@pytest.mark.nocudasim
+def test_unguarded_script_compiles_candidates_once(tmp_path):
+    """Verify cubie compiles an unguarded script once without re-entry."""
+    counter_path = tmp_path / "runs.txt"
+    cache_dir = tmp_path / "cache"
+    script = tmp_path / "unguarded_compile.py"
+    script.write_text(
+        "from pathlib import Path\n"
+        "from cubie.cache_root import set_cache_root\n"
+        "from cubie.odesystems.symbolic.symbolicODE import "
+        "create_ODE_system\n"
+        "from cubie.batchsolving.comparison import (\n"
+        "    Candidate,\n"
+        "    ComparisonRunner,\n"
+        "    worth_parallelising,\n"
+        ")\n"
+        "from cubie.batchsolving.solver import Solver\n"
+        "from cubie.time_logger import default_timelogger\n"
+        f"with open({str(counter_path)!r}, 'a', encoding='utf-8') as f:\n"
+        "    f.write('ran\\n')\n"
+        f"set_cache_root(Path({str(cache_dir)!r}))\n"
+        "system = create_ODE_system(\n"
+        "    dxdt=[\n"
+        "        'dx = -a * x + b * y * z',\n"
+        "        'dy = a * x - b * y * z - c * y * y',\n"
+        "        'dz = c * y * y',\n"
+        "    ],\n"
+        "    states={'x': 1.0, 'y': 0.0, 'z': 0.0},\n"
+        "    parameters={'a': 0.04, 'b': 1e4, 'c': 3e7},\n"
+        ")\n"
+        "solver = Solver(system, algorithm='tsit5', atol=1e-4, rtol=1e-4)\n"
+        "candidates = [\n"
+        "    Candidate('radau5', {\n"
+        "        'algorithm': 'radau_iia_5',\n"
+        "        'linear_correction_type': 'bicgstab',\n"
+        "        'preconditioner_type': 'neumann',\n"
+        "        'preconditioner_order': 2,\n"
+        "    }),\n"
+        "    Candidate('heun', {'algorithm': 'heun-21'}),\n"
+        "    Candidate('bs32', {'algorithm': 'bogacki-shampine-32'}),\n"
+        "    Candidate('tsit5-local', {\n"
+        "        'algorithm': 'tsit5',\n"
+        "        'state_location': 'local',\n"
+        "    }),\n"
+        "    Candidate('tsit5-shared', {\n"
+        "        'algorithm': 'tsit5',\n"
+        "        'state_location': 'shared',\n"
+        "    }),\n"
+        "    Candidate('vern7-local', {\n"
+        "        'algorithm': 'vern7',\n"
+        "        'state_location': 'local',\n"
+        "    }),\n"
+        "    Candidate('vern7-shared', {\n"
+        "        'algorithm': 'vern7',\n"
+        "        'state_location': 'shared',\n"
+        "    }),\n"
+        "]\n"
+        "try:\n"
+        "    with ComparisonRunner(solver, max_parallel=4) as runner:\n"
+        "        accepted = runner.compile(candidates)\n"
+        "        assert accepted == candidates\n"
+        "        starts = [\n"
+        "            e.timestamp for e in default_timelogger.events\n"
+        "            if e.name == 'compile_cuda_kernel'\n"
+        "            and e.event_type == 'start'\n"
+        "        ]\n"
+        "        stops = [\n"
+        "            e.timestamp for e in default_timelogger.events\n"
+        "            if e.name == 'compile_cuda_kernel'\n"
+        "            and e.event_type == 'stop'\n"
+        "        ]\n"
+        "        first_compile = stops[0] - starts[0]\n"
+        "        assert worth_parallelising(\n"
+        "            first_compile, len(candidates) - 1, 4\n"
+        "        ) is True\n"
+        "        for candidate in candidates:\n"
+        "            runner.select(candidate)\n"
+        "            assert solver.kernel.kernel_is_cached()\n"
+        "finally:\n"
+        "    solver.close()\n",
+        encoding="utf-8",
+    )
+    subprocess.run(
+        [sys.executable, str(script)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert counter_path.read_text(encoding="utf-8").splitlines() == ["ran"]
