@@ -1,6 +1,4 @@
-"""Tests for ManagedArray chunk metadata and initialization."""
-
-import numpy as np
+"""Tests for ManagedArray chunk metadata fields."""
 
 from cubie.batchsolving.arrays.BaseArrayManager import ManagedArray
 
@@ -52,20 +50,3 @@ def test_managed_array_chunk_fields_accept_valid_values():
 
     assert managed_array.chunk_length == 50
     assert managed_array.num_chunks == 2
-
-
-def test_managed_array_preserves_supplied_host_array():
-    """A slot keeps the array given at construction."""
-    source = np.array(
-        [[1.5, -2.0, 3.25], [4.0, 0.5, -6.0]], dtype=np.float32
-    )
-    managed = ManagedArray(
-        dtype=np.float32,
-        stride_order=("variable", "run"),
-        memory_type="host",
-        array=source,
-    )
-
-    assert managed.array is source
-    assert managed.shape == (2, 3)
-    np.testing.assert_array_equal(managed.array, source)

@@ -38,9 +38,9 @@ and sets device slots to `"device"`.
 
 ## ManagedArray and chunking
 - `ManagedArray.__attrs_post_init__` initializes `_array` with a
-  `np_zeros` placeholder when `array` is `None`. `OutputArrays` clears
-  host slots to `None` after a loan or a device-only run until cubie
-  backs them on the next transfer.
+  `np_zeros` placeholder; `OutputArrays` clears host slots to `None`
+  after a loan or a device-only run until cubie backs them on the next
+  transfer.
 - Cubie chunks along the `"run"` axis (`stride_order.index("run")`).
   Cubie does not chunk arrays without `"run"` or with `is_chunked=False`
   (`driver_coefficients`). `needs_chunked_transfer` returns `True` only
@@ -90,9 +90,9 @@ and sets device slots to `"device"`.
   back, `InputArrays` queues nothing; if a slot switches back to a host
   array, `InputArrays` queues reallocation.
   `BatchSolverKernel._execute_run` enforces single-chunk execution when
-  `has_device_inputs` is `True`. `initial_values`, `parameters`, and
-  `driver_coefficients` return the attached device array when supplied
-  on device, or the host slot array otherwise.
+  `has_device_inputs` is `True`. `initial_values` and `parameters`
+  return the attached device array when supplied on device;
+  `driver_coefficients` returns the host slot array.
 
 ## Per-chunk hooks
 - `InputArrays.initialise(chunk_index, stream=None)` (pre-launch)

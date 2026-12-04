@@ -132,8 +132,8 @@ class ManagedArray:
     is_chunked
         Whether cubie may split this array along the ``"run"`` axis.
     array
-        Initial backing array, or ``None`` to allocate a zero-filled
-        placeholder from ``default_shape`` and ``dtype``.
+        Array slot attribute (defaults to ``None``); cubie attaches
+        backing arrays through the :attr:`array` property.
     chunked_shape
         Per-chunk array shape assigned after GPU allocation, or
         ``None``.
@@ -201,11 +201,11 @@ class ManagedArray:
     )
 
     def __attrs_post_init__(self):
+        """Initialize the backing array and run-axis index."""
+        shape = self.shape
         stride_order = self.stride_order
-        if self._array is None:
-            shape = self.shape
-            defaultshape = shape if shape else (1,) * len(stride_order)
-            self._array = np_zeros(defaultshape, dtype=self.dtype)
+        defaultshape = shape if shape else (1,) * len(stride_order)
+        self._array = np_zeros(defaultshape, dtype=self.dtype)
 
         if "run" in stride_order:
             self._chunk_axis_index = stride_order.index("run")

@@ -395,15 +395,9 @@ class InputArrays(BaseArrayManager):
 
     @property
     def driver_coefficients(self) -> ArrayTypes:
-        """Return the driver-coefficients array used in the last run.
+        """Return the attached host driver-coefficients array."""
 
-        When you pass driver coefficients as a CUDA device array, cubie
-        returns that device array. Otherwise cubie returns the host
-        array.
-        """
-        return self._device_inputs.get(
-            "driver_coefficients", self.host.driver_coefficients.array
-        )
+        return self.host.driver_coefficients.array
 
     @property
     def device_initial_values(self) -> ArrayTypes:
