@@ -568,47 +568,52 @@ class ComparisonRunner:
         Returns
         -------
         list of Candidate
-            The candidates no worker compiled, because the workers
-            could not load the system.
+            Candidates that still need compiling in this process. The
+            list is empty unless the workers cannot unpickle the
+            system.
         """
         # Pickled into spawned workers; the manager holds CUDA state.
         system_bytes = pickle.dumps(self._solver.system)
         cache_root = get_cache_root_override()
         workers = min(self._max_parallel, len(candidates))
-        shares = [candidates[index::workers] for index in range(workers)]
-        # Start each worker on cubie's own module, so that no worker
-        # imports the caller's script.
+        assigned = [candidates[index::workers] for index in range(workers)]
+        # Run ``_compile_worker`` with ``-m``. A worker started this way
+        # does not import the user's script, so the script runs once.
         command = [sys.executable, "-m", "cubie.batchsolving._compile_worker"]
         processes = [
             subprocess.Popen(
                 command, stdin=subprocess.PIPE, stdout=subprocess.PIPE
             )
-            for _ in shares
+            for _ in assigned
         ]
         unloaded = []
         try:
-            # Hand every worker its share before waiting on any of them.
-            for process, share in zip(processes, shares):
-                settings_sets = [
+            # Send every worker its candidates before reading any
+            # results, so that the workers compile at the same time.
+            for process, group in zip(processes, assigned):
+                settings_list = [
                     {**self._record, **candidate.settings}
-                    for candidate in share
+                    for candidate in group
                 ]
                 message = (
                     list(sys.path),
-                    (system_bytes, cache_root, settings_sets),
+                    system_bytes,
+                    cache_root,
+                    settings_list,
                 )
                 try:
                     with process.stdin:
                         pickle.dump(message, process.stdin)
                 except OSError:
-                    # A worker that has exited closes its pipe. We
-                    # report its exit code below.
+                    # Ignore a failed write to a worker that has
+                    # already exited. The next loop rejects its
+                    # candidates with its exit code.
                     pass
-            for process, share in zip(processes, shares):
+            for process, group in zip(processes, assigned):
                 output = process.stdout.read()
                 code = process.wait()
                 if code != 0:
-                    for candidate in share:
+                    for candidate in group:
                         self._reject(
                             candidate,
                             f"compile worker exited with code {code}",
@@ -616,9 +621,9 @@ class ComparisonRunner:
                     continue
                 errors = pickle.loads(output)
                 if errors is None:
-                    unloaded.extend(share)
+                    unloaded.extend(group)
                     continue
-                for candidate, error in zip(share, errors):
+                for candidate, error in zip(group, errors):
                     if error:
                         self._reject(candidate, error)
                     else:

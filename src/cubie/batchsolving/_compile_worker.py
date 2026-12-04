@@ -1,66 +1,80 @@
-"""Compile candidate kernels in a worker process.
+"""Compile candidate kernels in a separate Python process.
 
-Start a worker with ``python -m cubie.batchsolving._compile_worker``.
-Write one pickled ``(search path, share)`` pair to its standard input
-and read the pickled result of :func:`compile_share` from its standard
-output.
+Run this module as ``python -m cubie.batchsolving._compile_worker``.
+Write a pickled tuple ``(sys.path, system_bytes, cache_root,
+settings_list)`` to its standard input. Read a pickled list of one
+error message per candidate from its standard output.
 
 Published Functions
 -------------------
-:func:`compile_share`
-    Compile one worker's share of the candidates.
+:func:`compile_candidates`
+    Compile a kernel for each settings dict.
 :func:`main`
-    Read a share, compile it and write its result.
+    Compile the candidates received on standard input.
 """
 
 import os
 import pickle
 import sys
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence
 
 from cubie.batchsolving.comparison import _compile_candidate
 
 
-def compile_share(
-    share: Tuple[bytes, Any, Sequence[Dict[str, Any]]],
+def compile_candidates(
+    system_bytes: bytes,
+    cache_root: Any,
+    settings_list: Sequence[Dict[str, Any]],
 ) -> Optional[List[str]]:
-    """Compile one worker's share of the candidates.
+    """Compile a kernel for each settings dict.
 
     Parameters
     ----------
-    share
-        The pickled system, the cache root override and one settings
-        dict per candidate.
+    system_bytes
+        The pickled system.
+    cache_root
+        The cache directory to compile into, or ``None`` for the
+        default.
+    settings_list
+        One dict of solver settings per candidate.
 
     Returns
     -------
     list of str or None
-        One error message per candidate, empty for a candidate that
-        compiled, or ``None`` if this process cannot load the system.
+        One error message per candidate, in the order given. The
+        message is empty for a candidate that compiled. ``None`` if
+        the system cannot be unpickled in this process.
     """
-    system_bytes, cache_root, settings_sets = share
     try:
         pickle.loads(system_bytes)
     except Exception:
         return None
     return [
         _compile_candidate(system_bytes, settings, cache_root)
-        for settings in settings_sets
+        for settings in settings_list
     ]
 
 
 def main() -> None:
-    """Read a share, compile it and write its result."""
-    # Keep the result on its own descriptor and point descriptor 1 at
-    # standard error, so that compiler output stays out of the result.
-    results = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
+    """Compile the candidates received on standard input.
+
+    Write one error message per candidate to standard output.
+    """
+    # The compiler can print to standard output. Send those prints to
+    # standard error and keep a separate handle for the reply.
+    reply = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
-    search_path, share = pickle.load(sys.stdin.buffer)
-    # Use the caller's search path, because the system may name
-    # modules found only there.
-    sys.path[:] = search_path
-    with results:
-        pickle.dump(compile_share(share), results)
+    caller_path, system_bytes, cache_root, settings_list = pickle.load(
+        sys.stdin.buffer
+    )
+    # Copy the caller's sys.path, so that Python can import the modules
+    # the pickled system refers to.
+    sys.path[:] = caller_path
+    with reply:
+        pickle.dump(
+            compile_candidates(system_bytes, cache_root, settings_list),
+            reply,
+        )
 
 
 if __name__ == "__main__":
