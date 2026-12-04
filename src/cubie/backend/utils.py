@@ -19,6 +19,7 @@ Published Objects
     Opt-in dynamic shared-memory limit per block.
 """
 
+from gc import collect as gc_collect
 from struct import unpack_from
 from typing import Any, Optional, Tuple
 
@@ -299,7 +300,32 @@ def _set_function_attribute(cufunc, attribute, value) -> None:
 
 
 def _compile(dispatcher: Any, args: Tuple) -> Tuple:
+    """Compile the specialization and return its signature.
+
+    Parameters
+    ----------
+    dispatcher
+        Kernel dispatcher to compile.
+    args
+        Sample kernel arguments defining the specialization.
+
+    Returns
+    -------
+    tuple
+        Argument type tuple of the compiled specialization.
+    """
+    overloads_before = len(dispatcher.overloads)
+    cache_hits = getattr(dispatcher, "_cache_hits", None)
+    hits_before = 0 if cache_hits is None else sum(cache_hits.values())
     compiled = dispatcher.compile_for(*args)
+    if (
+        cache_hits is not None
+        and len(dispatcher.overloads) > overloads_before
+        and sum(cache_hits.values()) == hits_before
+    ):
+        # Numba's type-inference exceptions form frame cycles reaching
+        # caller locals, so collect them once compilation finishes.
+        gc_collect()
     return compiled.signature.args
 
 
