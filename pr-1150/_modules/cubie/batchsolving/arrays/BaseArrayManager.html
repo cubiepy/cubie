@@ -418,8 +418,8 @@
 <span class="sd">    is_chunked</span>
 <span class="sd">        Whether cubie may split this array along the ``"run"`` axis.</span>
 <span class="sd">    array</span>
-<span class="sd">        Initial backing array, or ``None`` to allocate a zero-filled</span>
-<span class="sd">        placeholder from ``default_shape`` and ``dtype``.</span>
+<span class="sd">        Array slot attribute (defaults to ``None``); cubie attaches</span>
+<span class="sd">        backing arrays through the :attr:`array` property.</span>
 <span class="sd">    chunked_shape</span>
 <span class="sd">        Per-chunk array shape assigned after GPU allocation, or</span>
 <span class="sd">        ``None``.</span>
@@ -487,11 +487,11 @@
     <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Initialize the backing array and run-axis index."""</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span>
         <span class="n">stride_order</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stride_order</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_array</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span>
-            <span class="n">defaultshape</span> <span class="o">=</span> <span class="n">shape</span> <span class="k">if</span> <span class="n">shape</span> <span class="k">else</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">stride_order</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_array</span> <span class="o">=</span> <span class="n">np_zeros</span><span class="p">(</span><span class="n">defaultshape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="n">defaultshape</span> <span class="o">=</span> <span class="n">shape</span> <span class="k">if</span> <span class="n">shape</span> <span class="k">else</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">stride_order</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_array</span> <span class="o">=</span> <span class="n">np_zeros</span><span class="p">(</span><span class="n">defaultshape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="s2">"run"</span> <span class="ow">in</span> <span class="n">stride_order</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_chunk_axis_index</span> <span class="o">=</span> <span class="n">stride_order</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"run"</span><span class="p">)</span>

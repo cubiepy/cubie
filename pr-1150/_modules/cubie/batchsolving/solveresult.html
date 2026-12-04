@@ -299,17 +299,17 @@
 
 <span class="sd">:class:`DeviceSolveResult`</span>
 <span class="sd">    Holds device-array handles to the solve's output buffers plus the</span>
-<span class="sd">    CUDA stream the solve ran on; nothing is copied to the host.</span>
+<span class="sd">    CUDA stream the solve ran on, without copying data to the host.</span>
 
 <span class="sd">Ownership</span>
 <span class="sd">---------</span>
 <span class="sd">A :class:`SolveResult` takes ownership of the host buffers the solve</span>
-<span class="sd">wrote — nothing is copied. You must keep the result object alive for as</span>
-<span class="sd">long as its data is needed: once it is garbage collected, cubie reuses</span>
-<span class="sd">the buffers on its next run. Arrays extracted from a result are only</span>
-<span class="sd">valid while the result lives. Disk-backed (spilled) results release</span>
-<span class="sd">their files on :meth:`SolveResult.close`, on context-manager exit, or</span>
-<span class="sd">at garbage collection.</span>
+<span class="sd">wrote without copying them. Keep the result object alive for as long</span>
+<span class="sd">as you need its data: once it is garbage collected, cubie reuses the</span>
+<span class="sd">buffers on its next run, so arrays you extract from a result are valid</span>
+<span class="sd">only while the result lives. For disk-backed (spilled)</span>
+<span class="sd">results, cubie releases the spill files on :meth:`SolveResult.close`,</span>
+<span class="sd">on context-manager exit, or at garbage collection.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -523,20 +523,20 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SolveResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Own the host outputs of one solve and derive views on demand.</span>
 
-<span class="sd">    The result takes the solve's host buffers wholesale — no copies.</span>
-<span class="sd">    ``state`` (with its time column when time is saved),</span>
+<span class="sd">    Cubie hands the solve's host buffers directly to the result without</span>
+<span class="sd">    copying. ``state`` (with its time column when time is saved),</span>
 <span class="sd">    ``observables``, the summary buffers, ``status_codes``, and</span>
-<span class="sd">    ``iteration_counters`` are the arrays the kernel wrote. Combined</span>
-<span class="sd">    representations (:attr:`time_domain_array`,</span>
-<span class="sd">    :attr:`summaries_array`) and the RAM materialisations</span>
-<span class="sd">    (:attr:`as_numpy`, :attr:`as_pandas`,</span>
-<span class="sd">    :attr:`as_numpy_per_summary`) are built lazily on first access.</span>
+<span class="sd">    ``iteration_counters`` are the arrays the kernel wrote. Cubie</span>
+<span class="sd">    builds combined representations (:attr:`time_domain_array`,</span>
+<span class="sd">    :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,</span>
+<span class="sd">    :attr:`as_pandas`, :attr:`as_numpy_per_summary`) lazily on first</span>
+<span class="sd">    access.</span>
 
-<span class="sd">    Keep the result object alive while its data is needed: once it is</span>
-<span class="sd">    garbage collected the solver reuses the buffers on its next run,</span>
-<span class="sd">    so arrays extracted from a dead result are not safe to read.</span>
-<span class="sd">    Disk-backed (spilled) buffers release their files on</span>
-<span class="sd">    :meth:`close`, context exit, or collection.</span>
+<span class="sd">    Keep the result object alive while you need its data: once it is</span>
+<span class="sd">    garbage collected, cubie reuses the buffers on its next run, so</span>
+<span class="sd">    arrays you extract from a dead result are not safe to read. For</span>
+<span class="sd">    disk-backed (spilled) results, cubie releases the</span>
+<span class="sd">    spill files on :meth:`close`, context exit, or collection.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -673,20 +673,20 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SolveResult"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a :class:`SolveResult` owning the solver's buffers.</span>
 
-<span class="sd">        The solver's host output buffers are handed to the result</span>
-<span class="sd">        without copying. The solver reuses them on its next run only</span>
-<span class="sd">        after the result has been garbage collected; while the result</span>
-<span class="sd">        lives, the next run allocates fresh backing.</span>
+<span class="sd">        Cubie hands the solver's host output buffers to the result</span>
+<span class="sd">        without copying. While you keep the result, the next run</span>
+<span class="sd">        allocates fresh backing, and cubie reuses the buffers once the</span>
+<span class="sd">        result is garbage collected.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver</span>
 <span class="sd">            Object providing access to output arrays and metadata.</span>
 <span class="sd">        nan_error_trajectories</span>
-<span class="sd">            When ``True`` (default), trajectories with nonzero status</span>
-<span class="sd">            codes are overwritten with NaN in place and a warning</span>
-<span class="sd">            lists the failures. When ``False`` all trajectories are</span>
-<span class="sd">            returned unchanged.</span>
+<span class="sd">            When ``True`` (default), cubie overwrites trajectories with</span>
+<span class="sd">            nonzero status codes with NaN in place and warns with the</span>
+<span class="sd">            failure summary. When ``False``, cubie returns all</span>
+<span class="sd">            trajectories unchanged.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

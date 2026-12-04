@@ -702,15 +702,9 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the driver-coefficients array used in the last run.</span>
+<span class="w">        </span><span class="sd">"""Return the attached host driver-coefficients array."""</span>
 
-<span class="sd">        When you pass driver coefficients as a CUDA device array, cubie</span>
-<span class="sd">        returns that device array. Otherwise cubie returns the host</span>
-<span class="sd">        array.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-            <span class="s2">"driver_coefficients"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">driver_coefficients</span><span class="o">.</span><span class="n">array</span>
-        <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">driver_coefficients</span><span class="o">.</span><span class="n">array</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
