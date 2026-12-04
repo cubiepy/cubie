@@ -714,6 +714,36 @@ class TestSummaryOnlyRegression:
         assert "extrema_2" not in per_summary
         assert np.all(per_summary["max"] >= per_summary["min"])
 
+    def test_summary_only_views_follow_summarised_variables(
+        self, solved_summary_only_solver
+    ):
+        """Check summary views of a solve that saves no variable.
+
+        per_summary_arrays should label its arrays with the summarised
+        variables, and as_pandas should give a column for every summary
+        row of every run.
+        """
+        solver = solved_summary_only_solver
+        result = SolveResult.from_solver(solver)
+        expected_legend = dict(
+            enumerate(
+                list(solver.summarised_states)
+                + list(solver.summarised_observables)
+            )
+        )
+
+        per_summary = result.per_summary_arrays
+        assert per_summary["summary_legend"] == expected_legend
+        var_axis = result._stride_order.index("variable")
+        assert per_summary["mean"].shape[var_axis] == len(expected_legend)
+
+        summaries_df = result.as_pandas["summaries"]
+        run_levels = list(summaries_df.columns.get_level_values(0).unique())
+        assert run_levels == [f"run_{i}" for i in range(solver.num_runs)]
+        assert summaries_df.shape[1] == (
+            len(result.summaries_legend) * solver.num_runs
+        )
+
 
 class TestSolveSpecFields:
     """Test SolveSpec field attributes."""

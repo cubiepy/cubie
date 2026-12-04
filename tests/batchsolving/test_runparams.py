@@ -54,6 +54,12 @@ def test_runparams_creation_validates_warmup():
         RunParams(duration=1.0, warmup=-0.1, t0=0.0, runs=10)
 
 
+def test_runparams_creation_validates_t0():
+    """Verify t0 validation rejects NaN."""
+    with pytest.raises(ValueError):
+        RunParams(duration=1.0, warmup=0.0, t0=float("nan"), runs=10)
+
+
 def test_runparams_creation_validates_runs():
     """Verify runs validation rejects zero and negative values."""
     with pytest.raises(ValueError):

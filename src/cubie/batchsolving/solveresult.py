@@ -268,6 +268,8 @@ class SolveResult:
         Mapping from time-domain indices to labels.
     summaries_legend
         Mapping from summary indices to labels.
+    summarised_variable_legend
+        Mapping from summarised variable indices to labels with units.
     parameter_legend
         Mapping from parameter array indices to labels: each swept
         parameter's name, with its unit in brackets unless it is
@@ -329,6 +331,10 @@ class SolveResult:
     summaries_legend: Optional[dict[int, str]] = field(
         default=attrsFactory(dict),
         validator=attrsval_optional(attrsval_instance_of(dict)),
+    )
+    summarised_variable_legend: dict[int, str] = field(
+        default=attrsFactory(dict),
+        validator=attrsval_instance_of(dict),
     )
     parameter_legend: dict[int, str] = field(
         default=attrsFactory(dict),
@@ -410,6 +416,9 @@ class SolveResult:
             iteration_counters=outputs.iteration_counters,
             time_domain_legend=cls.time_domain_legend_from_solver(solver),
             summaries_legend=cls.summary_legend_from_solver(solver),
+            summarised_variable_legend=dict(
+                solver.kernel.summarised_variable_legend
+            ),
             parameter_legend=solver.parameter_legend,
             fixed_parameter_values=solver.fixed_parameter_values,
             solve_settings=solver.solve_info,
@@ -656,67 +665,43 @@ class SolveResult:
 
         run_index = self._stride_order.index("run")
         ndim = len(self._stride_order)
-        time_dfs = []
-        summaries_dfs = []
-        any_summaries = (
-            self.active_outputs.state_summaries
-            or self.active_outputs.observable_summaries
-        )
 
-        n_runs = self.time_domain_array.shape[run_index] if ndim == 3 else 1
-        time_headings = list(self.time_domain_legend.values())
-        summary_headings = list(self.summaries_legend.values())
-
-        # Resolve time index once (use first run's time for multi-run)
-        time_index = None
-        if self.time is not None and self.time.size > 0:
-            # time is (n_saves, n_runs); every run shares the save
-            # schedule, so the first run's samples index the frame.
-            time_index = np_array(self.time[:, 0], copy=True, subok=False)
-
-        for run in range(n_runs):
-            run_slice = slice_variable_dimension(
-                slice(run, run + 1, None), run_index, ndim
-            )
-
-            singlerun_array = np_array(
-                np_squeeze(
-                    self.time_domain_array[run_slice], axis=run_index
-                ),
-                copy=True,
-                subok=False,
-            )
-            df = pd.DataFrame(singlerun_array, columns=time_headings)
-
-            # Create MultiIndex columns with run number as first level
-            df.columns = pd.MultiIndex.from_product(
-                [[f"run_{run}"], df.columns]
-            )
-            time_dfs.append(df)
-
-            if any_summaries:
+        def per_run_frame(array, headings):
+            # _combine_active returns an empty array for inactive outputs
+            if array.size == 0:
+                return pd.DataFrame()
+            frames = []
+            for run in range(array.shape[run_index]):
+                run_slice = slice_variable_dimension(
+                    slice(run, run + 1, None), run_index, ndim
+                )
                 singlerun_array = np_array(
-                    np_squeeze(
-                        self.summaries_array[run_slice], axis=run_index
-                    ),
+                    np_squeeze(array[run_slice], axis=run_index),
                     copy=True,
                     subok=False,
                 )
-                df = pd.DataFrame(singlerun_array, columns=summary_headings)
-                summaries_dfs.append(df)
+                df = pd.DataFrame(singlerun_array, columns=headings)
+                # Put the run number in the first column level
                 df.columns = pd.MultiIndex.from_product(
                     [[f"run_{run}"], df.columns]
                 )
-            else:
-                summaries_dfs.append(pd.DataFrame())
+                frames.append(df)
+            return pd.concat(frames, axis=1)
 
-        time_domain_df = pd.concat(time_dfs, axis=1)
-        summaries_df = pd.concat(summaries_dfs, axis=1)
+        time_domain_df = per_run_frame(
+            self.time_domain_array, list(self.time_domain_legend.values())
+        )
+        summaries_df = per_run_frame(
+            self.summaries_array, list(self.summaries_legend.values())
+        )
 
-        # Set time index after concat to avoid reindexing errors from
-        # float32 duplicate values during alignment
-        if time_index is not None:
-            time_domain_df.index = time_index
+        # We set the index after concat because pandas raises when it
+        # aligns frames on duplicated float32 times. Every run saves at
+        # the same times, so we index the frame by the first run's.
+        if self.time is not None and not time_domain_df.empty:
+            time_domain_df.index = np_array(
+                self.time[:, 0], copy=True, subok=False
+            )
 
         return {
             "time_domain": time_domain_df,
@@ -796,16 +781,15 @@ class SolveResult:
         return arrays
 
     @property
-    def per_summary_arrays(self) -> dict[str, NDArray]:
-        """
-        Split summaries_array into separate arrays keyed by summary type.
+    def per_summary_arrays(self) -> dict[str, Any]:
+        """Split summaries_array into separate arrays by summary metric.
 
         Returns
         -------
-        dict[str, NDArray]
-            Dictionary where each key is a summary type and the value is the
-            corresponding NumPy array. The dictionary also includes a key
-            'summary_legend' mapping to the variable legend.
+        dict[str, Any]
+            Mapping from each summary metric name to its NumPy array,
+            plus ``"summary_legend"`` mapping each variable index to its
+            summarised variable label with units.
         """
         if (
             self._active_outputs.state_summaries is False
@@ -816,7 +800,7 @@ class SolveResult:
         variable_index = self._stride_order.index("variable")
 
         # Split summaries_array by type
-        variable_legend = self.time_domain_legend
+        variable_legend = self.summarised_variable_legend
         singlevar_legend = self._singlevar_summary_legend
         indices_per_var = np_amax([k for k in singlevar_legend.keys()]) + 1
         per_summary_arrays = {}
