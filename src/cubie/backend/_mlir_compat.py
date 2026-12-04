@@ -2094,11 +2094,9 @@ apply_device_array_readonly()
 # ------------------------------------------------------------------ #
 
 
-# A frame that keeps a caught exception in a local after the exception
-# has passed through it is in a reference cycle with the exception's
-# traceback. The traceback holds every calling frame, so the locals of
-# the code that asked for the compile live until the cycle collector
-# runs.
+# Delete each caught typing exception from the frame's locals before
+# leaving the frame, so that Python frees the locals of the compile's
+# callers without the cycle collector.
 
 
 def resolve_value_type(self, val):
@@ -2188,12 +2186,13 @@ def get_call_type(self, context, args, kws):
 
         failures.raise_error()
     finally:
-        # The recorded failures hold tracebacks through this frame.
+        # Delete the failure records so that their tracebacks stop
+        # referencing this frame.
         del failures
 
 
 def apply_typing_exception_frame_cycles() -> None:
-    """Drop the caught exceptions two typing frames keep in locals."""
+    """Install the typing methods that delete their caught exceptions."""
     _nb_context.BaseContext.resolve_value_type = resolve_value_type
     _nb_functions.BaseFunction.get_call_type = get_call_type
 

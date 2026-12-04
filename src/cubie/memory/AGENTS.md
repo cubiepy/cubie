@@ -84,8 +84,7 @@ Supporting pieces:
   the same budget (the first buffer per label may exceed it). Spill settings live on the
   solver kernel.
 - `release_host_array(array)` closes a spill array's mapping and removes its file;
-  `host_array_released(array)` reports a spill array already released, which no slot
-  may take back.
+  check `host_array_released(array)` before returning a loaned spill array to a slot.
 - Chunk parameters are cached per `(stream group, owner)`. Partial reallocations reuse
   the cached partition; a full reallocation of the owner's registrations picks a new
   one. A cached partition is reused only when it covers the batch exactly

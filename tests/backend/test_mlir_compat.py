@@ -25,8 +25,8 @@ def test_compile_frees_the_calling_frames_locals():
 
         @cuda.jit(**compile_kwargs)
         def kernel(out, x):
-            # The local array and the mixed-type max each make typing
-            # catch an exception on the way to a successful compile.
+            # We use a local array and a mixed-type max because typing
+            # catches an exception for each while the compile succeeds.
             scratch = cuda.local.array(1, float32)
             scratch[0] = max(x, 1)
             out[0] = scratch[0]
