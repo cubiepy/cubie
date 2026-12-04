@@ -2040,6 +2040,14 @@
         <span class="n">cleanup</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span></div>
 
 
+<div class="viewcode-block" id="MemoryManager.host_array_released">
+<a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.host_array_released">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">host_array_released</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">array</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return whether ``array`` is a released memmap array."""</span>
+        <span class="n">cleanup</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="s2">"_cubie_spill_cleanup"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">cleanup</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">cleanup</span><span class="o">.</span><span class="n">alive</span></div>
+
+
 <div class="viewcode-block" id="MemoryManager.get_available_memory">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.get_available_memory">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_available_memory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
