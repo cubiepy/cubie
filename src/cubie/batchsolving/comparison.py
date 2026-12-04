@@ -577,8 +577,8 @@ class ComparisonRunner:
         cache_root = get_cache_root_override()
         workers = min(self._max_parallel, len(candidates))
         assigned = [candidates[index::workers] for index in range(workers)]
-        # Run ``_compile_worker`` with ``-m``. A worker started this way
-        # does not import the user's script, so the script runs once.
+        # Run ``_compile_worker`` with ``-m``, so that the user's script
+        # is not imported again in each worker.
         command = [sys.executable, "-m", "cubie.batchsolving._compile_worker"]
         processes = [
             subprocess.Popen(
@@ -588,8 +588,8 @@ class ComparisonRunner:
         ]
         unloaded = []
         try:
-            # Send every worker its candidates before reading any
-            # results, so that the workers compile at the same time.
+            # We write to every worker before reading from any, so
+            # that we wait on all the compiles at once.
             for process, group in zip(processes, assigned):
                 settings_list = [
                     {**self._record, **candidate.settings}
@@ -606,8 +606,8 @@ class ComparisonRunner:
                         pickle.dump(message, process.stdin)
                 except OSError:
                     # Ignore a failed write to a worker that has
-                    # already exited. The next loop rejects its
-                    # candidates with its exit code.
+                    # already exited. We reject its candidates in the
+                    # next loop, with its exit code.
                     pass
             for process, group in zip(processes, assigned):
                 output = process.stdout.read()

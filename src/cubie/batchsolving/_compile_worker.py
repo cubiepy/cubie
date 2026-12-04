@@ -60,15 +60,16 @@ def main() -> None:
 
     Write one error message per candidate to standard output.
     """
-    # The compiler can print to standard output. Send those prints to
-    # standard error and keep a separate handle for the reply.
+    # Keep a duplicate of standard output for the reply, then point
+    # descriptor 1 at standard error, so that anything printed during
+    # a compile stays out of the reply.
     reply = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     caller_path, system_bytes, cache_root, settings_list = pickle.load(
         sys.stdin.buffer
     )
-    # Copy the caller's sys.path, so that Python can import the modules
-    # the pickled system refers to.
+    # Copy the caller's sys.path, so that we can import every module
+    # the pickled system needs.
     sys.path[:] = caller_path
     with reply:
         pickle.dump(
