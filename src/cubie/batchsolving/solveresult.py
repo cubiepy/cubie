@@ -787,9 +787,9 @@ class SolveResult:
         Returns
         -------
         dict[str, Any]
-            Mapping from each summary metric name to its NumPy array,
-            plus ``"summary_legend"`` mapping each variable index to its
-            summarised variable label with units.
+            NumPy arrays keyed by summary metric name, and under
+            ``"summary_legend"`` the labels with units of the summarised
+            variables, keyed by variable index.
         """
         if (
             self._active_outputs.state_summaries is False
