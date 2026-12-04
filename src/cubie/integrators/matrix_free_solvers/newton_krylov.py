@@ -3,10 +3,9 @@
 Cubie wraps a linear solver from
 :mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to
 build CUDA device functions for nonlinear implicit stage solves. Cubie
-accepts a solve when the warm-started contraction estimate bounds the
-remaining error below tolerance, or when an update stops contracting
-while already within tolerance. Cubie exits early if an update norm is
-non-finite.
+accepts a solve when its contraction estimate shows the remaining error
+is below tolerance, or when an update stops shrinking while already
+within tolerance. Cubie exits early if an update norm is non-finite.
 
 Published Classes
 -----------------
@@ -74,7 +73,7 @@ class NewtonKrylovConfig(MatrixFreeSolverConfig):
     ----------
     precision : PrecisionDType
         Floating-point precision for device calculations.
-    solver_width : int, default=0
+    solver_width : int
         Length of the nonlinear solver vector (must be at least ``1``).
     max_iters : int, default=8
         Maximum Newton iterations per nonlinear solve.

@@ -289,10 +289,10 @@ def solve_ivp(
     Returns
     -------
     SolveResult
-        Result owning the solve's host output buffers. ``as_numpy``,
-        ``as_numpy_per_summary``, and ``as_pandas`` build RAM
-        representations on demand; disk-backed results release their
-        spill files on ``close()`` or context exit.
+        ``SolveResult`` holding the solve's output arrays. ``as_numpy``,
+        ``as_numpy_per_summary``, and ``as_pandas`` build copies in RAM
+        on demand. Cubie keeps results too large for RAM in files on
+        disk and deletes those files on ``close()`` or context exit.
     """
     if not isinstance(system, BaseODE):
         system = _system_from_equations(
@@ -639,16 +639,15 @@ class Solver(DerivedValues):
         Returns
         -------
         SolveResult or DeviceSolveResult
-            ``SolveResult`` holding the arrays the solve wrote its
-            outputs into, without copying them. Keep the result alive
-            while you need its data: once it is garbage collected,
-            cubie writes the next solve's outputs into the same
-            arrays. ``as_numpy``, ``as_numpy_per_summary``, and
-            ``as_pandas`` build copies in RAM on demand. Cubie keeps
-            results too large for RAM in files on disk and deletes
-            those files on ``close()`` or context exit. Cubie
-            returns a ``DeviceSolveResult`` when ``on_device`` is
-            ``True``.
+            ``SolveResult`` holding the arrays cubie wrote the outputs
+            into, without copying them. Keep the result alive while you
+            need its data: once it is garbage collected, cubie writes
+            the next solve's outputs into the same arrays. ``as_numpy``,
+            ``as_numpy_per_summary``, and ``as_pandas`` build copies in
+            RAM on demand. Cubie keeps results too large for RAM in
+            files on disk and deletes those files on ``close()`` or
+            context exit. Cubie returns a ``DeviceSolveResult`` when
+            ``on_device`` is ``True``.
 
         Notes
         -----

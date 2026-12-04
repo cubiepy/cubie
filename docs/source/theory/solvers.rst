@@ -27,16 +27,16 @@ cubie rewrites the stage equations as a root-finding problem:
 
    G(K) = K - F(K) = 0
 
-where :math:`K` collects the stage vectors and :math:`F` evaluates the
-right-hand side at the corresponding intermediate states. Cubie then
-searches for the :math:`K` that makes the residual :math:`G(K)` close to
-zero.
+where :math:`K` is the combined vector of stage slopes and :math:`F(K)`
+is the right-hand side evaluated at the corresponding intermediate
+states. Cubie then searches for the :math:`K` that makes the residual
+:math:`G(K)` close to zero.
 
 Newton Iteration
 ----------------
 
-Newton's method turns a nonlinear root-finding problem into a short
-sequence of linear equations. Starting from an initial guess
+With Newton's method, cubie turns a nonlinear root-finding problem into
+a short sequence of linear equations. Starting from an initial guess
 :math:`K^{(0)}` (which cubie extrapolates from the previous step when
 the method supports stage prediction), cubie linearises :math:`G` around
 the current guess, solves for a correction :math:`\Delta K`, and adds
@@ -46,22 +46,23 @@ that correction to the guess:
 
    M\, \Delta K = -G(K^{(m)}), \qquad K^{(m+1)} = K^{(m)} + \Delta K
 
-Here :math:`M \approx \partial G / \partial K` combines the Jacobian of
-:math:`f` with the step size and the method's tableau coefficients.
+Here :math:`M \approx \partial G / \partial K` is built from the
+Jacobian of :math:`f`, the step size, and the method's tableau
+coefficients.
 
 On most DIRK and FIRK methods, cubie uses *inexact* (simplified) Newton
 by default (``inexact_newton=True``), evaluating the Jacobian once at
-the start of the step and reusing the same linear operator across every
-Newton iteration. When your equations are strongly nonlinear and a
-frozen Jacobian converges slowly, you can set ``inexact_newton=False``
-so cubie updates the Jacobian on every iteration.
+the start of the step and reusing the same matrix across every Newton
+iteration. When your equations are strongly nonlinear and a frozen
+Jacobian converges slowly, you can set ``inexact_newton=False`` so cubie
+updates the Jacobian on every iteration.
 
 After each update, cubie checks how quickly the corrections are
 shrinking relative to your ``newton_atol`` and ``newton_rtol``
-tolerances. If the updates stop shrinking, diverge, or reach
-``newton_max_iters`` without converging, cubie rejects the step. Under
-an adaptive step controller, cubie retries the step with a smaller step
-size :math:`h`.
+tolerances. If the updates stop shrinking or diverge, or if cubie
+reaches ``newton_max_iters`` without converging, cubie rejects the step.
+Under an adaptive step controller, cubie retries the step with a smaller
+step size :math:`h`.
 
 Linear Solvers
 --------------
@@ -78,10 +79,10 @@ chosen with ``linear_correction_type`` (see
 :doc:`/user_guide/using_the_solver/configuration`):
 
 **Direct sparse LU (``"lu"``)**
-   Cubie inspects the sparsity pattern of your equations at code
-   generation time and compiles a sparse LU factorisation tailored to
-   that pattern. Cubie solves each linear system directly without
-   iterating. When you combine ``"lu"`` with ``inexact_newton=True`` and
+   When cubie compiles your equations, it inspects their sparsity
+   pattern and builds a sparse LU factorisation tailored to that
+   pattern. Cubie solves each linear system directly without iterating.
+   When you combine ``"lu"`` with ``inexact_newton=True`` and
    ``prefactored=True``, cubie factorises the frozen matrix once per
    step and reuses those factors across every Newton update. Direct LU
    is cubie's default for every DAE and for most DIRK, FIRK, and
@@ -92,7 +93,9 @@ chosen with ``linear_correction_type`` (see
 
 **Matrix-free iterative solvers (``"minimal_residual"``, ``"steepest_descent"``, ``"bicgstab"``)**
    Instead of storing :math:`M`, cubie evaluates only the action of
-   :math:`M` on a vector:
+   :math:`M` on a vector :math:`v`—applying the Jacobian :math:`J` to
+   each stage vector and combining the stages with the tableau weights
+   :math:`A`:
 
    .. math::
 
@@ -130,7 +133,7 @@ Cubie builds :math:`P^{-1}` without factorising a matrix by splitting
    \qquad G = D^{-1} N
 
 Each term in the series needs only a vector product, so cubie applies
-the preconditioner using the same matrix-free machinery. You select the
+the preconditioner using the same matrix-free products. You select the
 splitting with ``preconditioner_type`` and the truncation order
 :math:`k` with ``preconditioner_order``:
 
@@ -142,15 +145,14 @@ splitting with ``preconditioner_type`` and the truncation order
   ``preconditioner_order=0`` with ``"jacobi"``. Because cubie keeps the
   mass matrix in :math:`D`, you can use ``"jacobi"`` on DAEs as well as
   ODEs.
-- With ``"neumann"``, cubie sets :math:`D = \beta I` and places the
-  entire scaled Jacobian in :math:`N`, so you need
-  ``preconditioner_order`` of at least ``1``. Cubie rejects
-  ``"neumann"`` on DAEs.
+- With ``"neumann"``, cubie sets :math:`D = I` and places the entire
+  scaled Jacobian in :math:`N`, so you need ``preconditioner_order`` of
+  at least ``1``. Cubie rejects ``"neumann"`` on DAEs.
 - With ``"none"``, cubie skips preconditioning altogether, which is
   often fastest on non-stiff or weakly coupled problems.
 
-Because :math:`P^{-1} M = I - G^{k+1}`, increasing
-``preconditioner_order`` helps only when the splitting converges
+Because :math:`P^{-1} M = I - G^{k+1}`, adding terms helps only when the
+off-diagonal terms are small enough that powers of :math:`G` shrink
 (:math:`\rho(G) < 1`). If your system has strong off-diagonal coupling,
 keep ``preconditioner_order`` low or switch to
 ``linear_correction_type="lu"``.

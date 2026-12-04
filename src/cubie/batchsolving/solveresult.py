@@ -19,12 +19,12 @@ Published Classes
 
 Ownership
 ---------
-A :class:`SolveResult` holds the arrays the solve wrote its outputs
-into, without copying them. Keep the result object alive for as long
-as you need its data: once it is garbage collected, cubie writes the
-next solve's outputs into the same arrays, so arrays you extract from
-a result are valid only while the result lives. Cubie keeps results
-too large for RAM in files on disk and deletes those files on
+A :class:`SolveResult` holds the arrays cubie wrote the outputs into,
+without copying them. Keep the result object alive for as long as you
+need its data: once it is garbage collected, cubie writes the next
+solve's outputs into the same arrays, so arrays you extract from a
+result are valid only while the result lives. Cubie keeps results too
+large for RAM in files on disk and deletes those files on
 :meth:`SolveResult.close`, on context-manager exit, or at garbage
 collection.
 
@@ -237,12 +237,11 @@ class SolveResult:
 
     ``state`` (with its time column when time is saved),
     ``observables``, the summary arrays, ``status_codes``, and
-    ``iteration_counters`` are the arrays the solve wrote its outputs
-    into; cubie hands them to the result without copying. Cubie
-    builds combined representations (:attr:`time_domain_array`,
-    :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,
-    :attr:`as_pandas`, :attr:`as_numpy_per_summary`) lazily on first
-    access.
+    ``iteration_counters`` are the arrays cubie wrote the outputs into,
+    handed to the result without copying. Cubie builds combined
+    representations (:attr:`time_domain_array`, :attr:`summaries_array`)
+    and RAM copies (:attr:`as_numpy`, :attr:`as_pandas`,
+    :attr:`as_numpy_per_summary`) lazily on first access.
 
     Keep the result object alive while you need its data: once it is
     garbage collected, cubie writes the next solve's outputs into the
@@ -383,9 +382,9 @@ class SolveResult:
     ) -> "SolveResult":
         """Create a :class:`SolveResult` from the solver's last solve.
 
-        Cubie hands the arrays the solve wrote its outputs into to the
-        result without copying. While you keep the result, the next
-        solve writes into new arrays; once the result is garbage
+        Cubie hands the arrays it wrote the outputs into to the result
+        without copying. While you keep the result, cubie writes the
+        next solve's outputs into new arrays; once the result is garbage
         collected, cubie writes the next solve's outputs into the same
         arrays.
 
@@ -402,7 +401,7 @@ class SolveResult:
         Returns
         -------
         SolveResult
-            Result owning the solve's host buffers.
+            Result holding the solve's output arrays.
         """
         outputs = solver.kernel.output_arrays
         # Buffers loaned to an already-collected result come back to
@@ -602,7 +601,7 @@ class SolveResult:
         return np_concatenate(active, axis=1)
 
     def close(self) -> None:
-        """Release spill files owned by this result and drop its data."""
+        """Delete disk files backing this result and drop its arrays."""
         if self._closed:
             return
         arrays = (
@@ -632,7 +631,7 @@ class SolveResult:
         return self
 
     def __exit__(self, exc_type, exc, traceback) -> None:
-        """Release spill files on context exit."""
+        """Delete disk files backing this result on context exit."""
         self.close()
 
     @property
@@ -642,9 +641,10 @@ class SolveResult:
         Returns
         -------
         dict
-            ``time_domain`` and ``summaries`` DataFrames, and a
-            ``fixed_parameter_values`` Series of the values for each
-            fixed parameter used in the solve.
+            ``time_domain`` and ``summaries`` DataFrames (empty when
+            that output is inactive), and a ``fixed_parameter_values``
+            Series of the values for each fixed parameter used in the
+            solve.
 
         Raises
         ------
@@ -757,9 +757,12 @@ class SolveResult:
 
         Returns
         -------
-        dict[str, Optional[NDArray]]
-            Dictionary containing time, time_domain_array, time_domain_legend,
-            iteration counters, and individual summary arrays.
+        dict[str, Any]
+            Dictionary containing ``time``, ``time_domain_array``,
+            ``time_domain_legend``, ``iteration_counters``, individual
+            summary arrays, and ``summary_legend`` (mapping each
+            summarised variable index to its label with units when
+            summaries are active).
         """
         counters = self.iteration_counters
         arrays = {

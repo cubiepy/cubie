@@ -138,7 +138,7 @@ settings dict; summarised defaults to saved when every summarise input is `None`
   returns a copy with chunk `i`'s run count (the last chunk takes the remainder);
   `update_from_allocation` returns a copy with `num_chunks` and `chunk_length` set.
 - `duration`/`warmup`/`t0` are `float64` in `run()` and cast to `precision` per chunk at
-  launch.
+  launch (`t0` accepts any finite float, including negative start times).
 - When the batch's arrays exceed available memory less the manager's headroom, the
   memory manager splits along the run axis into even chunks. The run loop calls
   `input_arrays.initialise(i)` (H2D) and `output_arrays.finalise(i)` (D2H) per chunk.
@@ -158,8 +158,10 @@ empties the slots into it. If the result has been garbage collected by the next 
 `reclaim_or_release_loan` returns the buffers to their slots; otherwise the next solve
 allocates fresh ones. `time`/`time_domain_array` are views when one time-domain source is
 active (two concatenate into RAM on first access). `as_numpy`, `as_numpy_per_summary`
-and `as_pandas` build RAM copies on demand. Runs with nonzero `status_codes` are
-NaN-masked in place. `status_messages` decodes the status word via
+and `as_pandas` build RAM copies on demand (`as_pandas` returns an empty DataFrame for an
+inactive output, and `as_numpy_per_summary` / `per_summary_arrays` expose
+`"summary_legend"` from `summarised_variable_legend`, cached on kernel build). Runs with
+nonzero `status_codes` are NaN-masked in place. `status_messages` decodes the status word via
 `cubie.result_codes.decode_status_codes`. `SolveSpec` snapshots the solve configuration.
 
 ## One stream per kernel

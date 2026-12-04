@@ -97,16 +97,16 @@ class LinearSolverBaseConfig(MatrixFreeSolverConfig):
     ----------
     precision : PrecisionDType
         Floating-point precision for device calculations.
-    solver_width : int, default=0
+    solver_width : int
         Length of the linear system vectors (must be at least ``1``).
     norm_fn : Callable, optional
         Compiled norm device function for convergence checks.
     zero_initial_guess : bool, default=False
         Whether cubie can assume the caller zeroes ``x`` before every
         solve. When ``True``, cubie skips evaluating ``A @ x`` for the
-        initial residual. Cubie marks this field constructor-only so
-        ``update()`` ignores it while solver hot swaps pass it through
-        ``settings_dict``.
+        initial residual. Cubie sets this field only at construction,
+        so ``update()`` ignores it while ``settings_dict`` preserves it
+        when cubie replaces the linear solver.
     norm_reference : {"state", "base_state"}, default="state"
         Device-function argument that cubie passes as the scaling
         reference to the weighted norm. Use ``"state"`` for direct
@@ -243,7 +243,7 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
 
     @property
     def residual_reduction(self) -> float:
-        """Return the relative stopping factor in solver precision."""
+        """Return the relative stopping factor."""
         return self.precision(self._residual_reduction)
 
     @property
@@ -298,11 +298,11 @@ class LinearSolverBase(MatrixFreeSolver):
     --------
     :class:`LinearSolverBaseConfig`
         Base configuration for linear solvers.
-    :class:`MRLinearSolver`
+    :class:`~cubie.integrators.matrix_free_solvers.MRLinearSolver`
         Preconditioned steepest-descent and minimal-residual solver.
-    :class:`BiCGSTABSolver`
+    :class:`~cubie.integrators.matrix_free_solvers.BiCGSTABSolver`
         Preconditioned BiCGSTAB solver.
-    :class:`LUSolver`
+    :class:`~cubie.integrators.matrix_free_solvers.LUSolver`
         Direct sparse LU solver.
     """
 

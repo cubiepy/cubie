@@ -212,9 +212,13 @@ You can also convert the result:
 - ``result.as_numpy`` returns a dict of in-RAM NumPy copies of the
   arrays, legends, and ``fixed_parameter_values``.
 - ``result.as_numpy_per_summary`` returns a dict with the time-domain
-  arrays and one separate array per summary metric.
+  arrays, one separate array per summary metric, and a
+  ``"summary_legend"`` mapping each variable index in those summary
+  arrays to its variable label (also available directly on
+  ``result.summarised_variable_legend``).
 - ``result.as_pandas`` returns pandas DataFrames for ``time_domain`` and
-  ``summaries`` plus a Series for ``fixed_parameter_values``.
+  ``summaries`` (empty when that output wasn't requested) plus a Series
+  for ``fixed_parameter_values``.
 
 Device-resident results
 ~~~~~~~~~~~~~~~~~~~~~~~

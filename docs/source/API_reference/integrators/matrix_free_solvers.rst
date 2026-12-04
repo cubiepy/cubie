@@ -43,8 +43,8 @@ Linear solvers
    * - :doc:`BiCGSTABSolver <matrix_free_solvers/bicgstab_solver>`
      - Matrix-free preconditioned BiCGSTAB linear solver factory.
    * - :doc:`LUSolver <matrix_free_solvers/lu_solver>`
-     - Direct sparse LU linear solver factory wrapping a generated
-       ``lu_solve`` device helper.
+     - Direct sparse LU linear solver factory built from the system's
+       sparsity pattern.
 
 Nonlinear solver
 ----------------
@@ -56,8 +56,8 @@ Nonlinear solver
    * - Page
      - Description
    * - :doc:`NewtonKrylov <matrix_free_solvers/newton_krylov>`
-     - Newton--Krylov nonlinear solver factory wrapping a linear solver
-       with a warm-started contraction test.
+     - Nonlinear Newton solver factory that delegates each linear step
+       to a linear solver factory.
 
 Base classes
 ------------

@@ -11,7 +11,7 @@ a `*_tableaus.py` module of Butcher coefficients. You will find explicit
 Euler, explicit / diagonally implicit / fully implicit Runge-Kutta
 (ERK/DIRK/FIRK), Rosenbrock-W, backward Euler (plain and
 predictor-corrector), and Crank-Nicolson here. For implicit algorithms,
-cubie attaches a `NewtonKrylov` or `LinearSolver` from
+cubie attaches a `NewtonKrylov` or `LinearSolverBase` subclass from
 `../matrix_free_solvers/`. Call `get_algorithm_step()` to resolve an
 algorithm name or `ButcherTableau` to the matching factory.
 
@@ -27,7 +27,7 @@ algorithm name or `ButcherTableau` to the matching factory.
 | `__init__.py` | Public surface: `get_algorithm_step()`, `algorithm_facts()`, `AlgorithmFacts`, `resolve_algorithm()`, `algorithm_is_adaptive()`, `_ALGORITHM_REGISTRY`, `_TABLEAU_REGISTRY_BY_ALGORITHM`, `resolve_alias`, `resolve_supplied_tableau`, and re-exports of step classes and tableau registries. |
 | `base_algorithm_step.py` | Core abstractions: `ButcherTableau` (typed accessors, `diagonal`, `equal_diagonals`, FSAL/error detection, per-tableau `defaults`), `BaseStepConfig`, `StepCache`, `AlgorithmDefaults`, `BaseAlgorithmStep` (`CUDAFactory` base), `ALL_ALGORITHM_STEP_PARAMETERS`. |
 | `ode_explicitstep.py` | `ExplicitStepConfig` and `ODEExplicitStep`: `compile_step()` delegates to `build_step` with no solver, and `is_implicit` is `False`. |
-| `ode_implicitstep.py` | `ImplicitStepConfig` (`operator_beta`, `operator_gamma`, `preconditioner_order`, `preconditioner_type` validated against `PRECONDITIONER_ROLES`) and `ODEImplicitStep`: owns a `NewtonKrylov` or `LinearSolver`, requests operator/preconditioner/residual helpers by role and variant through `get_solver_helper_fn`, routes solver-parameter updates, and sets `is_implicit` to `True`. |
+| `ode_implicitstep.py` | `ImplicitStepConfig` (`operator_beta`, `operator_gamma`, `preconditioner_order`, `preconditioner_type` validated against `PRECONDITIONER_ROLES`) and `ODEImplicitStep`: owns a `NewtonKrylov` or `LinearSolverBase` subclass, requests operator/preconditioner/residual helpers by role and variant through `get_solver_helper_fn`, routes solver-parameter updates, and sets `is_implicit` to `True`. |
 | `explicit_euler.py` | `ExplicitEulerStep`: forward Euler, order 1, fixed-step. |
 | `generic_erk.py` | `ERKStep` and `ERKStepConfig`: streamed-accumulator explicit RK, FSAL caching, controller auto-selected from `tableau.has_error_estimate`. |
 | `generic_erk_tableaus.py` | `ERKTableau` and ERK tableaus (Heun, Ralston, Bogacki-Shampine, Dormand-Prince 5(4)/8(5,3), RK4, Cash-Karp, Fehlberg, Tsit5, Vern7), `ERK_TABLEAU_REGISTRY`, `DEFAULT_ERK_TABLEAU`. |
@@ -115,7 +115,7 @@ algorithm name or `ButcherTableau` to the matching factory.
 - Implicit (`ODEImplicitStep`, owns a solver): `BackwardsEulerStep`,
   `BackwardsEulerPCStep`, `CrankNicolsonStep`, `DIRKStep` and `FIRKStep` use
   `NewtonKrylov`. `GenericRosenbrockWStep` is linearly implicit with a
-  `LinearSolver` and no Newton iteration (`is_linear = True`).
+  `LinearSolverBase` subclass and no Newton iteration (`is_linear = True`).
 
 ## Registered buffers
 - Each step registers its working buffers (such as DIRK's `stage_base` and
@@ -214,8 +214,9 @@ prefactors.
 ### Internal
 - `cubie.CUDAFactory` — step, config and cache base classes.
 - `cubie.buffer_registry` — buffer allocation for shared and local memory.
-- `cubie.integrators.matrix_free_solvers` — `NewtonKrylov` and `LinearSolver`
-  (owned by implicit steps).
+- `cubie.integrators.matrix_free_solvers` — `NewtonKrylov` and
+  `LinearSolverBase` subclasses (`MRLinearSolver`, `BiCGSTABSolver`,
+  `LUSolver`, owned by implicit steps).
 - `cubie._cudasim_extensions` — `cuda` (`cuda.all_sync`, `cuda.activemask` for
   FSAL warp votes).
 - `cubie._utils` — `build_config`, `PrecisionDType`, validators.
