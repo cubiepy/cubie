@@ -6,22 +6,22 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Matrix-free solvers &mdash; cubie 0.0.4 documentation</title>
+  <title>Matrix-free solvers &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=1b720227" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=19f373f8" />
 
   
     <link rel="shortcut icon" href="../../_static/favicon.svg"/>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="../../_static/documentation_options.js?v=587b3f23"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="LinearSolver" href="matrix_free_solvers/linear_solver_factory.html" />
+    <link rel="next" title="MatrixFreeSolver" href="matrix_free_solvers/base_solver.html" />
     <link rel="prev" title="ODELoopConfig" href="loops/ode_loop_config.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/pr-1149/_static/version_switcher.js" data-version="pr-1149" data-versions="/cubie/versions.json" defer></script>
@@ -31,12 +31,13 @@
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+        <div class="wy-side-nav-search"  style="background: #141821" >
 
           
           
-          <a href="../../index.html" class="icon icon-home">
-            cubie
+          <a href="../../index.html">
+            
+              <img src="../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -171,9 +172,12 @@
 </ul>
 </li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">Matrix-free solvers</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="matrix_free_solvers/linear_solver_factory.html">LinearSolver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="matrix_free_solvers/newton_krylov_solver_factory.html">NewtonKrylov</a></li>
-<li class="toctree-l4"><a class="reference internal" href="matrix_free_solvers/solver_ret_codes.html">SolverRetCodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="step_control.html">Step control</a><ul>
@@ -260,9 +264,9 @@
       </div>
     </nav>
 
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">cubie</a>
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../index.html"><img src="../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
       </nav>
 
       <div class="wy-nav-content">
@@ -288,45 +292,92 @@
 <span id="cubie-integrators-matrix-free-solvers"></span><h2><code class="docutils literal notranslate"><span class="pre">cubie.integrators.matrix_free_solvers</span></code><a class="headerlink" href="#module-cubie.integrators.matrix_free_solvers" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">matrix_free_solvers</span></code> package gathers factories that build CUDA device
-functions for matrix-free linear and nonlinear solves. These factories are used
-by the integrator loops to update implicit states without forming Jacobian
-matrices. The solvers rely on <code class="xref py py-mod docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda</span></code> for device kernels and perform
-warp-synchronisation via lightweight vote helpers.</p>
+<p>In <a class="reference internal" href="#module-cubie.integrators.matrix_free_solvers" title="cubie.integrators.matrix_free_solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.matrix_free_solvers</span></code></a>, cubie builds the CUDA
+device functions that solve the linear and nonlinear stage equations of
+implicit and Rosenbrock-W integration methods. You normally configure
+these solvers through the <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code>, <code class="docutils literal notranslate"><span class="pre">newton_*</span></code>,
+<code class="docutils literal notranslate"><span class="pre">krylov_*</span></code> and <code class="docutils literal notranslate"><span class="pre">preconditioner_*</span></code> options on
+<a class="reference internal" href="../batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> or
+<a class="reference internal" href="../batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> (see
+<a class="reference internal" href="../../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a> and
+<a class="reference internal" href="../../theory/solvers.html"><span class="doc">Nonlinear Solvers</span></a>).</p>
 </section>
-<section id="public-api">
-<h2>Public API<a class="headerlink" href="#public-api" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="matrix_free_solvers/linear_solver_factory.html"><span class="doc">linear_solver_factory</span></a> – emits steepest-descent/minimal-residual CUDA
-solvers that operate on matrix-free operators.</p></li>
-<li><p><a class="reference internal" href="matrix_free_solvers/newton_krylov_solver_factory.html"><span class="doc">newton_krylov_solver_factory</span></a> – wraps the linear solver to construct
-damped Newton–Krylov iterations for implicit steps.</p></li>
-<li><p><a class="reference internal" href="matrix_free_solvers/solver_ret_codes.html"><span class="doc">SolverRetCodes</span></a> – enumerates solver completion status codes.</p></li>
-</ul>
+<section id="linear-solvers">
+<h2>Linear solvers<a class="headerlink" href="#linear-solvers" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="matrix_free_solvers/mr_linear_solver.html"><span class="doc">MRLinearSolver</span></a></p></td>
+<td><p>Matrix-free preconditioned steepest-descent and minimal-residual
+linear solver factory.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="matrix_free_solvers/bicgstab_solver.html"><span class="doc">BiCGSTABSolver</span></a></p></td>
+<td><p>Matrix-free preconditioned BiCGSTAB linear solver factory.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="matrix_free_solvers/lu_solver.html"><span class="doc">LUSolver</span></a></p></td>
+<td><p>Direct sparse LU linear solver factory wrapping a generated
+<code class="docutils literal notranslate"><span class="pre">lu_solve</span></code> device helper.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="modules">
-<h2>Modules<a class="headerlink" href="#modules" title="Link to this heading"></a></h2>
-<section id="linear-solver">
-<h3><code class="docutils literal notranslate"><span class="pre">linear_solver</span></code><a class="headerlink" href="#linear-solver" title="Link to this heading"></a></h3>
-<p>Constructs preconditioned steepest-descent and minimal-residual solvers that
-operate on matrix-free operators. The factory emits CUDA device functions that
-maintain only vector workspaces, which keeps GPU memory usage predictable.</p>
+<section id="nonlinear-solver">
+<h2>Nonlinear solver<a class="headerlink" href="#nonlinear-solver" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="matrix_free_solvers/newton_krylov.html"><span class="doc">NewtonKrylov</span></a></p></td>
+<td><p>Newton–Krylov nonlinear solver factory wrapping a linear solver
+with a warm-started contraction test.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="newton-krylov">
-<h3><code class="docutils literal notranslate"><span class="pre">newton_krylov</span></code><a class="headerlink" href="#newton-krylov" title="Link to this heading"></a></h3>
-<p>Wraps the linear solver factory to assemble damped Newton–Krylov iterations for
-implicit integration steps. The solver encodes completion status using the
-<code class="xref py py-class docutils literal notranslate"><span class="pre">SolverRetCodes</span></code> enumeration.</p>
+<section id="base-classes">
+<h2>Base classes<a class="headerlink" href="#base-classes" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="matrix_free_solvers/base_solver.html"><span class="doc">MatrixFreeSolver</span></a></p></td>
+<td><p>Shared factory base managing the convergence norm and prefixed
+tolerance settings.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="matrix_free_solvers/linear_solver_base.html"><span class="doc">LinearSolverBase</span></a></p></td>
+<td><p>Abstract linear solver bases, shared configuration classes, and
+the linear solver cache container.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
-</section>
-<section id="dependencies">
-<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p>Warp synchronisation helpers implement collective convergence tests.</p></li>
-<li><p><code class="xref py py-mod docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda</span></code> compiles device functions and manages kernel launches.</p></li>
-<li><p><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.matrix_free_solvers.linear_solver</span></code> provides the inner
-linear solver used by Newton–Krylov iterations.</p></li>
-</ul>
+<section id="status-codes">
+<h2>Status codes<a class="headerlink" href="#status-codes" title="Link to this heading"></a></h2>
+<p>Every solver returns a bit-flag status word using
+<a class="reference internal" href="cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES" title="cubie.result_codes.CUBIE_RESULT_CODES"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code></a> (see
+<a class="reference internal" href="cubie_result_codes.html"><span class="doc">CUBIE_RESULT_CODES</span></a>).</p>
 </section>
 </section>
 
@@ -335,7 +386,7 @@ linear solver used by Newton–Krylov iterations.</p></li>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="loops/ode_loop_config.html" class="btn btn-neutral float-left" title="ODELoopConfig" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="matrix_free_solvers/linear_solver_factory.html" class="btn btn-neutral float-right" title="LinearSolver" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="matrix_free_solvers/base_solver.html" class="btn btn-neutral float-right" title="MatrixFreeSolver" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

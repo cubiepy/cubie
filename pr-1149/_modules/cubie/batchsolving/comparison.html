@@ -5,16 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cubie.batchsolving.comparison &mdash; cubie 0.0.4 documentation</title>
+  <title>cubie.batchsolving.comparison &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1b720227" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=19f373f8" />
 
   
     <link rel="shortcut icon" href="../../../_static/favicon.svg"/>
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="../../../_static/documentation_options.js?v=587b3f23"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -28,12 +28,13 @@
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+        <div class="wy-side-nav-search"  style="background: #141821" >
 
           
           
-          <a href="../../../index.html" class="icon icon-home">
-            cubie
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -168,9 +169,12 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/linear_solver_factory.html">LinearSolver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html">NewtonKrylov</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/solver_ret_codes.html">SolverRetCodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/step_control.html">Step control</a><ul>
@@ -257,9 +261,9 @@
       </div>
     </nav>
 
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">cubie</a>
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../../index.html"><img src="../../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
       </nav>
 
       <div class="wy-nav-content">
@@ -299,7 +303,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">ceil</span><span class="p">,</span> <span class="n">isfinite</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">warnings</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn</span>
@@ -633,31 +636,6 @@
     <span class="k">return</span> <span class="n">serial</span> <span class="o">&gt;</span> <span class="n">pooled</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_can_spawn_workers</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return whether cubie can spawn workers without re-running main.</span>
-
-<span class="sd">    When you run a script or ordinary module directly, Python executes</span>
-<span class="sd">    ``__main__`` in every spawned worker. Cubie compiles serially in</span>
-<span class="sd">    those cases, and whenever the current process is a daemon or is</span>
-<span class="sd">    starting a worker.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    bool</span>
-<span class="sd">        ``True`` when cubie can safely start a ``spawn`` worker pool.</span>
-<span class="sd">    """</span>
-    <span class="n">current</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">current_process</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">current</span><span class="o">.</span><span class="n">daemon</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="s2">"_inheriting"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-        <span class="k">return</span> <span class="kc">False</span>
-    <span class="n">main</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__main__"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">main</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">True</span>
-    <span class="n">mod_name</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">main</span><span class="p">,</span> <span class="s2">"__spec__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"name"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">mod_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">mod_name</span> <span class="o">==</span> <span class="s2">"__main__"</span> <span class="ow">or</span> <span class="n">mod_name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".__main__"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">main</span><span class="p">,</span> <span class="s2">"__file__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_compile_candidate</span><span class="p">(</span>
     <span class="n">system_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">cache_root</span><span class="p">:</span> <span class="n">Any</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -884,12 +862,8 @@
             <span class="n">compile_seconds</span> <span class="o">=</span> <span class="n">default_timelogger</span><span class="o">.</span><span class="n">get_event_duration</span><span class="p">(</span>
                 <span class="s2">"compile_cuda_kernel"</span>
             <span class="p">)</span>
-        <span class="k">if</span> <span class="p">(</span>
-            <span class="n">missing</span>
-            <span class="ow">and</span> <span class="n">worth_parallelising</span><span class="p">(</span>
-                <span class="n">compile_seconds</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_parallel</span>
-            <span class="p">)</span>
-            <span class="ow">and</span> <span class="n">_can_spawn_workers</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">missing</span> <span class="ow">and</span> <span class="n">worth_parallelising</span><span class="p">(</span>
+            <span class="n">compile_seconds</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_max_parallel</span>
         <span class="p">):</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_compile_in_pool</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
