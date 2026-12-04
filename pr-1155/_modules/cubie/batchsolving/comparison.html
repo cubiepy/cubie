@@ -892,47 +892,52 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        list of Candidate</span>
-<span class="sd">            The candidates no worker compiled, because the workers</span>
-<span class="sd">            could not load the system.</span>
+<span class="sd">            Candidates that still need compiling in this process. The</span>
+<span class="sd">            list is empty unless the workers cannot unpickle the</span>
+<span class="sd">            system.</span>
 <span class="sd">        """</span>
         <span class="c1"># Pickled into spawned workers; the manager holds CUDA state.</span>
         <span class="n">system_bytes</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="o">.</span><span class="n">system</span><span class="p">)</span>
         <span class="n">cache_root</span> <span class="o">=</span> <span class="n">get_cache_root_override</span><span class="p">()</span>
         <span class="n">workers</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_max_parallel</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">))</span>
-        <span class="n">shares</span> <span class="o">=</span> <span class="p">[</span><span class="n">candidates</span><span class="p">[</span><span class="n">index</span><span class="p">::</span><span class="n">workers</span><span class="p">]</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">workers</span><span class="p">)]</span>
-        <span class="c1"># Start each worker on cubie's own module, so that no worker</span>
-        <span class="c1"># imports the caller's script.</span>
+        <span class="n">assigned</span> <span class="o">=</span> <span class="p">[</span><span class="n">candidates</span><span class="p">[</span><span class="n">index</span><span class="p">::</span><span class="n">workers</span><span class="p">]</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">workers</span><span class="p">)]</span>
+        <span class="c1"># Run ``_compile_worker`` with ``-m``. A worker started this way</span>
+        <span class="c1"># does not import the user's script, so the script runs once.</span>
         <span class="n">command</span> <span class="o">=</span> <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"cubie.batchsolving._compile_worker"</span><span class="p">]</span>
         <span class="n">processes</span> <span class="o">=</span> <span class="p">[</span>
             <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span>
                 <span class="n">command</span><span class="p">,</span> <span class="n">stdin</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">,</span> <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span>
             <span class="p">)</span>
-            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">shares</span>
+            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">assigned</span>
         <span class="p">]</span>
         <span class="n">unloaded</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># Hand every worker its share before waiting on any of them.</span>
-            <span class="k">for</span> <span class="n">process</span><span class="p">,</span> <span class="n">share</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">shares</span><span class="p">):</span>
-                <span class="n">settings_sets</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="c1"># Send every worker its candidates before reading any</span>
+            <span class="c1"># results, so that the workers compile at the same time.</span>
+            <span class="k">for</span> <span class="n">process</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">assigned</span><span class="p">):</span>
+                <span class="n">settings_list</span> <span class="o">=</span> <span class="p">[</span>
                     <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_record</span><span class="p">,</span> <span class="o">**</span><span class="n">candidate</span><span class="o">.</span><span class="n">settings</span><span class="p">}</span>
-                    <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">share</span>
+                    <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">group</span>
                 <span class="p">]</span>
                 <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
                     <span class="nb">list</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">),</span>
-                    <span class="p">(</span><span class="n">system_bytes</span><span class="p">,</span> <span class="n">cache_root</span><span class="p">,</span> <span class="n">settings_sets</span><span class="p">),</span>
+                    <span class="n">system_bytes</span><span class="p">,</span>
+                    <span class="n">cache_root</span><span class="p">,</span>
+                    <span class="n">settings_list</span><span class="p">,</span>
                 <span class="p">)</span>
                 <span class="k">try</span><span class="p">:</span>
                     <span class="k">with</span> <span class="n">process</span><span class="o">.</span><span class="n">stdin</span><span class="p">:</span>
                         <span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">process</span><span class="o">.</span><span class="n">stdin</span><span class="p">)</span>
                 <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
-                    <span class="c1"># A worker that has exited closes its pipe. We</span>
-                    <span class="c1"># report its exit code below.</span>
+                    <span class="c1"># Ignore a failed write to a worker that has</span>
+                    <span class="c1"># already exited. The next loop rejects its</span>
+                    <span class="c1"># candidates with its exit code.</span>
                     <span class="k">pass</span>
-            <span class="k">for</span> <span class="n">process</span><span class="p">,</span> <span class="n">share</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">shares</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">process</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">assigned</span><span class="p">):</span>
                 <span class="n">output</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
                 <span class="n">code</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
                 <span class="k">if</span> <span class="n">code</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-                    <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">share</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">group</span><span class="p">:</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">_reject</span><span class="p">(</span>
                             <span class="n">candidate</span><span class="p">,</span>
                             <span class="sa">f</span><span class="s2">"compile worker exited with code </span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
@@ -940,9 +945,9 @@
                     <span class="k">continue</span>
                 <span class="n">errors</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">output</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">errors</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="n">unloaded</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">share</span><span class="p">)</span>
+                    <span class="n">unloaded</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
                     <span class="k">continue</span>
-                <span class="k">for</span> <span class="n">candidate</span><span class="p">,</span> <span class="n">error</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">share</span><span class="p">,</span> <span class="n">errors</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">candidate</span><span class="p">,</span> <span class="n">error</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="n">errors</span><span class="p">):</span>
                     <span class="k">if</span> <span class="n">error</span><span class="p">:</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">_reject</span><span class="p">(</span><span class="n">candidate</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
                     <span class="k">else</span><span class="p">:</span>

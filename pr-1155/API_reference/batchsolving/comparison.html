@@ -315,8 +315,9 @@ configuration at <code class="xref py py-meth docutils literal notranslate"><spa
 <dd><p>Compile <code class="docutils literal notranslate"><span class="pre">candidates</span></code> into the kernel cache in spawned workers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The candidates no worker compiled, because the workers
-could not load the system.</p>
+<dd class="field-odd"><p>Candidates that still need compiling in this process. The
+list is empty unless the workers cannot unpickle the
+system.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of Candidate</p>

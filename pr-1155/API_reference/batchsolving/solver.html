@@ -991,16 +991,16 @@ package.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>initial_values</strong> – Initial state values for each integration run. Accepts
 dictionaries mapping state names to values for grid
-construction, or pre-built arrays in (n_states, n_runs)
-format for fast-path execution. Device arrays (CuPy or
-Numba) are used in place with no host-to-device transfer;
-they must already match the system precision. <code class="docutils literal notranslate"><span class="pre">None</span></code>
+construction, or pre-built arrays in <code class="docutils literal notranslate"><span class="pre">(n_states,</span> <span class="pre">n_runs)</span></code>
+format for fast-path execution. Cubie uses device arrays
+(CuPy or Numba) in place without host-to-device transfer,
+and they must already match the system precision. <code class="docutils literal notranslate"><span class="pre">None</span></code>
 starts every run from the system’s default initial values.</p></li>
 <li><p><strong>parameters</strong> – Parameter values for each run, as a dict mapping parameter
 names to values or as an array with one row per parameter
 or one row per swept parameter (in alphabetical order by
 name). Cubie uses the default of every parameter you leave
-out and compiles in each parameter given one value; see
+out and compiles in each parameter given one value. See
 <code class="docutils literal notranslate"><span class="pre">fix_constant_parameters</span></code>. When sweeping one parameter,
 you can pass its values as a 1D array.</p></li>
 <li><p><strong>drivers</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code>
@@ -1008,61 +1008,66 @@ replacing the solver’s configured samples.</p></li>
 <li><p><strong>duration</strong> – Total integration time. Default is <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p></li>
 <li><p><strong>settling_time</strong> – Warm-up period before recording outputs. Default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
 <li><p><strong>t0</strong> – Initial integration time. Default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
-<li><p><strong>blocksize</strong> – CUDA block size for this launch; <code class="docutils literal notranslate"><span class="pre">None</span></code> lets the solver
-pick.</p></li>
+<li><p><strong>blocksize</strong> – CUDA block size for this launch, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to let cubie
+choose.</p></li>
 <li><p><strong>grid_type</strong> – Grid strategy for dict inputs: <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code>
 (default) solves every combination of values, while
 <code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code> pairs them run for run.</p></li>
 <li><p><strong>nan_error_trajectories</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie overwrites runs with nonzero
-status codes with NaN. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, all trajectories are
-returned unchanged. Ignored when <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>.</p></li>
+status codes with NaN. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie returns all
+trajectories unchanged. Cubie ignores this option when
+<code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>.</p></li>
 <li><p><strong>on_device</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie skips the device-to-host copy of the
 output arrays and returns a <code class="xref py py-class docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code>
 holding the solver’s device output buffers plus the CUDA
-stream the solve ran on; see Notes. Default <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+stream the solve ran on. See Notes. Default <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
 <li><p><strong>fix_constant_parameters</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie compiles parameters that
 stay constant across a batch directly into the GPU code so
 the solve runs faster. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie keeps them in
 the GPU parameter array instead.</p></li>
 <li><p><strong>**kwargs</strong> – Additional options forwarded to <a class="reference internal" href="#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>. See
 <a class="reference internal" href="../../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a> for all
-options. Any system parameters passed as keyword arguments
-raise <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>; you should pass them in <code class="docutils literal notranslate"><span class="pre">parameters</span></code>
-instead.</p></li>
+options. If you pass a system parameter as a keyword
+argument, cubie raises <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>. Pass system parameters
+in <code class="docutils literal notranslate"><span class="pre">parameters</span></code> instead.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">SolveResult</span></code> owning the solve’s host output buffers —
-nothing is copied. You must keep it alive while its data is
-needed: once it is garbage collected, cubie reuses the
-buffers on its next run. <code class="docutils literal notranslate"><span class="pre">as_numpy</span></code>,
-<code class="docutils literal notranslate"><span class="pre">as_numpy_per_summary</span></code>, and <code class="docutils literal notranslate"><span class="pre">as_pandas</span></code> build RAM
-representations on demand; disk-backed results release
-their spill files on <code class="docutils literal notranslate"><span class="pre">close()</span></code> or context exit.
-<code class="docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code> when <code class="docutils literal notranslate"><span class="pre">on_device</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">SolveResult</span></code> holding the arrays the solve wrote its
+outputs into, without copying them. Keep the result alive
+while you need its data: once it is garbage collected,
+cubie writes the next solve’s outputs into the same
+arrays. <code class="docutils literal notranslate"><span class="pre">as_numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">as_numpy_per_summary</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">as_pandas</span></code> build copies in RAM on demand. Cubie keeps
+results too large for RAM in files on disk and deletes
+those files on <code class="docutils literal notranslate"><span class="pre">close()</span></code> or context exit. Cubie
+returns a <code class="docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code> when <code class="docutils literal notranslate"><span class="pre">on_device</span></code> is
+<code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult">SolveResult</a> or DeviceSolveResult</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Input type detection determines the processing path:</p>
+<p>Cubie handles inputs according to their type:</p>
 <ul class="simple">
-<li><p>Dictionary inputs trigger grid construction via
-<code class="xref py py-class docutils literal notranslate"><span class="pre">BatchInputHandler</span></code></p></li>
-<li><p>Pre-built numpy arrays with correct shapes skip grid
-construction for improved performance</p></li>
-<li><p>Device arrays are used in place: no grid construction and
-no host-to-device transfer</p></li>
-<li><p><a class="reference internal" href="#cubie.batchsolving.solver.Solver.device_initial_values" title="cubie.batchsolving.solver.Solver.device_initial_values"><code class="xref py py-attr docutils literal notranslate"><span class="pre">device_initial_values</span></code></a>/<a class="reference internal" href="#cubie.batchsolving.solver.Solver.device_parameters" title="cubie.batchsolving.solver.Solver.device_parameters"><code class="xref py py-attr docutils literal notranslate"><span class="pre">device_parameters</span></code></a>
-re-run the previous solve’s inputs with nothing uploaded</p></li>
+<li><p>For dictionary inputs, cubie builds a grid via
+<code class="xref py py-class docutils literal notranslate"><span class="pre">BatchInputHandler</span></code>.</p></li>
+<li><p>For pre-built NumPy arrays with matching shapes, cubie skips
+grid construction.</p></li>
+<li><p>For device arrays, cubie uses them in place without grid
+construction or host-to-device transfer.</p></li>
+<li><p>With <a class="reference internal" href="#cubie.batchsolving.solver.Solver.device_initial_values" title="cubie.batchsolving.solver.Solver.device_initial_values"><code class="xref py py-attr docutils literal notranslate"><span class="pre">device_initial_values</span></code></a> and
+<a class="reference internal" href="#cubie.batchsolving.solver.Solver.device_parameters" title="cubie.batchsolving.solver.Solver.device_parameters"><code class="xref py py-attr docutils literal notranslate"><span class="pre">device_parameters</span></code></a>, cubie re-runs the previous solve’s
+inputs without uploading new data.</p></li>
 </ul>
-<p>When GPU memory is insufficient for the full batch, arrays are
-automatically chunked along the run axis.</p>
-<p><code class="docutils literal notranslate"><span class="pre">on_device=True</span></code> returns without synchronizing: buffer
-contents are valid once the returned stream is synchronized,
-and the next <code class="docutils literal notranslate"><span class="pre">solve()</span></code> on this solver overwrites them. A
-chunked run raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+<p>When GPU memory is insufficient for the full batch, cubie
+splits arrays along the run axis automatically.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>, cubie returns without synchronizing.
+You can read the buffer contents once you synchronize the
+returned stream, and the next <code class="docutils literal notranslate"><span class="pre">solve()</span></code> on this solver
+overwrites them. If the batch requires chunking, cubie raises
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">

@@ -894,17 +894,17 @@
 <span class="sd">        initial_values</span>
 <span class="sd">            Initial state values for each integration run. Accepts</span>
 <span class="sd">            dictionaries mapping state names to values for grid</span>
-<span class="sd">            construction, or pre-built arrays in (n_states, n_runs)</span>
-<span class="sd">            format for fast-path execution. Device arrays (CuPy or</span>
-<span class="sd">            Numba) are used in place with no host-to-device transfer;</span>
-<span class="sd">            they must already match the system precision. ``None``</span>
+<span class="sd">            construction, or pre-built arrays in ``(n_states, n_runs)``</span>
+<span class="sd">            format for fast-path execution. Cubie uses device arrays</span>
+<span class="sd">            (CuPy or Numba) in place without host-to-device transfer,</span>
+<span class="sd">            and they must already match the system precision. ``None``</span>
 <span class="sd">            starts every run from the system's default initial values.</span>
 <span class="sd">        parameters</span>
 <span class="sd">            Parameter values for each run, as a dict mapping parameter</span>
 <span class="sd">            names to values or as an array with one row per parameter</span>
 <span class="sd">            or one row per swept parameter (in alphabetical order by</span>
 <span class="sd">            name). Cubie uses the default of every parameter you leave</span>
-<span class="sd">            out and compiles in each parameter given one value; see</span>
+<span class="sd">            out and compiles in each parameter given one value. See</span>
 <span class="sd">            ``fix_constant_parameters``. When sweeping one parameter,</span>
 <span class="sd">            you can pass its values as a 1D array.</span>
 <span class="sd">        drivers</span>
@@ -917,21 +917,22 @@
 <span class="sd">        t0</span>
 <span class="sd">            Initial integration time. Default ``0.0``.</span>
 <span class="sd">        blocksize</span>
-<span class="sd">            CUDA block size for this launch; ``None`` lets the solver</span>
-<span class="sd">            pick.</span>
+<span class="sd">            CUDA block size for this launch, or ``None`` to let cubie</span>
+<span class="sd">            choose.</span>
 <span class="sd">        grid_type</span>
 <span class="sd">            Grid strategy for dict inputs: ``"combinatorial"``</span>
 <span class="sd">            (default) solves every combination of values, while</span>
 <span class="sd">            ``"verbatim"`` pairs them run for run.</span>
 <span class="sd">        nan_error_trajectories</span>
 <span class="sd">            When ``True`` (default), cubie overwrites runs with nonzero</span>
-<span class="sd">            status codes with NaN. When ``False``, all trajectories are</span>
-<span class="sd">            returned unchanged. Ignored when ``on_device=True``.</span>
+<span class="sd">            status codes with NaN. When ``False``, cubie returns all</span>
+<span class="sd">            trajectories unchanged. Cubie ignores this option when</span>
+<span class="sd">            ``on_device=True``.</span>
 <span class="sd">        on_device</span>
 <span class="sd">            When ``True``, cubie skips the device-to-host copy of the</span>
 <span class="sd">            output arrays and returns a :class:`DeviceSolveResult`</span>
 <span class="sd">            holding the solver's device output buffers plus the CUDA</span>
-<span class="sd">            stream the solve ran on; see Notes. Default ``False``.</span>
+<span class="sd">            stream the solve ran on. See Notes. Default ``False``.</span>
 <span class="sd">        fix_constant_parameters</span>
 <span class="sd">            When ``True`` (default), cubie compiles parameters that</span>
 <span class="sd">            stay constant across a batch directly into the GPU code so</span>
@@ -940,42 +941,46 @@
 <span class="sd">        **kwargs</span>
 <span class="sd">            Additional options forwarded to :meth:`update`. See</span>
 <span class="sd">            :doc:`/user_guide/using_the_solver/configuration` for all</span>
-<span class="sd">            options. Any system parameters passed as keyword arguments</span>
-<span class="sd">            raise ``KeyError``; you should pass them in ``parameters``</span>
-<span class="sd">            instead.</span>
+<span class="sd">            options. If you pass a system parameter as a keyword</span>
+<span class="sd">            argument, cubie raises ``KeyError``. Pass system parameters</span>
+<span class="sd">            in ``parameters`` instead.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SolveResult or DeviceSolveResult</span>
-<span class="sd">            ``SolveResult`` owning the solve's host output buffers —</span>
-<span class="sd">            nothing is copied. You must keep it alive while its data is</span>
-<span class="sd">            needed: once it is garbage collected, cubie reuses the</span>
-<span class="sd">            buffers on its next run. ``as_numpy``,</span>
-<span class="sd">            ``as_numpy_per_summary``, and ``as_pandas`` build RAM</span>
-<span class="sd">            representations on demand; disk-backed results release</span>
-<span class="sd">            their spill files on ``close()`` or context exit.</span>
-<span class="sd">            ``DeviceSolveResult`` when ``on_device`` is ``True``.</span>
+<span class="sd">            ``SolveResult`` holding the arrays the solve wrote its</span>
+<span class="sd">            outputs into, without copying them. Keep the result alive</span>
+<span class="sd">            while you need its data: once it is garbage collected,</span>
+<span class="sd">            cubie writes the next solve's outputs into the same</span>
+<span class="sd">            arrays. ``as_numpy``, ``as_numpy_per_summary``, and</span>
+<span class="sd">            ``as_pandas`` build copies in RAM on demand. Cubie keeps</span>
+<span class="sd">            results too large for RAM in files on disk and deletes</span>
+<span class="sd">            those files on ``close()`` or context exit. Cubie</span>
+<span class="sd">            returns a ``DeviceSolveResult`` when ``on_device`` is</span>
+<span class="sd">            ``True``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Input type detection determines the processing path:</span>
+<span class="sd">        Cubie handles inputs according to their type:</span>
 
-<span class="sd">        - Dictionary inputs trigger grid construction via</span>
-<span class="sd">          :class:`BatchInputHandler`</span>
-<span class="sd">        - Pre-built numpy arrays with correct shapes skip grid</span>
-<span class="sd">          construction for improved performance</span>
-<span class="sd">        - Device arrays are used in place: no grid construction and</span>
-<span class="sd">          no host-to-device transfer</span>
-<span class="sd">        - :attr:`device_initial_values`/:attr:`device_parameters`</span>
-<span class="sd">          re-run the previous solve's inputs with nothing uploaded</span>
+<span class="sd">        - For dictionary inputs, cubie builds a grid via</span>
+<span class="sd">          :class:`BatchInputHandler`.</span>
+<span class="sd">        - For pre-built NumPy arrays with matching shapes, cubie skips</span>
+<span class="sd">          grid construction.</span>
+<span class="sd">        - For device arrays, cubie uses them in place without grid</span>
+<span class="sd">          construction or host-to-device transfer.</span>
+<span class="sd">        - With :attr:`device_initial_values` and</span>
+<span class="sd">          :attr:`device_parameters`, cubie re-runs the previous solve's</span>
+<span class="sd">          inputs without uploading new data.</span>
 
-<span class="sd">        When GPU memory is insufficient for the full batch, arrays are</span>
-<span class="sd">        automatically chunked along the run axis.</span>
+<span class="sd">        When GPU memory is insufficient for the full batch, cubie</span>
+<span class="sd">        splits arrays along the run axis automatically.</span>
 
-<span class="sd">        ``on_device=True`` returns without synchronizing: buffer</span>
-<span class="sd">        contents are valid once the returned stream is synchronized,</span>
-<span class="sd">        and the next ``solve()`` on this solver overwrites them. A</span>
-<span class="sd">        chunked run raises ``ValueError``.</span>
+<span class="sd">        When ``on_device=True``, cubie returns without synchronizing.</span>
+<span class="sd">        You can read the buffer contents once you synchronize the</span>
+<span class="sd">        returned stream, and the next ``solve()`` on this solver</span>
+<span class="sd">        overwrites them. If the batch requires chunking, cubie raises</span>
+<span class="sd">        ``ValueError``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">drivers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">kwargs</span><span class="p">[</span><span class="s2">"drivers"</span><span class="p">]</span> <span class="o">=</span> <span class="n">drivers</span>
@@ -1028,10 +1033,7 @@
 <span class="sd">        SolveResult</span>
 <span class="sd">            Result owning the solve's host buffers.</span>
 <span class="sd">        """</span>
-        <span class="c1"># Build the result while the kernel runs. We keep it out of</span>
-        <span class="c1"># solve's frame: the first compile leaves a reference cycle</span>
-        <span class="c1"># through that frame, and Python frees what the frame holds</span>
-        <span class="c1"># only when the cycle collector runs.</span>
+        <span class="c1"># Build the result while the kernel runs.</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">SolveResult</span><span class="o">.</span><span class="n">from_solver</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nan_error_trajectories</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="c1"># Wait for the stream, and for the writeback of a chunked run.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
