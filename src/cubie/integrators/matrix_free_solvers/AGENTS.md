@@ -26,7 +26,7 @@ All solver factories inherit from `MatrixFreeSolver`, a
 |------|-------------|
 | `__init__.py` | Re-exports solver factories, configs, caches, and `CUBIE_RESULT_CODES` from `cubie.result_codes`. |
 | `base_solver.py` | `MatrixFreeSolver` and `MatrixFreeSolverConfig` base classes owning the convergence norm device function and shared `solver_width`, `max_iters`, and tolerance plumbing. |
-| `linear_solver_base.py` | `LinearSolverBase` and `LinearSolverBaseConfig` (shared `zero_initial_guess`, `norm_reference`, buffer, and update plumbing) plus `IterativeLinearSolverBase` and `IterativeLinearSolverConfig` (stopping settings, operator and preconditioner callbacks, and Krylov tolerance surface). |
+| `linear_solver_base.py` | `LinearSolverBase` and `LinearSolverBaseConfig` (shared `zero_initial_guess`, `norm_reference`, buffer, update plumbing, and default `krylov_*` property surface) plus `IterativeLinearSolverBase` and `IterativeLinearSolverConfig` (operator and preconditioner callbacks, iterative stopping settings, and residual-stopping property overrides). |
 | `linear_solver.py` | `MRLinearSolver` — matrix-free preconditioned steepest-descent and minimal-residual linear solver. |
 | `bicgstab_solver.py` | `BiCGSTABSolver` — matrix-free preconditioned BiCGSTAB linear solver. |
 | `lu_solver.py` | `LUSolver` — direct sparse LU solver wrapping the generated `lu_solve` helper (`odesystems/symbolic/codegen/lu_solver.py`) in the shared linear-solver contract. |

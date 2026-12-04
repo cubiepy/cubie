@@ -567,6 +567,7 @@ def test_update_swaps_linear_solver_to_lu(step_object_mutable):
     step = step_object_mutable
     assert isinstance(step.linear_solver, MRLinearSolver)
     atol_before = step.krylov_atol.copy()
+    rtol_before = step.krylov_rtol.copy()
 
     recognized = step.update(linear_correction_type="lu")
 
@@ -577,6 +578,11 @@ def test_update_swaps_linear_solver_to_lu(step_object_mutable):
     assert settings["zero_initial_guess"] is True
     assert settings["lu_factor_location"] == "local"
     assert (step.linear_solver.atol == atol_before).all()
+    assert np.array_equal(step.krylov_atol, atol_before)
+    assert np.array_equal(step.krylov_rtol, rtol_before)
+    assert step.krylov_max_iters == 1
+    assert step.krylov_residual_reduction is None
+    assert step.krylov_residual_floor is None
     assert step.step_fn is not None
 
 
