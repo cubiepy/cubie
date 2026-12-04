@@ -274,7 +274,29 @@ class DurationCounts:
 
 @define()
 class BatchSolverCache(CUDADispatcherCache):
-    """Compiled kernel plus the per-build memos of its consumers."""
+    """Hold the compiled kernel and per-build cached metadata.
+
+    Attributes
+    ----------
+    solver_kernel : int or Callable
+        Compiled CUDA batch kernel, or ``-1`` before compilation.
+    signature : tuple or None
+        Compiled kernel signature when cached.
+    output_array_heights : OutputArrayHeights or None
+        Per-variable output heights for the active build.
+    duration_counts : dict[float, DurationCounts]
+        Cached event counts keyed by integration duration.
+    launch_geometries : dict[tuple, tuple[int, int]]
+        Cached block size and shared-memory pairs by launch key.
+    default_launches : dict[tuple, tuple[int, Optional[int]]]
+        Cached default launch configurations by launch key.
+    time_domain_legend : dict[int, str]
+        Mapping from time-domain output row indices to formatted labels.
+    summaries_legend : dict[int, str]
+        Mapping from summary output row indices to formatted labels.
+    summarised_variable_legend : dict[int, str]
+        Mapping from summarised variable indices to formatted labels.
+    """
 
     solver_kernel: Union[int, Callable] = field(default=-1)
     signature: Optional[Tuple] = field(default=None)
@@ -1478,7 +1500,13 @@ class BatchSolverKernel(CUDAFactory):
         return self.get_cached_output("solver_kernel")
 
     def build(self) -> BatchSolverCache:
-        """Compile the integration kernel and return it with its memos."""
+        """Compile the integration kernel and return its build cache.
+
+        Returns
+        -------
+        BatchSolverCache
+            Compiled kernel and per-build cached metadata.
+        """
         return BatchSolverCache(
             solver_kernel=self.build_kernel(),
             output_array_heights=self.single_integrator.output_array_heights,
@@ -1501,9 +1529,25 @@ class BatchSolverKernel(CUDAFactory):
         )
 
     def _variable_legend(
-        self, state_indices: Any, observable_indices: Any
+        self,
+        state_indices: Any,
+        observable_indices: Any,
     ) -> Dict[int, str]:
-        """Map the variables' output rows to labels with units."""
+        """Format state and observable labels with units by row index.
+
+        Parameters
+        ----------
+        state_indices : Any
+            Indices of state variables to include in the legend.
+        observable_indices : Any
+            Indices of observable variables to include in the legend.
+
+        Returns
+        -------
+        dict[int, str]
+            Mapping from contiguous variable indices to labels with
+            units.
+        """
         system = self.system
         state_units, obs_units = self._variable_units()
         state_labels = system.states.get_labels(state_indices)
@@ -1767,8 +1811,14 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def summarised_variable_legend(self) -> Dict[int, str]:
-        """Labels of the summarised variables, from the build."""
+        """Return labels of the summarised variables from the build.
 
+        Returns
+        -------
+        dict[int, str]
+            Mapping from summarised variable indices to labels with
+            units.
+        """
         return self.get_cached_output("summarised_variable_legend")
 
     @property

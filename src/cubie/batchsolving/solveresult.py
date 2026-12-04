@@ -781,16 +781,15 @@ class SolveResult:
         return arrays
 
     @property
-    def per_summary_arrays(self) -> dict[str, NDArray]:
-        """
-        Split summaries_array into separate arrays keyed by summary type.
+    def per_summary_arrays(self) -> dict[str, Any]:
+        """Split summaries_array into separate arrays by summary metric.
 
         Returns
         -------
-        dict[str, NDArray]
-            Dictionary where each key is a summary type and the value is the
-            corresponding NumPy array. The dictionary also includes a key
-            'summary_legend' mapping to the variable legend.
+        dict[str, Any]
+            Mapping from each summary metric name to its NumPy array,
+            plus ``"summary_legend"`` mapping each variable index to its
+            summarised variable label with units.
         """
         if (
             self._active_outputs.state_summaries is False
