@@ -6,10 +6,12 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
+from importlib.metadata import version as package_version
+
 project = "cubie"
 copyright = "2025, Chris Cameron"
 author = "Chris Cameron"
-release = "0.0.4"
+release = package_version("cubie")
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -31,11 +33,16 @@ html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
 html_favicon = "_static/brand/favicon.svg"
+html_logo = "_static/brand/cubie-lockup-dark.svg"
+html_title = project
 html_theme_options = {
     # Toc options
     'navigation_depth': 4,
     'collapse_navigation': False,
-    'titles_only': True
+    'titles_only': True,
+    # The lockup already spells out the project name.
+    'logo_only': True,
+    'style_nav_header_background': '#141821',
 }
 # -- Extension configuration -------------------------------------------------
 # autodoc
