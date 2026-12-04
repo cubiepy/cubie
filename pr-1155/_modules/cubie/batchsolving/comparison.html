@@ -912,8 +912,8 @@
         <span class="p">]</span>
         <span class="n">unloaded</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># We write to every worker before reading from any, so</span>
-            <span class="c1"># that we wait on all the compiles at once.</span>
+            <span class="c1"># Write to every worker before reading from any. A read</span>
+            <span class="c1"># blocks until that worker has finished compiling.</span>
             <span class="k">for</span> <span class="n">process</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">assigned</span><span class="p">):</span>
                 <span class="n">settings_list</span> <span class="o">=</span> <span class="p">[</span>
                     <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_record</span><span class="p">,</span> <span class="o">**</span><span class="n">candidate</span><span class="o">.</span><span class="n">settings</span><span class="p">}</span>
@@ -930,8 +930,8 @@
                         <span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">process</span><span class="o">.</span><span class="n">stdin</span><span class="p">)</span>
                 <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
                     <span class="c1"># Ignore a failed write to a worker that has</span>
-                    <span class="c1"># already exited. We reject its candidates in the</span>
-                    <span class="c1"># next loop, with its exit code.</span>
+                    <span class="c1"># already exited. Its candidates are rejected in</span>
+                    <span class="c1"># the next loop, with its exit code.</span>
                     <span class="k">pass</span>
             <span class="k">for</span> <span class="n">process</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">assigned</span><span class="p">):</span>
                 <span class="n">output</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
