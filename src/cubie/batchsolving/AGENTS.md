@@ -65,7 +65,9 @@ falls to its declared default. `duration`, `settling_time` and `t0` are per-solv
 arguments, never settings: `solve` checks them with `check_duration` and `compile` takes
 none of them. `update` returns early when nothing changed and the system is not stale.
 `None` returns a setting to its declared default; `time_logging_level` sets the global
-logger. `settings_dict()` is the given record plus the logger's level; `copy()` rebuilds
+logger. When you pass a `ButcherTableau` as `algorithm`, the Solver passes its children
+the tableau's family name (`"erk"`, `"dirk"`, `"firk"` or `"rosenbrock"`) as `algorithm`
+and the instance as `tableau`. `settings_dict()` is the given record plus the logger's level; `copy()` rebuilds
 from it on a copied system. Child `update` calls are `silent=True`. New result
 accessors go on `kernel` with a `Solver` property.
 

@@ -442,13 +442,15 @@ def test_update_empty_dict_noop(single_integrator_run_mutable):
 )
 def test_tableau_change_rebuilds_the_step(single_integrator_run_mutable):
     """A new tableau or state count rebuilds the step, which refuses
-    them itself."""
+    them itself; an update naming no tableau keeps the step."""
     run = single_integrator_run_mutable
     run.update(
         {"algorithm": "dirk", "tableau": DIRK_TABLEAU_REGISTRY["kvaerno3"]}
     )
     first = run._algo_step
     assert first.tableau is DIRK_TABLEAU_REGISTRY["kvaerno3"]
+    run.update({"krylov_max_iters": first.krylov_max_iters + 1})
+    assert run._algo_step is first
     run.update({"tableau": DIRK_TABLEAU_REGISTRY["l_stable_dirk_3"]})
     second = run._algo_step
     assert second is not first

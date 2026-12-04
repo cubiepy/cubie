@@ -49,6 +49,7 @@ from cubie.batchsolving.optimize import (
 from cubie.CUDAFactory import ALL_UNROLL_PARAMETERS, UnrollFlags
 from cubie._utils import is_device_array
 from cubie._cudasim_extensions import cuda
+from cubie.integrators.algorithms import ERK_TABLEAU_REGISTRY
 from cubie.integrators.matrix_free_solvers.bicgstab_solver import (
     BiCGSTABSolver,
 )
@@ -1291,6 +1292,16 @@ def test_solve_ivp_function(
     )
 
     assert isinstance(result, SolveResult)
+
+
+def test_tableau_given_as_algorithm_reaches_the_step(solver_mutable):
+    """A tableau given as the algorithm builds the step that holds it."""
+    tableau = ERK_TABLEAU_REGISTRY["rk4"]
+    solver_mutable.update(algorithm=tableau)
+    step = solver_mutable.kernel.single_integrator._algo_step
+    assert step.tableau is tableau
+    assert solver_mutable.algorithm == "erk"
+    assert solver_mutable.given.algorithm is tableau
 
 
 def test_solve_ivp_adaptive_controller(

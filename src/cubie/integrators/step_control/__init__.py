@@ -83,7 +83,6 @@ _CONTROLLER_REGISTRY: Dict[str, Type[BaseStepController]] = {
 def get_controller(
     precision: PrecisionDType,
     settings: Optional[Mapping[str, Any]] = None,
-    warn_on_unused: bool = False,
     **kwargs: Any,
 ) -> BaseStepController:
     """Build and return a step controller from a settings mapping.
@@ -98,8 +97,6 @@ def get_controller(
         ``"pid"`` or ``"gustafsson"``) in ``settings`` or ``kwargs``.
         When you pass a key in both, cubie uses the value from
         ``kwargs``.
-    warn_on_unused
-        Reserved flag accepted for interface compatibility.
     **kwargs
         Additional step-control keyword arguments. When you also pass a
         key in ``settings``, cubie uses the value given here.

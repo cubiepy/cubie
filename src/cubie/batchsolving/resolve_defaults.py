@@ -32,6 +32,7 @@ from cubie.integrators.algorithms import algorithm_facts
 from cubie.integrators.SingleIntegratorRun import regular_event_count
 from cubie.integrators.algorithms.base_algorithm_step import (
     ALL_ALGORITHM_STEP_PARAMETERS,
+    ButcherTableau,
     LINEAR_SOLVER_VARIANT_PARAMETERS,
 )
 from cubie.integrators.algorithms.ode_implicitstep import (
@@ -615,6 +616,9 @@ def resolve(given: Any, system: Any, interface: Any) -> EffectiveSettings:
 
     algorithm = given_or(given, "algorithm", "tsit5")
     facts = algorithm_facts(algorithm, given.tableau)
+    if isinstance(algorithm, ButcherTableau):
+        resolved["tableau"] = algorithm
+        algorithm = facts.family
     resolved["algorithm"] = algorithm
 
     controller, replaced = resolve_controller(given, facts)
