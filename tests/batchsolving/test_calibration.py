@@ -51,28 +51,26 @@ class TestCandidateSpecs:
             )
             assert spec.settings_dict["inexact_newton"] is False
 
-    def test_firk_preconditioners_use_order_zero_jacobi_only(self):
-        """Verify FIRK omits nonzero Jacobi preconditioner orders."""
-        specs = preconditioner_specs("firk", "radau_iia_5")
-        pairs = [
-            (
-                spec.settings_dict["preconditioner_type"],
-                spec.settings_dict["preconditioner_order"],
-            )
-            for spec in specs
+    def test_firk_preconditioners_keep_jacobi_at_order_zero(self):
+        """FIRK races every DIRK pair except Jacobi series orders."""
+
+        def pairs(specs):
+            return [
+                (
+                    spec.settings_dict["preconditioner_type"],
+                    spec.settings_dict["preconditioner_order"],
+                )
+                for spec in specs
+            ]
+
+        firk = pairs(preconditioner_specs("firk", "radau_iia_5"))
+        dirk = pairs(preconditioner_specs("dirk", "kvaerno3"))
+        assert firk == [
+            (p_type, p_order)
+            for p_type, p_order in dirk
+            if p_type != "jacobi" or p_order == 0
         ]
-        assert pairs == [
-            ("jacobi", 0),
-            ("neumann", 1),
-            ("neumann", 2),
-            ("none", 0),
-        ]
-        for spec in specs:
-            assert (
-                spec.settings_dict["linear_correction_type"]
-                == "bicgstab"
-            )
-            assert spec.settings_dict["inexact_newton"] is False
+        assert ("jacobi", 0) in firk
 
     def test_rosenbrock_preconditioners_carry_no_newton_flag(self):
         specs = preconditioner_specs("rosenbrock", "ros3p")
