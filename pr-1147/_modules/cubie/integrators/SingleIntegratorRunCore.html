@@ -451,9 +451,7 @@
 <span class="sd">        -----</span>
 <span class="sd">        This factory rebuilds the algorithm step when ``algorithm``,</span>
 <span class="sd">        ``tableau``, or the state count changes, and replaces the step</span>
-<span class="sd">        controller when ``step_controller`` changes. It keeps the</span>
-<span class="sd">        tableau in use when ``updates`` names none and ``algorithm`` is</span>
-<span class="sd">        unchanged.</span>
+<span class="sd">        controller when ``step_controller`` changes.</span>
 <span class="sd">        """</span>
         <span class="n">system</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_system</span>
         <span class="n">recognised</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">update_compile_settings</span><span class="p">(</span><span class="n">updates</span><span class="p">,</span> <span class="n">silent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -464,7 +462,8 @@
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="n">step_config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_algo_step_algorithm</span><span class="p">:</span>
-            <span class="c1"># Keep the step's tableau when the update names none.</span>
+            <span class="c1"># We treat an update without a tableau as a request to keep</span>
+            <span class="c1"># the current one.</span>
             <span class="n">updates</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"tableau"</span><span class="p">,</span> <span class="n">step_config</span><span class="o">.</span><span class="n">tableau</span><span class="p">)</span>
         <span class="n">updates</span><span class="p">[</span><span class="s2">"tableau"</span><span class="p">]</span> <span class="o">=</span> <span class="n">algorithm_facts</span><span class="p">(</span>
             <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">updates</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tableau"</span><span class="p">)</span>

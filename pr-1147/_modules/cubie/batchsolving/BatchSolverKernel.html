@@ -2111,13 +2111,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">algorithm</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the name of the selected integration algorithm."""</span>
+<span class="w">        </span><span class="sd">"""Identifier of the selected integration algorithm."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">single_integrator</span><span class="o">.</span><span class="n">algorithm</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">kernel_name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the name cubie gives the compiled kernel on the GPU.</span>
+<span class="w">        </span><span class="sd">"""Name the compiled kernel is given on the device.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

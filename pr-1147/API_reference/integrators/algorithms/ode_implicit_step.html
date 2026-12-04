@@ -487,14 +487,34 @@ precision.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_residual_floor">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">krylov_residual_floor</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_residual_floor" title="Link to this definition"></a></dt>
-<dd><p>Return the linear solver’s weighted-residual floor.</p>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">krylov_residual_floor</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_residual_floor" title="Link to this definition"></a></dt>
+<dd><p>Return the weighted-residual floor, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Weighted-residual stopping floor when cubie uses an
+iterative linear solver, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie uses a
+direct linear solver.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_residual_reduction">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">krylov_residual_reduction</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_residual_reduction" title="Link to this definition"></a></dt>
-<dd><p>Return the linear solver’s relative stopping factor.</p>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">krylov_residual_reduction</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_residual_reduction" title="Link to this definition"></a></dt>
+<dd><p>Return the relative stopping factor, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Relative residual reduction factor when cubie uses an
+iterative linear solver, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie uses a
+direct linear solver.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py property">
