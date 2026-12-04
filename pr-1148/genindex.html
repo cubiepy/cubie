@@ -5,16 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Index &mdash; cubie 0.0.4 documentation</title>
+  <title>Index &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=1b720227" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=19f373f8" />
 
   
     <link rel="shortcut icon" href="_static/favicon.svg"/>
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="_static/documentation_options.js?v=587b3f23"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -28,12 +28,13 @@
   <div class="wy-grid-for-nav">
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+        <div class="wy-side-nav-search"  style="background: #141821" >
 
           
           
-          <a href="index.html" class="icon icon-home">
-            cubie
+          <a href="index.html">
+            
+              <img src="_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -168,9 +169,12 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/matrix_free_solvers/linear_solver_factory.html">LinearSolver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html">NewtonKrylov</a></li>
-<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/matrix_free_solvers/solver_ret_codes.html">SolverRetCodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/integrators/step_control.html">Step control</a><ul>
@@ -257,9 +261,9 @@
       </div>
     </nav>
 
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">cubie</a>
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="index.html"><img src="_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
       </nav>
 
       <div class="wy-nav-content">
@@ -303,6 +307,7 @@
  | <a href="#U"><strong>U</strong></a>
  | <a href="#V"><strong>V</strong></a>
  | <a href="#W"><strong>W</strong></a>
+ | <a href="#Z"><strong>Z</strong></a>
  
 </div>
 <h2 id="_">_</h2>
@@ -329,7 +334,17 @@
 </li>
         <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop.__init__">(cubie.integrators.IVPLoop method)</a>
 </li>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.__init__">(cubie.integrators.matrix_free_solvers.NewtonKrylov method)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver.__init__">(cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/bicgstab_solver.html#cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver.__init__">(cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/mr_linear_solver.html#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver.__init__">(cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase.__init__">(cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolver.__init__">(cubie.integrators.matrix_free_solvers.lu_solver.LUSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.__init__">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov method)</a>
 </li>
         <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.ScaledNorm.__init__">(cubie.integrators.norms.ScaledNorm method)</a>
 </li>
@@ -466,12 +481,12 @@
 </li>
       <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays._fast_path_update">_fast_path_update() (cubie.batchsolving.arrays.BatchInputArrays.InputArrays method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau._find_matching_row">_find_matching_row() (cubie.integrators.algorithms.base_algorithm_step.ButcherTableau method)</a>
 </li>
       <li><a href="API_reference/integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES._generate_next_value_">_generate_next_value_() (cubie.result_codes.CUBIE_RESULT_CODES static method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._get_chunk_events">_get_chunk_events() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics._get_size">_get_size() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
@@ -544,7 +559,7 @@
         <li><a href="API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._request_shape">(cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays method)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov._require_child_zero_guess">_require_child_zero_guess() (cubie.integrators.matrix_free_solvers.NewtonKrylov method)</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov._require_child_zero_guess">_require_child_zero_guess() (cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov method)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._require_device">_require_device() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
@@ -578,8 +593,6 @@
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._summaries_legend">_summaries_legend() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 </li>
-      <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._summarised_variable_legend">_summarised_variable_legend() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
-</li>
       <li><a href="API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore._swap_controller">_swap_controller() (cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore method)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._swap_linear_solver">_swap_linear_solver() (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
@@ -596,8 +609,6 @@
         <li><a href="API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays._teardown_cleanups">(cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays method)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._time_domain_legend">_time_domain_legend() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
-</li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._update">_update() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 
       <ul>
@@ -607,7 +618,11 @@
 </li>
         <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop._update">(cubie.integrators.IVPLoop method)</a>
 </li>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov._update">(cubie.integrators.matrix_free_solvers.NewtonKrylov method)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver._update">(cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase._update">(cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov._update">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov method)</a>
 </li>
         <li><a href="API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore._update">(cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore method)</a>
 </li>
@@ -718,10 +733,10 @@
 </li>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.all_input_labels">all_input_labels (cubie.batchsolving.SystemInterface.SystemInterface property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.all_output_labels">all_output_labels (cubie.batchsolving.SystemInterface.SystemInterface property)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.ALL_STARTING_STEP_PARAMETERS">ALL_STARTING_STEP_PARAMETERS (in module cubie.integrators.starting_step)</a>
 </li>
       <li><a href="API_reference/integrators/step_control/base_step_controller.html#cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS">ALL_STEP_CONTROLLER_PARAMETERS (in module cubie.integrators.step_control.base_step_controller)</a>
@@ -766,6 +781,8 @@
 
       <ul>
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.atol">(cubie.batchsolving.solver.Solver property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver.atol">(cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver property)</a>
 </li>
         <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.ScaledNorm.atol">(cubie.integrators.norms.ScaledNorm property)</a>
 </li>
@@ -844,6 +861,10 @@
 </li>
       <li><a href="API_reference/integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES.BICGSTAB_BREAKDOWN">BICGSTAB_BREAKDOWN (cubie.result_codes.CUBIE_RESULT_CODES attribute)</a>
 </li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/bicgstab_solver.html#cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver">BiCGSTABSolver (class in cubie.integrators.matrix_free_solvers.bicgstab_solver)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/bicgstab_solver.html#cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolverConfig">BiCGSTABSolverConfig (class in cubie.integrators.matrix_free_solvers.bicgstab_solver)</a>
+</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.buffer_offsets">buffer_offsets() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.buffer_sizes">buffer_sizes() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
@@ -863,7 +884,15 @@
 </li>
         <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop.build">(cubie.integrators.IVPLoop method)</a>
 </li>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.build">(cubie.integrators.matrix_free_solvers.NewtonKrylov method)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/bicgstab_solver.html#cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver.build">(cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/mr_linear_solver.html#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver.build">(cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase.build">(cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolver.build">(cubie.integrators.matrix_free_solvers.lu_solver.LUSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.build">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov method)</a>
 </li>
         <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.DIRKCorrectionNorm.build">(cubie.integrators.norms.DIRKCorrectionNorm method)</a>
 </li>
@@ -1246,7 +1275,7 @@
 </li>
       <li><a href="API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.delete_all">delete_all() (cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer method)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.delta_location">delta_location (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id0">[1]</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.delta_location">delta_location (cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig attribute)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.dense_prediction">dense_prediction (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
@@ -1301,7 +1330,9 @@
 </li>
         <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop.device_function">(cubie.integrators.IVPLoop property)</a>
 </li>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.device_function">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase.device_function">(cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.device_function">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov property)</a>
 </li>
         <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.ScaledNorm.device_function">(cubie.integrators.norms.ScaledNorm property)</a>
 </li>
@@ -1346,6 +1377,8 @@
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.device_observables">(cubie.batchsolving.solver.Solver property)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.device_parameters">device_parameters (cubie.batchsolving.arrays.BatchInputArrays.InputArrays property)</a>
 
       <ul>
@@ -1354,8 +1387,6 @@
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.device_parameters">(cubie.batchsolving.solver.Solver property)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_state">device_state (cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays property)</a>
 
       <ul>
@@ -2046,6 +2077,10 @@
         <li><a href="API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.iteration_counters">(cubie.batchsolving.solveresult.SolveResult property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase">IterativeLinearSolverBase (class in cubie.integrators.matrix_free_solvers.linear_solver_base)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig">IterativeLinearSolverConfig (class in cubie.integrators.matrix_free_solvers.linear_solver_base)</a>
+</li>
       <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop">IVPLoop (class in cubie.integrators)</a>
 </li>
   </ul></td>
@@ -2063,10 +2098,12 @@
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_atol">krylov_atol (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_atol">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase.krylov_atol">(cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.krylov_atol">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov property)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.krylov_iters_local_location">krylov_iters_local_location (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id1">[1]</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.krylov_iters_local_location">krylov_iters_local_location (cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig attribute)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig.krylov_iters_out_location">krylov_iters_out_location (cubie.integrators.algorithms.generic_rosenbrock_w.RosenbrockWStepConfig attribute)</a>
 </li>
@@ -2075,7 +2112,7 @@
       <ul>
         <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiserConfig.krylov_linear_solver_fn">(cubie.integrators.dae_initialiser.DAEInitialiserConfig attribute)</a>
 </li>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.krylov_linear_solver_fn">(cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id2">[1]</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.krylov_linear_solver_fn">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig attribute)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -2083,25 +2120,33 @@
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_max_iters">krylov_max_iters (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_max_iters">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase.krylov_max_iters">(cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.krylov_max_iters">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_residual_floor">krylov_residual_floor (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_residual_floor">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase.krylov_residual_floor">(cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.krylov_residual_floor">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_residual_reduction">krylov_residual_reduction (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_residual_reduction">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase.krylov_residual_reduction">(cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.krylov_residual_reduction">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.krylov_rtol">krylov_rtol (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.krylov_rtol">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase.krylov_rtol">(cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverBase property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.krylov_rtol">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov property)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -2110,6 +2155,8 @@
 <h2 id="L">L</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.largest_finite">largest_finite (cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig property)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau.last_implicit_stage">last_implicit_stage (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau property)</a>
 </li>
       <li><a href="API_reference/batchsolving/optimize.html#cubie.batchsolving.optimize.launch_candidates">launch_candidates() (in module cubie.batchsolving.optimize)</a>
@@ -2127,16 +2174,30 @@
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.linear_correction_type">linear_correction_type (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.linear_correction_type">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/bicgstab_solver.html#cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver.linear_correction_type">(cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/mr_linear_solver.html#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver.linear_correction_type">(cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/mr_linear_solver.html#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolverConfig.linear_correction_type">(cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolverConfig attribute)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase.linear_correction_type">(cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolver.linear_correction_type">(cubie.integrators.matrix_free_solvers.lu_solver.LUSolver property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.linear_correction_type">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov property)</a>
 </li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.linear_solver">linear_solver (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_factory.html#cubie.integrators.matrix_free_solvers.LinearSolverCache.linear_solver_fn">linear_solver_fn (cubie.integrators.matrix_free_solvers.LinearSolverCache attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/linear_solver_factory.html#id0">[1]</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverCache.linear_solver_fn">linear_solver_fn (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverCache attribute)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_factory.html#cubie.integrators.matrix_free_solvers.LinearSolverCache">LinearSolverCache (class in cubie.integrators.matrix_free_solvers)</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase">LinearSolverBase (class in cubie.integrators.matrix_free_solvers.linear_solver_base)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig">LinearSolverBaseConfig (class in cubie.integrators.matrix_free_solvers.linear_solver_base)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverCache">LinearSolverCache (class in cubie.integrators.matrix_free_solvers.linear_solver_base)</a>
 </li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.loan_host_arrays">loan_host_arrays() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 </li>
@@ -2148,6 +2209,16 @@
         <li><a href="API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCache.loop_fn">(cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCache attribute)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.lu_factor_location">lu_factor_location (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig.lu_nnz">lu_nnz (cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig.lu_solve_fn">lu_solve_fn (cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolver">LUSolver (class in cubie.integrators.matrix_free_solvers.lu_solver)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig">LUSolverConfig (class in cubie.integrators.matrix_free_solvers.lu_solver)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -2182,10 +2253,22 @@
         <li><a href="API_reference/integrators/step_control/base_step_controller_config.html#cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig.mass_flags">(cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver">MatrixFreeSolver (class in cubie.integrators.matrix_free_solvers.base_solver)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolverConfig">MatrixFreeSolverConfig (class in cubie.integrators.matrix_free_solvers.base_solver)</a>
+</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/max.html#cubie.outputhandling.summarymetrics.max.Max">Max (class in cubie.outputhandling.summarymetrics.max)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.max_iters">max_iters (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id3">[1]</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver.max_iters">max_iters (cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver property)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.max_iters">(cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig property)</a>
 </li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolver.max_iters">(cubie.integrators.matrix_free_solvers.lu_solver.LUSolver property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.max_iters">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig attribute)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES.MAX_LINEAR_ITERATIONS_EXCEEDED">MAX_LINEAR_ITERATIONS_EXCEEDED (cubie.result_codes.CUBIE_RESULT_CODES attribute)</a>
 </li>
       <li><a href="API_reference/integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES.MAX_LOOP_ITERS_EXCEEDED">MAX_LOOP_ITERS_EXCEEDED (cubie.result_codes.CUBIE_RESULT_CODES attribute)</a>
@@ -2194,14 +2277,14 @@
 </li>
       <li><a href="API_reference/integrators/stage_predictors.html#cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO">MAX_NODE_AMPLIFICATION_RATIO (in module cubie.integrators.stage_predictors)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/step_control/adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.max_step_growth">max_step_growth (cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig property)</a>
 
       <ul>
         <li><a href="API_reference/integrators/step_control/base_adaptive_step_controller.html#cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController.max_step_growth">(cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController property)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html#cubie.outputhandling.summarymetrics.max_magnitude.MaxMagnitude">MaxMagnitude (class in cubie.outputhandling.summarymetrics.max_magnitude)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/mean.html#cubie.outputhandling.summarymetrics.mean.Mean">Mean (class in cubie.outputhandling.summarymetrics.mean)</a>
@@ -2254,6 +2337,10 @@
 </li>
       </ul></li>
       <li><a href="API_reference/batchsolving/optimize.html#cubie.batchsolving.optimize.most_resident_runs">most_resident_runs() (in module cubie.batchsolving.optimize)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/mr_linear_solver.html#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver">MRLinearSolver (class in cubie.integrators.matrix_free_solvers.linear_solver)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/mr_linear_solver.html#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolverConfig">MRLinearSolverConfig (class in cubie.integrators.matrix_free_solvers.linear_solver)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -2332,7 +2419,7 @@
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.newton_atol">newton_atol (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.newton_atol">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.newton_atol">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.newton_body_operation_count">newton_body_operation_count (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
@@ -2346,7 +2433,7 @@
       <ul>
         <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser.newton_max_iters">(cubie.integrators.dae_initialiser.DAEInitialiser property)</a>
 </li>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.newton_max_iters">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.newton_max_iters">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov property)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -2358,7 +2445,7 @@
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.newton_rtol">newton_rtol (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.newton_rtol">(cubie.integrators.matrix_free_solvers.NewtonKrylov property)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.newton_rtol">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov property)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.newton_solves_per_step">newton_solves_per_step (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
@@ -2379,19 +2466,19 @@
         <li><a href="API_reference/integrators/step_control/gustafsson_controller.html#cubie.integrators.step_control.GustafssonController.newton_target_iters">(cubie.integrators.step_control.GustafssonController property)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov">NewtonKrylov (class in cubie.integrators.matrix_free_solvers)</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov">NewtonKrylov (class in cubie.integrators.matrix_free_solvers.newton_krylov)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovCache">NewtonKrylovCache (class in cubie.integrators.matrix_free_solvers)</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovCache">NewtonKrylovCache (class in cubie.integrators.matrix_free_solvers.newton_krylov)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig">NewtonKrylovConfig (class in cubie.integrators.matrix_free_solvers)</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig">NewtonKrylovConfig (class in cubie.integrators.matrix_free_solvers.newton_krylov)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/step_cache.html#cubie.integrators.algorithms.base_algorithm_step.StepCache.nonlinear_solver_fn">nonlinear_solver_fn (cubie.integrators.algorithms.base_algorithm_step.StepCache attribute)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovCache.nonlinear_solver_fn">(cubie.integrators.matrix_free_solvers.NewtonKrylovCache attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id7">[1]</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovCache.nonlinear_solver_fn">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovCache attribute)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.norm_fn">norm_fn (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolverConfig.norm_fn">norm_fn (cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolverConfig attribute)</a>
 
       <ul>
         <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.ScaledNormCache.norm_fn">(cubie.integrators.norms.ScaledNormCache attribute)</a>
@@ -2407,6 +2494,8 @@
         <li><a href="API_reference/integrators/step_control/controller_cache.html#cubie.integrators.step_control.base_step_controller.ControllerCache.norm_fn">(cubie.integrators.step_control.base_step_controller.ControllerCache attribute)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.norm_reference">norm_reference (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig attribute)</a>
+</li>
       <li><a href="API_reference/batchsolving/managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.num_chunks">num_chunks (cubie.batchsolving.arrays.BaseArrayManager.ManagedArray attribute)</a>
 </li>
       <li><a href="API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.num_drivers">num_drivers (cubie.odesystems.BaseODE property)</a>
@@ -2531,6 +2620,8 @@
         <li><a href="API_reference/odesystems/ode_data.html#cubie.odesystems.ODEData.operation_ordering">(cubie.odesystems.ODEData attribute)</a>, <a href="API_reference/odesystems/ode_data.html#id1">[1]</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.operator_apply_fn">operator_apply_fn (cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig attribute)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.operator_beta">operator_beta (cubie.integrators.algorithms.ImplicitStepConfig property)</a>
 
       <ul>
@@ -2645,6 +2736,8 @@
 <h2 id="P">P</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.p_location">p_location (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig attribute)</a>
+</li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.Parameter">Parameter (class in cubie.odesystems.variables)</a>
 </li>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.parameter_indices">parameter_indices() (cubie.batchsolving.SystemInterface.SystemInterface method)</a>
@@ -2730,8 +2823,6 @@
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.precision">precision (cubie.batchsolving.solver.Solver property)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.precision">(cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>
-</li>
         <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.ScaledNorm.precision">(cubie.integrators.norms.ScaledNorm property)</a>
 </li>
         <li><a href="API_reference/odesystems/ode_data.html#cubie.odesystems.ODEData.precision">(cubie.odesystems.ODEData attribute)</a>
@@ -2739,6 +2830,10 @@
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.precision">(cubie.outputhandling.summarymetrics.metrics.SummaryMetrics attribute)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.preconditioned_vec_location">preconditioned_vec_location (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.preconditioner_fn">preconditioner_fn (cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig attribute)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.preconditioner_order">preconditioner_order (cubie.integrators.algorithms.ImplicitStepConfig property)</a>
 
       <ul>
@@ -2779,7 +2874,7 @@
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.preprocess_request">preprocess_request() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.prev_theta_location">prev_theta_location (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id4">[1]</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.prev_theta_location">prev_theta_location (cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig attribute)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_dirk_step.html#cubie.integrators.algorithms.generic_dirk.DIRKStepConfig.previous_step_size_location">previous_step_size_location (cubie.integrators.algorithms.generic_dirk.DIRKStepConfig attribute)</a>
 
@@ -2815,6 +2910,8 @@
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.r0_hat_location">r0_hat_location (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig attribute)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.RadauIIATableau">RadauIIATableau (class in cubie.integrators.algorithms.generic_firk_tableaus)</a>
 </li>
       <li><a href="API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.rank_timings">rank_timings() (in module cubie.batchsolving.comparison)</a>
@@ -2846,7 +2943,15 @@
 </li>
         <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop.register_buffers">(cubie.integrators.IVPLoop method)</a>
 </li>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylov.register_buffers">(cubie.integrators.matrix_free_solvers.NewtonKrylov method)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/bicgstab_solver.html#cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver.register_buffers">(cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/mr_linear_solver.html#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver.register_buffers">(cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase.register_buffers">(cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolver.register_buffers">(cubie.integrators.matrix_free_solvers.lu_solver.LUSolver method)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.register_buffers">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov method)</a>
 </li>
         <li><a href="API_reference/integrators/stage_predictors.html#cubie.integrators.stage_predictors.DenseStagePredictor.register_buffers">(cubie.integrators.stage_predictors.DenseStagePredictor method)</a>
 </li>
@@ -2873,10 +2978,10 @@
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.release_idle_memory">release_idle_memory() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
-      <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.release_instance">release_instance() (cubie.memory.mem_manager.MemoryManager method)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.release_instance">release_instance() (cubie.memory.mem_manager.MemoryManager method)</a>
+</li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.request_allocation">request_allocation() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 </li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.reset">reset() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
@@ -2891,13 +2996,17 @@
 </li>
       <li><a href="API_reference/batchsolving/optimize.html#cubie.batchsolving.optimize.resident_blocks_within_l2">resident_blocks_within_l2() (in module cubie.batchsolving.optimize)</a>
 </li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.residual_floor">residual_floor (cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig property)</a>
+</li>
       <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiserConfig.residual_fn">residual_fn (cubie.integrators.dae_initialiser.DAEInitialiserConfig attribute)</a>
 
       <ul>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.residual_fn">(cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id5">[1]</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.residual_fn">(cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig attribute)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.residual_location">residual_location (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>, <a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#id6">[1]</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.residual_location">residual_location (cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.residual_reduction">residual_reduction (cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig property)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/resolve_algorithm.html#cubie.integrators.algorithms.resolve_algorithm">resolve_algorithm() (in module cubie.integrators.algorithms)</a>
 </li>
@@ -2915,6 +3024,8 @@
 
       <ul>
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.rtol">(cubie.batchsolving.solver.Solver property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver.rtol">(cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver property)</a>
 </li>
         <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.CorrectionNormConfig.rtol">(cubie.integrators.norms.CorrectionNormConfig attribute)</a>
 </li>
@@ -2945,6 +3056,8 @@
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.s_hat_location">s_hat_location (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig attribute)</a>
+</li>
       <li><a href="API_reference/integrators/step_control/adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.safety">safety (cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig property)</a>
 
       <ul>
@@ -3098,6 +3211,8 @@
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.settings_dict">settings_dict (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 
       <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase.settings_dict">(cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase property)</a>
+</li>
         <li><a href="API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.settings_dict">(cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore property)</a>
 </li>
       </ul></li>
@@ -3202,7 +3317,9 @@
       <ul>
         <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.solver_width">(cubie.integrators.algorithms.ImplicitStepConfig property)</a>
 </li>
-        <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.solver_width">(cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>
+        <li><a href="API_reference/integrators/matrix_free_solvers/base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver.solver_width">(cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver property)</a>
+</li>
+        <li><a href="API_reference/integrators/matrix_free_solvers/base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolverConfig.solver_width">(cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolverConfig attribute)</a>
 </li>
         <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.ScaledNorm.solver_width">(cubie.integrators.norms.ScaledNorm property)</a>
 </li>
@@ -3269,12 +3386,12 @@
 </li>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepConfig.starting_step_state_fraction">starting_step_state_fraction (cubie.integrators.starting_step.StartingStepConfig property)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepConfig.starting_step_target">starting_step_target (cubie.integrators.starting_step.StartingStepConfig property)</a>
 </li>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepConfig.starting_step_zero_norm">starting_step_zero_norm (cubie.integrators.starting_step.StartingStepConfig property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepCache">StartingStepCache (class in cubie.integrators.starting_step)</a>
 </li>
       <li><a href="API_reference/integrators/starting_step.html#cubie.integrators.starting_step.StartingStepConfig">StartingStepConfig (class in cubie.integrators.starting_step)</a>
@@ -3509,8 +3626,6 @@
         <li><a href="API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.summarised_variable_legend">(cubie.batchsolving.solveresult.SolveResult attribute)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.summarised_variable_legend_from_solver">summarised_variable_legend_from_solver() (cubie.batchsolving.solveresult.SolveResult static method)</a>
-</li>
       <li><a href="API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.summary_legend_from_solver">summary_legend_from_solver() (cubie.batchsolving.solveresult.SolveResult static method)</a>
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.summary_legend_per_variable">summary_legend_per_variable (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
@@ -3651,6 +3766,8 @@
       </ul></li>
       <li><a href="API_reference/integrators/stage_predictors.html#cubie.integrators.stage_predictors.tableau_supports_dense_prediction">tableau_supports_dense_prediction() (in module cubie.integrators.stage_predictors)</a>
 </li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.temp_location">temp_location (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig attribute)</a>
+</li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.threads_per_loop">threads_per_loop (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.threads_per_step">threads_per_step (cubie.integrators.algorithms.BackwardsEulerStep property)</a>
@@ -3698,6 +3815,8 @@
       <li><a href="API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.time_domain_outputs_requested">time_domain_outputs_requested (cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore property)</a>
 </li>
       <li><a href="API_reference/integrators/step_control/base_step_controller_config.html#cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig.timestep_memory_location">timestep_memory_location (cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig attribute)</a>
+</li>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.tmp_location">tmp_location (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig attribute)</a>
 </li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.to_device">to_device() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 
@@ -3787,7 +3906,7 @@
         <li><a href="API_reference/outputhandling/output_functions.html#cubie.outputhandling.OutputFunctions.update_summaries_fn">(cubie.outputhandling.OutputFunctions property)</a>
 </li>
       </ul></li>
-      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov_solver_factory.html#cubie.integrators.matrix_free_solvers.NewtonKrylovConfig.use_cached_auxiliaries">use_cached_auxiliaries (cubie.integrators.matrix_free_solvers.NewtonKrylovConfig attribute)</a>
+      <li><a href="API_reference/integrators/matrix_free_solvers/newton_krylov.html#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.use_cached_auxiliaries">use_cached_auxiliaries (cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig attribute)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/implicit_step_config.html#cubie.integrators.algorithms.ImplicitStepConfig.use_smoothed_error">use_smoothed_error (cubie.integrators.algorithms.ImplicitStepConfig attribute)</a>
 </li>
@@ -3813,6 +3932,8 @@
 <h2 id="V">V</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.v_location">v_location (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig attribute)</a>
+</li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.CompiledParameter.value">value (cubie.odesystems.variables.CompiledParameter attribute)</a>
 </li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.ValuedSet">ValuedSet (class in cubie.odesystems.variables)</a>
@@ -3851,6 +3972,18 @@
 </li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.without_values">without_values() (cubie.odesystems.variables.VariableSet method)</a>
 </li>
+  </ul></td>
+</tr></table>
+
+<h2 id="Z">Z</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.zero_initial_guess">zero_initial_guess (cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig attribute)</a>
+
+      <ul>
+        <li><a href="API_reference/integrators/matrix_free_solvers/lu_solver.html#cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig.zero_initial_guess">(cubie.integrators.matrix_free_solvers.lu_solver.LUSolverConfig attribute)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
