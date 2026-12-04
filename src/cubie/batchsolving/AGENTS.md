@@ -25,6 +25,7 @@ See `CUDAFactory` (root) for build/cache/`update`, config, and attrs conventions
 | `BatchInputHandler.py` | `BatchInputHandler` (plain class) + module-level grid builders (`unique_cartesian_product`, `combinatorial_grid`, `verbatim_grid`, `generate_grid`, `combine_grids`, `extend_grid_to_array`). Converts user dicts/arrays into `(variable, run)` 2D arrays; assembled grids are planned compactly, then written straight into a buffer chosen by the kernel's registered host backing policy (pinned within the cumulative budget, memmap past the spill threshold), so no full-size intermediate coexists with the result. A right-sized correct-precision user array passes through untouched. |
 | `SystemInterface.py` | `SystemInterface` — a live view onto the bound system's variable sets; resolves labels↔indices, and `merge_variable_labels_and_idxs` merges `save_variables`/`summarise_variables` labels + index kwargs into final index arrays. |
 | `comparison.py` | `ComparisonRunner(solver, inits, params, duration, settling_time, t0)`: the candidate-timing runner `calibrate` and `optimize` share. Stages the batch on the device once, switches the solver itself between `Candidate`s through `Solver.update` (plus block size and residency) and times each with kernel launches on the staged arrays. `compile(candidates)` returns the accepted candidates (a rejected one keeps its error, no time); `time(candidates)` runs the fixed protocol and returns `CandidateTiming`s; `warm()`, `size_batch(candidates, waves)` and `fit_batch(measured, target_ms, grow, shrink)` are the shared warm-up and batch sizing; `rank_timings` ranks by success tier then time; `close` restores the configuration at `open`. |
+| `_compile_worker.py` | The module a `ComparisonRunner` compile worker runs (`python -m cubie.batchsolving._compile_worker`). `main` reads a pickled `(search path, share)` pair from standard input and writes the pickled result of `compile_share(share)` to standard output: one error message per candidate, or `None` when the worker cannot load the system. |
 | `calibration.py` | `Solver.calibrate` backend: `run_calibration` races `CandidateSpec`s (`algorithm` plus settings) in stages through a `ComparisonRunner` and returns a `CalibrationResult` (winner, ranking, per-candidate `CandidateResult`). Each stage's winner is the top of `rank_timings`; a configuration timed once is recalled by later stages. Sizes the batch at the given duration. |
 | `optimize.py` | `Solver.optimize` backend: `run_optimization` times the solver's `optimisation_candidates(force)` at `launch_candidates(kernel, runs=)` through a `ComparisonRunner` and applies the best `LaunchResult` through `apply_launch`. Ramps the duration toward `target_ms` before sizing the batch. |
 | `solveresult.py` | `SolveSpec` (attrs config snapshot); `SolveResult` — owns the solve's host buffers via `OutputArrays.loan_host_arrays` (zero copy), applies NaN-on-error masking in place, holds the solve's `stream`, and derives `time`/`time_domain_array`/`summaries_array` plus `as_numpy`/`as_numpy_per_summary`/`as_pandas` lazily; `DeviceSolveResult` — device-array handles to the solve's output buffers plus the kernel's stream, returned by `Solver.solve(on_device=True)` with no D2H copy. Both are pure data containers: no stream or memory operations happen in this module. |
@@ -202,6 +203,13 @@ a swept or fixed parameter can change which driver derivatives the reduced equat
   `comparison.py`; both entry points take `auto_size`, `waves` and `target_ms` only.
 - A candidate the package rejects drops with its error message and no time.
 - `run_optimization(compile_only=True)` compiles the candidate kernels and runs nothing.
+- `ComparisonRunner.compile` compiles the first uncached candidate itself and, when
+  `worth_parallelising` says the rest are cheaper in parallel, splits them between
+  `max_parallel` worker processes started on `_compile_worker`. A worker imports cubie
+  and never the caller's script, so the script needs no `__main__` guard. We compile
+  the candidates in the calling process instead when a worker cannot load the system,
+  which happens when the system holds a function defined in the caller's script. We
+  reject the candidates of a worker that exits with an error.
 
 ## Dependencies
 ### Internal
