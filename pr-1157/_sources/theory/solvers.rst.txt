@@ -151,8 +151,9 @@ splitting with ``preconditioner_type`` and the truncation order
 - With ``"none"``, cubie skips preconditioning altogether, which is
   often fastest on non-stiff or weakly coupled problems.
 
-Because :math:`P^{-1} M = I - G^{k+1}`, adding terms helps only when the
-off-diagonal terms are small enough that powers of :math:`G` shrink
-(:math:`\rho(G) < 1`). If your system has strong off-diagonal coupling,
-keep ``preconditioner_order`` low or switch to
+Because :math:`P^{-1} M = I - G^{k+1}`, adding terms helps only when
+powers of :math:`G` shrink (:math:`\rho(G) < 1`)—meaning small
+off-diagonal coupling for ``"jacobi"``, or a small scaled Jacobian
+overall for ``"neumann"``. If your system is strongly coupled or very
+stiff, keep ``preconditioner_order`` low or switch to
 ``linear_correction_type="lu"``.

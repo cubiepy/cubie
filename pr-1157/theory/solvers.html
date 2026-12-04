@@ -409,10 +409,11 @@ at least <code class="docutils literal notranslate"><span class="pre">1</span></
 <li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>, cubie skips preconditioning altogether, which is
 often fastest on non-stiff or weakly coupled problems.</p></li>
 </ul>
-<p>Because <span class="math notranslate nohighlight">\(P^{-1} M = I - G^{k+1}\)</span>, adding terms helps only when the
-off-diagonal terms are small enough that powers of <span class="math notranslate nohighlight">\(G\)</span> shrink
-(<span class="math notranslate nohighlight">\(\rho(G) &lt; 1\)</span>). If your system has strong off-diagonal coupling,
-keep <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> low or switch to
+<p>Because <span class="math notranslate nohighlight">\(P^{-1} M = I - G^{k+1}\)</span>, adding terms helps only when
+powers of <span class="math notranslate nohighlight">\(G\)</span> shrink (<span class="math notranslate nohighlight">\(\rho(G) &lt; 1\)</span>)—meaning small
+off-diagonal coupling for <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, or a small scaled Jacobian
+overall for <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>. If your system is strongly coupled or very
+stiff, keep <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> low or switch to
 <code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code>.</p>
 </section>
 </section>
