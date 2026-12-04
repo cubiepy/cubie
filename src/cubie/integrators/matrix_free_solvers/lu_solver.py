@@ -63,7 +63,7 @@ class LUSolverConfig(LinearSolverBaseConfig):
     lu_nnz: int = field(
         default=0, validator=getype_validator(int, 0)
     )
-    #: Always ``True`` because the direct solve ignores the guess ``x``.
+    #: Always ``True`` because cubie ignores the initial guess ``x``.
     zero_initial_guess: bool = field(default=True, init=False)
 
 

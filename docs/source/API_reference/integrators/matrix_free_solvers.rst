@@ -43,8 +43,8 @@ Linear solvers
    * - :doc:`BiCGSTABSolver <matrix_free_solvers/bicgstab_solver>`
      - Matrix-free preconditioned BiCGSTAB linear solver factory.
    * - :doc:`LUSolver <matrix_free_solvers/lu_solver>`
-     - Direct sparse LU linear solver factory wrapping a generated
-       ``lu_solve`` device helper.
+     - Direct sparse LU linear solver factory built from the system's
+       sparsity pattern.
 
 Nonlinear solver
 ----------------
@@ -56,8 +56,7 @@ Nonlinear solver
    * - Page
      - Description
    * - :doc:`NewtonKrylov <matrix_free_solvers/newton_krylov>`
-     - Newton--Krylov nonlinear solver factory wrapping a linear solver
-       with a warm-started contraction test.
+     - Nonlinear Newton solver factory for implicit integration stages.
 
 Base classes
 ------------
@@ -69,8 +68,8 @@ Base classes
    * - Page
      - Description
    * - :doc:`MatrixFreeSolver <matrix_free_solvers/base_solver>`
-     - Shared factory base managing the convergence norm and prefixed
-       tolerance settings.
+     - Shared factory base for convergence norms and prefixed tolerance
+       settings.
    * - :doc:`LinearSolverBase <matrix_free_solvers/linear_solver_base>`
      - Abstract linear solver bases, shared configuration classes, and
        the linear solver cache container.

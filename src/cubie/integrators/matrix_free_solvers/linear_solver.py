@@ -17,7 +17,7 @@ See Also
 --------
 :class:`IterativeLinearSolverBase`
     Abstract parent providing shared iterative linear-solver plumbing.
-:class:`NewtonKrylov`
+:class:`~cubie.integrators.matrix_free_solvers.NewtonKrylov`
     Newton--Krylov solver that wraps a linear solver.
 :mod:`cubie.integrators.algorithms.ode_implicitstep`
     Implicit step base class that builds linear solver instances.

@@ -289,10 +289,11 @@ def solve_ivp(
     Returns
     -------
     SolveResult
-        Result owning the solve's host output buffers. ``as_numpy``,
-        ``as_numpy_per_summary``, and ``as_pandas`` build RAM
-        representations on demand; disk-backed results release their
-        spill files on ``close()`` or context exit.
+        ``SolveResult`` holding the solve's output arrays. When you
+        access ``as_numpy``, ``as_numpy_per_summary``, or ``as_pandas``,
+        cubie builds copies in RAM on demand. Cubie keeps results too
+        large for RAM in files on disk and deletes those files on
+        ``close()`` or context exit.
     """
     if not isinstance(system, BaseODE):
         system = _system_from_equations(
@@ -583,9 +584,9 @@ class Solver(DerivedValues):
         Parameters
         ----------
         initial_values
-            Initial state values for each integration run. Accepts
-            dictionaries mapping state names to values for grid
-            construction, or pre-built arrays in ``(n_states, n_runs)``
+            Initial state values for each integration run. You can pass
+            a dictionary mapping state names to values for grid
+            construction, or a pre-built array in ``(n_states, n_runs)``
             format for fast-path execution. Cubie uses device arrays
             (CuPy or Numba) in place without host-to-device transfer,
             and they must already match the system precision. ``None``
@@ -639,16 +640,15 @@ class Solver(DerivedValues):
         Returns
         -------
         SolveResult or DeviceSolveResult
-            ``SolveResult`` holding the arrays the solve wrote its
-            outputs into, without copying them. Keep the result alive
-            while you need its data: once it is garbage collected,
-            cubie writes the next solve's outputs into the same
-            arrays. ``as_numpy``, ``as_numpy_per_summary``, and
-            ``as_pandas`` build copies in RAM on demand. Cubie keeps
-            results too large for RAM in files on disk and deletes
-            those files on ``close()`` or context exit. Cubie
-            returns a ``DeviceSolveResult`` when ``on_device`` is
-            ``True``.
+            ``SolveResult`` holding the arrays cubie wrote the outputs
+            into, without copying them. Keep the result alive while you
+            need its data: once it is garbage collected, cubie writes
+            the next solve's outputs into the same arrays. When you
+            access ``as_numpy``, ``as_numpy_per_summary``, or
+            ``as_pandas``, cubie builds copies in RAM on demand. Cubie
+            keeps results too large for RAM in files on disk and deletes
+            those files on ``close()`` or context exit. Cubie returns a
+            ``DeviceSolveResult`` when ``on_device`` is ``True``.
 
         Notes
         -----
@@ -669,9 +669,9 @@ class Solver(DerivedValues):
 
         When ``on_device=True``, cubie returns without synchronizing.
         You can read the buffer contents once you synchronize the
-        returned stream, and the next ``solve()`` on this solver
-        overwrites them. If the batch requires chunking, cubie raises
-        ``ValueError``.
+        returned stream, and cubie overwrites them on the next
+        ``solve()`` call on this solver. If the batch requires chunking,
+        cubie raises ``ValueError``.
         """
         if drivers is not None:
             kwargs["drivers"] = drivers
@@ -719,7 +719,7 @@ class Solver(DerivedValues):
         Returns
         -------
         SolveResult
-            Result owning the solve's host buffers.
+            Result holding the solve's output arrays.
         """
         # Build the result while the kernel runs.
         result = SolveResult.from_solver(self, nan_error_trajectories=False)
