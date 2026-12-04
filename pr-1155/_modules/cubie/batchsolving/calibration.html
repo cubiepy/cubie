@@ -557,8 +557,20 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">CandidateSpec</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return one BiCGSTAB candidate per preconditioner pair.</span>
 
-<span class="sd">    Pairs the package rejects for the system fail at build and are</span>
-<span class="sd">    reported as dropped candidates.</span>
+<span class="sd">    Cubie drops pairs that fail for your system during build.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    family</span>
+<span class="sd">        Implicit method key (``"dirk"``, ``"firk"``, or</span>
+<span class="sd">        ``"rosenbrock"``).</span>
+<span class="sd">    representative</span>
+<span class="sd">        Tableau alias that cubie runs the candidates on.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of CandidateSpec</span>
+<span class="sd">        BiCGSTAB candidates for each preconditioner pair.</span>
 <span class="sd">    """</span>
     <span class="n">newton</span> <span class="o">=</span> <span class="p">()</span>
     <span class="k">if</span> <span class="n">family</span> <span class="o">!=</span> <span class="s2">"rosenbrock"</span><span class="p">:</span>
