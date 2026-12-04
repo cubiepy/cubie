@@ -382,11 +382,11 @@ class SolveResult:
     ) -> "SolveResult":
         """Create a :class:`SolveResult` from the solver's last solve.
 
-        Cubie hands the arrays it wrote the outputs into to the result
-        without copying. While you keep the result, cubie writes the
-        next solve's outputs into new arrays; once the result is garbage
-        collected, cubie writes the next solve's outputs into the same
-        arrays.
+        Cubie gives the result the arrays it wrote the outputs into,
+        without copying them. While you keep the result, cubie writes
+        the next solve's outputs into new arrays. Once the result is
+        garbage collected, cubie writes the next solve's outputs into
+        the same arrays.
 
         Parameters
         ----------
@@ -697,9 +697,10 @@ class SolveResult:
             self.summaries_array, list(self.summaries_legend.values())
         )
 
-        # We set the index after concat because pandas raises when it
+        # Set the index after concat because pandas raises when it
         # aligns frames on duplicated float32 times. Every run saves at
-        # the same times, so we index the frame by the first run's.
+        # the same times, so cubie indexes the frame with the first
+        # run's times.
         if self.time is not None and not time_domain_df.empty:
             time_domain_df.index = np_array(
                 self.time[:, 0], copy=True, subok=False
@@ -720,11 +721,12 @@ class SolveResult:
 
         Returns
         -------
-        dict[str, Optional[NDArray]]
-            Dictionary containing copies of time, time_domain_array,
-            summaries_array, time_domain_legend, summaries_legend,
-            parameter_legend, fixed_parameter_values and
-            iteration_counters.
+        dict[str, Any]
+            Dictionary containing copies of ``time``,
+            ``time_domain_array``, ``summaries_array``,
+            ``time_domain_legend``, ``summaries_legend``,
+            ``parameter_legend``, ``fixed_parameter_values``, and
+            ``iteration_counters``.
         """
         counters = self.iteration_counters
         return {

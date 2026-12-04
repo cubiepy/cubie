@@ -13,8 +13,8 @@ variables at only certain times, or skip time-domain trajectories altogether
 and calculate summary metrics (such as averages or peaks) on the GPU while
 cubie integrates.
 
-We use the Lotka-Volterra system with one observable in the examples on
-this page:
+Every example on this page uses this Lotka--Volterra system with one
+observable:
 
 .. code-block:: python
 
@@ -52,8 +52,8 @@ leave it out, cubie records ``["state"]``.
    iterations, accepted steps and rejected steps.
 
 You can add any summary metric name, such as ``"mean"`` or ``"max"``, to
-record that metric; see `Summary metrics`_ below. You can set how often
-cubie saves a time-domain point with ``save_every``; see :doc:`timing`.
+record that metric. See `Summary metrics`_ below. You can set how often
+cubie saves a time-domain point with ``save_every``. See :doc:`timing`.
 
 .. code-block:: python
 
@@ -113,7 +113,7 @@ of peaks inside a window. When you request these, enter the number of
 results per window in square brackets after the name, like ``"peaks[5]"``,
 and cubie will create result rows for each one with a numerical suffix
 like ``peaks_1`` through ``peaks_5`` (or the bare name when you ask for
-only one; unused slots hold ``0``).
+a single peak). Unused slots hold ``0``.
 
 .. list-table::
    :header-rows: 1
@@ -190,7 +190,9 @@ by time (or summary window) first, then variable, then run:
 ``summaries_array``
    Every summary metric, one row per summary window. You can read
    ``summaries_legend`` for the label of each summary index, such as
-   ``"x mean"``.
+   ``"x mean"``, and ``summarised_variable_legend`` for the label of
+   each summarised variable index (used in the per-metric arrays from
+   ``as_numpy_per_summary``).
 
 ``iteration_counters``
    The solver work between saved points, as described above.
@@ -198,7 +200,7 @@ by time (or summary window) first, then variable, then run:
 ``status_codes`` and ``status_messages``
    One status word per run, ``0`` for success. You can look up a failed
    run's index in ``status_messages`` to see the names of its status
-   codes; see :doc:`/troubleshooting`.
+   codes. See :doc:`/troubleshooting`.
 
 ``parameter_legend`` and ``fixed_parameter_values``
    Cubie sorts the swept parameters by name, so the same row number can
@@ -209,16 +211,15 @@ by time (or summary window) first, then variable, then run:
 
 You can also convert the result:
 
-- ``result.as_numpy`` returns a dict of in-RAM NumPy copies of the
-  arrays, legends, and ``fixed_parameter_values``.
-- ``result.as_numpy_per_summary`` returns a dict with the time-domain
-  arrays, one separate array per summary metric, and a
-  ``"summary_legend"`` mapping each variable index in those summary
-  arrays to its variable label (also available directly on
-  ``result.summarised_variable_legend``).
-- ``result.as_pandas`` returns pandas DataFrames for ``time_domain`` and
-  ``summaries`` (empty when that output wasn't requested) plus a Series
-  for ``fixed_parameter_values``.
+- With ``result.as_numpy``, you get a dictionary of in-RAM NumPy copies
+  of the arrays, legends, and ``fixed_parameter_values``.
+- With ``result.as_numpy_per_summary``, you get a dictionary with the
+  time-domain arrays, one separate array per summary metric, and a
+  ``"summary_legend"`` entry matching
+  ``result.summarised_variable_legend``.
+- With ``result.as_pandas``, you get pandas DataFrames for
+  ``"time_domain"`` and ``"summaries"`` (empty when you did not request
+  that output) and a Series for ``"fixed_parameter_values"``.
 
 Device-resident results
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -244,14 +245,14 @@ arrays instead:
 
 A few points to keep in mind:
 
-- Cubie returns from the solve without waiting for the GPU. You can queue more work
-  on ``result.stream`` straight away; to read the outputs on the host,
-  synchronise that stream first and then copy them, for example with
-  ``result.state.copy_to_host()``.
+- Cubie returns from the solve without waiting for the GPU. You can
+  queue more work on ``result.stream`` straight away. To read the
+  outputs on the host, synchronise that stream first and then copy them,
+  for example with ``result.state.copy_to_host()``.
 - Cubie overwrites the arrays on the next ``solve()`` on the same solver.
 - Cubie skips the host-side work, so you get no time-domain or summary
   legends and no NaN masking of failed runs.
-- Your batch must fit on the GPU in one chunk; otherwise cubie raises
+- Your batch must fit on the GPU in one chunk, or cubie raises
   ``ValueError``.
-- ``solve_ivp`` closes its solver before it returns, so it has no
-  ``on_device`` option.
+- ``on_device=True`` is available only on ``Solver.solve``, not on
+  ``solve_ivp``.

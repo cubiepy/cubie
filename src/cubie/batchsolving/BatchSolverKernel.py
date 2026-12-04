@@ -276,7 +276,7 @@ class DurationCounts:
 class BatchSolverCache(CUDADispatcherCache):
     """Hold the compiled kernel and per-build cached metadata.
 
-    Attributes
+    Parameters
     ----------
     solver_kernel : int or Callable
         Compiled CUDA batch kernel, or ``-1`` before compilation.
@@ -298,16 +298,25 @@ class BatchSolverCache(CUDADispatcherCache):
         Mapping from summarised variable indices to formatted labels.
     """
 
+    #: Compiled CUDA batch kernel, or ``-1`` before compilation.
     solver_kernel: Union[int, Callable] = field(default=-1)
+    #: Compiled kernel signature when cached.
     signature: Optional[Tuple] = field(default=None)
+    #: Per-variable output heights for the active build.
     output_array_heights: Optional[OutputArrayHeights] = field(default=None)
+    #: Cached event counts keyed by integration duration.
     duration_counts: Dict[float, DurationCounts] = field(factory=dict)
+    #: Cached block size and shared-memory pairs by launch key.
     launch_geometries: Dict[Tuple, Tuple[int, int]] = field(factory=dict)
+    #: Cached default launch configurations by launch key.
     default_launches: Dict[Tuple, Tuple[int, Optional[int]]] = field(
         factory=dict
     )
+    #: Mapping from time-domain row indices to formatted labels.
     time_domain_legend: Dict[int, str] = field(factory=dict)
+    #: Mapping from summary row indices to formatted labels.
     summaries_legend: Dict[int, str] = field(factory=dict)
+    #: Mapping from summarised variable indices to formatted labels.
     summarised_variable_legend: Dict[int, str] = field(factory=dict)
 
 
