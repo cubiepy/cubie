@@ -68,8 +68,8 @@ def main() -> None:
     caller_path, system_bytes, cache_root, settings_list = pickle.load(
         sys.stdin.buffer
     )
-    # Copy the caller's sys.path, so that we can import every module
-    # the pickled system needs.
+    # Copy the caller's sys.path, so that every module the pickled
+    # system needs can be imported.
     sys.path[:] = caller_path
     with reply:
         pickle.dump(

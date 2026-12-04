@@ -588,8 +588,8 @@ class ComparisonRunner:
         ]
         unloaded = []
         try:
-            # We write to every worker before reading from any, so
-            # that we wait on all the compiles at once.
+            # Write to every worker before reading from any. A read
+            # blocks until that worker has finished compiling.
             for process, group in zip(processes, assigned):
                 settings_list = [
                     {**self._record, **candidate.settings}
@@ -606,8 +606,8 @@ class ComparisonRunner:
                         pickle.dump(message, process.stdin)
                 except OSError:
                     # Ignore a failed write to a worker that has
-                    # already exited. We reject its candidates in the
-                    # next loop, with its exit code.
+                    # already exited. Its candidates are rejected in
+                    # the next loop, with its exit code.
                     pass
             for process, group in zip(processes, assigned):
                 output = process.stdout.read()
