@@ -487,6 +487,7 @@
     <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Initialize the backing array and run-axis index."""</span>
         <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span>
         <span class="n">stride_order</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stride_order</span>
         <span class="n">defaultshape</span> <span class="o">=</span> <span class="n">shape</span> <span class="k">if</span> <span class="n">shape</span> <span class="k">else</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">stride_order</span><span class="p">)</span>
@@ -1346,7 +1347,7 @@
 <span class="sd">        so the owner keeps its arrays exclusively, and cubie allocates</span>
 <span class="sd">        fresh host buffers on the next transfer. When the owner has</span>
 <span class="sd">        been garbage collected, cubie returns the buffers to their host</span>
-<span class="sd">        slots for reuse.</span>
+<span class="sd">        slots for reuse, except a memmap buffer the owner closed.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loan</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -1354,7 +1355,10 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_loan</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">owner_ref</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
+        <span class="n">released</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">host_array_released</span>
         <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">array</span> <span class="ow">in</span> <span class="n">arrays</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">released</span><span class="p">(</span><span class="n">array</span><span class="p">):</span>
+                <span class="k">continue</span>
             <span class="n">managed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">get_managed_array</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
             <span class="n">managed</span><span class="o">.</span><span class="n">array</span> <span class="o">=</span> <span class="n">array</span>
             <span class="n">managed</span><span class="o">.</span><span class="n">memory_type</span> <span class="o">=</span> <span class="n">types</span><span class="p">[</span><span class="n">label</span><span class="p">]</span></div>
