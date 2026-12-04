@@ -564,7 +564,29 @@
 
 <span class="nd">@define</span><span class="p">()</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">BatchSolverCache</span><span class="p">(</span><span class="n">CUDADispatcherCache</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Compiled kernel plus the per-build memos of its consumers."""</span>
+<span class="w">    </span><span class="sd">"""Hold the compiled kernel and per-build cached metadata.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    solver_kernel : int or Callable</span>
+<span class="sd">        Compiled CUDA batch kernel, or ``-1`` before compilation.</span>
+<span class="sd">    signature : tuple or None</span>
+<span class="sd">        Compiled kernel signature when cached.</span>
+<span class="sd">    output_array_heights : OutputArrayHeights or None</span>
+<span class="sd">        Per-variable output heights for the active build.</span>
+<span class="sd">    duration_counts : dict[float, DurationCounts]</span>
+<span class="sd">        Cached event counts keyed by integration duration.</span>
+<span class="sd">    launch_geometries : dict[tuple, tuple[int, int]]</span>
+<span class="sd">        Cached block size and shared-memory pairs by launch key.</span>
+<span class="sd">    default_launches : dict[tuple, tuple[int, Optional[int]]]</span>
+<span class="sd">        Cached default launch configurations by launch key.</span>
+<span class="sd">    time_domain_legend : dict[int, str]</span>
+<span class="sd">        Mapping from time-domain output row indices to formatted labels.</span>
+<span class="sd">    summaries_legend : dict[int, str]</span>
+<span class="sd">        Mapping from summary output row indices to formatted labels.</span>
+<span class="sd">    summarised_variable_legend : dict[int, str]</span>
+<span class="sd">        Mapping from summarised variable indices to formatted labels.</span>
+<span class="sd">    """</span>
 
     <span class="n">solver_kernel</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">signature</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
@@ -1865,7 +1887,13 @@
 <div class="viewcode-block" id="BatchSolverKernel.build">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BatchSolverCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compile the integration kernel and return it with its memos."""</span>
+<span class="w">        </span><span class="sd">"""Compile the integration kernel and return its build cache.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        BatchSolverCache</span>
+<span class="sd">            Compiled kernel and per-build cached metadata.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="n">BatchSolverCache</span><span class="p">(</span>
             <span class="n">solver_kernel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">build_kernel</span><span class="p">(),</span>
             <span class="n">output_array_heights</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">single_integrator</span><span class="o">.</span><span class="n">output_array_heights</span><span class="p">,</span>
@@ -1894,9 +1922,25 @@
 <div class="viewcode-block" id="BatchSolverKernel._variable_legend">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._variable_legend">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_variable_legend</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">state_indices</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">observable_indices</span><span class="p">:</span> <span class="n">Any</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">state_indices</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">observable_indices</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Map the variables' output rows to labels with units."""</span>
+<span class="w">        </span><span class="sd">"""Format state and observable labels with units by row index.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        state_indices : Any</span>
+<span class="sd">            Indices of state variables to include in the legend.</span>
+<span class="sd">        observable_indices : Any</span>
+<span class="sd">            Indices of observable variables to include in the legend.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict[int, str]</span>
+<span class="sd">            Mapping from contiguous variable indices to labels with</span>
+<span class="sd">            units.</span>
+<span class="sd">        """</span>
         <span class="n">system</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">system</span>
         <span class="n">state_units</span><span class="p">,</span> <span class="n">obs_units</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_variable_units</span><span class="p">()</span>
         <span class="n">state_labels</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">get_labels</span><span class="p">(</span><span class="n">state_indices</span><span class="p">)</span>
@@ -2164,8 +2208,14 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_variable_legend</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Labels of the summarised variables, from the build."""</span>
+<span class="w">        </span><span class="sd">"""Return labels of the summarised variables from the build.</span>
 
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict[int, str]</span>
+<span class="sd">            Mapping from summarised variable indices to labels with</span>
+<span class="sd">            units.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"summarised_variable_legend"</span><span class="p">)</span>
 
     <span class="nd">@property</span>

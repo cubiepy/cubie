@@ -1088,16 +1088,15 @@
         <span class="k">return</span> <span class="n">arrays</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">per_summary_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Split summaries_array into separate arrays keyed by summary type.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">per_summary_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Split summaries_array into separate arrays by summary metric.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        dict[str, NDArray]</span>
-<span class="sd">            Dictionary where each key is a summary type and the value is the</span>
-<span class="sd">            corresponding NumPy array. The dictionary also includes a key</span>
-<span class="sd">            'summary_legend' mapping to the variable legend.</span>
+<span class="sd">        dict[str, Any]</span>
+<span class="sd">            Mapping from each summary metric name to its NumPy array,</span>
+<span class="sd">            plus ``"summary_legend"`` mapping each variable index to its</span>
+<span class="sd">            summarised variable label with units.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_active_outputs</span><span class="o">.</span><span class="n">state_summaries</span> <span class="ow">is</span> <span class="kc">False</span>
