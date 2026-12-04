@@ -368,7 +368,8 @@
     <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">constructor</span> <span class="ow">in</span> <span class="n">_ALGORITHM_REGISTRY</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
 <span class="p">}</span>
 
-<span class="c1"># We name a tableau instance given as the algorithm after its family.</span>
+<span class="c1"># Register "provided_erk" and the like: the names an algorithm has</span>
+<span class="c1"># when the user passed a tableau object instead of a name.</span>
 <span class="n">_PROVIDED_TABLEAU_NAMES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
     <span class="sa">f</span><span class="s2">"provided_</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
     <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">constructor</span> <span class="ow">in</span> <span class="n">_ALGORITHM_REGISTRY</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
