@@ -695,9 +695,9 @@ class SolveResult:
             self.summaries_array, list(self.summaries_legend.values())
         )
 
-        # Set time index after concat to avoid reindexing errors from
-        # float32 duplicate values during alignment. Every run shares
-        # the save schedule, so the first run's samples index the frame.
+        # We set the index after concat because pandas raises when it
+        # aligns frames on duplicated float32 times. Every run saves at
+        # the same times, so we index the frame by the first run's.
         if self.time is not None and not time_domain_df.empty:
             time_domain_df.index = np_array(
                 self.time[:, 0], copy=True, subok=False

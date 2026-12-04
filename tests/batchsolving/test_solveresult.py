@@ -717,9 +717,12 @@ class TestSummaryOnlyRegression:
     def test_summary_only_views_follow_summarised_variables(
         self, solved_summary_only_solver
     ):
-        """The per-summary legend names the summarised variables, and
-        as_pandas frames every summary row of every run, when no
-        variable is saved."""
+        """Check summary views of a solve that saves no variable.
+
+        per_summary_arrays should label its arrays with the summarised
+        variables, and as_pandas should give a column for every summary
+        row of every run.
+        """
         solver = solved_summary_only_solver
         result = SolveResult.from_solver(solver)
         expected_legend = dict(
