@@ -1,19 +1,17 @@
 Defining systems
 ================
 
-The first step in solving a system of differential equations is to create a
-system of differential equations.
-:func:`create_ODE_system <cubie.odesystems.symbolic.symbolicODE.create_ODE_system>`
-creates a cubie-native
-:class:`SymbolicODE <cubie.odesystems.symbolic.symbolicODE.SymbolicODE>`
-object out of your input, from either a Python function or strings of
-maths. You can also pass the function or strings straight to ``solve_ivp``,
-which builds the system for you; build it yourself when you want to set
-default values or reuse the system.
+Before you can solve an ODE or DAE system, you define its equations for
+cubie. You can call :func:`create_ODE_system <cubie.odesystems.create_ODE_system>`
+to build a :class:`SymbolicODE <cubie.odesystems.SymbolicODE>` from a
+Python function, equation strings or SymPy expressions, or you can pass
+the function or strings straight to ``solve_ivp`` and let cubie build
+the system for you. Build the system yourself when you want to set
+default values, inspect its variables, or reuse it across solves.
 
-You can build a system with time-dependent inputs (see :doc:`drivers`),
-with your own helper functions (see :doc:`userfunctions`), or loaded from a
-CellML file (see :doc:`cellml`).
+You can also include time-dependent inputs (see :doc:`drivers`), call
+your own helper functions inside equations (see :doc:`userfunctions`),
+or import a CellML model (see :doc:`cellml`).
 
 Glossary
 --------
@@ -36,10 +34,10 @@ Observables
    a variable as an observable when you want to record it.
 
 Drivers
-   Time-dependent inputs to the system, also called forcing terms. cubie
+   Time-dependent inputs to the system, also called forcing terms. Cubie
    gives every run in a batch the same driver samples. To vary a forcing term
-   between runs, write it as a function of ``t`` with parameters; see
-   :doc:`/user_guide/defining_systems/drivers`.
+   between runs, write it as a function of ``t`` with parameters (see
+   :doc:`/user_guide/defining_systems/drivers`).
 
 .. toctree::
    :maxdepth: 1

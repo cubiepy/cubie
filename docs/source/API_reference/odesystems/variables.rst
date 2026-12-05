@@ -3,12 +3,12 @@ Variables
 
 .. currentmodule:: cubie.odesystems.variables
 
-When you parse a system, you get its states, parameters and observables
-as a :class:`VariableSet` ordered by name. States and parameters keep
-their default values in a :class:`ValuedSet`. A :class:`ParameterSet`
-also records whether you sweep each parameter in a batch solve or fix it
-at a value, and you get a new one for each combination of swept
-parameters and fixed values you solve with.
+When you create a system, cubie stores its states, parameters,
+observables and drivers in :class:`VariableSet` containers sorted
+alphabetically by name. For states and parameters, cubie records their
+default values in a :class:`ValuedSet`. When you solve a batch, cubie
+builds a :class:`ParameterSet` recording which parameters vary across
+runs and which stay fixed at a single value compiled into the GPU code.
 
 .. autoclass:: Variable
     :members:
