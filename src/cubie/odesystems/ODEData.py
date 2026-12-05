@@ -1,21 +1,22 @@
-"""Containers describing ODE system metadata used by factories.
+"""Containers for ODE system sizes and compile-time settings.
 
 Published Classes
 -----------------
 :class:`SystemSizes`
-    Frozen counts for each component category in an ODE system.
+    Frozen counts for each variable category in an ODE system.
 
+    >>> from cubie.odesystems import SystemSizes
     >>> sizes = SystemSizes(states=4, observables=2, swept_parameters=3,
     ...                     drivers=1, driver_derivatives=0)
     >>> sizes.states
     4
 
 :class:`ODEData`
-    Compile settings of a :class:`~cubie.odesystems.baseODE.BaseODE`:
-    the precision, the operation ordering and the hash of the generated
-    source.
+    Compile settings for a :class:`~cubie.odesystems.baseODE.BaseODE`:
+    precision, operation ordering and the hash of the generated source.
 
     >>> from numpy import float32
+    >>> from cubie.odesystems import ODEData
     >>> data = ODEData(precision=float32, operation_ordering="kahn")
     >>> data.operation_ordering
     'kahn'
@@ -45,7 +46,7 @@ OPERATION_ORDERINGS = ("kahn", "greedy", "dfs", "liveness_auto")
 
 @frozen
 class SystemSizes:
-    """Store counts for each component category in an ODE system.
+    """Store counts for each variable category in an ODE system.
 
     Parameters
     ----------
@@ -56,15 +57,16 @@ class SystemSizes:
     swept_parameters
         Number of swept parameters.
     drivers
-        Drivers-buffer length: drivers plus driver derivatives read.
+        Total length of the drivers buffer, including both drivers and
+        driver derivatives.
     driver_derivatives
-        Number of driver derivatives the equations read; they sit in
-        the drivers buffer after the drivers.
+        Number of driver derivatives the system uses. Cubie places
+        these derivatives after the driver values in the drivers buffer.
 
     Notes
     -----
-    This data class is passed to CUDA kernels so they can size device buffers
-    and shared-memory structures correctly.
+    Cubie passes these counts to CUDA kernels to size device buffers
+    and shared-memory allocations.
     """
 
     states: int = field(validator=attrsval_instance_of(int))
@@ -75,7 +77,18 @@ class SystemSizes:
 
     @classmethod
     def of_layout(cls, layout: SystemLayout) -> "SystemSizes":
-        """Return the sizes of every buffer in ``layout``."""
+        """Build a :class:`SystemSizes` from ``layout``.
+
+        Parameters
+        ----------
+        layout
+            Variable layout of a compiled system.
+
+        Returns
+        -------
+        SystemSizes
+            Variable counts matching every buffer in ``layout``.
+        """
         return cls(
             states=layout.states.n,
             observables=layout.observables.n,
@@ -87,19 +100,20 @@ class SystemSizes:
 
 @frozen
 class ODEData(CUDAFactoryConfig):
-    """Compile settings of an ODE system.
+    """Compile settings for an ODE system.
 
-    Attributes
+    Parameters
     ----------
     precision
-        NumPy floating-point data type of the generated device functions.
+        NumPy floating-point data type for generated device functions.
     operation_ordering
-        Ordering policy for the generated operations: ``"kahn"``,
+        Ordering policy for generated operations: ``"kahn"``,
         ``"greedy"``, ``"dfs"`` or ``"liveness_auto"``.
     fn_hash
-        Hash of the values written into the generated source.
-        ``BaseODE`` reads it from the specialiser on each update, so a
-        new specialisation changes these settings.
+        Digest of the values compiled into the generated source.
+        :class:`~cubie.odesystems.baseODE.BaseODE` updates this digest
+        from the specialiser whenever the compiled parameter set
+        changes.
     """
 
     operation_ordering: str = field(

@@ -68,10 +68,21 @@ shared-subexpression extraction happens beforehand on the IR.
 Solver Helpers
 --------------
 
-``get_solver_helper()`` dispatches to the appropriate code-generation
-path based on the requested helper name (``"linear_operator"``,
-``"prepare_jac"``, ``"calculate_cached_jvp"``,
-``"time_derivative_rhs"``).
+Integrators request compiled helpers through
+:meth:`~cubie.odesystems.BaseODE.get_solver_helper` by passing a
+registered role name (or a ``preconditioner_type`` name such as
+``"jacobi"``, ``"neumann"`` or ``"none"``) and variant axes
+(``jacobian_at`` in ``{"stage", "state", "step"}``, ``prefactored`` and
+``stacked``). Cubie validates each lookup through
+:class:`~cubie.odesystems.solver_helpers.SolverHelperRequest` and
+returns a :class:`~cubie.odesystems.solver_helpers.HelperResult`
+holding the compiled device callable, any companion ``prepare_jac``
+callable, buffer sizes and operation counts (see
+:doc:`/API_reference/odesystems/solver_helpers`). Concrete roles such as
+``"linear_operator"``, ``"residual"``, ``"lu_solve"``,
+``"time_derivative_rhs"``, ``"prepare_jac"``, ``"apply_mass"`` and
+``"evaluate_inv_mass_f"`` are registered in
+``src/cubie/odesystems/symbolic/helper_registry.py``.
 
 Stage Utilities
 ---------------

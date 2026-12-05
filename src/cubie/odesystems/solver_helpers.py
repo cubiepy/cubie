@@ -1,31 +1,34 @@
-"""Solver-helper roles, requests, and cache containers.
+"""Solver-helper roles, requests, results and cache containers.
 
-A :class:`SolverHelperRequest` names a *role* (which mathematical
-helper) and the axes ``jacobian_at`` / ``prefactored`` / ``stacked``
-(how state and auxiliaries reach the generated code). Requests never
-mutate the ODE system's configuration. Roles are declarative
-:class:`SolverHelperRole` subclasses collected into
-:data:`ROLE_REGISTRY` (and :data:`PRECONDITIONER_ROLES` when they
-name a ``preconditioner_type``). Legality derives from the declared
-capabilities; ``jacobian_at="step"`` on a role without a Jacobian
-normalises to ``"stage"``. Concrete roles and source generation live
-in :mod:`cubie.odesystems.symbolic.helper_registry`; this module
-never imports the symbolic pipeline.
+A :class:`SolverHelperRequest` names a *role* (the mathematical helper
+an integrator needs) together with the ``jacobian_at``, ``prefactored``
+and ``stacked`` axes that select its :class:`HelperVariant`. Requests
+never mutate the ODE system's configuration.
+
+Each helper role subclasses :class:`SolverHelperRole` and registers
+itself automatically in :data:`ROLE_REGISTRY` (and in
+:data:`PRECONDITIONER_ROLES` when it sets
+``preconditioner_type_name``). :meth:`SolverHelperRole.legal_variants`
+derives valid variants from the role's declared capabilities, and
+``jacobian_at="step"`` normalises to ``"stage"`` for roles that do not
+evaluate a Jacobian. Concrete roles and code generation live in
+:mod:`cubie.odesystems.symbolic.helper_registry`; this module does not
+import the symbolic pipeline.
 
 Published Classes
 -----------------
 :class:`HelperVariant`
-    Enumeration of helper variants.
+    Enumeration of valid helper variants.
 :class:`SolverHelperRole`
     Declarative base class for helper roles.
 :class:`SolverHelperRequest`
-    Frozen description of one helper lookup.
+    Immutable description of one helper lookup.
 :class:`HelperResult`
-    A bound helper member: device callable plus typed metadata.
+    Compiled helper device function and its metadata.
 :class:`OperationCounts`
-    Binary-operator counts of bound device functions by role.
+    Binary-operator counts of compiled device functions by role.
 :class:`SolverHelperCache`
-    Memoized generated factories and bound members for one live ODE
+    Memoized generated factories and compiled helpers for one ODE
     build.
 """
 
@@ -66,7 +69,7 @@ __all__ = [
 
 
 SCALAR_FACTORY_ARGS = ("precision", "lineinfo")
-"""Binding contract of helpers with no extra factory arguments."""
+"""Factory argument names for helpers with no extra arguments."""
 
 ORDERED_FACTORY_ARGS = (
     "precision",
@@ -75,11 +78,11 @@ ORDERED_FACTORY_ARGS = (
     "unroll_solver_element",
     "unroll_other_small",
 )
-"""Binding contract of preconditioners carrying a series order."""
+"""Factory argument names for preconditioners with a series order."""
 
 
 class HelperVariant(Enum):
-    """One member per legal jacobian_at/prefactored/stacked combination."""
+    """Enumerate valid ``(jacobian_at, prefactored, stacked)`` modes."""
 
     PLAIN = "plain"
     CACHED = "cached"
@@ -91,17 +94,17 @@ class HelperVariant(Enum):
 
     @property
     def cached(self) -> bool:
-        """Return whether this is the cached-auxiliaries variant."""
+        """Return ``True`` for the single-stage cached variant."""
         return self is HelperVariant.CACHED
 
     @property
     def stacked_stages(self) -> bool:
-        """Return whether this is the flattened all-stages variant."""
+        """Return ``True`` for the uncached stacked-stages variant."""
         return self is HelperVariant.STACKED_STAGES
 
     @property
     def uses_cached_aux(self) -> bool:
-        """Return whether the generated helper reads cached_aux."""
+        """Return ``True`` when the helper reads cached auxiliaries."""
         return self in (
             HelperVariant.CACHED,
             HelperVariant.CACHED_STACKED,
@@ -111,7 +114,7 @@ class HelperVariant(Enum):
 
     @property
     def takes_stage_data(self) -> bool:
-        """Return whether the request carries stage coefficient data."""
+        """Return ``True`` when the variant requires tableau stage data."""
         return self in (
             HelperVariant.STACKED_STAGES,
             HelperVariant.CACHED_STACKED,
@@ -121,43 +124,37 @@ class HelperVariant(Enum):
 
 
 ROLE_REGISTRY = {}
-"""All declared roles, keyed by :attr:`SolverHelperRole.name`."""
+"""Registered helper roles keyed by :attr:`SolverHelperRole.name`."""
 
 PRECONDITIONER_ROLES = {}
-"""Preconditioner roles keyed by their user-facing type name."""
+"""Preconditioner roles keyed by their ``preconditioner_type`` name."""
 
 
 class SolverHelperRole:
     """Declarative base class for solver-helper roles.
 
     Subclasses declare capabilities as class attributes and register
-    themselves at class creation.
+    themselves automatically in :data:`ROLE_REGISTRY` when defined.
 
-    Attributes
-    ----------
-    name
-        Role identifier used in hashing and factory names.
-    jacobian_carrying
-        Whether the emitted source evaluates the system Jacobian.
-    stacked_capable
-        Whether a flattened all-stages variant exists.
-    prefactor_capable
-        Whether a step-start prefactored substitution variant exists.
-    is_prepare_helper
-        Whether this role is itself a step-start preparation helper
-        rather than one that receives a prepare companion.
-    factory_args
-        Names of the factory-binding arguments. Declared, never
-        introspected.
-    folded_args
-        Request fields whose values are baked into the generated
-        source as numeric literals; they key the source hash instead
-        of the factory binding.
-    preconditioner_type_name
-        ``preconditioner_type`` name this role answers, or ``None``.
-    default_preconditioner_order
-        Series terms an unset ``preconditioner_order`` resolves to
-        for this role.
+    Notes
+    -----
+    Subclasses set the following class attributes:
+
+    - ``name``: role identifier used in hashing and factory names.
+    - ``jacobian_carrying``: whether the helper evaluates the Jacobian.
+    - ``stacked_capable``: whether a flattened all-stages variant
+      exists.
+    - ``prefactor_capable``: whether a step-start prefactored variant
+      exists.
+    - ``is_prepare_helper``: whether this role prepares step-start
+      auxiliaries rather than receiving a companion prepare helper.
+    - ``factory_args``: tuple of factory-binding argument names.
+    - ``folded_args``: request field names baked into generated source
+      as numeric literals rather than passed at factory binding time.
+    - ``preconditioner_type_name``: ``preconditioner_type`` name this
+      role handles, or ``None``.
+    - ``default_preconditioner_order``: default series order when
+      ``preconditioner_order`` is omitted.
     """
 
     name = None
@@ -178,7 +175,7 @@ class SolverHelperRole:
 
     @classmethod
     def legal_variants(cls) -> FrozenSet[HelperVariant]:
-        """Return the variants this role accepts, from its capabilities."""
+        """Return the valid variants derived from role capabilities."""
         variants = {HelperVariant.PLAIN, HelperVariant.CACHED}
         if cls.jacobian_carrying:
             variants.add(HelperVariant.AT_STATE)
@@ -194,7 +191,7 @@ class SolverHelperRole:
 
     @classmethod
     def uses_cache_selection(cls, variant: HelperVariant) -> bool:
-        """Return whether emitted source keys on the JVP cache plan."""
+        """Return whether source generation uses the JVP cache plan."""
         return variant in (
             HelperVariant.CACHED,
             HelperVariant.CACHED_STACKED,
@@ -202,7 +199,7 @@ class SolverHelperRole:
 
     @classmethod
     def prepare_request_kwargs(cls, request) -> dict:
-        """Return request kwargs for the companion prepare member."""
+        """Return keyword arguments for the companion prepare helper."""
         return {"role": "prepare_jac", "jacobian_at": "step"}
 
     @classmethod
@@ -268,57 +265,56 @@ class SolverHelperRequest:
     Parameters
     ----------
     role
-        Helper role, as a :class:`SolverHelperRole` subclass or its
-        registered name.
+        Helper role, given as a registered role name or
+        ``preconditioner_type`` name.
     jacobian_at
-        Where the helper's Jacobian lives: ``"stage"`` follows the
-        iterate at ``base_state + a_ij * state``, ``"state"`` is the
-        state argument itself, ``"step"`` is frozen at the step
-        start through ``cached_aux``. ``"step"`` on a role without a
-        Jacobian normalises to ``"stage"``.
+        Where cubie evaluates the Jacobian: ``"stage"`` evaluates at
+        ``base_state + a_ij * state``, ``"state"`` evaluates at the
+        state argument directly, and ``"step"`` evaluates once at the
+        start of the step and reuses cached auxiliaries. For roles that
+        do not use a Jacobian, ``"step"`` normalises to ``"stage"``.
     prefactored
-        Substitute against step-start LU factors instead of
-        factorising per call; requires ``jacobian_at="step"``.
+        If ``True``, substitute against step-start LU factors instead
+        of factorising on each call. Requires ``jacobian_at="step"``.
     stacked
-        Emit one flattened ``s * n`` helper over all stages.
+        If ``True``, generate one flattened ``s * n`` helper across all
+        stages.
     operator_beta
-        Shift scaling applied to the mass-matrix term, where the
-        helper consumes it.
+        Shift scaling applied to the mass-matrix term when used by the
+        role.
     operator_gamma
-        Weight applied to the Jacobian term, where the helper
-        consumes it.
+        Weight applied to the Jacobian term when used by the role.
     a_ij
-        Stage diagonal to bake into the generated source as a
-        numeric literal; ``None`` keeps the runtime argument live.
-        Dropped unless the role folds it.
+        Stage diagonal coefficient baked into the generated source as a
+        numeric literal, or ``None`` to pass it at runtime. Cleared to
+        ``None`` unless the role lists ``"a_ij"`` in ``folded_args``
+        and neither ``stacked`` nor ``prefactored`` is set.
     preconditioner_order
-        Polynomial order of series preconditioners, where the helper
-        consumes it; ``None`` resolves to the role's declared
-        default.
+        Series order for polynomial preconditioners, or ``None`` to use
+        the role's default order.
     stage_coefficients
-        Stage coupling matrix for stage-data-consuming requests
-        (tableau row tuples).
+        Tableau stage coupling matrix (tuple of row tuples), required
+        when ``stacked=True`` or ``prefactored=True``.
     stage_nodes
-        Stage nodes for stage-data-consuming requests (tableau
-        tuple).
+        Tableau stage nodes tuple, required when ``stacked=True`` or
+        ``prefactored=True``.
     unroll_solver_element
-        ``(unroll, count)`` flag of the element loops.
+        ``(unroll, count)`` flag for element loops.
     unroll_other_small
-        ``(unroll, count)`` flag of the series-order loop.
+        ``(unroll, count)`` flag for the preconditioner series loop.
 
     Raises
     ------
     ValueError
-        If ``prefactored=True`` is requested without
-        ``jacobian_at="step"``, if the role has no variant for the
-        requested axes, or if stage data is missing from a request
-        whose variant needs it.
+        If ``prefactored=True`` without ``jacobian_at="step"``, if the
+        role does not support the requested variant, or if stage data
+        is omitted for a variant that requires it.
 
     Notes
     -----
-    Stage-data-consuming combinations (``stacked=True`` or
-    ``prefactored=True``) require stage data at construction; others
-    drop it.
+    Requests with ``stacked=True`` or ``prefactored=True`` require
+    ``stage_coefficients`` and ``stage_nodes`` at construction. For
+    other variants, cubie clears both fields to ``None``.
     """
 
     role: Type[SolverHelperRole] = field(converter=_role_converter)
@@ -416,25 +412,26 @@ class SolverHelperRequest:
 
 @define
 class HelperResult:
-    """One bound helper member.
+    """Store a compiled solver helper and its metadata.
 
-    Attributes
+    Parameters
     ----------
     device_function
-        The compiled device callable.
+        Compiled CUDA device callable.
     cached_auxiliary_count
-        Auxiliary slot count for cached Jacobian-carrying members and
-        ``prepare_jac`` itself; ``None`` otherwise.
+        Number of auxiliary buffer slots needed for helpers that reuse
+        cached Jacobian auxiliaries (and for ``prepare_jac`` itself),
+        or ``None`` otherwise.
     prepare_jac
-        Device callable filling the member's auxiliary cache. Set on
-        cached Jacobian-carrying members; ``None`` otherwise.
+        Companion device callable that fills the auxiliary cache for
+        cached Jacobian helpers, or ``None`` otherwise.
     lu_nnz
-        Factor buffer length for ``lu_solve`` members (zero for
-        substitution-only members); ``None`` otherwise.
+        Factor buffer length for ``lu_solve`` helpers (``0`` for
+        substitution-only prefactored helpers), or ``None`` otherwise.
     operation_count
-        Binary-operator count of the device function's source.
+        Binary-operator count of ``device_function``.
     prepare_operation_count
-        Binary-operator count of the ``prepare_jac`` source.
+        Binary-operator count of ``prepare_jac``.
     """
 
     device_function: Callable
@@ -446,7 +443,18 @@ class HelperResult:
 
 
 def device_function_operation_count(device_function: Any) -> int:
-    """Return the binary-operator count of a device function's source."""
+    """Count binary operators in a compiled device function's source.
+
+    Parameters
+    ----------
+    device_function
+        Numba-compiled device function exposing ``py_func``.
+
+    Returns
+    -------
+    int
+        Number of ``ast.BinOp`` nodes in the function body.
+    """
     source = inspect.getsource(device_function.py_func)
     tree = ast.parse(dedent(source))
     return sum(isinstance(node, ast.BinOp) for node in ast.walk(tree))
@@ -454,17 +462,32 @@ def device_function_operation_count(device_function: Any) -> int:
 
 @frozen
 class OperationCounts(_CubieConfigBase):
-    """Binary-operator counts of bound device functions, by role.
+    """Store binary-operator counts of compiled device functions.
 
-    Attributes
+    Parameters
     ----------
-    dxdt, observables
-        The system's own device functions.
-    residual, lu_solve, operator, preconditioner
-        Helpers the Newton iteration calls.
-    prepare, error_solve, apply_mass, evaluate_inv_mass_f,
+    dxdt
+        Binary-operator count of the right-hand-side function.
+    observables
+        Binary-operator count of the observables function.
+    residual
+        Binary-operator count of the nonlinear residual helper.
+    lu_solve
+        Binary-operator count of the sparse LU solve helper.
+    operator
+        Binary-operator count of the linear operator helper.
+    preconditioner
+        Binary-operator count of the preconditioner helper.
+    prepare
+        Binary-operator count of the step-start preparation helper.
+    error_solve
+        Binary-operator count of the error-estimate solve helper.
+    apply_mass
+        Binary-operator count of the mass-matrix application helper.
+    evaluate_inv_mass_f
+        Binary-operator count of the inverse-mass RHS helper.
     time_derivative
-        Helpers called once per step.
+        Binary-operator count of the explicit time-derivative helper.
     """
 
     dxdt: int = 0
@@ -480,7 +503,18 @@ class OperationCounts(_CubieConfigBase):
     time_derivative: int = 0
 
     def total(self, names: Optional[Iterable[str]] = None) -> int:
-        """Return the summed counts of ``names``, or of every role."""
+        """Return the summed counts for ``names``, or for all roles.
+
+        Parameters
+        ----------
+        names
+            Role field names to sum, or ``None`` to sum every field.
+
+        Returns
+        -------
+        int
+            Sum of the selected binary-operator counts.
+        """
         if names is None:
             names = [fld.name for fld in fields(type(self)) if fld.init]
         return sum(getattr(self, name) for name in names)
@@ -488,25 +522,26 @@ class OperationCounts(_CubieConfigBase):
 
 @define
 class SolverHelperCache:
-    """Memoized helper products for one live ODE build.
+    """Memoize generated helper factories and results for one ODE build.
 
-    The maps are intentionally mutable: they memoize products derived
-    from immutable requests and the immutable ODE snapshot. A true ODE
-    compile-setting change rebuilds the ODE build product and starts a
-    fresh member map.
+    The dictionaries are mutable so cubie can cache helpers generated
+    on demand for immutable requests against one ODE build. When an ODE
+    compile setting changes, :class:`~cubie.odesystems.BaseODE` creates
+    a fresh :class:`~cubie.odesystems.ODECache` with a new
+    :class:`SolverHelperCache`.
 
-    Attributes
+    Parameters
     ----------
     factories
-        Imported generated factories keyed by ``source_hash``.
+        Imported generated helper factories keyed by ``source_hash``.
     members
-        Bound helper members keyed by ``member_hash``.
+        Compiled :class:`HelperResult` objects keyed by
+        ``member_hash``.
     jacobian
-        The system's Jacobian as IR rows, or ``None`` until
-        ``helper_registry.system_jacobian`` generates it.
+        Symbolic Jacobian IR rows, or ``None`` until generated.
     jvp_equations
-        The system's Jacobian-vector product assignments, or ``None``
-        until ``helper_registry.system_jvp_equations`` generates them.
+        Symbolic Jacobian--vector product assignments, or ``None``
+        until generated.
     """
 
     factories: dict = Factory(dict)

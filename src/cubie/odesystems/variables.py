@@ -1,38 +1,42 @@
-"""The states, parameters and observables a system declares.
+"""Variable records and sorted containers for ODE systems.
 
 Published Classes
 -----------------
 :class:`Variable`
-    A named, unitful quantity with no value: an observable or a driver.
+    Named, unitful quantity without a default value (an observable or a
+    driver).
 
 :class:`State`
-    A state variable and its default initial value.
+    State variable with its default initial value.
 
 :class:`Parameter`
-    A parameter and its default value.
+    Parameter with its default value.
 
 :class:`VariableSet`
-    An ordered, immutable set of variables with name and index lookup.
+    Ordered, immutable set of variables with name and index lookup.
 
+    >>> from cubie.odesystems import Variable, VariableSet
     >>> observables = VariableSet.of(Variable, ["v", "w"])
     >>> observables.get_indices(["w"])
     array([1], dtype=int32)
 
 :class:`ValuedSet`
-    A :class:`VariableSet` of states or parameters, which adds their
-    defaults.
+    :class:`VariableSet` of states or parameters with default values.
 
+    >>> from cubie.odesystems import State, VariableSet
     >>> states = VariableSet.of(State, {"x": 1.0, "y": 0.0})
     >>> states.defaults
     {'x': 1.0, 'y': 0.0}
 
 :class:`CompiledParameter`
-    A parameter that is either swept or fixed at a value.
+    Parameter marked as either swept across runs or fixed at a constant
+    value.
 
 :class:`ParameterSet`
-    A :class:`VariableSet` of :class:`CompiledParameter` records: the
-    swept parameters, and the fixed value of every other parameter.
+    :class:`VariableSet` of :class:`CompiledParameter` records listing
+    every swept parameter and the fixed value of every other parameter.
 
+    >>> from cubie.odesystems import Parameter, ParameterSet, VariableSet
     >>> parameters = VariableSet.of(Parameter, {"a": 1.0, "b": 2.0})
     >>> batch = ParameterSet.build(parameters, ["b"], {"a": 3.0})
     >>> batch.swept, batch.fixed
@@ -41,7 +45,7 @@ Published Classes
 See Also
 --------
 :class:`~cubie.odesystems.layout.SystemLayout`
-    The variables in each device buffer, in buffer order.
+    Ordered variables for each solver buffer.
 """
 
 from collections.abc import Mapping
@@ -73,14 +77,15 @@ DIMENSIONLESS = "dimensionless"
 
 @frozen
 class Variable:
-    """A named quantity the equations read or produce.
+    """Represent a named, unitful variable such as an observable.
 
     Parameters
     ----------
     name
-        Symbol name, unique within its set.
+        Symbol name, unique within its :class:`VariableSet`.
     unit
-        Unit string, shown in result legends.
+        Unit string shown in result legends. Defaults to
+        ``"dimensionless"``.
     """
 
     name: str = field(converter=str)
@@ -89,12 +94,17 @@ class Variable:
 
 @frozen
 class State(Variable):
-    """A state variable.
+    """Represent a state variable and its default initial value.
 
     Parameters
     ----------
+    name
+        State name, unique within its :class:`ValuedSet`.
+    unit
+        Unit string shown in result legends.
     default
-        Initial value a run starts from when the caller gives none.
+        Default initial value used when you do not pass an initial
+        value for this state.
     """
 
     default: float = field(default=0.0, converter=float)
@@ -102,45 +112,55 @@ class State(Variable):
 
 @frozen
 class Parameter(Variable):
-    """A parameter.
+    """Represent a system parameter and its default value.
 
     Parameters
     ----------
+    name
+        Parameter name, unique within its :class:`ValuedSet`.
+    unit
+        Unit string shown in result legends.
     default
-        Value used when a batch neither sweeps the parameter nor gives
-        it a value.
+        Default value used when you neither sweep this parameter nor
+        override it with a fixed value.
     """
 
     default: float = field(default=0.0, converter=float)
 
 
 def _optional_float(value: Optional[float]) -> Optional[float]:
-    """Return ``value`` as a float, leaving ``None`` as it is."""
+    """Return ``value`` as a float, leaving ``None`` unchanged."""
     return None if value is None else float(value)
 
 
 @frozen
 class CompiledParameter(Variable):
-    """A parameter that is either swept or fixed at a value.
+    """Represent a parameter as compiled for a batch: swept or fixed.
 
-    The generated code reads a swept parameter from the parameters
-    array in each run, and writes a fixed parameter's value into the
-    source as a constant. Give a swept parameter no value, and give a
-    fixed parameter its value.
+    Cubie reads each swept parameter from the parameters array during
+    integration and compiles each fixed parameter's value directly into
+    the GPU code. Set ``swept=True`` with ``value=None`` for a swept
+    parameter, or ``swept=False`` with a numeric ``value`` for a fixed
+    parameter.
 
     Parameters
     ----------
+    name
+        Parameter name.
+    unit
+        Unit string shown in result legends.
     swept
-        ``True`` to read the parameter from the parameters array in
-        each run.
+        ``True`` to read this parameter from the parameters array on
+        each run; ``False`` to compile ``value`` as a constant.
     value
-        The value of a fixed parameter, or ``None`` for a swept
+        Constant value for a fixed parameter, or ``None`` for a swept
         parameter.
 
     Raises
     ------
     ValueError
-        If a swept parameter has a value or a fixed one has none.
+        If a swept parameter is given a value, or a fixed parameter has
+        ``value=None``.
     """
 
     swept: bool = field(default=False, converter=bool)
@@ -201,16 +221,19 @@ class VariableSet:
         kind
             :class:`Variable`, :class:`State` or :class:`Parameter`.
         values
-            Names mapped to defaults, or bare names, in array order.
-            Bare names of a valued kind default to ``0.0``.
+            Mapping of names to defaults, or an iterable of bare names,
+            in array order. Bare names for :class:`State` or
+            :class:`Parameter` default to ``0.0``.
         units
-            Unit strings by name; names left out are dimensionless.
+            Optional mapping of names to unit strings. Omitted names
+            default to ``"dimensionless"``.
 
         Returns
         -------
         VariableSet
-            A :class:`ValuedSet` for states or parameters, and a plain
-            set for valueless variables.
+            A :class:`ValuedSet` when ``kind`` is :class:`State` or
+            :class:`Parameter`, or a :class:`VariableSet` when ``kind``
+            is :class:`Variable`.
         """
         units = units or {}
         if values is None:
@@ -245,36 +268,41 @@ class VariableSet:
 
     @property
     def names(self) -> Tuple[str, ...]:
-        """Variable names, in array order."""
+        """Return the variable names in array order."""
         return tuple(self._index)
 
     @property
     def n(self) -> int:
-        """Number of variables."""
+        """Return the number of variables in this set."""
         return len(self.entries)
 
     @property
     def empty(self) -> bool:
-        """Whether the set holds no variables."""
+        """Return ``True`` when this set contains no variables."""
         return not self.entries
 
     @property
     def units(self) -> Dict[str, str]:
-        """Unit string of each variable, by name."""
+        """Return a mapping of variable names to unit strings."""
         return {entry.name: entry.unit for entry in self.entries}
 
     def subset(self, names: Iterable[str]) -> "VariableSet":
-        """Return the named variables as a set, in this set's order.
+        """Return a set with only ``names``, preserving this set's order.
 
         Parameters
         ----------
         names
             Names of variables in this set, in any order.
 
+        Returns
+        -------
+        VariableSet
+            New set of the same type containing only ``names``.
+
         Raises
         ------
         KeyError
-            If a name is not in the set.
+            If any name is not in this set.
         """
         names = set(names)
         unknown = names - set(self._index)
@@ -287,18 +315,28 @@ class VariableSet:
         )
 
     def without_values(self) -> "VariableSet":
-        """Return the names and units of this set, with no defaults."""
+        """Return names and units in a :class:`VariableSet`."""
         return VariableSet(
             [Variable(entry.name, entry.unit) for entry in self.entries]
         )
 
     def index(self, name: str) -> int:
-        """Return the row of the variable called ``name``.
+        """Return the row index of the variable called ``name``.
+
+        Parameters
+        ----------
+        name
+            Variable name to look up.
+
+        Returns
+        -------
+        int
+            Zero-based row index of ``name``.
 
         Raises
         ------
         KeyError
-            If no variable has that name.
+            If no variable in this set has that name.
         """
         try:
             return self._index[name]
@@ -336,9 +374,10 @@ class VariableSet:
         KeyError
             If a name is not in the set and ``silent`` is ``False``.
         IndexError
-            If an index is out of range.
+            If any index is out of range.
         TypeError
-            If the input mixes names and indices or has another type.
+            If ``keys_or_indices`` mixes names and indices or has an
+            unsupported type.
         """
         if isinstance(keys_or_indices, (list, tuple)):
             if all(isinstance(item, str) for item in keys_or_indices):
@@ -384,7 +423,18 @@ class VariableSet:
         return indices
 
     def get_labels(self, indices: Union[List[int], ndarray]) -> List[str]:
-        """Return the names at ``indices``."""
+        """Return the variable names at ``indices``.
+
+        Parameters
+        ----------
+        indices
+            Row indices into this set.
+
+        Returns
+        -------
+        list of str
+            Variable name for each index, in the same order.
+        """
         return [self.entries[int(index)].name for index in indices]
 
 
@@ -435,27 +485,43 @@ class ValuedSet(VariableSet):
 
     @property
     def defaults(self) -> Dict[str, float]:
-        """Default value of each variable, by name, in array order."""
+        """Return a mapping of variable names to defaults in row order."""
         return {entry.name: entry.default for entry in self.entries}
 
     def defaults_array(self, precision: PrecisionDType) -> ndarray:
-        """Return the defaults as an array of ``precision``."""
+        """Return the default values as a 1D array of ``precision``.
+
+        Parameters
+        ----------
+        precision
+            NumPy floating-point dtype for the returned array.
+
+        Returns
+        -------
+        numpy.ndarray
+            One-dimensional array of defaults in row order.
+        """
         return np_array(
             [entry.default for entry in self.entries], dtype=precision
         )
 
     def with_defaults(self, values: Mapping[str, float]) -> "ValuedSet":
-        """Return a copy with new defaults for the named variables.
+        """Return a copy with updated defaults for ``values``.
 
         Parameters
         ----------
         values
-            Names mapped to new default values.
+            Mapping of variable names to new default values.
+
+        Returns
+        -------
+        ValuedSet
+            New set with the requested default values replaced.
 
         Raises
         ------
         KeyError
-            If a name is not in the set.
+            If any name is not in this set.
         """
         unknown = [name for name in values if name not in self._index]
         if unknown:
@@ -473,11 +539,12 @@ class ValuedSet(VariableSet):
 
 @frozen(cache_hash=True)
 class ParameterSet(VariableSet):
-    """The swept and fixed parameters of a specialised system.
+    """Store the swept and fixed parameters of a compiled system.
 
-    Hold one :class:`CompiledParameter` per parameter, in the system's
-    parameter order, and no defaults. Pass parameter arrays with one row
-    per swept parameter, in that order.
+    Contains one :class:`CompiledParameter` per declared parameter in
+    system parameter order. When you pass a parameter array directly to
+    a solver, supply one row per swept parameter in the order of
+    :attr:`swept`.
 
     Parameters
     ----------
@@ -562,9 +629,10 @@ class ParameterSet(VariableSet):
         Raises
         ------
         KeyError
-            If a name is not a parameter.
+            If any name is not a declared parameter.
         ValueError
-            If a swept name repeats or also has a value.
+            If a swept parameter name repeats or also appears in
+            ``values``.
         """
         resolved = cls._resolve(parameters, swept, values)
         return cls(
@@ -576,12 +644,12 @@ class ParameterSet(VariableSet):
 
     @property
     def swept(self) -> Tuple[str, ...]:
-        """Names of the swept parameters, in row order."""
+        """Return the swept parameter names in parameter-array order."""
         return tuple(entry.name for entry in self.entries if entry.swept)
 
     @property
     def fixed(self) -> Dict[str, float]:
-        """The fixed value of every parameter that is not swept."""
+        """Return a mapping of fixed parameter names to their values."""
         return {
             entry.name: entry.value
             for entry in self.entries

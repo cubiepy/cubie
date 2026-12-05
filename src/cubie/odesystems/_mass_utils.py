@@ -34,8 +34,8 @@ def mass_diagonal_flags(M, n: int) -> Tuple[bool, ...]:
     Raises
     ------
     ValueError
-        If ``M`` is not ``None``, an ``n`` x ``n`` matrix, or carries
-        any entry other than a 0/1 diagonal.
+        If ``M`` is not ``None`` and either does not have shape
+        ``(n, n)`` or contains any entry outside a 0/1 diagonal.
     """
     if M is None:
         return (True,) * n
