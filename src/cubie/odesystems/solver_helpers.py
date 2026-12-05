@@ -1,19 +1,20 @@
 """Solver-helper roles, requests, results and cache containers.
 
-A :class:`SolverHelperRequest` names a *role* (the mathematical helper
-an integrator needs) together with the ``jacobian_at``, ``prefactored``
-and ``stacked`` axes that select its :class:`HelperVariant`. Requests
-never mutate the ODE system's configuration.
+When an integrator needs a compiled solver helper, cubie describes the
+lookup in a :class:`SolverHelperRequest` naming the *role* and the
+``jacobian_at``, ``prefactored`` and ``stacked`` axes that select a
+:class:`HelperVariant`. Looking up a helper never mutates the ODE
+system's configuration.
 
-Each helper role subclasses :class:`SolverHelperRole` and registers
-itself automatically in :data:`ROLE_REGISTRY` (and in
-:data:`PRECONDITIONER_ROLES` when it sets
-``preconditioner_type_name``). :meth:`SolverHelperRole.legal_variants`
-derives valid variants from the role's declared capabilities, and
-``jacobian_at="step"`` normalises to ``"stage"`` for roles that do not
-evaluate a Jacobian. Concrete roles and code generation live in
-:mod:`cubie.odesystems.symbolic.helper_registry`; this module does not
-import the symbolic pipeline.
+When you define a :class:`SolverHelperRole` subclass, cubie registers
+it automatically in :data:`ROLE_REGISTRY` (and in
+:data:`PRECONDITIONER_ROLES` when you set
+``preconditioner_type_name``). Cubie derives valid variants from the
+role's declared capabilities via :meth:`SolverHelperRole.legal_variants`
+and normalises ``jacobian_at="step"`` to ``"stage"`` for roles that do
+not evaluate a Jacobian. Concrete roles and code generation live in
+:mod:`cubie.odesystems.symbolic.helper_registry`. Cubie keeps this
+module independent of the symbolic pipeline.
 
 Published Classes
 -----------------
@@ -114,7 +115,7 @@ class HelperVariant(Enum):
 
     @property
     def takes_stage_data(self) -> bool:
-        """Return ``True`` when the variant requires tableau stage data."""
+        """Return ``True`` when the variant needs tableau stage data."""
         return self in (
             HelperVariant.STACKED_STAGES,
             HelperVariant.CACHED_STACKED,
@@ -228,7 +229,7 @@ class SolverHelperRole:
 
     @classmethod
     def validate(cls, system, request) -> None:
-        """Reject requests the role cannot serve; default is a no-op."""
+        """Reject unsupported requests (no-op by default)."""
         return None
 
 
@@ -317,39 +318,52 @@ class SolverHelperRequest:
     other variants, cubie clears both fields to ``None``.
     """
 
+    #: Resolved :class:`SolverHelperRole` subclass for the request.
     role: Type[SolverHelperRole] = field(converter=_role_converter)
+    #: Evaluation point: ``"stage"``, ``"state"`` or ``"step"``.
     jacobian_at: str = field(
         default="stage",
         validator=validators.in_(_JACOBIAN_AT_VALUES),
     )
+    #: Whether to substitute against step-start LU factors.
     prefactored: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
+    #: Whether to emit one flattened helper over all stages.
     stacked: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
+    #: Shift scaling applied to the mass-matrix term.
     operator_beta: float = field(
         default=1.0, validator=validators.instance_of(float)
     )
+    #: Weight applied to the Jacobian term.
     operator_gamma: float = field(
         default=1.0, validator=validators.instance_of(float)
     )
+    #: Stage diagonal coefficient baked into source, or ``None``.
     a_ij: Optional[float] = field(
         default=None,
         validator=validators.optional(validators.instance_of(float)),
     )
+    #: Series order for polynomial preconditioners.
     preconditioner_order: Optional[int] = field(
         default=None,
         validator=validators.optional(inrangetype_validator(int, 0, 2)),
     )
+    #: Tableau stage coupling matrix, or ``None`` when unused.
     stage_coefficients: Optional[Tuple[tuple, ...]] = field(default=None)
+    #: Tableau stage nodes tuple, or ``None`` when unused.
     stage_nodes: Optional[tuple] = field(default=None)
+    #: Loop-unroll ``(unroll, count)`` flag for element loops.
     unroll_solver_element: UnrollFlag = field(
         default=(True, None), converter=unroll_flag_converter
     )
+    #: Loop-unroll ``(unroll, count)`` flag for the series loop.
     unroll_other_small: UnrollFlag = field(
         default=(True, None), converter=unroll_flag_converter
     )
+    #: Resolved :class:`HelperVariant` derived from the request axes.
     variant: HelperVariant = field(
         default=HelperVariant.PLAIN, init=False, repr=False
     )
@@ -434,11 +448,17 @@ class HelperResult:
         Binary-operator count of ``prepare_jac``.
     """
 
+    #: Compiled CUDA device callable.
     device_function: Callable
+    #: Cached auxiliary slot count for cached helpers, or ``None``.
     cached_auxiliary_count: Optional[int] = None
+    #: Companion device callable for cached auxiliaries, or ``None``.
     prepare_jac: Optional[Callable] = None
+    #: Factor buffer length for ``lu_solve`` helpers, or ``None``.
     lu_nnz: Optional[int] = None
+    #: Binary-operator count of ``device_function``.
     operation_count: int = 0
+    #: Binary-operator count of ``prepare_jac``.
     prepare_operation_count: int = 0
 
 
@@ -490,16 +510,27 @@ class OperationCounts(_CubieConfigBase):
         Binary-operator count of the explicit time-derivative helper.
     """
 
+    #: Binary-operator count of the right-hand-side function.
     dxdt: int = 0
+    #: Binary-operator count of the observables function.
     observables: int = 0
+    #: Binary-operator count of the nonlinear residual helper.
     residual: int = 0
+    #: Binary-operator count of the sparse LU solve helper.
     lu_solve: int = 0
+    #: Binary-operator count of the linear operator helper.
     operator: int = 0
+    #: Binary-operator count of the preconditioner helper.
     preconditioner: int = 0
+    #: Binary-operator count of the step-start preparation helper.
     prepare: int = 0
+    #: Binary-operator count of the error-estimate solve helper.
     error_solve: int = 0
+    #: Binary-operator count of the mass-matrix application helper.
     apply_mass: int = 0
+    #: Binary-operator count of the inverse-mass RHS helper.
     evaluate_inv_mass_f: int = 0
+    #: Binary-operator count of the explicit time-derivative helper.
     time_derivative: int = 0
 
     def total(self, names: Optional[Iterable[str]] = None) -> int:
@@ -526,8 +557,8 @@ class SolverHelperCache:
 
     The dictionaries are mutable so cubie can cache helpers generated
     on demand for immutable requests against one ODE build. When an ODE
-    compile setting changes, :class:`~cubie.odesystems.BaseODE` creates
-    a fresh :class:`~cubie.odesystems.ODECache` with a new
+    compile setting changes, cubie creates a fresh
+    :class:`~cubie.odesystems.ODECache` with a new
     :class:`SolverHelperCache`.
 
     Parameters
@@ -544,7 +575,11 @@ class SolverHelperCache:
         until generated.
     """
 
+    #: Imported generated helper factories keyed by ``source_hash``.
     factories: dict = Factory(dict)
+    #: Compiled :class:`HelperResult` objects keyed by ``member_hash``.
     members: dict = Factory(dict)
+    #: Symbolic Jacobian IR rows, or ``None`` until generated.
     jacobian: Any = None
+    #: Symbolic Jacobian--vector product assignments, or ``None``.
     jvp_equations: Any = None

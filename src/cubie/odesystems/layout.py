@@ -7,13 +7,16 @@ Published Classes
     and fixed parameters.
 
     >>> from cubie.odesystems import (
-    ...     Parameter, ParameterSet, SystemLayout, Variable, VariableSet,
+    ...     Parameter,
+    ...     ParameterSet,
+    ...     SystemLayout,
+    ...     Variable,
+    ...     VariableSet,
     ... )
     >>> states = VariableSet.of(Variable, ["x", "y"])
     >>> declared = VariableSet.of(Parameter, {"k": 1.0})
-    >>> layout = SystemLayout(
-    ...     states=states, parameters=ParameterSet.build(declared, ["k"])
-    ... )
+    >>> params = ParameterSet.build(declared, ["k"])
+    >>> layout = SystemLayout(states=states, parameters=params)
     >>> layout.dxdt_names
     ('dx', 'dy')
     >>> layout.swept_names
@@ -60,19 +63,24 @@ class SystemLayout:
         driver values in the drivers buffer, in this order.
     """
 
+    #: State variables in state-buffer order.
     states: VariableSet = field(
         default=VariableSet(()), validator=attrsval_instance_of(VariableSet)
     )
+    #: Declared parameters, marked as swept or fixed, in system order.
     parameters: ParameterSet = field(
         default=ParameterSet(()),
         validator=attrsval_instance_of(ParameterSet),
     )
+    #: Observable variables in observables-buffer order.
     observables: VariableSet = field(
         default=VariableSet(()), validator=attrsval_instance_of(VariableSet)
     )
+    #: Driver variables in drivers-buffer order.
     drivers: VariableSet = field(
         default=VariableSet(()), validator=attrsval_instance_of(VariableSet)
     )
+    #: ``(driver_index, order)`` pairs placed after the driver values.
     driver_derivatives: Tuple[Tuple[int, int], ...] = field(
         default=(),
         converter=tuple,
@@ -111,5 +119,5 @@ class SystemLayout:
 
     @property
     def num_drivers(self) -> int:
-        """Return the drivers-buffer length (drivers plus derivatives)."""
+        """Return drivers-buffer length (drivers plus derivatives)."""
         return self.drivers.n + len(self.driver_derivatives)

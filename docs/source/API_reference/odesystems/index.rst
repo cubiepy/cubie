@@ -28,7 +28,7 @@ layout, compile settings and solver helpers. You normally create a
 system by passing a Python function, equation strings or SymPy
 expressions to :func:`create_ODE_system`—or a CellML file to
 :func:`load_cellml_model` (see
-:doc:`/user_guide/defining_systems/index`)—which returns a
+:doc:`/user_guide/defining_systems/index`)—and cubie returns a
 :class:`SymbolicODE` built on the :class:`BaseODE` base class.
 
 .. toctree::
@@ -53,11 +53,11 @@ Core API
    * - :doc:`load_cellml_model <load_cellml_model>`
      - Load a CellML 1.0 or 1.1 model into a :class:`SymbolicODE`.
    * - :doc:`SymbolicODE <symbolic_ode>`
-     - Concrete :class:`BaseODE` subclass that generates and compiles
-       CUDA device functions for a symbolic system.
+     - Concrete :class:`BaseODE` subclass for symbolic ODE and DAE
+       systems.
    * - :doc:`BaseODE <base_ode>`
-     - Abstract base class shared by ODE systems, managing compile
-       settings, defaults, swept parameters and compiled device caches.
+     - Abstract base class for ODE and DAE systems, covering defaults,
+       swept parameters and compiled device caches.
 
 Data containers and caches
 --------------------------

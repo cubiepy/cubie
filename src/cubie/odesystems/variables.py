@@ -36,7 +36,9 @@ Published Classes
     :class:`VariableSet` of :class:`CompiledParameter` records listing
     every swept parameter and the fixed value of every other parameter.
 
-    >>> from cubie.odesystems import Parameter, ParameterSet, VariableSet
+    >>> from cubie.odesystems import (
+    ...     Parameter, ParameterSet, VariableSet,
+    ... )
     >>> parameters = VariableSet.of(Parameter, {"a": 1.0, "b": 2.0})
     >>> batch = ParameterSet.build(parameters, ["b"], {"a": 3.0})
     >>> batch.swept, batch.fixed
@@ -88,7 +90,9 @@ class Variable:
         ``"dimensionless"``.
     """
 
+    #: Symbol name, unique within its :class:`VariableSet`.
     name: str = field(converter=str)
+    #: Unit string shown in result legends.
     unit: str = field(default=DIMENSIONLESS, converter=str)
 
 
@@ -107,6 +111,7 @@ class State(Variable):
         value for this state.
     """
 
+    #: Default initial value for this state.
     default: float = field(default=0.0, converter=float)
 
 
@@ -125,6 +130,7 @@ class Parameter(Variable):
         override it with a fixed value.
     """
 
+    #: Default value for this parameter.
     default: float = field(default=0.0, converter=float)
 
 
@@ -151,7 +157,7 @@ class CompiledParameter(Variable):
         Unit string shown in result legends.
     swept
         ``True`` to read this parameter from the parameters array on
-        each run; ``False`` to compile ``value`` as a constant.
+        each run, or ``False`` to compile ``value`` as a constant.
     value
         Constant value for a fixed parameter, or ``None`` for a swept
         parameter.
@@ -163,7 +169,9 @@ class CompiledParameter(Variable):
         ``value=None``.
     """
 
+    #: Whether cubie reads this parameter from the parameters array.
     swept: bool = field(default=False, converter=bool)
+    #: Fixed constant value, or ``None`` when swept.
     value: Optional[float] = field(default=None, converter=_optional_float)
 
     def __attrs_post_init__(self) -> None:
@@ -195,6 +203,7 @@ class VariableSet:
         The variables, in array order.
     """
 
+    #: Ordered tuple of variable records in array order.
     entries: Tuple[Variable, ...] = field(
         converter=tuple, validator=_unique_entries
     )
@@ -287,7 +296,7 @@ class VariableSet:
         return {entry.name: entry.unit for entry in self.entries}
 
     def subset(self, names: Iterable[str]) -> "VariableSet":
-        """Return a set with only ``names``, preserving this set's order.
+        """Return a set with only ``names``, keeping this set's order.
 
         Parameters
         ----------
@@ -479,13 +488,14 @@ class ValuedSet(VariableSet):
         order.
     """
 
+    #: Ordered tuple of :class:`State` or :class:`Parameter` records.
     entries: Tuple[Variable, ...] = field(
         converter=tuple, validator=[_unique_entries, _valued_entries]
     )
 
     @property
     def defaults(self) -> Dict[str, float]:
-        """Return a mapping of variable names to defaults in row order."""
+        """Return a mapping of variable names to defaults in order."""
         return {entry.name: entry.default for entry in self.entries}
 
     def defaults_array(self, precision: PrecisionDType) -> ndarray:
@@ -552,6 +562,7 @@ class ParameterSet(VariableSet):
         One :class:`CompiledParameter` per parameter, in system order.
     """
 
+    #: Ordered tuple of :class:`CompiledParameter` records.
     entries: Tuple[Variable, ...] = field(
         converter=tuple, validator=[_unique_entries, _compiled_entries]
     )
@@ -562,7 +573,7 @@ class ParameterSet(VariableSet):
         swept: Iterable[str],
         values: Optional[Mapping[str, float]],
     ) -> Tuple[Tuple[str, bool, Optional[float]], ...]:
-        """Return ``(name, swept, value)`` for every parameter, in order.
+        """Return ``(name, swept, value)`` tuples in parameter order.
 
         Raises
         ------
