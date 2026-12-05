@@ -350,7 +350,8 @@ shared-subexpression extraction happens beforehand on the IR.</p>
 </section>
 <section id="solver-helpers">
 <h2>Solver Helpers<a class="headerlink" href="#solver-helpers" title="Link to this heading"></a></h2>
-<p>Integrators request compiled helpers through
+<p>When you implement an implicit or Rosenbrock-W integrator, you request
+compiled helpers through
 <a class="reference internal" href="../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.get_solver_helper" title="cubie.odesystems.BaseODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a> by passing a
 registered role name (or a <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> name such as
 <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>) and variant axes

@@ -287,25 +287,25 @@
              
   <section id="jacobians-and-symbolic-differentiation">
 <h1>Jacobians and Symbolic Differentiation<a class="headerlink" href="#jacobians-and-symbolic-differentiation" title="Link to this heading"></a></h1>
-<p>Implicit methods and Rosenbrock-W methods need derivatives of your
-equations with respect to the states—and, for Rosenbrock-W methods, with
-respect to time. This page explains what those derivatives are, why
-implicit solvers need them, and why cubie computes them symbolically
-instead of numerically.</p>
-<section id="what-the-jacobian-tells-a-solver">
-<h2>What the Jacobian Tells a Solver<a class="headerlink" href="#what-the-jacobian-tells-a-solver" title="Link to this heading"></a></h2>
+<p>When you solve a system with an implicit or Rosenbrock-W method, cubie
+needs derivatives of your equations with respect to the states—and, for
+Rosenbrock-W methods, with respect to time. This page explains what
+those derivatives are, why cubie needs them for implicit solves, and why
+cubie computes them symbolically instead of numerically.</p>
+<section id="why-cubie-needs-the-jacobian">
+<h2>Why Cubie Needs the Jacobian<a class="headerlink" href="#why-cubie-needs-the-jacobian" title="Link to this heading"></a></h2>
 <p>When you solve a system <span class="math notranslate nohighlight">\(dx/dt = f(t, x)\)</span> with an implicit method,
 cubie has to find a new state that satisfies a nonlinear equation at
 every step (see <a class="reference internal" href="solvers.html"><span class="doc">Nonlinear Solvers</span></a>). To steer its Newton iterations toward
 the solution, cubie needs to know how a small nudge in each state
-changes every rate of change. Those partial sensitivities form the
-<em>Jacobian matrix</em> <span class="math notranslate nohighlight">\(J\)</span>, whose entry in row <span class="math notranslate nohighlight">\(i\)</span> and column
-<span class="math notranslate nohighlight">\(j\)</span> is:</p>
+changes every rate of change. Cubie collects those partial sensitivities
+in the <em>Jacobian matrix</em> <span class="math notranslate nohighlight">\(J\)</span>, whose entry in row <span class="math notranslate nohighlight">\(i\)</span> and
+column <span class="math notranslate nohighlight">\(j\)</span> is:</p>
 <div class="math notranslate nohighlight">
 \[J_{ij} = \frac{\partial f_i}{\partial x_j}\]</div>
-<p>Entry <span class="math notranslate nohighlight">\(J_{ij}\)</span> measures how strongly the rate of change of state
-<span class="math notranslate nohighlight">\(i\)</span> responds when you perturb state <span class="math notranslate nohighlight">\(j\)</span>. If state <span class="math notranslate nohighlight">\(j\)</span>
-does not appear in the equation for state <span class="math notranslate nohighlight">\(i\)</span>, then
+<p>You can read entry <span class="math notranslate nohighlight">\(J_{ij}\)</span> as how strongly the rate of change of
+state <span class="math notranslate nohighlight">\(i\)</span> responds when you perturb state <span class="math notranslate nohighlight">\(j\)</span>. If state
+<span class="math notranslate nohighlight">\(j\)</span> does not appear in the equation for state <span class="math notranslate nohighlight">\(i\)</span>, then
 <span class="math notranslate nohighlight">\(J_{ij} = 0\)</span>. In large scientific models, most entries of <span class="math notranslate nohighlight">\(J\)</span>
 are zero.</p>
 </section>
@@ -314,18 +314,19 @@ are zero.</p>
 <p>Many ODE solvers approximate <span class="math notranslate nohighlight">\(J\)</span> numerically with finite
 differences, perturbing each state by a tiny amount <span class="math notranslate nohighlight">\(\epsilon\)</span> and
 re-evaluating <span class="math notranslate nohighlight">\(f\)</span>. On stiff systems, and especially in single
-precision (<code class="docutils literal notranslate"><span class="pre">float32</span></code>), finite differences are fragile: too large a
-perturbation introduces truncation error, while too small a perturbation
-loses digits to cancellation. They also require <span class="math notranslate nohighlight">\(n\)</span> extra
-evaluations of <span class="math notranslate nohighlight">\(f\)</span> for an <span class="math notranslate nohighlight">\(n\)</span>-state system.</p>
+precision (<code class="docutils literal notranslate"><span class="pre">float32</span></code>), finite differences are fragile: if you pick
+<span class="math notranslate nohighlight">\(\epsilon\)</span> too large you get truncation error, and if you pick
+<span class="math notranslate nohighlight">\(\epsilon\)</span> too small you lose digits to cancellation. A
+finite-difference solver also has to evaluate <span class="math notranslate nohighlight">\(f\)</span> <span class="math notranslate nohighlight">\(n\)</span> extra
+times for an <span class="math notranslate nohighlight">\(n\)</span>-state system.</p>
 <p>Because you give cubie your equations in symbolic form (as a Python
 function, equation strings, SymPy expressions or a CellML file), cubie
 differentiates them <em>symbolically</em> before compiling GPU code. You get
 exact derivatives with no finite-difference step size to tune and no
 cancellation noise, and you do not have to derive or maintain a Jacobian
-by hand. If your system calls a custom CUDA device function, you supply
-its derivative through <code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code> so cubie can
-include it in the chain rule (see
+by hand. If you call a custom CUDA device function in your equations,
+you supply its derivative through <code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code> so cubie
+can include it in the chain rule (see
 <a class="reference internal" href="../user_guide/defining_systems/userfunctions.html"><span class="doc">User functions and derivatives</span></a>).</p>
 </section>
 <section id="how-cubie-uses-the-jacobian">
@@ -335,32 +336,33 @@ linear solver you choose with <code class="docutils literal notranslate"><span c
 <a class="reference internal" href="solvers.html"><span class="doc">Nonlinear Solvers</span></a>):</p>
 <ul class="simple">
 <li><p><strong>Matrix-free iterative solvers</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;steepest_descent&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code>) never need the entries of
-<span class="math notranslate nohighlight">\(J\)</span> individually; they only need the product <span class="math notranslate nohighlight">\(J\, v\)</span> of
-the Jacobian with a direction vector <span class="math notranslate nohighlight">\(v\)</span> (a <em>Jacobian–vector
+<code class="docutils literal notranslate"><span class="pre">&quot;steepest_descent&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code>): cubie never needs the entries
+of <span class="math notranslate nohighlight">\(J\)</span> individually, only the product <span class="math notranslate nohighlight">\(J\, v\)</span> of the
+Jacobian with a direction vector <span class="math notranslate nohighlight">\(v\)</span> (a <em>Jacobian–vector
 product</em>, or JVP). Cubie generates a compiled function that evaluates
 <span class="math notranslate nohighlight">\((t, x, v) \mapsto J\, v\)</span> directly from your equations without
 forming or storing the matrix <span class="math notranslate nohighlight">\(J\)</span>.</p></li>
-<li><p><strong>Direct sparse LU</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>) inspects which entries of <span class="math notranslate nohighlight">\(J\)</span>
-are non-zero at code-generation time and compiles a sparse LU
-factorisation for that exact sparsity pattern, avoiding storage for
+<li><p><strong>Direct sparse LU</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code>): cubie inspects which entries of
+<span class="math notranslate nohighlight">\(J\)</span> are non-zero at code-generation time and compiles a sparse
+LU factorisation for that exact sparsity pattern, avoiding storage for
 structural zeros.</p></li>
 </ul>
 </section>
 <section id="time-derivatives-for-rosenbrock-w-methods">
 <h2>Time Derivatives for Rosenbrock-W Methods<a class="headerlink" href="#time-derivatives-for-rosenbrock-w-methods" title="Link to this heading"></a></h2>
-<p>Rosenbrock-W methods linearise the equations in both state and time at
-the start of each step, without running Newton iterations. When your
-equations depend directly on time <span class="math notranslate nohighlight">\(t\)</span> or on time-varying drivers
-<span class="math notranslate nohighlight">\(d_i(t)\)</span>, the right-hand side shifts over the step even if the
-states stay fixed. To account for that shift, cubie also differentiates
-<span class="math notranslate nohighlight">\(f\)</span> symbolically with respect to time:</p>
+<p>With a Rosenbrock-W method, cubie linearises your equations in both
+state and time at the start of each step, without running Newton
+iterations. When your equations depend directly on time <span class="math notranslate nohighlight">\(t\)</span> or on
+time-varying drivers <span class="math notranslate nohighlight">\(d_i(t)\)</span>, the right-hand side shifts over the
+step even if the states stay fixed. To account for that shift, cubie
+also differentiates <span class="math notranslate nohighlight">\(f\)</span> symbolically with respect to time:</p>
 <div class="math notranslate nohighlight">
 \[\frac{\partial f}{\partial t}
 + \sum_i \frac{\partial f}{\partial d_i}\, \dot{d}_i\]</div>
-<p>where <span class="math notranslate nohighlight">\(\dot{d}_i\)</span> is the time derivative of each driver, evaluated
-from the driver’s interpolating spline on the GPU. For an autonomous
-system with no explicit <span class="math notranslate nohighlight">\(t\)</span> and no drivers, this term is zero.</p>
+<p>where <span class="math notranslate nohighlight">\(\dot{d}_i\)</span> is the time derivative of each driver, which
+cubie evaluates on the GPU from the driver’s interpolating spline. For
+an autonomous system with no explicit <span class="math notranslate nohighlight">\(t\)</span> and no drivers, this
+term is zero.</p>
 </section>
 </section>
 

@@ -36,8 +36,8 @@ Observables
 Drivers
    Time-dependent inputs to the system, also called forcing terms. Cubie
    gives every run in a batch the same driver samples. To vary a forcing term
-   between runs, write it as a function of ``t`` with parameters; see
-   :doc:`/user_guide/defining_systems/drivers`.
+   between runs, write it as a function of ``t`` with parameters (see
+   :doc:`/user_guide/defining_systems/drivers`).
 
 .. toctree::
    :maxdepth: 1

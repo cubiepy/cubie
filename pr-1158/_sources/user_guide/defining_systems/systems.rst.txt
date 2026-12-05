@@ -49,8 +49,9 @@ From equation strings
 ---------------------
 
 If your model already exists as equations on paper, you can hand cubie the
-equations directly as strings. Write each derivative as ``d<name> = ...``;
-cubie reads ``x`` as a state because you wrote a ``dx`` equation for it:
+equations directly as strings. When you write each derivative as
+``d<name> = ...``, cubie treats ``x`` as a state because you gave a
+``dx`` equation for it:
 
 .. code-block:: python
    :caption: Creating a system of ODEs from equation strings.

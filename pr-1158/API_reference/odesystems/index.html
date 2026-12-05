@@ -299,7 +299,7 @@ layout, compile settings and solver helpers. You normally create a
 system by passing a Python function, equation strings or SymPy
 expressions to <a class="reference internal" href="create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a>—or a CellML file to
 <a class="reference internal" href="load_cellml_model.html#cubie.odesystems.load_cellml_model" title="cubie.odesystems.load_cellml_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_cellml_model()</span></code></a> (see
-<a class="reference internal" href="../../user_guide/defining_systems/index.html"><span class="doc">Defining systems</span></a>)—which returns a
+<a class="reference internal" href="../../user_guide/defining_systems/index.html"><span class="doc">Defining systems</span></a>)—and cubie returns a
 <a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> built on the <a class="reference internal" href="base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a> base class.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Subpackages</span></p>
@@ -329,12 +329,12 @@ strings or SymPy expressions.</p></td>
 <td><p>Load a CellML 1.0 or 1.1 model into a <a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="symbolic_ode.html"><span class="doc">SymbolicODE</span></a></p></td>
-<td><p>Concrete <a class="reference internal" href="base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a> subclass that generates and compiles
-CUDA device functions for a symbolic system.</p></td>
+<td><p>Concrete <a class="reference internal" href="base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a> subclass for symbolic ODE and DAE
+systems.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="base_ode.html"><span class="doc">BaseODE</span></a></p></td>
-<td><p>Abstract base class shared by ODE systems, managing compile
-settings, defaults, swept parameters and compiled device caches.</p></td>
+<td><p>Abstract base class for ODE and DAE systems, covering defaults,
+swept parameters and compiled device caches.</p></td>
 </tr>
 </tbody>
 </table>

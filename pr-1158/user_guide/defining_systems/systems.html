@@ -334,8 +334,9 @@ order, or as a dict keyed by state name.</p>
 <section id="from-equation-strings">
 <h2>From equation strings<a class="headerlink" href="#from-equation-strings" title="Link to this heading"></a></h2>
 <p>If your model already exists as equations on paper, you can hand cubie the
-equations directly as strings. Write each derivative as <code class="docutils literal notranslate"><span class="pre">d&lt;name&gt;</span> <span class="pre">=</span> <span class="pre">...</span></code>;
-cubie reads <code class="docutils literal notranslate"><span class="pre">x</span></code> as a state because you wrote a <code class="docutils literal notranslate"><span class="pre">dx</span></code> equation for it:</p>
+equations directly as strings. When you write each derivative as
+<code class="docutils literal notranslate"><span class="pre">d&lt;name&gt;</span> <span class="pre">=</span> <span class="pre">...</span></code>, cubie treats <code class="docutils literal notranslate"><span class="pre">x</span></code> as a state because you gave a
+<code class="docutils literal notranslate"><span class="pre">dx</span></code> equation for it:</p>
 <div class="literal-block-wrapper docutils container" id="id2">
 <div class="code-block-caption"><span class="caption-text">Creating a system of ODEs from equation strings.</span><a class="headerlink" href="#id2" title="Link to this code"></a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span>

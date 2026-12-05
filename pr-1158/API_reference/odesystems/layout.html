@@ -297,13 +297,16 @@
 <dt><a class="reference internal" href="#cubie.odesystems.layout.SystemLayout" title="cubie.odesystems.layout.SystemLayout"><code class="xref py py-class docutils literal notranslate"><span class="pre">SystemLayout</span></code></a></dt><dd><p>Ordered variables for each solver buffer, together with the swept
 and fixed parameters.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.odesystems</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-<span class="gp">... </span>    <span class="n">Parameter</span><span class="p">,</span> <span class="n">ParameterSet</span><span class="p">,</span> <span class="n">SystemLayout</span><span class="p">,</span> <span class="n">Variable</span><span class="p">,</span> <span class="n">VariableSet</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">Parameter</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">ParameterSet</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">SystemLayout</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">Variable</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">VariableSet</span><span class="p">,</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">states</span> <span class="o">=</span> <span class="n">VariableSet</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">Variable</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">declared</span> <span class="o">=</span> <span class="n">VariableSet</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">Parameter</span><span class="p">,</span> <span class="p">{</span><span class="s2">"k"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">})</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">layout</span> <span class="o">=</span> <span class="n">SystemLayout</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">states</span><span class="o">=</span><span class="n">states</span><span class="p">,</span> <span class="n">parameters</span><span class="o">=</span><span class="n">ParameterSet</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">declared</span><span class="p">,</span> <span class="p">[</span><span class="s2">"k"</span><span class="p">])</span>
-<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">params</span> <span class="o">=</span> <span class="n">ParameterSet</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">declared</span><span class="p">,</span> <span class="p">[</span><span class="s2">"k"</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">layout</span> <span class="o">=</span> <span class="n">SystemLayout</span><span class="p">(</span><span class="n">states</span><span class="o">=</span><span class="n">states</span><span class="p">,</span> <span class="n">parameters</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">layout</span><span class="o">.</span><span class="n">dxdt_names</span>
 <span class="go">('dx', 'dy')</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">layout</span><span class="o">.</span><span class="n">swept_names</span>
@@ -344,7 +347,8 @@ driver values in the drivers buffer, in this order.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.layout.SystemLayout.driver_derivatives">
 <span class="sig-name descname"><span class="pre">driver_derivatives</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.layout.SystemLayout.driver_derivatives" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(driver_index,</span> <span class="pre">order)</span></code> pairs placed after the driver values.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.layout.SystemLayout.driver_names">
@@ -355,7 +359,8 @@ driver values in the drivers buffer, in this order.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.layout.SystemLayout.drivers">
 <span class="sig-name descname"><span class="pre">drivers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.VariableSet" title="cubie.odesystems.variables.VariableSet"><span class="pre">VariableSet</span></a></span><a class="headerlink" href="#cubie.odesystems.layout.SystemLayout.drivers" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Driver variables in drivers-buffer order.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.layout.SystemLayout.dxdt_names">
@@ -366,7 +371,7 @@ driver values in the drivers buffer, in this order.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.layout.SystemLayout.num_drivers">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_drivers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.layout.SystemLayout.num_drivers" title="Link to this definition"></a></dt>
-<dd><p>Return the drivers-buffer length (drivers plus derivatives).</p>
+<dd><p>Return drivers-buffer length (drivers plus derivatives).</p>
 </dd></dl>
 
 <dl class="py property">
@@ -378,12 +383,14 @@ driver values in the drivers buffer, in this order.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.layout.SystemLayout.observables">
 <span class="sig-name descname"><span class="pre">observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.VariableSet" title="cubie.odesystems.variables.VariableSet"><span class="pre">VariableSet</span></a></span><a class="headerlink" href="#cubie.odesystems.layout.SystemLayout.observables" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Observable variables in observables-buffer order.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.layout.SystemLayout.parameters">
 <span class="sig-name descname"><span class="pre">parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.ParameterSet" title="cubie.odesystems.variables.ParameterSet"><span class="pre">ParameterSet</span></a></span><a class="headerlink" href="#cubie.odesystems.layout.SystemLayout.parameters" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Declared parameters, marked as swept or fixed, in system order.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.layout.SystemLayout.state_names">
@@ -394,7 +401,8 @@ driver values in the drivers buffer, in this order.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.layout.SystemLayout.states">
 <span class="sig-name descname"><span class="pre">states</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.VariableSet" title="cubie.odesystems.variables.VariableSet"><span class="pre">VariableSet</span></a></span><a class="headerlink" href="#cubie.odesystems.layout.SystemLayout.states" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>State variables in state-buffer order.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.layout.SystemLayout.swept_names">

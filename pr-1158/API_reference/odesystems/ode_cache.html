@@ -301,9 +301,8 @@
 <li><p><strong>dxdt_fn</strong> (<em>Callable</em>) – Compiled right-hand-side device function.</p></li>
 <li><p><strong>observables_fn</strong> (<em>Callable</em><em> | </em><em>None</em>) – Compiled observables device function, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p><strong>helpers</strong> (<a class="reference internal" href="solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperCache" title="cubie.odesystems.solver_helpers.SolverHelperCache"><em>cubie.odesystems.solver_helpers.SolverHelperCache</em></a>) – Memoized solver-helper factories and compiled helper members
-for this build. When a compile setting changes,
-<a class="reference internal" href="base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a> builds a fresh <a class="reference internal" href="#cubie.odesystems.ODECache" title="cubie.odesystems.ODECache"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODECache</span></code></a> with an empty
-helper map.</p></li>
+for this build. When a compile setting changes, cubie builds a
+fresh <a class="reference internal" href="#cubie.odesystems.ODECache" title="cubie.odesystems.ODECache"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODECache</span></code></a> with an empty helper map.</p></li>
 <li><p><strong>operation_counts</strong> (<a class="reference internal" href="solver_helpers.html#cubie.odesystems.solver_helpers.OperationCounts" title="cubie.odesystems.solver_helpers.OperationCounts"><em>cubie.odesystems.solver_helpers.OperationCounts</em></a>) – Binary-operator counts for the compiled <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> and
 observables functions.</p></li>
 </ul>
@@ -312,22 +311,26 @@ observables functions.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.ODECache.dxdt_fn">
 <span class="sig-name descname"><span class="pre">dxdt_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.odesystems.ODECache.dxdt_fn" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Compiled right-hand-side CUDA device function.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.ODECache.helpers">
 <span class="sig-name descname"><span class="pre">helpers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperCache" title="cubie.odesystems.solver_helpers.SolverHelperCache"><span class="pre">SolverHelperCache</span></a></span><a class="headerlink" href="#cubie.odesystems.ODECache.helpers" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Memoized solver-helper factories and results for this build.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.ODECache.observables_fn">
 <span class="sig-name descname"><span class="pre">observables_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.odesystems.ODECache.observables_fn" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Compiled observables CUDA device function, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.ODECache.operation_counts">
 <span class="sig-name descname"><span class="pre">operation_counts</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="solver_helpers.html#cubie.odesystems.solver_helpers.OperationCounts" title="cubie.odesystems.solver_helpers.OperationCounts"><span class="pre">OperationCounts</span></a></span><a class="headerlink" href="#cubie.odesystems.ODECache.operation_counts" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Binary-operator counts for <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> and observables.</p>
+</dd></dl>
 
 </dd></dl>
 

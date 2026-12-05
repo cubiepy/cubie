@@ -289,23 +289,23 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ODECache`</span>
-<span class="sd">    Container caching the compiled ``dxdt`` and observables device</span>
-<span class="sd">    functions, solver helpers and operation counts of an ODE build.</span>
+<span class="sd">    Container in which cubie caches the compiled ``dxdt`` and</span>
+<span class="sd">    observables device functions, solver helpers and operation counts</span>
+<span class="sd">    for an ODE build.</span>
 
 <span class="sd">:class:`BaseODE`</span>
-<span class="sd">    Abstract factory base for CUDA-backed ODE systems. Manages declared</span>
-<span class="sd">    defaults, the child specialiser factory for compiled parameters,</span>
-<span class="sd">    and code-generation settings.</span>
+<span class="sd">    Abstract factory base for CUDA-backed ODE systems, used by cubie to</span>
+<span class="sd">    manage declared defaults, the child specialiser factory for</span>
+<span class="sd">    compiled parameters and code-generation settings.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.CUDAFactory.CUDAFactory`</span>
-<span class="sd">    Parent factory class providing compilation and caching.</span>
+<span class="sd">    Parent factory class for compilation and caching.</span>
 <span class="sd">:class:`~cubie.odesystems.ODEData.ODEData`</span>
-<span class="sd">    Compile settings container owned by :class:`BaseODE`.</span>
+<span class="sd">    Compile settings container used with :class:`BaseODE`.</span>
 <span class="sd">:class:`~cubie.odesystems.symbolic.symbolicODE.SymbolicODE`</span>
-<span class="sd">    Concrete subclass that generates device functions from symbolic</span>
-<span class="sd">    equations.</span>
+<span class="sd">    Concrete subclass for symbolic ODE and DAE systems.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">abstractmethod</span>
@@ -356,17 +356,20 @@
 <span class="sd">        Compiled observables device function, or ``None``.</span>
 <span class="sd">    helpers</span>
 <span class="sd">        Memoized solver-helper factories and compiled helper members</span>
-<span class="sd">        for this build. When a compile setting changes,</span>
-<span class="sd">        :class:`BaseODE` builds a fresh :class:`ODECache` with an empty</span>
-<span class="sd">        helper map.</span>
+<span class="sd">        for this build. When a compile setting changes, cubie builds a</span>
+<span class="sd">        fresh :class:`ODECache` with an empty helper map.</span>
 <span class="sd">    operation_counts</span>
 <span class="sd">        Binary-operator counts for the compiled ``dxdt`` and</span>
 <span class="sd">        observables functions.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Compiled right-hand-side CUDA device function.</span>
     <span class="n">dxdt_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">()</span>
+    <span class="c1">#: Compiled observables CUDA device function, or ``None``.</span>
     <span class="n">observables_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="c1">#: Memoized solver-helper factories and results for this build.</span>
     <span class="n">helpers</span><span class="p">:</span> <span class="n">SolverHelperCache</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="n">SolverHelperCache</span><span class="p">)</span>
+    <span class="c1">#: Binary-operator counts for ``dxdt`` and observables.</span>
     <span class="n">operation_counts</span><span class="p">:</span> <span class="n">OperationCounts</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="n">OperationCounts</span><span class="p">)</span></div>
 
 
@@ -376,25 +379,26 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseODE</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Abstract base for CUDA-backed ODE and DAE systems.</span>
 
-<span class="sd">    Subclasses override :meth:`build` to compile CUDA device functions</span>
-<span class="sd">    that evaluate the state derivatives (``dxdt``) and observables, and</span>
-<span class="sd">    may override :meth:`get_solver_helper` to supply analytic helpers</span>
-<span class="sd">    for implicit methods. :class:`BaseODE` manages declared parameter</span>
-<span class="sd">    and initial-value defaults, swept parameter sets, precision</span>
-<span class="sd">    settings and cached compilation through</span>
-<span class="sd">    :class:`~cubie.CUDAFactory.CUDAFactory`.</span>
+<span class="sd">    When you implement a custom ODE system subclass, override</span>
+<span class="sd">    :meth:`build` to compile CUDA device functions that evaluate the</span>
+<span class="sd">    state derivatives (``dxdt``) and observables, and optionally</span>
+<span class="sd">    override :meth:`get_solver_helper` to supply analytic helpers for</span>
+<span class="sd">    implicit methods. Through :class:`BaseODE` and</span>
+<span class="sd">    :class:`~cubie.CUDAFactory.CUDAFactory`, cubie manages declared</span>
+<span class="sd">    parameter and initial-value defaults, swept parameter sets,</span>
+<span class="sd">    precision settings and cached compilation.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Only functions returned by :meth:`build` (``dxdt_fn`` and</span>
-<span class="sd">    ``observables_fn``) are available on :class:`BaseODE` itself.</span>
-<span class="sd">    Solver helpers such as Jacobian--vector products, preconditioners</span>
-<span class="sd">    and direct LU solvers are generated by concrete subclasses such as</span>
-<span class="sd">    :class:`~cubie.odesystems.SymbolicODE`.</span>
+<span class="sd">    On :class:`BaseODE` itself, only functions returned by</span>
+<span class="sd">    :meth:`build` (``dxdt_fn`` and ``observables_fn``) are available.</span>
+<span class="sd">    Cubie generates solver helpers such as Jacobian--vector products,</span>
+<span class="sd">    preconditioners and direct LU solvers only on concrete subclasses</span>
+<span class="sd">    such as :class:`~cubie.odesystems.SymbolicODE`.</span>
 
-<span class="sd">    :class:`BaseODE` stores parameter defaults and initial values</span>
-<span class="sd">    outside its compile settings, so cubie rebuilds the system only</span>
-<span class="sd">    when a change alters a value compiled into the GPU code.</span>
+<span class="sd">    Cubie stores parameter defaults and initial values outside the</span>
+<span class="sd">    compile settings on :class:`BaseODE`, so cubie rebuilds the system</span>
+<span class="sd">    only when a change alters a value compiled into the GPU code.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="BaseODE.__init__">
@@ -591,8 +595,8 @@
 <span class="sd">            If any name is not a parameter of the system.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span><span class="o">.</span><span class="n">with_defaults</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-        <span class="c1"># We copy each fixed value into the compiled set when we build</span>
-        <span class="c1"># it, so build it again from the new defaults.</span>
+        <span class="c1"># Cubie copies fixed values into the compiled set on build, so</span>
+        <span class="c1"># rebuild the set from the updated defaults.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">set_swept_parameters</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">swept_parameters</span><span class="p">)</span></div>
 
 
@@ -641,7 +645,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">swept_set</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValuedSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the swept parameters and their defaults in row order."""</span>
+<span class="w">        </span><span class="sd">"""Return swept parameters and their defaults in row order."""</span>
         <span class="n">compiled</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compiled_parameters</span>
         <span class="n">parameters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_derived</span><span class="p">(</span>
@@ -708,12 +712,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_drivers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the drivers-buffer length (drivers and derivatives)."""</span>
+<span class="w">        </span><span class="sd">"""Return drivers-buffer length (drivers plus derivatives)."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">num_drivers</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_derivatives</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return ``(driver_index, order)`` pairs for driver derivatives.</span>
+<span class="w">        </span><span class="sd">"""Return ``(driver_index, order)`` driver-derivative pairs.</span>
 
 <span class="sd">        Cubie places these derivatives after the driver values in the</span>
 <span class="sd">        drivers buffer, in this order.</span>
@@ -726,7 +730,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">sizes</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__getstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return pickled state with the compiled build cache cleared."""</span>
+<span class="w">        </span><span class="sd">"""Return pickled state with the build cache cleared."""</span>
         <span class="n">state</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">)</span>
         <span class="n">state</span><span class="p">[</span><span class="s2">"_cache"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="n">state</span><span class="p">[</span><span class="s2">"_cache_valid"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
@@ -759,7 +763,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">operation_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the binary-operator count of ``dxdt`` and observables."""</span>
+<span class="w">        </span><span class="sd">"""Return binary-operator count of ``dxdt`` and observables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"operation_counts"</span><span class="p">)</span><span class="o">.</span><span class="n">total</span><span class="p">(</span>
             <span class="p">(</span><span class="s2">"dxdt"</span><span class="p">,</span> <span class="s2">"observables"</span><span class="p">)</span>
         <span class="p">)</span>
@@ -791,7 +795,7 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        NotImplementedError</span>
-<span class="sd">            Always raised on :class:`BaseODE`; only</span>
+<span class="sd">            Always raised on :class:`BaseODE`. Only</span>
 <span class="sd">            :class:`~cubie.odesystems.SymbolicODE` generates solver</span>
 <span class="sd">            helpers.</span>
 <span class="sd">        """</span>

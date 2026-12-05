@@ -68,7 +68,8 @@ shared-subexpression extraction happens beforehand on the IR.
 Solver Helpers
 --------------
 
-Integrators request compiled helpers through
+When you implement an implicit or Rosenbrock-W integrator, you request
+compiled helpers through
 :meth:`~cubie.odesystems.BaseODE.get_solver_helper` by passing a
 registered role name (or a ``preconditioner_type`` name such as
 ``"jacobi"``, ``"neumann"`` or ``"none"``) and variant axes

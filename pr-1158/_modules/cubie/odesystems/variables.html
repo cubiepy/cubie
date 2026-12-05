@@ -322,7 +322,9 @@
 <span class="sd">    :class:`VariableSet` of :class:`CompiledParameter` records listing</span>
 <span class="sd">    every swept parameter and the fixed value of every other parameter.</span>
 
-<span class="sd">    &gt;&gt;&gt; from cubie.odesystems import Parameter, ParameterSet, VariableSet</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.odesystems import (</span>
+<span class="sd">    ...     Parameter, ParameterSet, VariableSet,</span>
+<span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; parameters = VariableSet.of(Parameter, {"a": 1.0, "b": 2.0})</span>
 <span class="sd">    &gt;&gt;&gt; batch = ParameterSet.build(parameters, ["b"], {"a": 3.0})</span>
 <span class="sd">    &gt;&gt;&gt; batch.swept, batch.fixed</span>
@@ -376,7 +378,9 @@
 <span class="sd">        ``"dimensionless"``.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Symbol name, unique within its :class:`VariableSet`.</span>
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">converter</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span>
+    <span class="c1">#: Unit string shown in result legends.</span>
     <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="n">DIMENSIONLESS</span><span class="p">,</span> <span class="n">converter</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span></div>
 
 
@@ -398,6 +402,7 @@
 <span class="sd">        value for this state.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Default initial value for this state.</span>
     <span class="n">default</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">converter</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span></div>
 
 
@@ -419,6 +424,7 @@
 <span class="sd">        override it with a fixed value.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Default value for this parameter.</span>
     <span class="n">default</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">converter</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span></div>
 
 
@@ -448,7 +454,7 @@
 <span class="sd">        Unit string shown in result legends.</span>
 <span class="sd">    swept</span>
 <span class="sd">        ``True`` to read this parameter from the parameters array on</span>
-<span class="sd">        each run; ``False`` to compile ``value`` as a constant.</span>
+<span class="sd">        each run, or ``False`` to compile ``value`` as a constant.</span>
 <span class="sd">    value</span>
 <span class="sd">        Constant value for a fixed parameter, or ``None`` for a swept</span>
 <span class="sd">        parameter.</span>
@@ -460,7 +466,9 @@
 <span class="sd">        ``value=None``.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Whether cubie reads this parameter from the parameters array.</span>
     <span class="n">swept</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">converter</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="c1">#: Fixed constant value, or ``None`` when swept.</span>
     <span class="n">value</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">converter</span><span class="o">=</span><span class="n">_optional_float</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -495,6 +503,7 @@
 <span class="sd">        The variables, in array order.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Ordered tuple of variable records in array order.</span>
     <span class="n">entries</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">converter</span><span class="o">=</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">_unique_entries</span>
     <span class="p">)</span>
@@ -592,7 +601,7 @@
 <div class="viewcode-block" id="VariableSet.subset">
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.subset">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">subset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"VariableSet"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a set with only ``names``, preserving this set's order.</span>
+<span class="w">        </span><span class="sd">"""Return a set with only ``names``, keeping this set's order.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -800,13 +809,14 @@
 <span class="sd">        order.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Ordered tuple of :class:`State` or :class:`Parameter` records.</span>
     <span class="n">entries</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">converter</span><span class="o">=</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="p">[</span><span class="n">_unique_entries</span><span class="p">,</span> <span class="n">_valued_entries</span><span class="p">]</span>
     <span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">defaults</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return a mapping of variable names to defaults in row order."""</span>
+<span class="w">        </span><span class="sd">"""Return a mapping of variable names to defaults in order."""</span>
         <span class="k">return</span> <span class="p">{</span><span class="n">entry</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">entry</span><span class="o">.</span><span class="n">default</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">entries</span><span class="p">}</span>
 
 <div class="viewcode-block" id="ValuedSet.defaults_array">
@@ -882,6 +892,7 @@
 <span class="sd">        One :class:`CompiledParameter` per parameter, in system order.</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Ordered tuple of :class:`CompiledParameter` records.</span>
     <span class="n">entries</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Variable</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">converter</span><span class="o">=</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="p">[</span><span class="n">_unique_entries</span><span class="p">,</span> <span class="n">_compiled_entries</span><span class="p">]</span>
     <span class="p">)</span>
@@ -894,7 +905,7 @@
         <span class="n">swept</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
         <span class="n">values</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]],</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return ``(name, swept, value)`` for every parameter, in order.</span>
+<span class="w">        </span><span class="sd">"""Return ``(name, swept, value)`` tuples in parameter order.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>

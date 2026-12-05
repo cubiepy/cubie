@@ -313,12 +313,14 @@ runs and which stay fixed at a single value compiled into the GPU code.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.Variable.name">
 <span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.odesystems.variables.Variable.name" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Symbol name, unique within its <a class="reference internal" href="#cubie.odesystems.variables.VariableSet" title="cubie.odesystems.variables.VariableSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">VariableSet</span></code></a>.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.Variable.unit">
 <span class="sig-name descname"><span class="pre">unit</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.odesystems.variables.Variable.unit" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Unit string shown in result legends.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -340,7 +342,8 @@ value for this state.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.State.default">
 <span class="sig-name descname"><span class="pre">default</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.odesystems.variables.State.default" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Default initial value for this state.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -362,7 +365,8 @@ override it with a fixed value.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.Parameter.default">
 <span class="sig-name descname"><span class="pre">default</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.odesystems.variables.Parameter.default" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Default value for this parameter.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -382,7 +386,7 @@ parameter.</p>
 <li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Parameter name.</p></li>
 <li><p><strong>unit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Unit string shown in result legends.</p></li>
 <li><p><strong>swept</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – <code class="docutils literal notranslate"><span class="pre">True</span></code> to read this parameter from the parameters array on
-each run; <code class="docutils literal notranslate"><span class="pre">False</span></code> to compile <code class="docutils literal notranslate"><span class="pre">value</span></code> as a constant.</p></li>
+each run, or <code class="docutils literal notranslate"><span class="pre">False</span></code> to compile <code class="docutils literal notranslate"><span class="pre">value</span></code> as a constant.</p></li>
 <li><p><strong>value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em>) – Constant value for a fixed parameter, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a swept
 parameter.</p></li>
 </ul>
@@ -395,12 +399,14 @@ parameter.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.CompiledParameter.swept">
 <span class="sig-name descname"><span class="pre">swept</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.odesystems.variables.CompiledParameter.swept" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Whether cubie reads this parameter from the parameters array.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.CompiledParameter.value">
 <span class="sig-name descname"><span class="pre">value</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.odesystems.variables.CompiledParameter.value" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Fixed constant value, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when swept.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -425,7 +431,8 @@ variable, so a variable’s index is its row in those arrays.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.VariableSet.entries">
 <span class="sig-name descname"><span class="pre">entries</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.variables.Variable" title="cubie.odesystems.variables.Variable"><span class="pre">Variable</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.variables.VariableSet.entries" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Ordered tuple of variable records in array order.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.VariableSet.get_indices">
@@ -534,7 +541,7 @@ is <a class="reference internal" href="#cubie.odesystems.variables.Variable" tit
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.VariableSet.subset">
 <span class="sig-name descname"><span class="pre">subset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.variables.VariableSet" title="cubie.odesystems.variables.VariableSet"><span class="pre">VariableSet</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/variables.html#VariableSet.subset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.variables.VariableSet.subset" title="Link to this definition"></a></dt>
-<dd><p>Return a set with only <code class="docutils literal notranslate"><span class="pre">names</span></code>, preserving this set’s order.</p>
+<dd><p>Return a set with only <code class="docutils literal notranslate"><span class="pre">names</span></code>, keeping this set’s order.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>names</strong> – Names of variables in this set, in any order.</p>
@@ -579,7 +586,7 @@ order.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.ValuedSet.defaults">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">defaults</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.variables.ValuedSet.defaults" title="Link to this definition"></a></dt>
-<dd><p>Return a mapping of variable names to defaults in row order.</p>
+<dd><p>Return a mapping of variable names to defaults in order.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -602,7 +609,8 @@ order.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.ValuedSet.entries">
 <span class="sig-name descname"><span class="pre">entries</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.variables.Variable" title="cubie.odesystems.variables.Variable"><span class="pre">Variable</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.variables.ValuedSet.entries" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Ordered tuple of <a class="reference internal" href="#cubie.odesystems.variables.State" title="cubie.odesystems.variables.State"><code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code></a> or <a class="reference internal" href="#cubie.odesystems.variables.Parameter" title="cubie.odesystems.variables.Parameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Parameter</span></code></a> records.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.ValuedSet.with_defaults">
@@ -643,7 +651,7 @@ a solver, supply one row per swept parameter in the order of
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.ParameterSet._resolve">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">_resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">swept</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/variables.html#ParameterSet._resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.variables.ParameterSet._resolve" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">swept,</span> <span class="pre">value)</span></code> for every parameter, in order.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">swept,</span> <span class="pre">value)</span></code> tuples in parameter order.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -689,7 +697,8 @@ here at its default value.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.ParameterSet.entries">
 <span class="sig-name descname"><span class="pre">entries</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.variables.Variable" title="cubie.odesystems.variables.Variable"><span class="pre">Variable</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.variables.ParameterSet.entries" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Ordered tuple of <a class="reference internal" href="#cubie.odesystems.variables.CompiledParameter" title="cubie.odesystems.variables.CompiledParameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">CompiledParameter</span></code></a> records.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.variables.ParameterSet.fixed">
