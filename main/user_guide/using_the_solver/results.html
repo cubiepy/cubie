@@ -306,8 +306,8 @@ cut down the output data and speed up the solver, you can save only certain
 variables at only certain times, or skip time-domain trajectories altogether
 and calculate summary metrics (such as averages or peaks) on the GPU while
 cubie integrates.</p>
-<p>We use the Lotka-Volterra system with one observable in the examples on
-this page:</p>
+<p>Every example on this page uses this Lotka–Volterra system with one
+observable:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
 
@@ -339,8 +339,8 @@ iterations, accepted steps and rejected steps.</p>
 </dd>
 </dl>
 <p>You can add any summary metric name, such as <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code>, to
-record that metric; see <a class="reference internal" href="#summary-metrics">Summary metrics</a> below. You can set how often
-cubie saves a time-domain point with <code class="docutils literal notranslate"><span class="pre">save_every</span></code>; see <a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a>.</p>
+record that metric. See <a class="reference internal" href="#summary-metrics">Summary metrics</a> below. You can set how often
+cubie saves a time-domain point with <code class="docutils literal notranslate"><span class="pre">save_every</span></code>. See <a class="reference internal" href="timing.html"><span class="doc">Timing Parameters</span></a>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">LV</span><span class="p">,</span>
     <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"b"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)},</span>
@@ -394,7 +394,7 @@ of peaks inside a window. When you request these, enter the number of
 results per window in square brackets after the name, like <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>,
 and cubie will create result rows for each one with a numerical suffix
 like <code class="docutils literal notranslate"><span class="pre">peaks_1</span></code> through <code class="docutils literal notranslate"><span class="pre">peaks_5</span></code> (or the bare name when you ask for
-only one; unused slots hold <code class="docutils literal notranslate"><span class="pre">0</span></code>).</p>
+a single peak). Unused slots hold <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 25.0%" />
@@ -481,13 +481,15 @@ by time (or summary window) first, then variable, then run:</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">summaries_array</span></code></dt><dd><p>Every summary metric, one row per summary window. You can read
 <code class="docutils literal notranslate"><span class="pre">summaries_legend</span></code> for the label of each summary index, such as
-<code class="docutils literal notranslate"><span class="pre">&quot;x</span> <span class="pre">mean&quot;</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">&quot;x</span> <span class="pre">mean&quot;</span></code>, and <code class="docutils literal notranslate"><span class="pre">summarised_variable_legend</span></code> for the label of
+each summarised variable index (used in the per-metric arrays from
+<code class="docutils literal notranslate"><span class="pre">as_numpy_per_summary</span></code>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">iteration_counters</span></code></dt><dd><p>The solver work between saved points, as described above.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">status_codes</span></code> and <code class="docutils literal notranslate"><span class="pre">status_messages</span></code></dt><dd><p>One status word per run, <code class="docutils literal notranslate"><span class="pre">0</span></code> for success. You can look up a failed
 run’s index in <code class="docutils literal notranslate"><span class="pre">status_messages</span></code> to see the names of its status
-codes; see <a class="reference internal" href="../../troubleshooting.html"><span class="doc">Troubleshooting</span></a>.</p>
+codes. See <a class="reference internal" href="../../troubleshooting.html"><span class="doc">Troubleshooting</span></a>.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">parameter_legend</span></code> and <code class="docutils literal notranslate"><span class="pre">fixed_parameter_values</span></code></dt><dd><p>Cubie sorts the swept parameters by name, so the same row number can
 belong to different parameters in two batches. You can read
@@ -496,14 +498,20 @@ belong to different parameters in two batches. You can read
 held constant across the batch.</p>
 </dd>
 </dl>
+<p>Cubie overwrites a result’s arrays when you call <code class="docutils literal notranslate"><span class="pre">solver.solve()</span></code> again on
+the same solver, so if you plan to reuse a solver and keep earlier outputs,
+save a copy such as <code class="docutils literal notranslate"><span class="pre">result.state.copy()</span></code> or use <code class="docutils literal notranslate"><span class="pre">result.as_numpy</span></code>.</p>
 <p>You can also convert the result:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">result.as_numpy</span></code> returns a dict of in-RAM NumPy copies of the
-arrays, legends, and <code class="docutils literal notranslate"><span class="pre">fixed_parameter_values</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">result.as_numpy_per_summary</span></code> returns a dict with the time-domain
-arrays and one separate array per summary metric.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">result.as_pandas</span></code> returns pandas DataFrames for <code class="docutils literal notranslate"><span class="pre">time_domain</span></code> and
-<code class="docutils literal notranslate"><span class="pre">summaries</span></code> plus a Series for <code class="docutils literal notranslate"><span class="pre">fixed_parameter_values</span></code>.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">result.as_numpy</span></code>, you get a dictionary of in-RAM NumPy copies
+of the arrays, legends, and <code class="docutils literal notranslate"><span class="pre">fixed_parameter_values</span></code>.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">result.as_numpy_per_summary</span></code>, you get a dictionary with the
+time-domain arrays, one separate array per summary metric, and a
+<code class="docutils literal notranslate"><span class="pre">&quot;summary_legend&quot;</span></code> entry matching
+<code class="docutils literal notranslate"><span class="pre">result.summarised_variable_legend</span></code>.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">result.as_pandas</span></code>, you get pandas DataFrames for
+<code class="docutils literal notranslate"><span class="pre">&quot;time_domain&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;summaries&quot;</span></code> (empty when you did not request
+that output) and a Series for <code class="docutils literal notranslate"><span class="pre">&quot;fixed_parameter_values&quot;</span></code>.</p></li>
 </ul>
 <section id="device-resident-results">
 <h3>Device-resident results<a class="headerlink" href="#device-resident-results" title="Link to this heading"></a></h3>
@@ -526,17 +534,17 @@ arrays instead:</p>
 </div>
 <p>A few points to keep in mind:</p>
 <ul class="simple">
-<li><p>Cubie returns from the solve without waiting for the GPU. You can queue more work
-on <code class="docutils literal notranslate"><span class="pre">result.stream</span></code> straight away; to read the outputs on the host,
-synchronise that stream first and then copy them, for example with
-<code class="docutils literal notranslate"><span class="pre">result.state.copy_to_host()</span></code>.</p></li>
+<li><p>Cubie returns from the solve without waiting for the GPU. You can
+queue more work on <code class="docutils literal notranslate"><span class="pre">result.stream</span></code> straight away. To read the
+outputs on the host, synchronise that stream first and then copy them,
+for example with <code class="docutils literal notranslate"><span class="pre">result.state.copy_to_host()</span></code>.</p></li>
 <li><p>Cubie overwrites the arrays on the next <code class="docutils literal notranslate"><span class="pre">solve()</span></code> on the same solver.</p></li>
 <li><p>Cubie skips the host-side work, so you get no time-domain or summary
 legends and no NaN masking of failed runs.</p></li>
-<li><p>Your batch must fit on the GPU in one chunk; otherwise cubie raises
+<li><p>Your batch must fit on the GPU in one chunk, or cubie raises
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code> closes its solver before it returns, so it has no
-<code class="docutils literal notranslate"><span class="pre">on_device</span></code> option.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">on_device=True</span></code> is available only on <code class="docutils literal notranslate"><span class="pre">Solver.solve</span></code>, not on
+<code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code>.</p></li>
 </ul>
 </section>
 </section>

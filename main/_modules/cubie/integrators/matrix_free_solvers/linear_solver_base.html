@@ -391,16 +391,16 @@
 <span class="sd">    ----------</span>
 <span class="sd">    precision : PrecisionDType</span>
 <span class="sd">        Floating-point precision for device calculations.</span>
-<span class="sd">    solver_width : int, default=0</span>
+<span class="sd">    solver_width : int</span>
 <span class="sd">        Length of the linear system vectors (must be at least ``1``).</span>
 <span class="sd">    norm_fn : Callable, optional</span>
 <span class="sd">        Compiled norm device function for convergence checks.</span>
 <span class="sd">    zero_initial_guess : bool, default=False</span>
 <span class="sd">        Whether cubie can assume the caller zeroes ``x`` before every</span>
 <span class="sd">        solve. When ``True``, cubie skips evaluating ``A @ x`` for the</span>
-<span class="sd">        initial residual. Cubie marks this field constructor-only so</span>
-<span class="sd">        ``update()`` ignores it while solver hot swaps pass it through</span>
-<span class="sd">        ``settings_dict``.</span>
+<span class="sd">        initial residual. Cubie sets this field only at construction,</span>
+<span class="sd">        so ``update()`` ignores it while ``settings_dict`` preserves it</span>
+<span class="sd">        when cubie replaces the linear solver.</span>
 <span class="sd">    norm_reference : {"state", "base_state"}, default="state"</span>
 <span class="sd">        Device-function argument that cubie passes as the scaling</span>
 <span class="sd">        reference to the weighted norm. Use ``"state"`` for direct</span>
@@ -433,44 +433,34 @@
 <span class="sd">    the buffers it uses.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Whether cubie can assume the caller passes a zero initial guess.</span>
     <span class="n">zero_initial_guess</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"constructor_only"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
     <span class="p">)</span>
-    <span class="c1">#: Argument passed as the scaling reference to the weighted norm.</span>
     <span class="n">norm_reference</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"state"</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">"base_state"</span><span class="p">]),</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the direct LU factor buffer.</span>
     <span class="n">lu_factor_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the MR/SD preconditioned vector buffer.</span>
     <span class="n">preconditioned_vec_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the MR/SD temporary buffer.</span>
     <span class="n">temp_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the BiCGSTAB shadow residual buffer.</span>
     <span class="n">r0_hat_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the BiCGSTAB search direction buffer.</span>
     <span class="n">p_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the BiCGSTAB operator-product buffer.</span>
     <span class="n">v_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the BiCGSTAB temporary buffer.</span>
     <span class="n">tmp_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the BiCGSTAB preconditioned residual buffer.</span>
     <span class="n">s_hat_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span></div>
@@ -512,9 +502,7 @@
         <span class="p">),</span>
         <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"prefixed"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
     <span class="p">)</span>
-    <span class="c1">#: Device function applying the linear operator ``F @ v``.</span>
     <span class="n">operator_apply_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Device function applying an approximate inverse preconditioner.</span>
     <span class="n">preconditioner_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
     <span class="n">_residual_reduction</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -540,7 +528,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">residual_reduction</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the relative stopping factor in solver precision."""</span>
+<span class="w">        </span><span class="sd">"""Return the relative stopping factor."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_residual_reduction</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -567,7 +555,6 @@
 <span class="sd">        Compiled CUDA device function that solves one linear system.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Compiled CUDA device function that solves one linear system.</span>
     <span class="n">linear_solver_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">is_device_validator</span><span class="p">)</span></div>
 
 
@@ -601,11 +588,11 @@
 <span class="sd">    --------</span>
 <span class="sd">    :class:`LinearSolverBaseConfig`</span>
 <span class="sd">        Base configuration for linear solvers.</span>
-<span class="sd">    :class:`MRLinearSolver`</span>
+<span class="sd">    :class:`~cubie.integrators.matrix_free_solvers.MRLinearSolver`</span>
 <span class="sd">        Preconditioned steepest-descent and minimal-residual solver.</span>
-<span class="sd">    :class:`BiCGSTABSolver`</span>
+<span class="sd">    :class:`~cubie.integrators.matrix_free_solvers.BiCGSTABSolver`</span>
 <span class="sd">        Preconditioned BiCGSTAB solver.</span>
-<span class="sd">    :class:`LUSolver`</span>
+<span class="sd">    :class:`~cubie.integrators.matrix_free_solvers.LUSolver`</span>
 <span class="sd">        Direct sparse LU solver.</span>
 <span class="sd">    """</span>
 

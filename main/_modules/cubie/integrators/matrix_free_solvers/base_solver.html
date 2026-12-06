@@ -309,13 +309,13 @@
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
-<span class="sd">:class:`MRLinearSolver`</span>
+<span class="sd">:class:`~cubie.integrators.matrix_free_solvers.MRLinearSolver`</span>
 <span class="sd">    Preconditioned steepest-descent and minimal-residual linear solver.</span>
-<span class="sd">:class:`BiCGSTABSolver`</span>
+<span class="sd">:class:`~cubie.integrators.matrix_free_solvers.BiCGSTABSolver`</span>
 <span class="sd">    Preconditioned BiCGSTAB linear solver.</span>
-<span class="sd">:class:`LUSolver`</span>
+<span class="sd">:class:`~cubie.integrators.matrix_free_solvers.LUSolver`</span>
 <span class="sd">    Direct sparse LU linear solver.</span>
-<span class="sd">:class:`NewtonKrylov`</span>
+<span class="sd">:class:`~cubie.integrators.matrix_free_solvers.NewtonKrylov`</span>
 <span class="sd">    Newton--Krylov nonlinear solver.</span>
 <span class="sd">:class:`~cubie.CUDAFactory.MultipleInstanceCUDAFactory`</span>
 <span class="sd">    Parent factory providing prefixed parameter handling.</span>
@@ -348,7 +348,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    precision : PrecisionDType</span>
 <span class="sd">        Floating-point precision for device calculations.</span>
-<span class="sd">    solver_width : int, default=0</span>
+<span class="sd">    solver_width : int</span>
 <span class="sd">        Length of the solver vector (must be at least ``1``).</span>
 <span class="sd">    norm_fn : Callable, optional</span>
 <span class="sd">        Compiled norm device function for convergence checks. When the</span>
@@ -356,11 +356,9 @@
 <span class="sd">        the solver cache.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Length of the solver vector (must be at least ``1``).</span>
     <span class="n">solver_width</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Compiled norm device function for convergence checks.</span>
     <span class="n">norm_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">(</span><span class="n">prefixed</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>

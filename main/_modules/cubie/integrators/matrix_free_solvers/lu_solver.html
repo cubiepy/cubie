@@ -351,13 +351,10 @@
 <span class="sd">        for substitution-only prefactored variants.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Generated direct-solve device function injected by the step.</span>
     <span class="n">lu_solve_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Length of the per-call factor buffer (``0`` when prefactored).</span>
     <span class="n">lu_nnz</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Always ``True`` because the direct solve ignores the guess ``x``.</span>
     <span class="n">zero_initial_guess</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
 
 

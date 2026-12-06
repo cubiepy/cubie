@@ -366,10 +366,9 @@ system parameters passed as keyword arguments raise
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Result owning the solve’s host output buffers. <code class="docutils literal notranslate"><span class="pre">as_numpy</span></code>,
-<code class="docutils literal notranslate"><span class="pre">as_numpy_per_summary</span></code>, and <code class="docutils literal notranslate"><span class="pre">as_pandas</span></code> build RAM
-representations on demand; disk-backed results release their
-spill files on <code class="docutils literal notranslate"><span class="pre">close()</span></code> or context exit.</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">SolveResult</span></code> holding the solve’s output arrays. When you
+access <code class="docutils literal notranslate"><span class="pre">as_numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">as_numpy_per_summary</span></code>, or <code class="docutils literal notranslate"><span class="pre">as_pandas</span></code>,
+cubie builds copies in RAM on demand.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult">SolveResult</a></p>

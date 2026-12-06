@@ -470,13 +470,13 @@ direct linear solver without an iterative stopping test.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
-<li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Length of the linear system vectors (must be at least <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
+<li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the linear system vectors (must be at least <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
 <li><p><strong>norm_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Compiled norm device function for convergence checks.</p></li>
 <li><p><strong>zero_initial_guess</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Whether cubie can assume the caller zeroes <code class="docutils literal notranslate"><span class="pre">x</span></code> before every
 solve. When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie skips evaluating <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">&#64;</span> <span class="pre">x</span></code> for the
-initial residual. Cubie marks this field constructor-only so
-<code class="docutils literal notranslate"><span class="pre">update()</span></code> ignores it while solver hot swaps pass it through
-<code class="docutils literal notranslate"><span class="pre">settings_dict</span></code>.</p></li>
+initial residual. Cubie sets this field only at construction,
+so <code class="docutils literal notranslate"><span class="pre">update()</span></code> ignores it while <code class="docutils literal notranslate"><span class="pre">settings_dict</span></code> preserves it
+when cubie replaces the linear solver.</p></li>
 <li><p><strong>norm_reference</strong> (<em>{&quot;state&quot;</em><em>, </em><em>&quot;base_state&quot;}</em><em>, </em><em>default=&quot;state&quot;</em>) – Device-function argument that cubie passes as the scaling
 reference to the weighted norm. Use <code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code> for direct
 linear solves where the first argument is the model state, or
@@ -499,66 +499,6 @@ buffer.</p></li>
 solver configuration so switching <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code>
 preserves your location settings, while each solver registers only
 the buffers it uses.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.lu_factor_location">
-<span class="sig-name descname"><span class="pre">lu_factor_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.lu_factor_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the direct LU factor buffer.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.norm_reference">
-<span class="sig-name descname"><span class="pre">norm_reference</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.norm_reference" title="Link to this definition"></a></dt>
-<dd><p>Argument passed as the scaling reference to the weighted norm.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.p_location">
-<span class="sig-name descname"><span class="pre">p_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.p_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the BiCGSTAB search direction buffer.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.preconditioned_vec_location">
-<span class="sig-name descname"><span class="pre">preconditioned_vec_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.preconditioned_vec_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the MR/SD preconditioned vector buffer.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.r0_hat_location">
-<span class="sig-name descname"><span class="pre">r0_hat_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.r0_hat_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the BiCGSTAB shadow residual buffer.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.s_hat_location">
-<span class="sig-name descname"><span class="pre">s_hat_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.s_hat_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the BiCGSTAB preconditioned residual buffer.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.temp_location">
-<span class="sig-name descname"><span class="pre">temp_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.temp_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the MR/SD temporary buffer.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.tmp_location">
-<span class="sig-name descname"><span class="pre">tmp_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.tmp_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the BiCGSTAB temporary buffer.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.v_location">
-<span class="sig-name descname"><span class="pre">v_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.v_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the BiCGSTAB operator-product buffer.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.zero_initial_guess">
-<span class="sig-name descname"><span class="pre">zero_initial_guess</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig.zero_initial_guess" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie can assume the caller passes a zero initial guess.</p>
-</dd></dl>
-
 </dd></dl>
 
 <dl class="py class">
@@ -619,18 +559,6 @@ root of machine epsilon for the configured precision.</p></li>
 <dd><p>Return the linear iteration cap.</p>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.operator_apply_fn">
-<span class="sig-name descname"><span class="pre">operator_apply_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.operator_apply_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function applying the linear operator <code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">&#64;</span> <span class="pre">v</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.preconditioner_fn">
-<span class="sig-name descname"><span class="pre">preconditioner_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.preconditioner_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function applying an approximate inverse preconditioner.</p>
-</dd></dl>
-
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.residual_floor">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">residual_floor</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.residual_floor" title="Link to this definition"></a></dt>
@@ -640,7 +568,7 @@ root of machine epsilon for the configured precision.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.residual_reduction">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">residual_reduction</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig.residual_reduction" title="Link to this definition"></a></dt>
-<dd><p>Return the relative stopping factor in solver precision.</p>
+<dd><p>Return the relative stopping factor.</p>
 </dd></dl>
 
 </dd></dl>
@@ -655,12 +583,6 @@ root of machine epsilon for the configured precision.</p></li>
 <dd class="field-odd"><p><strong>linear_solver_fn</strong> (<em>Callable</em>) – Compiled CUDA device function that solves one linear system.</p>
 </dd>
 </dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverCache.linear_solver_fn">
-<span class="sig-name descname"><span class="pre">linear_solver_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverCache.linear_solver_fn" title="Link to this definition"></a></dt>
-<dd><p>Compiled CUDA device function that solves one linear system.</p>
-</dd></dl>
-
 </dd></dl>
 
 </section>

@@ -311,52 +311,54 @@ slope <span class="math notranslate nohighlight">\(k_i\)</span> appears on both 
 cubie rewrites the stage equations as a root-finding problem:</p>
 <div class="math notranslate nohighlight">
 \[G(K) = K - F(K) = 0\]</div>
-<p>where <span class="math notranslate nohighlight">\(K\)</span> collects the stage vectors and <span class="math notranslate nohighlight">\(F\)</span> evaluates the
-right-hand side at the corresponding intermediate states. Cubie then
-searches for the <span class="math notranslate nohighlight">\(K\)</span> that makes the residual <span class="math notranslate nohighlight">\(G(K)\)</span> close to
-zero.</p>
+<p>where <span class="math notranslate nohighlight">\(K\)</span> is the combined vector of stage slopes and <span class="math notranslate nohighlight">\(F(K)\)</span>
+is the right-hand side evaluated at the corresponding intermediate
+states. Cubie then searches for the <span class="math notranslate nohighlight">\(K\)</span> that makes the residual
+<span class="math notranslate nohighlight">\(G(K)\)</span> close to zero.</p>
 </section>
 <section id="newton-iteration">
 <h2>Newton Iteration<a class="headerlink" href="#newton-iteration" title="Link to this heading"></a></h2>
-<p>Newton’s method turns a nonlinear root-finding problem into a short
-sequence of linear equations. Starting from an initial guess
+<p>With Newton’s method, cubie turns a nonlinear root-finding problem into
+a short sequence of linear equations. Starting from an initial guess
 <span class="math notranslate nohighlight">\(K^{(0)}\)</span> (which cubie extrapolates from the previous step when
-the method supports stage prediction), cubie linearises <span class="math notranslate nohighlight">\(G\)</span> around
-the current guess, solves for a correction <span class="math notranslate nohighlight">\(\Delta K\)</span>, and adds
-that correction to the guess:</p>
+available), cubie linearises <span class="math notranslate nohighlight">\(G\)</span> around the current guess, solves
+for a correction <span class="math notranslate nohighlight">\(\Delta K\)</span>, and adds that correction to the
+guess:</p>
 <div class="math notranslate nohighlight">
 \[M\, \Delta K = -G(K^{(m)}), \qquad K^{(m+1)} = K^{(m)} + \Delta K\]</div>
-<p>Here <span class="math notranslate nohighlight">\(M \approx \partial G / \partial K\)</span> combines the Jacobian of
-<span class="math notranslate nohighlight">\(f\)</span> with the step size and the method’s tableau coefficients.</p>
+<p>Here <span class="math notranslate nohighlight">\(M \approx \partial G / \partial K\)</span> is built from the
+Jacobian of <span class="math notranslate nohighlight">\(f\)</span>, the step size, and the method’s tableau
+coefficients.</p>
 <p>On most DIRK and FIRK methods, cubie uses <em>inexact</em> (simplified) Newton
 by default (<code class="docutils literal notranslate"><span class="pre">inexact_newton=True</span></code>), evaluating the Jacobian once at
-the start of the step and reusing the same linear operator across every
-Newton iteration. When your equations are strongly nonlinear and a
-frozen Jacobian converges slowly, you can set <code class="docutils literal notranslate"><span class="pre">inexact_newton=False</span></code>
-so cubie updates the Jacobian on every iteration.</p>
+the start of the step and reusing the same matrix across every Newton
+iteration. When your equations are strongly nonlinear and cubie
+converges slowly with a frozen Jacobian, you can set
+<code class="docutils literal notranslate"><span class="pre">inexact_newton=False</span></code> so cubie updates the Jacobian on every
+iteration.</p>
 <p>After each update, cubie checks how quickly the corrections are
 shrinking relative to your <code class="docutils literal notranslate"><span class="pre">newton_atol</span></code> and <code class="docutils literal notranslate"><span class="pre">newton_rtol</span></code>
-tolerances. If the updates stop shrinking, diverge, or reach
-<code class="docutils literal notranslate"><span class="pre">newton_max_iters</span></code> without converging, cubie rejects the step. Under
-an adaptive step controller, cubie retries the step with a smaller step
-size <span class="math notranslate nohighlight">\(h\)</span>.</p>
+tolerances. If cubie sees the updates stop shrinking or diverge, or
+reaches <code class="docutils literal notranslate"><span class="pre">newton_max_iters</span></code> without converging, cubie rejects the step.
+Under an adaptive step controller, cubie retries the step with a smaller
+step size <span class="math notranslate nohighlight">\(h\)</span>.</p>
 </section>
 <section id="linear-solvers">
 <h2>Linear Solvers<a class="headerlink" href="#linear-solvers" title="Link to this heading"></a></h2>
-<p>Every Newton update—and every stage of a Rosenbrock-W method—requires
-cubie to solve a linear system <span class="math notranslate nohighlight">\(M \Delta K = r\)</span>. For an
-<span class="math notranslate nohighlight">\(s\)</span>-stage coupled method on an <span class="math notranslate nohighlight">\(n\)</span>-state system, this linear
-system has <span class="math notranslate nohighlight">\(s \times n\)</span> unknowns. Storing a dense matrix per
-trajectory across thousands of parallel GPU runs would exhaust device
-memory quickly.</p>
+<p>On every Newton update—and on every stage of a Rosenbrock-W
+method—cubie solves a linear system <span class="math notranslate nohighlight">\(M \Delta K = r\)</span> of
+<span class="math notranslate nohighlight">\(s \times n\)</span> unknowns for an <span class="math notranslate nohighlight">\(s\)</span>-stage coupled method on an
+<span class="math notranslate nohighlight">\(n\)</span>-state system. If cubie stored a dense <span class="math notranslate nohighlight">\(M\)</span> per trajectory
+across thousands of parallel GPU runs, you would quickly run out of GPU
+memory.</p>
 <p>Cubie avoids dense matrices by giving you two kinds of linear solver,
 chosen with <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code> (see
 <a class="reference internal" href="../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>):</p>
 <dl>
-<dt><strong>Direct sparse LU (``”lu”``)</strong></dt><dd><p>Cubie inspects the sparsity pattern of your equations at code
-generation time and compiles a sparse LU factorisation tailored to
-that pattern. Cubie solves each linear system directly without
-iterating. When you combine <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">inexact_newton=True</span></code> and
+<dt><strong>Direct sparse LU (``”lu”``)</strong></dt><dd><p>When cubie compiles your equations, it inspects their sparsity
+pattern and builds a sparse LU factorisation tailored to that
+pattern. Cubie solves each linear system directly without iterating.
+When you combine <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">inexact_newton=True</span></code> and
 <code class="docutils literal notranslate"><span class="pre">prefactored=True</span></code>, cubie factorises the frozen matrix once per
 step and reuses those factors across every Newton update. Direct LU
 is cubie’s default for every DAE and for most DIRK, FIRK, and
@@ -366,7 +368,9 @@ defaults), and is usually the most reliable choice for stiff
 systems.</p>
 </dd>
 <dt><strong>Matrix-free iterative solvers (``”minimal_residual”``, ``”steepest_descent”``, ``”bicgstab”``)</strong></dt><dd><p>Instead of storing <span class="math notranslate nohighlight">\(M\)</span>, cubie evaluates only the action of
-<span class="math notranslate nohighlight">\(M\)</span> on a vector:</p>
+<span class="math notranslate nohighlight">\(M\)</span> on a vector <span class="math notranslate nohighlight">\(v\)</span>—applying the Jacobian <span class="math notranslate nohighlight">\(J\)</span> to
+each stage vector and combining the stages with the tableau weights
+<span class="math notranslate nohighlight">\(A\)</span>:</p>
 <div class="math notranslate nohighlight">
 \[v \mapsto M\, v = v - h\, (A \otimes I)\, (I \otimes J)\, v\]</div>
 <p>Cubie generates the Jacobian–vector product <span class="math notranslate nohighlight">\(J\, v\)</span>
@@ -380,25 +384,24 @@ iterative solver on non-symmetric or stiffer linear systems.</p>
 below <code class="docutils literal notranslate"><span class="pre">krylov_residual_floor</span> <span class="pre">+</span> <span class="pre">krylov_residual_reduction</span> <span class="pre">*</span> <span class="pre">||b||</span></code>,
 where <code class="docutils literal notranslate"><span class="pre">||b||</span></code> is the scaled norm of the initial right-hand side.
 With that relative term, cubie avoids solving early Newton updates
-more tightly than the outer Newton iteration needs.</p>
+more tightly than cubie needs for the outer Newton iteration.</p>
 </dd>
 </dl>
 <section id="preconditioning">
 <h3>Preconditioning<a class="headerlink" href="#preconditioning" title="Link to this heading"></a></h3>
-<p>An iterative linear solver can take many iterations when a system is
-stiff or when its variables span wide scales. With a preconditioner, you
-ask cubie to solve an easier equivalent system
-<span class="math notranslate nohighlight">\(P^{-1} M x = P^{-1} b\)</span>, where <span class="math notranslate nohighlight">\(P\)</span> approximates <span class="math notranslate nohighlight">\(M\)</span>
-and cubie can apply <span class="math notranslate nohighlight">\(P^{-1}\)</span> cheaply.</p>
+<p>Cubie can take many linear iterations when a system is stiff or when its
+variables span wide scales. With a preconditioner, you ask cubie to
+solve an easier equivalent system <span class="math notranslate nohighlight">\(P^{-1} M x = P^{-1} b\)</span>, where
+<span class="math notranslate nohighlight">\(P\)</span> approximates <span class="math notranslate nohighlight">\(M\)</span> and cubie can apply <span class="math notranslate nohighlight">\(P^{-1}\)</span>
+cheaply.</p>
 <p>Cubie builds <span class="math notranslate nohighlight">\(P^{-1}\)</span> without factorising a matrix by splitting
 <span class="math notranslate nohighlight">\(M = D - N\)</span> and truncating a power series:</p>
 <div class="math notranslate nohighlight">
 \[P^{-1} \approx \left(I + G + G^2 + \cdots + G^k\right) D^{-1},
 \qquad G = D^{-1} N\]</div>
-<p>Each term in the series needs only a vector product, so cubie applies
-the preconditioner using the same matrix-free machinery. You select the
-splitting with <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> and the truncation order
-<span class="math notranslate nohighlight">\(k\)</span> with <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code>:</p>
+<p>To apply each term in the series, cubie computes one matrix-free vector
+product. You select the splitting with <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> and the
+truncation order <span class="math notranslate nohighlight">\(k\)</span> with <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code>:</p>
 <ul class="simple">
 <li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> (the default), cubie sets <span class="math notranslate nohighlight">\(D\)</span> to the diagonal
 of <span class="math notranslate nohighlight">\(M\)</span>. At <code class="docutils literal notranslate"><span class="pre">preconditioner_order=0</span></code>, cubie performs a plain
@@ -408,17 +411,18 @@ off-diagonal coupling. On coupled FIRK methods, cubie supports only
 <code class="docutils literal notranslate"><span class="pre">preconditioner_order=0</span></code> with <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>. Because cubie keeps the
 mass matrix in <span class="math notranslate nohighlight">\(D\)</span>, you can use <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> on DAEs as well as
 ODEs.</p></li>
-<li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, cubie sets <span class="math notranslate nohighlight">\(D = \beta I\)</span> and places the
-entire scaled Jacobian in <span class="math notranslate nohighlight">\(N\)</span>, so you need
-<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> of at least <code class="docutils literal notranslate"><span class="pre">1</span></code>. Cubie rejects
-<code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> on DAEs.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, cubie sets <span class="math notranslate nohighlight">\(D = I\)</span> and places the entire
+scaled Jacobian in <span class="math notranslate nohighlight">\(N\)</span>, so you need <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> of
+at least <code class="docutils literal notranslate"><span class="pre">1</span></code>. Cubie rejects <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> on DAEs.</p></li>
 <li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>, cubie skips preconditioning altogether, which is
 often fastest on non-stiff or weakly coupled problems.</p></li>
 </ul>
-<p>Because <span class="math notranslate nohighlight">\(P^{-1} M = I - G^{k+1}\)</span>, increasing
-<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> helps only when the splitting converges
-(<span class="math notranslate nohighlight">\(\rho(G) &lt; 1\)</span>). If your system has strong off-diagonal coupling,
-keep <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> low or switch to
+<p>Because <span class="math notranslate nohighlight">\(P^{-1} M = I - G^{k+1}\)</span>, you gain accuracy from a higher
+<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> only when powers of <span class="math notranslate nohighlight">\(G\)</span> shrink
+(<span class="math notranslate nohighlight">\(\rho(G) &lt; 1\)</span>)—meaning weak off-diagonal coupling for
+<code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, or a small scaled Jacobian overall for <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>. If
+your system is strongly coupled or very stiff, keep
+<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> low or switch to
 <code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code>.</p>
 </section>
 </section>

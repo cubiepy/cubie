@@ -397,25 +397,13 @@ invalidates the solver cache.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
-<li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Length of the solver vector (must be at least <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
+<li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the solver vector (must be at least <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
 <li><p><strong>norm_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Compiled norm device function for convergence checks. When the
 norm factory rebuilds, cubie updates this field and invalidates
 the solver cache.</p></li>
 </ul>
 </dd>
 </dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolverConfig.norm_fn">
-<span class="sig-name descname"><span class="pre">norm_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolverConfig.norm_fn" title="Link to this definition"></a></dt>
-<dd><p>Compiled norm device function for convergence checks.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolverConfig.solver_width">
-<span class="sig-name descname"><span class="pre">solver_width</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolverConfig.solver_width" title="Link to this definition"></a></dt>
-<dd><p>Length of the solver vector (must be at least <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p>
-</dd></dl>
-
 </dd></dl>
 
 </section>

@@ -309,17 +309,6 @@
 <span class="sd">    Holds device-array handles to the solve's output buffers plus the</span>
 <span class="sd">    CUDA stream the solve ran on, without copying data to the host.</span>
 
-<span class="sd">Ownership</span>
-<span class="sd">---------</span>
-<span class="sd">A :class:`SolveResult` holds the arrays the solve wrote its outputs</span>
-<span class="sd">into, without copying them. Keep the result object alive for as long</span>
-<span class="sd">as you need its data: once it is garbage collected, cubie writes the</span>
-<span class="sd">next solve's outputs into the same arrays, so arrays you extract from</span>
-<span class="sd">a result are valid only while the result lives. Cubie keeps results</span>
-<span class="sd">too large for RAM in files on disk and deletes those files on</span>
-<span class="sd">:meth:`SolveResult.close`, on context-manager exit, or at garbage</span>
-<span class="sd">collection.</span>
-
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.batchsolving.solver.Solver`</span>
@@ -374,7 +363,7 @@
 <span class="p">)</span>
 
 
-<span class="c1">#: Correction types ordered from least to most robust.</span>
+<span class="c1"># Correction types ordered from least to most robust.</span>
 <span class="n">_CORRECTION_ROBUSTNESS</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"steepest_descent"</span><span class="p">,</span>
     <span class="s2">"minimal_residual"</span><span class="p">,</span>
@@ -532,20 +521,15 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SolveResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Hold the output arrays of one solve and derive views on demand.</span>
 
-<span class="sd">    ``state`` (with its time column when time is saved),</span>
-<span class="sd">    ``observables``, the summary arrays, ``status_codes``, and</span>
-<span class="sd">    ``iteration_counters`` are the arrays the solve wrote its outputs</span>
-<span class="sd">    into; cubie hands them to the result without copying. Cubie</span>
-<span class="sd">    builds combined representations (:attr:`time_domain_array`,</span>
+<span class="sd">    In a :class:`SolveResult`, cubie stores ``state`` (with its time</span>
+<span class="sd">    column when time is saved), ``observables``, the summary arrays,</span>
+<span class="sd">    ``status_codes``, and ``iteration_counters``. Cubie builds combined</span>
+<span class="sd">    representations (:attr:`time_domain_array`,</span>
 <span class="sd">    :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,</span>
 <span class="sd">    :attr:`as_pandas`, :attr:`as_numpy_per_summary`) lazily on first</span>
-<span class="sd">    access.</span>
-
-<span class="sd">    Keep the result object alive while you need its data: once it is</span>
-<span class="sd">    garbage collected, cubie writes the next solve's outputs into the</span>
-<span class="sd">    same arrays, so arrays you extract from a dead result are not safe</span>
-<span class="sd">    to read. Cubie keeps results too large for RAM in files on disk and</span>
-<span class="sd">    deletes those files on :meth:`close`, context exit, or collection.</span>
+<span class="sd">    access. When outputs are too large for RAM, cubie stores them in</span>
+<span class="sd">    disk files and deletes those files when you call :meth:`close` or</span>
+<span class="sd">    exit a ``with`` block.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -682,12 +666,6 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SolveResult"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a :class:`SolveResult` from the solver's last solve.</span>
 
-<span class="sd">        Cubie hands the arrays the solve wrote its outputs into to the</span>
-<span class="sd">        result without copying. While you keep the result, the next</span>
-<span class="sd">        solve writes into new arrays; once the result is garbage</span>
-<span class="sd">        collected, cubie writes the next solve's outputs into the same</span>
-<span class="sd">        arrays.</span>
-
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver</span>
@@ -701,7 +679,7 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SolveResult</span>
-<span class="sd">            Result owning the solve's host buffers.</span>
+<span class="sd">            Result holding the solve's output arrays.</span>
 <span class="sd">        """</span>
         <span class="n">outputs</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">output_arrays</span>
         <span class="c1"># Buffers loaned to an already-collected result come back to</span>
@@ -916,7 +894,7 @@
 <div class="viewcode-block" id="SolveResult.close">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.close">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Release spill files owned by this result and drop its data."""</span>
+<span class="w">        </span><span class="sd">"""Delete disk files backing this result and drop its arrays."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_closed</span><span class="p">:</span>
             <span class="k">return</span>
         <span class="n">arrays</span> <span class="o">=</span> <span class="p">(</span>
@@ -947,7 +925,7 @@
         <span class="k">return</span> <span class="bp">self</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc</span><span class="p">,</span> <span class="n">traceback</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Release spill files on context exit."""</span>
+<span class="w">        </span><span class="sd">"""Delete disk files backing this result on context exit."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
     <span class="nd">@property</span>
@@ -957,9 +935,10 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict</span>
-<span class="sd">            ``time_domain`` and ``summaries`` DataFrames, and a</span>
-<span class="sd">            ``fixed_parameter_values`` Series of the values for each</span>
-<span class="sd">            fixed parameter used in the solve.</span>
+<span class="sd">            ``time_domain`` and ``summaries`` DataFrames (empty when</span>
+<span class="sd">            that output is inactive), and a ``fixed_parameter_values``</span>
+<span class="sd">            Series of the values for each fixed parameter used in the</span>
+<span class="sd">            solve.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1012,9 +991,10 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">summaries_array</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">summaries_legend</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
         <span class="p">)</span>
 
-        <span class="c1"># We set the index after concat because pandas raises when it</span>
+        <span class="c1"># Set the index after concat because pandas raises when it</span>
         <span class="c1"># aligns frames on duplicated float32 times. Every run saves at</span>
-        <span class="c1"># the same times, so we index the frame by the first run's.</span>
+        <span class="c1"># the same times, so cubie indexes the frame with the first</span>
+        <span class="c1"># run's times.</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">time</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">time_domain_df</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
             <span class="n">time_domain_df</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">np_array</span><span class="p">(</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">subok</span><span class="o">=</span><span class="kc">False</span>
@@ -1035,11 +1015,12 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        dict[str, Optional[NDArray]]</span>
-<span class="sd">            Dictionary containing copies of time, time_domain_array,</span>
-<span class="sd">            summaries_array, time_domain_legend, summaries_legend,</span>
-<span class="sd">            parameter_legend, fixed_parameter_values and</span>
-<span class="sd">            iteration_counters.</span>
+<span class="sd">        dict[str, Any]</span>
+<span class="sd">            Dictionary containing copies of ``time``,</span>
+<span class="sd">            ``time_domain_array``, ``summaries_array``,</span>
+<span class="sd">            ``time_domain_legend``, ``summaries_legend``,</span>
+<span class="sd">            ``parameter_legend``, ``fixed_parameter_values``, and</span>
+<span class="sd">            ``iteration_counters``.</span>
 <span class="sd">        """</span>
         <span class="n">counters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">iteration_counters</span>
         <span class="k">return</span> <span class="p">{</span>
@@ -1072,9 +1053,12 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        dict[str, Optional[NDArray]]</span>
-<span class="sd">            Dictionary containing time, time_domain_array, time_domain_legend,</span>
-<span class="sd">            iteration counters, and individual summary arrays.</span>
+<span class="sd">        dict[str, Any]</span>
+<span class="sd">            Dictionary containing ``time``, ``time_domain_array``,</span>
+<span class="sd">            ``time_domain_legend``, ``iteration_counters``, individual</span>
+<span class="sd">            summary arrays, and ``summary_legend`` (mapping each</span>
+<span class="sd">            summarised variable index to its label with units when</span>
+<span class="sd">            summaries are active).</span>
 <span class="sd">        """</span>
         <span class="n">counters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">iteration_counters</span>
         <span class="n">arrays</span> <span class="o">=</span> <span class="p">{</span>
