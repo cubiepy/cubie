@@ -17,8 +17,9 @@ Published Objects
 """
 
 import logging
-import multiprocessing
 import pickle
+import subprocess
+import sys
 from math import ceil, isfinite
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from warnings import warn
@@ -407,6 +408,7 @@ class ComparisonRunner:
         self._record = {}
         self._touched = set()
         self._rejected = {}
+        self._workers_load_system = True
         self._resident_blocks = solver.kernel.resident_blocks
         self._verbosity = default_timelogger.verbosity
         self._inits = None
@@ -541,37 +543,102 @@ class ComparisonRunner:
             compile_seconds = default_timelogger.get_event_duration(
                 "compile_cuda_kernel"
             )
-        if missing and worth_parallelising(
-            compile_seconds, len(missing), self._max_parallel
+        if (
+            missing
+            and self._workers_load_system
+            and worth_parallelising(
+                compile_seconds, len(missing), self._max_parallel
+            )
         ):
-            self._compile_in_pool(missing)
-        else:
-            for candidate in missing:
-                self.select(candidate)
-                solver.kernel.compile()
+            missing = self._compile_in_workers(missing)
+        for candidate in missing:
+            self.select(candidate)
+            solver.kernel.compile()
         return [
             candidate
             for candidate in candidates
             if _settings_key(candidate.settings) not in self._rejected
         ]
 
-    def _compile_in_pool(self, candidates: Sequence[Candidate]) -> None:
-        """Compile ``candidates`` into the kernel cache in spawned workers."""
+    def _compile_in_workers(
+        self, candidates: Sequence[Candidate]
+    ) -> List[Candidate]:
+        """Compile ``candidates`` into the kernel cache in spawned workers.
+
+        Returns
+        -------
+        list of Candidate
+            Candidates that still need compiling in this process. The
+            list is empty unless the workers cannot unpickle the
+            system.
+        """
         # Pickled into spawned workers; the manager holds CUDA state.
         system_bytes = pickle.dumps(self._solver.system)
         cache_root = get_cache_root_override()
-        payloads = [
-            (system_bytes, {**self._record, **candidate.settings}, cache_root)
-            for candidate in candidates
+        workers = min(self._max_parallel, len(candidates))
+        assigned = [candidates[index::workers] for index in range(workers)]
+        # Run ``_compile_worker`` with ``-m``, so that the user's script
+        # is not imported again in each worker.
+        command = [sys.executable, "-m", "cubie.batchsolving._compile_worker"]
+        processes = [
+            subprocess.Popen(
+                command, stdin=subprocess.PIPE, stdout=subprocess.PIPE
+            )
+            for _ in assigned
         ]
-        context = multiprocessing.get_context("spawn")
-        with context.Pool(min(self._max_parallel, len(payloads))) as pool:
-            errors = pool.starmap(_compile_candidate, payloads)
-        for candidate, error in zip(candidates, errors):
-            if error:
-                self._reject(candidate, error)
-            else:
-                self.emit(f"  {candidate.label}: worker compiled")
+        unloaded = []
+        try:
+            # Write to every worker before reading from any. A read
+            # blocks until that worker has finished compiling.
+            for process, group in zip(processes, assigned):
+                settings_list = [
+                    {**self._record, **candidate.settings}
+                    for candidate in group
+                ]
+                message = (
+                    list(sys.path),
+                    system_bytes,
+                    cache_root,
+                    settings_list,
+                )
+                try:
+                    with process.stdin:
+                        pickle.dump(message, process.stdin)
+                except OSError:
+                    # Ignore a failed write to a worker that has
+                    # already exited. Its candidates are rejected in
+                    # the next loop, with its exit code.
+                    pass
+            for process, group in zip(processes, assigned):
+                output = process.stdout.read()
+                code = process.wait()
+                if code != 0:
+                    for candidate in group:
+                        self._reject(
+                            candidate,
+                            f"compile worker exited with code {code}",
+                        )
+                    continue
+                errors = pickle.loads(output)
+                if errors is None:
+                    unloaded.extend(group)
+                    continue
+                for candidate, error in zip(group, errors):
+                    if error:
+                        self._reject(candidate, error)
+                    else:
+                        self.emit(f"  {candidate.label}: worker compiled")
+        finally:
+            for process in processes:
+                process.kill()
+                process.stdout.close()
+                process.wait()
+        if unloaded:
+            self._workers_load_system = False
+            self.emit(
+                "  workers cannot load the system; compiling in this process"
+            )
+        return unloaded
 
     def solve_ms(self, blocksize: Optional[int] = None) -> float:
         """Solve the staged batch once; return its kernel milliseconds."""

@@ -25,6 +25,7 @@ See `CUDAFactory` (root) for build/cache/`update`, config, and attrs conventions
 | `BatchInputHandler.py` | `BatchInputHandler` (plain class) + module-level grid builders (`unique_cartesian_product`, `combinatorial_grid`, `verbatim_grid`, `generate_grid`, `combine_grids`, `extend_grid_to_array`). Converts user dicts/arrays into `(variable, run)` 2D arrays; assembled grids are planned compactly, then written straight into a buffer chosen by the kernel's registered host backing policy (pinned within the cumulative budget, memmap past the spill threshold), so no full-size intermediate coexists with the result. A right-sized correct-precision user array passes through untouched. |
 | `SystemInterface.py` | `SystemInterface` — a live view onto the bound system's variable sets; resolves labels↔indices, and `merge_variable_labels_and_idxs` merges `save_variables`/`summarise_variables` labels + index kwargs into final index arrays. |
 | `comparison.py` | `ComparisonRunner(solver, inits, params, duration, settling_time, t0)`: the candidate-timing runner `calibrate` and `optimize` share. Stages the batch on the device once, switches the solver itself between `Candidate`s through `Solver.update` (plus block size and residency) and times each with kernel launches on the staged arrays. `compile(candidates)` returns the accepted candidates (a rejected one keeps its error, no time); `time(candidates)` runs the fixed protocol and returns `CandidateTiming`s; `warm()`, `size_batch(candidates, waves)` and `fit_batch(measured, target_ms, grow, shrink)` are the shared warm-up and batch sizing; `rank_timings` ranks by success tier then time; `close` restores the configuration at `open`. |
+| `_compile_worker.py` | Entry point of a compile worker process, run as `python -m cubie.batchsolving._compile_worker`. `main` reads a pickled `(sys.path, system_bytes, cache_root, settings_list)` tuple from standard input, calls `compile_candidates`, and writes a pickled list of one error message per candidate to standard output, or `None` when it cannot unpickle the system. |
 | `calibration.py` | `Solver.calibrate` backend: `run_calibration` races `CandidateSpec`s (`algorithm` plus settings) in stages through a `ComparisonRunner` and returns a `CalibrationResult` (winner, ranking, per-candidate `CandidateResult`). Each stage's winner is the top of `rank_timings`; a configuration timed once is recalled by later stages. Sizes the batch at the given duration. |
 | `optimize.py` | `Solver.optimize` backend: `run_optimization` times the solver's `optimisation_candidates(force)` at `launch_candidates(kernel, runs=)` through a `ComparisonRunner` and applies the best `LaunchResult` through `apply_launch`. Ramps the duration toward `target_ms` before sizing the batch. |
 | `solveresult.py` | `SolveSpec` (attrs config snapshot); `SolveResult` — owns the solve's host buffers via `OutputArrays.loan_host_arrays` (zero copy), applies NaN-on-error masking in place, holds the solve's `stream`, and derives `time`/`time_domain_array`/`summaries_array` plus `as_numpy`/`as_numpy_per_summary`/`as_pandas` lazily; `DeviceSolveResult` — device-array handles to the solve's output buffers plus the kernel's stream, returned by `Solver.solve(on_device=True)` with no D2H copy. Both are pure data containers: no stream or memory operations happen in this module. |
@@ -201,6 +202,14 @@ a swept or fixed parameter can change which driver derivatives the reduced equat
   `comparison.py`; both entry points take `auto_size`, `waves` and `target_ms` only.
 - A candidate the package rejects drops with its error message and no time.
 - `run_optimization(compile_only=True)` compiles the candidate kernels and runs nothing.
+- `ComparisonRunner.compile` compiles the first uncached candidate in the calling
+  process. When `worth_parallelising` returns `True`, it divides the remaining candidates
+  among up to `max_parallel` worker processes, each started with
+  `python -m cubie.batchsolving._compile_worker`. A worker started this way does not
+  import the user's script, so the script runs once and needs no
+  `if __name__ == "__main__":` guard. A worker cannot unpickle a system that uses a
+  function defined in the user's script; `compile` then compiles the candidates in the
+  calling process. `compile` rejects the candidates of a worker that exits with an error.
 
 ## Dependencies
 ### Internal
