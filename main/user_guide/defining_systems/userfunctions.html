@@ -127,7 +127,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/symbolic.html">Symbolic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/integrators/index.html">Integrators</a><ul>
@@ -288,21 +294,23 @@
              
   <section id="user-functions-and-derivatives">
 <h1>User functions and derivatives<a class="headerlink" href="#user-functions-and-derivatives" title="Link to this heading"></a></h1>
-<p>You can call your own functions inside your equations. Pass them as
-<code class="docutils literal notranslate"><span class="pre">user_functions</span></code> when you build the system, as a dict that maps the name
-you call in the equations to your function. You can do this in both
-Python-function and equation-string systems. If your function has the same name as
-one of the maths functions cubie knows, such as <code class="docutils literal notranslate"><span class="pre">exp</span></code>, cubie uses yours.</p>
-<p>You can give cubie a plain Python function or a CUDA device function.</p>
+<p>You can call your own functions inside your equations. When you build a
+system, pass a <code class="docutils literal notranslate"><span class="pre">user_functions</span></code> dict whose keys are the names you call
+in your equations and whose values are your functions. You can do this
+with both Python-function and equation-string systems. If you give one
+of your functions the same name as a built-in maths function such as
+<code class="docutils literal notranslate"><span class="pre">exp</span></code>, cubie uses yours.</p>
+<p>You can pass either a plain Python function or a CUDA device function.</p>
 <section id="python-functions">
 <h2>Python functions<a class="headerlink" href="#python-functions" title="Link to this heading"></a></h2>
-<p>cubie calls a plain Python function with symbols instead of numbers, and
-writes the expression it returns into your equations. Because cubie inlines
-the contents of your function into the ODE system, functions you provide in
-this form must follow the same rules as when you define a system. If your
-function branches on its argument or does something otherwise unsupported,
-you can still use it if you provide it as a device function; see
-<a class="reference internal" href="#device-functions"><span class="std std-ref">CUDA device functions</span></a>.</p>
+<p>When you pass a plain Python function, cubie calls it once with symbolic
+inputs and substitutes the resulting expression directly into your
+equations. Because cubie turns that expression into GPU code alongside
+the rest of your system, write the function using the same arithmetic
+and maths operations that cubie accepts when you define a system (see
+<a class="reference internal" href="systems.html"><span class="doc">Creating a “System” of Differential Equations</span></a>). If you need control flow such as <code class="docutils literal notranslate"><span class="pre">if</span></code> branches on the
+argument values, write a CUDA device function instead (see
+<a class="reference internal" href="#device-functions"><span class="std std-ref">CUDA device functions</span></a>).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
 
@@ -324,15 +332,15 @@ you can still use it if you provide it as a device function; see
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Because cubie writes <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">**</span> <span class="pre">2</span></code> straight into the equations, it can
+<p>Because cubie writes <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">**</span> <span class="pre">2</span></code> straight into the equations, cubie can
 differentiate it for an implicit algorithm such as <code class="docutils literal notranslate"><span class="pre">backwards_euler</span></code>
 without any help from you.</p>
 </section>
 <section id="cuda-device-functions">
 <span id="device-functions"></span><h2>CUDA device functions<a class="headerlink" href="#cuda-device-functions" title="Link to this heading"></a></h2>
 <p>Write a CUDA device function with <code class="docutils literal notranslate"><span class="pre">&#64;cuda.jit(device=True)</span></code>, importing
-<code class="docutils literal notranslate"><span class="pre">cuda</span></code> from <code class="docutils literal notranslate"><span class="pre">numba_cuda_mlir</span></code>, the CUDA backend that pip installs with
-cubie. cubie calls your device function directly from the GPU code.</p>
+<code class="docutils literal notranslate"><span class="pre">cuda</span></code> from <code class="docutils literal notranslate"><span class="pre">numba_cuda_mlir</span></code>, the CUDA backend that pip installs
+with cubie. Cubie calls your device function directly from the GPU code.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
@@ -358,23 +366,23 @@ cubie. cubie calls your device function directly from the GPU code.</p>
 </section>
 <section id="function-derivatives">
 <h2>Function derivatives<a class="headerlink" href="#function-derivatives" title="Link to this heading"></a></h2>
-<p>If you pass a device function, you will also need to provide a function
-that evaluates its derivative if you want to use an implicit algorithm. If
-you’re solving a DAE, you might need to provide a function for each
-higher-order derivative required after tearing. If you leave one out,
-cubie raises an error and names the orders you need.</p>
-<p>Pass the derivatives as <code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code>, a dict keyed by the
-same names as <code class="docutils literal notranslate"><span class="pre">user_functions</span></code>:</p>
+<p>When you pass a device function and solve with an implicit algorithm,
+you also need to provide a derivative function for it. If you are
+solving a DAE, you might also need higher-order derivatives if cubie
+differentiates your algebraic constraints to solve a higher-index DAE.
+If you leave out a derivative cubie needs, cubie raises an error and
+names the orders you must provide.</p>
+<p>Pass your derivatives in <code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code>, using the same
+keys as <code class="docutils literal notranslate"><span class="pre">user_functions</span></code>:</p>
 <ul class="simple">
-<li><p>Write each derivative as a CUDA device function too. Give the first
-derivative your function’s arguments followed by the 0-based index of
-the argument to differentiate by.</p></li>
-<li><p>For higher orders, pass a list of functions, lowest order first. Give
-the order-<code class="docutils literal notranslate"><span class="pre">n</span></code> derivative your function’s arguments followed by <code class="docutils literal notranslate"><span class="pre">n</span></code>
-argument indices.</p></li>
-<li><p>Give each derivative function its own name, different from every user
-function’s name, because cubie finds it by its <code class="docutils literal notranslate"><span class="pre">__name__</span></code> in the code
-it generates.</p></li>
+<li><p>Write each derivative as a CUDA device function too. Write the first
+derivative to accept your function’s arguments followed by the 0-based
+index of the argument with respect to which cubie differentiates.</p></li>
+<li><p>For higher orders, pass a list of functions, lowest order first. Write
+each order-<code class="docutils literal notranslate"><span class="pre">n</span></code> derivative to accept your function’s arguments
+followed by <code class="docutils literal notranslate"><span class="pre">n</span></code> argument indices.</p></li>
+<li><p>Give each derivative function its own Python name, different from
+every user function and every other derivative.</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
@@ -404,8 +412,9 @@ it generates.</p></li>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>cubie doesn’t use derivatives with explicit algorithms such as <code class="docutils literal notranslate"><span class="pre">ode45</span></code>,
-so you only need <code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code> with an implicit algorithm.</p>
+<p>For plain ODEs, cubie doesn’t need derivatives with explicit algorithms
+such as <code class="docutils literal notranslate"><span class="pre">ode45</span></code>, so you only need <code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code> when
+you solve with an implicit algorithm or solve a DAE.</p>
 </section>
 </section>
 
