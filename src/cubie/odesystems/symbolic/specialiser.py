@@ -1,24 +1,27 @@
-"""Assemble a parsed system for the parameters a batch compiles.
+"""Specialise a parsed symbolic system for swept and fixed parameters.
 
 Published Classes
 -----------------
 :class:`SpecialiserConfig`
-    Compile settings of a :class:`SystemSpecialiser`: the parameters as
-    the batch compiles them.
+    Compile settings for a :class:`SystemSpecialiser`.
 
 :class:`SystemSpecialiser`
-    Child factory of a
-    :class:`~cubie.odesystems.symbolic.symbolicODE.SymbolicODE` whose
-    build assembles the parsed system for its compiled parameters.
+    Child factory of :class:`~cubie.odesystems.SymbolicODE` that cubie
+    uses to fold fixed parameter values and simplify a parsed system.
 
     >>> from cubie.odesystems.symbolic.parsing import parse_system
+    >>> from cubie.odesystems.symbolic.specialiser import (
+    ...     SystemSpecialiser,
+    ... )
     >>> from cubie.odesystems.variables import ParameterSet
     >>> parsed = parse_system(
-    ...     dxdt=["dx = -k * x + c"], states={"x": 1.0},
+    ...     dxdt=["dx = -k * x + c"],
+    ...     states={"x": 1.0},
     ...     parameters={"k": 0.5, "c": 1.0},
     ... )
     >>> specialiser = SystemSpecialiser(
-    ...     parsed, ParameterSet.build(parsed.declared_parameters, ["k"])
+    ...     parsed,
+    ...     ParameterSet.build(parsed.declared_parameters, ["k"]),
     ... )
     >>> specialiser.layout.swept_names
     ('k',)
@@ -28,9 +31,9 @@ Published Classes
 See Also
 --------
 :class:`~cubie.odesystems.symbolic.parsing.parsed_system.ParsedSystem`
-    The system with every parameter left as a symbol.
+    Parsed system with every parameter kept as a symbol.
 :class:`~cubie.odesystems.symbolic.parsing.assemble.SpecialisedSystem`
-    The cache this factory builds.
+    Specialised system built and cached by :class:`SystemSpecialiser`.
 """
 
 from typing import Any, Callable, Dict, Tuple
@@ -48,12 +51,13 @@ from cubie.odesystems.variables import ParameterSet
 
 @frozen
 class SpecialiserConfig(_CubieConfigBase):
-    """Compile settings of a :class:`SystemSpecialiser`.
+    """Compile settings for a :class:`SystemSpecialiser`.
 
     Parameters
     ----------
     compiled_parameters
-        Every parameter, swept or fixed at the value to compile in.
+        Every declared parameter, marked either as swept or as fixed at
+        the value cubie compiles into the GPU code.
     """
 
     compiled_parameters: ParameterSet = field(
@@ -62,14 +66,20 @@ class SpecialiserConfig(_CubieConfigBase):
 
 
 class SystemSpecialiser(CUDAFactory):
-    """Assemble a parsed system for the parameters a batch compiles.
+    """Assemble a parsed system for the parameters you sweep or fix.
+
+    Cubie attaches one :class:`SystemSpecialiser` to each
+    :class:`~cubie.odesystems.SymbolicODE` so that when you change
+    swept parameters or fixed parameter values, cubie re-specialises
+    the parsed system without re-parsing it.
 
     Parameters
     ----------
     parsed_system
-        The system with every parameter left as a symbol.
+        Parsed system with every parameter left as a symbol.
     compiled_parameters
-        Every parameter, swept or fixed at the value to compile in.
+        Every declared parameter, marked either as swept or as fixed at
+        the value cubie compiles into the GPU code.
     """
 
     def __init__(
@@ -77,6 +87,16 @@ class SystemSpecialiser(CUDAFactory):
         parsed_system: ParsedSystem,
         compiled_parameters: ParameterSet,
     ) -> None:
+        """Initialise the specialiser for a parsed system and batch.
+
+        Parameters
+        ----------
+        parsed_system
+            Parsed system with every parameter left as a symbol.
+        compiled_parameters
+            Every declared parameter, marked either as swept or as
+            fixed at the value cubie compiles into the GPU code.
+        """
         super().__init__()
         self._parsed_system = parsed_system
         self.setup_compile_settings(
@@ -84,12 +104,13 @@ class SystemSpecialiser(CUDAFactory):
         )
 
     def build(self) -> SpecialisedSystem:
-        """Fold the fixed values in and structurally simplify the system.
+        """Fold fixed parameter values and simplify the parsed system.
 
         Returns
         -------
         SpecialisedSystem
-            The layout, equations, callables and source hash.
+            Specialised layout, equations, user callables, source hash
+            and mass matrix.
         """
         return self._parsed_system.assemble(
             self.compile_settings.compiled_parameters
@@ -97,45 +118,45 @@ class SystemSpecialiser(CUDAFactory):
 
     @property
     def compiled_parameters(self) -> ParameterSet:
-        """Every parameter as the batch compiles it."""
+        """Swept and fixed parameters compiled into this build."""
         return self.compile_settings.compiled_parameters
 
     @property
     def swept_parameters(self) -> Tuple[str, ...]:
-        """Names of the parameters array's rows, in order."""
+        """Names of the swept parameters in device-array order."""
         return self.compiled_parameters.swept
 
     @property
     def fixed_parameter_values(self) -> Dict[str, float]:
-        """The value compiled in for every parameter that is not swept."""
+        """Values cubie compiles in for fixed parameters."""
         return self.compiled_parameters.fixed
 
     @property
     def layout(self) -> SystemLayout:
-        """The variables in each device buffer, in buffer order."""
+        """Variable order for each device array in the build."""
         return self.get_cached_output("layout")
 
     @property
     def equations(self) -> Any:
-        """The equations with every fixed value folded in."""
+        """Specialised equations with fixed parameter values folded."""
         return self.get_cached_output("equations")
 
     @property
     def functions(self) -> Dict[str, Callable]:
-        """Every callable the generated code may call, by name."""
+        """User callables cubie injects into generated modules."""
         return self.get_cached_output("functions")
 
     @property
     def fn_hash(self) -> str:
-        """Hash of every value the generated source embeds."""
+        """Hash of the specialised equations, layout and bindings."""
         return self.get_cached_output("fn_hash")
 
     @property
     def sizes(self) -> SystemSizes:
-        """The length of each buffer in the layout."""
+        """Element counts for each buffer in the specialised layout."""
         return self.get_cached_output("sizes")
 
     @property
     def mass(self) -> Any:
-        """The mass matrix, or ``None`` for an ODE."""
+        """Diagonal mass matrix, or ``None`` for a plain ODE."""
         return self.get_cached_output("mass")
