@@ -127,7 +127,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/ode_cache.html">ODECache</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="../index.html">Integrators</a><ul class="current">
@@ -379,32 +385,27 @@ buffer.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.accept_step_location">
 <span class="sig-name descname"><span class="pre">accept_step_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.accept_step_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the step-acceptance flag buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.compile_flags">
 <span class="sig-name descname"><span class="pre">compile_flags</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">OutputCompileFlags</span></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.compile_flags" title="Link to this definition"></a></dt>
-<dd><p>Output flags selecting which arrays cubie writes.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.counters_location">
 <span class="sig-name descname"><span class="pre">counters_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.counters_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the iteration counters buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.drivers_fn">
 <span class="sig-name descname"><span class="pre">drivers_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.drivers_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function that evaluates driver signals at a time.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.drivers_location">
 <span class="sig-name descname"><span class="pre">drivers_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.drivers_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the drivers buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.dt">
@@ -415,116 +416,97 @@ buffer.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.dt_location">
 <span class="sig-name descname"><span class="pre">dt_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.dt_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the step-size buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.error_location">
 <span class="sig-name descname"><span class="pre">error_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.error_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the error buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.initialise_state_fn">
 <span class="sig-name descname"><span class="pre">initialise_state_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.initialise_state_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function that computes consistent DAE states at <code class="docutils literal notranslate"><span class="pre">t0</span></code>.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.is_adaptive">
 <span class="sig-name descname"><span class="pre">is_adaptive</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.is_adaptive" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie runs with an adaptive step controller.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_counters">
 <span class="sig-name descname"><span class="pre">n_counters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_counters" title="Link to this definition"></a></dt>
-<dd><p>Number of iteration counters per save row.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_drivers">
 <span class="sig-name descname"><span class="pre">n_drivers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_drivers" title="Link to this definition"></a></dt>
-<dd><p>Number of driver signals.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_error">
 <span class="sig-name descname"><span class="pre">n_error</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_error" title="Link to this definition"></a></dt>
-<dd><p>Number of error-estimate entries.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_observables">
 <span class="sig-name descname"><span class="pre">n_observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_observables" title="Link to this definition"></a></dt>
-<dd><p>Number of observable variables.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_parameters">
 <span class="sig-name descname"><span class="pre">n_parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_parameters" title="Link to this definition"></a></dt>
-<dd><p>Number of system parameters.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_states">
 <span class="sig-name descname"><span class="pre">n_states</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.n_states" title="Link to this definition"></a></dt>
-<dd><p>Number of state variables.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.observable_summaries_buffer_height">
 <span class="sig-name descname"><span class="pre">observable_summaries_buffer_height</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.observable_summaries_buffer_height" title="Link to this definition"></a></dt>
-<dd><p>Number of elements in the observable summary buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.observable_summary_location">
 <span class="sig-name descname"><span class="pre">observable_summary_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.observable_summary_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the observable summary buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.observables_fn">
 <span class="sig-name descname"><span class="pre">observables_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.observables_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function that computes observables from the state.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.observables_location">
 <span class="sig-name descname"><span class="pre">observables_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.observables_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the observables buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.parameters_location">
 <span class="sig-name descname"><span class="pre">parameters_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.parameters_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the parameters buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.proposed_counters_location">
 <span class="sig-name descname"><span class="pre">proposed_counters_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.proposed_counters_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the per-step counters buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.proposed_drivers_location">
 <span class="sig-name descname"><span class="pre">proposed_drivers_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.proposed_drivers_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the proposed drivers buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.proposed_observables_location">
 <span class="sig-name descname"><span class="pre">proposed_observables_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.proposed_observables_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the proposed observables buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.proposed_state_location">
 <span class="sig-name descname"><span class="pre">proposed_state_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.proposed_state_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the proposed state buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.sample_summaries_every">
@@ -565,62 +547,52 @@ of <code class="docutils literal notranslate"><span class="pre">sample_summaries
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.save_last">
 <span class="sig-name descname"><span class="pre">save_last</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.save_last" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie saves the state at the end of the run.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.save_regularly">
 <span class="sig-name descname"><span class="pre">save_regularly</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.save_regularly" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie saves snapshots at <code class="docutils literal notranslate"><span class="pre">save_every</span></code> intervals.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.save_state_fn">
 <span class="sig-name descname"><span class="pre">save_state_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.save_state_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function that writes state, observable, and counter rows.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.save_summaries_fn">
 <span class="sig-name descname"><span class="pre">save_summaries_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.save_summaries_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function that finalises and resets summary buffers.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.starting_step_fn">
 <span class="sig-name descname"><span class="pre">starting_step_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.starting_step_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function that estimates each run’s starting step size.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.state_location">
 <span class="sig-name descname"><span class="pre">state_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.state_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the state buffer (“local” or “shared”).</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.state_summaries_buffer_height">
 <span class="sig-name descname"><span class="pre">state_summaries_buffer_height</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.state_summaries_buffer_height" title="Link to this definition"></a></dt>
-<dd><p>Number of elements in the state summary buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.state_summary_location">
 <span class="sig-name descname"><span class="pre">state_summary_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.state_summary_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the state summary buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.step_controller_fn">
 <span class="sig-name descname"><span class="pre">step_controller_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.step_controller_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function that accepts steps and picks the next step size.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.step_fn">
 <span class="sig-name descname"><span class="pre">step_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.step_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function that computes one candidate integration step.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.summarise_every">
@@ -631,20 +603,17 @@ of <code class="docutils literal notranslate"><span class="pre">sample_summaries
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.summarise_last">
 <span class="sig-name descname"><span class="pre">summarise_last</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.summarise_last" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie writes one summary at the end of the run.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.summarise_regularly">
 <span class="sig-name descname"><span class="pre">summarise_regularly</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.summarise_regularly" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie writes summaries at <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> intervals.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop_config.ODELoopConfig.update_summaries_fn">
 <span class="sig-name descname"><span class="pre">update_summaries_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop_config.ODELoopConfig.update_summaries_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function that updates running summary buffers.</p>
-</dd></dl>
+<dd></dd></dl>
 
 </dd></dl>
 

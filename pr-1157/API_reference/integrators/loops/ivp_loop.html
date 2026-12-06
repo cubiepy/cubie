@@ -127,7 +127,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/ode_cache.html">ODECache</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="../index.html">Integrators</a><ul class="current">
@@ -501,8 +507,7 @@ unroll or JIT options). <code class="docutils literal notranslate"><span class="
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop.IVPLoopCache.loop_fn">
 <span class="sig-name descname"><span class="pre">loop_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop.IVPLoopCache.loop_fn" title="Link to this definition"></a></dt>
-<dd><p>Compiled CUDA device function that runs one trajectory.</p>
-</dd></dl>
+<dd></dd></dl>
 
 </dd></dl>
 
@@ -511,11 +516,11 @@ unroll or JIT options). <code class="docutils literal notranslate"><span class="
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.loops.ode_loop.</span></span><span class="sig-name descname"><span class="pre">ALL_LOOP_SETTINGS</span></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop.ALL_LOOP_SETTINGS" title="Link to this definition"></a></dt>
 <dd><p>Compile-critical loop setting names accepted by <a class="reference internal" href="#cubie.integrators.loops.ode_loop.IVPLoop" title="cubie.integrators.loops.ode_loop.IVPLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">IVPLoop</span></code></a>.</p>
 <p>You can pass these setting names as keyword arguments to
-<a class="reference internal" href="#cubie.integrators.loops.ode_loop.IVPLoop" title="cubie.integrators.loops.ode_loop.IVPLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">IVPLoop</span></code></a> or <code class="xref py py-meth docutils literal notranslate"><span class="pre">IVPLoop.update()</span></code>. Parent factories filter
-forwarded keyword arguments against this set. In addition to the
-loop-specific parameters below, this set includes all unroll settings
-from <code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_UNROLL_PARAMETERS</span></code> and JIT compiler
-flags from <code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_JIT_PARAMETERS</span></code>.</p>
+<a class="reference internal" href="#cubie.integrators.loops.ode_loop.IVPLoop" title="cubie.integrators.loops.ode_loop.IVPLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">IVPLoop</span></code></a> or <code class="xref py py-meth docutils literal notranslate"><span class="pre">IVPLoop.update()</span></code>. Cubie filters forwarded
+keyword arguments against this set. In addition to the loop-specific
+parameters below, this set includes all unroll settings from
+<code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_UNROLL_PARAMETERS</span></code> and JIT compiler flags
+from <code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_JIT_PARAMETERS</span></code>.</p>
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Parameter Summary</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
 <thead>
@@ -548,19 +553,21 @@ summary.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">save_last</span></code></p></td>
 <td><p><a class="reference internal" href="ode_loop_config.html#cubie.integrators.loops.ode_loop_config.ODELoopConfig" title="cubie.integrators.loops.ode_loop_config.ODELoopConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODELoopConfig</span></code></a></p></td>
-<td><p>Save the final state regardless of interval alignment.</p></td>
+<td><p>Whether cubie saves the final state regardless of interval
+alignment.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">save_regularly</span></code></p></td>
 <td><p><a class="reference internal" href="ode_loop_config.html#cubie.integrators.loops.ode_loop_config.ODELoopConfig" title="cubie.integrators.loops.ode_loop_config.ODELoopConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODELoopConfig</span></code></a></p></td>
-<td><p>Save snapshots at <code class="docutils literal notranslate"><span class="pre">save_every</span></code> intervals.</p></td>
+<td><p>Whether cubie saves snapshots at <code class="docutils literal notranslate"><span class="pre">save_every</span></code> intervals.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">summarise_last</span></code></p></td>
 <td><p><a class="reference internal" href="ode_loop_config.html#cubie.integrators.loops.ode_loop_config.ODELoopConfig" title="cubie.integrators.loops.ode_loop_config.ODELoopConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODELoopConfig</span></code></a></p></td>
-<td><p>Write one summary at the end of the run.</p></td>
+<td><p>Whether cubie writes one summary at the end of the run.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">summarise_regularly</span></code></p></td>
 <td><p><a class="reference internal" href="ode_loop_config.html#cubie.integrators.loops.ode_loop_config.ODELoopConfig" title="cubie.integrators.loops.ode_loop_config.ODELoopConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODELoopConfig</span></code></a></p></td>
-<td><p>Write a summary at the end of each <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> window.</p></td>
+<td><p>Whether cubie writes a summary at the end of each
+<code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> window.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">state_location</span></code> … <code class="docutils literal notranslate"><span class="pre">proposed_counters_location</span></code></p></td>
 <td><p><a class="reference internal" href="ode_loop_config.html#cubie.integrators.loops.ode_loop_config.ODELoopConfig" title="cubie.integrators.loops.ode_loop_config.ODELoopConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODELoopConfig</span></code></a></p></td>

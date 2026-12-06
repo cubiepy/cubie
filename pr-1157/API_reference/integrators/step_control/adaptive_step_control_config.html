@@ -127,7 +127,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/ode_cache.html">ODECache</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="../index.html">Integrators</a><ul class="current">
@@ -336,8 +342,7 @@ error norm.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.algorithm_order">
 <span class="sig-name descname"><span class="pre">algorithm_order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.algorithm_order" title="Link to this definition"></a></dt>
-<dd><p>Order of the integration algorithm.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.deadband_max">
@@ -390,8 +395,7 @@ error norm.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.norm_fn">
 <span class="sig-name descname"><span class="pre">norm_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.norm_fn" title="Link to this definition"></a></dt>
-<dd><p>Compiled CUDA device function evaluating the scaled error norm.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig.safety">

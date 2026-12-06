@@ -128,7 +128,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/ode_cache.html">ODECache</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/symbolic.html">Symbolic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/integrators/index.html">Integrators</a><ul>
@@ -288,83 +294,114 @@
              
   <section id="code-generation-pipeline">
 <h1>Code Generation Pipeline<a class="headerlink" href="#code-generation-pipeline" title="Link to this heading"></a></h1>
-<p>CuBIE transforms symbolic ODE definitions into compiled CUDA device
-functions.  SymPy is the parse layer for string and SymPy input; every
-expression converts to a lightweight interned expression IR (the
-<code class="docutils literal notranslate"><span class="pre">engine</span></code> package) at the parse boundary, and every later stage —
-classification, structural simplification, differentiation, CSE,
-hashing, and printing — runs on the IR.  This page describes the
-pipeline.</p>
+<p>Cubie turns symbolic ODE and DAE definitions into compiled CUDA device
+functions. When you pass equation strings or SymPy expressions, cubie
+uses SymPy only at the parse boundary and converts every expression into
+its own interned expression IR (in <code class="docutils literal notranslate"><span class="pre">cubie.odesystems.symbolic.engine</span></code>).
+From there, cubie runs classification, structural simplification,
+differentiation, common-subexpression elimination, hashing and CUDA
+printing on the IR.</p>
 <section id="pipeline-overview">
 <h2>Pipeline Overview<a class="headerlink" href="#pipeline-overview" title="Link to this heading"></a></h2>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>String / SymPy / CellML equations
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>String / SymPy / Python function / CellML input
     → SymPy parse layer and CellML substitutions
     → engine IR (hash-consed expression nodes)
-    → normalise/classify → structural simplification for DAEs
-    → SystemLayout (variables in each device buffer)
-    → JVPEquations (Jacobian-vector product expressions)
-    → IR printer → code strings
-    → ODEFile (written to generated/ directory)
+    → normalise and classify → ParsedSystem
+    → SystemSpecialiser (fold fixed parameters, structural simplification)
+    → SpecialisedSystem (SystemLayout, equations, callables, hash, mass)
+    → JVPEquations (Jacobian-vector product expressions, on demand)
+    → IR printer → CUDA factory source strings
+    → ODEFile (cached under &lt;cache_root&gt;/&lt;name&gt;/&lt;name&gt;_&lt;hash10&gt;.py)
     → Numba JIT → CUDA device functions
 </pre></div>
 </div>
 </section>
 <section id="parser">
 <h2>Parser<a class="headerlink" href="#parser" title="Link to this heading"></a></h2>
-<p>The parser in <code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/parsing/</span></code> tokenises the
-equation strings, identifies states (variables with <code class="docutils literal notranslate"><span class="pre">d&lt;name&gt;</span></code> on the
-left-hand side), parameters, and observables, and converts
-every expression to engine IR before returning.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/parsing/</span></code>, cubie parses equation
+strings, Python functions, SymPy expressions and CellML files, classifies
+states (variables with <code class="docutils literal notranslate"><span class="pre">d&lt;name&gt;</span></code> on the left-hand side), parameters,
+drivers and observables, and converts every expression to engine IR
+before returning a <code class="docutils literal notranslate"><span class="pre">ParsedSystem</span></code>.</p>
+</section>
+<section id="specialisation">
+<h2>Specialisation<a class="headerlink" href="#specialisation" title="Link to this heading"></a></h2>
+<p>Cubie attaches a <code class="docutils literal notranslate"><span class="pre">SystemSpecialiser</span></code> child factory to each
+<a class="reference internal" href="../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> to handle parameter
+specialisation. When you choose which parameters to sweep and which to
+keep fixed, cubie folds fixed parameter values into the IR as literals,
+runs structural simplification and tearing for DAEs, and produces a
+<code class="docutils literal notranslate"><span class="pre">SpecialisedSystem</span></code> with the final <code class="docutils literal notranslate"><span class="pre">SystemLayout</span></code>, equations, user
+callables, source hash and mass matrix.</p>
 </section>
 <section id="array-references">
 <h2>Array references<a class="headerlink" href="#array-references" title="Link to this heading"></a></h2>
-<p>The IR represents array values as <code class="docutils literal notranslate"><span class="pre">Arr(name,</span> <span class="pre">index)</span></code> nodes. The
-printer maps scalar names to fixed state, parameter, driver, and output
-indices.</p>
+<p>In the engine IR, cubie represents device-buffer entries as
+<code class="docutils literal notranslate"><span class="pre">Arr(name,</span> <span class="pre">index)</span></code> nodes. During CUDA printing, cubie maps each scalar
+variable name to its fixed index in the state, parameter, driver or
+output array.</p>
 </section>
 <section id="jvpequations">
 <h2>JVPEquations<a class="headerlink" href="#jvpequations" title="Link to this heading"></a></h2>
-<p>For implicit algorithms, the pipeline differentiates each RHS expression
-with respect to every state variable, applies chain-rule grouping to
-share subexpressions, and produces a function
-<span class="math notranslate nohighlight">\((x, v) \mapsto J\,v\)</span>.</p>
+<p>For implicit methods, cubie differentiates each right-hand-side
+expression with respect to every state variable, groups shared
+chain-rule subexpressions, and generates device helpers for
+<span class="math notranslate nohighlight">\((x, v) \mapsto J\,v\)</span> and related matrix-free or direct linear
+operators.</p>
 </section>
 <section id="expression-engine-and-printer">
 <h2>Expression engine and printer<a class="headerlink" href="#expression-engine-and-printer" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/engine/</span></code> holds the expression IR the
-compute phase runs on: nodes are interned (structurally
-identical expressions are the same object), so substitution,
-differentiation, and common-subexpression elimination are single passes
-over a DAG.  The engine’s printer renders IR as Numba-CUDA source:</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/engine/</span></code>, cubie stores expressions
+as interned DAG nodes (structurally identical expressions share one
+object), so cubie can run substitution, differentiation and
+common-subexpression elimination in single passes. When cubie prints IR
+nodes as Numba-CUDA source, it:</p>
 <ul class="simple">
-<li><p>Mapping function calls to their <code class="docutils literal notranslate"><span class="pre">math.*</span></code>/builtin equivalents.</p></li>
-<li><p>Wrapping numeric literals in <code class="docutils literal notranslate"><span class="pre">precision(...)</span></code> casts.</p></li>
-<li><p>Rewriting small integer powers to multiplication chains and half
-powers to <code class="docutils literal notranslate"><span class="pre">math.sqrt</span></code>.</p></li>
-<li><p>Emitting <code class="docutils literal notranslate"><span class="pre">Piecewise</span></code> selections as nested ternaries.</p></li>
+<li><p>Maps function calls to their <code class="docutils literal notranslate"><span class="pre">math.*</span></code> or builtin equivalents.</p></li>
+<li><p>Wraps numeric literals in <code class="docutils literal notranslate"><span class="pre">precision(...)</span></code> casts.</p></li>
+<li><p>Rewrites small integer powers to multiplication chains and half powers
+to <code class="docutils literal notranslate"><span class="pre">math.sqrt</span></code>.</p></li>
+<li><p>Emits <code class="docutils literal notranslate"><span class="pre">Piecewise</span></code> selections as nested ternaries.</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">print_cuda_multiple</span></code> renders a list of assignments as source lines;
-shared-subexpression extraction happens beforehand on the IR.</p>
+<p>Cubie extracts shared subexpressions on the IR first and then calls
+<code class="docutils literal notranslate"><span class="pre">print_cuda_multiple</span></code> to render the ordered assignments as source
+lines.</p>
 </section>
 <section id="solver-helpers">
 <h2>Solver Helpers<a class="headerlink" href="#solver-helpers" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">get_solver_helper()</span></code> dispatches to the appropriate code-generation
-path based on the requested helper name (<code class="docutils literal notranslate"><span class="pre">&quot;linear_operator&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;prepare_jac&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;calculate_cached_jvp&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;time_derivative_rhs&quot;</span></code>).</p>
+<p>When you implement an implicit integrator, you request compiled helpers
+through <a class="reference internal" href="../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.get_solver_helper" title="cubie.odesystems.BaseODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a> by passing a
+registered role name (or a <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> name such as
+<code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>) and variant axes
+(<code class="docutils literal notranslate"><span class="pre">jacobian_at</span></code> in <code class="docutils literal notranslate"><span class="pre">{&quot;stage&quot;,</span> <span class="pre">&quot;state&quot;,</span> <span class="pre">&quot;step&quot;}</span></code>, <code class="docutils literal notranslate"><span class="pre">prefactored</span></code> and
+<code class="docutils literal notranslate"><span class="pre">stacked</span></code>). Cubie validates each request through
+<code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRequest</span></code>, resolves
+the concrete <code class="docutils literal notranslate"><span class="pre">SolverHelperRole</span></code> subclass registered in
+<code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/helper_registry.py</span></code>, generates the
+corresponding factory into the system’s <code class="docutils literal notranslate"><span class="pre">ODEFile</span></code>, and returns a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">HelperResult</span></code> holding the
+compiled device function, any companion <code class="docutils literal notranslate"><span class="pre">prepare_jac</span></code> function, buffer
+sizes and operation counts.</p>
 </section>
 <section id="stage-utilities">
 <h2>Stage Utilities<a class="headerlink" href="#stage-utilities" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">_stage_utils</span></code> provides helpers for FIRK methods that need to generate
-code for multiple coupled stages simultaneously, including
-block-structured linear algebra and transformation matrices.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">_stage_utils</span></code>, cubie provides codegen helpers for multi-stage
+coupled methods (such as FIRK), where cubie generates block-structured
+linear algebra and stage-transformation code across all stages together.</p>
 </section>
 <section id="generated-file-structure">
 <h2>Generated File Structure<a class="headerlink" href="#generated-file-structure" title="Link to this heading"></a></h2>
-<p>Each system uses one generated Python module at
-<code class="docutils literal notranslate"><span class="pre">generated/&lt;system_name&gt;/&lt;system_name&gt;.py</span></code>. Solver helpers are added
-to that module as they are requested. Numba compiles the factories on
-import.</p>
+<p>Cubie writes each specialised system to a cached Python module at
+<code class="docutils literal notranslate"><span class="pre">&lt;cache_root&gt;/&lt;name&gt;/&lt;name&gt;_&lt;hash10&gt;.py</span></code> through <code class="docutils literal notranslate"><span class="pre">ODEFile</span></code>, where
+cubie derives <code class="docutils literal notranslate"><span class="pre">&lt;hash10&gt;</span></code> from the specialised equations, parameter
+layout and <code class="docutils literal notranslate"><span class="pre">operation_ordering</span></code> policy. Cubie writes a package-source
+salt on line 1 of the module so cubie regenerates stale files
+automatically when the codegen source changes. Because cubie gives each
+specialised identity its own file, cubie keeps every cached module on
+disk when you switch between different sets of swept parameters. Cubie
+appends solver-helper factories to that file as integrators request them
+and imports the factories through <code class="docutils literal notranslate"><span class="pre">importlib</span></code> so Numba compiles the
+device functions on demand.</p>
 </section>
 </section>
 

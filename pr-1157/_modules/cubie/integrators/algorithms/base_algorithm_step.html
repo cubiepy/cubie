@@ -124,7 +124,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/integrators/index.html">Integrators</a><ul>
@@ -1088,14 +1094,13 @@
 <span class="sd">    When you write a custom integration step, subclass</span>
 <span class="sd">    :class:`ODEExplicitStep` or :class:`ODEImplicitStep` and implement</span>
 <span class="sd">    :meth:`build_step`, or override :meth:`compile_step` directly.</span>
+<span class="sd">    Subclasses set ``is_linear = True`` when cubie solves each stage</span>
+<span class="sd">    with a linear solver without Newton iteration, and set</span>
+<span class="sd">    ``default_tableau`` to the default tableau for a bare group name</span>
+<span class="sd">    (or ``None`` for tableau-free steps).</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: ``True`` when cubie uses a linear solver without Newton</span>
-    <span class="c1">#: iteration.</span>
     <span class="n">is_linear</span> <span class="o">=</span> <span class="kc">False</span>
-
-    <span class="c1">#: Default tableau for a bare group name, or ``None`` for</span>
-    <span class="c1">#: tableau-free steps.</span>
     <span class="n">default_tableau</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="n">settings_keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ALL_ALGORITHM_STEP_PARAMETERS</span><span class="p">)</span>

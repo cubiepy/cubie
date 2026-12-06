@@ -1,30 +1,88 @@
-Symbolic
-========
+Symbolic systems
+================
 
 ``cubie.odesystems.symbolic``
 -----------------------------
 
-.. currentmodule:: cubie.odesystems.symbolic
+.. module:: cubie.odesystems.symbolic
 
-The symbolic subpackage implements the SymPy-driven pipeline that generates CUDA
-kernels for right-hand-side evaluations and Newton–Krylov helpers. It parses
-symbolic systems, emits CUDA ``dxdt`` kernels, and packages metadata required by
-:class:`cubie.odesystems.SymbolicODE` so integrator loops can consume compiled
-functions directly.
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+   :titlesonly:
 
-Key helpers
+   symbolic/specialiser
+   symbolic/odefile
+   symbolic/helper_registry
+   symbolic/sym_utils
+
+In :mod:`cubie.odesystems.symbolic`, cubie parses symbolic ODE and DAE
+definitions, specialises swept and fixed parameters, caches generated
+CUDA factory source on disk, and builds compiled device functions. You
+normally construct a system through
+:func:`~cubie.odesystems.create_ODE_system` or ``load_cellml_model``
+(see :doc:`/user_guide/defining_systems/index`), and cubie returns a
+:class:`~cubie.odesystems.SymbolicODE`.
+
+System construction and specialisation
+--------------------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`create_ODE_system <create_ode_system>`
+     - Build a :class:`~cubie.odesystems.SymbolicODE` from a Python
+       function, equation strings or SymPy expressions.
+   * - :doc:`SymbolicODE <symbolic_ode>`
+     - Cubie's symbolic ODE and DAE system class (built on
+       :class:`~cubie.odesystems.BaseODE`).
+   * - :doc:`SystemSpecialiser <symbolic/specialiser>`
+     - Child factory and configuration container cubie uses to fold
+       fixed parameter values and simplify a parsed system.
+
+Source caching and utilities
+----------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`ODEFile <symbolic/odefile>`
+     - Disk-backed cache for generated CUDA factory source modules and
+       their standard import header.
+   * - :doc:`Symbolic utilities <symbolic/sym_utils>`
+     - Deterministic system hashing, reserved codegen prefix and SymPy
+       dependency-ordering helpers.
+
+Solver-helper registry
+----------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`Solver-helper roles <symbolic/helper_registry>`
+     - Concrete solver-helper roles for implicit methods, plus
+       Jacobian, JVP and helper-digest functions.
+
+Subpackages
 -----------
 
-* ``builders`` – utilities that assemble CUDA source strings from SymPy
-  expressions.
-* ``codegen`` – orchestrates SymPy code generation for device kernels.
-* ``templates`` – shared Jinja templates for kernel emission.
-* ``transforms`` – symbolic transformations applied before code generation.
+Cubie splits the lower-level pipeline stages across four internal
+subpackages (see :doc:`/developer_guide/codegen`):
 
-Dependencies
-------------
-
-The code generation workflow relies on :mod:`sympy` for symbolic manipulation
-and :mod:`numba_cuda_mlir.cuda` for compiling emitted kernels. Generated code is cached via
-:class:`cubie.CUDAFactory` and consumed by :mod:`cubie.integrators` during loop
-assembly.
+- ``parsing``: where cubie parses equation strings, Python functions,
+  SymPy expressions and CellML models into a ``ParsedSystem``.
+- ``structural``: where cubie runs structural simplification, index
+  reduction and tearing for DAE systems.
+- ``engine``: where cubie stores expressions as an interned DAG IR and
+  runs differentiation, substitution, CSE and CUDA printing.
+- ``codegen``: where cubie emits CUDA factory source for ``dxdt``,
+  ``observables`` and implicit solver helpers.

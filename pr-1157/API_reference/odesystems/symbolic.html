@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Symbolic &mdash; cubie</title>
+  <title>Symbolic systems &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=19f373f8" />
@@ -21,7 +21,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Integrators" href="../integrators/index.html" />
+    <link rel="next" title="SystemSpecialiser" href="symbolic/specialiser.html" />
     <link rel="prev" title="ODECache" href="ode_cache.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/pr-1157/_static/version_switcher.js" data-version="pr-1157" data-versions="/cubie/versions.json" defer></script>
@@ -127,7 +127,13 @@
 <li class="toctree-l3"><a class="reference internal" href="layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ode_cache.html">ODECache</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">Symbolic</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../integrators/index.html">Integrators</a><ul>
@@ -276,7 +282,7 @@
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Reference Manual</a></li>
           <li class="breadcrumb-item"><a href="index.html">ODE systems</a></li>
-      <li class="breadcrumb-item active">Symbolic</li>
+      <li class="breadcrumb-item active">Symbolic systems</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/API_reference/odesystems/symbolic.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -286,32 +292,106 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="symbolic">
-<h1>Symbolic<a class="headerlink" href="#symbolic" title="Link to this heading"></a></h1>
-<section id="cubie-odesystems-symbolic">
-<h2><code class="docutils literal notranslate"><span class="pre">cubie.odesystems.symbolic</span></code><a class="headerlink" href="#cubie-odesystems-symbolic" title="Link to this heading"></a></h2>
-<p>The symbolic subpackage implements the SymPy-driven pipeline that generates CUDA
-kernels for right-hand-side evaluations and Newton–Krylov helpers. It parses
-symbolic systems, emits CUDA <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> kernels, and packages metadata required by
-<a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.odesystems.SymbolicODE</span></code></a> so integrator loops can consume compiled
-functions directly.</p>
+  <section id="symbolic-systems">
+<h1>Symbolic systems<a class="headerlink" href="#symbolic-systems" title="Link to this heading"></a></h1>
+<section id="module-cubie.odesystems.symbolic">
+<span id="cubie-odesystems-symbolic"></span><h2><code class="docutils literal notranslate"><span class="pre">cubie.odesystems.symbolic</span></code><a class="headerlink" href="#module-cubie.odesystems.symbolic" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+</div>
+<p>In <a class="reference internal" href="#module-cubie.odesystems.symbolic" title="cubie.odesystems.symbolic"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.odesystems.symbolic</span></code></a>, cubie parses symbolic ODE and DAE
+definitions, specialises swept and fixed parameters, caches generated
+CUDA factory source on disk, and builds compiled device functions. You
+normally construct a system through
+<a class="reference internal" href="create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a> or <code class="docutils literal notranslate"><span class="pre">load_cellml_model</span></code>
+(see <a class="reference internal" href="../../user_guide/defining_systems/index.html"><span class="doc">Defining systems</span></a>), and cubie returns a
+<a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a>.</p>
 </section>
-<section id="key-helpers">
-<h2>Key helpers<a class="headerlink" href="#key-helpers" title="Link to this heading"></a></h2>
+<section id="system-construction-and-specialisation">
+<h2>System construction and specialisation<a class="headerlink" href="#system-construction-and-specialisation" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="create_ode_system.html"><span class="doc">create_ODE_system</span></a></p></td>
+<td><p>Build a <a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> from a Python
+function, equation strings or SymPy expressions.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="symbolic_ode.html"><span class="doc">SymbolicODE</span></a></p></td>
+<td><p>Cubie’s symbolic ODE and DAE system class (built on
+<a class="reference internal" href="base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="symbolic/specialiser.html"><span class="doc">SystemSpecialiser</span></a></p></td>
+<td><p>Child factory and configuration container cubie uses to fold
+fixed parameter values and simplify a parsed system.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="source-caching-and-utilities">
+<h2>Source caching and utilities<a class="headerlink" href="#source-caching-and-utilities" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="symbolic/odefile.html"><span class="doc">ODEFile</span></a></p></td>
+<td><p>Disk-backed cache for generated CUDA factory source modules and
+their standard import header.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="symbolic/sym_utils.html"><span class="doc">Symbolic utilities</span></a></p></td>
+<td><p>Deterministic system hashing, reserved codegen prefix and SymPy
+dependency-ordering helpers.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="solver-helper-registry">
+<h2>Solver-helper registry<a class="headerlink" href="#solver-helper-registry" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="symbolic/helper_registry.html"><span class="doc">Solver-helper roles</span></a></p></td>
+<td><p>Concrete solver-helper roles for implicit methods, plus
+Jacobian, JVP and helper-digest functions.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="subpackages">
+<h2>Subpackages<a class="headerlink" href="#subpackages" title="Link to this heading"></a></h2>
+<p>Cubie splits the lower-level pipeline stages across four internal
+subpackages (see <a class="reference internal" href="../../developer_guide/codegen.html"><span class="doc">Code Generation Pipeline</span></a>):</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">builders</span></code> – utilities that assemble CUDA source strings from SymPy
-expressions.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">codegen</span></code> – orchestrates SymPy code generation for device kernels.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">templates</span></code> – shared Jinja templates for kernel emission.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">transforms</span></code> – symbolic transformations applied before code generation.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parsing</span></code>: where cubie parses equation strings, Python functions,
+SymPy expressions and CellML models into a <code class="docutils literal notranslate"><span class="pre">ParsedSystem</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">structural</span></code>: where cubie runs structural simplification, index
+reduction and tearing for DAE systems.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">engine</span></code>: where cubie stores expressions as an interned DAG IR and
+runs differentiation, substitution, CSE and CUDA printing.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">codegen</span></code>: where cubie emits CUDA factory source for <code class="docutils literal notranslate"><span class="pre">dxdt</span></code>,
+<code class="docutils literal notranslate"><span class="pre">observables</span></code> and implicit solver helpers.</p></li>
 </ul>
-</section>
-<section id="dependencies">
-<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
-<p>The code generation workflow relies on <code class="xref py py-mod docutils literal notranslate"><span class="pre">sympy</span></code> for symbolic manipulation
-and <code class="xref py py-mod docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda</span></code> for compiling emitted kernels. Generated code is cached via
-<code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code> and consumed by <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators</span></code> during loop
-assembly.</p>
 </section>
 </section>
 
@@ -320,7 +400,7 @@ assembly.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="ode_cache.html" class="btn btn-neutral float-left" title="ODECache" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="../integrators/index.html" class="btn btn-neutral float-right" title="Integrators" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="symbolic/specialiser.html" class="btn btn-neutral float-right" title="SystemSpecialiser" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

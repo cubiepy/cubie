@@ -124,7 +124,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/integrators/index.html">Integrators</a><ul>
@@ -513,8 +519,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SolveResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Hold the output arrays of one solve and derive views on demand.</span>
 
-<span class="sd">    :class:`SolveResult` holds ``state`` (with its time column when</span>
-<span class="sd">    time is saved), ``observables``, the summary arrays,</span>
+<span class="sd">    In a :class:`SolveResult`, cubie stores ``state`` (with its time</span>
+<span class="sd">    column when time is saved), ``observables``, the summary arrays,</span>
 <span class="sd">    ``status_codes``, and ``iteration_counters``. Cubie builds combined</span>
 <span class="sd">    representations (:attr:`time_domain_array`,</span>
 <span class="sd">    :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,</span>

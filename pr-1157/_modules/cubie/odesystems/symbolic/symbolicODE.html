@@ -124,7 +124,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/integrators/index.html">Integrators</a><ul>
@@ -282,18 +288,18 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.odesystems.symbolic.symbolicODE</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Symbolic ODE system built from :mod:`sympy` expressions.</span>
+<span></span><span class="sd">"""Symbolic ODE and DAE systems compiled to CUDA device functions.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`SymbolicODE`</span>
-<span class="sd">    Concrete :class:`~cubie.odesystems.baseODE.BaseODE` subclass that</span>
-<span class="sd">    generates CUDA device functions from SymPy equations. Handles</span>
-<span class="sd">    codegen caching, solver helper generation, and swept parameters.</span>
+<span class="sd">    Cubie's symbolic ODE and DAE system class (built on</span>
+<span class="sd">    :class:`~cubie.odesystems.baseODE.BaseODE`). Through it, cubie</span>
+<span class="sd">    parses symbolic equations, specialises swept and fixed parameters,</span>
+<span class="sd">    caches generated source on disk, and compiles CUDA device</span>
+<span class="sd">    functions.</span>
 
-<span class="sd">    &gt;&gt;&gt; from cubie.odesystems.symbolic.symbolicODE import (</span>
-<span class="sd">    ...     create_ODE_system,</span>
-<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; from cubie import create_ODE_system</span>
 <span class="sd">    &gt;&gt;&gt; ode = create_ODE_system(</span>
 <span class="sd">    ...     dxdt="dx = -k * x",</span>
 <span class="sd">    ...     states={"x": 1.0},</span>
@@ -307,6 +313,7 @@
 <span class="sd">:func:`create_ODE_system`</span>
 <span class="sd">    Convenience wrapper around :meth:`SymbolicODE.create`.</span>
 
+<span class="sd">    &gt;&gt;&gt; from cubie import create_ODE_system</span>
 <span class="sd">    &gt;&gt;&gt; ode = create_ODE_system("dx = -x", states={"x": 1.0})</span>
 <span class="sd">    &gt;&gt;&gt; ode.num_states</span>
 <span class="sd">    1</span>
@@ -314,13 +321,15 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.odesystems.baseODE.BaseODE`</span>
-<span class="sd">    Abstract parent providing cache management and value containers.</span>
+<span class="sd">    Base class for ODE systems with cache management and value</span>
+<span class="sd">    containers.</span>
 <span class="sd">:class:`~cubie.odesystems.symbolic.odefile.ODEFile`</span>
 <span class="sd">    Disk-backed cache for generated factory functions.</span>
-<span class="sd">:mod:`cubie.odesystems.symbolic.parsing.parser`</span>
-<span class="sd">    Parses string or SymPy equations into structured components.</span>
-<span class="sd">:mod:`cubie.odesystems.symbolic.codegen`</span>
-<span class="sd">    Code generation modules invoked by :meth:`SymbolicODE.get_solver_helper`.</span>
+<span class="sd">:class:`~cubie.odesystems.symbolic.specialiser.SystemSpecialiser`</span>
+<span class="sd">    Child factory cubie uses to specialise swept and fixed parameters.</span>
+<span class="sd">:mod:`cubie.odesystems.symbolic.helper_registry`</span>
+<span class="sd">    Concrete solver-helper roles used by</span>
+<span class="sd">    :meth:`SymbolicODE.get_solver_helper`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -359,7 +368,20 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_operation_source_hash</span><span class="p">(</span><span class="n">fn_hash</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">operation_ordering</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return generated-source identity for one ordering policy."""</span>
+<span class="w">    </span><span class="sd">"""Return the generated-source digest for one ordering policy.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fn_hash</span>
+<span class="sd">        Specialised system hash from :attr:`SymbolicODE.fn_hash`.</span>
+<span class="sd">    operation_ordering</span>
+<span class="sd">        Operation-ordering policy name for code generation.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    str</span>
+<span class="sd">        Canonical hex digest keying the system's :class:`ODEFile`.</span>
+<span class="sd">    """</span>
 
     <span class="k">return</span> <span class="n">canonical_digest</span><span class="p">(</span>
         <span class="p">(</span><span class="s2">"cubie-ode-source"</span><span class="p">,</span> <span class="n">fn_hash</span><span class="p">,</span> <span class="n">operation_ordering</span><span class="p">)</span>
@@ -385,74 +407,80 @@
     <span class="n">operation_ordering</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">swept_parameters</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SymbolicODE"</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Create a :class:`SymbolicODE` from SymPy definitions.</span>
+<span class="w">    </span><span class="sd">"""Create a :class:`SymbolicODE` from equations or a callable.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    dxdt</span>
-<span class="sd">        System equations defined as a single string, an iterable of equation</span>
-<span class="sd">        strings in ``lhs = rhs`` form, or a Python callable. When a callable</span>
-<span class="sd">        is provided its signature must be ``f(t, y, ...)`` where ``t`` is</span>
-<span class="sd">        time, ``y`` is the state vector, and additional arguments map to</span>
-<span class="sd">        parameters or drivers. State access patterns supported:</span>
-<span class="sd">        ``y[0]`` (positional), ``y["name"]`` (string), ``y.name``</span>
-<span class="sd">        (attribute). The return value must be a list, tuple, or dict of</span>
-<span class="sd">        derivative expressions.</span>
-<span class="sd">    states</span>
-<span class="sd">        State labels either as an iterable or as a mapping to default initial</span>
-<span class="sd">        values.</span>
-<span class="sd">    observables</span>
-<span class="sd">        Observable variable labels to expose from the generated system.</span>
-<span class="sd">    parameters</span>
-<span class="sd">        Parameter labels either as an iterable or as a mapping to default</span>
-<span class="sd">        values. A parameter that holds one value across a batch is</span>
-<span class="sd">        compiled into the generated code as a number.</span>
-<span class="sd">    drivers</span>
-<span class="sd">        Names of the drivers you supply at solve time, as a list, or as a</span>
-<span class="sd">        dict whose keys are the names. ``create_ODE_system`` reads only the</span>
-<span class="sd">        keys.</span>
-<span class="sd">    user_functions</span>
-<span class="sd">        Custom callables referenced within ``dxdt`` expressions.</span>
-<span class="sd">    user_function_derivatives</span>
-<span class="sd">        Mapping of user-function names to callables evaluating their</span>
-<span class="sd">        analytic derivatives, used when generating Jacobian-based</span>
-<span class="sd">        solver helpers. A value may also be a list of callables</span>
-<span class="sd">        evaluating the first, second, ... derivatives; the order-``n``</span>
-<span class="sd">        callable takes the function's arguments followed by ``n``</span>
-<span class="sd">        argument indices.</span>
-<span class="sd">    name</span>
-<span class="sd">        Identifier used for generated files. Defaults to ``unnamed_``</span>
-<span class="sd">        followed by the start of a hash of the equations.</span>
+<span class="sd">        System equations as a single string, an iterable of equation</span>
+<span class="sd">        strings in ``lhs = rhs`` form, SymPy equations, or a Python</span>
+<span class="sd">        callable. Write a callable with signature ``f(t, y, ...)`` where</span>
+<span class="sd">        ``t`` is time, ``y`` is the state vector, and any extra</span>
+<span class="sd">        arguments match parameter or driver names. You can access states</span>
+<span class="sd">        as ``y[0]``, ``y["name"]`` or ``y.name``, and return a list,</span>
+<span class="sd">        tuple or dict of derivative expressions.</span>
 <span class="sd">    precision</span>
-<span class="sd">        Target floating-point precision used when compiling the system.</span>
+<span class="sd">        Floating-point precision cubie uses when compiling the system.</span>
+<span class="sd">        Defaults to ``numpy.float32``.</span>
+<span class="sd">    states</span>
+<span class="sd">        State names as an iterable, or a dict of state names to default</span>
+<span class="sd">        initial values.</span>
+<span class="sd">    observables</span>
+<span class="sd">        Names of algebraic variables you want to record as observables.</span>
+<span class="sd">    parameters</span>
+<span class="sd">        Parameter names as an iterable, or a dict of parameter names to</span>
+<span class="sd">        default values. When a parameter has one fixed value across a</span>
+<span class="sd">        batch, cubie compiles that value directly into the GPU code.</span>
+<span class="sd">    drivers</span>
+<span class="sd">        Names of time-dependent drivers you supply at solve time, as an</span>
+<span class="sd">        iterable or a dict (cubie reads only the keys).</span>
+<span class="sd">    user_functions</span>
+<span class="sd">        Dict of names you call in ``dxdt`` to plain Python functions or</span>
+<span class="sd">        CUDA device functions.</span>
+<span class="sd">    user_function_derivatives</span>
+<span class="sd">        Dict of user-function names to CUDA device functions that</span>
+<span class="sd">        evaluate their analytic derivatives for implicit methods or DAE</span>
+<span class="sd">        differentiation. You can also pass a list of derivative</span>
+<span class="sd">        functions per name, lowest order first, where the order-``n``</span>
+<span class="sd">        function accepts the original arguments followed by ``n``</span>
+<span class="sd">        0-based argument indices.</span>
+<span class="sd">    name</span>
+<span class="sd">        Name cubie uses for the generated cache directory and module</span>
+<span class="sd">        file. Defaults to ``unnamed_`` followed by the first eight</span>
+<span class="sd">        characters of the parsed-system hash.</span>
 <span class="sd">    strict</span>
-<span class="sd">        When ``True`` require every symbol to be explicitly categorised.</span>
+<span class="sd">        When ``True``, cubie requires you to list every symbol in</span>
+<span class="sd">        ``dxdt`` under ``states``, ``parameters``, ``observables`` or</span>
+<span class="sd">        ``drivers``.</span>
 <span class="sd">    state_priority</span>
-<span class="sd">        Per-unknown state-selection priorities (higher values are</span>
-<span class="sd">        preferred as solver states).</span>
+<span class="sd">        Dict of variable names to numeric priorities for DAE state</span>
+<span class="sd">        selection (cubie prefers higher-priority variables as solver</span>
+<span class="sd">        states).</span>
 <span class="sd">    irreducible</span>
-<span class="sd">        Unknowns that must not be eliminated.</span>
+<span class="sd">        Names of variables cubie must keep rather than eliminate during</span>
+<span class="sd">        structural simplification.</span>
 <span class="sd">    simplify_options</span>
-<span class="sd">        Extra keyword arguments forwarded to</span>
-<span class="sd">        :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.</span>
+<span class="sd">        Extra keyword arguments cubie forwards to</span>
+<span class="sd">        :func:`structural_simplify</span>
+<span class="sd">        &lt;cubie.odesystems.symbolic.structural.structural_simplify&gt;`</span>
+<span class="sd">        when simplifying a DAE.</span>
 <span class="sd">    operation_ordering</span>
-<span class="sd">        Generated-operation ordering policy. ``"liveness_auto"``</span>
-<span class="sd">        applies thresholded liveness-based selection; ``"kahn"``</span>
-<span class="sd">        preserves stable breadth-first ordering, and ``"greedy"``</span>
-<span class="sd">        and ``"dfs"`` select fixed alternatives. Defaults to</span>
-<span class="sd">        ``CUBIE_OPERATION_ORDERING`` (``liveness_auto`` when unset).</span>
+<span class="sd">        Operation-ordering policy for generated code:</span>
+<span class="sd">        ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or ``"dfs"``.</span>
+<span class="sd">        Defaults to ``CUBIE_OPERATION_ORDERING`` (``"liveness_auto"``</span>
+<span class="sd">        when unset).</span>
 <span class="sd">    swept_parameters</span>
-<span class="sd">        Names of the parameters that vary between the runs of a batch.</span>
-<span class="sd">        Every other parameter is compiled in at its default value, and</span>
-<span class="sd">        when you leave this out every parameter is compiled in. A solve</span>
-<span class="sd">        sets the swept parameters to match its inputs, so giving them</span>
-<span class="sd">        here saves specialising the system again at the first solve,</span>
-<span class="sd">        which can take 10-100 ms.</span>
+<span class="sd">        Names of parameters you plan to sweep across a batch. By</span>
+<span class="sd">        default, cubie compiles every parameter in at its default value</span>
+<span class="sd">        and automatically re-specialises the system when you sweep</span>
+<span class="sd">        parameters in a solve. If you pass ``swept_parameters`` here,</span>
+<span class="sd">        cubie specialises for those parameters immediately so it does</span>
+<span class="sd">        not need to re-specialise on your first solve.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    SymbolicODE</span>
-<span class="sd">        Fully constructed symbolic system ready for compilation.</span>
+<span class="sd">        Symbolic ODE or DAE system ready for compilation.</span>
 <span class="sd">    """</span>
     <span class="n">symbolic_ode</span> <span class="o">=</span> <span class="n">SymbolicODE</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
         <span class="n">dxdt</span><span class="o">=</span><span class="n">dxdt</span><span class="p">,</span>
@@ -478,33 +506,20 @@
 <div class="viewcode-block" id="SymbolicODE">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SymbolicODE</span><span class="p">(</span><span class="n">BaseODE</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Symbolic representation of an ODE system.</span>
+<span class="w">    </span><span class="sd">"""Cubie's symbolic ODE and DAE system class.</span>
 
-<span class="sd">    The system holds a :class:`ParsedSystem`, with every parameter</span>
-<span class="sd">    left as a symbol, and a :class:`SystemSpecialiser` child that</span>
-<span class="sd">    assembles it for the parameters the current batch compiles.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    parsed_system</span>
-<span class="sd">        Parsed system with every parameter left as a symbol.</span>
-<span class="sd">    precision</span>
-<span class="sd">        Target floating-point precision used for generated kernels.</span>
-<span class="sd">    name</span>
-<span class="sd">        Identifier used for generated modules.</span>
-<span class="sd">    operation_ordering</span>
-<span class="sd">        Generated-operation ordering policy.</span>
-<span class="sd">    swept_parameters</span>
-<span class="sd">        Names of the parameters that vary between the runs of a batch.</span>
-<span class="sd">        Every other parameter is compiled in at its default value, and</span>
-<span class="sd">        when you leave this out every parameter is compiled in. A solve</span>
-<span class="sd">        sets the swept parameters to match its inputs, so giving them</span>
-<span class="sd">        here saves specialising the system again at the first solve,</span>
-<span class="sd">        which can take 10-100 ms.</span>
+<span class="sd">    :class:`SymbolicODE` is built on</span>
+<span class="sd">    :class:`~cubie.odesystems.baseODE.BaseODE` and represents a</span>
+<span class="sd">    symbolic ODE or DAE system that cubie compiles to CUDA device</span>
+<span class="sd">    functions. You normally build a :class:`SymbolicODE` with</span>
+<span class="sd">    :func:`create_ODE_system`, :meth:`SymbolicODE.create` or</span>
+<span class="sd">    :func:`~cubie.odesystems.symbolic.load_cellml_model`, and pass it</span>
+<span class="sd">    to :func:`~cubie.batchsolving.solver.solve_ivp` or</span>
+<span class="sd">    :class:`~cubie.batchsolving.solver.Solver`. You can inspect its</span>
+<span class="sd">    states, parameters, observables, drivers and units directly, or</span>
+<span class="sd">    open the optional Qt editors with :meth:`parameters_gui` and</span>
+<span class="sd">    :meth:`states_gui`.</span>
 <span class="sd">    """</span>
-
-    <span class="c1"># Diagnostic evaluators live in a dict so child-factory</span>
-    <span class="c1"># discovery skips them and config_hash is unaffected.</span>
 
 <div class="viewcode-block" id="SymbolicODE.__init__">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.__init__">[docs]</a>
@@ -518,28 +533,34 @@
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Specialise a parsed system for a set of swept parameters.</span>
 
+<span class="sd">        Cubie keeps the unspecialised :class:`ParsedSystem` alongside a</span>
+<span class="sd">        :class:`SystemSpecialiser` child factory so that when you</span>
+<span class="sd">        change swept or fixed parameters, cubie re-specialises the</span>
+<span class="sd">        system without re-parsing it.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        parsed_system</span>
-<span class="sd">            Parsed system with every parameter left as a symbol.</span>
+<span class="sd">            Parsed system with every parameter kept as a symbol.</span>
 <span class="sd">        precision</span>
-<span class="sd">            Target floating-point precision used for generated kernels.</span>
+<span class="sd">            Floating-point precision cubie uses for generated kernels.</span>
 <span class="sd">        name</span>
-<span class="sd">            Identifier used for generated modules. Defaults to</span>
-<span class="sd">            ``unnamed_`` followed by the start of a hash of the</span>
-<span class="sd">            equations, which is the same whichever parameters are</span>
-<span class="sd">            swept.</span>
+<span class="sd">            Name cubie uses for generated cache files. Defaults to</span>
+<span class="sd">            ``unnamed_`` followed by the first eight characters of the</span>
+<span class="sd">            parsed-system hash, which stays identical regardless of</span>
+<span class="sd">            which parameters you sweep.</span>
 <span class="sd">        operation_ordering</span>
-<span class="sd">            Policy for ordering the generated operations. Defaults to</span>
-<span class="sd">            ``CUBIE_OPERATION_ORDERING``, read when the system is</span>
-<span class="sd">            built, or ``liveness_auto`` if that is unset.</span>
+<span class="sd">            Operation-ordering policy for generated code. Defaults to</span>
+<span class="sd">            ``CUBIE_OPERATION_ORDERING`` (``"liveness_auto"`` when</span>
+<span class="sd">            unset).</span>
 <span class="sd">        swept_parameters</span>
-<span class="sd">            Names of the parameters that vary between the runs of a</span>
-<span class="sd">            batch. Every other parameter is compiled in at its default</span>
-<span class="sd">            value, and when you leave this out every parameter is</span>
-<span class="sd">            compiled in. A solve sets the swept parameters to match its</span>
-<span class="sd">            inputs, so giving them here saves specialising the system</span>
-<span class="sd">            again at the first solve, which can take 10-100 ms.</span>
+<span class="sd">            Names of parameters you plan to sweep across a batch. By</span>
+<span class="sd">            default, cubie compiles every parameter in at its default</span>
+<span class="sd">            value and automatically re-specialises the system when you</span>
+<span class="sd">            sweep parameters in a solve. If you pass</span>
+<span class="sd">            ``swept_parameters`` here, cubie specialises for those</span>
+<span class="sd">            parameters immediately so it does not need to re-specialise</span>
+<span class="sd">            on your first solve.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">operation_ordering</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">operation_ordering</span> <span class="o">=</span> <span class="n">operation_ordering_default</span><span class="p">()</span>
@@ -550,10 +571,9 @@
         <span class="n">specialiser</span> <span class="o">=</span> <span class="n">SystemSpecialiser</span><span class="p">(</span>
             <span class="n">parsed_system</span><span class="p">,</span> <span class="n">ParameterSet</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">declared</span><span class="p">,</span> <span class="n">swept_parameters</span> <span class="ow">or</span> <span class="p">())</span>
         <span class="p">)</span>
-        <span class="c1"># We keep every initial value we are given, including values</span>
-        <span class="c1"># for states that we remove in structural simplification.</span>
-        <span class="c1"># When we compile a specialisation that keeps such a state, we</span>
-        <span class="c1"># start it from the value the user set.</span>
+        <span class="c1"># Keep every declared initial value, including values for</span>
+        <span class="c1"># states cubie removes during simplification, so cubie still</span>
+        <span class="c1"># has your initial value if a later specialisation keeps it.</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">precision</span><span class="p">,</span>
             <span class="n">declared</span><span class="p">,</span>
@@ -573,17 +593,17 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">equations</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""The equations with every fixed value folded in."""</span>
+<span class="w">        </span><span class="sd">"""Specialised equations with fixed parameter values folded."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">equations</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">user_functions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Every callable the generated code may call, by name."""</span>
+<span class="w">        </span><span class="sd">"""User callables cubie injects into generated modules."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">functions</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">fn_hash</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Hash of every value the generated source embeds."""</span>
+<span class="w">        </span><span class="sd">"""Hash of the specialised equations, layout and bindings."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">fn_hash</span>
 
 <div class="viewcode-block" id="SymbolicODE.create">
@@ -613,85 +633,98 @@
         <span class="n">operation_ordering</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">swept_parameters</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SymbolicODE"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Parse user inputs and instantiate a :class:`SymbolicODE`.</span>
+<span class="w">        </span><span class="sd">"""Parse symbolic inputs and instantiate a :class:`SymbolicODE`.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        dxdt</span>
-<span class="sd">            System equations defined as a single string, an iterable of</span>
-<span class="sd">            equation strings in ``lhs = rhs`` form, or a Python callable</span>
-<span class="sd">            with a ``(t, y, ...)`` signature.</span>
-<span class="sd">        states</span>
-<span class="sd">            State labels either as an iterable or as a mapping to default</span>
-<span class="sd">            initial values.</span>
-<span class="sd">        observables</span>
-<span class="sd">            Observable variable labels to expose from the generated system.</span>
-<span class="sd">        parameters</span>
-<span class="sd">            Parameter labels either as an iterable or as a mapping to default</span>
-<span class="sd">            values.</span>
-<span class="sd">        drivers</span>
-<span class="sd">            Names of the drivers you supply at solve time, as a list, or</span>
-<span class="sd">            as a dict whose keys are the names. ``create`` reads only the</span>
-<span class="sd">            keys.</span>
-<span class="sd">        user_functions</span>
-<span class="sd">            Custom callables referenced within ``dxdt`` expressions.</span>
-<span class="sd">        user_function_derivatives</span>
-<span class="sd">            Mapping of user-function names to callables evaluating</span>
-<span class="sd">            their analytic derivatives, used when generating</span>
-<span class="sd">            Jacobian-based solver helpers. A value may also be a list</span>
-<span class="sd">            of callables evaluating the first, second, ...</span>
-<span class="sd">            derivatives; the order-``n`` callable takes the function's</span>
-<span class="sd">            arguments followed by ``n`` argument indices.</span>
-<span class="sd">        name</span>
-<span class="sd">            Identifier used for generated files. Defaults to</span>
-<span class="sd">            ``unnamed_`` followed by the start of a hash of the</span>
-<span class="sd">            equations.</span>
+<span class="sd">            System equations as a single string, an iterable of</span>
+<span class="sd">            equation strings in ``lhs = rhs`` form, SymPy equations, or</span>
+<span class="sd">            a Python callable with a ``(t, y, ...)`` signature.</span>
 <span class="sd">        precision</span>
-<span class="sd">            Target floating-point precision used when compiling the system.</span>
+<span class="sd">            Floating-point precision cubie uses when compiling the</span>
+<span class="sd">            system.</span>
+<span class="sd">        states</span>
+<span class="sd">            State names as an iterable, or a dict of state names to</span>
+<span class="sd">            default initial values.</span>
+<span class="sd">        observables</span>
+<span class="sd">            Names of algebraic variables you want to record as</span>
+<span class="sd">            observables.</span>
+<span class="sd">        parameters</span>
+<span class="sd">            Parameter names as an iterable, or a dict of parameter</span>
+<span class="sd">            names to default values.</span>
+<span class="sd">        drivers</span>
+<span class="sd">            Names of time-dependent drivers you supply at solve time,</span>
+<span class="sd">            as an iterable or a dict (cubie reads only the keys).</span>
+<span class="sd">        user_functions</span>
+<span class="sd">            Dict of names you call in ``dxdt`` to plain Python</span>
+<span class="sd">            functions or CUDA device functions.</span>
+<span class="sd">        user_function_derivatives</span>
+<span class="sd">            Dict of user-function names to CUDA device functions that</span>
+<span class="sd">            evaluate their analytic derivatives for implicit methods or</span>
+<span class="sd">            DAE differentiation. You can also pass a list of derivative</span>
+<span class="sd">            functions per name, lowest order first, where the</span>
+<span class="sd">            order-``n`` function accepts the original arguments</span>
+<span class="sd">            followed by ``n`` 0-based argument indices.</span>
+<span class="sd">        name</span>
+<span class="sd">            Name cubie uses for the generated cache directory and</span>
+<span class="sd">            module file. Defaults to ``unnamed_`` followed by the first</span>
+<span class="sd">            eight characters of the parsed-system hash.</span>
 <span class="sd">        strict</span>
-<span class="sd">            When ``True`` require every symbol to be explicitly categorised.</span>
+<span class="sd">            When ``True``, cubie requires you to list every symbol in</span>
+<span class="sd">            ``dxdt`` under ``states``, ``parameters``, ``observables``</span>
+<span class="sd">            or ``drivers``.</span>
 <span class="sd">        state_units</span>
-<span class="sd">            Optional units for states. Defaults to "dimensionless".</span>
+<span class="sd">            Optional unit strings for states. Defaults to</span>
+<span class="sd">            ``"dimensionless"``.</span>
 <span class="sd">        parameter_units</span>
-<span class="sd">            Optional units for parameters. Defaults to "dimensionless".</span>
+<span class="sd">            Optional unit strings for parameters. Defaults to</span>
+<span class="sd">            ``"dimensionless"``.</span>
 <span class="sd">        observable_units</span>
-<span class="sd">            Optional units for observables. Defaults to "dimensionless".</span>
+<span class="sd">            Optional unit strings for observables. Defaults to</span>
+<span class="sd">            ``"dimensionless"``.</span>
 <span class="sd">        driver_units</span>
-<span class="sd">            Optional units for drivers. Defaults to "dimensionless".</span>
+<span class="sd">            Optional unit strings for drivers. Defaults to</span>
+<span class="sd">            ``"dimensionless"``.</span>
 <span class="sd">        state_priority</span>
-<span class="sd">            Per-unknown state-selection priorities (higher values are</span>
-<span class="sd">            preferred as solver states).</span>
+<span class="sd">            Dict of variable names to numeric priorities for DAE state</span>
+<span class="sd">            selection (cubie prefers higher-priority variables as</span>
+<span class="sd">            solver states).</span>
 <span class="sd">        irreducible</span>
-<span class="sd">            Unknowns that must not be eliminated.</span>
+<span class="sd">            Names of variables cubie must keep rather than eliminate</span>
+<span class="sd">            during structural simplification.</span>
 <span class="sd">        simplify_options</span>
-<span class="sd">            Extra keyword arguments forwarded to</span>
-<span class="sd">            :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.</span>
+<span class="sd">            Extra keyword arguments cubie forwards to</span>
+<span class="sd">            :func:`structural_simplify</span>
+<span class="sd">            &lt;cubie.odesystems.symbolic.structural.structural_simplify&gt;`</span>
+<span class="sd">            when simplifying a DAE.</span>
 <span class="sd">        operation_ordering</span>
-<span class="sd">            Generated-operation ordering policy:</span>
-<span class="sd">            ``"liveness_auto"``, ``"kahn"``, ``"greedy"``, or</span>
-<span class="sd">            ``"dfs"``. Defaults to ``CUBIE_OPERATION_ORDERING``.</span>
+<span class="sd">            Operation-ordering policy for generated code:</span>
+<span class="sd">            ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or ``"dfs"``.</span>
+<span class="sd">            Defaults to ``CUBIE_OPERATION_ORDERING``.</span>
 <span class="sd">        swept_parameters</span>
-<span class="sd">            Names of the parameters that vary between the runs of a</span>
-<span class="sd">            batch. Every other parameter is compiled in at its default</span>
-<span class="sd">            value, and when you leave this out every parameter is</span>
-<span class="sd">            compiled in. A solve sets the swept parameters to match its</span>
-<span class="sd">            inputs, so giving them here saves specialising the system</span>
-<span class="sd">            again at the first solve, which can take 10-100 ms.</span>
+<span class="sd">            Names of parameters you plan to sweep across a batch. By</span>
+<span class="sd">            default, cubie compiles every parameter in at its default</span>
+<span class="sd">            value and automatically re-specialises the system when you</span>
+<span class="sd">            sweep parameters in a solve. If you pass</span>
+<span class="sd">            ``swept_parameters`` here, cubie specialises for those</span>
+<span class="sd">            parameters immediately so it does not need to re-specialise</span>
+<span class="sd">            on your first solve.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SymbolicODE</span>
-<span class="sd">            Fully constructed symbolic system ready for compilation.</span>
+<span class="sd">            Symbolic ODE or DAE system ready for compilation.</span>
 <span class="sd">        """</span>
 
-        <span class="c1"># Register timing event for parsing (one-time registration)</span>
+        <span class="c1"># Register timing event for parsing once per session.</span>
         <span class="n">default_timelogger</span><span class="o">.</span><span class="n">register_event</span><span class="p">(</span>
             <span class="s2">"symbolic_ode_parsing"</span><span class="p">,</span>
             <span class="s2">"codegen"</span><span class="p">,</span>
             <span class="s2">"Codegen time for symbolic ODE parsing"</span><span class="p">,</span>
         <span class="p">)</span>
 
-        <span class="c1"># Start timing for parsing operation</span>
+        <span class="c1"># Time symbolic parsing and specialisation.</span>
         <span class="n">default_timelogger</span><span class="o">.</span><span class="n">start_event</span><span class="p">(</span><span class="s2">"symbolic_ode_parsing"</span><span class="p">)</span>
         <span class="n">parsed_system</span> <span class="o">=</span> <span class="n">parse_system</span><span class="p">(</span>
             <span class="n">dxdt</span><span class="o">=</span><span class="n">dxdt</span><span class="p">,</span>
@@ -723,46 +756,47 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state_units</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return units for state variables."""</span>
+<span class="w">        </span><span class="sd">"""Unit strings for state variables, keyed by name."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">units</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">parameter_units</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return units for parameters."""</span>
+<span class="w">        </span><span class="sd">"""Unit strings for parameters, keyed by name."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">units</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observable_units</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return units for observables."""</span>
+<span class="w">        </span><span class="sd">"""Unit strings for observables, keyed by name."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">units</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_units</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return units for drivers."""</span>
+<span class="w">        </span><span class="sd">"""Unit strings for drivers, keyed by name."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">drivers</span><span class="o">.</span><span class="n">units</span>
 
 <div class="viewcode-block" id="SymbolicODE._device_function_injections">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE._device_function_injections">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_device_function_injections</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Collect device callables the generated module must resolve.</span>
+<span class="w">        </span><span class="sd">"""Collect user device callables to attach to the module.</span>
 
-<span class="sd">        Generated factories call user device functions (and their</span>
-<span class="sd">        derivative helpers) by name, but the generated module is</span>
-<span class="sd">        imported standalone, so those callables are injected as module</span>
-<span class="sd">        attributes before the factory is compiled.</span>
+<span class="sd">        Because cubie imports each generated module standalone, cubie</span>
+<span class="sd">        attaches user CUDA device functions (and any derivative helpers</span>
+<span class="sd">        or parser aliases) as attributes on that module before invoking</span>
+<span class="sd">        a generated factory.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict[str, Callable]</span>
-<span class="sd">            Mapping from printed function name to device callable.</span>
+<span class="sd">            User device callables keyed by the names cubie prints in</span>
+<span class="sd">            the generated source.</span>
 <span class="sd">        """</span>
         <span class="n">functions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">user_functions</span> <span class="ow">or</span> <span class="p">{}</span>
         <span class="n">injections</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">name</span><span class="p">:</span> <span class="n">func</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">func</span> <span class="ow">in</span> <span class="n">functions</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">is_devfunc</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
         <span class="p">}</span>
-        <span class="c1"># The string parser renames user functions with a trailing</span>
-        <span class="c1"># underscore and the generated source calls the renamed symbol,</span>
-        <span class="c1"># so inject each device callable under its alias as well.</span>
+        <span class="c1"># When cubie parses equation strings, it renames user functions</span>
+        <span class="c1"># with a trailing underscore, so inject each device callable</span>
+        <span class="c1"># under its alias as well.</span>
         <span class="k">for</span> <span class="n">alias</span><span class="p">,</span> <span class="n">original</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">equations</span><span class="o">.</span><span class="n">function_aliases</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">func</span> <span class="o">=</span> <span class="n">functions</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">is_devfunc</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
@@ -773,12 +807,13 @@
 <div class="viewcode-block" id="SymbolicODE.build">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ODECache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compile the ``dxdt`` factory and refresh the cache.</span>
+<span class="w">        </span><span class="sd">"""Compile the ``dxdt`` and ``observables`` factories.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ODECache</span>
-<span class="sd">            Cache populated with the compiled ``dxdt`` callable.</span>
+<span class="sd">            Cache containing the compiled ``dxdt`` and ``observables``</span>
+<span class="sd">            device functions and their operation counts.</span>
 <span class="sd">        """</span>
         <span class="n">numba_precision</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">numba_precision</span>
         <span class="n">lineinfo</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">lineinfo</span>
@@ -843,12 +878,13 @@
 <div class="viewcode-block" id="SymbolicODE.get_parameters_info">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.get_parameters_info">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_parameters_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return information about all parameters.</span>
+<span class="w">        </span><span class="sd">"""Return names, default values and units for all parameters.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        list of dict</span>
-<span class="sd">            Each dict contains 'name', 'value', and 'unit' keys.</span>
+<span class="sd">        list[dict]</span>
+<span class="sd">            List of dicts, each with ``'name'``, ``'value'`` and</span>
+<span class="sd">            ``'unit'`` keys.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="p">[</span>
             <span class="p">{</span>
@@ -863,12 +899,13 @@
 <div class="viewcode-block" id="SymbolicODE.get_states_info">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.get_states_info">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_states_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return information about all state variables.</span>
+<span class="w">        </span><span class="sd">"""Return names, default initial values and units for states.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        list of dict</span>
-<span class="sd">            Each dict contains 'name', 'value', and 'unit' keys.</span>
+<span class="sd">        list[dict]</span>
+<span class="sd">            List of dicts, each with ``'name'``, ``'value'`` and</span>
+<span class="sd">            ``'unit'`` keys.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="p">[</span>
             <span class="p">{</span>
@@ -884,24 +921,27 @@
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.parameters_gui">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">parameters_gui</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocking</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># no cover: start</span>
-<span class="w">        </span><span class="sd">"""Launch a Qt GUI for editing parameter values.</span>
-
-<span class="sd">        The GUI displays every parameter with its value and unit.</span>
+<span class="w">        </span><span class="sd">"""Launch a Qt editor dialog for viewing and editing parameters.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        blocking</span>
-<span class="sd">            If True (default), block until the dialog is closed.</span>
-<span class="sd">            If False, return immediately with the dialog still open.</span>
+<span class="sd">            When ``True`` (default), wait until you close the dialog.</span>
+<span class="sd">            When ``False``, return immediately while the dialog stays</span>
+<span class="sd">            open.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Requires a Qt binding (PyQt6, PyQt5, PySide6, or PySide2).</span>
+<span class="sd">        You need an installed Qt binding (PyQt6, PyQt5, PySide6 or</span>
+<span class="sd">        PySide2) to open this dialog.</span>
 
-<span class="sd">        Example</span>
-<span class="sd">        -------</span>
-<span class="sd">        &gt;&gt;&gt; ode = load_cellml_model("model.cellml")</span>
-<span class="sd">        &gt;&gt;&gt; ode.parameters_gui()  # Opens editor dialog</span>
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; from cubie import create_ODE_system</span>
+<span class="sd">        &gt;&gt;&gt; ode = create_ODE_system(</span>
+<span class="sd">        ...     "dx = -k * x", states={"x": 1.0}, parameters={"k": 0.5}</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; ode.parameters_gui()  # doctest: +SKIP</span>
 <span class="sd">        """</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.gui.parameters_editor</span><span class="w"> </span><span class="kn">import</span> <span class="n">show_parameters_editor</span>
         <span class="n">show_parameters_editor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocking</span><span class="o">=</span><span class="n">blocking</span><span class="p">)</span></div>
@@ -912,25 +952,27 @@
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.states_gui">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">states_gui</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocking</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># no cover: start</span>
-<span class="w">        </span><span class="sd">"""Launch a Qt GUI for editing initial state values.</span>
-
-<span class="sd">        The GUI displays all state variables with their initial values and</span>
-<span class="sd">        units. Users can edit the initial values directly.</span>
+<span class="w">        </span><span class="sd">"""Launch a Qt editor dialog for viewing and editing states.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        blocking</span>
-<span class="sd">            If True (default), block until the dialog is closed.</span>
-<span class="sd">            If False, return immediately with the dialog still open.</span>
+<span class="sd">            When ``True`` (default), wait until you close the dialog.</span>
+<span class="sd">            When ``False``, return immediately while the dialog stays</span>
+<span class="sd">            open.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Requires a Qt binding (PyQt6, PyQt5, PySide6, or PySide2).</span>
+<span class="sd">        You need an installed Qt binding (PyQt6, PyQt5, PySide6 or</span>
+<span class="sd">        PySide2) to open this dialog.</span>
 
-<span class="sd">        Example</span>
-<span class="sd">        -------</span>
-<span class="sd">        &gt;&gt;&gt; ode = load_cellml_model("model.cellml")</span>
-<span class="sd">        &gt;&gt;&gt; ode.states_gui()  # Opens editor dialog</span>
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; from cubie import create_ODE_system</span>
+<span class="sd">        &gt;&gt;&gt; ode = create_ODE_system(</span>
+<span class="sd">        ...     "dx = -k * x", states={"x": 1.0}, parameters={"k": 0.5}</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; ode.states_gui()  # doctest: +SKIP</span>
 <span class="sd">        """</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.gui.states_editor</span><span class="w"> </span><span class="kn">import</span> <span class="n">show_states_editor</span>
         <span class="n">show_states_editor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocking</span><span class="o">=</span><span class="n">blocking</span><span class="p">)</span></div>
@@ -944,32 +986,36 @@
         <span class="n">role</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="o">**</span><span class="n">request_kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HelperResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the bound helper member for one role and variant.</span>
+<span class="w">        </span><span class="sd">"""Return a compiled solver-helper device function and metadata.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        role</span>
-<span class="sd">            Registered role name (``"linear_operator"``,</span>
-<span class="sd">            ``"residual"``, ...) or preconditioner type name</span>
-<span class="sd">            (``"neumann"``, ``"jacobi"``).</span>
+<span class="sd">            Registered role name (such as ``"linear_operator"``,</span>
+<span class="sd">            ``"residual"`` or ``"lu_solve"``) or preconditioner type</span>
+<span class="sd">            name (``"neumann"``, ``"jacobi"`` or ``"none"``).</span>
 <span class="sd">        **request_kwargs</span>
-<span class="sd">            Remaining :class:`SolverHelperRequest` fields:</span>
+<span class="sd">            Additional :class:`SolverHelperRequest` fields:</span>
 <span class="sd">            ``jacobian_at``, ``prefactored``, ``stacked``,</span>
-<span class="sd">            ``operator_beta``, ``operator_gamma``,</span>
-<span class="sd">            ``preconditioner_order``, and stage data.</span>
+<span class="sd">            ``operator_beta``, ``operator_gamma``, ``a_ij``,</span>
+<span class="sd">            ``preconditioner_order``, ``stage_coefficients``,</span>
+<span class="sd">            ``stage_nodes``, ``unroll_solver_element`` and</span>
+<span class="sd">            ``unroll_other_small``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        HelperResult</span>
-<span class="sd">            The bound device callable and its typed metadata. Cached</span>
-<span class="sd">            Jacobian-carrying members carry ``prepare_jac`` and</span>
-<span class="sd">            ``cached_auxiliary_count``.</span>
+<span class="sd">            Compiled device function and its metadata. For cached</span>
+<span class="sd">            Jacobian-based helpers, cubie also populates</span>
+<span class="sd">            ``prepare_jac`` and ``cached_auxiliary_count``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Mass-consuming helpers read :attr:`mass`. A</span>
-<span class="sd">        repeated request returns the same member; bindings sharing</span>
-<span class="sd">        source reuse one generated factory.</span>
+<span class="sd">        For mass-consuming helpers, cubie reads :attr:`mass` to choose</span>
+<span class="sd">        between plain and mass-matrix forms. Cubie caches each helper</span>
+<span class="sd">        per build so repeated requests return the same</span>
+<span class="sd">        :class:`HelperResult`, and requests that share generated source</span>
+<span class="sd">        reuse one factory function on disk.</span>
 <span class="sd">        """</span>
         <span class="n">request</span> <span class="o">=</span> <span class="n">SolverHelperRequest</span><span class="p">(</span><span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="o">**</span><span class="n">request_kwargs</span><span class="p">)</span>
         <span class="n">role</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">role</span>
@@ -984,12 +1030,12 @@
             <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">request</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
         <span class="p">)</span>
 
-        <span class="c1"># Validation hooks run on every request, cache hits included.</span>
+        <span class="c1"># Run role validation on every request, including cache hits.</span>
         <span class="n">role</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">)</span>
 
         <span class="n">helpers</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"helpers"</span><span class="p">)</span>
 
-        <span class="c1"># The generated function's name contains the full source hash.</span>
+        <span class="c1"># Key the generated factory name by its full source hash.</span>
         <span class="n">source_hash</span> <span class="o">=</span> <span class="n">helper_source_hash</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">)</span>
         <span class="n">factory_name</span> <span class="o">=</span> <span class="p">(</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">role</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">request</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">_s</span><span class="si">{</span><span class="n">source_hash</span><span class="si">}</span><span class="s2">"</span>
@@ -1040,7 +1086,7 @@
             <span class="n">name</span><span class="p">:</span> <span class="n">available_args</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">role</span><span class="o">.</span><span class="n">factory_args</span>
         <span class="p">}</span>
         <span class="n">device_function</span> <span class="o">=</span> <span class="n">factory</span><span class="p">(</span><span class="o">**</span><span class="n">bound_kwargs</span><span class="p">)</span>
-        <span class="c1"># Get the prepare-cache helper</span>
+        <span class="c1"># Fetch the companion prepare helper for cached variants.</span>
         <span class="n">prepare_member</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="p">(</span>
             <span class="n">request</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">uses_cached_aux</span>
@@ -1052,7 +1098,7 @@
                 <span class="n">prepare_kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"role"</span><span class="p">),</span>
                 <span class="o">**</span><span class="n">prepare_kwargs</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="c1"># get extra buffer sizes if they exist</span>
+        <span class="c1"># Read auxiliary and sparse-LU buffer sizes from the factory.</span>
         <span class="n">aux_count</span> <span class="o">=</span> <span class="n">factory</span><span class="o">.</span><span class="n">aux_count</span>
         <span class="k">if</span> <span class="n">aux_count</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">prepare_member</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">aux_count</span> <span class="o">=</span> <span class="n">prepare_member</span><span class="o">.</span><span class="n">cached_auxiliary_count</span>

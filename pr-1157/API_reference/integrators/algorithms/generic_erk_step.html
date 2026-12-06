@@ -127,7 +127,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/ode_cache.html">ODECache</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="../index.html">Integrators</a><ul class="current">
@@ -354,9 +360,7 @@ ignored.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ERKStep.default_tableau">
 <span class="sig-name descname"><span class="pre">default_tableau</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">ERKTableau(a=((0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(0.161,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(-0.008480655492356989,</span> <span class="pre">0.335480655492357,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(2.8971530571054935,</span> <span class="pre">-6.359448489975075,</span> <span class="pre">4.3622954328695815,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(5.325864828439257,</span> <span class="pre">-11.748883564062828,</span> <span class="pre">7.4955393428898365,</span> <span class="pre">-0.09249506636175525,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(5.86145544294642,</span> <span class="pre">-12.92096931784711,</span> <span class="pre">8.159367898576159,</span> <span class="pre">-0.071584973281401,</span> <span class="pre">-0.028269050394068383,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(0.09646076681806523,</span> <span class="pre">0.01,</span> <span class="pre">0.4798896504144996,</span> <span class="pre">1.379008574103742,</span> <span class="pre">-3.290069515436081,</span> <span class="pre">2.324710524099774,</span> <span class="pre">0.0)),</span> <span class="pre">b=(0.09646076681806523,</span> <span class="pre">0.01,</span> <span class="pre">0.4798896504144996,</span> <span class="pre">1.379008574103742,</span> <span class="pre">-3.290069515436081,</span> <span class="pre">2.324710524099774,</span> <span class="pre">0.0),</span> <span class="pre">c=(0.0,</span> <span class="pre">0.161,</span> <span class="pre">0.327,</span> <span class="pre">0.9,</span> <span class="pre">0.9800255409045097,</span> <span class="pre">1.0,</span> <span class="pre">1.0),</span> <span class="pre">order=5,</span> <span class="pre">b_hat=(0.09824077787029101,</span> <span class="pre">0.010816434459656746,</span> <span class="pre">0.4720087724042376,</span> <span class="pre">1.5237195812770048,</span> <span class="pre">-3.872426680888636,</span> <span class="pre">2.7827926300289607,</span> <span class="pre">-0.015151515151515152),</span> <span class="pre">embedded_order=4,</span> <span class="pre">dense_prediction_ratio_float16=0.0,</span> <span class="pre">dense_prediction_ratio_float32=0.0,</span> <span class="pre">dense_prediction_ratio_float64=0.0,</span> <span class="pre">defaults={})</span></span><a class="headerlink" href="#cubie.integrators.algorithms.ERKStep.default_tableau" title="Link to this definition"></a></dt>
-<dd><p>Default tableau for a bare group name, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for
-tableau-free steps.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ERKStep.family_defaults">
