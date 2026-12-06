@@ -447,8 +447,9 @@
 <span class="sd">        file. Defaults to ``unnamed_`` followed by the first eight</span>
 <span class="sd">        characters of the parsed-system hash.</span>
 <span class="sd">    strict</span>
-<span class="sd">        When ``True``, require every symbol in ``dxdt`` to be listed in</span>
-<span class="sd">        ``states``, ``parameters``, ``observables`` or ``drivers``.</span>
+<span class="sd">        When ``True``, cubie requires you to list every symbol in</span>
+<span class="sd">        ``dxdt`` under ``states``, ``parameters``, ``observables`` or</span>
+<span class="sd">        ``drivers``.</span>
 <span class="sd">    state_priority</span>
 <span class="sd">        Dict of variable names to numeric priorities for DAE state</span>
 <span class="sd">        selection (cubie prefers higher-priority variables as solver</span>
@@ -458,19 +459,21 @@
 <span class="sd">        structural simplification.</span>
 <span class="sd">    simplify_options</span>
 <span class="sd">        Extra keyword arguments cubie forwards to</span>
-<span class="sd">        :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.</span>
+<span class="sd">        :func:`structural_simplify</span>
+<span class="sd">        &lt;cubie.odesystems.symbolic.structural.structural_simplify&gt;`</span>
+<span class="sd">        when simplifying a DAE.</span>
 <span class="sd">    operation_ordering</span>
 <span class="sd">        Operation-ordering policy for generated code:</span>
 <span class="sd">        ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or ``"dfs"``.</span>
 <span class="sd">        Defaults to ``CUBIE_OPERATION_ORDERING`` (``"liveness_auto"``</span>
 <span class="sd">        when unset).</span>
 <span class="sd">    swept_parameters</span>
-<span class="sd">        Names of parameters you plan to sweep across a batch. Cubie</span>
-<span class="sd">        compiles every other parameter in at its default value, and</span>
-<span class="sd">        compiles every parameter in when you omit this argument. Cubie</span>
-<span class="sd">        also updates swept parameters automatically to match each</span>
-<span class="sd">        solve's inputs, so passing them here avoids re-specialising on</span>
-<span class="sd">        the first solve.</span>
+<span class="sd">        Names of parameters you plan to sweep across a batch. By</span>
+<span class="sd">        default, cubie compiles every parameter in at its default value</span>
+<span class="sd">        and automatically re-specialises the system when you sweep</span>
+<span class="sd">        parameters in a solve. If you pass ``swept_parameters`` here,</span>
+<span class="sd">        cubie specialises for those parameters immediately so it does</span>
+<span class="sd">        not need to re-specialise on your first solve.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -503,12 +506,14 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SymbolicODE</span><span class="p">(</span><span class="n">BaseODE</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Symbolic ODE or DAE system compiled to CUDA device functions.</span>
 
-<span class="sd">    You normally create a :class:`SymbolicODE` through</span>
-<span class="sd">    :func:`create_ODE_system`, :meth:`SymbolicODE.create`, or</span>
-<span class="sd">    :func:`~cubie.odesystems.symbolic.load_cellml_model`. Cubie keeps</span>
-<span class="sd">    the unspecialised :class:`ParsedSystem` alongside a</span>
-<span class="sd">    :class:`SystemSpecialiser` child factory so updating swept or fixed</span>
-<span class="sd">    parameters re-specialises the system without re-parsing it.</span>
+<span class="sd">    You normally build a :class:`SymbolicODE` with</span>
+<span class="sd">    :func:`create_ODE_system`, :meth:`SymbolicODE.create` or</span>
+<span class="sd">    :func:`~cubie.odesystems.symbolic.load_cellml_model`, and pass it</span>
+<span class="sd">    to :func:`~cubie.batchsolving.solver.solve_ivp` or</span>
+<span class="sd">    :class:`~cubie.batchsolving.solver.Solver`. You can inspect its</span>
+<span class="sd">    states, parameters, observables, drivers and units directly, or</span>
+<span class="sd">    open the optional Qt editors with :meth:`parameters_gui` and</span>
+<span class="sd">    :meth:`states_gui`.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="SymbolicODE.__init__">
@@ -522,6 +527,11 @@
         <span class="n">swept_parameters</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Specialise a parsed system for a set of swept parameters.</span>
+
+<span class="sd">        Cubie keeps the unspecialised :class:`ParsedSystem` alongside a</span>
+<span class="sd">        :class:`SystemSpecialiser` child factory so that when you</span>
+<span class="sd">        change swept or fixed parameters, cubie re-specialises the</span>
+<span class="sd">        system without re-parsing it.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -539,12 +549,13 @@
 <span class="sd">            ``CUBIE_OPERATION_ORDERING`` (``"liveness_auto"`` when</span>
 <span class="sd">            unset).</span>
 <span class="sd">        swept_parameters</span>
-<span class="sd">            Names of parameters you plan to sweep across a batch. Cubie</span>
-<span class="sd">            compiles every other parameter in at its default value, and</span>
-<span class="sd">            compiles every parameter in when you omit this argument.</span>
-<span class="sd">            Cubie also updates swept parameters automatically to match</span>
-<span class="sd">            each solve's inputs, so passing them here avoids</span>
-<span class="sd">            re-specialising on the first solve.</span>
+<span class="sd">            Names of parameters you plan to sweep across a batch. By</span>
+<span class="sd">            default, cubie compiles every parameter in at its default</span>
+<span class="sd">            value and automatically re-specialises the system when you</span>
+<span class="sd">            sweep parameters in a solve. If you pass</span>
+<span class="sd">            ``swept_parameters`` here, cubie specialises for those</span>
+<span class="sd">            parameters immediately so it does not need to re-specialise</span>
+<span class="sd">            on your first solve.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">operation_ordering</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">operation_ordering</span> <span class="o">=</span> <span class="n">operation_ordering_default</span><span class="p">()</span>
@@ -555,9 +566,9 @@
         <span class="n">specialiser</span> <span class="o">=</span> <span class="n">SystemSpecialiser</span><span class="p">(</span>
             <span class="n">parsed_system</span><span class="p">,</span> <span class="n">ParameterSet</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">declared</span><span class="p">,</span> <span class="n">swept_parameters</span> <span class="ow">or</span> <span class="p">())</span>
         <span class="p">)</span>
-        <span class="c1"># Keep every declared initial value, including states removed</span>
-        <span class="c1"># by simplification, so later specialisations that retain those</span>
-        <span class="c1"># states start from your original values.</span>
+        <span class="c1"># Keep every declared initial value, including values for</span>
+        <span class="c1"># states cubie removes during simplification, so cubie still</span>
+        <span class="c1"># has your initial value if a later specialisation keeps it.</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">precision</span><span class="p">,</span>
             <span class="n">declared</span><span class="p">,</span>
@@ -655,8 +666,9 @@
 <span class="sd">            module file. Defaults to ``unnamed_`` followed by the first</span>
 <span class="sd">            eight characters of the parsed-system hash.</span>
 <span class="sd">        strict</span>
-<span class="sd">            When ``True``, require every symbol in ``dxdt`` to be</span>
-<span class="sd">            explicitly categorised.</span>
+<span class="sd">            When ``True``, cubie requires you to list every symbol in</span>
+<span class="sd">            ``dxdt`` under ``states``, ``parameters``, ``observables``</span>
+<span class="sd">            or ``drivers``.</span>
 <span class="sd">        state_units</span>
 <span class="sd">            Optional unit strings for states. Defaults to</span>
 <span class="sd">            ``"dimensionless"``.</span>
@@ -678,18 +690,21 @@
 <span class="sd">            during structural simplification.</span>
 <span class="sd">        simplify_options</span>
 <span class="sd">            Extra keyword arguments cubie forwards to</span>
-<span class="sd">            :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.</span>
+<span class="sd">            :func:`structural_simplify</span>
+<span class="sd">            &lt;cubie.odesystems.symbolic.structural.structural_simplify&gt;`</span>
+<span class="sd">            when simplifying a DAE.</span>
 <span class="sd">        operation_ordering</span>
 <span class="sd">            Operation-ordering policy for generated code:</span>
 <span class="sd">            ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or ``"dfs"``.</span>
 <span class="sd">            Defaults to ``CUBIE_OPERATION_ORDERING``.</span>
 <span class="sd">        swept_parameters</span>
-<span class="sd">            Names of parameters you plan to sweep across a batch. Cubie</span>
-<span class="sd">            compiles every other parameter in at its default value, and</span>
-<span class="sd">            compiles every parameter in when you omit this argument.</span>
-<span class="sd">            Cubie also updates swept parameters automatically to match</span>
-<span class="sd">            each solve's inputs, so passing them here avoids</span>
-<span class="sd">            re-specialising on the first solve.</span>
+<span class="sd">            Names of parameters you plan to sweep across a batch. By</span>
+<span class="sd">            default, cubie compiles every parameter in at its default</span>
+<span class="sd">            value and automatically re-specialises the system when you</span>
+<span class="sd">            sweep parameters in a solve. If you pass</span>
+<span class="sd">            ``swept_parameters`` here, cubie specialises for those</span>
+<span class="sd">            parameters immediately so it does not need to re-specialise</span>
+<span class="sd">            on your first solve.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -774,9 +789,9 @@
         <span class="n">injections</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">name</span><span class="p">:</span> <span class="n">func</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">func</span> <span class="ow">in</span> <span class="n">functions</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">is_devfunc</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
         <span class="p">}</span>
-        <span class="c1"># Because the string parser renames user functions with a</span>
-        <span class="c1"># trailing underscore, inject each device callable under its</span>
-        <span class="c1"># alias as well.</span>
+        <span class="c1"># When cubie parses equation strings, it renames user functions</span>
+        <span class="c1"># with a trailing underscore, so inject each device callable</span>
+        <span class="c1"># under its alias as well.</span>
         <span class="k">for</span> <span class="n">alias</span><span class="p">,</span> <span class="n">original</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">equations</span><span class="o">.</span><span class="n">function_aliases</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">func</span> <span class="o">=</span> <span class="n">functions</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">is_devfunc</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
@@ -912,8 +927,8 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Requires an installed Qt binding (PyQt6, PyQt5, PySide6 or</span>
-<span class="sd">        PySide2).</span>
+<span class="sd">        You need an installed Qt binding (PyQt6, PyQt5, PySide6 or</span>
+<span class="sd">        PySide2) to open this dialog.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -943,8 +958,8 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Requires an installed Qt binding (PyQt6, PyQt5, PySide6 or</span>
-<span class="sd">        PySide2).</span>
+<span class="sd">        You need an installed Qt binding (PyQt6, PyQt5, PySide6 or</span>
+<span class="sd">        PySide2) to open this dialog.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>

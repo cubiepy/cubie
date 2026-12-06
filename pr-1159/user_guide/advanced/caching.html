@@ -341,14 +341,14 @@ code without recompiling.</p>
 saves new ones there. When you set <code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code>, cubie
 compiles the solver without reading or writing the disk cache.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">cache_dir=&quot;path/to/dir&quot;</span></code></dt><dd><p>Tell cubie to store compiled kernels in this directory instead of the
-default cache location.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">cache_dir=&quot;path/to/dir&quot;</span></code></dt><dd><p>When you set <code class="docutils literal notranslate"><span class="pre">cache_dir</span></code>, cubie stores compiled kernels in that
+directory instead of the default cache location.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">max_cache_entries=N</span></code></dt><dd><p>Limit each cache directory to at most <code class="docutils literal notranslate"><span class="pre">N</span></code> compiled kernels, so
-cubie removes the least recently used entry when the cache is full.
-Set <code class="docutils literal notranslate"><span class="pre">0</span></code> to keep every kernel. If you leave this out, cubie reads
-<code class="docutils literal notranslate"><span class="pre">CUBIE_MAX_CACHE_ENTRIES</span></code> from the environment and defaults to
-<code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">max_cache_entries=N</span></code></dt><dd><p>When you set <code class="docutils literal notranslate"><span class="pre">max_cache_entries</span></code>, cubie keeps at most <code class="docutils literal notranslate"><span class="pre">N</span></code>
+compiled kernels in each cache directory and removes the least
+recently used entry when the cache is full. When you pass <code class="docutils literal notranslate"><span class="pre">0</span></code> (the
+default when <code class="docutils literal notranslate"><span class="pre">CUBIE_MAX_CACHE_ENTRIES</span></code> is unset), cubie keeps every
+kernel.</p>
 </dd>
 </dl>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>

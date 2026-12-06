@@ -326,13 +326,13 @@ before returning a <code class="docutils literal notranslate"><span class="pre">
 </section>
 <section id="specialisation">
 <h2>Specialisation<a class="headerlink" href="#specialisation" title="Link to this heading"></a></h2>
-<p>Each <a class="reference internal" href="../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> delegates parameter
-specialisation to a <code class="docutils literal notranslate"><span class="pre">SystemSpecialiser</span></code> child factory. When you choose
-which parameters to sweep and which to keep fixed, cubie folds fixed
-parameter values into the IR as literals, runs structural simplification
-and tearing for DAEs, and produces a <code class="docutils literal notranslate"><span class="pre">SpecialisedSystem</span></code> with the
-final <code class="docutils literal notranslate"><span class="pre">SystemLayout</span></code>, equations, user callables, source hash and mass
-matrix.</p>
+<p>Cubie attaches a <code class="docutils literal notranslate"><span class="pre">SystemSpecialiser</span></code> child factory to each
+<a class="reference internal" href="../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> to handle parameter
+specialisation. When you choose which parameters to sweep and which to
+keep fixed, cubie folds fixed parameter values into the IR as literals,
+runs structural simplification and tearing for DAEs, and produces a
+<code class="docutils literal notranslate"><span class="pre">SpecialisedSystem</span></code> with the final <code class="docutils literal notranslate"><span class="pre">SystemLayout</span></code>, equations, user
+callables, source hash and mass matrix.</p>
 </section>
 <section id="array-references">
 <h2>Array references<a class="headerlink" href="#array-references" title="Link to this heading"></a></h2>
@@ -373,31 +373,36 @@ lines.</p>
 compiled helpers through
 <a class="reference internal" href="../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.get_solver_helper" title="cubie.odesystems.BaseODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a> by passing a
 registered role name (or a <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> name such as
-<code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>) and variant options. Cubie
-resolves the request through the concrete <code class="docutils literal notranslate"><span class="pre">SolverHelperRole</span></code>
-subclasses registered in
-<code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/helper_registry.py</span></code> and generates the
-corresponding factory into the system’s <code class="docutils literal notranslate"><span class="pre">ODEFile</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>) and variant axes
+(<code class="docutils literal notranslate"><span class="pre">jacobian_at</span></code> in <code class="docutils literal notranslate"><span class="pre">{&quot;stage&quot;,</span> <span class="pre">&quot;state&quot;,</span> <span class="pre">&quot;step&quot;}</span></code>, <code class="docutils literal notranslate"><span class="pre">prefactored</span></code> and
+<code class="docutils literal notranslate"><span class="pre">stacked</span></code>). Cubie validates each request through
+<code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRequest</span></code>, resolves
+the concrete <code class="docutils literal notranslate"><span class="pre">SolverHelperRole</span></code> subclass registered in
+<code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/helper_registry.py</span></code>, generates the
+corresponding factory into the system’s <code class="docutils literal notranslate"><span class="pre">ODEFile</span></code>, and returns a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">HelperResult</span></code> holding the
+compiled device function, any companion <code class="docutils literal notranslate"><span class="pre">prepare_jac</span></code> function, buffer
+sizes and operation counts.</p>
 </section>
 <section id="stage-utilities">
 <h2>Stage Utilities<a class="headerlink" href="#stage-utilities" title="Link to this heading"></a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">_stage_utils</span></code>, cubie provides codegen helpers for multi-stage
-coupled methods (such as FIRK) that generate block-structured linear
-algebra and stage-transformation code across all stages together.</p>
+coupled methods (such as FIRK), where cubie generates block-structured
+linear algebra and stage-transformation code across all stages together.</p>
 </section>
 <section id="generated-file-structure">
 <h2>Generated File Structure<a class="headerlink" href="#generated-file-structure" title="Link to this heading"></a></h2>
 <p>Cubie writes each specialised system to a cached Python module at
 <code class="docutils literal notranslate"><span class="pre">&lt;cache_root&gt;/&lt;name&gt;/&lt;name&gt;_&lt;hash10&gt;.py</span></code> through <code class="docutils literal notranslate"><span class="pre">ODEFile</span></code>, where
-<code class="docutils literal notranslate"><span class="pre">&lt;hash10&gt;</span></code> identifies the specialised equations, parameter layout and
-<code class="docutils literal notranslate"><span class="pre">operation_ordering</span></code> policy. Cubie writes a package-source salt on
-line 1 of the module so cubie regenerates stale files automatically when
-the codegen source changes. Because cubie gives each specialised
-identity its own file, cubie keeps every cached module on disk when you
-switch between different sets of swept parameters. Cubie appends
-solver-helper factories to that file as integrators request them and
-imports the factories through <code class="docutils literal notranslate"><span class="pre">importlib</span></code> so Numba compiles the device
-functions on demand.</p>
+cubie derives <code class="docutils literal notranslate"><span class="pre">&lt;hash10&gt;</span></code> from the specialised equations, parameter
+layout and <code class="docutils literal notranslate"><span class="pre">operation_ordering</span></code> policy. Cubie writes a package-source
+salt on line 1 of the module so cubie regenerates stale files
+automatically when the codegen source changes. Because cubie gives each
+specialised identity its own file, cubie keeps every cached module on
+disk when you switch between different sets of swept parameters. Cubie
+appends solver-helper factories to that file as integrators request them
+and imports the factories through <code class="docutils literal notranslate"><span class="pre">importlib</span></code> so Numba compiles the
+device functions on demand.</p>
 </section>
 </section>
 

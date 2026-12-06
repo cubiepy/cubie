@@ -290,14 +290,15 @@
   <h1>Source code for cubie.odesystems.symbolic.helper_registry</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Concrete solver-helper roles for symbolic CUDA code generation.</span>
 
-<span class="sd">Each class in this module subclasses</span>
-<span class="sd">:class:`~cubie.odesystems.solver_helpers.SolverHelperRole` to declare</span>
-<span class="sd">its capabilities, binding contract and code generator. When you call</span>
-<span class="sd">:meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`, cubie computes</span>
-<span class="sd">two digests per request: :func:`helper_source_hash` identifies the</span>
-<span class="sd">generated factory function on disk, and :func:`helper_member_hash` keys</span>
-<span class="sd">the bound device function in memory so bindings that share source reuse</span>
-<span class="sd">one generated factory.</span>
+<span class="sd">In this module, cubie defines one</span>
+<span class="sd">:class:`~cubie.odesystems.solver_helpers.SolverHelperRole` subclass per</span>
+<span class="sd">role to declare its capabilities, binding contract and code generator.</span>
+<span class="sd">When you call :meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`,</span>
+<span class="sd">cubie computes two digests per request: cubie uses</span>
+<span class="sd">:func:`helper_source_hash` to name the generated factory function on</span>
+<span class="sd">disk, and uses :func:`helper_member_hash` to key the bound device</span>
+<span class="sd">function in memory so cubie reuses one generated factory across</span>
+<span class="sd">bindings that share source.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -622,8 +623,9 @@
 <span class="sd">        str</span>
 <span class="sd">            Generated Python factory source.</span>
 <span class="sd">        """</span>
-        <span class="c1"># Cached variants read Jacobian entries from the JVP graph, so</span>
-        <span class="c1"># build the full Jacobian only for uncached variants.</span>
+        <span class="c1"># For cached variants, cubie reads Jacobian entries from the</span>
+        <span class="c1"># JVP graph, so build the full Jacobian only for uncached</span>
+        <span class="c1"># variants.</span>
         <span class="n">jacobian</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">variant</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span>
             <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED</span><span class="p">,</span>
@@ -927,7 +929,7 @@
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic/helper_registry.html#cubie.odesystems.symbolic.helper_registry.LuSmoothingSolve.uses_cache_selection">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">uses_cache_selection</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">variant</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return ``False`` because smoothing solves read LU factors.</span>
+<span class="w">        </span><span class="sd">"""Return ``False`` because cubie reads prefactored LU blocks.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1378,7 +1380,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    str</span>
-<span class="sd">        Canonical hex digest naming the generated factory on disk.</span>
+<span class="sd">        Canonical hex digest that cubie uses to name the generated</span>
+<span class="sd">        factory on disk.</span>
 <span class="sd">    """</span>
     <span class="n">selection</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">role</span><span class="o">.</span><span class="n">uses_cache_selection</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">variant</span><span class="p">):</span>
@@ -1422,7 +1425,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    str</span>
-<span class="sd">        Canonical hex digest keying ``ODECache.helpers.members``.</span>
+<span class="sd">        Canonical hex digest that cubie uses to key</span>
+<span class="sd">        ``ODECache.helpers.members``.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">canonical_digest</span><span class="p">(</span>
         <span class="p">(</span><span class="s2">"cubie-helper-member"</span><span class="p">,</span> <span class="n">source_hash</span><span class="p">,</span> <span class="n">canonical_args</span><span class="p">)</span>

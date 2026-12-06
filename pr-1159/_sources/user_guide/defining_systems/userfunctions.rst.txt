@@ -86,7 +86,7 @@ Function derivatives
 When you pass a device function and solve with an implicit algorithm,
 you also need to provide a derivative function for it. If you are
 solving a DAE, you might also need higher-order derivatives if cubie
-differentiates the algebraic equations during structural simplification.
+differentiates your algebraic constraints to solve a higher-index DAE.
 If you leave out a derivative cubie needs, cubie raises an error and
 names the orders you must provide.
 
@@ -100,8 +100,7 @@ keys as ``user_functions``:
   each order-``n`` derivative to accept your function's arguments
   followed by ``n`` argument indices.
 - Give each derivative function its own Python name, different from
-  every user function and every other derivative, because cubie looks up
-  each function by its ``__name__`` in the code it generates.
+  every user function and every other derivative.
 
 .. code-block:: python
 
@@ -134,5 +133,4 @@ keys as ``user_functions``:
 
 For plain ODEs, cubie doesn't need derivatives with explicit algorithms
 such as ``ode45``, so you only need ``user_function_derivatives`` when
-you solve with an implicit algorithm or a DAE that requires
-differentiation.
+you solve with an implicit algorithm or solve a DAE.

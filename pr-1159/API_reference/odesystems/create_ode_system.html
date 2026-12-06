@@ -329,25 +329,27 @@ function accepts the original arguments followed by <code class="docutils litera
 <li><p><strong>name</strong> – Name cubie uses for the generated cache directory and module
 file. Defaults to <code class="docutils literal notranslate"><span class="pre">unnamed_</span></code> followed by the first eight
 characters of the parsed-system hash.</p></li>
-<li><p><strong>strict</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, require every symbol in <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> to be listed in
-<code class="docutils literal notranslate"><span class="pre">states</span></code>, <code class="docutils literal notranslate"><span class="pre">parameters</span></code>, <code class="docutils literal notranslate"><span class="pre">observables</span></code> or <code class="docutils literal notranslate"><span class="pre">drivers</span></code>.</p></li>
+<li><p><strong>strict</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie requires you to list every symbol in
+<code class="docutils literal notranslate"><span class="pre">dxdt</span></code> under <code class="docutils literal notranslate"><span class="pre">states</span></code>, <code class="docutils literal notranslate"><span class="pre">parameters</span></code>, <code class="docutils literal notranslate"><span class="pre">observables</span></code> or
+<code class="docutils literal notranslate"><span class="pre">drivers</span></code>.</p></li>
 <li><p><strong>state_priority</strong> – Dict of variable names to numeric priorities for DAE state
 selection (cubie prefers higher-priority variables as solver
 states).</p></li>
 <li><p><strong>irreducible</strong> – Names of variables cubie must keep rather than eliminate during
 structural simplification.</p></li>
 <li><p><strong>simplify_options</strong> – Extra keyword arguments cubie forwards to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">structural_simplify()</span></code>.</p></li>
+<code class="xref py py-func docutils literal notranslate"><span class="pre">structural_simplify</span></code>
+when simplifying a DAE.</p></li>
 <li><p><strong>operation_ordering</strong> – Operation-ordering policy for generated code:
 <code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;kahn&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;dfs&quot;</span></code>.
 Defaults to <code class="docutils literal notranslate"><span class="pre">CUBIE_OPERATION_ORDERING</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code>
 when unset).</p></li>
-<li><p><strong>swept_parameters</strong> – Names of parameters you plan to sweep across a batch. Cubie
-compiles every other parameter in at its default value, and
-compiles every parameter in when you omit this argument. Cubie
-also updates swept parameters automatically to match each
-solve’s inputs, so passing them here avoids re-specialising on
-the first solve.</p></li>
+<li><p><strong>swept_parameters</strong> – Names of parameters you plan to sweep across a batch. By
+default, cubie compiles every parameter in at its default value
+and automatically re-specialises the system when you sweep
+parameters in a solve. If you pass <code class="docutils literal notranslate"><span class="pre">swept_parameters</span></code> here,
+cubie specialises for those parameters immediately so it does
+not need to re-specialise on your first solve.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

@@ -365,8 +365,9 @@
 <span class="w">    </span><span class="sd">"""Assemble a parsed system for the parameters you sweep or fix.</span>
 
 <span class="sd">    Cubie attaches one :class:`SystemSpecialiser` to each</span>
-<span class="sd">    :class:`~cubie.odesystems.SymbolicODE` so changing swept parameters</span>
-<span class="sd">    or fixed parameter values re-specialises only the affected system.</span>
+<span class="sd">    :class:`~cubie.odesystems.SymbolicODE` so that when you change</span>
+<span class="sd">    swept parameters or fixed parameter values, cubie re-specialises</span>
+<span class="sd">    the parsed system without re-parsing it.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -377,16 +378,29 @@
 <span class="sd">        the value cubie compiles into the GPU code.</span>
 <span class="sd">    """</span>
 
+<div class="viewcode-block" id="SystemSpecialiser.__init__">
+<a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic/specialiser.html#cubie.odesystems.symbolic.specialiser.SystemSpecialiser.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">parsed_system</span><span class="p">:</span> <span class="n">ParsedSystem</span><span class="p">,</span>
         <span class="n">compiled_parameters</span><span class="p">:</span> <span class="n">ParameterSet</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialise the specialiser for a parsed system and batch.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        parsed_system</span>
+<span class="sd">            Parsed system with every parameter left as a symbol.</span>
+<span class="sd">        compiled_parameters</span>
+<span class="sd">            Every declared parameter, marked either as swept or as</span>
+<span class="sd">            fixed at the value cubie compiles into the GPU code.</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_parsed_system</span> <span class="o">=</span> <span class="n">parsed_system</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">setup_compile_settings</span><span class="p">(</span>
             <span class="n">SpecialiserConfig</span><span class="p">(</span><span class="n">compiled_parameters</span><span class="o">=</span><span class="n">compiled_parameters</span><span class="p">)</span>
-        <span class="p">)</span>
+        <span class="p">)</span></div>
+
 
 <div class="viewcode-block" id="SystemSpecialiser.build">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic/specialiser.html#cubie.odesystems.symbolic.specialiser.SystemSpecialiser.build">[docs]</a>

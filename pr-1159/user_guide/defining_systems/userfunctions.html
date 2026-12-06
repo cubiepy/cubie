@@ -369,7 +369,7 @@ with cubie. Cubie calls your device function directly from the GPU code.</p>
 <p>When you pass a device function and solve with an implicit algorithm,
 you also need to provide a derivative function for it. If you are
 solving a DAE, you might also need higher-order derivatives if cubie
-differentiates the algebraic equations during structural simplification.
+differentiates your algebraic constraints to solve a higher-index DAE.
 If you leave out a derivative cubie needs, cubie raises an error and
 names the orders you must provide.</p>
 <p>Pass your derivatives in <code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code>, using the same
@@ -382,8 +382,7 @@ index of the argument with respect to which cubie differentiates.</p></li>
 each order-<code class="docutils literal notranslate"><span class="pre">n</span></code> derivative to accept your function’s arguments
 followed by <code class="docutils literal notranslate"><span class="pre">n</span></code> argument indices.</p></li>
 <li><p>Give each derivative function its own Python name, different from
-every user function and every other derivative, because cubie looks up
-each function by its <code class="docutils literal notranslate"><span class="pre">__name__</span></code> in the code it generates.</p></li>
+every user function and every other derivative.</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
@@ -415,8 +414,7 @@ each function by its <code class="docutils literal notranslate"><span class="pre
 </div>
 <p>For plain ODEs, cubie doesn’t need derivatives with explicit algorithms
 such as <code class="docutils literal notranslate"><span class="pre">ode45</span></code>, so you only need <code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code> when
-you solve with an implicit algorithm or a DAE that requires
-differentiation.</p>
+you solve with an implicit algorithm or solve a DAE.</p>
 </section>
 </section>
 

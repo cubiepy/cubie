@@ -37,13 +37,13 @@ before returning a ``ParsedSystem``.
 Specialisation
 --------------
 
-Each :class:`~cubie.odesystems.SymbolicODE` delegates parameter
-specialisation to a ``SystemSpecialiser`` child factory. When you choose
-which parameters to sweep and which to keep fixed, cubie folds fixed
-parameter values into the IR as literals, runs structural simplification
-and tearing for DAEs, and produces a ``SpecialisedSystem`` with the
-final ``SystemLayout``, equations, user callables, source hash and mass
-matrix.
+Cubie attaches a ``SystemSpecialiser`` child factory to each
+:class:`~cubie.odesystems.SymbolicODE` to handle parameter
+specialisation. When you choose which parameters to sweep and which to
+keep fixed, cubie folds fixed parameter values into the IR as literals,
+runs structural simplification and tearing for DAEs, and produces a
+``SpecialisedSystem`` with the final ``SystemLayout``, equations, user
+callables, source hash and mass matrix.
 
 Array references
 ----------------
@@ -88,30 +88,35 @@ When you implement an implicit or Rosenbrock-W integrator, you request
 compiled helpers through
 :meth:`~cubie.odesystems.BaseODE.get_solver_helper` by passing a
 registered role name (or a ``preconditioner_type`` name such as
-``"jacobi"``, ``"neumann"`` or ``"none"``) and variant options. Cubie
-resolves the request through the concrete ``SolverHelperRole``
-subclasses registered in
-``src/cubie/odesystems/symbolic/helper_registry.py`` and generates the
-corresponding factory into the system's ``ODEFile``.
+``"jacobi"``, ``"neumann"`` or ``"none"``) and variant axes
+(``jacobian_at`` in ``{"stage", "state", "step"}``, ``prefactored`` and
+``stacked``). Cubie validates each request through
+:class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`, resolves
+the concrete ``SolverHelperRole`` subclass registered in
+``src/cubie/odesystems/symbolic/helper_registry.py``, generates the
+corresponding factory into the system's ``ODEFile``, and returns a
+:class:`~cubie.odesystems.solver_helpers.HelperResult` holding the
+compiled device function, any companion ``prepare_jac`` function, buffer
+sizes and operation counts.
 
 Stage Utilities
 ---------------
 
 In ``_stage_utils``, cubie provides codegen helpers for multi-stage
-coupled methods (such as FIRK) that generate block-structured linear
-algebra and stage-transformation code across all stages together.
+coupled methods (such as FIRK), where cubie generates block-structured
+linear algebra and stage-transformation code across all stages together.
 
 Generated File Structure
 ------------------------
 
 Cubie writes each specialised system to a cached Python module at
 ``<cache_root>/<name>/<name>_<hash10>.py`` through ``ODEFile``, where
-``<hash10>`` identifies the specialised equations, parameter layout and
-``operation_ordering`` policy. Cubie writes a package-source salt on
-line 1 of the module so cubie regenerates stale files automatically when
-the codegen source changes. Because cubie gives each specialised
-identity its own file, cubie keeps every cached module on disk when you
-switch between different sets of swept parameters. Cubie appends
-solver-helper factories to that file as integrators request them and
-imports the factories through ``importlib`` so Numba compiles the device
-functions on demand.
+cubie derives ``<hash10>`` from the specialised equations, parameter
+layout and ``operation_ordering`` policy. Cubie writes a package-source
+salt on line 1 of the module so cubie regenerates stale files
+automatically when the codegen source changes. Because cubie gives each
+specialised identity its own file, cubie keeps every cached module on
+disk when you switch between different sets of swept parameters. Cubie
+appends solver-helper factories to that file as integrators request them
+and imports the factories through ``importlib`` so Numba compiles the
+device functions on demand.

@@ -296,9 +296,9 @@
   <section id="solver-helper-roles">
 <h1>Solver-helper roles<a class="headerlink" href="#solver-helper-roles" title="Link to this heading"></a></h1>
 <p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.odesystems.symbolic.helper_registry</span></code>, cubie registers the
-concrete solver-helper roles that
-<a class="reference internal" href="../symbolic_ode.html#cubie.odesystems.SymbolicODE.get_solver_helper" title="cubie.odesystems.SymbolicODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a> dispatches to
-when compiling implicit, Rosenbrock-W and DAE integrators.</p>
+concrete solver-helper roles used by
+<a class="reference internal" href="../symbolic_ode.html#cubie.odesystems.SymbolicODE.get_solver_helper" title="cubie.odesystems.SymbolicODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a> when cubie
+compiles implicit, Rosenbrock-W and DAE integrators.</p>
 <section id="linear-operators-and-preconditioners">
 <h2>Linear operators and preconditioners<a class="headerlink" href="#linear-operators-and-preconditioners" title="Link to this heading"></a></h2>
 <dl class="py class">
@@ -833,7 +833,7 @@ factor length in reals on <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.helper_registry.LuSmoothingSolve.uses_cache_selection">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">uses_cache_selection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variant</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/helper_registry.html#LuSmoothingSolve.uses_cache_selection"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.helper_registry.LuSmoothingSolve.uses_cache_selection" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">False</span></code> because smoothing solves read LU factors.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">False</span></code> because cubie reads prefactored LU blocks.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>variant</strong> – Requested <code class="xref py py-class docutils literal notranslate"><span class="pre">HelperVariant</span></code>.</p>
@@ -1205,7 +1205,8 @@ factory binding arguments for <a class="reference internal" href="#cubie.odesyst
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Canonical hex digest naming the generated factory on disk.</p>
+<dd class="field-even"><p>Canonical hex digest that cubie uses to name the generated
+factory on disk.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
@@ -1225,7 +1226,8 @@ factory binding arguments for <a class="reference internal" href="#cubie.odesyst
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Canonical hex digest keying <code class="docutils literal notranslate"><span class="pre">ODECache.helpers.members</span></code>.</p>
+<dd class="field-even"><p>Canonical hex digest that cubie uses to key
+<code class="docutils literal notranslate"><span class="pre">ODECache.helpers.members</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>

@@ -384,7 +384,7 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If a circular dependency prevents topological sorting.</span>
+<span class="sd">        If cubie detects a circular dependency in ``assignments``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -516,8 +516,8 @@
 <span class="w">    </span><span class="sd">"""Return a deterministic SHA-256 hash for a symbolic system.</span>
 
 <span class="sd">    Cubie sorts equations by left-hand-side name before hashing so</span>
-<span class="sd">    equivalent systems defined from strings or SymPy expressions yield</span>
-<span class="sd">    the same digest.</span>
+<span class="sd">    cubie produces the same digest whether you define an equivalent</span>
+<span class="sd">    system from strings or SymPy expressions.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -563,6 +563,19 @@
     <span class="n">normalized_dxdt</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dxdt_str</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">ordered_labels</span><span class="p">(</span><span class="n">labels</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Join an iterable of variable labels with pipe separators.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        labels</span>
+<span class="sd">            Variable labels in buffer order, or ``None``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            Pipe-separated label string, or ``""`` when ``labels`` is</span>
+<span class="sd">            ``None``.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="n">labels</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="s2">""</span>
         <span class="k">return</span> <span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">label</span><span class="p">)</span> <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">)</span>
@@ -636,8 +649,9 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Pass ``expressions`` in topological order. If cubie finds no</span>
-<span class="sd">    matching output symbols, cubie returns ``expressions`` unchanged.</span>
+<span class="sd">    When you call ``prune_unused_assignments``, pass ``expressions`` in</span>
+<span class="sd">    topological order. If cubie finds no matching output symbols, cubie</span>
+<span class="sd">    returns ``expressions`` unchanged.</span>
 <span class="sd">    """</span>
     <span class="n">exprs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">expressions</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">exprs</span><span class="p">:</span>
