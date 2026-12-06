@@ -1,16 +1,15 @@
-"""Base classes for defining and compiling CUDA-backed ODE systems.
+"""Base class and build cache for CUDA-backed ODE and DAE systems.
 
 Published Classes
 -----------------
 :class:`ODECache`
-    Container in which cubie caches the compiled ``dxdt`` and
-    observables device functions, solver helpers and operation counts
-    for an ODE build.
+    Build cache holding compiled ``dxdt`` and observables device
+    functions, solver helpers and operation counts.
 
 :class:`BaseODE`
-    Abstract factory base for CUDA-backed ODE systems, used by cubie to
-    manage declared defaults, the child specialiser factory for
-    compiled parameters and code-generation settings.
+    Base class behind :class:`~cubie.odesystems.SymbolicODE`, managing
+    declared defaults, swept and fixed parameters, compile settings and
+    the :class:`ODECache` build cache.
 
 See Also
 --------
@@ -18,8 +17,8 @@ See Also
     Parent factory class for compilation and caching.
 :class:`~cubie.odesystems.ODEData.ODEData`
     Compile settings container used with :class:`BaseODE`.
-:class:`~cubie.odesystems.symbolic.symbolicODE.SymbolicODE`
-    Concrete subclass for symbolic ODE and DAE systems.
+:class:`~cubie.odesystems.SymbolicODE`
+    Symbolic ODE and DAE system built on :class:`BaseODE`.
 """
 
 from abc import abstractmethod
@@ -75,39 +74,28 @@ class ODECache(CUDADispatcherCache):
         observables functions.
     """
 
-    #: Compiled right-hand-side CUDA device function.
     dxdt_fn: Callable = field()
-    #: Compiled observables CUDA device function, or ``None``.
     observables_fn: Optional[Callable] = field(default=None)
-    #: Memoized solver-helper factories and results for this build.
     helpers: SolverHelperCache = field(factory=SolverHelperCache)
-    #: Binary-operator counts for ``dxdt`` and observables.
     operation_counts: OperationCounts = field(factory=OperationCounts)
 
 
 class BaseODE(CUDAFactory):
-    """Abstract base for CUDA-backed ODE and DAE systems.
+    """Base class behind :class:`~cubie.odesystems.SymbolicODE`.
 
-    When you implement a custom ODE system subclass, override
-    :meth:`build` to compile CUDA device functions that evaluate the
-    state derivatives (``dxdt``) and observables, and optionally
-    override :meth:`get_solver_helper` to supply analytic helpers for
-    implicit methods. Through :class:`BaseODE` and
-    :class:`~cubie.CUDAFactory.CUDAFactory`, cubie manages declared
-    parameter and initial-value defaults, swept parameter sets,
-    precision settings and cached compilation.
+    Create ODE and DAE systems with
+    :func:`~cubie.odesystems.create_ODE_system` or
+    :func:`~cubie.odesystems.load_cellml_model` rather than
+    instantiating :class:`BaseODE` directly. Through :class:`BaseODE`,
+    cubie manages declared parameter and initial-value defaults, swept
+    and fixed parameters, compile settings and the :class:`ODECache`
+    build cache.
 
     Notes
     -----
-    On :class:`BaseODE` itself, only functions returned by
-    :meth:`build` (``dxdt_fn`` and ``observables_fn``) are available.
-    Cubie generates solver helpers such as Jacobian--vector products,
-    preconditioners and direct LU solvers only on concrete subclasses
-    such as :class:`~cubie.odesystems.SymbolicODE`.
-
-    Cubie stores parameter defaults and initial values outside the
-    compile settings on :class:`BaseODE`, so cubie rebuilds the system
-    only when a change alters a value compiled into the GPU code.
+    Cubie keeps declared parameter defaults and default initial values
+    outside the compile settings, so changing an initial value does not
+    trigger a rebuild.
     """
 
     def __init__(
@@ -129,9 +117,8 @@ class BaseODE(CUDAFactory):
         parameters
             Declared parameters with their default values.
         specialiser
-            Child factory whose ``compiled_parameters`` setting marks
-            each parameter as swept or fixed, and whose build outputs
-            provide the system's ``layout``, ``mass`` and equations.
+            Child factory in which cubie stores ``compiled_parameters``
+            and builds the system's ``layout``, ``mass`` and equations.
         initial_values
             Default initial values keyed by state name. Any state left
             out starts from ``0.0``.
@@ -158,7 +145,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def specialiser(self) -> CUDAFactory:
-        """Return the child factory that compiles swept parameters."""
+        """Return the child specialiser factory for this system."""
         return self._specialiser
 
     @property
@@ -173,13 +160,17 @@ class BaseODE(CUDAFactory):
 
     @property
     def mass_diagonal_flags(self) -> tuple:
-        """Return per-state mass flags (``True`` if differential)."""
+        """Return per-state flags for the mass matrix.
+
+        Each entry is ``True`` for a differential state and ``False``
+        for an algebraic state.
+        """
 
         return mass_diagonal_flags(self.mass, self.num_states)
 
     @property
     def operation_ordering(self) -> str:
-        """Return the operation-ordering policy used for codegen."""
+        """Return the operation-ordering policy for generated code."""
 
         return self.compile_settings.operation_ordering
 
@@ -481,9 +472,9 @@ class BaseODE(CUDAFactory):
         Raises
         ------
         NotImplementedError
-            Always raised on :class:`BaseODE`. Only
-            :class:`~cubie.odesystems.SymbolicODE` generates solver
-            helpers.
+            Always raised on :class:`BaseODE`. Use
+            :class:`~cubie.odesystems.SymbolicODE` to obtain compiled
+            solver helpers.
         """
         raise NotImplementedError(
             "Solver helpers are generated from symbolic systems; "

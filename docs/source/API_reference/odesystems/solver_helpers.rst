@@ -3,10 +3,10 @@ Solver helpers
 
 .. currentmodule:: cubie.odesystems.solver_helpers
 
-For implicit and Rosenbrock-W methods, cubie requests compiled
-Jacobian--vector products, residuals, preconditioners, sparse LU
-solvers, mass-matrix operators and time derivatives from an ODE system
-through :meth:`~cubie.odesystems.BaseODE.get_solver_helper`. In
+For implicit methods, cubie requests compiled Jacobian--vector products,
+residuals, preconditioners, sparse LU solvers, mass-matrix operators and
+time derivatives from an ODE system through
+:meth:`~cubie.odesystems.BaseODE.get_solver_helper`. In
 :mod:`cubie.odesystems.solver_helpers`, cubie defines the request, role,
 variant, result and cache containers shared between integrators and code
 generation.

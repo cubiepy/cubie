@@ -3,18 +3,19 @@
 # odesystems
 
 ## Purpose
-In this directory, cubie defines the abstract base class, variable and
-layout containers, compile-settings containers, mass-matrix helpers and
-solver-helper contracts for CUDA-backed ODE and DAE systems.
+In this directory, cubie defines the `BaseODE` base class behind
+`SymbolicODE`, variable and layout containers, compile-settings
+containers, mass-matrix helpers and solver-helper contracts for
+CUDA-backed ODE and DAE systems.
 
-You never instantiate `BaseODE(CUDAFactory)` directly. Through
-`BaseODE`, cubie manages `CUDAFactory` caching, declared parameters and
-default initial values, `ODEData` compile settings (precision,
-operation ordering and `fn_hash`) and a child factory (the specialiser)
-whose `compiled_parameters` setting is the batch's `ParameterSet` and
-whose build products provide the system's `layout`, `mass` and
-equations. `SymbolicODE` (in `symbolic/`) is the concrete subclass in
-which cubie generates and compiles `dxdt`, observables and
+`BaseODE(CUDAFactory)` is the base class behind `SymbolicODE` (in
+`symbolic/`), the only ODE/DAE system class in cubie. Through `BaseODE`,
+cubie manages `CUDAFactory` caching, declared parameters and default
+initial values, `ODEData` compile settings (precision, operation
+ordering and `fn_hash`) and a child factory (the specialiser) whose
+`compiled_parameters` setting is the batch's `ParameterSet` and whose
+build products provide the system's `layout`, `mass` and equations. In
+`SymbolicODE`, cubie generates and compiles `dxdt`, observables and
 solver-helper device functions. Cubie returns compiled outputs from
 `build()` in an `ODECache`, and stores system metadata for integrator
 factories in `ODEData` and `SystemSizes`.
@@ -97,4 +98,4 @@ the set in `symbolic/parsing/assemble.py`.
 ### External
 - `attrs`
 - `numpy`
-- numba-cuda-mlir (compilation in subclasses)
+- numba-cuda-mlir (compilation in `SymbolicODE`)

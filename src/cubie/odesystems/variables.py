@@ -90,9 +90,7 @@ class Variable:
         ``"dimensionless"``.
     """
 
-    #: Symbol name, unique within its :class:`VariableSet`.
     name: str = field(converter=str)
-    #: Unit string shown in result legends.
     unit: str = field(default=DIMENSIONLESS, converter=str)
 
 
@@ -111,7 +109,6 @@ class State(Variable):
         value for this state.
     """
 
-    #: Default initial value for this state.
     default: float = field(default=0.0, converter=float)
 
 
@@ -130,7 +127,6 @@ class Parameter(Variable):
         override it with a fixed value.
     """
 
-    #: Default value for this parameter.
     default: float = field(default=0.0, converter=float)
 
 
@@ -169,9 +165,7 @@ class CompiledParameter(Variable):
         ``value=None``.
     """
 
-    #: Whether cubie reads this parameter from the parameters array.
     swept: bool = field(default=False, converter=bool)
-    #: Fixed constant value, or ``None`` when swept.
     value: Optional[float] = field(default=None, converter=_optional_float)
 
     def __attrs_post_init__(self) -> None:
@@ -203,7 +197,6 @@ class VariableSet:
         The variables, in array order.
     """
 
-    #: Ordered tuple of variable records in array order.
     entries: Tuple[Variable, ...] = field(
         converter=tuple, validator=_unique_entries
     )
@@ -488,7 +481,6 @@ class ValuedSet(VariableSet):
         order.
     """
 
-    #: Ordered tuple of :class:`State` or :class:`Parameter` records.
     entries: Tuple[Variable, ...] = field(
         converter=tuple, validator=[_unique_entries, _valued_entries]
     )
@@ -562,7 +554,6 @@ class ParameterSet(VariableSet):
         One :class:`CompiledParameter` per parameter, in system order.
     """
 
-    #: Ordered tuple of :class:`CompiledParameter` records.
     entries: Tuple[Variable, ...] = field(
         converter=tuple, validator=[_unique_entries, _compiled_entries]
     )

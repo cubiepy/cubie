@@ -26,7 +26,8 @@ See Also
 :class:`~cubie.CUDAFactory.CUDAFactoryConfig`
     Parent class providing precision and hashing.
 :class:`~cubie.odesystems.baseODE.BaseODE`
-    Abstract ODE factory that owns an ``ODEData`` as compile settings.
+    Base class behind :class:`~cubie.odesystems.SymbolicODE`, owning
+    an :class:`ODEData` as its compile settings.
 """
 
 from attrs import Factory, field, frozen
@@ -69,15 +70,10 @@ class SystemSizes:
     and shared-memory allocations.
     """
 
-    #: Number of state variables in the system.
     states: int = field(validator=attrsval_instance_of(int))
-    #: Number of observable variables in the system.
     observables: int = field(validator=attrsval_instance_of(int))
-    #: Number of parameters swept across runs.
     swept_parameters: int = field(validator=attrsval_instance_of(int))
-    #: Total drivers-buffer length (drivers plus driver derivatives).
     drivers: int = field(validator=attrsval_instance_of(int))
-    #: Number of driver derivatives placed after the drivers.
     driver_derivatives: int = field(validator=attrsval_instance_of(int))
 
     @classmethod
@@ -120,10 +116,8 @@ class ODEData(CUDAFactoryConfig):
         parameter set changes.
     """
 
-    #: Operation ordering policy for generated CUDA code.
     operation_ordering: str = field(
         default=Factory(operation_ordering_default),
         validator=attrsval_in(OPERATION_ORDERINGS),
     )
-    #: Digest of the values compiled into the generated source.
     fn_hash: str = field(default="", validator=attrsval_instance_of(str))

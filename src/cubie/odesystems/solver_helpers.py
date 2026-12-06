@@ -304,6 +304,11 @@ class SolverHelperRequest:
     unroll_other_small
         ``(unroll, count)`` flag for the preconditioner series loop.
 
+    Attributes
+    ----------
+    variant
+        Resolved :class:`HelperVariant` derived from the request axes.
+
     Raises
     ------
     ValueError
@@ -318,52 +323,39 @@ class SolverHelperRequest:
     other variants, cubie clears both fields to ``None``.
     """
 
-    #: Resolved :class:`SolverHelperRole` subclass for the request.
     role: Type[SolverHelperRole] = field(converter=_role_converter)
-    #: Evaluation point: ``"stage"``, ``"state"`` or ``"step"``.
     jacobian_at: str = field(
         default="stage",
         validator=validators.in_(_JACOBIAN_AT_VALUES),
     )
-    #: Whether to substitute against step-start LU factors.
     prefactored: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
-    #: Whether to emit one flattened helper over all stages.
     stacked: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
-    #: Shift scaling applied to the mass-matrix term.
     operator_beta: float = field(
         default=1.0, validator=validators.instance_of(float)
     )
-    #: Weight applied to the Jacobian term.
     operator_gamma: float = field(
         default=1.0, validator=validators.instance_of(float)
     )
-    #: Stage diagonal coefficient baked into source, or ``None``.
     a_ij: Optional[float] = field(
         default=None,
         validator=validators.optional(validators.instance_of(float)),
     )
-    #: Series order for polynomial preconditioners.
     preconditioner_order: Optional[int] = field(
         default=None,
         validator=validators.optional(inrangetype_validator(int, 0, 2)),
     )
-    #: Tableau stage coupling matrix, or ``None`` when unused.
     stage_coefficients: Optional[Tuple[tuple, ...]] = field(default=None)
-    #: Tableau stage nodes tuple, or ``None`` when unused.
     stage_nodes: Optional[tuple] = field(default=None)
-    #: Loop-unroll ``(unroll, count)`` flag for element loops.
     unroll_solver_element: UnrollFlag = field(
         default=(True, None), converter=unroll_flag_converter
     )
-    #: Loop-unroll ``(unroll, count)`` flag for the series loop.
     unroll_other_small: UnrollFlag = field(
         default=(True, None), converter=unroll_flag_converter
     )
-    #: Resolved :class:`HelperVariant` derived from the request axes.
     variant: HelperVariant = field(
         default=HelperVariant.PLAIN, init=False, repr=False
     )
@@ -448,17 +440,11 @@ class HelperResult:
         Binary-operator count of ``prepare_jac``.
     """
 
-    #: Compiled CUDA device callable.
     device_function: Callable
-    #: Cached auxiliary slot count for cached helpers, or ``None``.
     cached_auxiliary_count: Optional[int] = None
-    #: Companion device callable for cached auxiliaries, or ``None``.
     prepare_jac: Optional[Callable] = None
-    #: Factor buffer length for ``lu_solve`` helpers, or ``None``.
     lu_nnz: Optional[int] = None
-    #: Binary-operator count of ``device_function``.
     operation_count: int = 0
-    #: Binary-operator count of ``prepare_jac``.
     prepare_operation_count: int = 0
 
 
@@ -510,27 +496,16 @@ class OperationCounts(_CubieConfigBase):
         Binary-operator count of the explicit time-derivative helper.
     """
 
-    #: Binary-operator count of the right-hand-side function.
     dxdt: int = 0
-    #: Binary-operator count of the observables function.
     observables: int = 0
-    #: Binary-operator count of the nonlinear residual helper.
     residual: int = 0
-    #: Binary-operator count of the sparse LU solve helper.
     lu_solve: int = 0
-    #: Binary-operator count of the linear operator helper.
     operator: int = 0
-    #: Binary-operator count of the preconditioner helper.
     preconditioner: int = 0
-    #: Binary-operator count of the step-start preparation helper.
     prepare: int = 0
-    #: Binary-operator count of the error-estimate solve helper.
     error_solve: int = 0
-    #: Binary-operator count of the mass-matrix application helper.
     apply_mass: int = 0
-    #: Binary-operator count of the inverse-mass RHS helper.
     evaluate_inv_mass_f: int = 0
-    #: Binary-operator count of the explicit time-derivative helper.
     time_derivative: int = 0
 
     def total(self, names: Optional[Iterable[str]] = None) -> int:
@@ -575,11 +550,7 @@ class SolverHelperCache:
         until generated.
     """
 
-    #: Imported generated helper factories keyed by ``source_hash``.
     factories: dict = Factory(dict)
-    #: Compiled :class:`HelperResult` objects keyed by ``member_hash``.
     members: dict = Factory(dict)
-    #: Symbolic Jacobian IR rows, or ``None`` until generated.
     jacobian: Any = None
-    #: Symbolic Jacobian--vector product assignments, or ``None``.
     jvp_equations: Any = None
