@@ -416,11 +416,6 @@ tableau-free steps.</p>
 <dd><p>Return the classical order of accuracy.</p>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.FIRKStep.owns_error_solver">
-<span class="sig-name descname"><span class="pre">owns_error_solver</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#cubie.integrators.algorithms.FIRKStep.owns_error_solver" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.FIRKStep.performance_defaults">
 <span class="sig-name descname"><span class="pre">performance_defaults</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hardware</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/generic_firk.html#FIRKStep.performance_defaults"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.FIRKStep.performance_defaults" title="Link to this definition"></a></dt>
@@ -470,26 +465,6 @@ stage-increment vector.</p></li>
 </ul>
 </dd>
 </dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_firk.FIRKStepConfig.apply_mass_fn">
-<span class="sig-name descname"><span class="pre">apply_mass_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.apply_mass_fn" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_firk.FIRKStepConfig.attempt_dense_prediction">
-<span class="sig-name descname"><span class="pre">attempt_dense_prediction</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.attempt_dense_prediction" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_firk.FIRKStepConfig.predictor_fn">
-<span class="sig-name descname"><span class="pre">predictor_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.predictor_fn" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_firk.FIRKStepConfig.previous_step_size_location">
-<span class="sig-name descname"><span class="pre">previous_step_size_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.previous_step_size_location" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_firk.FIRKStepConfig.solver_width">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">solver_width</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.solver_width" title="Link to this definition"></a></dt>
@@ -501,26 +476,6 @@ stage-increment vector.</p></li>
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stage_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_count" title="Link to this definition"></a></dt>
 <dd><p>Return the number of stages described by the tableau.</p>
 </dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_driver_stack_location">
-<span class="sig-name descname"><span class="pre">stage_driver_stack_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_driver_stack_location" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_increment_location">
-<span class="sig-name descname"><span class="pre">stage_increment_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_increment_location" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_state_location">
-<span class="sig-name descname"><span class="pre">stage_state_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.stage_state_location" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_firk.FIRKStepConfig.tableau">
-<span class="sig-name descname"><span class="pre">tableau</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="generic_firk_tableaus.html#cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau" title="cubie.integrators.algorithms.generic_firk_tableaus.FIRKTableau"><span class="pre">FIRKTableau</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_firk.FIRKStepConfig.tableau" title="Link to this definition"></a></dt>
-<dd></dd></dl>
 
 </dd></dl>
 

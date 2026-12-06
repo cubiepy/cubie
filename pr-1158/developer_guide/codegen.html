@@ -350,22 +350,10 @@ shared-subexpression extraction happens beforehand on the IR.</p>
 </section>
 <section id="solver-helpers">
 <h2>Solver Helpers<a class="headerlink" href="#solver-helpers" title="Link to this heading"></a></h2>
-<p>When you implement an implicit or Rosenbrock-W integrator, you request
-compiled helpers through
-<a class="reference internal" href="../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.get_solver_helper" title="cubie.odesystems.BaseODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a> by passing a
-registered role name (or a <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> name such as
-<code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>) and variant axes
-(<code class="docutils literal notranslate"><span class="pre">jacobian_at</span></code> in <code class="docutils literal notranslate"><span class="pre">{&quot;stage&quot;,</span> <span class="pre">&quot;state&quot;,</span> <span class="pre">&quot;step&quot;}</span></code>, <code class="docutils literal notranslate"><span class="pre">prefactored</span></code> and
-<code class="docutils literal notranslate"><span class="pre">stacked</span></code>). Cubie validates each lookup through
-<a class="reference internal" href="../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRequest" title="cubie.odesystems.solver_helpers.SolverHelperRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRequest</span></code></a> and
-returns a <a class="reference internal" href="../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.HelperResult" title="cubie.odesystems.solver_helpers.HelperResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">HelperResult</span></code></a>
-holding the compiled device callable, any companion <code class="docutils literal notranslate"><span class="pre">prepare_jac</span></code>
-callable, buffer sizes and operation counts (see
-<a class="reference internal" href="../API_reference/odesystems/solver_helpers.html"><span class="doc">Solver helpers</span></a>). Concrete roles such as
-<code class="docutils literal notranslate"><span class="pre">&quot;linear_operator&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;residual&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;lu_solve&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;time_derivative_rhs&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;prepare_jac&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;apply_mass&quot;</span></code> and
-<code class="docutils literal notranslate"><span class="pre">&quot;evaluate_inv_mass_f&quot;</span></code> are registered in
-<code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/helper_registry.py</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_solver_helper()</span></code> dispatches to the appropriate code-generation
+path based on the requested helper name (<code class="docutils literal notranslate"><span class="pre">&quot;linear_operator&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;prepare_jac&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;calculate_cached_jvp&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;time_derivative_rhs&quot;</span></code>).</p>
 </section>
 <section id="stage-utilities">
 <h2>Stage Utilities<a class="headerlink" href="#stage-utilities" title="Link to this heading"></a></h2>

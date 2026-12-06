@@ -464,7 +464,7 @@ time, cubie reads the summarised states and observables and updates every
 requested metric (for example, adding to a running sum for <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> or
 updating the running maximum for <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code>).</p>
 <ul class="simple">
-<li><p><strong>Required</strong> whenever you request summary outputs; cubie raises
+<li><p><strong>Required</strong> whenever you request summary outputs. Cubie raises
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if you omit it.</p></li>
 <li><p><strong>Type</strong>: <code class="docutils literal notranslate"><span class="pre">float</span></code> (simulation time units)</p></li>
 <li><p><strong>Constraint</strong>: When you set <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code>, it must be an integer
@@ -496,9 +496,9 @@ sliding windows:</p>
 variables and updates each metric.</p></li>
 <li><p>Every <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> time units, cubie finalises the metrics for
 the completed window, writes the results, and resets each window’s
-statistics. Derivative and peak metrics keep the last one or two
-samples across the boundary so finite differences and peak checks stay
-continuous between windows.</p></li>
+statistics. For derivative and peak metrics, cubie continues tracking
+slopes and peaks across window boundaries rather than starting over
+in each window.</p></li>
 </ol>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Timeline with summarise_every=1.0, sample_summaries_every=0.25 (t0=0):
 
@@ -602,7 +602,7 @@ you had also set <code class="docutils literal notranslate"><span class="pre">dt
     <span class="n">sample_summaries_every</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>  <span class="c1"># Sample for summaries every 0.05 units</span>
 
     <span class="c1"># Step size (adaptive controller)</span>
-    <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>               <span class="c1"># Start at 0.01; cubie derives dt_min and dt_max</span>
+    <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>               <span class="c1"># Start at 0.01 (cubie derives dt_min and dt_max)</span>
 
     <span class="c1"># What to save</span>
     <span class="n">output_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">],</span>

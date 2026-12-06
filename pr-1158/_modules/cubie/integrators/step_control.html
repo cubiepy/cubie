@@ -371,7 +371,6 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">get_controller</span><span class="p">(</span>
     <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">warn_on_unused</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseStepController</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build and return a step controller from a settings mapping.</span>
@@ -386,8 +385,6 @@
 <span class="sd">        ``"pid"`` or ``"gustafsson"``) in ``settings`` or ``kwargs``.</span>
 <span class="sd">        When you pass a key in both, cubie uses the value from</span>
 <span class="sd">        ``kwargs``.</span>
-<span class="sd">    warn_on_unused</span>
-<span class="sd">        Reserved flag accepted for interface compatibility.</span>
 <span class="sd">    **kwargs</span>
 <span class="sd">        Additional step-control keyword arguments. When you also pass a</span>
 <span class="sd">        key in ``settings``, cubie uses the value given here.</span>

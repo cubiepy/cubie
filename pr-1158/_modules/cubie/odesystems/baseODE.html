@@ -284,19 +284,18 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.odesystems.baseODE</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Base classes for defining and compiling CUDA-backed ODE systems.</span>
+<span></span><span class="sd">"""Base class and build cache for CUDA-backed ODE and DAE systems.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ODECache`</span>
-<span class="sd">    Container in which cubie caches the compiled ``dxdt`` and</span>
-<span class="sd">    observables device functions, solver helpers and operation counts</span>
-<span class="sd">    for an ODE build.</span>
+<span class="sd">    Build cache holding compiled ``dxdt`` and observables device</span>
+<span class="sd">    functions, solver helpers and operation counts.</span>
 
 <span class="sd">:class:`BaseODE`</span>
-<span class="sd">    Abstract factory base for CUDA-backed ODE systems, used by cubie to</span>
-<span class="sd">    manage declared defaults, the child specialiser factory for</span>
-<span class="sd">    compiled parameters and code-generation settings.</span>
+<span class="sd">    Base class behind :class:`~cubie.odesystems.SymbolicODE`, managing</span>
+<span class="sd">    declared defaults, swept and fixed parameters, compile settings and</span>
+<span class="sd">    the :class:`ODECache` build cache.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -304,8 +303,8 @@
 <span class="sd">    Parent factory class for compilation and caching.</span>
 <span class="sd">:class:`~cubie.odesystems.ODEData.ODEData`</span>
 <span class="sd">    Compile settings container used with :class:`BaseODE`.</span>
-<span class="sd">:class:`~cubie.odesystems.symbolic.symbolicODE.SymbolicODE`</span>
-<span class="sd">    Concrete subclass for symbolic ODE and DAE systems.</span>
+<span class="sd">:class:`~cubie.odesystems.SymbolicODE`</span>
+<span class="sd">    Symbolic ODE and DAE system built on :class:`BaseODE`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">abstractmethod</span>
@@ -363,13 +362,9 @@
 <span class="sd">        observables functions.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Compiled right-hand-side CUDA device function.</span>
     <span class="n">dxdt_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">()</span>
-    <span class="c1">#: Compiled observables CUDA device function, or ``None``.</span>
     <span class="n">observables_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-    <span class="c1">#: Memoized solver-helper factories and results for this build.</span>
     <span class="n">helpers</span><span class="p">:</span> <span class="n">SolverHelperCache</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="n">SolverHelperCache</span><span class="p">)</span>
-    <span class="c1">#: Binary-operator counts for ``dxdt`` and observables.</span>
     <span class="n">operation_counts</span><span class="p">:</span> <span class="n">OperationCounts</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="n">OperationCounts</span><span class="p">)</span></div>
 
 
@@ -377,28 +372,21 @@
 <div class="viewcode-block" id="BaseODE">
 <a class="viewcode-back" href="../../../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseODE</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Abstract base for CUDA-backed ODE and DAE systems.</span>
+<span class="w">    </span><span class="sd">"""Base class behind :class:`~cubie.odesystems.SymbolicODE`.</span>
 
-<span class="sd">    When you implement a custom ODE system subclass, override</span>
-<span class="sd">    :meth:`build` to compile CUDA device functions that evaluate the</span>
-<span class="sd">    state derivatives (``dxdt``) and observables, and optionally</span>
-<span class="sd">    override :meth:`get_solver_helper` to supply analytic helpers for</span>
-<span class="sd">    implicit methods. Through :class:`BaseODE` and</span>
-<span class="sd">    :class:`~cubie.CUDAFactory.CUDAFactory`, cubie manages declared</span>
-<span class="sd">    parameter and initial-value defaults, swept parameter sets,</span>
-<span class="sd">    precision settings and cached compilation.</span>
+<span class="sd">    Create ODE and DAE systems with</span>
+<span class="sd">    :func:`~cubie.odesystems.create_ODE_system` or</span>
+<span class="sd">    :func:`~cubie.odesystems.load_cellml_model` rather than</span>
+<span class="sd">    instantiating :class:`BaseODE` directly. Through :class:`BaseODE`,</span>
+<span class="sd">    cubie manages declared parameter and initial-value defaults, swept</span>
+<span class="sd">    and fixed parameters, compile settings and the :class:`ODECache`</span>
+<span class="sd">    build cache.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    On :class:`BaseODE` itself, only functions returned by</span>
-<span class="sd">    :meth:`build` (``dxdt_fn`` and ``observables_fn``) are available.</span>
-<span class="sd">    Cubie generates solver helpers such as Jacobian--vector products,</span>
-<span class="sd">    preconditioners and direct LU solvers only on concrete subclasses</span>
-<span class="sd">    such as :class:`~cubie.odesystems.SymbolicODE`.</span>
-
-<span class="sd">    Cubie stores parameter defaults and initial values outside the</span>
-<span class="sd">    compile settings on :class:`BaseODE`, so cubie rebuilds the system</span>
-<span class="sd">    only when a change alters a value compiled into the GPU code.</span>
+<span class="sd">    Cubie keeps declared parameter defaults and default initial values</span>
+<span class="sd">    outside the compile settings, so changing an initial value does not</span>
+<span class="sd">    trigger a rebuild.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="BaseODE.__init__">
@@ -422,9 +410,8 @@
 <span class="sd">        parameters</span>
 <span class="sd">            Declared parameters with their default values.</span>
 <span class="sd">        specialiser</span>
-<span class="sd">            Child factory whose ``compiled_parameters`` setting marks</span>
-<span class="sd">            each parameter as swept or fixed, and whose build outputs</span>
-<span class="sd">            provide the system's ``layout``, ``mass`` and equations.</span>
+<span class="sd">            Child factory in which cubie stores ``compiled_parameters``</span>
+<span class="sd">            and builds the system's ``layout``, ``mass`` and equations.</span>
 <span class="sd">        initial_values</span>
 <span class="sd">            Default initial values keyed by state name. Any state left</span>
 <span class="sd">            out starts from ``0.0``.</span>
@@ -452,7 +439,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">specialiser</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CUDAFactory</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the child factory that compiles swept parameters."""</span>
+<span class="w">        </span><span class="sd">"""Return the child specialiser factory for this system."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span>
 
     <span class="nd">@property</span>
@@ -467,13 +454,17 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">mass_diagonal_flags</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return per-state mass flags (``True`` if differential)."""</span>
+<span class="w">        </span><span class="sd">"""Return per-state flags for the mass matrix.</span>
+
+<span class="sd">        Each entry is ``True`` for a differential state and ``False``</span>
+<span class="sd">        for an algebraic state.</span>
+<span class="sd">        """</span>
 
         <span class="k">return</span> <span class="n">mass_diagonal_flags</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mass</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_states</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">operation_ordering</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the operation-ordering policy used for codegen."""</span>
+<span class="w">        </span><span class="sd">"""Return the operation-ordering policy for generated code."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">operation_ordering</span>
 
@@ -795,9 +786,9 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        NotImplementedError</span>
-<span class="sd">            Always raised on :class:`BaseODE`. Only</span>
-<span class="sd">            :class:`~cubie.odesystems.SymbolicODE` generates solver</span>
-<span class="sd">            helpers.</span>
+<span class="sd">            Always raised on :class:`BaseODE`. Use</span>
+<span class="sd">            :class:`~cubie.odesystems.SymbolicODE` to obtain compiled</span>
+<span class="sd">            solver helpers.</span>
 <span class="sd">        """</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
             <span class="s2">"Solver helpers are generated from symbolic systems; "</span>

@@ -284,21 +284,24 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.loops.ode_loop</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Outer integration loop factory for CUDA-based ODE solvers.</span>
+<span></span><span class="sd">"""Integration loop factory for single-trajectory CUDA runs.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`IVPLoopCache`</span>
-<span class="sd">    Attrs cache container for the compiled loop device function.</span>
+<span class="sd">    Cache container holding the compiled loop device function.</span>
 
 <span class="sd">:class:`IVPLoop`</span>
-<span class="sd">    CUDAFactory that registers loop buffers and compiles a CUDA device</span>
-<span class="sd">    function coordinating step, controller, save, and summary callbacks.</span>
+<span class="sd">    :class:`~cubie.CUDAFactory.CUDAFactory` that registers loop buffers</span>
+<span class="sd">    and compiles the per-thread CUDA device function coordinating step,</span>
+<span class="sd">    controller, initialisation, starting-step, save, and summary</span>
+<span class="sd">    callbacks.</span>
 
 <span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
-<span class="sd">    &gt;&gt;&gt; from cubie.outputhandling.output_config import OutputCompileFlags</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.outputhandling import OutputCompileFlags</span>
 <span class="sd">    &gt;&gt;&gt; loop = IVPLoop(</span>
-<span class="sd">    ...     precision=float32, n_states=4,</span>
+<span class="sd">    ...     precision=float32,</span>
+<span class="sd">    ...     n_states=4,</span>
 <span class="sd">    ...     compile_flags=OutputCompileFlags(),</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; loop.save_every is None</span>
@@ -307,15 +310,15 @@
 <span class="sd">Constants</span>
 <span class="sd">---------</span>
 <span class="sd">:data:`ALL_LOOP_SETTINGS`</span>
-<span class="sd">    Set of recognised loop configuration parameter names accepted by</span>
-<span class="sd">    :class:`IVPLoop` and forwarded through ``**kwargs``.</span>
+<span class="sd">    Set of recognised loop setting names accepted by :class:`IVPLoop`</span>
+<span class="sd">    and forwarded through ``**kwargs``.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">    Configuration container consumed by this factory.</span>
+<span class="sd">    Configuration container used by this factory.</span>
 <span class="sd">:class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`</span>
-<span class="sd">    Parent coordinator that owns and configures the loop.</span>
+<span class="sd">    Parent factory that wires and configures the loop.</span>
 <span class="sd">:class:`~cubie.CUDAFactory.CUDAFactory`</span>
 <span class="sd">    Base factory class providing compilation and caching.</span>
 <span class="sd">"""</span>
@@ -342,17 +345,21 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling</span><span class="w"> </span><span class="kn">import</span> <span class="n">OutputCompileFlags</span>
 
 
+<div class="viewcode-block" id="IVPLoopCache">
+<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.loops.ode_loop.IVPLoopCache">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">IVPLoopCache</span><span class="p">(</span><span class="n">CUDADispatcherCache</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Cache for IVP loop device function.</span>
+<span class="w">    </span><span class="sd">"""Cache container holding a compiled integration loop function.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    loop_fn</span>
-<span class="sd">        Compiled CUDA device function that executes the integration loop.</span>
+<span class="sd">    loop_fn : Callable</span>
+<span class="sd">        Compiled CUDA device function that runs one trajectory.</span>
 <span class="sd">    """</span>
 
-    <span class="n">loop_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">()</span>
+    <span class="c1">#: Compiled CUDA device function that runs one trajectory.</span>
+    <span class="n">loop_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">()</span></div>
+
 
 
 <span class="n">ALL_LOOP_SETTINGS</span> <span class="o">=</span> <span class="p">{</span>
@@ -380,12 +387,14 @@
     <span class="s2">"accept_step_location"</span><span class="p">,</span>
     <span class="s2">"proposed_counters_location"</span><span class="p">,</span>
 <span class="p">}</span> <span class="o">|</span> <span class="n">ALL_UNROLL_PARAMETERS</span> <span class="o">|</span> <span class="n">ALL_JIT_PARAMETERS</span>
-<span class="sd">"""Compile-critical loop configuration parameters accepted by</span>
-<span class="sd">:class:`IVPLoop`.</span>
+<span class="sd">"""Compile-critical loop setting names accepted by :class:`IVPLoop`.</span>
 
-<span class="sd">These parameters can be passed as keyword arguments to :class:`IVPLoop`</span>
-<span class="sd">or to :meth:`IVPLoop.update`.  Parent components use this set to filter</span>
-<span class="sd">``**kwargs`` before forwarding.</span>
+<span class="sd">You can pass these setting names as keyword arguments to</span>
+<span class="sd">:class:`IVPLoop` or :meth:`IVPLoop.update`. Parent factories filter</span>
+<span class="sd">forwarded keyword arguments against this set. In addition to the</span>
+<span class="sd">loop-specific parameters below, this set includes all unroll settings</span>
+<span class="sd">from :data:`~cubie.CUDAFactory.ALL_UNROLL_PARAMETERS` and JIT compiler</span>
+<span class="sd">flags from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.</span>
 
 <span class="sd">.. list-table:: Parameter Summary</span>
 <span class="sd">   :header-rows: 1</span>
@@ -395,50 +404,57 @@
 <span class="sd">     - Description</span>
 <span class="sd">   * - ``save_every``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Interval between accepted state saves.</span>
+<span class="sd">     - Interval between regularly saved state snapshots.</span>
 <span class="sd">   * - ``summarise_every``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Summary window length; ``None`` writes one summary at the end.</span>
+<span class="sd">     - Summary window length, or ``None`` for a single end-of-run</span>
+<span class="sd">       summary.</span>
 <span class="sd">   * - ``sample_summaries_every``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
 <span class="sd">     - Interval between summary samples.</span>
 <span class="sd">   * - ``dt``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Initial timestep.</span>
+<span class="sd">     - Initial step size.</span>
 <span class="sd">   * - ``is_adaptive``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Whether the loop uses adaptive stepping.</span>
+<span class="sd">     - Whether cubie runs the loop with an adaptive step controller.</span>
 <span class="sd">   * - ``save_last``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
 <span class="sd">     - Save the final state regardless of interval alignment.</span>
 <span class="sd">   * - ``save_regularly``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Enable periodic state saving.</span>
+<span class="sd">     - Save snapshots at ``save_every`` intervals.</span>
 <span class="sd">   * - ``summarise_last``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
 <span class="sd">     - Write one summary at the end of the run.</span>
 <span class="sd">   * - ``summarise_regularly``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Write a summary at every ``summarise_every`` window.</span>
+<span class="sd">     - Write a summary at the end of each ``summarise_every`` window.</span>
 <span class="sd">   * - ``state_location`` … ``proposed_counters_location``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Memory location (``'local'`` or ``'shared'``) for each buffer.</span>
+<span class="sd">     - Memory location (``"local"`` or ``"shared"``) for each buffer.</span>
 <span class="sd">"""</span>
 
 
 <div class="viewcode-block" id="IVPLoop">
-<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.loops.ode_loop.IVPLoop">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">IVPLoop</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Factory for CUDA device loops that advance an IVP integration.</span>
+<span class="w">    </span><span class="sd">"""Factory for the CUDA device loop that integrates one trajectory.</span>
+
+<span class="sd">    Cubie registers the loop's working buffers and compiles a CUDA</span>
+<span class="sd">    device function that initialises the state, steps through time with</span>
+<span class="sd">    the configured algorithm and controller, and writes scheduled state</span>
+<span class="sd">    snapshots and summary metrics.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    precision</span>
-<span class="sd">        Precision used for state and observable updates.</span>
+<span class="sd">        Floating-point precision used for state and observable updates.</span>
 <span class="sd">    n_states</span>
 <span class="sd">        Number of state variables.</span>
 <span class="sd">    compile_flags</span>
-<span class="sd">        Output configuration that drives save and summary behaviour.</span>
+<span class="sd">        Output flags selecting which time-domain and summary arrays</span>
+<span class="sd">        cubie writes.</span>
 <span class="sd">    n_parameters</span>
 <span class="sd">        Number of parameters.</span>
 <span class="sd">    n_drivers</span>
@@ -446,51 +462,57 @@
 <span class="sd">    n_observables</span>
 <span class="sd">        Number of observable variables.</span>
 <span class="sd">    n_error</span>
-<span class="sd">        Number of error elements (typically equals n_states for adaptive).</span>
+<span class="sd">        Number of error elements (typically equal to ``n_states`` for</span>
+<span class="sd">        adaptive methods).</span>
 <span class="sd">    n_counters</span>
-<span class="sd">        Number of counter elements.</span>
+<span class="sd">        Number of iteration counter elements per save row.</span>
 <span class="sd">    state_summaries_buffer_height</span>
-<span class="sd">        Height of state summary buffer.</span>
+<span class="sd">        Number of elements in the per-thread state summary buffer.</span>
 <span class="sd">    observable_summaries_buffer_height</span>
-<span class="sd">        Height of observable summary buffer.</span>
+<span class="sd">        Number of elements in the per-thread observable summary buffer.</span>
 <span class="sd">    save_every</span>
-<span class="sd">        Interval between accepted saves; ``None`` saves the final state</span>
-<span class="sd">        only.</span>
+<span class="sd">        Simulation-time interval between regular snapshot saves, or</span>
+<span class="sd">        ``None`` when regular saving is disabled.</span>
 <span class="sd">    summarise_every</span>
-<span class="sd">        Interval between summary saves; ``None`` summarises once at the</span>
-<span class="sd">        end of the run.</span>
+<span class="sd">        Length of each regular summary window in simulation time units,</span>
+<span class="sd">        or ``None`` when cubie writes one summary at the end of the run.</span>
 <span class="sd">    sample_summaries_every</span>
-<span class="sd">        Interval between summary metric updates. Must be an integer divisor</span>
-<span class="sd">        of ``summarise_every``.</span>
+<span class="sd">        Simulation-time interval between summary samples. When</span>
+<span class="sd">        ``summarise_regularly`` is enabled, ``summarise_every`` must be</span>
+<span class="sd">        an integer multiple of this interval.</span>
 <span class="sd">    save_state_fn</span>
-<span class="sd">        Device function that writes state and observable snapshots.</span>
+<span class="sd">        Device function that writes state, observable, and counter</span>
+<span class="sd">        snapshots.</span>
 <span class="sd">    update_summaries_fn</span>
-<span class="sd">        Device function that accumulates summary statistics.</span>
+<span class="sd">        Device function that updates running summary buffers from one</span>
+<span class="sd">        sample.</span>
 <span class="sd">    save_summaries_fn</span>
-<span class="sd">        Device function that commits summary statistics to output buffers.</span>
+<span class="sd">        Device function that finalises summary buffers into output</span>
+<span class="sd">        arrays and resets them for the next window.</span>
 <span class="sd">    step_controller_fn</span>
-<span class="sd">        Device function that updates the timestep and accept flag.</span>
+<span class="sd">        Device function that evaluates step acceptance and selects the</span>
+<span class="sd">        next step size.</span>
 <span class="sd">    step_fn</span>
-<span class="sd">        Device function that advances the solution by one tentative step.</span>
+<span class="sd">        Device function that advances the system by one candidate step.</span>
 <span class="sd">    drivers_fn</span>
-<span class="sd">        Device function that evaluates drivers for a given time.</span>
+<span class="sd">        Device function that evaluates driver signals at a given time.</span>
 <span class="sd">    observables_fn</span>
-<span class="sd">        Device function that computes observables for proposed states.</span>
+<span class="sd">        Device function that computes observables from the state,</span>
+<span class="sd">        parameters, drivers, and time.</span>
 <span class="sd">    **kwargs</span>
-<span class="sd">        Optional parameters passed to ODELoopConfig. Available parameters</span>
-<span class="sd">        include dt, is_adaptive, and buffer location</span>
-<span class="sd">        parameters (state_location, proposed_state_location,</span>
-<span class="sd">        parameters_location, drivers_location, proposed_drivers_location,</span>
-<span class="sd">        observables_location, proposed_observables_location, error_location,</span>
-<span class="sd">        counters_location, state_summary_location,</span>
-<span class="sd">        observable_summary_location, dt_location, accept_step_location).</span>
-<span class="sd">        None values are ignored.</span>
+<span class="sd">        Optional fields accepted by</span>
+<span class="sd">        :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
+<span class="sd">        (such as ``dt``, ``is_adaptive``, ``save_last``,</span>
+<span class="sd">        ``save_regularly``, ``summarise_last``,</span>
+<span class="sd">        ``summarise_regularly``, ``initialise_state_fn``,</span>
+<span class="sd">        ``starting_step_fn``, buffer ``*_location`` settings, and</span>
+<span class="sd">        unroll or JIT options). ``None`` values are ignored.</span>
 <span class="sd">    """</span>
 
     <span class="n">settings_keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ALL_LOOP_SETTINGS</span><span class="p">)</span>
 
 <div class="viewcode-block" id="IVPLoop.__init__">
-<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop.__init__">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.loops.ode_loop.IVPLoop.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -515,59 +537,7 @@
         <span class="n">observables_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the IVP loop configuration.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        precision</span>
-<span class="sd">            Precision used for state and observable updates.</span>
-<span class="sd">        n_states</span>
-<span class="sd">            Number of state variables.</span>
-<span class="sd">        compile_flags</span>
-<span class="sd">            Output configuration that drives save and summary behaviour.</span>
-<span class="sd">        n_parameters</span>
-<span class="sd">            Number of parameters.</span>
-<span class="sd">        n_drivers</span>
-<span class="sd">            Number of driver variables.</span>
-<span class="sd">        n_observables</span>
-<span class="sd">            Number of observable variables.</span>
-<span class="sd">        n_error</span>
-<span class="sd">            Number of error elements (typically equals n_states for adaptive).</span>
-<span class="sd">        n_counters</span>
-<span class="sd">            Number of counter elements.</span>
-<span class="sd">        state_summaries_buffer_height</span>
-<span class="sd">            Height of state summary buffer.</span>
-<span class="sd">        observable_summaries_buffer_height</span>
-<span class="sd">            Height of observable summary buffer.</span>
-<span class="sd">        save_every</span>
-<span class="sd">            Interval between accepted saves; ``None`` saves the final state</span>
-<span class="sd">            only.</span>
-<span class="sd">        summarise_every</span>
-<span class="sd">            Interval between summary saves; ``None`` summarises once at</span>
-<span class="sd">            the end of the run.</span>
-<span class="sd">        sample_summaries_every</span>
-<span class="sd">            Interval between summary metric updates. Must be an integer divisor</span>
-<span class="sd">            of ``summarise_every``.</span>
-<span class="sd">        save_state_fn</span>
-<span class="sd">            Device function that writes state and observable snapshots.</span>
-<span class="sd">        update_summaries_fn</span>
-<span class="sd">            Device function that accumulates summary statistics.</span>
-<span class="sd">        save_summaries_fn</span>
-<span class="sd">            Device function that commits summary statistics to output buffers.</span>
-<span class="sd">        step_controller_fn</span>
-<span class="sd">            Device function that updates the timestep and accept flag.</span>
-<span class="sd">        step_fn</span>
-<span class="sd">            Device function that advances the solution by one tentative step.</span>
-<span class="sd">        drivers_fn</span>
-<span class="sd">            Device function that evaluates drivers for a given time.</span>
-<span class="sd">        observables_fn</span>
-<span class="sd">            Device function that computes observables for proposed states.</span>
-<span class="sd">        **kwargs</span>
-<span class="sd">            Optional parameters passed to ODELoopConfig. See ODELoopConfig</span>
-<span class="sd">            for available parameters including dt, is_adaptive, and buffer</span>
-<span class="sd">            location parameters (state_location, proposed_state_location,</span>
-<span class="sd">            etc.). None values are ignored.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Initialise the loop config and register its buffers."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
 
         <span class="n">config</span> <span class="o">=</span> <span class="n">build_config</span><span class="p">(</span>
@@ -603,9 +573,9 @@
 
 
 <div class="viewcode-block" id="IVPLoop.register_buffers">
-<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop.register_buffers">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.loops.ode_loop.IVPLoop.register_buffers">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">register_buffers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Register buffers according to locations in compile settings."""</span>
+<span class="w">        </span><span class="sd">"""Register the loop buffers with the buffer registry."""</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="n">n_states</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">n_states</span>
         <span class="n">n_parameters</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">n_parameters</span>
@@ -701,14 +671,14 @@
 
 
 <div class="viewcode-block" id="IVPLoop.build">
-<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop.build">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.loops.ode_loop.IVPLoop.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IVPLoopCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compile the CUDA device loop.</span>
+<span class="w">        </span><span class="sd">"""Compile and return the CUDA integration loop device function.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        IVPLoopCache</span>
-<span class="sd">            Cache containing the compiled loop device function.</span>
+<span class="sd">            Cache container holding the compiled loop device function.</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
 
@@ -829,43 +799,45 @@
             <span class="n">save_count</span><span class="p">,</span>
             <span class="n">summary_count</span><span class="p">,</span>
         <span class="p">):</span>  <span class="c1"># pragma: no cover - CUDA fns not marked in coverage</span>
-<span class="w">            </span><span class="sd">"""Advance an integration using a compiled CUDA device loop.</span>
+<span class="w">            </span><span class="sd">"""Integrate a single trajectory inside the CUDA loop.</span>
 
-<span class="sd">            The loop terminates when every output schedule has fired</span>
-<span class="sd">            its scheduled number of events, or when an irrecoverable</span>
-<span class="sd">            step failure or stagnation is detected.</span>
+<span class="sd">            Cubie exits once it completes every enabled output schedule,</span>
+<span class="sd">            or stops early on an irrecoverable step failure, step-size</span>
+<span class="sd">            underflow, or stagnation.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
 <span class="sd">            initial_states</span>
-<span class="sd">                1d Device array containing the initial state vector.</span>
+<span class="sd">                1D device array containing the initial state vector.</span>
 <span class="sd">            parameters</span>
-<span class="sd">                1d Device array containing static parameters.</span>
+<span class="sd">                1D device array containing static parameters.</span>
 <span class="sd">            driver_coefficients</span>
-<span class="sd">                3d Device array containing precomputed spline coefficients.</span>
+<span class="sd">                3D device array containing precomputed spline</span>
+<span class="sd">                coefficients.</span>
 <span class="sd">            shared_scratch</span>
-<span class="sd">                1d Device array providing shared-memory work buffers.</span>
+<span class="sd">                1D device array providing shared-memory work buffers.</span>
 <span class="sd">            persistent_local</span>
-<span class="sd">                1d Device array providing persistent local memory buffers.</span>
+<span class="sd">                1D device array providing persistent local-memory</span>
+<span class="sd">                buffers.</span>
 <span class="sd">            state_output</span>
-<span class="sd">                2d Device array storing accepted state snapshots.</span>
+<span class="sd">                2D device array storing accepted state snapshots.</span>
 <span class="sd">            observables_output</span>
-<span class="sd">                2d Device array storing accepted observable snapshots.</span>
+<span class="sd">                2D device array storing accepted observable snapshots.</span>
 <span class="sd">            state_summaries_output</span>
-<span class="sd">                Device array storing aggregated state summaries.</span>
+<span class="sd">                2D device array storing finalised state summaries.</span>
 <span class="sd">            observable_summaries_output</span>
-<span class="sd">                Device array storing aggregated observable summaries.</span>
+<span class="sd">                2D device array storing finalised observable summaries.</span>
 <span class="sd">            iteration_counters_output</span>
-<span class="sd">                Device array storing iteration counter values at each save.</span>
+<span class="sd">                2D device array storing per-save iteration counters.</span>
 <span class="sd">            duration</span>
-<span class="sd">                Total integration duration.</span>
+<span class="sd">                Recorded integration duration after ``settling_time``.</span>
 <span class="sd">            settling_time</span>
-<span class="sd">                Lead-in time before samples are collected.</span>
+<span class="sd">                Lead-in duration before cubie begins recording output.</span>
 <span class="sd">            t0</span>
 <span class="sd">                Initial integration time.</span>
 <span class="sd">            save_count</span>
-<span class="sd">                Number of scheduled save rows, initial included</span>
-<span class="sd">                (:meth:`SingleIntegratorRun.save_event_count`).</span>
+<span class="sd">                Number of scheduled save rows, including the initial</span>
+<span class="sd">                save (:meth:`SingleIntegratorRun.save_event_count`).</span>
 <span class="sd">            summary_count</span>
 <span class="sd">                Number of scheduled summary samples</span>
 <span class="sd">                (:meth:`SingleIntegratorRun.summary_sample_count`).</span>
@@ -873,7 +845,9 @@
 <span class="sd">            Returns</span>
 <span class="sd">            -------</span>
 <span class="sd">            int</span>
-<span class="sd">                Status code aggregating errors and iteration counts.</span>
+<span class="sd">                Bit-flag status word from</span>
+<span class="sd">                :class:`~cubie.result_codes.CUBIE_RESULT_CODES`</span>
+<span class="sd">                indicating success or the failure condition.</span>
 <span class="sd">            """</span>
             <span class="n">t</span> <span class="o">=</span> <span class="n">float64</span><span class="p">(</span><span class="n">t0</span><span class="p">)</span>
             <span class="n">t_prec</span> <span class="o">=</span> <span class="n">narrow_time</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
@@ -882,9 +856,9 @@
             <span class="k">if</span> <span class="n">fixed_mode</span><span class="p">:</span>
                 <span class="n">t_end64</span> <span class="o">=</span> <span class="n">float64</span><span class="p">(</span><span class="n">t_end</span><span class="p">)</span>
 
-            <span class="c1"># ----------------------------------------------------------- #</span>
+            <span class="c1"># ------------------------------------------------------- #</span>
             <span class="c1"># Allocate buffers using registry allocators</span>
-            <span class="c1"># ----------------------------------------------------------- #</span>
+            <span class="c1"># ------------------------------------------------------- #</span>
             <span class="n">state_buffer</span> <span class="o">=</span> <span class="n">alloc_state</span><span class="p">(</span><span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_local</span><span class="p">)</span>
             <span class="n">state_proposal_buffer</span> <span class="o">=</span> <span class="n">alloc_proposed_state</span><span class="p">(</span>
                 <span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_local</span>
@@ -942,7 +916,7 @@
             <span class="n">starting_step_persistent</span> <span class="o">=</span> <span class="n">alloc_starting_step_persistent</span><span class="p">(</span>
                 <span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_local</span>
             <span class="p">)</span>
-            <span class="c1"># --------------------------------------------------------------- #</span>
+            <span class="c1"># ------------------------------------------------------- #</span>
 
             <span class="n">first_step_flag</span> <span class="o">=</span> <span class="kc">True</span>
             <span class="n">prev_step_accepted_flag</span> <span class="o">=</span> <span class="kc">True</span>
@@ -955,15 +929,15 @@
             <span class="k">if</span> <span class="n">fixed_mode</span><span class="p">:</span>
                 <span class="n">next_save64</span> <span class="o">=</span> <span class="n">float64</span><span class="p">(</span><span class="n">next_save</span><span class="p">)</span>
                 <span class="n">next_summary64</span> <span class="o">=</span> <span class="n">float64</span><span class="p">(</span><span class="n">next_update_summary</span><span class="p">)</span>
-            <span class="c1"># --------------------------------------------------------------- #</span>
-            <span class="c1">#                       Seed t=0 values                           #</span>
-            <span class="c1"># --------------------------------------------------------------- #</span>
+            <span class="c1"># ------------------------------------------------------- #</span>
+            <span class="c1">#                     Seed t=0 values                     #</span>
+            <span class="c1"># ------------------------------------------------------- #</span>
             <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">unroll_if</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n_states</span><span class="p">),</span> <span class="n">unroll_other_small</span><span class="p">):</span>
                 <span class="n">state_buffer</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">initial_states</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
             <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">unroll_if</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n_parameters</span><span class="p">),</span> <span class="n">unroll_other_small</span><span class="p">):</span>
                 <span class="n">parameters_buffer</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">parameters</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
 
-            <span class="c1"># Seed initial observables from initial state.</span>
+            <span class="c1"># Evaluate initial drivers at t0.</span>
             <span class="k">if</span> <span class="n">drivers_fn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">n_drivers</span> <span class="o">&gt;</span> <span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">):</span>
                 <span class="n">drivers_fn</span><span class="p">(</span>
                     <span class="n">t_prec</span><span class="p">,</span>
@@ -1003,7 +977,7 @@
             <span class="c1"># Set next save for `settling_time`, or save first value if</span>
             <span class="c1"># starting at t0</span>
             <span class="k">if</span> <span class="n">settling_time</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">:</span>
-                <span class="c1"># Save initial state at t0, then advance to first interval save</span>
+                <span class="c1"># Save at t0, then advance to the first interval save.</span>
                 <span class="k">if</span> <span class="n">save_regularly</span><span class="p">:</span>
                     <span class="n">next_save</span> <span class="o">=</span> <span class="n">precision</span><span class="p">(</span><span class="n">next_save</span> <span class="o">+</span> <span class="n">save_every</span><span class="p">)</span>
                     <span class="k">if</span> <span class="n">fixed_mode</span><span class="p">:</span>
@@ -1028,7 +1002,8 @@
                 <span class="p">)</span>
                 <span class="n">save_idx</span> <span class="o">+=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
-                <span class="c1"># Reset the summary buffers; the divisor is irrelevant.</span>
+                <span class="c1"># Zero the summary accumulators before stepping</span>
+                <span class="c1"># (divisor unused).</span>
                 <span class="k">if</span> <span class="n">summarise</span><span class="p">:</span>
                     <span class="n">statesumm_idx</span> <span class="o">=</span> <span class="n">summary_idx</span> <span class="o">*</span> <span class="n">summarise_state_bool</span>
                     <span class="n">obsumm_idx</span> <span class="o">=</span> <span class="n">summary_idx</span> <span class="o">*</span> <span class="n">summarise_obs_bool</span>
@@ -1042,9 +1017,9 @@
 
             <span class="n">status</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="n">success</span> <span class="o">|</span> <span class="n">init_status</span><span class="p">)</span>
             <span class="n">iteration_status</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-            <span class="c1"># Estimate this run's starting step. Use the proposal and</span>
-            <span class="c1"># error buffers as scratch: the first step writes them before</span>
-            <span class="c1"># it reads them.</span>
+            <span class="c1"># Estimate this run's starting step. Reuse the proposal and</span>
+            <span class="c1"># error buffers as scratch since the first step overwrites</span>
+            <span class="c1"># them before reading.</span>
             <span class="k">if</span> <span class="n">starting_step_fn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">dt_raw</span> <span class="o">=</span> <span class="n">initial_dt</span>
             <span class="k">else</span><span class="p">:</span>
@@ -1080,15 +1055,15 @@
             <span class="n">at_end</span> <span class="o">=</span> <span class="kc">False</span>
             <span class="n">save_finished</span> <span class="o">=</span> <span class="kc">False</span>
             <span class="n">summary_finished</span> <span class="o">=</span> <span class="kc">False</span>
-            <span class="c1"># --------------------------------------------------------------- #</span>
-            <span class="c1">#                        Main Loop                                #</span>
-            <span class="c1"># --------------------------------------------------------------- #</span>
+            <span class="c1"># ------------------------------------------------------- #</span>
+            <span class="c1">#                        Main Loop                        #</span>
+            <span class="c1"># ------------------------------------------------------- #</span>
             <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-                <span class="c1"># ----------------------------------------------------------- #</span>
-                <span class="c1">#               Events due - end, update, save                #</span>
-                <span class="c1"># ----------------------------------------------------------- #</span>
+                <span class="c1"># --------------------------------------------------- #</span>
+                <span class="c1">#           Events due - end, update, save            #</span>
+                <span class="c1"># --------------------------------------------------- #</span>
                 <span class="k">if</span> <span class="n">save_regularly</span> <span class="ow">or</span> <span class="n">summarise</span><span class="p">:</span>
-                    <span class="c1"># Loop continues until every schedule's count is met.</span>
+                    <span class="c1"># Keep stepping until every schedule finishes.</span>
                     <span class="n">finished</span> <span class="o">=</span> <span class="kc">True</span>
                     <span class="k">if</span> <span class="n">save_regularly</span><span class="p">:</span>
                         <span class="n">save_finished</span> <span class="o">=</span> <span class="n">bool_</span><span class="p">(</span><span class="n">save_idx</span> <span class="o">&gt;=</span> <span class="n">save_count</span><span class="p">)</span>
@@ -1099,9 +1074,9 @@
                         <span class="p">)</span>
                         <span class="n">finished</span> <span class="o">&amp;=</span> <span class="n">summary_finished</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="c1"># No scheduled outputs; finish when time reaches t_end.</span>
-                    <span class="c1"># &gt;= keeps a step that lands exactly on t_end inside the</span>
-                    <span class="c1"># save_last window below.</span>
+                    <span class="c1"># Without regular schedules, finish once time</span>
+                    <span class="c1"># reaches t_end. Use &gt;= so a step landing on t_end</span>
+                    <span class="c1"># still enters the save_last branch below.</span>
                     <span class="n">finished</span> <span class="o">=</span> <span class="n">bool_</span><span class="p">(</span><span class="n">t_next</span> <span class="o">&gt;=</span> <span class="n">t_end</span><span class="p">)</span>
 
                 <span class="k">if</span> <span class="n">save_last</span> <span class="ow">or</span> <span class="n">summarise_last</span><span class="p">:</span>
@@ -1134,29 +1109,30 @@
                         <span class="n">do_update_summary</span> <span class="o">=</span> <span class="kc">False</span>
                     <span class="n">do_final_summary</span> <span class="o">=</span> <span class="kc">False</span>
 
-                    <span class="c1"># Clamp to the nearest due event; at_end is one at t_end.</span>
+                    <span class="c1"># Clamp to the nearest due event, treating at_end</span>
+                    <span class="c1"># as due at t_end.</span>
                     <span class="n">dt_eff</span> <span class="o">=</span> <span class="n">dt_raw</span>
                     <span class="n">truncated</span> <span class="o">=</span> <span class="kc">False</span>
-                    <span class="c1"># Fixed mode starts the event and its f64 copy at t_end.</span>
+                    <span class="c1"># Start the fixed-mode event and f64 copy at t_end.</span>
                     <span class="k">if</span> <span class="n">fixed_mode</span><span class="p">:</span>
                         <span class="n">next_event</span> <span class="o">=</span> <span class="n">t_end</span>
                         <span class="n">next_event64</span> <span class="o">=</span> <span class="n">t_end64</span>
                     <span class="c1"># If an event is due</span>
                     <span class="k">if</span> <span class="n">do_save</span> <span class="ow">or</span> <span class="n">do_update_summary</span> <span class="ow">or</span> <span class="n">at_end</span><span class="p">:</span>
-                        <span class="c1"># Adaptive mode starts the event at t_end only here.</span>
+                        <span class="c1"># Start the adaptive-mode event at t_end here.</span>
                         <span class="k">if</span> <span class="ow">not</span> <span class="n">fixed_mode</span><span class="p">:</span>
                             <span class="n">next_event</span> <span class="o">=</span> <span class="n">t_end</span>
-                        <span class="c1"># On a save event, pull the event time back to it</span>
+                        <span class="c1"># Pull the event time back to a due save.</span>
                         <span class="k">if</span> <span class="n">do_save</span> <span class="ow">and</span> <span class="n">save_regularly</span><span class="p">:</span>
                             <span class="n">next_event</span> <span class="o">=</span> <span class="n">fmin</span><span class="p">(</span><span class="n">next_event</span><span class="p">,</span> <span class="n">next_save</span><span class="p">)</span>
-                            <span class="c1"># and the f64 copy follows the f32 choice.</span>
+                            <span class="c1"># Keep the f64 copy aligned with f32.</span>
                             <span class="k">if</span> <span class="n">fixed_mode</span><span class="p">:</span>
                                 <span class="n">next_event64</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span>
                                     <span class="n">next_event</span> <span class="o">==</span> <span class="n">next_save</span><span class="p">,</span>
                                     <span class="n">next_save64</span><span class="p">,</span>
                                     <span class="n">next_event64</span><span class="p">,</span>
                                 <span class="p">)</span>
-                        <span class="c1"># On a summary event, the same</span>
+                        <span class="c1"># Pull the event time back to a due summary.</span>
                         <span class="k">if</span> <span class="n">do_update_summary</span> <span class="ow">and</span> <span class="n">summarise</span><span class="p">:</span>
                             <span class="n">next_event</span> <span class="o">=</span> <span class="n">fmin</span><span class="p">(</span>
                                 <span class="n">next_event</span><span class="p">,</span> <span class="n">next_update_summary</span>
@@ -1167,12 +1143,13 @@
                                     <span class="n">next_summary64</span><span class="p">,</span>
                                     <span class="n">next_event64</span><span class="p">,</span>
                                 <span class="p">)</span>
-                        <span class="c1"># Clamp the step to the event; never lengthen it.</span>
+                        <span class="c1"># Shorten the step to hit next_event without</span>
+                        <span class="c1"># lengthening dt_raw.</span>
                         <span class="n">gap</span> <span class="o">=</span> <span class="n">precision</span><span class="p">(</span><span class="n">next_event</span> <span class="o">-</span> <span class="n">t_prec</span><span class="p">)</span>
                         <span class="n">dt_eff</span> <span class="o">=</span> <span class="n">fmin</span><span class="p">(</span><span class="n">gap</span><span class="p">,</span> <span class="n">dt_raw</span><span class="p">)</span>
                         <span class="n">truncated</span> <span class="o">=</span> <span class="n">bool_</span><span class="p">(</span><span class="n">dt_eff</span> <span class="o">!=</span> <span class="n">dt_raw</span><span class="p">)</span>
                         <span class="k">if</span> <span class="n">save_last</span> <span class="ow">or</span> <span class="n">summarise_last</span><span class="p">:</span>
-                            <span class="c1"># A due event on t_end makes this the end step.</span>
+                            <span class="c1"># Mark a due t_end event as the end step.</span>
                             <span class="n">at_end</span> <span class="o">|=</span> <span class="n">bool_</span><span class="p">(</span><span class="n">next_event</span> <span class="o">==</span> <span class="n">t_end</span><span class="p">)</span>
 
                     <span class="k">if</span> <span class="n">save_last</span><span class="p">:</span>
@@ -1232,10 +1209,8 @@
                     <span class="n">niters</span> <span class="o">=</span> <span class="n">proposed_counters</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
                     <span class="n">iteration_status</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="n">iteration_status</span> <span class="o">|</span> <span class="n">step_status</span><span class="p">)</span>
 
-                    <span class="c1"># A nonzero step status indicates step failure (e.g.,</span>
-                    <span class="c1"># solver convergence failure). In adaptive mode this should</span>
-                    <span class="c1"># reject the step and trigger a timestep reduction; in</span>
-                    <span class="c1"># fixed mode it is irrecoverable.</span>
+                    <span class="c1"># Reject failed steps in adaptive mode, or abort</span>
+                    <span class="c1"># in fixed mode.</span>
                     <span class="n">step_failed</span> <span class="o">=</span> <span class="n">bool_</span><span class="p">(</span><span class="n">step_status</span> <span class="o">!=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
                     <span class="n">irrecoverable</span> <span class="o">=</span> <span class="n">bool_</span><span class="p">(</span>
                         <span class="n">irrecoverable</span> <span class="ow">or</span> <span class="p">(</span><span class="n">fixed_mode</span> <span class="ow">and</span> <span class="n">step_failed</span><span class="p">)</span>
@@ -1265,8 +1240,8 @@
                             <span class="n">iteration_status</span> <span class="o">|</span> <span class="n">controller_status</span>
                         <span class="p">)</span>
 
-                        <span class="c1"># Controller may signal irrecoverable error via status</span>
-                        <span class="c1"># bit</span>
+                        <span class="c1"># Abort if the controller signals</span>
+                        <span class="c1"># STEP_TOO_SMALL.</span>
                         <span class="n">irrecoverable</span> <span class="o">=</span> <span class="n">bool_</span><span class="p">(</span>
                             <span class="n">irrecoverable</span>
                             <span class="ow">or</span> <span class="p">((</span><span class="n">controller_status</span> <span class="o">&amp;</span> <span class="n">step_too_small</span><span class="p">)</span>
@@ -1283,7 +1258,7 @@
                             <span class="nb">range</span><span class="p">(</span><span class="n">n_counters</span><span class="p">),</span> <span class="n">unroll_other_small</span>
                         <span class="p">):</span>
                             <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">int32</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
-                                <span class="c1"># Write newton, krylov iterations from buffer</span>
+                                <span class="c1"># Add Newton and Krylov counts.</span>
                                 <span class="n">counters_since_save</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">proposed_counters</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
                             <span class="k">elif</span> <span class="n">i</span> <span class="o">==</span> <span class="n">int32</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
                                 <span class="c1"># Increment total steps counter</span>
@@ -1292,9 +1267,9 @@
                                 <span class="c1"># Increment rejected steps counter</span>
                                 <span class="n">counters_since_save</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
-                    <span class="c1"># test for stagnation - we might have one small step</span>
-                    <span class="c1"># which doesn't nudge t if we're right up against a save</span>
-                    <span class="c1"># boundary, so we call 2 stale t values in a row "stagnant"</span>
+                    <span class="c1"># Allow one boundary clamp that leaves t unchanged,</span>
+                    <span class="c1"># and mark two consecutive non-advancing steps as</span>
+                    <span class="c1"># stagnant.</span>
                     <span class="n">stagnant_counts</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span>
                         <span class="n">time_advances</span><span class="p">,</span>
                         <span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
@@ -1309,14 +1284,9 @@
                     <span class="p">)</span>
                     <span class="n">irrecoverable</span> <span class="o">=</span> <span class="n">bool_</span><span class="p">(</span><span class="n">irrecoverable</span> <span class="ow">or</span> <span class="n">stagnant</span><span class="p">)</span>
 
-                    <span class="c1"># Fold the iteration's accumulated status bits into the</span>
-                    <span class="c1"># persistent status word only when the run ends</span>
-                    <span class="c1"># irrecoverably.  The accumulator is cleared whenever a</span>
-                    <span class="c1"># step is accepted, so a save event (which requires an</span>
-                    <span class="c1"># accepted step) delivers the cleared value and transient</span>
-                    <span class="c1"># bits from rejected-then-recovered attempts never reach</span>
-                    <span class="c1"># the persistent word.  The fatal iteration's bits are</span>
-                    <span class="c1"># committed before the reset, preserving diagnosability.</span>
+                    <span class="c1"># Commit iteration_status to status before clearing</span>
+                    <span class="c1"># on accept, so transient bits from recovered</span>
+                    <span class="c1"># rejections never reach the caller.</span>
                     <span class="n">status</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span>
                         <span class="n">irrecoverable</span><span class="p">,</span>
                         <span class="n">int32</span><span class="p">(</span><span class="n">status</span> <span class="o">|</span> <span class="n">iteration_status</span><span class="p">),</span>
@@ -1327,7 +1297,8 @@
 
                     <span class="n">t</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">accept</span><span class="p">,</span> <span class="n">t_proposal</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
                     <span class="n">t_prec</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">selp</span><span class="p">(</span><span class="n">accept</span><span class="p">,</span> <span class="n">t_prec_proposal</span><span class="p">,</span> <span class="n">t_prec</span><span class="p">)</span>
-                    <span class="c1"># Adaptive mode's next step time is available now.</span>
+                    <span class="c1"># Compute the next unclamped step target from the</span>
+                    <span class="c1"># updated dt_raw.</span>
                     <span class="k">if</span> <span class="ow">not</span> <span class="n">fixed_mode</span><span class="p">:</span>
                         <span class="n">t_next64</span> <span class="o">=</span> <span class="n">t</span> <span class="o">+</span> <span class="n">float64</span><span class="p">(</span><span class="n">dt_raw</span><span class="p">)</span>
                         <span class="n">t_next</span> <span class="o">=</span> <span class="n">narrow_time</span><span class="p">(</span><span class="n">t_next64</span><span class="p">)</span>
@@ -1413,7 +1384,7 @@
                         <span class="n">update_idx</span> <span class="o">+=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
                         <span class="k">if</span> <span class="n">summarise_regularly</span><span class="p">:</span>
-                            <span class="c1"># Save summary when enough updates collected</span>
+                            <span class="c1"># Flush once enough samples accumulate.</span>
                             <span class="k">if</span> <span class="n">update_idx</span> <span class="o">%</span> <span class="n">samples_per_summary</span> <span class="o">==</span> <span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">):</span>
                                 <span class="n">statesumm_idx</span> <span class="o">=</span> <span class="p">(</span>
                                     <span class="n">summary_idx</span> <span class="o">*</span> <span class="n">summarise_state_bool</span>
@@ -1448,28 +1419,27 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the save interval, or None if not configured."""</span>
+<span class="w">        </span><span class="sd">"""Return the save interval in run precision, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">save_every</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the summary interval, or None if not configured."""</span>
+<span class="w">        </span><span class="sd">"""Return the summary window in run precision, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summarise_every</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">sample_summaries_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the summary sampling interval, or None if not configured."""</span>
+<span class="w">        </span><span class="sd">"""Return the summary sample interval, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">sample_summaries_every</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile_flags</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OutputCompileFlags</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the output compile flags associated with the loop."""</span>
-
+<span class="w">        </span><span class="sd">"""Return the output compile flags for the loop."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">compile_flags</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_function</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the compiled CUDA loop function.</span>
+<span class="w">        </span><span class="sd">"""Return the compiled CUDA integration loop device function.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1480,60 +1450,51 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_state_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the cached state saving device function."""</span>
-
+<span class="w">        </span><span class="sd">"""Return the configured state-saving device function."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">save_state_fn</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">update_summaries_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the cached summary update device function."""</span>
-
+<span class="w">        </span><span class="sd">"""Return the configured summary-update device function."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">update_summaries_fn</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_summaries_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the cached summary saving device function."""</span>
-
+<span class="w">        </span><span class="sd">"""Return the configured summary-saving device function."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">save_summaries_fn</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">step_controller_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the device function implementing step control."""</span>
-
+<span class="w">        </span><span class="sd">"""Return the configured step-controller device function."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">step_controller_fn</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">step_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the algorithm step device function used by the loop."""</span>
-
+<span class="w">        </span><span class="sd">"""Return the configured algorithm step device function."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">step_fn</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">drivers_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the driver evaluation device function used by the loop."""</span>
-
+<span class="w">        </span><span class="sd">"""Return the configured driver-evaluation device function."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">drivers_fn</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observables_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the observables device function used by the loop."""</span>
-
+<span class="w">        </span><span class="sd">"""Return the configured observables device function."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">observables_fn</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the initial step size provided to the loop."""</span>
-
+<span class="w">        </span><span class="sd">"""Return the initial step size, or ``None``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">dt</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_adaptive</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return whether the loop operates in adaptive mode."""</span>
-
+<span class="w">        </span><span class="sd">"""Return whether cubie runs the loop in adaptive mode."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">is_adaptive</span>
 
 <div class="viewcode-block" id="IVPLoop._update">
-<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.IVPLoop._update">[docs]</a>
+<a class="viewcode-back" href="../../../../API_reference/integrators/loops/ivp_loop.html#cubie.integrators.loops.ode_loop.IVPLoop._update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">updates</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="n">silent</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Apply the loop settings and the buffer locations.</span>
 

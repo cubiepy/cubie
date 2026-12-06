@@ -290,39 +290,43 @@
              
   <section id="loops">
 <h1>Loops<a class="headerlink" href="#loops" title="Link to this heading"></a></h1>
-<section id="cubie-integrators-loops">
-<h2><code class="docutils literal notranslate"><span class="pre">cubie.integrators.loops</span></code><a class="headerlink" href="#cubie-integrators-loops" title="Link to this heading"></a></h2>
-<p>The loop package supplies the CUDA-oriented orchestration layer for Cubie’s
-integrators. The <code class="xref py py-class docutils literal notranslate"><span class="pre">IVPLoop</span></code> factory compiles a
-device function that drives per-step algorithms, manages shared-memory buffers,
-and coordinates summary collection through the provided callbacks. Supporting
-configuration classes in <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.loops.ode_loop_config</span></code> describe
-shared and persistent local memory layouts expected during kernel launches.</p>
+<section id="module-cubie.integrators.loops">
+<span id="cubie-integrators-loops"></span><h2><code class="docutils literal notranslate"><span class="pre">cubie.integrators.loops</span></code><a class="headerlink" href="#module-cubie.integrators.loops" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 </div>
+<p>In <a class="reference internal" href="#module-cubie.integrators.loops" title="cubie.integrators.loops"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.loops</span></code></a>, cubie builds the CUDA device function
+that runs a single trajectory from <code class="docutils literal notranslate"><span class="pre">t0</span></code> to the end of the integration.
+You normally configure loop behaviour through timing options such as
+<code class="docutils literal notranslate"><span class="pre">save_every</span></code>, <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> and <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code>, and
+through <code class="docutils literal notranslate"><span class="pre">*_location</span></code> buffer options on
+<a class="reference internal" href="../batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> or
+<a class="reference internal" href="../batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> (see
+<a class="reference internal" href="../../user_guide/using_the_solver/timing.html"><span class="doc">Timing Parameters</span></a> and
+<a class="reference internal" href="../../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>).</p>
 </section>
-<section id="loop-factory">
-<h2>Loop factory<a class="headerlink" href="#loop-factory" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="loops/ivp_loop.html"><span class="doc">IVPLoop</span></a> – builds compiled CUDA loops that step through IVP integrations.</p></li>
-</ul>
-</section>
-<section id="configuration-helpers">
-<h2>Configuration helpers<a class="headerlink" href="#configuration-helpers" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="loops/ode_loop_config.html"><span class="doc">ODELoopConfig</span></a> – captures metadata describing loop memory layout and dimensions.</p></li>
-</ul>
-</section>
-<section id="dependencies">
-<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p>Relies on <code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code> for caching compiled device functions.</p></li>
-<li><p>Consumes CUDA device callbacks supplied by
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.algorithms</span></code> and
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.step_control</span></code>.</p></li>
-<li><p>Shares precision helpers with <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie._utils</span></code> to standardise float
-handling across the integrator stack.</p></li>
-</ul>
+<section id="loop-factory-and-configuration">
+<h2>Loop factory and configuration<a class="headerlink" href="#loop-factory-and-configuration" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="loops/ivp_loop.html"><span class="doc">IVPLoop</span></a></p></td>
+<td><p>Factory that compiles the per-thread CUDA integration loop, its
+cache container, and accepted setting names.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="loops/ode_loop_config.html"><span class="doc">ODELoopConfig</span></a></p></td>
+<td><p>Compile-time configuration for loop dimensions, timing, buffer
+locations, and device callbacks.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 </section>
 

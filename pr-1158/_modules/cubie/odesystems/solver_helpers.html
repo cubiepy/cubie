@@ -613,6 +613,11 @@
 <span class="sd">    unroll_other_small</span>
 <span class="sd">        ``(unroll, count)`` flag for the preconditioner series loop.</span>
 
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    variant</span>
+<span class="sd">        Resolved :class:`HelperVariant` derived from the request axes.</span>
+
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
@@ -627,52 +632,39 @@
 <span class="sd">    other variants, cubie clears both fields to ``None``.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Resolved :class:`SolverHelperRole` subclass for the request.</span>
     <span class="n">role</span><span class="p">:</span> <span class="n">Type</span><span class="p">[</span><span class="n">SolverHelperRole</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">converter</span><span class="o">=</span><span class="n">_role_converter</span><span class="p">)</span>
-    <span class="c1">#: Evaluation point: ``"stage"``, ``"state"`` or ``"step"``.</span>
     <span class="n">jacobian_at</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"stage"</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span><span class="n">_JACOBIAN_AT_VALUES</span><span class="p">),</span>
     <span class="p">)</span>
-    <span class="c1">#: Whether to substitute against step-start LU factors.</span>
     <span class="n">prefactored</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Whether to emit one flattened helper over all stages.</span>
     <span class="n">stacked</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Shift scaling applied to the mass-matrix term.</span>
     <span class="n">operator_beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Weight applied to the Jacobian term.</span>
     <span class="n">operator_gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Stage diagonal coefficient baked into source, or ``None``.</span>
     <span class="n">a_ij</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">optional</span><span class="p">(</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">float</span><span class="p">)),</span>
     <span class="p">)</span>
-    <span class="c1">#: Series order for polynomial preconditioners.</span>
     <span class="n">preconditioner_order</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">optional</span><span class="p">(</span><span class="n">inrangetype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
     <span class="p">)</span>
-    <span class="c1">#: Tableau stage coupling matrix, or ``None`` when unused.</span>
     <span class="n">stage_coefficients</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-    <span class="c1">#: Tableau stage nodes tuple, or ``None`` when unused.</span>
     <span class="n">stage_nodes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-    <span class="c1">#: Loop-unroll ``(unroll, count)`` flag for element loops.</span>
     <span class="n">unroll_solver_element</span><span class="p">:</span> <span class="n">UnrollFlag</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">converter</span><span class="o">=</span><span class="n">unroll_flag_converter</span>
     <span class="p">)</span>
-    <span class="c1">#: Loop-unroll ``(unroll, count)`` flag for the series loop.</span>
     <span class="n">unroll_other_small</span><span class="p">:</span> <span class="n">UnrollFlag</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">converter</span><span class="o">=</span><span class="n">unroll_flag_converter</span>
     <span class="p">)</span>
-    <span class="c1">#: Resolved :class:`HelperVariant` derived from the request axes.</span>
     <span class="n">variant</span><span class="p">:</span> <span class="n">HelperVariant</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">PLAIN</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span>
     <span class="p">)</span>
@@ -763,17 +755,11 @@
 <span class="sd">        Binary-operator count of ``prepare_jac``.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Compiled CUDA device callable.</span>
     <span class="n">device_function</span><span class="p">:</span> <span class="n">Callable</span>
-    <span class="c1">#: Cached auxiliary slot count for cached helpers, or ``None``.</span>
     <span class="n">cached_auxiliary_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="c1">#: Companion device callable for cached auxiliaries, or ``None``.</span>
     <span class="n">prepare_jac</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="c1">#: Factor buffer length for ``lu_solve`` helpers, or ``None``.</span>
     <span class="n">lu_nnz</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="c1">#: Binary-operator count of ``device_function``.</span>
     <span class="n">operation_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of ``prepare_jac``.</span>
     <span class="n">prepare_operation_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span></div>
 
 
@@ -831,27 +817,16 @@
 <span class="sd">        Binary-operator count of the explicit time-derivative helper.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Binary-operator count of the right-hand-side function.</span>
     <span class="n">dxdt</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of the observables function.</span>
     <span class="n">observables</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of the nonlinear residual helper.</span>
     <span class="n">residual</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of the sparse LU solve helper.</span>
     <span class="n">lu_solve</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of the linear operator helper.</span>
     <span class="n">operator</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of the preconditioner helper.</span>
     <span class="n">preconditioner</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of the step-start preparation helper.</span>
     <span class="n">prepare</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of the error-estimate solve helper.</span>
     <span class="n">error_solve</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of the mass-matrix application helper.</span>
     <span class="n">apply_mass</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of the inverse-mass RHS helper.</span>
     <span class="n">evaluate_inv_mass_f</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1">#: Binary-operator count of the explicit time-derivative helper.</span>
     <span class="n">time_derivative</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
 
 <div class="viewcode-block" id="OperationCounts.total">
@@ -902,13 +877,9 @@
 <span class="sd">        until generated.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Imported generated helper factories keyed by ``source_hash``.</span>
     <span class="n">factories</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">Factory</span><span class="p">(</span><span class="nb">dict</span><span class="p">)</span>
-    <span class="c1">#: Compiled :class:`HelperResult` objects keyed by ``member_hash``.</span>
     <span class="n">members</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">Factory</span><span class="p">(</span><span class="nb">dict</span><span class="p">)</span>
-    <span class="c1">#: Symbolic Jacobian IR rows, or ``None`` until generated.</span>
     <span class="n">jacobian</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="c1">#: Symbolic Jacobian--vector product assignments, or ``None``.</span>
     <span class="n">jvp_equations</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 </pre></div>

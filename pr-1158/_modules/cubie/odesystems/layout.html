@@ -351,24 +351,19 @@
 <span class="sd">        driver values in the drivers buffer, in this order.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: State variables in state-buffer order.</span>
     <span class="n">states</span><span class="p">:</span> <span class="n">VariableSet</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">VariableSet</span><span class="p">(()),</span> <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="n">VariableSet</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Declared parameters, marked as swept or fixed, in system order.</span>
     <span class="n">parameters</span><span class="p">:</span> <span class="n">ParameterSet</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">ParameterSet</span><span class="p">(()),</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="n">ParameterSet</span><span class="p">),</span>
     <span class="p">)</span>
-    <span class="c1">#: Observable variables in observables-buffer order.</span>
     <span class="n">observables</span><span class="p">:</span> <span class="n">VariableSet</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">VariableSet</span><span class="p">(()),</span> <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="n">VariableSet</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Driver variables in drivers-buffer order.</span>
     <span class="n">drivers</span><span class="p">:</span> <span class="n">VariableSet</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">VariableSet</span><span class="p">(()),</span> <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="n">VariableSet</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: ``(driver_index, order)`` pairs placed after the driver values.</span>
     <span class="n">driver_derivatives</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="p">(),</span>
         <span class="n">converter</span><span class="o">=</span><span class="nb">tuple</span><span class="p">,</span>

@@ -311,24 +311,6 @@ these derivatives after the driver values in the drivers buffer.</p></li>
 <p class="rubric">Notes</p>
 <p>Cubie passes these counts to CUDA kernels to size device buffers
 and shared-memory allocations.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.SystemSizes.driver_derivatives">
-<span class="sig-name descname"><span class="pre">driver_derivatives</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.SystemSizes.driver_derivatives" title="Link to this definition"></a></dt>
-<dd><p>Number of driver derivatives placed after the drivers.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.SystemSizes.drivers">
-<span class="sig-name descname"><span class="pre">drivers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.SystemSizes.drivers" title="Link to this definition"></a></dt>
-<dd><p>Total drivers-buffer length (drivers plus driver derivatives).</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.SystemSizes.observables">
-<span class="sig-name descname"><span class="pre">observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.SystemSizes.observables" title="Link to this definition"></a></dt>
-<dd><p>Number of observable variables in the system.</p>
-</dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.SystemSizes.of_layout">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">of_layout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="layout.html#cubie.odesystems.layout.SystemLayout" title="cubie.odesystems.layout.SystemLayout"><span class="pre">SystemLayout</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.SystemSizes" title="cubie.odesystems.ODEData.SystemSizes"><span class="pre">SystemSizes</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/ODEData.html#SystemSizes.of_layout"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.SystemSizes.of_layout" title="Link to this definition"></a></dt>
@@ -344,18 +326,6 @@ and shared-memory allocations.</p>
 <dd class="field-odd"><p><a class="reference internal" href="#cubie.odesystems.SystemSizes" title="cubie.odesystems.SystemSizes">SystemSizes</a></p>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.SystemSizes.states">
-<span class="sig-name descname"><span class="pre">states</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.SystemSizes.states" title="Link to this definition"></a></dt>
-<dd><p>Number of state variables in the system.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.SystemSizes.swept_parameters">
-<span class="sig-name descname"><span class="pre">swept_parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.SystemSizes.swept_parameters" title="Link to this definition"></a></dt>
-<dd><p>Number of parameters swept across runs.</p>
 </dd></dl>
 
 </dd></dl>

@@ -22,14 +22,14 @@ ODE systems
    ode_cache
    solver_helpers
 
-In :mod:`cubie.odesystems`, cubie defines the ODE and DAE system classes
-and the metadata containers that describe a system's variables, array
-layout, compile settings and solver helpers. You normally create a
-system by passing a Python function, equation strings or SymPy
-expressions to :func:`create_ODE_system`—or a CellML file to
+In :mod:`cubie.odesystems`, cubie defines :class:`SymbolicODE`, its
+:class:`BaseODE` base class, and the metadata containers that describe a
+system's variables, array layout, compile settings and solver helpers.
+You create a system by passing a Python function, equation strings or
+SymPy expressions to :func:`create_ODE_system`—or a CellML file to
 :func:`load_cellml_model` (see
 :doc:`/user_guide/defining_systems/index`)—and cubie returns a
-:class:`SymbolicODE` built on the :class:`BaseODE` base class.
+:class:`SymbolicODE`.
 
 .. toctree::
    :maxdepth: 2
@@ -53,11 +53,12 @@ Core API
    * - :doc:`load_cellml_model <load_cellml_model>`
      - Load a CellML 1.0 or 1.1 model into a :class:`SymbolicODE`.
    * - :doc:`SymbolicODE <symbolic_ode>`
-     - Concrete :class:`BaseODE` subclass for symbolic ODE and DAE
-       systems.
+     - Compiled symbolic ODE and DAE system returned by
+       :func:`create_ODE_system` and :func:`load_cellml_model`.
    * - :doc:`BaseODE <base_ode>`
-     - Abstract base class for ODE and DAE systems, covering defaults,
-       swept parameters and compiled device caches.
+     - Base class behind :class:`SymbolicODE`, managing declared
+       defaults, swept and fixed parameters, compile settings and the
+       :class:`ODECache` build cache.
 
 Data containers and caches
 --------------------------

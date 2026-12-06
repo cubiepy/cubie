@@ -312,7 +312,8 @@
 <span class="sd">:class:`~cubie.CUDAFactory.CUDAFactoryConfig`</span>
 <span class="sd">    Parent class providing precision and hashing.</span>
 <span class="sd">:class:`~cubie.odesystems.baseODE.BaseODE`</span>
-<span class="sd">    Abstract ODE factory that owns an ``ODEData`` as compile settings.</span>
+<span class="sd">    Base class behind :class:`~cubie.odesystems.SymbolicODE`, owning</span>
+<span class="sd">    an :class:`ODEData` as its compile settings.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">attrs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Factory</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">frozen</span>
@@ -357,15 +358,10 @@
 <span class="sd">    and shared-memory allocations.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Number of state variables in the system.</span>
     <span class="n">states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
-    <span class="c1">#: Number of observable variables in the system.</span>
     <span class="n">observables</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
-    <span class="c1">#: Number of parameters swept across runs.</span>
     <span class="n">swept_parameters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
-    <span class="c1">#: Total drivers-buffer length (drivers plus driver derivatives).</span>
     <span class="n">drivers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
-    <span class="c1">#: Number of driver derivatives placed after the drivers.</span>
     <span class="n">driver_derivatives</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
 
 <div class="viewcode-block" id="SystemSizes.of_layout">
@@ -414,12 +410,10 @@
 <span class="sd">        parameter set changes.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Operation ordering policy for generated CUDA code.</span>
     <span class="n">operation_ordering</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">Factory</span><span class="p">(</span><span class="n">operation_ordering_default</span><span class="p">),</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_in</span><span class="p">(</span><span class="n">OPERATION_ORDERINGS</span><span class="p">),</span>
     <span class="p">)</span>
-    <span class="c1">#: Digest of the values compiled into the generated source.</span>
     <span class="n">fn_hash</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span></div>
 
 </pre></div>

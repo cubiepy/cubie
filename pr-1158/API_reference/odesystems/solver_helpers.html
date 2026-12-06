@@ -290,10 +290,10 @@
              
   <section id="solver-helpers">
 <h1>Solver helpers<a class="headerlink" href="#solver-helpers" title="Link to this heading"></a></h1>
-<p>For implicit and Rosenbrock-W methods, cubie requests compiled
-Jacobian–vector products, residuals, preconditioners, sparse LU
-solvers, mass-matrix operators and time derivatives from an ODE system
-through <a class="reference internal" href="base_ode.html#cubie.odesystems.BaseODE.get_solver_helper" title="cubie.odesystems.BaseODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a>. In
+<p>For implicit methods, cubie requests compiled Jacobian–vector products,
+residuals, preconditioners, sparse LU solvers, mass-matrix operators and
+time derivatives from an ODE system through
+<a class="reference internal" href="base_ode.html#cubie.odesystems.BaseODE.get_solver_helper" title="cubie.odesystems.BaseODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a>. In
 <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.odesystems.solver_helpers</span></code>, cubie defines the request, role,
 variant, result and cache containers shared between integrators and code
 generation.</p>
@@ -303,7 +303,7 @@ generation.</p>
 <dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.ROLE_REGISTRY">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.solver_helpers.</span></span><span class="sig-name descname"><span class="pre">ROLE_REGISTRY</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.solver_helpers.SolverHelperRole" title="cubie.odesystems.solver_helpers.SolverHelperRole"><span class="pre">SolverHelperRole</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.ROLE_REGISTRY" title="Link to this definition"></a></dt>
 <dd><p>Registered <a class="reference internal" href="#cubie.odesystems.solver_helpers.SolverHelperRole" title="cubie.odesystems.solver_helpers.SolverHelperRole"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRole</span></code></a> subclasses keyed by
-<a class="reference internal" href="#cubie.odesystems.solver_helpers.SolverHelperRole.name" title="cubie.odesystems.solver_helpers.SolverHelperRole.name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SolverHelperRole.name</span></code></a>.</p>
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">SolverHelperRole.name</span></code>.</p>
 </dd></dl>
 
 <dl class="py data">
@@ -335,41 +335,6 @@ take a series order and loop-unroll flags.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.solver_helpers.</span></span><span class="sig-name descname"><span class="pre">HelperVariant</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/odesystems/solver_helpers.html#HelperVariant"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperVariant" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.Enum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></a></p>
 <p>Enumerate valid <code class="docutils literal notranslate"><span class="pre">(jacobian_at,</span> <span class="pre">prefactored,</span> <span class="pre">stacked)</span></code> modes.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperVariant.AT_STATE">
-<span class="sig-name descname"><span class="pre">AT_STATE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'at_state'</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperVariant.AT_STATE" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperVariant.CACHED">
-<span class="sig-name descname"><span class="pre">CACHED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'cached'</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperVariant.CACHED" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperVariant.CACHED_STACKED">
-<span class="sig-name descname"><span class="pre">CACHED_STACKED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'cached_stacked'</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperVariant.CACHED_STACKED" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperVariant.PLAIN">
-<span class="sig-name descname"><span class="pre">PLAIN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'plain'</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperVariant.PLAIN" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperVariant.PREFACTORED">
-<span class="sig-name descname"><span class="pre">PREFACTORED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'prefactored'</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperVariant.PREFACTORED" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperVariant.PREFACTORED_STACKED">
-<span class="sig-name descname"><span class="pre">PREFACTORED_STACKED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'prefactored_stacked'</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperVariant.PREFACTORED_STACKED" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperVariant.STACKED_STAGES">
-<span class="sig-name descname"><span class="pre">STACKED_STAGES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'stacked_stages'</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperVariant.STACKED_STAGES" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperVariant.cached">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cached</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperVariant.cached" title="Link to this definition"></a></dt>
@@ -422,21 +387,6 @@ role handles, or <code class="docutils literal notranslate"><span class="pre">No
 <li><p><code class="docutils literal notranslate"><span class="pre">default_preconditioner_order</span></code>: default series order when
 <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> is omitted.</p></li>
 </ul>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.default_preconditioner_order">
-<span class="sig-name descname"><span class="pre">default_preconditioner_order</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.default_preconditioner_order" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.factory_args">
-<span class="sig-name descname"><span class="pre">factory_args</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('precision',</span> <span class="pre">'lineinfo')</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.factory_args" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.folded_args">
-<span class="sig-name descname"><span class="pre">folded_args</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">()</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.folded_args" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.generate">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">generate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">func_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/solver_helpers.html#SolverHelperRole.generate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.generate" title="Link to this definition"></a></dt>
@@ -458,47 +408,17 @@ role handles, or <code class="docutils literal notranslate"><span class="pre">No
 </dl>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.is_prepare_helper">
-<span class="sig-name descname"><span class="pre">is_prepare_helper</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.is_prepare_helper" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.jacobian_carrying">
-<span class="sig-name descname"><span class="pre">jacobian_carrying</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.jacobian_carrying" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.legal_variants">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">legal_variants</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.FrozenSet" title="(in Python v3.15)"><span class="pre">FrozenSet</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.solver_helpers.HelperVariant" title="cubie.odesystems.solver_helpers.HelperVariant"><span class="pre">HelperVariant</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/solver_helpers.html#SolverHelperRole.legal_variants"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.legal_variants" title="Link to this definition"></a></dt>
 <dd><p>Return the valid variants derived from role capabilities.</p>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.name">
-<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.name" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.preconditioner_type_name">
-<span class="sig-name descname"><span class="pre">preconditioner_type_name</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.preconditioner_type_name" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.prefactor_capable">
-<span class="sig-name descname"><span class="pre">prefactor_capable</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.prefactor_capable" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.prepare_request_kwargs">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prepare_request_kwargs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/solver_helpers.html#SolverHelperRole.prepare_request_kwargs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.prepare_request_kwargs" title="Link to this definition"></a></dt>
 <dd><p>Return keyword arguments for the companion prepare helper.</p>
 </dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.stacked_capable">
-<span class="sig-name descname"><span class="pre">stacked_capable</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRole.stacked_capable" title="Link to this definition"></a></dt>
-<dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRole.uses_cache_selection">
@@ -550,8 +470,11 @@ when <code class="docutils literal notranslate"><span class="pre">stacked=True</
 <li><p><strong>unroll_other_small</strong> (<em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">(unroll,</span> <span class="pre">count)</span></code> flag for the preconditioner series loop.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">prefactored=True</span></code> without <code class="docutils literal notranslate"><span class="pre">jacobian_at=&quot;step&quot;</span></code>, if the
+<dt class="field-even">Variables<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>variant</strong> (<a class="reference internal" href="#cubie.odesystems.solver_helpers.HelperVariant" title="cubie.odesystems.solver_helpers.HelperVariant"><em>cubie.odesystems.solver_helpers.HelperVariant</em></a>) – Resolved <a class="reference internal" href="#cubie.odesystems.solver_helpers.HelperVariant" title="cubie.odesystems.solver_helpers.HelperVariant"><code class="xref py py-class docutils literal notranslate"><span class="pre">HelperVariant</span></code></a> derived from the request axes.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">prefactored=True</span></code> without <code class="docutils literal notranslate"><span class="pre">jacobian_at=&quot;step&quot;</span></code>, if the
     role does not support the requested variant, or if stage data
     is omitted for a variant that requires it.</p>
 </dd>
@@ -564,89 +487,6 @@ other variants, cubie clears both fields to <code class="docutils literal notran
 <dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest._cubie_canonical_">
 <span class="sig-name descname"><span class="pre">_cubie_canonical_</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/solver_helpers.html#SolverHelperRequest._cubie_canonical_"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest._cubie_canonical_" title="Link to this definition"></a></dt>
 <dd><p>Return the canonical identity of this request.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.a_ij">
-<span class="sig-name descname"><span class="pre">a_ij</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.a_ij" title="Link to this definition"></a></dt>
-<dd><p>Stage diagonal coefficient baked into source, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.jacobian_at">
-<span class="sig-name descname"><span class="pre">jacobian_at</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.jacobian_at" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;stage&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;step&quot;</span></code>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Evaluation point</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.operator_beta">
-<span class="sig-name descname"><span class="pre">operator_beta</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.operator_beta" title="Link to this definition"></a></dt>
-<dd><p>Shift scaling applied to the mass-matrix term.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.operator_gamma">
-<span class="sig-name descname"><span class="pre">operator_gamma</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.operator_gamma" title="Link to this definition"></a></dt>
-<dd><p>Weight applied to the Jacobian term.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.preconditioner_order">
-<span class="sig-name descname"><span class="pre">preconditioner_order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.preconditioner_order" title="Link to this definition"></a></dt>
-<dd><p>Series order for polynomial preconditioners.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.prefactored">
-<span class="sig-name descname"><span class="pre">prefactored</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.prefactored" title="Link to this definition"></a></dt>
-<dd><p>Whether to substitute against step-start LU factors.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.role">
-<span class="sig-name descname"><span class="pre">role</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Type" title="(in Python v3.15)"><span class="pre">Type</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.solver_helpers.SolverHelperRole" title="cubie.odesystems.solver_helpers.SolverHelperRole"><span class="pre">SolverHelperRole</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.role" title="Link to this definition"></a></dt>
-<dd><p>Resolved <a class="reference internal" href="#cubie.odesystems.solver_helpers.SolverHelperRole" title="cubie.odesystems.solver_helpers.SolverHelperRole"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRole</span></code></a> subclass for the request.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.stacked">
-<span class="sig-name descname"><span class="pre">stacked</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.stacked" title="Link to this definition"></a></dt>
-<dd><p>Whether to emit one flattened helper over all stages.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.stage_coefficients">
-<span class="sig-name descname"><span class="pre">stage_coefficients</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.stage_coefficients" title="Link to this definition"></a></dt>
-<dd><p>Tableau stage coupling matrix, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when unused.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.stage_nodes">
-<span class="sig-name descname"><span class="pre">stage_nodes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.stage_nodes" title="Link to this definition"></a></dt>
-<dd><p>Tableau stage nodes tuple, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when unused.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.unroll_other_small">
-<span class="sig-name descname"><span class="pre">unroll_other_small</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.unroll_other_small" title="Link to this definition"></a></dt>
-<dd><p>Loop-unroll <code class="docutils literal notranslate"><span class="pre">(unroll,</span> <span class="pre">count)</span></code> flag for the series loop.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.unroll_solver_element">
-<span class="sig-name descname"><span class="pre">unroll_solver_element</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.unroll_solver_element" title="Link to this definition"></a></dt>
-<dd><p>Loop-unroll <code class="docutils literal notranslate"><span class="pre">(unroll,</span> <span class="pre">count)</span></code> flag for element loops.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest.variant">
-<span class="sig-name descname"><span class="pre">variant</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#cubie.odesystems.solver_helpers.HelperVariant" title="cubie.odesystems.solver_helpers.HelperVariant"><span class="pre">HelperVariant</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest.variant" title="Link to this definition"></a></dt>
-<dd><p>Resolved <a class="reference internal" href="#cubie.odesystems.solver_helpers.HelperVariant" title="cubie.odesystems.solver_helpers.HelperVariant"><code class="xref py py-class docutils literal notranslate"><span class="pre">HelperVariant</span></code></a> derived from the request axes.</p>
 </dd></dl>
 
 </dd></dl>
@@ -675,42 +515,6 @@ substitution-only prefactored helpers), or <code class="docutils literal notrans
 </ul>
 </dd>
 </dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperResult.cached_auxiliary_count">
-<span class="sig-name descname"><span class="pre">cached_auxiliary_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperResult.cached_auxiliary_count" title="Link to this definition"></a></dt>
-<dd><p>Cached auxiliary slot count for cached helpers, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperResult.device_function">
-<span class="sig-name descname"><span class="pre">device_function</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperResult.device_function" title="Link to this definition"></a></dt>
-<dd><p>Compiled CUDA device callable.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperResult.lu_nnz">
-<span class="sig-name descname"><span class="pre">lu_nnz</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperResult.lu_nnz" title="Link to this definition"></a></dt>
-<dd><p>Factor buffer length for <code class="docutils literal notranslate"><span class="pre">lu_solve</span></code> helpers, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperResult.operation_count">
-<span class="sig-name descname"><span class="pre">operation_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperResult.operation_count" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of <code class="docutils literal notranslate"><span class="pre">device_function</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperResult.prepare_jac">
-<span class="sig-name descname"><span class="pre">prepare_jac</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperResult.prepare_jac" title="Link to this definition"></a></dt>
-<dd><p>Companion device callable for cached auxiliaries, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.HelperResult.prepare_operation_count">
-<span class="sig-name descname"><span class="pre">prepare_operation_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.HelperResult.prepare_operation_count" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of <code class="docutils literal notranslate"><span class="pre">prepare_jac</span></code>.</p>
-</dd></dl>
-
 </dd></dl>
 
 <dl class="py class">
@@ -735,72 +539,6 @@ substitution-only prefactored helpers), or <code class="docutils literal notrans
 </ul>
 </dd>
 </dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.apply_mass">
-<span class="sig-name descname"><span class="pre">apply_mass</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.apply_mass" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the mass-matrix application helper.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.dxdt">
-<span class="sig-name descname"><span class="pre">dxdt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.dxdt" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the right-hand-side function.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.error_solve">
-<span class="sig-name descname"><span class="pre">error_solve</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.error_solve" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the error-estimate solve helper.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.evaluate_inv_mass_f">
-<span class="sig-name descname"><span class="pre">evaluate_inv_mass_f</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.evaluate_inv_mass_f" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the inverse-mass RHS helper.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.lu_solve">
-<span class="sig-name descname"><span class="pre">lu_solve</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.lu_solve" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the sparse LU solve helper.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.observables">
-<span class="sig-name descname"><span class="pre">observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.observables" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the observables function.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.operator">
-<span class="sig-name descname"><span class="pre">operator</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.operator" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the linear operator helper.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.preconditioner">
-<span class="sig-name descname"><span class="pre">preconditioner</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.preconditioner" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the preconditioner helper.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.prepare">
-<span class="sig-name descname"><span class="pre">prepare</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.prepare" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the step-start preparation helper.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.residual">
-<span class="sig-name descname"><span class="pre">residual</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.residual" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the nonlinear residual helper.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.time_derivative">
-<span class="sig-name descname"><span class="pre">time_derivative</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.time_derivative" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the explicit time-derivative helper.</p>
-</dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.OperationCounts.total">
 <span class="sig-name descname"><span class="pre">total</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/solver_helpers.html#OperationCounts.total"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.solver_helpers.OperationCounts.total" title="Link to this definition"></a></dt>
@@ -859,30 +597,6 @@ until generated.</p></li>
 </ul>
 </dd>
 </dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperCache.factories">
-<span class="sig-name descname"><span class="pre">factories</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperCache.factories" title="Link to this definition"></a></dt>
-<dd><p>Imported generated helper factories keyed by <code class="docutils literal notranslate"><span class="pre">source_hash</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperCache.jacobian">
-<span class="sig-name descname"><span class="pre">jacobian</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperCache.jacobian" title="Link to this definition"></a></dt>
-<dd><p>Symbolic Jacobian IR rows, or <code class="docutils literal notranslate"><span class="pre">None</span></code> until generated.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperCache.jvp_equations">
-<span class="sig-name descname"><span class="pre">jvp_equations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperCache.jvp_equations" title="Link to this definition"></a></dt>
-<dd><p>Symbolic Jacobian–vector product assignments, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperCache.members">
-<span class="sig-name descname"><span class="pre">members</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperCache.members" title="Link to this definition"></a></dt>
-<dd><p>Compiled <a class="reference internal" href="#cubie.odesystems.solver_helpers.HelperResult" title="cubie.odesystems.solver_helpers.HelperResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">HelperResult</span></code></a> objects keyed by <code class="docutils literal notranslate"><span class="pre">member_hash</span></code>.</p>
-</dd></dl>
-
 </dd></dl>
 
 </section>

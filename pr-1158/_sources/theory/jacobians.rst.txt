@@ -1,9 +1,9 @@
 Jacobians and Symbolic Differentiation
 ======================================
 
-When you solve a system with an implicit or Rosenbrock-W method, cubie
-needs derivatives of your equations with respect to the states—and, for
-Rosenbrock-W methods, with respect to time. This page explains what
+When you solve a system with an implicit method, cubie needs derivatives
+of your equations with respect to the states, and some implicit methods
+also need derivatives with respect to time. This page explains what
 those derivatives are, why cubie needs them for implicit solves, and why
 cubie computes them symbolically instead of numerically.
 
