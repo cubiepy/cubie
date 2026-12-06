@@ -839,6 +839,10 @@ class BaseAlgorithmStep(CUDAFactory):
         from ``ALL_ALGORITHM_STEP_PARAMETERS`` as recognised and warns
         unless ``silent`` is ``True``.
         """
+        if "tableau" in updates and updates["tableau"] is None:
+            # We build a step around its tableau, so a caller that
+            # passes None gets the tableau already in use.
+            updates["tableau"] = self.compile_settings.tableau
         recognised = self._apply_updates(updates)
 
         inapplicable = (

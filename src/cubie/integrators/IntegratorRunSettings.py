@@ -31,6 +31,7 @@ from attrs import field, validators
 
 from cubie._utils import device_function_field
 from cubie.CUDAFactory import CUDAFactoryConfig
+from cubie.integrators.algorithms.base_algorithm_step import ButcherTableau
 
 
 @attrs.frozen
@@ -43,6 +44,8 @@ class IntegratorRunSettings(CUDAFactoryConfig):
         Floating-point precision used for integration.
     algorithm
         Name of the integration algorithm.
+    tableau
+        Tableau for an algorithm name that takes one, or ``None``.
     step_controller
         Name of the step-size controller.
     drivers_fn
@@ -59,6 +62,12 @@ class IntegratorRunSettings(CUDAFactoryConfig):
         default="tsit5",
         converter=str.lower,
         validator=validators.instance_of(str),
+    )
+    tableau: Optional[ButcherTableau] = field(
+        default=None,
+        validator=validators.optional(
+            validators.instance_of(ButcherTableau)
+        ),
     )
     step_controller: str = field(
         default="fixed",

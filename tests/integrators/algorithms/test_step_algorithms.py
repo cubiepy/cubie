@@ -160,7 +160,7 @@ ALIAS_CASES = [
     pytest.param(
         "dopri54",
         ERKStep,
-        DEFAULT_ERK_TABLEAU,
+        ERK_TABLEAU_REGISTRY["dopri54"],
         CPUERKStep,
         marks=pytest.mark.specific_algos,
         id="erk-dopri54",

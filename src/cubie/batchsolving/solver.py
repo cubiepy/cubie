@@ -71,6 +71,7 @@ from cubie.batchsolving.solveresult import (
     SolveSpec,
 )
 from cubie.batchsolving.SystemInterface import SystemInterface
+from cubie.integrators.algorithms.base_algorithm_step import ButcherTableau
 from cubie.odesystems.baseODE import BaseODE
 from cubie.odesystems.symbolic import create_ODE_system
 from cubie.array_interpolator import ArrayInterpolator, DriverSamples
@@ -195,7 +196,7 @@ def solve_ivp(
     y0: Optional[Union[ndarray, Dict[str, ndarray]]] = None,
     parameters: Optional[Union[ndarray, Dict[str, ndarray]]] = None,
     drivers: Optional[DriverSamples] = None,
-    method: str = "tsit5",
+    method: Union[str, ButcherTableau] = "tsit5",
     duration: float = 1.0,
     settling_time: float = 0.0,
     t0: float = 0.0,
@@ -243,7 +244,8 @@ def solve_ivp(
         The :class:`~cubie.array_interpolator.DriverSamples` to
         interpolate during integration.
     method
-        Integration algorithm to use. Default is ``"tsit5"``.
+        Integration algorithm name or :class:`ButcherTableau` instance.
+        Default is ``"tsit5"``.
     duration
         Total integration time. Default is ``1.0``.
     settling_time
@@ -353,7 +355,8 @@ class Solver(DerivedValues):
     system
         System model containing the ODEs to integrate.
     algorithm
-        Integration algorithm to use. Defaults to ``"tsit5"``.
+        Integration algorithm name or :class:`ButcherTableau` instance.
+        Defaults to ``"tsit5"``.
     lineinfo
         Compile all kernels and device functions with source-line
         correlation data for profilers such as Nsight Compute. ``None``
@@ -421,7 +424,7 @@ class Solver(DerivedValues):
     def __init__(
         self,
         system: BaseODE,
-        algorithm: Optional[str] = None,
+        algorithm: Optional[Union[str, ButcherTableau]] = None,
         lineinfo: Optional[bool] = None,
         step_control_settings: Optional[Dict[str, object]] = None,
         algorithm_settings: Optional[Dict[str, object]] = None,

@@ -246,6 +246,15 @@ def test_tableau_defaults_override_family_defaults(system):
     assert effective.linear_correction_type == "minimal_residual"
 
 
+def test_tableau_given_as_algorithm_resolves_to_its_family(system):
+    """A tableau given as the algorithm resolves to its family name."""
+    tableau = _variant_probe_tableau()
+    effective = _effective(system, algorithm=tableau)
+    assert effective.algorithm == "dirk"
+    assert effective.tableau is tableau
+    assert effective.linear_correction_type == "minimal_residual"
+
+
 def test_matching_solver_choice_keeps_variant_defaults(system):
     """A choice matching the declared linear solver keeps its variants."""
     effective = _effective(
