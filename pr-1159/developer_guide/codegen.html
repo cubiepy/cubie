@@ -343,9 +343,9 @@ output array.</p>
 </section>
 <section id="jvpequations">
 <h2>JVPEquations<a class="headerlink" href="#jvpequations" title="Link to this heading"></a></h2>
-<p>For implicit and Rosenbrock-W methods, cubie differentiates each
-right-hand-side expression with respect to every state variable, groups
-shared chain-rule subexpressions, and generates device helpers for
+<p>For implicit methods, cubie differentiates each right-hand-side
+expression with respect to every state variable, groups shared
+chain-rule subexpressions, and generates device helpers for
 <span class="math notranslate nohighlight">\((x, v) \mapsto J\,v\)</span> and related matrix-free or direct linear
 operators.</p>
 </section>
@@ -369,9 +369,8 @@ lines.</p>
 </section>
 <section id="solver-helpers">
 <h2>Solver Helpers<a class="headerlink" href="#solver-helpers" title="Link to this heading"></a></h2>
-<p>When you implement an implicit or Rosenbrock-W integrator, you request
-compiled helpers through
-<a class="reference internal" href="../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.get_solver_helper" title="cubie.odesystems.BaseODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a> by passing a
+<p>When you implement an implicit integrator, you request compiled helpers
+through <a class="reference internal" href="../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.get_solver_helper" title="cubie.odesystems.BaseODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a> by passing a
 registered role name (or a <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> name such as
 <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>) and variant axes
 (<code class="docutils literal notranslate"><span class="pre">jacobian_at</span></code> in <code class="docutils literal notranslate"><span class="pre">{&quot;stage&quot;,</span> <span class="pre">&quot;state&quot;,</span> <span class="pre">&quot;step&quot;}</span></code>, <code class="docutils literal notranslate"><span class="pre">prefactored</span></code> and

@@ -288,19 +288,20 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.integrators.loops.ode_loop_config</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Configuration container for CUDA-based integration loops.</span>
+<span></span><span class="sd">"""Configuration container for CUDA integration loops.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ODELoopConfig`</span>
-<span class="sd">    Attrs container holding system sizes, buffer locations, output compile</span>
-<span class="sd">    flags, timing intervals, and device function references required to</span>
-<span class="sd">    compile an :class:`~cubie.integrators.loops.ode_loop.IVPLoop`.</span>
+<span class="sd">    Frozen configuration holding system sizes, buffer locations, output</span>
+<span class="sd">    flags, timing intervals, and device function references for</span>
+<span class="sd">    compiling an :class:`~cubie.integrators.loops.ode_loop.IVPLoop`.</span>
 
 <span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
-<span class="sd">    &gt;&gt;&gt; from cubie.outputhandling.output_config import OutputCompileFlags</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.outputhandling import OutputCompileFlags</span>
 <span class="sd">    &gt;&gt;&gt; config = ODELoopConfig(</span>
-<span class="sd">    ...     precision=float32, n_states=4,</span>
+<span class="sd">    ...     precision=float32,</span>
+<span class="sd">    ...     n_states=4,</span>
 <span class="sd">    ...     compile_flags=OutputCompileFlags(),</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; config.n_states</span>
@@ -309,11 +310,11 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.integrators.loops.ode_loop.IVPLoop`</span>
-<span class="sd">    Loop factory that consumes this configuration.</span>
+<span class="sd">    Loop factory that builds from this configuration.</span>
 <span class="sd">:class:`~cubie.CUDAFactory.CUDAFactoryConfig`</span>
-<span class="sd">    Parent configuration class providing precision and hashing.</span>
+<span class="sd">    Base configuration class providing precision and hashing.</span>
 <span class="sd">:class:`~cubie.outputhandling.output_config.OutputCompileFlags`</span>
-<span class="sd">    Compile flags governing save and summary cadence.</span>
+<span class="sd">    Compile flags selecting which outputs cubie records.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span>
@@ -334,7 +335,13 @@
 <a class="viewcode-back" href="../../../../API_reference/integrators/loops/ode_loop_config.html#cubie.integrators.loops.ode_loop_config.ODELoopConfig">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ODELoopConfig</span><span class="p">(</span><span class="n">CUDAFactoryConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Compile-critical settings for an integrator loop.</span>
+<span class="w">    </span><span class="sd">"""Compile-critical settings for a CUDA integration loop.</span>
+
+<span class="sd">    Cubie stores the system dimensions, per-buffer memory locations,</span>
+<span class="sd">    output flags, save and summary intervals, and compiled device</span>
+<span class="sd">    callbacks here for</span>
+<span class="sd">    :class:`~cubie.integrators.loops.ode_loop.IVPLoop` to build a</span>
+<span class="sd">    trajectory loop.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -347,126 +354,159 @@
 <span class="sd">    n_observables</span>
 <span class="sd">        Number of observable variables.</span>
 <span class="sd">    n_error</span>
-<span class="sd">        Number of error elements (typically equals ``n_states`` for</span>
+<span class="sd">        Number of error elements (typically equal to ``n_states`` for</span>
 <span class="sd">        adaptive methods).</span>
 <span class="sd">    n_counters</span>
-<span class="sd">        Number of counter elements.</span>
+<span class="sd">        Number of iteration counter elements per save row.</span>
 <span class="sd">    state_summaries_buffer_height</span>
-<span class="sd">        Height of state summary buffer.</span>
+<span class="sd">        Number of elements in the per-thread state summary buffer.</span>
 <span class="sd">    observable_summaries_buffer_height</span>
-<span class="sd">        Height of observable summary buffer.</span>
+<span class="sd">        Number of elements in the per-thread observable summary buffer.</span>
 <span class="sd">    compile_flags</span>
-<span class="sd">        Output configuration governing save and summary cadence.</span>
+<span class="sd">        Output flags selecting which time-domain and summary arrays</span>
+<span class="sd">        cubie writes.</span>
 <span class="sd">    save_every</span>
-<span class="sd">        Save interval; ``None`` saves the final state only.</span>
+<span class="sd">        Simulation-time interval between regular snapshot saves, or</span>
+<span class="sd">        ``None`` when regular saving is disabled.</span>
 <span class="sd">    summarise_every</span>
-<span class="sd">        Summary window; ``None`` writes one summary at the end of the run.</span>
+<span class="sd">        Length of each regular summary window in simulation time units,</span>
+<span class="sd">        or ``None`` when cubie writes one summary at the end of the run.</span>
 <span class="sd">    sample_summaries_every</span>
-<span class="sd">        Interval between summary metric updates.</span>
+<span class="sd">        Simulation-time interval between summary samples.</span>
 <span class="sd">    save_last</span>
-<span class="sd">        When ``True``, the loop saves the final state regardless of</span>
-<span class="sd">        ``save_every`` alignment.</span>
+<span class="sd">        When ``True``, cubie saves the final state at the end of the</span>
+<span class="sd">        run regardless of ``save_every`` alignment.</span>
 <span class="sd">    save_regularly</span>
-<span class="sd">        When ``True``, state saves occur at ``save_every`` intervals.</span>
+<span class="sd">        When ``True``, cubie saves snapshots at ``save_every``</span>
+<span class="sd">        intervals.</span>
 <span class="sd">    summarise_last</span>
-<span class="sd">        When ``True``, one summary is written at the end of the run.</span>
+<span class="sd">        When ``True``, cubie writes one summary at the end of the run.</span>
 <span class="sd">    summarise_regularly</span>
-<span class="sd">        When ``True``, a summary is written every ``summarise_every``.</span>
+<span class="sd">        When ``True``, cubie writes a summary at the end of each</span>
+<span class="sd">        ``summarise_every`` window.</span>
 <span class="sd">    save_state_fn</span>
-<span class="sd">        Device function that records state and observable snapshots.</span>
+<span class="sd">        Device function that writes state, observable, and counter</span>
+<span class="sd">        snapshots.</span>
 <span class="sd">    update_summaries_fn</span>
-<span class="sd">        Device function that accumulates summary statistics.</span>
+<span class="sd">        Device function that updates running summary buffers from one</span>
+<span class="sd">        sample.</span>
 <span class="sd">    save_summaries_fn</span>
-<span class="sd">        Device function that writes summary statistics to output buffers.</span>
+<span class="sd">        Device function that finalises summary buffers into output</span>
+<span class="sd">        arrays and resets them for the next window.</span>
 <span class="sd">    step_controller_fn</span>
-<span class="sd">        Device function that updates the timestep and acceptance flag.</span>
+<span class="sd">        Device function that evaluates step acceptance and selects the</span>
+<span class="sd">        next step size.</span>
 <span class="sd">    step_fn</span>
-<span class="sd">        Device function that advances the solution by one tentative step.</span>
+<span class="sd">        Device function that advances the system by one candidate step.</span>
 <span class="sd">    drivers_fn</span>
-<span class="sd">        Device function that evaluates driver signals for a given time.</span>
+<span class="sd">        Device function that evaluates driver signals at a given time.</span>
 <span class="sd">    observables_fn</span>
-<span class="sd">        Device function that evaluates observables for the current state.</span>
+<span class="sd">        Device function that computes observables from the state,</span>
+<span class="sd">        parameters, drivers, and time.</span>
 <span class="sd">    initialise_state_fn</span>
-<span class="sd">        Device function correcting the state at ``t0`` to a</span>
-<span class="sd">        consistent DAE starting point; a no-op on non-DAE</span>
-<span class="sd">        configurations.</span>
+<span class="sd">        Device function that solves for consistent DAE initial states</span>
+<span class="sd">        at ``t0``, or a no-op returning ``0`` for non-DAE systems.</span>
 <span class="sd">    starting_step_fn</span>
-<span class="sd">        Device function returning each run's starting step, or</span>
-<span class="sd">        ``None`` to start every run at ``dt``.</span>
+<span class="sd">        Device function that estimates each run's starting step size,</span>
+<span class="sd">        or ``None`` to start every run from ``dt``.</span>
 <span class="sd">    dt</span>
-<span class="sd">        Initial timestep prior to controller feedback, or ``None`` when</span>
+<span class="sd">        Initial step size before controller updates, or ``None`` when</span>
 <span class="sd">        ``starting_step_fn`` estimates it.</span>
 <span class="sd">    is_adaptive</span>
-<span class="sd">        Whether the loop operates with an adaptive controller.</span>
+<span class="sd">        Whether cubie runs the loop with an adaptive step controller</span>
+<span class="sd">        instead of stepping at a fixed size.</span>
 <span class="sd">    state_location, proposed_state_location, parameters_location, \</span>
 <span class="sd">    drivers_location, proposed_drivers_location, observables_location, \</span>
 <span class="sd">    proposed_observables_location, error_location, counters_location, \</span>
 <span class="sd">    state_summary_location, observable_summary_location, dt_location, \</span>
 <span class="sd">    accept_step_location, proposed_counters_location</span>
-<span class="sd">        Memory location for the corresponding buffer (``'local'`` or</span>
-<span class="sd">        ``'shared'``).</span>
+<span class="sd">        Memory location (``"local"`` or ``"shared"``) for each loop</span>
+<span class="sd">        buffer.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># System size parameters</span>
+    <span class="c1">#: Number of state variables.</span>
     <span class="n">n_states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="c1">#: Number of system parameters.</span>
     <span class="n">n_parameters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="c1">#: Number of driver signals.</span>
     <span class="n">n_drivers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="c1">#: Number of observable variables.</span>
     <span class="n">n_observables</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="c1">#: Number of error-estimate entries.</span>
     <span class="n">n_error</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="c1">#: Number of iteration counters per save row.</span>
     <span class="n">n_counters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
 
     <span class="c1"># Array sizes</span>
+    <span class="c1">#: Number of elements in the state summary buffer.</span>
     <span class="n">state_summaries_buffer_height</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
     <span class="p">)</span>
+    <span class="c1">#: Number of elements in the observable summary buffer.</span>
     <span class="n">observable_summaries_buffer_height</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
     <span class="p">)</span>
 
     <span class="c1"># Buffer location settings</span>
+    <span class="c1">#: Memory location for the state buffer ("local" or "shared").</span>
     <span class="n">state_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the proposed state buffer.</span>
     <span class="n">proposed_state_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the parameters buffer.</span>
     <span class="n">parameters_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the drivers buffer.</span>
     <span class="n">drivers_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the proposed drivers buffer.</span>
     <span class="n">proposed_drivers_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the observables buffer.</span>
     <span class="n">observables_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the proposed observables buffer.</span>
     <span class="n">proposed_observables_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the error buffer.</span>
     <span class="n">error_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the iteration counters buffer.</span>
     <span class="n">counters_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the state summary buffer.</span>
     <span class="n">state_summary_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the observable summary buffer.</span>
     <span class="n">observable_summary_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the step-size buffer.</span>
     <span class="n">dt_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the step-acceptance flag buffer.</span>
     <span class="n">accept_step_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1">#: Memory location for the per-step counters buffer.</span>
     <span class="n">proposed_counters_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
 
+    <span class="c1">#: Output flags selecting which arrays cubie writes.</span>
     <span class="n">compile_flags</span><span class="p">:</span> <span class="n">OutputCompileFlags</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">factory</span><span class="o">=</span><span class="n">OutputCompileFlags</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="n">OutputCompileFlags</span><span class="p">),</span>
@@ -484,53 +524,70 @@
     <span class="p">)</span>
 
     <span class="c1"># Flags for end-of-run behavior</span>
+    <span class="c1">#: Whether cubie saves the state at the end of the run.</span>
     <span class="n">save_last</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
     <span class="p">)</span>
+    <span class="c1">#: Whether cubie saves snapshots at ``save_every`` intervals.</span>
     <span class="n">save_regularly</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
     <span class="p">)</span>
+    <span class="c1">#: Whether cubie writes one summary at the end of the run.</span>
     <span class="n">summarise_last</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
     <span class="p">)</span>
+    <span class="c1">#: Whether cubie writes summaries at ``summarise_every`` intervals.</span>
     <span class="n">summarise_regularly</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
     <span class="p">)</span>
 
+    <span class="c1">#: Device function that writes state, observable, and counter rows.</span>
     <span class="n">save_state_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Device function that updates running summary buffers.</span>
     <span class="n">update_summaries_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Device function that finalises and resets summary buffers.</span>
     <span class="n">save_summaries_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Device function that accepts steps and picks the next step size.</span>
     <span class="n">step_controller_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Device function that computes one candidate integration step.</span>
     <span class="n">step_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Device function that evaluates driver signals at a time.</span>
     <span class="n">drivers_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Device function that computes observables from the state.</span>
     <span class="n">observables_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Device function that computes consistent DAE states at ``t0``.</span>
     <span class="n">initialise_state_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
+    <span class="c1">#: Device function that estimates each run's starting step size.</span>
     <span class="n">starting_step_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
     <span class="n">_dt</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">opt_gttype_validator</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
     <span class="p">)</span>
+    <span class="c1">#: Whether cubie runs with an adaptive step controller.</span>
     <span class="n">is_adaptive</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">optional</span><span class="p">(</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)),</span>
     <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Validate base configuration fields after initialisation."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__attrs_post_init__</span><span class="p">()</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">samples_per_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the number of update samples per summary interval.</span>
+<span class="w">        </span><span class="sd">"""Return the number of samples in each regular summary window.</span>
 
-<span class="sd">        When both ``summarise_every`` and ``sample_summaries_every`` are</span>
-<span class="sd">        set, the ratio must be close to an integer.  A small deviation</span>
-<span class="sd">        (≤ 0.01) is accepted with a warning; larger deviations raise</span>
-<span class="sd">        ``ValueError``.</span>
+<span class="sd">        When ``summarise_regularly`` is ``True``, cubie divides</span>
+<span class="sd">        ``summarise_every`` by ``sample_summaries_every``, adjusts tiny</span>
+<span class="sd">        floating-point rounding differences with a warning, and raises</span>
+<span class="sd">        ``ValueError`` if ``summarise_every`` is not an integer multiple</span>
+<span class="sd">        of ``sample_summaries_every``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Number of samples per summary, or ``0`` without a window.</span>
+<span class="sd">            Number of samples per summary window, or ``0`` when</span>
+<span class="sd">            ``summarise_regularly`` is ``False``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -547,8 +604,7 @@
         <span class="n">raw_ratio</span> <span class="o">=</span> <span class="n">summarise_every</span> <span class="o">/</span> <span class="n">sample_summaries_every</span>
         <span class="n">samples_per_summary</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">raw_ratio</span><span class="p">))</span>
 
-        <span class="c1"># How close is this to an integer multiple? Warn if it needs slight</span>
-        <span class="c1"># adjustment, raise if the arguments aren't even multiples.</span>
+        <span class="c1"># Warn on float rounding drift and reject non-multiples.</span>
         <span class="n">deviation</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">raw_ratio</span> <span class="o">-</span> <span class="n">samples_per_summary</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">deviation</span> <span class="o">&lt;=</span> <span class="mf">0.01</span><span class="p">:</span>
             <span class="n">adjusted</span> <span class="o">=</span> <span class="n">samples_per_summary</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_summaries_every</span>
@@ -572,28 +628,28 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the output save interval, or None if not configured."""</span>
+<span class="w">        </span><span class="sd">"""Return the save interval in run precision, or ``None``."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_every</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_save_every</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the summary interval, or None if not configured."""</span>
+<span class="w">        </span><span class="sd">"""Return the summary window in run precision, or ``None``."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_summarise_every</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_summarise_every</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">sample_summaries_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the summary sampling interval, or None if not configured."""</span>
+<span class="w">        </span><span class="sd">"""Return the summary sample interval, or ``None``."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample_summaries_every</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sample_summaries_every</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the initial timestep, or ``None`` when not given."""</span>
+<span class="w">        </span><span class="sd">"""Return the initial step size, or ``None``."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dt</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dt</span><span class="p">)</span></div>

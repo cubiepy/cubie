@@ -1194,6 +1194,10 @@
 <span class="sd">        from ``ALL_ALGORITHM_STEP_PARAMETERS`` as recognised and warns</span>
 <span class="sd">        unless ``silent`` is ``True``.</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="s2">"tableau"</span> <span class="ow">in</span> <span class="n">updates</span> <span class="ow">and</span> <span class="n">updates</span><span class="p">[</span><span class="s2">"tableau"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># We build a step around its tableau, so a caller that</span>
+            <span class="c1"># passes None gets the tableau already in use.</span>
+            <span class="n">updates</span><span class="p">[</span><span class="s2">"tableau"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">tableau</span>
         <span class="n">recognised</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_updates</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span>
 
         <span class="n">inapplicable</span> <span class="o">=</span> <span class="p">(</span>

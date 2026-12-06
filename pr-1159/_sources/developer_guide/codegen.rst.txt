@@ -56,9 +56,9 @@ output array.
 JVPEquations
 ------------
 
-For implicit and Rosenbrock-W methods, cubie differentiates each
-right-hand-side expression with respect to every state variable, groups
-shared chain-rule subexpressions, and generates device helpers for
+For implicit methods, cubie differentiates each right-hand-side
+expression with respect to every state variable, groups shared
+chain-rule subexpressions, and generates device helpers for
 :math:`(x, v) \mapsto J\,v` and related matrix-free or direct linear
 operators.
 
@@ -84,9 +84,8 @@ lines.
 Solver Helpers
 --------------
 
-When you implement an implicit or Rosenbrock-W integrator, you request
-compiled helpers through
-:meth:`~cubie.odesystems.BaseODE.get_solver_helper` by passing a
+When you implement an implicit integrator, you request compiled helpers
+through :meth:`~cubie.odesystems.BaseODE.get_solver_helper` by passing a
 registered role name (or a ``preconditioner_type`` name such as
 ``"jacobi"``, ``"neumann"`` or ``"none"``) and variant axes
 (``jacobian_at`` in ``{"stage", "state", "step"}``, ``prefactored`` and
