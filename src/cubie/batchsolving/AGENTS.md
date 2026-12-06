@@ -138,7 +138,7 @@ settings dict; summarised defaults to saved when every summarise input is `None`
 - Each thread runs a `SingleIntegratorRun` device function over one system;
   `BatchSolverKernel` is the only batch-wide view.
 - `RunParams` is frozen (duration/warmup/t0/runs + chunk metadata): `run_params[i]`
-  returns a copy with chunk `i`'s run count (the last chunk takes the remainder);
+  returns a copy with chunk `i`'s run count (the last chunk takes the remainder).
   `update_from_allocation` returns a copy with `num_chunks` and `chunk_length` set.
 - `duration`/`warmup`/`t0` are `float64` in `run()` and cast to `precision` per chunk at
   launch.
@@ -156,14 +156,18 @@ settings dict; summarised defaults to saved when every summarise input is `None`
   and stream through `_derived`.
 
 ## Results
-A `SolveResult` owns the solve's host buffers with no copy: `OutputArrays.loan_host_arrays`
-empties the slots into it. If the result has been garbage collected by the next solve,
-`reclaim_or_release_loan` returns the buffers to their slots; otherwise the next solve
-allocates fresh ones. `time`/`time_domain_array` are views when one time-domain source is
-active (two concatenate into RAM on first access). `as_numpy`, `as_numpy_per_summary`
-and `as_pandas` build RAM copies on demand. Runs with nonzero `status_codes` are
-NaN-masked in place. `status_messages` decodes the status word via
-`cubie.result_codes.decode_status_codes`. `SolveSpec` snapshots the solve configuration.
+Cubie hands the solve's host buffers to `SolveResult` without copying via
+`OutputArrays.loan_host_arrays`. On the next solve, cubie calls
+`reclaim_or_release_loan` to reuse buffers from a collected result or allocates fresh
+ones. When one time-domain source is active, cubie returns `time` and
+`time_domain_array` as views. When two sources are active, cubie concatenates them into
+RAM on first access. When you access `as_numpy`, `as_numpy_per_summary`, or `as_pandas`,
+cubie builds RAM copies on demand, returning an empty DataFrame in `as_pandas` for an
+inactive output and populating `"summary_legend"` in `as_numpy_per_summary` from
+`summarised_variable_legend` (cached on kernel build). Cubie NaN-masks runs with nonzero
+`status_codes` in place and decodes them in `status_messages` via
+`cubie.result_codes.decode_status_codes`. Cubie snapshots the solve configuration in
+`SolveSpec`.
 
 ## One stream per kernel
 Every launch and transfer runs on `kernel.stream`, the stream its memory manager issued

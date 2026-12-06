@@ -3,10 +3,9 @@
 Cubie wraps a linear solver from
 :mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to
 build CUDA device functions for nonlinear implicit stage solves. Cubie
-accepts a solve when the warm-started contraction estimate bounds the
-remaining error below tolerance, or when an update stops contracting
-while already within tolerance. Cubie exits early if an update norm is
-non-finite.
+accepts a solve when its contraction estimate shows the remaining error
+is below tolerance, or when an update stops shrinking while already
+within tolerance. Cubie exits early if an update norm is non-finite.
 
 Published Classes
 -----------------
@@ -74,7 +73,7 @@ class NewtonKrylovConfig(MatrixFreeSolverConfig):
     ----------
     precision : PrecisionDType
         Floating-point precision for device calculations.
-    solver_width : int, default=0
+    solver_width : int
         Length of the nonlinear solver vector (must be at least ``1``).
     max_iters : int, default=8
         Maximum Newton iterations per nonlinear solve.
@@ -106,31 +105,23 @@ class NewtonKrylovConfig(MatrixFreeSolverConfig):
     :attr:`NewtonKrylov.newton_rtol`.
     """
 
-    #: Maximum Newton iterations per nonlinear solve.
     max_iters: int = field(
         default=8,
         validator=inrangetype_validator(int, 1, 32767),
         metadata={"prefixed": True},
     )
-    #: Whether cubie solves at ``step_start`` with cached auxiliaries.
     use_cached_auxiliaries: bool = field(default=False)
-    #: Device function evaluating the nonlinear stage residual.
     residual_fn: Optional[Callable] = device_function_field()
-    #: Compiled inner linear solver device function.
     krylov_linear_solver_fn: Optional[Callable] = device_function_field()
-    #: Memory location for the Newton update buffer.
     delta_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the nonlinear residual buffer.
     residual_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the single-element linear iteration counter.
     krylov_iters_local_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the persistent contraction-estimate buffer.
     prev_theta_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
@@ -146,7 +137,6 @@ class NewtonKrylovCache(CUDADispatcherCache):
         Compiled CUDA device function that solves one nonlinear system.
     """
 
-    #: Compiled CUDA device function that solves one nonlinear system.
     nonlinear_solver_fn: Callable = field(validator=is_device_validator)
 
 

@@ -276,7 +276,7 @@ class DurationCounts:
 class BatchSolverCache(CUDADispatcherCache):
     """Hold the compiled kernel and per-build cached metadata.
 
-    Attributes
+    Parameters
     ----------
     solver_kernel : int or Callable
         Compiled CUDA batch kernel, or ``-1`` before compilation.

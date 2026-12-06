@@ -10,13 +10,13 @@ Published Classes
 
 :class:`BiCGSTABSolver`
     Factory that compiles a preconditioned BiCGSTAB linear solver for
-    implicit and Rosenbrock-W steps.
+    implicit steps.
 
 See Also
 --------
 :class:`IterativeLinearSolverBase`
     Abstract parent providing shared iterative linear-solver plumbing.
-:class:`NewtonKrylov`
+:class:`~cubie.integrators.matrix_free_solvers.NewtonKrylov`
     Newton--Krylov solver that wraps a linear solver.
 """
 

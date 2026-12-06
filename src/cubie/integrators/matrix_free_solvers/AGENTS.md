@@ -95,8 +95,8 @@ and `NewtonKrylov`. Access each compiled device callable through its
   owned by `NewtonKrylov`, or the model state when called directly). By default,
   `krylov_atol` and `krylov_rtol` match the controller's `atol` and `rtol`,
   `krylov_residual_reduction` equals the adaptive controller's minimum `rtol`
-  (divided by 100 for `is_linear` steps, or machine epsilon for non-adaptive
-  runs), and `krylov_residual_floor` equals `sqrt(eps)`. Unset
+  (divided by 100 for `is_linear` steps), or machine epsilon for non-adaptive
+  runs, and `krylov_residual_floor` equals `sqrt(eps)`. Unset
   `krylov_max_iters` resolves to `ceil(1.5 * solver_width)`.
 - **Newton stopping test:** Cubie estimates the contraction factor `theta` from
   consecutive full updates (floored at `0.3 * prev_theta`, warm-started from
@@ -125,6 +125,6 @@ function's algorithm, signature, buffers, or status logic.
   `cuda.any_sync`, `cuda.selp`).
 - `cubie._utils` — `build_config`, device and precision validators, and
   `PrecisionDType`.
-- Consumed by `cubie.integrators.algorithms.*` (implicit and Rosenbrock-W steps).
+- Consumed by `cubie.integrators.algorithms.*` (implicit steps).
 ### External
 - `numba-cuda-mlir`, `attrs`, `numpy`.

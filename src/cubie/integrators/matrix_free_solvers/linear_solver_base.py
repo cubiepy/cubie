@@ -97,16 +97,16 @@ class LinearSolverBaseConfig(MatrixFreeSolverConfig):
     ----------
     precision : PrecisionDType
         Floating-point precision for device calculations.
-    solver_width : int, default=0
+    solver_width : int
         Length of the linear system vectors (must be at least ``1``).
     norm_fn : Callable, optional
         Compiled norm device function for convergence checks.
     zero_initial_guess : bool, default=False
         Whether cubie can assume the caller zeroes ``x`` before every
         solve. When ``True``, cubie skips evaluating ``A @ x`` for the
-        initial residual. Cubie marks this field constructor-only so
-        ``update()`` ignores it while solver hot swaps pass it through
-        ``settings_dict``.
+        initial residual. Cubie sets this field only at construction,
+        so ``update()`` ignores it while ``settings_dict`` preserves it
+        when cubie replaces the linear solver.
     norm_reference : {"state", "base_state"}, default="state"
         Device-function argument that cubie passes as the scaling
         reference to the weighted norm. Use ``"state"`` for direct
@@ -139,44 +139,34 @@ class LinearSolverBaseConfig(MatrixFreeSolverConfig):
     the buffers it uses.
     """
 
-    #: Whether cubie can assume the caller passes a zero initial guess.
     zero_initial_guess: bool = field(
         default=False, metadata={"constructor_only": True}
     )
-    #: Argument passed as the scaling reference to the weighted norm.
     norm_reference: str = field(
         default="state",
         validator=validators.in_(["state", "base_state"]),
     )
-    #: Memory location for the direct LU factor buffer.
     lu_factor_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the MR/SD preconditioned vector buffer.
     preconditioned_vec_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the MR/SD temporary buffer.
     temp_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the BiCGSTAB shadow residual buffer.
     r0_hat_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the BiCGSTAB search direction buffer.
     p_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the BiCGSTAB operator-product buffer.
     v_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the BiCGSTAB temporary buffer.
     tmp_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the BiCGSTAB preconditioned residual buffer.
     s_hat_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
@@ -215,9 +205,7 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
         ),
         metadata={"prefixed": True},
     )
-    #: Device function applying the linear operator ``F @ v``.
     operator_apply_fn: Optional[Callable] = device_function_field()
-    #: Device function applying an approximate inverse preconditioner.
     preconditioner_fn: Optional[Callable] = device_function_field()
     _residual_reduction: Optional[float] = field(
         default=None,
@@ -243,7 +231,7 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
 
     @property
     def residual_reduction(self) -> float:
-        """Return the relative stopping factor in solver precision."""
+        """Return the relative stopping factor."""
         return self.precision(self._residual_reduction)
 
     @property
@@ -267,7 +255,6 @@ class LinearSolverCache(CUDADispatcherCache):
         Compiled CUDA device function that solves one linear system.
     """
 
-    #: Compiled CUDA device function that solves one linear system.
     linear_solver_fn: Callable = field(validator=is_device_validator)
 
 
@@ -298,11 +285,11 @@ class LinearSolverBase(MatrixFreeSolver):
     --------
     :class:`LinearSolverBaseConfig`
         Base configuration for linear solvers.
-    :class:`MRLinearSolver`
+    :class:`~cubie.integrators.matrix_free_solvers.MRLinearSolver`
         Preconditioned steepest-descent and minimal-residual solver.
-    :class:`BiCGSTABSolver`
+    :class:`~cubie.integrators.matrix_free_solvers.BiCGSTABSolver`
         Preconditioned BiCGSTAB solver.
-    :class:`LUSolver`
+    :class:`~cubie.integrators.matrix_free_solvers.LUSolver`
         Direct sparse LU solver.
     """
 

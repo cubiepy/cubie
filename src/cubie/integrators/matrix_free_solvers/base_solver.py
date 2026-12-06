@@ -17,13 +17,13 @@ Published Classes
 
 See Also
 --------
-:class:`MRLinearSolver`
+:class:`~cubie.integrators.matrix_free_solvers.MRLinearSolver`
     Preconditioned steepest-descent and minimal-residual linear solver.
-:class:`BiCGSTABSolver`
+:class:`~cubie.integrators.matrix_free_solvers.BiCGSTABSolver`
     Preconditioned BiCGSTAB linear solver.
-:class:`LUSolver`
+:class:`~cubie.integrators.matrix_free_solvers.LUSolver`
     Direct sparse LU linear solver.
-:class:`NewtonKrylov`
+:class:`~cubie.integrators.matrix_free_solvers.NewtonKrylov`
     Newton--Krylov nonlinear solver.
 :class:`~cubie.CUDAFactory.MultipleInstanceCUDAFactory`
     Parent factory providing prefixed parameter handling.
@@ -54,7 +54,7 @@ class MatrixFreeSolverConfig(MultipleInstanceCUDAFactoryConfig):
     ----------
     precision : PrecisionDType
         Floating-point precision for device calculations.
-    solver_width : int, default=0
+    solver_width : int
         Length of the solver vector (must be at least ``1``).
     norm_fn : Callable, optional
         Compiled norm device function for convergence checks. When the
@@ -62,11 +62,9 @@ class MatrixFreeSolverConfig(MultipleInstanceCUDAFactoryConfig):
         the solver cache.
     """
 
-    #: Length of the solver vector (must be at least ``1``).
     solver_width: int = field(
         default=0, validator=getype_validator(int, 1)
     )
-    #: Compiled norm device function for convergence checks.
     norm_fn: Optional[Callable] = device_function_field(prefixed=True)
 
     def __attrs_post_init__(self):
