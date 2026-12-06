@@ -185,7 +185,7 @@ class BaseODE(CUDAFactory):
             f"\n{self.states},"
             f"\n{self.parameters},"
             f"\n{self.observables},"
-            f"\n{self.num_drivers})"
+            f"\n{self.num_drivers}"
         )
 
     @abstractmethod
@@ -423,7 +423,7 @@ class BaseODE(CUDAFactory):
         return deepcopy(self)
 
     @property
-    def dxdt_fn(self):
+    def dxdt_fn(self) -> Callable:
         """Return the compiled right-hand-side device function.
 
         Signature: ``dxdt(state, parameters, drivers, observables, out,

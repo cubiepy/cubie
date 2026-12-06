@@ -31,7 +31,17 @@ Published Functions
 """
 
 import re
-from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
+from typing import (
+    Callable,
+    Dict,
+    Iterable,
+    List,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+    Union,
+)
 
 import sympy as sp
 from sympy.core.function import AppliedUndef
@@ -146,7 +156,9 @@ def _process_calls(
 
 def _derivative_print_names(
     user_functions: Optional[Dict[str, Callable]],
-    user_function_derivatives: Optional[Dict[str, Callable]],
+    user_function_derivatives: Optional[
+        Dict[str, Union[Callable, Sequence[Callable]]]
+    ],
     rename: Dict[str, str],
 ) -> Dict[str, str]:
     """Map each function, and each helper, to its next derivative's name.
@@ -818,7 +830,9 @@ def normalise_input(
     unknown_names: set,
     known_symbol_map: Dict[str, sp.Symbol],
     user_functions: Optional[Dict[str, Callable]],
-    user_function_derivatives: Optional[Dict[str, Callable]],
+    user_function_derivatives: Optional[
+        Dict[str, Union[Callable, Sequence[Callable]]]
+    ],
     strict: bool,
     state_names: Iterable[str],
 ) -> NormalisedSystem:

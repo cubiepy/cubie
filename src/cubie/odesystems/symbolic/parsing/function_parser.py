@@ -13,7 +13,16 @@ Published Functions
 """
 
 from collections import OrderedDict
-from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
+from typing import (
+    Callable,
+    Dict,
+    List,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+    Union,
+)
 
 import ast
 import warnings
@@ -46,7 +55,9 @@ def parse_function_input(
     drivers: Sequence[str] = (),
     observables: Optional[List[str]] = None,
     user_functions: Optional[Dict[str, Callable]] = None,
-    user_function_derivatives: Optional[Dict[str, Callable]] = None,
+    user_function_derivatives: Optional[
+        Dict[str, Union[Callable, Sequence[Callable]]]
+    ] = None,
     strict: bool = False,
 ) -> Tuple[
     List[Tuple[sp.Symbol, sp.Expr]],

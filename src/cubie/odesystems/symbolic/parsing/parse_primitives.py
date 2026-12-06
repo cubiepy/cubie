@@ -12,7 +12,9 @@ from typing import (
     Iterable,
     List,
     Optional,
+    Sequence,
     Tuple,
+    Union,
 )
 
 import attrs
@@ -407,7 +409,9 @@ def ordered_derivatives(entry) -> Tuple[Callable, ...]:
 
 
 def derivative_helpers(
-    user_function_derivatives: Optional[Dict[str, object]],
+    user_function_derivatives: Optional[
+        Dict[str, Union[Callable, Sequence[Callable]]]
+    ],
 ) -> List[Callable]:
     """Return every user function's derivative helpers.
 
@@ -565,7 +569,9 @@ def check_derivative_orders(
 def _build_sympy_user_functions(
     user_functions: Optional[Dict[str, Callable]],
     rename: Dict[str, str],
-    user_function_derivatives: Optional[Dict[str, Callable]] = None,
+    user_function_derivatives: Optional[
+        Dict[str, Union[Callable, Sequence[Callable]]]
+    ] = None,
 ) -> Tuple[Dict[str, object], Dict[str, str], Dict[str, bool]]:
     """Create SymPy ``Function`` placeholders for user-defined callables.
 
