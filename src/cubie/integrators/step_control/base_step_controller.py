@@ -312,23 +312,37 @@ def promoted_gain_controller(current: str, settings) -> Optional[str]:
 
 @define
 class ControllerCache(CUDADispatcherCache):
-    """Compiled step-controller device function and metadata."""
+    """Compiled step-controller device function and metadata.
 
-    #: Compiled CUDA device function, or ``-1`` before compilation.
+    Parameters
+    ----------
+    step_controller_fn : Callable or int, default=-1
+        Compiled CUDA device function, or ``-1`` before compilation.
+    is_adaptive : bool, default=False
+        ``True`` when the controller adapts its step size.
+    dt : float, default=0.0
+        Fixed step size, or initial step size (``None`` when
+        estimated).
+    dt_min : float, default=0.0
+        Minimum allowed step size.
+    dt_max : float, default=0.0
+        Maximum allowed step size.
+    atol : ndarray or None, default=None
+        Per-state absolute error tolerances.
+    rtol : ndarray or None, default=None
+        Per-state relative error tolerances.
+    norm_fn : Callable or None, default=None
+        Compiled error-norm device function, or ``None`` for fixed
+        steps.
+    """
+
     step_controller_fn: Union[Callable, int] = field(default=-1)
-    #: ``True`` when the controller adapts its step size.
     is_adaptive: bool = field(default=False)
-    #: Fixed step size, or initial step size (``None`` when estimated).
     dt: float = field(default=0.0)
-    #: Minimum allowed step size.
     dt_min: float = field(default=0.0)
-    #: Maximum allowed step size.
     dt_max: float = field(default=0.0)
-    #: Per-state absolute error tolerances.
     atol: Optional[ndarray] = field(default=None)
-    #: Per-state relative error tolerances.
     rtol: Optional[ndarray] = field(default=None)
-    #: Compiled error-norm device function, or ``None`` for fixed steps.
     norm_fn: Optional[Callable] = field(default=None, eq=False)
 
 
@@ -362,7 +376,6 @@ class BaseStepControllerConfig(CUDAFactoryConfig, ABC):
         or ``"shared"``).
     """
 
-    #: Number of state variables controlled per step.
     n_states: int = field(default=1, validator=getype_validator(int, 0))
     _mass_flags: Optional[Tuple[bool, ...]] = field(
         default=None,
@@ -377,19 +390,15 @@ class BaseStepControllerConfig(CUDAFactoryConfig, ABC):
     _dt: Optional[float] = field(
         default=None, validator=opt_getype_validator(float, 0)
     )
-    #: Memory location for the step history buffer (``"local"`` or
-    #: ``"shared"``).
     timestep_memory_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Per-state absolute error tolerance vector.
     atol: ndarray = field(
         default=asarray([1e-6]),
         validator=nonnegative_float_array_validator,
         converter=Converter(tol_converter, takes_self=True),
         eq=cmp_using(eq=array_equal),
     )
-    #: Per-state relative error tolerance vector.
     rtol: ndarray = field(
         default=asarray([1e-6]),
         validator=nonnegative_float_array_validator,
@@ -439,9 +448,12 @@ class BaseStepController(CUDAFactory):
     :class:`~cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController`
     for an adaptive controller), set ``_config_class``, and implement
     :meth:`compile_controller`.
+
+    Cubie reads ``settings_keys`` (the frozenset of names in
+    :data:`ALL_STEP_CONTROLLER_PARAMETERS`) to filter keyword arguments
+    recognised across all step-controller types.
     """
 
-    #: Keyword arguments recognised across all step-controller types.
     settings_keys = frozenset(ALL_STEP_CONTROLLER_PARAMETERS)
 
     _config_class = None  # Subclasses must override

@@ -69,7 +69,6 @@ class IVPLoopCache(CUDADispatcherCache):
         Compiled CUDA device function that runs one trajectory.
     """
 
-    #: Compiled CUDA device function that runs one trajectory.
     loop_fn: Callable = field()
 
 
@@ -101,11 +100,11 @@ ALL_LOOP_SETTINGS = {
 """Compile-critical loop setting names accepted by :class:`IVPLoop`.
 
 You can pass these setting names as keyword arguments to
-:class:`IVPLoop` or :meth:`IVPLoop.update`. Parent factories filter
-forwarded keyword arguments against this set. In addition to the
-loop-specific parameters below, this set includes all unroll settings
-from :data:`~cubie.CUDAFactory.ALL_UNROLL_PARAMETERS` and JIT compiler
-flags from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.
+:class:`IVPLoop` or :meth:`IVPLoop.update`. Cubie filters forwarded
+keyword arguments against this set. In addition to the loop-specific
+parameters below, this set includes all unroll settings from
+:data:`~cubie.CUDAFactory.ALL_UNROLL_PARAMETERS` and JIT compiler flags
+from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.
 
 .. list-table:: Parameter Summary
    :header-rows: 1
@@ -131,16 +130,18 @@ flags from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.
      - Whether cubie runs the loop with an adaptive step controller.
    * - ``save_last``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Save the final state regardless of interval alignment.
+     - Whether cubie saves the final state regardless of interval
+       alignment.
    * - ``save_regularly``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Save snapshots at ``save_every`` intervals.
+     - Whether cubie saves snapshots at ``save_every`` intervals.
    * - ``summarise_last``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Write one summary at the end of the run.
+     - Whether cubie writes one summary at the end of the run.
    * - ``summarise_regularly``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Write a summary at the end of each ``summarise_every`` window.
+     - Whether cubie writes a summary at the end of each
+       ``summarise_every`` window.
    * - ``state_location`` … ``proposed_counters_location``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
      - Memory location (``"local"`` or ``"shared"``) for each buffer.

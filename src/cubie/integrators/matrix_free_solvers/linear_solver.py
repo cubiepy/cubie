@@ -11,7 +11,7 @@ Published Classes
 
 :class:`MRLinearSolver`
     Factory that compiles a preconditioned steepest-descent or
-    minimal-residual linear solver for implicit and Rosenbrock-W steps.
+    minimal-residual linear solver for implicit steps.
 
 See Also
 --------
@@ -51,7 +51,6 @@ class MRLinearSolverConfig(IterativeLinearSolverConfig):
         ``"steepest_descent"``.
     """
 
-    #: Line-search strategy (minimal residual or steepest descent).
     linear_correction_type: str = field(
         default="minimal_residual",
         validator=validators.in_(["steepest_descent", "minimal_residual"]),

@@ -2,7 +2,7 @@
 
 Cubie uses these CUDA device-function factories in
 :mod:`cubie.integrators` to solve the linear and nonlinear stage
-equations of implicit and Rosenbrock-W integration steps.
+equations of implicit integration steps.
 """
 
 from cubie.result_codes import CUBIE_RESULT_CODES

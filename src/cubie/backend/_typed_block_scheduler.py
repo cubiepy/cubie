@@ -29,9 +29,9 @@ from cubie.backend._block_schedule_policies import (
     order_nodes,
 )
 
-#: Dump the dependency graph of every large block to this gzip path.
+# Dump the dependency graph of every large block to this gzip path.
 _DUMP_ENV = "CUBIE_BLOCK_SCHEDULE_DUMP"
-#: Read explicit per-block orders (JSON: label -> node order) here.
+# Read explicit per-block orders (JSON: label -> node order) here.
 _INJECT_ENV = "CUBIE_BLOCK_SCHEDULE_ORDER"
 _DUMP_MIN_STATEMENTS = 2000
 
@@ -104,9 +104,9 @@ def _expr_op(statement):
 class TypedBlockScheduler(TypedWholeFunctionPlanner):
     """Reorder statements inside each block of the typed IR."""
 
-    #: Ordering policy applied to every block; see module docstring.
+    # Ordering policy applied to every block; see module docstring.
     policy = "anchor_dfs"
-    #: The active policy is part of the kernel-cache fingerprint.
+    # The active policy is part of the kernel-cache fingerprint.
     cache_safe = True
 
     def run(self) -> bool:
