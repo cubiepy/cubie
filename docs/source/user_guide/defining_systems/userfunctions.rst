@@ -1,24 +1,26 @@
 User functions and derivatives
 ==============================
 
-You can call your own functions inside your equations. Pass them as
-``user_functions`` when you build the system, as a dict that maps the name
-you call in the equations to your function. You can do this in both
-Python-function and equation-string systems. If your function has the same name as
-one of the maths functions cubie knows, such as ``exp``, cubie uses yours.
+You can call your own functions inside your equations. When you build a
+system, pass a ``user_functions`` dict whose keys are the names you call
+in your equations and whose values are your functions. You can do this
+with both Python-function and equation-string systems. If you give one
+of your functions the same name as a built-in maths function such as
+``exp``, cubie uses yours.
 
-You can give cubie a plain Python function or a CUDA device function.
+You can pass either a plain Python function or a CUDA device function.
 
 Python functions
 ----------------
 
-cubie calls a plain Python function with symbols instead of numbers, and
-writes the expression it returns into your equations. Because cubie inlines
-the contents of your function into the ODE system, functions you provide in
-this form must follow the same rules as when you define a system. If your
-function branches on its argument or does something otherwise unsupported,
-you can still use it if you provide it as a device function; see
-:ref:`device-functions`.
+When you pass a plain Python function, cubie calls it once with symbolic
+inputs and substitutes the resulting expression directly into your
+equations. Because cubie turns that expression into GPU code alongside
+the rest of your system, write the function using the same arithmetic
+and maths operations that cubie accepts when you define a system (see
+:doc:`systems`). If you need control flow such as ``if`` branches on the
+argument values, write a CUDA device function instead (see
+:ref:`device-functions`).
 
 .. code-block:: python
 
@@ -42,7 +44,7 @@ you can still use it if you provide it as a device function; see
        dt=0.01,
    )
 
-Because cubie writes ``x ** 2`` straight into the equations, it can
+Because cubie writes ``x ** 2`` straight into the equations, cubie can
 differentiate it for an implicit algorithm such as ``backwards_euler``
 without any help from you.
 
@@ -52,8 +54,8 @@ CUDA device functions
 ---------------------
 
 Write a CUDA device function with ``@cuda.jit(device=True)``, importing
-``cuda`` from ``numba_cuda_mlir``, the CUDA backend that pip installs with
-cubie. cubie calls your device function directly from the GPU code.
+``cuda`` from ``numba_cuda_mlir``, the CUDA backend that pip installs
+with cubie. Cubie calls your device function directly from the GPU code.
 
 .. code-block:: python
 
@@ -81,24 +83,25 @@ cubie. cubie calls your device function directly from the GPU code.
 Function derivatives
 --------------------
 
-If you pass a device function, you will also need to provide a function
-that evaluates its derivative if you want to use an implicit algorithm. If
-you're solving a DAE, you might need to provide a function for each
-higher-order derivative required after tearing. If you leave one out,
-cubie raises an error and names the orders you need.
+When you pass a device function and solve with an implicit algorithm,
+you also need to provide a derivative function for it. If you are
+solving a DAE, you might also need higher-order derivatives if cubie
+differentiates the algebraic equations during structural simplification.
+If you leave out a derivative cubie needs, cubie raises an error and
+names the orders you must provide.
 
-Pass the derivatives as ``user_function_derivatives``, a dict keyed by the
-same names as ``user_functions``:
+Pass your derivatives in ``user_function_derivatives``, using the same
+keys as ``user_functions``:
 
-- Write each derivative as a CUDA device function too. Give the first
-  derivative your function's arguments followed by the 0-based index of
-  the argument to differentiate by.
-- For higher orders, pass a list of functions, lowest order first. Give
-  the order-``n`` derivative your function's arguments followed by ``n``
-  argument indices.
-- Give each derivative function its own name, different from every user
-  function's name, because cubie finds it by its ``__name__`` in the code
-  it generates.
+- Write each derivative as a CUDA device function too. Write the first
+  derivative to accept your function's arguments followed by the 0-based
+  index of the argument with respect to which cubie differentiates.
+- For higher orders, pass a list of functions, lowest order first. Write
+  each order-``n`` derivative to accept your function's arguments
+  followed by ``n`` argument indices.
+- Give each derivative function its own Python name, different from
+  every user function and every other derivative, because cubie looks up
+  each function by its ``__name__`` in the code it generates.
 
 .. code-block:: python
 
@@ -129,5 +132,7 @@ same names as ``user_functions``:
        dt=0.01,
    )
 
-cubie doesn't use derivatives with explicit algorithms such as ``ode45``,
-so you only need ``user_function_derivatives`` with an implicit algorithm.
+For plain ODEs, cubie doesn't need derivatives with explicit algorithms
+such as ``ode45``, so you only need ``user_function_derivatives`` when
+you solve with an implicit algorithm or a DAE that requires
+differentiation.

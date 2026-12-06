@@ -1,4 +1,4 @@
-"""Symbolic system building utilities."""
+"""Symbolic ODE and DAE system construction and CUDA code generation."""
 
 from cubie.odesystems.symbolic.codegen import *  # noqa: F401,F403
 from cubie.odesystems.symbolic.codegen.dxdt import *  # noqa: F401,F403

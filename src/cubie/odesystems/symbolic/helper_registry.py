@@ -1,20 +1,20 @@
-"""Concrete solver-helper roles binding source generation.
+"""Concrete solver-helper roles for symbolic CUDA code generation.
 
-Each role is one :class:`~cubie.odesystems.solver_helpers.SolverHelperRole`
-subclass declaring its capabilities and binding contract and
-implementing ``generate``. Two identities per request:
-:func:`helper_source_hash` (role, variant, system identity, stage
-spec, cache selection) names the generated factory, and
-:func:`helper_member_hash` (source hash plus the declared binding
-arguments) keys the bound member. Bindings that share source reuse
+Each class in this module subclasses
+:class:`~cubie.odesystems.solver_helpers.SolverHelperRole` to declare
+its capabilities, binding contract and code generator. When you call
+:meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`, cubie computes
+two digests per request: :func:`helper_source_hash` identifies the
+generated factory function on disk, and :func:`helper_member_hash` keys
+the bound device function in memory so bindings that share source reuse
 one generated factory.
 
 See Also
 --------
 :mod:`cubie.odesystems.solver_helpers`
-    Declarative role base plus request and cache containers.
+    Declarative role base class, request, variant and cache containers.
 :mod:`cubie.odesystems.symbolic.codegen`
-    Source generators the roles dispatch to.
+    CUDA source emitters invoked by these roles.
 """
 
 from typing import Any, List
@@ -79,10 +79,22 @@ __all__ = [
 
 
 def system_jacobian(system) -> List[List[Any]]:
-    """Return the Jacobian of ``system`` as IR rows.
+    """Return the symbolic Jacobian of ``system`` as IR rows.
 
-    Generate the rows once per build of ``system`` and keep them in the
-    build's helper cache.
+    Cubie generates the Jacobian rows once per build of ``system`` and
+    caches them in the build's helper cache.
+
+    Parameters
+    ----------
+    system
+        :class:`~cubie.odesystems.SymbolicODE` instance to
+        differentiate.
+
+    Returns
+    -------
+    list[list[Any]]
+        Dense Jacobian rows of IR expressions in state and derivative
+        buffer order.
     """
     helpers = system.get_cached_output("helpers")
     if helpers.jacobian is None:
@@ -97,10 +109,21 @@ def system_jacobian(system) -> List[List[Any]]:
 
 
 def system_jvp_equations(system) -> JVPEquations:
-    """Return the Jacobian-vector product assignments of ``system``.
+    """Return the Jacobian-vector product assignments for ``system``.
 
-    Generate the assignments once per build of ``system`` and keep them
-    in the build's helper cache.
+    Cubie generates the assignments once per build of ``system`` and
+    caches them in the build's helper cache.
+
+    Parameters
+    ----------
+    system
+        :class:`~cubie.odesystems.SymbolicODE` instance to
+        differentiate.
+
+    Returns
+    -------
+    JVPEquations
+        Ordered JVP equations and auxiliary cache-selection plan.
     """
     helpers = system.get_cached_output("helpers")
     if helpers.jvp_equations is None:
@@ -117,7 +140,7 @@ def system_jvp_equations(system) -> JVPEquations:
 
 
 class LinearOperator(SolverHelperRole):
-    """Linear operator applying ``beta*M@v - gamma*a_ij*h*J@v``."""
+    """Role for the linear operator ``beta*M@v - gamma*a_ij*h*J@v``."""
 
     name = "linear_operator"
     jacobian_carrying = True
@@ -126,6 +149,22 @@ class LinearOperator(SolverHelperRole):
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for the linear operator.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         return generate_linear_operator_code(
             system.equations,
             system.layout,
@@ -143,7 +182,7 @@ class LinearOperator(SolverHelperRole):
 
 
 class NeumannPreconditioner(SolverHelperRole):
-    """Truncated Neumann series preconditioner."""
+    """Role for the truncated Neumann-series preconditioner."""
 
     name = "neumann_preconditioner"
     jacobian_carrying = True
@@ -155,6 +194,22 @@ class NeumannPreconditioner(SolverHelperRole):
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for the Neumann preconditioner.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         return generate_neumann_preconditioner_code(
             system.equations,
             system.layout,
@@ -171,7 +226,20 @@ class NeumannPreconditioner(SolverHelperRole):
 
     @classmethod
     def validate(cls, system, request):
-        """Raise ``ValueError`` when the system carries a mass matrix."""
+        """Reject Neumann requests on systems with a mass matrix.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            :class:`SolverHelperRequest` to validate.
+
+        Raises
+        ------
+        ValueError
+            If ``system.mass`` is not ``None``.
+        """
         if system.mass is not None:
             raise ValueError(
                 "Neumann preconditioners assume an identity mass "
@@ -181,7 +249,7 @@ class NeumannPreconditioner(SolverHelperRole):
 
 
 class JacobiPreconditioner(SolverHelperRole):
-    """Diagonal Jacobi preconditioner with an optional series."""
+    """Role for the diagonal Jacobi preconditioner and series."""
 
     name = "jacobi_preconditioner"
     jacobian_carrying = True
@@ -193,7 +261,21 @@ class JacobiPreconditioner(SolverHelperRole):
 
     @classmethod
     def validate(cls, system, request):
-        """Reject series orders on stacked multi-stage operators."""
+        """Reject positive series orders on stacked multi-stage solves.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            :class:`SolverHelperRequest` to validate.
+
+        Raises
+        ------
+        ValueError
+            If ``request.stacked`` is ``True``, the stage count exceeds
+            one, and ``request.preconditioner_order`` is positive.
+        """
         if (
             request.stacked
             and request.preconditioner_order > 0
@@ -206,8 +288,24 @@ class JacobiPreconditioner(SolverHelperRole):
 
     @classmethod
     def generate(cls, system, request, func_name):
-        # The cached variants read the Jacobian entries from the JVP
-        # graph, so only the others need the system's Jacobian.
+        """Generate CUDA factory source for the Jacobi preconditioner.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
+        # Cached variants read Jacobian entries from the JVP graph, so
+        # build the full Jacobian only for uncached variants.
         jacobian = None
         if request.variant not in (
             HelperVariant.CACHED,
@@ -232,7 +330,7 @@ class JacobiPreconditioner(SolverHelperRole):
 
 
 class NoPreconditioner(SolverHelperRole):
-    """``preconditioner_type='none'``: identity preconditioner."""
+    """Role for ``preconditioner_type='none'`` (identity copy)."""
 
     name = "no_preconditioner"
     stacked_capable = True
@@ -240,11 +338,34 @@ class NoPreconditioner(SolverHelperRole):
 
     @classmethod
     def legal_variants(cls):
-        """Accept every variant; only the width follows the axes."""
+        """Return every :class:`HelperVariant` as accepted by this role.
+
+        Returns
+        -------
+        frozenset[HelperVariant]
+            All helper variants. Cubie sizes the identity copy width
+            from the request's stacked and stage settings.
+        """
         return frozenset(HelperVariant)
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for the identity preconditioner.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         n_out = system.sizes.states
         if request.stacked:
             n_out *= len(request.stage_coefficients)
@@ -254,7 +375,7 @@ class NoPreconditioner(SolverHelperRole):
 
 
 class LuSolve(SolverHelperRole):
-    """Direct sparse LU solve of ``beta*M - gamma*a_ij*h*J``."""
+    """Role for sparse LU solves of ``beta*M - gamma*a_ij*h*J``."""
 
     name = "lu_solve"
     jacobian_carrying = True
@@ -265,10 +386,38 @@ class LuSolve(SolverHelperRole):
 
     @classmethod
     def uses_cache_selection(cls, variant):
+        """Return whether ``variant`` uses the JVP auxiliary cache plan.
+
+        Parameters
+        ----------
+        variant
+            Requested :class:`HelperVariant`.
+
+        Returns
+        -------
+        bool
+            ``True`` only for :attr:`HelperVariant.CACHED`.
+        """
         return variant is HelperVariant.CACHED
 
     @classmethod
     def prepare_request_kwargs(cls, request):
+        """Return request kwargs for the companion prepare helper.
+
+        Cubie requests ``prepare_jac`` for cached LU solves and
+        ``lu_prepare_blocks`` for prefactored LU solves.
+
+        Parameters
+        ----------
+        request
+            Validated :class:`SolverHelperRequest`.
+
+        Returns
+        -------
+        dict[str, Any]
+            Keyword arguments for
+            :meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`.
+        """
         if request.variant is HelperVariant.CACHED:
             return super().prepare_request_kwargs(request)
         return {
@@ -284,6 +433,22 @@ class LuSolve(SolverHelperRole):
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for the direct sparse LU solve.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         code, _ = generate_lu_solve_code(
             system.equations,
             system.layout,
@@ -303,10 +468,10 @@ class LuSolve(SolverHelperRole):
 
 
 class LuPrepareBlocks(SolverHelperRole):
-    """Step-start LU block factorisation companion for lu_solve.
+    """Role for step-start LU factorisation paired with ``lu_solve``.
 
-    Factors land in ``cached_aux``; the stamped ``aux_count`` is the
-    flat factor length in reals.
+    Cubie writes the LU factors into ``cached_aux`` and records the flat
+    factor length in reals on ``aux_count``.
     """
 
     name = "lu_prepare_blocks"
@@ -317,6 +482,13 @@ class LuPrepareBlocks(SolverHelperRole):
 
     @classmethod
     def legal_variants(cls):
+        """Return the prefactored variants accepted by this role.
+
+        Returns
+        -------
+        frozenset[HelperVariant]
+            ``PREFACTORED`` and ``PREFACTORED_STACKED``.
+        """
         return frozenset(
             {
                 HelperVariant.PREFACTORED,
@@ -326,10 +498,38 @@ class LuPrepareBlocks(SolverHelperRole):
 
     @classmethod
     def uses_cache_selection(cls, variant):
+        """Return ``False`` because LU blocks do not use JVP caching.
+
+        Parameters
+        ----------
+        variant
+            Requested :class:`HelperVariant`.
+
+        Returns
+        -------
+        bool
+            Always ``False``.
+        """
         return False
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for LU block factorisation.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         code, _ = generate_lu_prepare_blocks_code(
             system.equations,
             system.layout,
@@ -347,7 +547,7 @@ class LuPrepareBlocks(SolverHelperRole):
 
 
 class LuSmoothingSolve(SolverHelperRole):
-    """Smoothed-error solve on the block transform's real block."""
+    """Role for smoothed-error solves on the real transform block."""
 
     name = "lu_smoothing_solve"
     jacobian_carrying = True
@@ -356,14 +556,46 @@ class LuSmoothingSolve(SolverHelperRole):
 
     @classmethod
     def legal_variants(cls):
+        """Return the sole variant accepted by this role.
+
+        Returns
+        -------
+        frozenset[HelperVariant]
+            ``{HelperVariant.PREFACTORED_STACKED}``.
+        """
         return frozenset({HelperVariant.PREFACTORED_STACKED})
 
     @classmethod
     def uses_cache_selection(cls, variant):
+        """Return ``False`` because smoothing solves read LU factors.
+
+        Parameters
+        ----------
+        variant
+            Requested :class:`HelperVariant`.
+
+        Returns
+        -------
+        bool
+            Always ``False``.
+        """
         return False
 
     @classmethod
     def prepare_request_kwargs(cls, request):
+        """Return request kwargs for the stacked ``lu_prepare_blocks``.
+
+        Parameters
+        ----------
+        request
+            Validated :class:`SolverHelperRequest`.
+
+        Returns
+        -------
+        dict[str, Any]
+            Keyword arguments for
+            :meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`.
+        """
         return {
             "role": "lu_prepare_blocks",
             "jacobian_at": "step",
@@ -377,6 +609,22 @@ class LuSmoothingSolve(SolverHelperRole):
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for the smoothed-error LU solve.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         code, _ = generate_lu_smoothing_solve_code(
             system.equations,
             system.layout,
@@ -393,7 +641,7 @@ class LuSmoothingSolve(SolverHelperRole):
 
 
 class Residual(SolverHelperRole):
-    """Nonlinear stage-increment residual."""
+    """Role for the nonlinear stage-increment residual."""
 
     name = "residual"
     stacked_capable = True
@@ -401,6 +649,22 @@ class Residual(SolverHelperRole):
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for the nonlinear residual.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         return generate_residual_code(
             system.equations,
             system.layout,
@@ -417,17 +681,43 @@ class Residual(SolverHelperRole):
 
 
 class InitResidual(SolverHelperRole):
-    """Initialisation residual: ``u[i]`` on identity-mass rows,
-    ``-f_i(t, base_state + u)`` on zero rows."""
+    """Role for the consistent-initialisation residual.
+
+    Cubie emits ``u[i]`` on identity-mass rows and
+    ``-f_i(t, base_state + u)`` on algebraic zero rows.
+    """
 
     name = "init_residual"
 
     @classmethod
     def legal_variants(cls):
+        """Return the sole variant accepted by this role.
+
+        Returns
+        -------
+        frozenset[HelperVariant]
+            ``{HelperVariant.PLAIN}``.
+        """
         return frozenset({HelperVariant.PLAIN})
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for the initialisation residual.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         return generate_init_residual_code(
             system.equations,
             system.layout,
@@ -438,7 +728,7 @@ class InitResidual(SolverHelperRole):
 
 
 class InitLuSolve(SolverHelperRole):
-    """Direct LU solve of the consistent-initialisation matrix."""
+    """Role for the direct LU solve during consistent initialisation."""
 
     name = "init_lu_solve"
     jacobian_carrying = True
@@ -446,10 +736,38 @@ class InitLuSolve(SolverHelperRole):
 
     @classmethod
     def legal_variants(cls):
+        """Return the sole variant accepted by this role.
+
+        Returns
+        -------
+        frozenset[HelperVariant]
+            ``{HelperVariant.PLAIN}``.
+        """
         return frozenset({HelperVariant.PLAIN})
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for the initialisation LU solve.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+
+        Raises
+        ------
+        ValueError
+            If the Brown initialisation matrix is structurally singular.
+        """
         try:
             code, _ = generate_init_lu_solve_code(
                 system.equations,
@@ -473,13 +791,29 @@ class InitLuSolve(SolverHelperRole):
 
 
 class ApplyMass(SolverHelperRole):
-    """Mass-matrix product ``out = M @ v``."""
+    """Role for the mass-matrix product ``out = M @ v``."""
 
     name = "apply_mass"
     factory_args = SCALAR_FACTORY_ARGS
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for the mass-matrix product.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         return generate_apply_mass_code(
             system.equations,
             system.layout,
@@ -489,13 +823,29 @@ class ApplyMass(SolverHelperRole):
 
 
 class EvaluateInvMassF(SolverHelperRole):
-    """Combined evaluation ``out = M**-1 @ f``."""
+    """Role for the combined evaluation ``out = M**-1 @ f``."""
 
     name = "evaluate_inv_mass_f"
     factory_args = SCALAR_FACTORY_ARGS
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for ``M**-1 @ f``.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         return generate_evaluate_inv_mass_f_code(
             system.equations,
             system.layout,
@@ -506,13 +856,29 @@ class EvaluateInvMassF(SolverHelperRole):
 
 
 class TimeDerivativeRHS(SolverHelperRole):
-    """Partial time derivative of the right-hand side."""
+    """Role for the partial time derivative of the right-hand side."""
 
     name = "time_derivative_rhs"
     factory_args = SCALAR_FACTORY_ARGS
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for the RHS time derivative.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         return generate_time_derivative_fac_code(
             system.equations,
             system.layout,
@@ -522,10 +888,11 @@ class TimeDerivativeRHS(SolverHelperRole):
 
 
 class PrepareJac(SolverHelperRole):
-    """Auxiliary-cache preparation companion for cached helpers.
+    """Role for the cache-preparation companion of cached helpers.
 
-    Served on every cached Jacobian-carrying member as
-    ``HelperResult.prepare_jac``; accepts only ``CACHED``.
+    Cubie attaches this helper as ``HelperResult.prepare_jac`` on every
+    cached Jacobian-based member and accepts only
+    :attr:`HelperVariant.CACHED`.
     """
 
     name = "prepare_jac"
@@ -535,10 +902,33 @@ class PrepareJac(SolverHelperRole):
 
     @classmethod
     def legal_variants(cls):
+        """Return the sole variant accepted by this role.
+
+        Returns
+        -------
+        frozenset[HelperVariant]
+            ``{HelperVariant.CACHED}``.
+        """
         return frozenset({HelperVariant.CACHED})
 
     @classmethod
     def generate(cls, system, request, func_name):
+        """Generate CUDA factory source for auxiliary-cache preparation.
+
+        Parameters
+        ----------
+        system
+            :class:`~cubie.odesystems.SymbolicODE` being compiled.
+        request
+            Validated :class:`SolverHelperRequest`.
+        func_name
+            Name of the factory function to emit.
+
+        Returns
+        -------
+        str
+            Generated Python factory source.
+        """
         code, _ = generate_prepare_jac_code(
             system.equations,
             system.layout,
@@ -550,11 +940,24 @@ class PrepareJac(SolverHelperRole):
 
 
 def helper_source_hash(system, request: SolverHelperRequest) -> str:
-    """Return the generated-source identity for a request.
+    """Return the generated-source digest for one helper request.
 
-    Fixed parameters enter through ``fn_hash``. Factory arguments key the
-    member hash. ``folded_args`` are written into the source, so they
-    key it here.
+    Cubie folds fixed parameter values through ``system.fn_hash``,
+    includes ``operation_ordering``, stage settings, any JVP cache
+    selection and the role's ``folded_args``, and leaves runtime
+    factory binding arguments for :func:`helper_member_hash`.
+
+    Parameters
+    ----------
+    system
+        :class:`~cubie.odesystems.SymbolicODE` being compiled.
+    request
+        Validated :class:`SolverHelperRequest`.
+
+    Returns
+    -------
+    str
+        Canonical hex digest naming the generated factory on disk.
     """
     selection = None
     if request.role.uses_cache_selection(request.variant):
@@ -583,7 +986,20 @@ def helper_source_hash(system, request: SolverHelperRequest) -> str:
 
 
 def helper_member_hash(source_hash: str, canonical_args: tuple) -> str:
-    """Return the bound-member identity for one factory binding."""
+    """Return the cache key for one bound solver-helper member.
+
+    Parameters
+    ----------
+    source_hash
+        Generated-source digest from :func:`helper_source_hash`.
+    canonical_args
+        Tuple of ``(name, value)`` factory-binding pairs.
+
+    Returns
+    -------
+    str
+        Canonical hex digest keying ``ODECache.helpers.members``.
+    """
     return canonical_digest(
         ("cubie-helper-member", source_hash, canonical_args)
     )
