@@ -1,19 +1,23 @@
-"""CUDA-ready ordinary differential equation (ODE) system factories.
+"""CUDA-ready ODE and DAE system factories.
 
-The :func:`create_ODE_system` helper is the primary entry point. It
-builds symbolic system definitions into :class:`SymbolicODE` instances
-that inherit from :class:`BaseODE` and compile CUDA device functions
-through :class:`cubie.CUDAFactory`. See :mod:`cubie.odesystems.variables`
-for the states, parameters and observables a system declares,
-:class:`SystemLayout` for the position of each variable in each device
-buffer, and :class:`ODEData` for what a system compiles against.
+Call :func:`create_ODE_system` to build a :class:`SymbolicODE` from a
+Python function, equation strings or SymPy expressions, or call
+:func:`load_cellml_model` to import a CellML file. Cubie builds
+:class:`SymbolicODE` on top of :class:`BaseODE` and compiles its CUDA
+device functions through :class:`cubie.CUDAFactory`. See
+:mod:`cubie.odesystems.variables` for the states, parameters,
+observables and drivers you declare, :class:`SystemLayout` for the
+variable order in each solver buffer, :class:`ODEData` for compile-time
+system settings, and :mod:`cubie.odesystems.solver_helpers` for the
+solver-helper request and cache types.
 
 Subpackages
 -----------
-
 ``cubie.odesystems.symbolic``
-    Generates CUDA-ready kernels from :mod:`sympy` expressions and emits the
-    solver helpers that integrate with :mod:`cubie.integrators`.
+    Symbolic frontend in which cubie parses Python functions, equation
+    strings, SymPy expressions and CellML models into its expression IR
+    and generates CUDA device functions and solver helpers for
+    :mod:`cubie.integrators`.
 """
 
 from cubie.odesystems.layout import SystemLayout

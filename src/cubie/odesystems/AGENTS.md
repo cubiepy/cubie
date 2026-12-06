@@ -3,29 +3,36 @@
 # odesystems
 
 ## Purpose
-Defines the abstract and concrete representations of CUDA-backed ODE systems.
-`BaseODE(CUDAFactory)` is the abstract root — **never instantiated directly** — and owns the
-machinery every system needs: the `CUDAFactory` cache interaction, the declared parameters
-and initial values with their defaults, the `ODEData` compile settings (precision and
-operation ordering) and a child factory, the specialiser, whose compile setting is the
-`ParameterSet` the batch compiles and whose build products are the system's `layout`,
-`mass` and equations. `SymbolicODE` (in `symbolic/`) is the sole concrete
-subclass, adding programmatic generation of the `dxdt`, Jacobian, and matrix-free solver-helper
-device functions. `ODECache` is the attrs cache `build()` returns (compiled `dxdt` + optional
-solver helpers); `ODEData`/`SystemSizes` bundle the system metadata integrator factories read.
+In this directory, cubie defines the `BaseODE` base class behind
+`SymbolicODE`, variable and layout containers, compile-settings
+containers, mass-matrix helpers and solver-helper contracts for
+CUDA-backed ODE and DAE systems.
 
-See `CUDAFactory` (root) for the build/cache/`update` contract, closure capture, config, and
-attrs conventions.
+`BaseODE(CUDAFactory)` is the base class behind `SymbolicODE` (in
+`symbolic/`), the only ODE/DAE system class in cubie. Through `BaseODE`,
+cubie manages `CUDAFactory` caching, declared parameters and default
+initial values, `ODEData` compile settings (precision, operation
+ordering and `fn_hash`) and a child factory (the specialiser) whose
+`compiled_parameters` setting is the batch's `ParameterSet` and whose
+build products provide the system's `layout`, `mass` and equations. In
+`SymbolicODE`, cubie generates and compiles `dxdt`, observables and
+solver-helper device functions. Cubie returns compiled outputs from
+`build()` in an `ODECache`, and stores system metadata for integrator
+factories in `ODEData` and `SystemSizes`.
+
+See `src/cubie/AGENTS.md` for the `CUDAFactory` build/cache/`update`
+contract, closure capture, `_derived` memoisation and attrs conventions.
 
 ## Key Files
 | File | Description |
 |------|-------------|
-| `baseODE.py` | `BaseODE(CUDAFactory)` abstract base and `ODECache(CUDADispatcherCache)` — the cache `build()` returns: `dxdt`, `observables`, their `operation_counts` (`BaseODE.operation_count`), and a `helpers: SolverHelperCache` member map. `BaseODE(precision, parameters, specialiser, ...)` takes the declared parameters and the specialiser child; `layout`, `sizes`, `mass`, `states`, `observables`, `swept_parameters`, `fixed_parameter_values` and `compiled_parameters` read the child's settings and products. `set_swept_parameters(names, fixed)` builds the `ParameterSet` for a request and updates the child; `set_default_parameters` and `set_initial_values` replace the defaults. A `BaseODE` pickles and deep-copies without its build cache; `copy()` returns that deep copy. |
-| `ODEData.py` | `ODEData(CUDAFactoryConfig)`: the precision and operation ordering the system generates code with, and nothing about the parameters, which the specialiser child holds. `SystemSizes` (frozen per-category counts passed to kernels; `drivers` is the drivers-buffer length and `driver_derivatives` the number of driver derivatives read); `SystemSizes.of_layout(layout)` counts a layout's buffers. Solver-helper request parameters live with the requesting algorithm. |
-| `layout.py` | `SystemLayout`: the variables in each device buffer, in buffer order — the states, observables and drivers as name-and-unit `VariableSet`s, the batch's `ParameterSet` (its swept parameters are the parameters array's rows) and the driver-derivative slots after the drivers. `SystemLayout` derives `state_names`, `swept_names`, `observable_names`, `driver_names`, `dxdt_names` and `num_drivers` from them, and holds no defaults and no IR. `symbolic.engine.adapter.buffer_maps(layout)` returns its IR positions and array references. |
-| `solver_helpers.py` | Solver-helper contract: request axes `jacobian_at` (`stage`/`state`/`step`), `prefactored`, `stacked` map to the internal `HelperVariant`; declarative `SolverHelperRole` base with capability-derived `legal_variants()`; frozen `SolverHelperRequest`; `HelperResult` (device function, buffer sizes, `operation_count`); `OperationCounts` (per-role binary-operator counts, `total(names)`) and `device_function_operation_count`; mutable `SolverHelperCache`. `jacobian_at="step"` on a non-Jacobian role normalises to `"stage"`. |
-| `variables.py` | The frozen variable records (`Variable`, `State`, `Parameter`, `CompiledParameter`) and the ordered sets that hold them (`VariableSet`, `ValuedSet`, `ParameterSet`). `ParameterSet.build` returns the swept parameters of a specialised system and the fixed value of every other parameter. |
-| `__init__.py` | Re-exports `BaseODE`, `ODECache`, `ODEData`, `SystemSizes`, `SystemLayout`, the variable classes, and (from `symbolic/`) `SymbolicODE`, `create_ODE_system`, `load_cellml_model`. |
+| `baseODE.py` | Defines `BaseODE(CUDAFactory)` and `ODECache(CUDADispatcherCache)`. In `ODECache`, cubie stores `dxdt_fn`, `observables_fn`, `helpers: SolverHelperCache` and `operation_counts: OperationCounts` (summed by `BaseODE.operation_count`). In `BaseODE(precision, parameters, specialiser, ...)`, cubie keeps declared parameters, default initial values and the specialiser child, and reads `layout`, `sizes`, `mass`, `states`, `observables`, `swept_parameters`, `fixed_parameter_values` and `compiled_parameters` from that child. When you call `set_swept_parameters(names, fixed)`, cubie builds a `ParameterSet` and updates the child. When you call `set_default_parameters` or `set_initial_values`, cubie replaces defaults. When you pickle a system or call `copy()`, cubie returns an independent copy without the build cache. |
+| `ODEData.py` | Defines `ODEData(CUDAFactoryConfig)` (precision, `operation_ordering` and `fn_hash`, without parameter state because the specialiser holds parameters), `OPERATION_ORDERINGS`, `ALL_ODE_PARAMETERS` and `SystemSizes` (frozen per-category counts passed to kernels, where `drivers` is the full drivers-buffer length including `driver_derivatives`). Call `SystemSizes.of_layout(layout)` to compute counts from a `SystemLayout`. |
+| `layout.py` | Defines `SystemLayout`: the ordered `VariableSet`s for states, observables and drivers, the batch's `ParameterSet` (whose swept entries give the parameter-array rows) and the `driver_derivatives` `(driver_index, order)` pairs placed after the drivers. Provides `state_names`, `swept_names`, `observable_names`, `driver_names`, `dxdt_names` and `num_drivers`, with no defaults and no IR. Call `symbolic.engine.adapter.buffer_maps(layout)` to map a layout to IR buffer positions. |
+| `solver_helpers.py` | Defines the solver-helper contract without importing `symbolic/`: `HelperVariant`, `SolverHelperRole` (auto-registered in `ROLE_REGISTRY` and `PRECONDITIONER_ROLES`, with capability-derived `legal_variants()`), `SCALAR_FACTORY_ARGS`, `ORDERED_FACTORY_ARGS`, frozen `SolverHelperRequest` (resolving `jacobian_at` in `{"stage", "state", "step"}`, `prefactored` and `stacked` to a `HelperVariant` and normalising `jacobian_at="step"` to `"stage"` on non-Jacobian roles), `HelperResult`, `OperationCounts`, `device_function_operation_count` and mutable `SolverHelperCache`. |
+| `variables.py` | Defines frozen variable records (`Variable`, `State`, `Parameter`, `CompiledParameter`), `DIMENSIONLESS`, and ordered immutable sets (`VariableSet`, `ValuedSet`, `ParameterSet`). When you call `ParameterSet.build`, cubie marks requested parameters as swept and fixes every other parameter at an explicit override or its default. |
+| `_mass_utils.py` | Defines `mass_diagonal_flags(M, n)`, in which cubie validates a mass matrix (`None` or an `n x n` 0/1 diagonal) and converts it to a per-state tuple of booleans (`True` for a differential row, `False` for an algebraic row). Exposed on `BaseODE` as `mass_diagonal_flags`. |
+| `__init__.py` | Re-exports `BaseODE`, `ODECache`, `ODEData`, `SystemSizes`, `SystemLayout`, the variable classes, and (from `symbolic/`) `SymbolicODE`, `create_ODE_system` and `load_cellml_model`. |
 
 ## Subdirectories
 | Directory | Purpose |
@@ -33,43 +40,62 @@ attrs conventions.
 | `symbolic/` | IR-based CUDA code generation for `SymbolicODE(BaseODE)` (see `symbolic/AGENTS.md`). |
 
 ## ODECache and helpers
-`build()` (implemented by `SymbolicODE`) returns an `ODECache` holding `dxdt`,
-`observables` and `helpers: SolverHelperCache`. Illegal role/variant combinations fail at
-`SolverHelperRequest` construction; legal requests always return a `HelperResult`. A
-compile-setting change rebuilds the `ODECache`, and with it the helper map; the helper
-identity protocol lives in `symbolic/AGENTS.md`. `BaseODE.get_solver_helper` raises
-`NotImplementedError`; `SymbolicODE` overrides it.
+When cubie calls `SymbolicODE.build()`, it returns an `ODECache`
+holding `dxdt_fn`, `observables_fn`, `operation_counts` and
+`helpers: SolverHelperCache`. When you construct a
+`SolverHelperRequest`, cubie rejects invalid role/variant combinations
+immediately. For every valid request, cubie returns a `HelperResult`.
+When a compile setting changes, cubie rebuilds the `ODECache` and
+starts a fresh `SolverHelperCache`. See `symbolic/AGENTS.md` for the
+helper identity protocol. On `BaseODE`, `get_solver_helper` raises
+`NotImplementedError`, and `SymbolicODE` overrides it.
 
 ## BaseODE updates and identity
-- The parameters a batch compiles are the `compiled_parameters` setting of the specialiser
-  child (`symbolic/specialiser.py`), a `ParameterSet`. The child assembles the parsed
-  system for that set when it builds; `BaseODE.layout`, `sizes`, `mass`, `states` and
-  `observables` read its products. `config_hash` recurses into the child.
-- `BaseODE._update` passes every update to the child. When the child replaces its
-  settings snapshot, `BaseODE._update` passes the child's `fn_hash` down with the
-  settings, so the system rebuilds for the new specialisation. The child holds no child
-  factories, so its settings snapshot changes exactly when its `config_hash` does.
-  `BaseODE` derives `states` and `swept_set` through `_derived`.
-- `BaseODE.set_swept_parameters(names, fixed)` is where a request meets the defaults. It
-  derives the `ParameterSet` from the declared parameters, the names and the fixed values
-  through `_derived`, so for a repeated request it passes the same set to `update` and
-  nothing rebuilds.
-- `BaseODE` holds the declared parameters and initial values outside its compile
-  settings. `set_initial_values()` rebuilds nothing; `set_default_parameters()` builds the
-  compiled set again from the new defaults.
-- The mass matrix is the specialiser product `mass` (`BaseODE.mass`), a float64 array or
-  `None`; codegen reads it as boolean diagonal flags. Explicit algorithms and Neumann
-  preconditioners reject a non-identity mass matrix.
+- Cubie stores `compiled_parameters` (a `ParameterSet`) on the
+  specialiser child (`symbolic/specialiser.py`) and assembles the
+  parsed system for that set when the child builds. Through
+  `BaseODE.layout`, `sizes`, `mass`, `states` and `observables`, cubie
+  reads the child's build products, and `config_hash` recurses into the
+  specialiser child.
+- In `BaseODE._update`, cubie forwards every update to the specialiser
+  first. When the specialiser replaces its settings snapshot, cubie
+  passes the specialiser's `fn_hash` into `BaseODE`'s `ODEData` update
+  so the system rebuilds for the new specialisation. Because the
+  specialiser has no child factories, its settings snapshot changes
+  whenever its `config_hash` changes. Cubie memoises `states` and
+  `swept_set` on `BaseODE` through `_derived`.
+- When you call `BaseODE.set_swept_parameters(names, fixed)`, cubie
+  builds a `ParameterSet` from the declared parameters, `names` and
+  `fixed` through `_derived` and passes it to
+  `update(compiled_parameters=...)`. Repeating the same request reuses
+  the existing `ParameterSet` and triggers no rebuild.
+- Cubie keeps declared parameters and initial values outside `BaseODE`'s
+  compile settings. Calling `set_initial_values()` triggers no rebuild.
+  Calling `set_default_parameters()` re-runs `set_swept_parameters`
+  with the current swept names so cubie compiles non-swept parameters
+  with the updated defaults.
+- Cubie exposes the specialiser's mass matrix through `BaseODE.mass` as
+  a float64 0/1 diagonal array, or `None` for an identity mass matrix.
+  During code generation, cubie reads it through `mass_diagonal_flags`.
+  Cubie rejects a non-identity mass matrix when you select an explicit
+  algorithm or a Neumann preconditioner.
 
 ## Adding a component category
-A fourth category (beyond states/parameters/observables) needs a `VariableSet` field on
-`SystemLayout`, a `SystemSizes` count in `ODEData.py`, a property in `baseODE.py`, and
-the set built in `parsing/assemble.py`.
+To add a fourth category beyond states, parameters and observables, add
+a `VariableSet` field on `SystemLayout`, a count field on `SystemSizes`
+in `ODEData.py`, a property on `BaseODE` in `baseODE.py`, and construct
+the set in `symbolic/parsing/assemble.py`.
 
 ## Dependencies
 ### Internal
-- `cubie.CUDAFactory` (`CUDAFactory`, `CUDAFactoryConfig`, `CUDADispatcherCache`);
-  `cubie._serialize` (`canonical_digest`); `cubie._utils` (`PrecisionDType`);
-  `cubie.odesystems.symbolic` (re-exported).
+- `cubie.CUDAFactory` (`CUDAFactory`, `CUDAFactoryConfig`,
+  `CUDADispatcherCache`, `_CubieConfigBase`, `unroll_flag_converter`)
+- `cubie._env` (`operation_ordering_default`)
+- `cubie._utils` (`PrecisionDType`, `inrangetype_validator`)
+- `cubie.backend.intrinsics` (`UnrollFlag`)
+- `cubie.odesystems.symbolic` (re-exported in `__init__.py`)
+
 ### External
-- `attrs`; `numpy`; `sympy` (`Symbol`); numba-cuda-mlir (compilation in subclasses).
+- `attrs`
+- `numpy`
+- numba-cuda-mlir (compilation in `SymbolicODE`)

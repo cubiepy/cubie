@@ -1,16 +1,22 @@
-"""The buffer layout a system compiles against.
+"""Buffer layout for a compiled ODE system.
 
 Published Classes
 -----------------
 :class:`SystemLayout`
-    The variables held in each device buffer, in buffer order, and the
-    swept and fixed parameters.
+    Ordered variables for each solver buffer, together with the swept
+    and fixed parameters.
 
+    >>> from cubie.odesystems import (
+    ...     Parameter,
+    ...     ParameterSet,
+    ...     SystemLayout,
+    ...     Variable,
+    ...     VariableSet,
+    ... )
     >>> states = VariableSet.of(Variable, ["x", "y"])
     >>> declared = VariableSet.of(Parameter, {"k": 1.0})
-    >>> layout = SystemLayout(
-    ...     states=states, parameters=ParameterSet.build(declared, ["k"])
-    ... )
+    >>> params = ParameterSet.build(declared, ["k"])
+    >>> layout = SystemLayout(states=states, parameters=params)
     >>> layout.dxdt_names
     ('dx', 'dy')
     >>> layout.swept_names
@@ -19,7 +25,7 @@ Published Classes
 See Also
 --------
 :mod:`cubie.odesystems.variables`
-    The variable sets a layout holds.
+    Variable set classes stored on :class:`SystemLayout`.
 """
 
 from typing import Tuple
@@ -35,27 +41,26 @@ from cubie.odesystems.variables import ParameterSet, VariableSet
 
 @frozen(cache_hash=True)
 class SystemLayout:
-    """The variables in each device buffer, in buffer order.
+    """Store the ordered variables for each solver buffer of a system.
 
-    Hold the position of each variable in each device buffer of one
-    specialised system. Pass a parameters array with one row per swept
-    parameter, in the order of :attr:`parameters`.
+    When you pass a parameter array directly to a solver, supply one
+    row per swept parameter in the order of :attr:`swept_names`.
 
     Parameters
     ----------
     states
-        The states, in the order of the state buffer.
+        State variables in state-buffer order.
     parameters
-        Every parameter, swept or fixed, in the system's parameter
-        order.
+        All declared parameters, marked as swept or fixed, in system
+        parameter order.
     observables
-        The observables, in the order of the observables buffer.
+        Observable variables in observables-buffer order.
     drivers
-        The drivers, in the order of the drivers buffer.
+        Driver variables in drivers-buffer order.
     driver_derivatives
-        The driver index and order of each driver derivative the
-        equations read, in drivers-buffer order. The layout places
-        them after the drivers.
+        Pairs of ``(driver_index, order)`` for the driver derivatives
+        the system uses. Cubie places these derivatives after the
+        driver values in the drivers buffer, in this order.
     """
 
     states: VariableSet = field(
@@ -84,30 +89,30 @@ class SystemLayout:
 
     @property
     def state_names(self) -> Tuple[str, ...]:
-        """State names, in the order of the state buffer."""
+        """Return the state names in state-buffer order."""
         return self.states.names
 
     @property
     def dxdt_names(self) -> Tuple[str, ...]:
-        """Names of the state derivatives, in the order of the output."""
+        """Return the state derivative names in output-buffer order."""
         return tuple(f"d{name}" for name in self.states.names)
 
     @property
     def swept_names(self) -> Tuple[str, ...]:
-        """Swept parameter names, in the order of the parameters array."""
+        """Return the swept parameter names in parameter-array order."""
         return self.parameters.swept
 
     @property
     def observable_names(self) -> Tuple[str, ...]:
-        """Observable names, in the order of the observables buffer."""
+        """Return the observable names in observables-buffer order."""
         return self.observables.names
 
     @property
     def driver_names(self) -> Tuple[str, ...]:
-        """Driver names, in the order of the drivers buffer."""
+        """Return the driver names in drivers-buffer order."""
         return self.drivers.names
 
     @property
     def num_drivers(self) -> int:
-        """Length of the drivers buffer: drivers plus derivatives."""
+        """Return drivers-buffer length (drivers plus derivatives)."""
         return self.drivers.n + len(self.driver_derivatives)
