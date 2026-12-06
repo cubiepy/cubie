@@ -12,6 +12,7 @@ ODE systems
    :titlesonly:
 
    create_ode_system
+   load_cellml_model
    symbolic_ode
    base_ode
    ode_data
@@ -19,13 +20,16 @@ ODE systems
    layout
    system_sizes
    ode_cache
+   solver_helpers
 
-The :func:`create_ODE_system` helper is the main entry point. It consumes
-symbolic :mod:`sympy` equations and creates :class:`SymbolicODE` instances that
-inherit CUDA compilation behaviour from :class:`cubie.CUDAFactory`.
-:class:`BaseODE` sets the abstract requirements, and ``SymbolicODE`` is
-currently its concrete implementation. Base classes and data containers expose
-the precision-aware metadata required by integrator factories.
+In :mod:`cubie.odesystems`, cubie defines :class:`SymbolicODE`, its
+:class:`BaseODE` base class, and the metadata containers that describe a
+system's variables, array layout, compile settings and solver helpers.
+You create a system by passing a Python function, equation strings or
+SymPy expressions to :func:`create_ODE_system`—or a CellML file to
+:func:`load_cellml_model` (see
+:doc:`/user_guide/defining_systems/index`)—and cubie returns a
+:class:`SymbolicODE`.
 
 .. toctree::
    :maxdepth: 2
@@ -37,29 +41,48 @@ the precision-aware metadata required by integrator factories.
 Core API
 --------
 
-* :doc:`create_ODE_system <create_ode_system>` – builds :class:`SymbolicODE` instances from SymPy
-  expressions.
-* :doc:`SymbolicODE <symbolic_ode>` – concrete :class:`BaseODE` subclass for symbolic systems.
-* :doc:`BaseODE <base_ode>` – abstract base exposing CUDA compilation helpers.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`create_ODE_system <create_ode_system>`
+     - Build a :class:`SymbolicODE` from a Python function, equation
+       strings or SymPy expressions.
+   * - :doc:`load_cellml_model <load_cellml_model>`
+     - Load a CellML 1.0 or 1.1 model into a :class:`SymbolicODE`.
+   * - :doc:`SymbolicODE <symbolic_ode>`
+     - Compiled symbolic ODE and DAE system returned by
+       :func:`create_ODE_system` and :func:`load_cellml_model`.
+   * - :doc:`BaseODE <base_ode>`
+     - Base class behind :class:`SymbolicODE`, managing declared
+       defaults, swept and fixed parameters, compile settings and the
+       :class:`ODECache` build cache.
 
 Data containers and caches
 --------------------------
 
-* :doc:`ODEData <ode_data>` – captures compile-time metadata such as precision and state
-  sizes.
-* :doc:`Variables <variables>` – the states, parameters and observables a system declares,
-  with their default values, and the parameters a batch compiles into the code as numbers.
-* :doc:`SystemLayout <layout>` – the variables in each solver argument (initial values,
-  parameters) and the ones which get compiled into the code as numbers.
-* :doc:`SystemSizes <system_sizes>` – records shape information for state and observable
-  vectors.
-* :doc:`ODECache <ode_cache>` – caches compiled device functions and solver helpers.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
 
-Dependencies
-------------
-
-- :class:`SymbolicODE` subclasses :class:`cubie.CUDAFactory` so integrator loops
-  can request compiled CUDA device functions directly.
-- Precision handling relies on :mod:`cubie._utils` helpers.
-- Generated kernels are consumed by :mod:`cubie.integrators` factories during
-  loop construction.
+   * - Page
+     - Description
+   * - :doc:`ODEData <ode_data>`
+     - Compile-time system settings (precision and operation ordering).
+   * - :doc:`Variables <variables>`
+     - Frozen variable records and sorted containers for states,
+       parameters, observables, drivers and swept/fixed parameter sets.
+   * - :doc:`SystemLayout <layout>`
+     - Variable ordering for each solver buffer (states, swept
+       parameters, observables and drivers).
+   * - :doc:`SystemSizes <system_sizes>`
+     - Counts of states, parameters, observables and drivers passed to
+       compiled kernels.
+   * - :doc:`ODECache <ode_cache>`
+     - Cache container holding compiled ``dxdt``, ``observables`` and
+       solver-helper device functions.
+   * - :doc:`Solver helpers <solver_helpers>`
+     - Role, request, variant, result, operation-count and cache types
+       for compiled implicit-solver helpers.

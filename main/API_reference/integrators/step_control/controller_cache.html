@@ -56,7 +56,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../user_guide/index.html">User Manual</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../user_guide/defining_systems/index.html">Defining systems</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a “System” of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
@@ -120,6 +120,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../odesystems/index.html">ODE systems</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../odesystems/load_cellml_model.html">load_cellml_model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic_ode.html">SymbolicODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/base_ode.html">BaseODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/ode_data.html">ODEData</a></li>
@@ -127,6 +128,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../odesystems/solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/odefile.html">ODEFile</a></li>
@@ -316,46 +318,6 @@ steps.</p></li>
 </ul>
 </dd>
 </dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.ControllerCache.atol">
-<span class="sig-name descname"><span class="pre">atol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.ControllerCache.atol" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.ControllerCache.dt">
-<span class="sig-name descname"><span class="pre">dt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.ControllerCache.dt" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.ControllerCache.dt_max">
-<span class="sig-name descname"><span class="pre">dt_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.ControllerCache.dt_max" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.ControllerCache.dt_min">
-<span class="sig-name descname"><span class="pre">dt_min</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.ControllerCache.dt_min" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.ControllerCache.is_adaptive">
-<span class="sig-name descname"><span class="pre">is_adaptive</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.ControllerCache.is_adaptive" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.ControllerCache.norm_fn">
-<span class="sig-name descname"><span class="pre">norm_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.ControllerCache.norm_fn" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.ControllerCache.rtol">
-<span class="sig-name descname"><span class="pre">rtol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.ControllerCache.rtol" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.ControllerCache.step_controller_fn">
-<span class="sig-name descname"><span class="pre">step_controller_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.ControllerCache.step_controller_fn" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
 </dd></dl>
 
 </section>

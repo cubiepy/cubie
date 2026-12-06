@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Creating a “System” of Differential Equations &mdash; cubie</title>
+  <title>Creating a System of Differential Equations &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=19f373f8" />
@@ -56,7 +56,7 @@
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="../index.html">User Manual</a><ul class="current">
 <li class="toctree-l2 current"><a class="reference internal" href="index.html">Defining systems</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">Creating a “System” of Differential Equations</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Creating a System of Differential Equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="drivers.html">Drivers (Time-dependent functions)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="userfunctions.html">User functions and derivatives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cellml.html">CellML Models</a></li>
@@ -120,6 +120,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/odesystems/index.html">ODE systems</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/load_cellml_model.html">load_cellml_model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/symbolic_ode.html">SymbolicODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/base_ode.html">BaseODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/ode_data.html">ODEData</a></li>
@@ -127,6 +128,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
@@ -282,7 +284,7 @@
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">User Manual</a></li>
           <li class="breadcrumb-item"><a href="index.html">Defining systems</a></li>
-      <li class="breadcrumb-item active">Creating a “System” of Differential Equations</li>
+      <li class="breadcrumb-item active">Creating a System of Differential Equations</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/user_guide/defining_systems/systems.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -293,13 +295,13 @@
            <div itemprop="articleBody">
              
   <section id="creating-a-system-of-differential-equations">
-<h1>Creating a “System” of Differential Equations<a class="headerlink" href="#creating-a-system-of-differential-equations" title="Link to this heading"></a></h1>
+<h1>Creating a System of Differential Equations<a class="headerlink" href="#creating-a-system-of-differential-equations" title="Link to this heading"></a></h1>
 <section id="from-a-python-function">
 <h2>From a Python function<a class="headerlink" href="#from-a-python-function" title="Link to this heading"></a></h2>
 <p>The default way to define a system is to write the right-hand side as a
 Python function, in the same shape that <code class="docutils literal notranslate"><span class="pre">scipy.integrate.solve_ivp</span></code> uses:
 time first, then the state, then a container of named values. Here is the
-Lotka-Volterra predator-prey system, a common example of a nonlinear ODE
+Lotka–Volterra predator-prey system, a common example of a nonlinear ODE
 system:</p>
 <div class="literal-block-wrapper docutils container" id="id1">
 <div class="code-block-caption"><span class="caption-text">Creating a system of ODEs from a Python function.</span><a class="headerlink" href="#id1" title="Link to this code"></a></div>
@@ -320,27 +322,27 @@ system:</p>
 </pre></div>
 </div>
 </div>
-<p>The values that you assign to each parameter and state when creating the
-system are set as the defaults. When you solve the system, you can omit
-values for the initial states or parameters that you’re not varying across
-a batch, and they will be set to these defaults instead.</p>
-<p>Cubie never calls the function you provide. It reads the source, converts the
-arithmetic into symbolic equations, and compiles those to CUDA, so the
-function body must be plain arithmetic on the arguments (plus the maths
-functions Cubie knows, such as <code class="docutils literal notranslate"><span class="pre">np.sin</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code>, and friends) rather
-than any old arbitrary Python.</p>
+<p>Cubie saves the values you assign to each parameter and state as the
+system’s defaults. When you solve the system, you can leave out initial
+states or parameters that stay constant across your batch, and cubie
+fills them in from those defaults.</p>
+<p>Cubie never runs your Python function directly. It reads the source,
+converts the arithmetic into symbolic equations, and compiles those to
+CUDA, so the function body must use plain arithmetic on the arguments
+(plus the maths functions cubie knows, such as <code class="docutils literal notranslate"><span class="pre">np.sin</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code> and
+friends) rather than arbitrary Python.</p>
 <p>You can read a state by attribute (<code class="docutils literal notranslate"><span class="pre">y.x</span></code>), by name (<code class="docutils literal notranslate"><span class="pre">y[&quot;x&quot;]</span></code>), or by
 index, where <code class="docutils literal notranslate"><span class="pre">y[0]</span></code> is the first state you list in <code class="docutils literal notranslate"><span class="pre">states</span></code>. You can
 read a parameter by attribute (<code class="docutils literal notranslate"><span class="pre">p.a</span></code>) or by name (<code class="docutils literal notranslate"><span class="pre">p[&quot;a&quot;]</span></code>), but not by
-index. The derivatives can be returned as a list or tuple in <code class="docutils literal notranslate"><span class="pre">states</span></code>
+index. You can return the derivatives as a list or tuple in <code class="docutils literal notranslate"><span class="pre">states</span></code>
 order, or as a dict keyed by state name.</p>
 </section>
 <section id="from-equation-strings">
 <h2>From equation strings<a class="headerlink" href="#from-equation-strings" title="Link to this heading"></a></h2>
-<p>If your model already exists as equations on paper, you can hand Cubie the
-equations directly as strings and let it parse them with SymPy. Write each
-derivative as <code class="docutils literal notranslate"><span class="pre">d&lt;name&gt;</span> <span class="pre">=</span> <span class="pre">...</span></code>; cubie reads <code class="docutils literal notranslate"><span class="pre">x</span></code> as a state because
-you wrote a <code class="docutils literal notranslate"><span class="pre">dx</span></code> equation for it:</p>
+<p>If your model already exists as equations on paper, you can hand cubie the
+equations directly as strings. When you write each derivative as
+<code class="docutils literal notranslate"><span class="pre">d&lt;name&gt;</span> <span class="pre">=</span> <span class="pre">...</span></code>, cubie treats <code class="docutils literal notranslate"><span class="pre">x</span></code> as a state because you gave a
+<code class="docutils literal notranslate"><span class="pre">dx</span></code> equation for it:</p>
 <div class="literal-block-wrapper docutils container" id="id2">
 <div class="code-block-caption"><span class="caption-text">Creating a system of ODEs from equation strings.</span><a class="headerlink" href="#id2" title="Link to this code"></a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span>
@@ -358,25 +360,25 @@ you wrote a <code class="docutils literal notranslate"><span class="pre">dx</spa
 </pre></div>
 </div>
 </div>
-<p>In strings, you can also write implicit equations, which you can’t express
-in a Python function. Put an expression on the left-hand side, such as <code class="docutils literal notranslate"><span class="pre">C*dx</span> <span class="pre">=</span> <span class="pre">...</span></code>,
-or write an algebraic constraint as <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">=</span> <span class="pre">...</span></code>. Solve these systems with
-an implicit algorithm.</p>
+<p>In equation strings, you can also write implicit equations, which you
+cannot express in a Python function. You can put an expression on the
+left-hand side, such as <code class="docutils literal notranslate"><span class="pre">C*dx</span> <span class="pre">=</span> <span class="pre">...</span></code>, or write an algebraic constraint
+as <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">=</span> <span class="pre">...</span></code>, and solve the system with an implicit algorithm.</p>
 </section>
 <section id="states-parameters-and-observables">
 <h2>States, parameters, and observables<a class="headerlink" href="#states-parameters-and-observables" title="Link to this heading"></a></h2>
-<p>If you don’t provide <code class="docutils literal notranslate"><span class="pre">parameters</span></code> or <code class="docutils literal notranslate"><span class="pre">states</span></code>, cubie will try its best
-to identify them. In equation strings, it takes any variable with a
+<p>If you omit <code class="docutils literal notranslate"><span class="pre">parameters</span></code> or <code class="docutils literal notranslate"><span class="pre">states</span></code>, cubie infers them from your
+equations. In equation strings, cubie treats any variable with a
 <code class="docutils literal notranslate"><span class="pre">d&lt;name&gt;</span></code> equation as a state, and any other right-hand-side variable as
-a parameter. In a Python function, it takes the states from the keys of a
-returned dict, or names them <code class="docutils literal notranslate"><span class="pre">y0</span></code>, <code class="docutils literal notranslate"><span class="pre">y1</span></code> and so on when you write them
-as <code class="docutils literal notranslate"><span class="pre">y[0]</span></code>, <code class="docutils literal notranslate"><span class="pre">y[1]</span></code>. If you use a parameter in your function, such as
+a parameter. In a Python function, cubie takes the states from the keys of
+a returned dict, or names them <code class="docutils literal notranslate"><span class="pre">y0</span></code>, <code class="docutils literal notranslate"><span class="pre">y1</span></code> and so on when you index
+<code class="docutils literal notranslate"><span class="pre">y[0]</span></code>, <code class="docutils literal notranslate"><span class="pre">y[1]</span></code>. If you use a parameter in your function, such as
 <code class="docutils literal notranslate"><span class="pre">p.a</span></code>, without listing it in <code class="docutils literal notranslate"><span class="pre">parameters</span></code>, cubie adds it as a
-parameter. If you don’t provide default values, either by leaving a
-variable out or by listing names instead of a dict, the defaults will be
-set to 0.</p>
+parameter. Whenever you leave out default values—either by omitting a
+variable or by passing names instead of a dict—cubie defaults those values
+to <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
 <p>You may want to record intermediate values that aren’t states. To do this,
-you can declare them <code class="docutils literal notranslate"><span class="pre">observables</span></code>:</p>
+declare them in <code class="docutils literal notranslate"><span class="pre">observables</span></code>:</p>
 <div class="literal-block-wrapper docutils container" id="id3">
 <div class="code-block-caption"><span class="caption-text">An observable computed on the way to the derivatives.</span><a class="headerlink" href="#id3" title="Link to this code"></a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span>
@@ -398,10 +400,11 @@ you can declare them <code class="docutils literal notranslate"><span class="pre
 </pre></div>
 </div>
 </div>
-<p>cubie still uses an intermediate value that you don’t list in
-<code class="docutils literal notranslate"><span class="pre">observables</span></code>, but it doesn’t save that value’s trajectory. You can do
-the same in equation strings: write <code class="docutils literal notranslate"><span class="pre">predator_death_rate</span> <span class="pre">=</span> <span class="pre">c*y</span></code> as its own
-line and list it in <code class="docutils literal notranslate"><span class="pre">observables</span></code>.</p>
+<p>Cubie still evaluates any intermediate variable you leave out of
+<code class="docutils literal notranslate"><span class="pre">observables</span></code>, but it does not record that variable’s trajectory. You
+can do the same in equation strings by writing
+<code class="docutils literal notranslate"><span class="pre">predator_death_rate</span> <span class="pre">=</span> <span class="pre">c*y</span></code> as its own line and listing it in
+<code class="docutils literal notranslate"><span class="pre">observables</span></code>.</p>
 </section>
 </section>
 

@@ -56,7 +56,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../user_guide/index.html">User Manual</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../user_guide/defining_systems/index.html">Defining systems</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../../user_guide/defining_systems/systems.html">Creating a “System” of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
@@ -120,6 +120,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../odesystems/index.html">ODE systems</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../odesystems/load_cellml_model.html">load_cellml_model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../odesystems/symbolic_ode.html">SymbolicODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../odesystems/base_ode.html">BaseODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../odesystems/ode_data.html">ODEData</a></li>
@@ -127,6 +128,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../odesystems/solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../odesystems/symbolic/odefile.html">ODEFile</a></li>
@@ -304,53 +306,24 @@
 class, implementing <code class="xref py py-meth docutils literal notranslate"><span class="pre">build()</span></code>, and decorating the subclass
 with <code class="xref py py-func docutils literal notranslate"><span class="pre">register_metric()</span></code> so cubie recognises its <code class="docutils literal notranslate"><span class="pre">name</span></code> in
 <code class="docutils literal notranslate"><span class="pre">output_types</span></code>.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">buffer_size</span></span></dt>
-<dd><p>Number of working buffer slots per variable, or a callable
-<code class="docutils literal notranslate"><span class="pre">f(n)</span></code> for a parameterised metric requested as <code class="docutils literal notranslate"><span class="pre">name[n]</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">output_size</span></span></dt>
-<dd><p>Number of output elements per variable, or a callable <code class="docutils literal notranslate"><span class="pre">f(n)</span></code>
-for a parameterised metric requested as <code class="docutils literal notranslate"><span class="pre">name[n]</span></code>.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">name</span></span></dt>
-<dd><p>String identifier used in <code class="docutils literal notranslate"><span class="pre">output_types</span></code> and the registry.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">unit_modification</span></span></dt>
-<dd><p>Unit template for summary legends, using <code class="docutils literal notranslate"><span class="pre">&quot;[unit]&quot;</span></code> as the
-variable-unit placeholder.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">output_names</span></span></dt>
-<dd><p>Column headings for each output element in output order, or
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buffer_size</strong> – Number of working buffer slots per variable, or a callable
+<code class="docutils literal notranslate"><span class="pre">f(n)</span></code> for a parameterised metric requested as <code class="docutils literal notranslate"><span class="pre">name[n]</span></code>.</p></li>
+<li><p><strong>output_size</strong> – Number of output elements per variable, or a callable <code class="docutils literal notranslate"><span class="pre">f(n)</span></code>
+for a parameterised metric requested as <code class="docutils literal notranslate"><span class="pre">name[n]</span></code>.</p></li>
+<li><p><strong>name</strong> – String identifier used in <code class="docutils literal notranslate"><span class="pre">output_types</span></code> and the registry.</p></li>
+<li><p><strong>unit_modification</strong> – Unit template for summary legends, using <code class="docutils literal notranslate"><span class="pre">&quot;[unit]&quot;</span></code> as the
+variable-unit placeholder.</p></li>
+<li><p><strong>output_names</strong> – Column headings for each output element in output order, or
 <code class="docutils literal notranslate"><span class="pre">None</span></code> to use <code class="docutils literal notranslate"><span class="pre">name</span></code> (single output) or numbered headings
-<code class="docutils literal notranslate"><span class="pre">{name}_1</span></code>, <code class="docutils literal notranslate"><span class="pre">{name}_2</span></code>, … (multiple outputs).</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">update_fn</span></span></dt>
-<dd><p>Compiled CUDA device function called at each summary sample.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">save_fn</span></span></dt>
-<dd><p>Compiled CUDA device function called at the end of each window.</p>
-</dd></dl>
-
+<code class="docutils literal notranslate"><span class="pre">{name}_1</span></code>, <code class="docutils literal notranslate"><span class="pre">{name}_2</span></code>, … (multiple outputs).</p></li>
+<li><p><strong>update_fn</strong> – Compiled CUDA device function called at each summary sample.</p></li>
+<li><p><strong>save_fn</strong> – Compiled CUDA device function called at the end of each window.</p></li>
+</ul>
+</dd>
+</dl>
 <p class="rubric">Notes</p>
 <p>Your <code class="xref py py-meth docutils literal notranslate"><span class="pre">build()</span></code> method must return a <code class="xref py py-class docutils literal notranslate"><span class="pre">MetricFuncCache</span></code>
 whose device functions have the signatures

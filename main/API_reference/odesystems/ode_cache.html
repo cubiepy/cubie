@@ -21,7 +21,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Symbolic systems" href="symbolic.html" />
+    <link rel="next" title="Solver helpers" href="solver_helpers.html" />
     <link rel="prev" title="SystemSizes" href="system_sizes.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/version_switcher.js" data-version="main" data-versions="/cubie/versions.json" defer></script>
@@ -56,7 +56,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../user_guide/index.html">User Manual</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../user_guide/defining_systems/index.html">Defining systems</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/systems.html">Creating a “System” of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
@@ -120,6 +120,7 @@
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="index.html">ODE systems</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="load_cellml_model.html">load_cellml_model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="symbolic_ode.html">SymbolicODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="base_ode.html">BaseODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ode_data.html">ODEData</a></li>
@@ -127,6 +128,7 @@
 <li class="toctree-l3"><a class="reference internal" href="layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/odefile.html">ODEFile</a></li>
@@ -296,65 +298,22 @@
 <h1>ODECache<a class="headerlink" href="#odecache" title="Link to this heading"></a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.odesystems.ODECache">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.</span></span><span class="sig-name descname"><span class="pre">ODECache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dxdt_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">observables_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">helpers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">SolverHelperCache</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">operation_counts</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">OperationCounts</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#ODECache"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.ODECache" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.</span></span><span class="sig-name descname"><span class="pre">ODECache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dxdt_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">observables_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">helpers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperCache" title="cubie.odesystems.solver_helpers.SolverHelperCache"><span class="pre">SolverHelperCache</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">operation_counts</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="solver_helpers.html#cubie.odesystems.solver_helpers.OperationCounts" title="cubie.odesystems.solver_helpers.OperationCounts"><span class="pre">OperationCounts</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#ODECache"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.ODECache" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDADispatcherCache</span></code></p>
-<p>Cache the compiled base outputs and helper products of an ODE build.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.ODECache.dxdt">
-<span class="sig-name descname"><span class="pre">dxdt</span></span><a class="headerlink" href="#cubie.odesystems.ODECache.dxdt" title="Link to this definition"></a></dt>
-<dd><p>Compiled right-hand-side device function.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.ODECache.observables">
-<span class="sig-name descname"><span class="pre">observables</span></span><a class="headerlink" href="#cubie.odesystems.ODECache.observables" title="Link to this definition"></a></dt>
-<dd><p>Compiled observables device function.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.ODECache.helpers">
-<span class="sig-name descname"><span class="pre">helpers</span></span><a class="headerlink" href="#cubie.odesystems.ODECache.helpers" title="Link to this definition"></a></dt>
-<dd><p>Memoized solver-helper factories and bound members for this
-build. A true compile-setting change produces a fresh
-<code class="docutils literal notranslate"><span class="pre">ODECache</span></code> and therefore a fresh member map.</p>
+<p>Cache the compiled device functions and helpers of an ODE build.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>cubie.odesystems.solver_helpers.SolverHelperCache</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dxdt_fn</strong> (<em>Callable</em>) – Compiled right-hand-side device function.</p></li>
+<li><p><strong>observables_fn</strong> (<em>Callable</em><em> | </em><em>None</em>) – Compiled observables device function, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>helpers</strong> (<a class="reference internal" href="solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperCache" title="cubie.odesystems.solver_helpers.SolverHelperCache"><em>cubie.odesystems.solver_helpers.SolverHelperCache</em></a>) – Memoized solver-helper factories and compiled helper members
+for this build. When a compile setting changes, cubie builds a
+fresh <a class="reference internal" href="#cubie.odesystems.ODECache" title="cubie.odesystems.ODECache"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODECache</span></code></a> with an empty helper map.</p></li>
+<li><p><strong>operation_counts</strong> (<a class="reference internal" href="solver_helpers.html#cubie.odesystems.solver_helpers.OperationCounts" title="cubie.odesystems.solver_helpers.OperationCounts"><em>cubie.odesystems.solver_helpers.OperationCounts</em></a>) – Binary-operator counts for the compiled <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> and
+observables functions.</p></li>
+</ul>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.ODECache.operation_counts">
-<span class="sig-name descname"><span class="pre">operation_counts</span></span><a class="headerlink" href="#cubie.odesystems.ODECache.operation_counts" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator counts of the <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> and observables sources.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>cubie.odesystems.solver_helpers.OperationCounts</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.ODECache.dxdt_fn">
-<span class="sig-name descname"><span class="pre">dxdt_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.odesystems.ODECache.dxdt_fn" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="id0">
-<span class="sig-name descname"><span class="pre">helpers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">SolverHelperCache</span></span><a class="headerlink" href="#id0" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.odesystems.ODECache.observables_fn">
-<span class="sig-name descname"><span class="pre">observables_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.odesystems.ODECache.observables_fn" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="id1">
-<span class="sig-name descname"><span class="pre">operation_counts</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">OperationCounts</span></span><a class="headerlink" href="#id1" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
 </dd></dl>
 
 </section>
@@ -364,7 +323,7 @@ build. A true compile-setting change produces a fresh
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="system_sizes.html" class="btn btn-neutral float-left" title="SystemSizes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="symbolic.html" class="btn btn-neutral float-right" title="Symbolic systems" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="solver_helpers.html" class="btn btn-neutral float-right" title="Solver helpers" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

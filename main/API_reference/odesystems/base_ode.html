@@ -56,7 +56,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../user_guide/index.html">User Manual</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../user_guide/defining_systems/index.html">Defining systems</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/systems.html">Creating a “System” of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
@@ -120,6 +120,7 @@
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="index.html">ODE systems</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="load_cellml_model.html">load_cellml_model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="symbolic_ode.html">SymbolicODE</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">BaseODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ode_data.html">ODEData</a></li>
@@ -127,6 +128,7 @@
 <li class="toctree-l3"><a class="reference internal" href="layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/odefile.html">ODEFile</a></li>
@@ -298,38 +300,36 @@
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.</span></span><span class="sig-name descname"><span class="pre">BaseODE</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="variables.html#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">specialiser</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CUDAFactory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">operation_ordering</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'liveness_auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#BaseODE"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.BaseODE" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code></p>
-<p>Abstract base for CUDA-backed ordinary differential equation systems.</p>
-<p>Subclasses override <a class="reference internal" href="#cubie.odesystems.BaseODE.build" title="cubie.odesystems.BaseODE.build"><code class="xref py py-meth docutils literal notranslate"><span class="pre">build()</span></code></a> to compile a CUDA device function that
-advances the system state and, optionally, provide analytic helpers via
-<a class="reference internal" href="#cubie.odesystems.BaseODE.get_solver_helper" title="cubie.odesystems.BaseODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a>. The base class handles value management,
-precision selection, and caching through <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code>.</p>
+<p>Base class behind <a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a>.</p>
+<p>Create ODE and DAE systems with
+<a class="reference internal" href="create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a> or
+<a class="reference internal" href="load_cellml_model.html#cubie.odesystems.load_cellml_model" title="cubie.odesystems.load_cellml_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_cellml_model()</span></code></a> rather than
+instantiating <a class="reference internal" href="#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a> directly. Through <a class="reference internal" href="#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a>,
+cubie manages declared parameter and initial-value defaults, swept
+and fixed parameters, compile settings and the <a class="reference internal" href="ode_cache.html#cubie.odesystems.ODECache" title="cubie.odesystems.ODECache"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODECache</span></code></a>
+build cache.</p>
 <p class="rubric">Notes</p>
-<p>Only functions cached during <a class="reference internal" href="#cubie.odesystems.BaseODE.build" title="cubie.odesystems.BaseODE.build"><code class="xref py py-meth docutils literal notranslate"><span class="pre">build()</span></code></a> (typically <code class="docutils literal notranslate"><span class="pre">dxdt</span></code>) are
-available on this base class. Solver helper functions such as the linear
-operator or preconditioner are generated only by subclasses like
-<a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">BaseODE</span></code> keeps parameter defaults and initial values outside its
-compile settings, so it rebuilds only when a new default changes a
-value compiled into the code.</p>
+<p>Cubie keeps declared parameter defaults and default initial values
+outside the compile settings, so changing an initial value does not
+trigger a rebuild.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="variables.html#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">specialiser</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CUDAFactory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">operation_ordering</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'liveness_auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#BaseODE.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.BaseODE.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize the ODE system.</p>
+<dd><p>Initialise the ODE system.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> – Precision factory used for calculations.</p></li>
-<li><p><strong>parameters</strong> – The parameters with their defaults.</p></li>
-<li><p><strong>specialiser</strong> – Child factory holding the <code class="docutils literal notranslate"><span class="pre">compiled_parameters</span></code> setting,
-every parameter swept or fixed at a value, and building the
-<code class="docutils literal notranslate"><span class="pre">layout</span></code>, <code class="docutils literal notranslate"><span class="pre">mass</span></code> and equations of the system assembled
-for them.</p></li>
-<li><p><strong>initial_values</strong> – Default initial values by state name. States left out start
-from <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
-<li><p><strong>operation_ordering</strong> – Generated-operation ordering policy:
-<code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;kahn&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code>, or
-<code class="docutils literal notranslate"><span class="pre">&quot;dfs&quot;</span></code>. Defaults to <code class="docutils literal notranslate"><span class="pre">CUBIE_OPERATION_ORDERING</span></code>
-(<code class="docutils literal notranslate"><span class="pre">liveness_auto</span></code> when unset).</p></li>
+<li><p><strong>precision</strong> – NumPy floating-point data type used for compiled device
+functions.</p></li>
+<li><p><strong>parameters</strong> – Declared parameters with their default values.</p></li>
+<li><p><strong>specialiser</strong> – Child factory in which cubie stores <code class="docutils literal notranslate"><span class="pre">compiled_parameters</span></code>
+and builds the system’s <code class="docutils literal notranslate"><span class="pre">layout</span></code>, <code class="docutils literal notranslate"><span class="pre">mass</span></code> and equations.</p></li>
+<li><p><strong>initial_values</strong> – Default initial values keyed by state name. Any state left
+out starts from <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
+<li><p><strong>operation_ordering</strong> – Ordering policy for generated operations:
+<code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;kahn&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;dfs&quot;</span></code>.
+Defaults to <code class="docutils literal notranslate"><span class="pre">CUBIE_OPERATION_ORDERING</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code> when unset).</p></li>
 <li><p><strong>name</strong> – Printable identifier for the system. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>
@@ -359,11 +359,12 @@ from <code class="docutils literal notranslate"><span class="pre">0.0</span></co
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.build">
 <span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="ode_cache.html#cubie.odesystems.ODECache" title="cubie.odesystems.baseODE.ODECache"><span class="pre">ODECache</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#BaseODE.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.BaseODE.build" title="Link to this definition"></a></dt>
-<dd><p>Compile the <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> system as a CUDA device function.</p>
+<dd><p>Compile the system’s <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> and observables functions.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Cache containing the built <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> function. Subclasses may add
-further solver helpers to this cache as needed.</p>
+<dd class="field-odd"><p>Cache holding the compiled <code class="docutils literal notranslate"><span class="pre">dxdt_fn</span></code> and
+<code class="docutils literal notranslate"><span class="pre">observables_fn</span></code> device functions, operation counts and
+an empty <code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperCache</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="ode_cache.html#cubie.odesystems.ODECache" title="cubie.odesystems.ODECache">ODECache</a></p>
@@ -374,56 +375,60 @@ further solver helpers to this cache as needed.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.compiled_parameters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">compiled_parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.ParameterSet" title="cubie.odesystems.variables.ParameterSet"><span class="pre">ParameterSet</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.compiled_parameters" title="Link to this definition"></a></dt>
-<dd><p>The parameter set of the currently compiled system.</p>
+<dd><p>Return the <code class="xref py py-class docutils literal notranslate"><span class="pre">ParameterSet</span></code> of the current build.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.copy">
 <span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.BaseODE" title="cubie.odesystems.baseODE.BaseODE"><span class="pre">BaseODE</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#BaseODE.copy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.BaseODE.copy" title="Link to this definition"></a></dt>
-<dd><p>Return an independent system with these values and no build.</p>
+<dd><p>Return an independent deep copy without the build cache.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.driver_derivatives">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">driver_derivatives</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.BaseODE.driver_derivatives" title="Link to this definition"></a></dt>
-<dd><p>The driver index and order of each driver derivative read.</p>
-<p>The derivatives follow the drivers in the drivers buffer, in
-this order.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">(driver_index,</span> <span class="pre">order)</span></code> driver-derivative pairs.</p>
+<p>Cubie places these derivatives after the driver values in the
+drivers buffer, in this order.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.dxdt_fn">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dxdt_fn</span></span><a class="headerlink" href="#cubie.odesystems.BaseODE.dxdt_fn" title="Link to this definition"></a></dt>
-<dd><p>Compiled <code class="docutils literal notranslate"><span class="pre">dxdt(state,</span> <span class="pre">parameters,</span> <span class="pre">drivers,</span> <span class="pre">observables,</span> <span class="pre">out,</span> <span class="pre">t)</span></code>
-device function.</p>
+<dd><p>Return the compiled right-hand-side device function.</p>
+<p>Signature: <code class="docutils literal notranslate"><span class="pre">dxdt(state,</span> <span class="pre">parameters,</span> <span class="pre">drivers,</span> <span class="pre">observables,</span> <span class="pre">out,</span>
+<span class="pre">t)</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.fixed_parameter_values">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fixed_parameter_values</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.BaseODE.fixed_parameter_values" title="Link to this definition"></a></dt>
-<dd><p>Values compiled into the code, keyed by parameter name.</p>
+<dd><p>Return fixed parameter values compiled into the GPU code.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.get_solver_helper">
-<span class="sig-name descname"><span class="pre">get_solver_helper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">role</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">request_kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">HelperResult</span></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#BaseODE.get_solver_helper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.BaseODE.get_solver_helper" title="Link to this definition"></a></dt>
-<dd><p>Return the bound helper member for one role and variant.</p>
-<p>Mass-consuming helpers read the system’s own <a class="reference internal" href="#cubie.odesystems.BaseODE.mass" title="cubie.odesystems.BaseODE.mass"><code class="xref py py-attr docutils literal notranslate"><span class="pre">mass</span></code></a>.</p>
+<span class="sig-name descname"><span class="pre">get_solver_helper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">role</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">request_kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="solver_helpers.html#cubie.odesystems.solver_helpers.HelperResult" title="cubie.odesystems.solver_helpers.HelperResult"><span class="pre">HelperResult</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#BaseODE.get_solver_helper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.BaseODE.get_solver_helper" title="Link to this definition"></a></dt>
+<dd><p>Return the compiled solver helper for a role and variant.</p>
+<p>For helpers that depend on the mass matrix, cubie uses the
+system’s <a class="reference internal" href="#cubie.odesystems.BaseODE.mass" title="cubie.odesystems.BaseODE.mass"><code class="xref py py-attr docutils literal notranslate"><span class="pre">mass</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>role</strong> – Registered role name or preconditioner type name.</p></li>
-<li><p><strong>**request_kwargs</strong> – Remaining <code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRequest</span></code> fields.</p></li>
+<li><p><strong>**request_kwargs</strong> – Additional <code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRequest</span></code> keyword arguments.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The bound device callable and its typed metadata.</p>
+<dd class="field-even"><p>Compiled device function and its metadata.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>HelperResult</p>
+<dd class="field-odd"><p><a class="reference internal" href="solver_helpers.html#cubie.odesystems.solver_helpers.HelperResult" title="cubie.odesystems.solver_helpers.HelperResult">HelperResult</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#NotImplementedError" title="(in Python v3.15)"><strong>NotImplementedError</strong></a> – Always; only <a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> generates helpers.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#NotImplementedError" title="(in Python v3.15)"><strong>NotImplementedError</strong></a> – Always raised on <a class="reference internal" href="#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a>. Use
+    <a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> to obtain compiled
+    solver helpers.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -431,96 +436,100 @@ device function.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.initial_values">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">initial_values</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.initial_values" title="Link to this definition"></a></dt>
-<dd><p>Alias for <a class="reference internal" href="#cubie.odesystems.BaseODE.states" title="cubie.odesystems.BaseODE.states"><code class="xref py py-attr docutils literal notranslate"><span class="pre">states</span></code></a>.</p>
+<dd><p>Return every state with its default initial value.</p>
+<p>Alias for <a class="reference internal" href="#cubie.odesystems.BaseODE.states" title="cubie.odesystems.BaseODE.states"><code class="xref py py-attr docutils literal notranslate"><span class="pre">states</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.layout">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">layout</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="layout.html#cubie.odesystems.layout.SystemLayout" title="cubie.odesystems.layout.SystemLayout"><span class="pre">SystemLayout</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.layout" title="Link to this definition"></a></dt>
-<dd><p>The variables in each device buffer, in buffer order.</p>
+<dd><p>Return the <code class="xref py py-class docutils literal notranslate"><span class="pre">SystemLayout</span></code> for each solver buffer.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.mass">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">mass</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.mass" title="Link to this definition"></a></dt>
-<dd><p>Return the system’s mass matrix.</p>
-<p><code class="docutils literal notranslate"><span class="pre">None</span></code> implies identity, otherwise a diagonal 0/1 matrix
-produced in structural simplification.</p>
+<dd><p>Return the system’s mass matrix, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for identity.</p>
+<p>For a DAE, cubie produces a diagonal 0/1 mass matrix during
+structural simplification.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.mass_diagonal_flags">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">mass_diagonal_flags</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.mass_diagonal_flags" title="Link to this definition"></a></dt>
-<dd><p>Return per-state mass flags, <code class="docutils literal notranslate"><span class="pre">True</span></code> for a differential row.</p>
+<dd><p>Return per-state flags for the mass matrix.</p>
+<p>Each entry is <code class="docutils literal notranslate"><span class="pre">True</span></code> for a differential state and <code class="docutils literal notranslate"><span class="pre">False</span></code>
+for an algebraic state.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.num_drivers">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_drivers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.num_drivers" title="Link to this definition"></a></dt>
-<dd><p>Length of the drivers buffer the device functions read.</p>
+<dd><p>Return drivers-buffer length (drivers plus derivatives).</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.num_observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.num_observables" title="Link to this definition"></a></dt>
-<dd><p>Number of observable variables.</p>
+<dd><p>Return the number of observable variables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.num_parameters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.num_parameters" title="Link to this definition"></a></dt>
-<dd><p>Number of parameters.</p>
+<dd><p>Return the total number of declared parameters.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.num_states">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_states</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.num_states" title="Link to this definition"></a></dt>
-<dd><p>Number of state variables.</p>
+<dd><p>Return the number of state variables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.VariableSet" title="cubie.odesystems.variables.VariableSet"><span class="pre">VariableSet</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.observables" title="Link to this definition"></a></dt>
-<dd><p>The system’s observables.</p>
+<dd><p>Return the <code class="xref py py-class docutils literal notranslate"><span class="pre">VariableSet</span></code> of declared observables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.observables_fn">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">observables_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.observables_fn" title="Link to this definition"></a></dt>
-<dd><p>Compiled <code class="docutils literal notranslate"><span class="pre">get_observables(state,</span> <span class="pre">parameters,</span> <span class="pre">drivers,</span> <span class="pre">observables,</span>
-<span class="pre">t)</span></code> device function.</p>
+<dd><p>Return the compiled observables device function.</p>
+<p>Signature: <code class="docutils literal notranslate"><span class="pre">get_observables(state,</span> <span class="pre">parameters,</span> <span class="pre">drivers,</span>
+<span class="pre">observables,</span> <span class="pre">t)</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.operation_count">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">operation_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.operation_count" title="Link to this definition"></a></dt>
-<dd><p>Binary-operator count of the <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> and observables sources.</p>
+<dd><p>Return binary-operator count of <code class="docutils literal notranslate"><span class="pre">dxdt</span></code> and observables.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.operation_ordering">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">operation_ordering</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.operation_ordering" title="Link to this definition"></a></dt>
-<dd><p>Return the generated-operation ordering policy.</p>
+<dd><p>Return the operation-ordering policy for generated code.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.parameters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.parameters" title="Link to this definition"></a></dt>
-<dd><p>Every parameter with its default value.</p>
+<dd><p>Return every declared parameter with its default value.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.set_default_parameters">
 <span class="sig-name descname"><span class="pre">set_default_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#BaseODE.set_default_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.BaseODE.set_default_parameters" title="Link to this definition"></a></dt>
-<dd><p>Set parameter defaults.</p>
-<p>This method fixes every parameter that is not swept at its new
-default value.</p>
+<dd><p>Replace default parameter values and re-fix non-swept ones.</p>
+<p>Every parameter that is not currently swept is compiled at its
+updated default value.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>values</strong> – Parameter names mapped to new default values.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If a name is not a parameter of the system.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If any name is not a parameter of the system.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -542,20 +551,20 @@ default value.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.set_swept_parameters">
 <span class="sig-name descname"><span class="pre">set_swept_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fixed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/baseODE.html#BaseODE.set_swept_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.BaseODE.set_swept_parameters" title="Link to this definition"></a></dt>
-<dd><p>Set the swept parameters to <code class="docutils literal notranslate"><span class="pre">names</span></code>.</p>
+<dd><p>Choose which parameters vary across runs and fix the rest.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>names</strong> – Names of the parameters to sweep, in any order.</p></li>
-<li><p><strong>fixed</strong> – Fixed values for a subset of the other parameters. This
-method fixes every parameter neither swept nor named here
-at its default value.</p></li>
+<li><p><strong>names</strong> – Names of the parameters to sweep across runs, in any order.</p></li>
+<li><p><strong>fixed</strong> – Fixed values for non-swept parameters that differ from
+their defaults. Any parameter neither in <code class="docutils literal notranslate"><span class="pre">names</span></code> nor in
+<code class="docutils literal notranslate"><span class="pre">fixed</span></code> stays fixed at its default value.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If a name is not a parameter of the system.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a swept name repeats or also has a fixed value.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If any name is not a parameter of the system.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a swept name repeats or also appears in <code class="docutils literal notranslate"><span class="pre">fixed</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -564,32 +573,32 @@ at its default value.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.sizes">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sizes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="system_sizes.html#cubie.odesystems.SystemSizes" title="cubie.odesystems.ODEData.SystemSizes"><span class="pre">SystemSizes</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.sizes" title="Link to this definition"></a></dt>
-<dd><p>System component sizes cached for solvers.</p>
+<dd><p>Return the <a class="reference internal" href="system_sizes.html#cubie.odesystems.SystemSizes" title="cubie.odesystems.SystemSizes"><code class="xref py py-class docutils literal notranslate"><span class="pre">SystemSizes</span></code></a> counts for this build.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.specialiser">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">specialiser</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">CUDAFactory</span></span><a class="headerlink" href="#cubie.odesystems.BaseODE.specialiser" title="Link to this definition"></a></dt>
-<dd><p>The child factory that assembles the compiled parameters.</p>
+<dd><p>Return the child specialiser factory for this system.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.states">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">states</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.states" title="Link to this definition"></a></dt>
-<dd><p>Every state with its default initial value, or <code class="docutils literal notranslate"><span class="pre">0.0</span></code> for a
-state given none.</p>
+<dd><p>Return every state with its default initial value.</p>
+<p>States without an explicit initial value default to <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.swept_parameters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">swept_parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.BaseODE.swept_parameters" title="Link to this definition"></a></dt>
-<dd><p>Names of the parameters array’s rows, in order.</p>
+<dd><p>Return swept parameter names in parameter-array row order.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.BaseODE.swept_set">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">swept_set</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="variables.html#cubie.odesystems.variables.ValuedSet" title="cubie.odesystems.variables.ValuedSet"><span class="pre">ValuedSet</span></a></span><a class="headerlink" href="#cubie.odesystems.BaseODE.swept_set" title="Link to this definition"></a></dt>
-<dd><p>The swept parameters with their default values, in row order.</p>
+<dd><p>Return swept parameters and their defaults in row order.</p>
 </dd></dl>
 
 </dd></dl>

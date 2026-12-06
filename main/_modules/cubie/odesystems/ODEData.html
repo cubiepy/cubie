@@ -53,7 +53,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../user_guide/index.html">User Manual</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../user_guide/defining_systems/index.html">Defining systems</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a “System” of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
@@ -117,6 +117,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/odesystems/index.html">ODE systems</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/load_cellml_model.html">load_cellml_model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic_ode.html">SymbolicODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/base_ode.html">BaseODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_data.html">ODEData</a></li>
@@ -124,6 +125,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
@@ -288,24 +290,25 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.odesystems.ODEData</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Containers describing ODE system metadata used by factories.</span>
+<span></span><span class="sd">"""Containers for ODE system sizes and compile-time settings.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`SystemSizes`</span>
-<span class="sd">    Frozen counts for each component category in an ODE system.</span>
+<span class="sd">    Frozen counts for each variable category in an ODE system.</span>
 
+<span class="sd">    &gt;&gt;&gt; from cubie.odesystems import SystemSizes</span>
 <span class="sd">    &gt;&gt;&gt; sizes = SystemSizes(states=4, observables=2, swept_parameters=3,</span>
 <span class="sd">    ...                     drivers=1, driver_derivatives=0)</span>
 <span class="sd">    &gt;&gt;&gt; sizes.states</span>
 <span class="sd">    4</span>
 
 <span class="sd">:class:`ODEData`</span>
-<span class="sd">    Compile settings of a :class:`~cubie.odesystems.baseODE.BaseODE`:</span>
-<span class="sd">    the precision, the operation ordering and the hash of the generated</span>
-<span class="sd">    source.</span>
+<span class="sd">    Compile settings for a :class:`~cubie.odesystems.baseODE.BaseODE`:</span>
+<span class="sd">    precision, operation ordering and the hash of the generated source.</span>
 
 <span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.odesystems import ODEData</span>
 <span class="sd">    &gt;&gt;&gt; data = ODEData(precision=float32, operation_ordering="kahn")</span>
 <span class="sd">    &gt;&gt;&gt; data.operation_ordering</span>
 <span class="sd">    'kahn'</span>
@@ -315,7 +318,8 @@
 <span class="sd">:class:`~cubie.CUDAFactory.CUDAFactoryConfig`</span>
 <span class="sd">    Parent class providing precision and hashing.</span>
 <span class="sd">:class:`~cubie.odesystems.baseODE.BaseODE`</span>
-<span class="sd">    Abstract ODE factory that owns an ``ODEData`` as compile settings.</span>
+<span class="sd">    Base class behind :class:`~cubie.odesystems.SymbolicODE`, owning</span>
+<span class="sd">    an :class:`ODEData` as its compile settings.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">attrs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Factory</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">frozen</span>
@@ -337,7 +341,7 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/system_sizes.html#cubie.odesystems.SystemSizes">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SystemSizes</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Store counts for each component category in an ODE system.</span>
+<span class="w">    </span><span class="sd">"""Store counts for each variable category in an ODE system.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -348,15 +352,16 @@
 <span class="sd">    swept_parameters</span>
 <span class="sd">        Number of swept parameters.</span>
 <span class="sd">    drivers</span>
-<span class="sd">        Drivers-buffer length: drivers plus driver derivatives read.</span>
+<span class="sd">        Total length of the drivers buffer, including both drivers and</span>
+<span class="sd">        driver derivatives.</span>
 <span class="sd">    driver_derivatives</span>
-<span class="sd">        Number of driver derivatives the equations read; they sit in</span>
-<span class="sd">        the drivers buffer after the drivers.</span>
+<span class="sd">        Number of driver derivatives the system uses. Cubie places</span>
+<span class="sd">        these derivatives after the driver values in the drivers buffer.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    This data class is passed to CUDA kernels so they can size device buffers</span>
-<span class="sd">    and shared-memory structures correctly.</span>
+<span class="sd">    Cubie passes these counts to CUDA kernels to size device buffers</span>
+<span class="sd">    and shared-memory allocations.</span>
 <span class="sd">    """</span>
 
     <span class="n">states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">attrsval_instance_of</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
@@ -369,7 +374,18 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/system_sizes.html#cubie.odesystems.SystemSizes.of_layout">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">of_layout</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">layout</span><span class="p">:</span> <span class="n">SystemLayout</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SystemSizes"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the sizes of every buffer in ``layout``."""</span>
+<span class="w">        </span><span class="sd">"""Build a :class:`SystemSizes` from ``layout``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        layout</span>
+<span class="sd">            Variable layout of a compiled system.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SystemSizes</span>
+<span class="sd">            Variable counts matching every buffer in ``layout``.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
             <span class="n">states</span><span class="o">=</span><span class="n">layout</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">n</span><span class="p">,</span>
             <span class="n">observables</span><span class="o">=</span><span class="n">layout</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">n</span><span class="p">,</span>
@@ -385,19 +401,19 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/ode_data.html#cubie.odesystems.ODEData">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ODEData</span><span class="p">(</span><span class="n">CUDAFactoryConfig</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Compile settings of an ODE system.</span>
+<span class="w">    </span><span class="sd">"""Compile settings for an ODE system.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    precision</span>
-<span class="sd">        NumPy floating-point data type of the generated device functions.</span>
+<span class="sd">        NumPy floating-point data type for generated device functions.</span>
 <span class="sd">    operation_ordering</span>
-<span class="sd">        Ordering policy for the generated operations: ``"kahn"``,</span>
+<span class="sd">        Ordering policy for generated operations: ``"kahn"``,</span>
 <span class="sd">        ``"greedy"``, ``"dfs"`` or ``"liveness_auto"``.</span>
 <span class="sd">    fn_hash</span>
-<span class="sd">        Hash of the values written into the generated source.</span>
-<span class="sd">        ``BaseODE`` reads it from the specialiser on each update, so a</span>
-<span class="sd">        new specialisation changes these settings.</span>
+<span class="sd">        Digest of the values compiled into the generated source. Cubie</span>
+<span class="sd">        updates this digest from the specialiser whenever the compiled</span>
+<span class="sd">        parameter set changes.</span>
 <span class="sd">    """</span>
 
     <span class="n">operation_ordering</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>

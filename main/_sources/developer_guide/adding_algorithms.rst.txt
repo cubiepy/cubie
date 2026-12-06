@@ -90,4 +90,7 @@ variant keyword arguments:
    get_fn = self.compile_settings.get_solver_helper_fn
    result = get_fn("linear_operator", jacobian_at="step")
 
-Request a preconditioner using ``self.compile_settings.preconditioner_type``.
+Request a preconditioner using
+``self.compile_settings.preconditioner_type``. See
+:doc:`/API_reference/odesystems/solver_helpers` for the request fields
+and :class:`~cubie.odesystems.solver_helpers.HelperResult` metadata.

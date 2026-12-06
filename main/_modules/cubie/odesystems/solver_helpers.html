@@ -1,0 +1,920 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cubie.odesystems.solver_helpers &mdash; cubie</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=19f373f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.svg"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=587b3f23"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+<meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
+<script src="/cubie/version_switcher.js" data-version="main" data-versions="/cubie/versions.json" defer></script>
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #141821" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started/index.html">Getting Started with Cubie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../getting_started/coming_from_scipy.html">Coming from SciPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../getting_started/coming_from_matlab.html">Coming from MATLAB</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../user_guide/index.html">User Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../user_guide/defining_systems/index.html">Defining systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user_guide/using_the_solver/index.html">Using the solver</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/using_the_solver/solving.html">Solving ODEs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/using_the_solver/inputs.html">Batch Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/using_the_solver/results.html">Working with Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/using_the_solver/timing.html">Timing Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/using_the_solver/configuration.html">Solver Options</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user_guide/algorithms_and_tuning/index.html">Algorithms and tuning</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/algorithms_and_tuning/choosing_algorithms.html">Choosing an Algorithm</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../user_guide/advanced/index.html">Advanced</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/advanced/memory.html">GPU Memory Management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/advanced/caching.html">Caching and Recompilation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../developer_guide/index.html">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../developer_guide/architecture.html">Architecture Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../developer_guide/adding_algorithms.html">Adding Algorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../developer_guide/codegen.html">Code Generation Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../developer_guide/buffer_registry.html">Buffer Registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../developer_guide/adding_metrics.html">Adding Summary Metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../developer_guide/testing.html">Testing Guide</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../API_reference/index.html">Reference Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/batchsolving/index.html">Batch solving</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solver.html">Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/calibration.html">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/batchsolving/arrays.html">Arrays</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/batchsolving/array_container.html">ArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/batchsolving/base_array_manager.html">BaseArrayManager</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/batchsolving/managed_array.html">ManagedArray</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/batchsolving/input_array_container.html">InputArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/batchsolving/input_arrays.html">InputArrays</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/batchsolving/output_array_container.html">OutputArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/batchsolving/active_outputs.html">ActiveOutputs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/batchsolving/output_arrays.html">OutputArrays</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/odesystems/index.html">ODE systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/load_cellml_model.html">load_cellml_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic_ode.html">SymbolicODE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/base_ode.html">BaseODE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_data.html">ODEData</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/variables.html">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/layout.html">SystemLayout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/integrators/index.html">Integrators</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/crank_nicolson_step.html">CrankNicolsonStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/generic_erk_step.html">ERKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/generic_erk_tableaus.html">ERK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/generic_dirk_step.html">DIRKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/generic_dirk_tableaus.html">DIRK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/generic_firk_step.html">FIRKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/generic_firk_tableaus.html">FIRK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/loops.html">Loops</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/loops/ivp_loop.html">IVPLoop</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/loops/ode_loop_config.html">ODELoopConfig</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/integrators/step_control.html">Step control</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/get_controller.html">get_controller</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/controller_cache.html">ControllerCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/fixed_step_controller.html">FixedStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/adaptive_pi_controller.html">AdaptivePIController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/adaptive_pid_controller.html">AdaptivePIDController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/gustafsson_controller.html">GustafssonController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/i_step_control_config.html">IStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/integrators/step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/outputhandling/index.html">Output handling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/memory.html">Memory</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/default_memmgr.html">default_memmgr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/memory_manager.html">MemoryManager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/pre_parse_editor.html">PreParseEditor</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../../index.html"><img src="../../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">cubie.odesystems.solver_helpers</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for cubie.odesystems.solver_helpers</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Solver-helper roles, requests, results and cache containers.</span>
+
+<span class="sd">When an integrator needs a compiled solver helper, cubie describes the</span>
+<span class="sd">lookup in a :class:`SolverHelperRequest` naming the *role* and the</span>
+<span class="sd">``jacobian_at``, ``prefactored`` and ``stacked`` axes that select a</span>
+<span class="sd">:class:`HelperVariant`. Looking up a helper never mutates the ODE</span>
+<span class="sd">system's configuration.</span>
+
+<span class="sd">When you define a :class:`SolverHelperRole` subclass, cubie registers</span>
+<span class="sd">it automatically in :data:`ROLE_REGISTRY` (and in</span>
+<span class="sd">:data:`PRECONDITIONER_ROLES` when you set</span>
+<span class="sd">``preconditioner_type_name``). Cubie derives valid variants from the</span>
+<span class="sd">role's declared capabilities via :meth:`SolverHelperRole.legal_variants`</span>
+<span class="sd">and normalises ``jacobian_at="step"`` to ``"stage"`` for roles that do</span>
+<span class="sd">not evaluate a Jacobian. Concrete roles and code generation live in</span>
+<span class="sd">:mod:`cubie.odesystems.symbolic.helper_registry`. Cubie keeps this</span>
+<span class="sd">module independent of the symbolic pipeline.</span>
+
+<span class="sd">Published Classes</span>
+<span class="sd">-----------------</span>
+<span class="sd">:class:`HelperVariant`</span>
+<span class="sd">    Enumeration of valid helper variants.</span>
+<span class="sd">:class:`SolverHelperRole`</span>
+<span class="sd">    Declarative base class for helper roles.</span>
+<span class="sd">:class:`SolverHelperRequest`</span>
+<span class="sd">    Immutable description of one helper lookup.</span>
+<span class="sd">:class:`HelperResult`</span>
+<span class="sd">    Compiled helper device function and its metadata.</span>
+<span class="sd">:class:`OperationCounts`</span>
+<span class="sd">    Binary-operator counts of compiled device functions by role.</span>
+<span class="sd">:class:`SolverHelperCache`</span>
+<span class="sd">    Memoized generated factories and compiled helpers for one ODE</span>
+<span class="sd">    build.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">textwrap</span><span class="w"> </span><span class="kn">import</span> <span class="n">dedent</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Any</span><span class="p">,</span>
+    <span class="n">Callable</span><span class="p">,</span>
+    <span class="n">FrozenSet</span><span class="p">,</span>
+    <span class="n">Iterable</span><span class="p">,</span>
+    <span class="n">Optional</span><span class="p">,</span>
+    <span class="n">Tuple</span><span class="p">,</span>
+    <span class="n">Type</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">attrs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Factory</span><span class="p">,</span> <span class="n">define</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">frozen</span><span class="p">,</span> <span class="n">validators</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">inrangetype_validator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.CUDAFactory</span><span class="w"> </span><span class="kn">import</span> <span class="n">_CubieConfigBase</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.backend.intrinsics</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnrollFlag</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.CUDAFactory</span><span class="w"> </span><span class="kn">import</span> <span class="n">unroll_flag_converter</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"HelperVariant"</span><span class="p">,</span>
+    <span class="s2">"SolverHelperRole"</span><span class="p">,</span>
+    <span class="s2">"ROLE_REGISTRY"</span><span class="p">,</span>
+    <span class="s2">"PRECONDITIONER_ROLES"</span><span class="p">,</span>
+    <span class="s2">"SCALAR_FACTORY_ARGS"</span><span class="p">,</span>
+    <span class="s2">"ORDERED_FACTORY_ARGS"</span><span class="p">,</span>
+    <span class="s2">"SolverHelperRequest"</span><span class="p">,</span>
+    <span class="s2">"HelperResult"</span><span class="p">,</span>
+    <span class="s2">"OperationCounts"</span><span class="p">,</span>
+    <span class="s2">"device_function_operation_count"</span><span class="p">,</span>
+    <span class="s2">"SolverHelperCache"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="n">SCALAR_FACTORY_ARGS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"precision"</span><span class="p">,</span> <span class="s2">"lineinfo"</span><span class="p">)</span>
+<span class="sd">"""Factory argument names for helpers with no extra arguments."""</span>
+
+<span class="n">ORDERED_FACTORY_ARGS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"precision"</span><span class="p">,</span>
+    <span class="s2">"order"</span><span class="p">,</span>
+    <span class="s2">"lineinfo"</span><span class="p">,</span>
+    <span class="s2">"unroll_solver_element"</span><span class="p">,</span>
+    <span class="s2">"unroll_other_small"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="sd">"""Factory argument names for preconditioners with a series order."""</span>
+
+
+<div class="viewcode-block" id="HelperVariant">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.HelperVariant">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">HelperVariant</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Enumerate valid ``(jacobian_at, prefactored, stacked)`` modes."""</span>
+
+    <span class="n">PLAIN</span> <span class="o">=</span> <span class="s2">"plain"</span>
+    <span class="n">CACHED</span> <span class="o">=</span> <span class="s2">"cached"</span>
+    <span class="n">AT_STATE</span> <span class="o">=</span> <span class="s2">"at_state"</span>
+    <span class="n">STACKED_STAGES</span> <span class="o">=</span> <span class="s2">"stacked_stages"</span>
+    <span class="n">CACHED_STACKED</span> <span class="o">=</span> <span class="s2">"cached_stacked"</span>
+    <span class="n">PREFACTORED</span> <span class="o">=</span> <span class="s2">"prefactored"</span>
+    <span class="n">PREFACTORED_STACKED</span> <span class="o">=</span> <span class="s2">"prefactored_stacked"</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cached</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` for the single-stage cached variant."""</span>
+        <span class="k">return</span> <span class="bp">self</span> <span class="ow">is</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stacked_stages</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` for the uncached stacked-stages variant."""</span>
+        <span class="k">return</span> <span class="bp">self</span> <span class="ow">is</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">STACKED_STAGES</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">uses_cached_aux</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the helper reads cached auxiliaries."""</span>
+        <span class="k">return</span> <span class="bp">self</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED</span><span class="p">,</span>
+            <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED_STACKED</span><span class="p">,</span>
+            <span class="n">HelperVariant</span><span class="o">.</span><span class="n">PREFACTORED</span><span class="p">,</span>
+            <span class="n">HelperVariant</span><span class="o">.</span><span class="n">PREFACTORED_STACKED</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">takes_stage_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when the variant needs tableau stage data."""</span>
+        <span class="k">return</span> <span class="bp">self</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="n">HelperVariant</span><span class="o">.</span><span class="n">STACKED_STAGES</span><span class="p">,</span>
+            <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED_STACKED</span><span class="p">,</span>
+            <span class="n">HelperVariant</span><span class="o">.</span><span class="n">PREFACTORED</span><span class="p">,</span>
+            <span class="n">HelperVariant</span><span class="o">.</span><span class="n">PREFACTORED_STACKED</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">ROLE_REGISTRY</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="sd">"""Registered helper roles keyed by :attr:`SolverHelperRole.name`."""</span>
+
+<span class="n">PRECONDITIONER_ROLES</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="sd">"""Preconditioner roles keyed by their ``preconditioner_type`` name."""</span>
+
+
+<div class="viewcode-block" id="SolverHelperRole">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SolverHelperRole</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Declarative base class for solver-helper roles.</span>
+
+<span class="sd">    Subclasses declare capabilities as class attributes and register</span>
+<span class="sd">    themselves automatically in :data:`ROLE_REGISTRY` when defined.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Subclasses set the following class attributes:</span>
+
+<span class="sd">    - ``name``: role identifier used in hashing and factory names.</span>
+<span class="sd">    - ``jacobian_carrying``: whether the helper evaluates the Jacobian.</span>
+<span class="sd">    - ``stacked_capable``: whether a flattened all-stages variant</span>
+<span class="sd">      exists.</span>
+<span class="sd">    - ``prefactor_capable``: whether a step-start prefactored variant</span>
+<span class="sd">      exists.</span>
+<span class="sd">    - ``is_prepare_helper``: whether this role prepares step-start</span>
+<span class="sd">      auxiliaries rather than receiving a companion prepare helper.</span>
+<span class="sd">    - ``factory_args``: tuple of factory-binding argument names.</span>
+<span class="sd">    - ``folded_args``: request field names baked into generated source</span>
+<span class="sd">      as numeric literals rather than passed at factory binding time.</span>
+<span class="sd">    - ``preconditioner_type_name``: ``preconditioner_type`` name this</span>
+<span class="sd">      role handles, or ``None``.</span>
+<span class="sd">    - ``default_preconditioner_order``: default series order when</span>
+<span class="sd">      ``preconditioner_order`` is omitted.</span>
+<span class="sd">    """</span>
+
+    <span class="n">name</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">jacobian_carrying</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">stacked_capable</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">prefactor_capable</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">is_prepare_helper</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">factory_args</span> <span class="o">=</span> <span class="n">SCALAR_FACTORY_ARGS</span>
+    <span class="n">folded_args</span> <span class="o">=</span> <span class="p">()</span>
+    <span class="n">preconditioner_type_name</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">default_preconditioner_order</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__init_subclass__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__init_subclass__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">ROLE_REGISTRY</span><span class="p">[</span><span class="bp">cls</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span>
+        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">preconditioner_type_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">PRECONDITIONER_ROLES</span><span class="p">[</span><span class="bp">cls</span><span class="o">.</span><span class="n">preconditioner_type_name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span>
+
+<div class="viewcode-block" id="SolverHelperRole.legal_variants">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole.legal_variants">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">legal_variants</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FrozenSet</span><span class="p">[</span><span class="n">HelperVariant</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the valid variants derived from role capabilities."""</span>
+        <span class="n">variants</span> <span class="o">=</span> <span class="p">{</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">PLAIN</span><span class="p">,</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED</span><span class="p">}</span>
+        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">jacobian_carrying</span><span class="p">:</span>
+            <span class="n">variants</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">AT_STATE</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">stacked_capable</span><span class="p">:</span>
+            <span class="n">variants</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">STACKED_STAGES</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">jacobian_carrying</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">cls</span><span class="o">.</span><span class="n">prefactor_capable</span><span class="p">:</span>
+                <span class="n">variants</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED_STACKED</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">prefactor_capable</span><span class="p">:</span>
+            <span class="n">variants</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">PREFACTORED</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">stacked_capable</span><span class="p">:</span>
+                <span class="n">variants</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">PREFACTORED_STACKED</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">variants</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SolverHelperRole.uses_cache_selection">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole.uses_cache_selection">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">uses_cache_selection</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">variant</span><span class="p">:</span> <span class="n">HelperVariant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return whether source generation uses the JVP cache plan."""</span>
+        <span class="k">return</span> <span class="n">variant</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED</span><span class="p">,</span>
+            <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED_STACKED</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SolverHelperRole.prepare_request_kwargs">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole.prepare_request_kwargs">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">prepare_request_kwargs</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return keyword arguments for the companion prepare helper."""</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"prepare_jac"</span><span class="p">,</span> <span class="s2">"jacobian_at"</span><span class="p">:</span> <span class="s2">"step"</span><span class="p">}</span></div>
+
+
+<div class="viewcode-block" id="SolverHelperRole.generate">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole.generate">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">system</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="n">func_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Emit generated factory source for one request.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        system</span>
+<span class="sd">            The symbolic ODE system serving the request.</span>
+<span class="sd">        request</span>
+<span class="sd">            The immutable helper request.</span>
+<span class="sd">        func_name</span>
+<span class="sd">            Name for the generated factory function.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            Generated factory source.</span>
+<span class="sd">        """</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Role '</span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">' declares no source generator; concrete "</span>
+            <span class="s2">"roles are defined in "</span>
+            <span class="s2">"cubie.odesystems.symbolic.helper_registry."</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SolverHelperRole.validate">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole.validate">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">system</span><span class="p">,</span> <span class="n">request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Reject unsupported requests (no-op by default)."""</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+</div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_role_converter</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Type</span><span class="p">[</span><span class="n">SolverHelperRole</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Resolve a role name or preconditioner type name to its class."""</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">ROLE_REGISTRY</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">ROLE_REGISTRY</span><span class="p">[</span><span class="n">value</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">PRECONDITIONER_ROLES</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">PRECONDITIONER_ROLES</span><span class="p">[</span><span class="n">value</span><span class="p">]</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Unknown solver-helper role '</span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">'. Registered "</span>
+        <span class="sa">f</span><span class="s2">"roles: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">ROLE_REGISTRY</span><span class="p">)</span><span class="si">}</span><span class="s2">; preconditioner types: "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">PRECONDITIONER_ROLES</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+    <span class="p">)</span>
+
+
+<span class="n">_JACOBIAN_AT_VALUES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"state"</span><span class="p">,</span> <span class="s2">"step"</span><span class="p">)</span>
+
+<span class="n">_AXES_TO_VARIANT</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="p">(</span><span class="s2">"stage"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">PLAIN</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"stage"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">STACKED_STAGES</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"state"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">AT_STATE</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">CACHED_STACKED</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">PREFACTORED</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span> <span class="n">HelperVariant</span><span class="o">.</span><span class="n">PREFACTORED_STACKED</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="SolverHelperRequest">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRequest">[docs]</a>
+<span class="nd">@frozen</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SolverHelperRequest</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Immutable description of one solver-helper lookup.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    role</span>
+<span class="sd">        Helper role, given as a registered role name or</span>
+<span class="sd">        ``preconditioner_type`` name.</span>
+<span class="sd">    jacobian_at</span>
+<span class="sd">        Where cubie evaluates the Jacobian: ``"stage"`` evaluates at</span>
+<span class="sd">        ``base_state + a_ij * state``, ``"state"`` evaluates at the</span>
+<span class="sd">        state argument directly, and ``"step"`` evaluates once at the</span>
+<span class="sd">        start of the step and reuses cached auxiliaries. For roles that</span>
+<span class="sd">        do not use a Jacobian, ``"step"`` normalises to ``"stage"``.</span>
+<span class="sd">    prefactored</span>
+<span class="sd">        If ``True``, substitute against step-start LU factors instead</span>
+<span class="sd">        of factorising on each call. Requires ``jacobian_at="step"``.</span>
+<span class="sd">    stacked</span>
+<span class="sd">        If ``True``, generate one flattened ``s * n`` helper across all</span>
+<span class="sd">        stages.</span>
+<span class="sd">    operator_beta</span>
+<span class="sd">        Shift scaling applied to the mass-matrix term when used by the</span>
+<span class="sd">        role.</span>
+<span class="sd">    operator_gamma</span>
+<span class="sd">        Weight applied to the Jacobian term when used by the role.</span>
+<span class="sd">    a_ij</span>
+<span class="sd">        Stage diagonal coefficient baked into the generated source as a</span>
+<span class="sd">        numeric literal, or ``None`` to pass it at runtime. Cleared to</span>
+<span class="sd">        ``None`` unless the role lists ``"a_ij"`` in ``folded_args``</span>
+<span class="sd">        and neither ``stacked`` nor ``prefactored`` is set.</span>
+<span class="sd">    preconditioner_order</span>
+<span class="sd">        Series order for polynomial preconditioners, or ``None`` to use</span>
+<span class="sd">        the role's default order.</span>
+<span class="sd">    stage_coefficients</span>
+<span class="sd">        Tableau stage coupling matrix (tuple of row tuples), required</span>
+<span class="sd">        when ``stacked=True`` or ``prefactored=True``.</span>
+<span class="sd">    stage_nodes</span>
+<span class="sd">        Tableau stage nodes tuple, required when ``stacked=True`` or</span>
+<span class="sd">        ``prefactored=True``.</span>
+<span class="sd">    unroll_solver_element</span>
+<span class="sd">        ``(unroll, count)`` flag for element loops.</span>
+<span class="sd">    unroll_other_small</span>
+<span class="sd">        ``(unroll, count)`` flag for the preconditioner series loop.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    variant</span>
+<span class="sd">        Resolved :class:`HelperVariant` derived from the request axes.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``prefactored=True`` without ``jacobian_at="step"``, if the</span>
+<span class="sd">        role does not support the requested variant, or if stage data</span>
+<span class="sd">        is omitted for a variant that requires it.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Requests with ``stacked=True`` or ``prefactored=True`` require</span>
+<span class="sd">    ``stage_coefficients`` and ``stage_nodes`` at construction. For</span>
+<span class="sd">    other variants, cubie clears both fields to ``None``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">role</span><span class="p">:</span> <span class="n">Type</span><span class="p">[</span><span class="n">SolverHelperRole</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">converter</span><span class="o">=</span><span class="n">_role_converter</span><span class="p">)</span>
+    <span class="n">jacobian_at</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"stage"</span><span class="p">,</span>
+        <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span><span class="n">_JACOBIAN_AT_VALUES</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">prefactored</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">stacked</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">operator_beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">operator_gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">a_ij</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">optional</span><span class="p">(</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">float</span><span class="p">)),</span>
+    <span class="p">)</span>
+    <span class="n">preconditioner_order</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">optional</span><span class="p">(</span><span class="n">inrangetype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+    <span class="p">)</span>
+    <span class="n">stage_coefficients</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="n">stage_nodes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="n">unroll_solver_element</span><span class="p">:</span> <span class="n">UnrollFlag</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">converter</span><span class="o">=</span><span class="n">unroll_flag_converter</span>
+    <span class="p">)</span>
+    <span class="n">unroll_other_small</span><span class="p">:</span> <span class="n">UnrollFlag</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">converter</span><span class="o">=</span><span class="n">unroll_flag_converter</span>
+    <span class="p">)</span>
+    <span class="n">variant</span><span class="p">:</span> <span class="n">HelperVariant</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="n">HelperVariant</span><span class="o">.</span><span class="n">PLAIN</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">preconditioner_order</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span>
+                <span class="bp">self</span><span class="p">,</span>
+                <span class="s2">"preconditioner_order"</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">role</span><span class="o">.</span><span class="n">default_preconditioner_order</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">prefactored</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">jacobian_at</span> <span class="o">!=</span> <span class="s2">"step"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"prefactored=True requires jacobian_at='step'."</span>
+            <span class="p">)</span>
+        <span class="n">point</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">jacobian_at</span>
+        <span class="k">if</span> <span class="n">point</span> <span class="o">==</span> <span class="s2">"step"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">role</span><span class="o">.</span><span class="n">jacobian_carrying</span><span class="p">:</span>
+            <span class="n">point</span> <span class="o">=</span> <span class="s2">"stage"</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">prefactored</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stacked</span><span class="p">)</span>
+        <span class="n">variant</span> <span class="o">=</span> <span class="n">_AXES_TO_VARIANT</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">variant</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">variant</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">role</span><span class="o">.</span><span class="n">legal_variants</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Role '</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">role</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">' has no variant for "</span>
+                <span class="sa">f</span><span class="s2">"jacobian_at='</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">jacobian_at</span><span class="si">}</span><span class="s2">', "</span>
+                <span class="sa">f</span><span class="s2">"prefactored=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">prefactored</span><span class="si">}</span><span class="s2">, "</span>
+                <span class="sa">f</span><span class="s2">"stacked=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">stacked</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"variant"</span><span class="p">,</span> <span class="n">variant</span><span class="p">)</span>
+        <span class="n">drops_a_ij</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"a_ij"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">role</span><span class="o">.</span><span class="n">folded_args</span>
+            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">stacked</span>
+            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">prefactored</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">drops_a_ij</span><span class="p">:</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"a_ij"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">takes_stage_data</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_coefficients</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_nodes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Variant '</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">' requires stage "</span>
+                    <span class="s2">"coefficients and stage nodes."</span>
+                <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"stage_coefficients"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"stage_nodes"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+<div class="viewcode-block" id="SolverHelperRequest._cubie_canonical_">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRequest._cubie_canonical_">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_cubie_canonical_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the canonical identity of this request."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="s2">"SolverHelperRequest"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">role</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">operator_beta</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">operator_gamma</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">a_ij</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">preconditioner_order</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stage_coefficients</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stage_nodes</span><span class="p">,</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="HelperResult">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.HelperResult">[docs]</a>
+<span class="nd">@define</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">HelperResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Store a compiled solver helper and its metadata.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    device_function</span>
+<span class="sd">        Compiled CUDA device callable.</span>
+<span class="sd">    cached_auxiliary_count</span>
+<span class="sd">        Number of auxiliary buffer slots needed for helpers that reuse</span>
+<span class="sd">        cached Jacobian auxiliaries (and for ``prepare_jac`` itself),</span>
+<span class="sd">        or ``None`` otherwise.</span>
+<span class="sd">    prepare_jac</span>
+<span class="sd">        Companion device callable that fills the auxiliary cache for</span>
+<span class="sd">        cached Jacobian helpers, or ``None`` otherwise.</span>
+<span class="sd">    lu_nnz</span>
+<span class="sd">        Factor buffer length for ``lu_solve`` helpers (``0`` for</span>
+<span class="sd">        substitution-only prefactored helpers), or ``None`` otherwise.</span>
+<span class="sd">    operation_count</span>
+<span class="sd">        Binary-operator count of ``device_function``.</span>
+<span class="sd">    prepare_operation_count</span>
+<span class="sd">        Binary-operator count of ``prepare_jac``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">device_function</span><span class="p">:</span> <span class="n">Callable</span>
+    <span class="n">cached_auxiliary_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">prepare_jac</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">lu_nnz</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">operation_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">prepare_operation_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span></div>
+
+
+
+<div class="viewcode-block" id="device_function_operation_count">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.device_function_operation_count">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">device_function_operation_count</span><span class="p">(</span><span class="n">device_function</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Count binary operators in a compiled device function's source.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    device_function</span>
+<span class="sd">        Numba-compiled device function exposing ``py_func``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    int</span>
+<span class="sd">        Number of ``ast.BinOp`` nodes in the function body.</span>
+<span class="sd">    """</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getsource</span><span class="p">(</span><span class="n">device_function</span><span class="o">.</span><span class="n">py_func</span><span class="p">)</span>
+    <span class="n">tree</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">dedent</span><span class="p">(</span><span class="n">source</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">BinOp</span><span class="p">)</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">ast</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">tree</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="OperationCounts">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.OperationCounts">[docs]</a>
+<span class="nd">@frozen</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">OperationCounts</span><span class="p">(</span><span class="n">_CubieConfigBase</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Store binary-operator counts of compiled device functions.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dxdt</span>
+<span class="sd">        Binary-operator count of the right-hand-side function.</span>
+<span class="sd">    observables</span>
+<span class="sd">        Binary-operator count of the observables function.</span>
+<span class="sd">    residual</span>
+<span class="sd">        Binary-operator count of the nonlinear residual helper.</span>
+<span class="sd">    lu_solve</span>
+<span class="sd">        Binary-operator count of the sparse LU solve helper.</span>
+<span class="sd">    operator</span>
+<span class="sd">        Binary-operator count of the linear operator helper.</span>
+<span class="sd">    preconditioner</span>
+<span class="sd">        Binary-operator count of the preconditioner helper.</span>
+<span class="sd">    prepare</span>
+<span class="sd">        Binary-operator count of the step-start preparation helper.</span>
+<span class="sd">    error_solve</span>
+<span class="sd">        Binary-operator count of the error-estimate solve helper.</span>
+<span class="sd">    apply_mass</span>
+<span class="sd">        Binary-operator count of the mass-matrix application helper.</span>
+<span class="sd">    evaluate_inv_mass_f</span>
+<span class="sd">        Binary-operator count of the inverse-mass RHS helper.</span>
+<span class="sd">    time_derivative</span>
+<span class="sd">        Binary-operator count of the explicit time-derivative helper.</span>
+<span class="sd">    """</span>
+
+    <span class="n">dxdt</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">observables</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">residual</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">lu_solve</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">operator</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">preconditioner</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">prepare</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">error_solve</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">apply_mass</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">evaluate_inv_mass_f</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">time_derivative</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+
+<div class="viewcode-block" id="OperationCounts.total">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.OperationCounts.total">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the summed counts for ``names``, or for all roles.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        names</span>
+<span class="sd">            Role field names to sum, or ``None`` to sum every field.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        int</span>
+<span class="sd">            Sum of the selected binary-operator counts.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">fld</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">fld</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span> <span class="k">if</span> <span class="n">fld</span><span class="o">.</span><span class="n">init</span><span class="p">]</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="SolverHelperCache">
+<a class="viewcode-back" href="../../../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperCache">[docs]</a>
+<span class="nd">@define</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SolverHelperCache</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Memoize generated helper factories and results for one ODE build.</span>
+
+<span class="sd">    The dictionaries are mutable so cubie can cache helpers generated</span>
+<span class="sd">    on demand for immutable requests against one ODE build. When an ODE</span>
+<span class="sd">    compile setting changes, cubie creates a fresh</span>
+<span class="sd">    :class:`~cubie.odesystems.ODECache` with a new</span>
+<span class="sd">    :class:`SolverHelperCache`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    factories</span>
+<span class="sd">        Imported generated helper factories keyed by ``source_hash``.</span>
+<span class="sd">    members</span>
+<span class="sd">        Compiled :class:`HelperResult` objects keyed by</span>
+<span class="sd">        ``member_hash``.</span>
+<span class="sd">    jacobian</span>
+<span class="sd">        Symbolic Jacobian IR rows, or ``None`` until generated.</span>
+<span class="sd">    jvp_equations</span>
+<span class="sd">        Symbolic Jacobian--vector product assignments, or ``None``</span>
+<span class="sd">        until generated.</span>
+<span class="sd">    """</span>
+
+    <span class="n">factories</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">Factory</span><span class="p">(</span><span class="nb">dict</span><span class="p">)</span>
+    <span class="n">members</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">Factory</span><span class="p">(</span><span class="nb">dict</span><span class="p">)</span>
+    <span class="n">jacobian</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">jvp_equations</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Chris Cameron.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

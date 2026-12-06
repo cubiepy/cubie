@@ -53,7 +53,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../user_guide/index.html">User Manual</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../user_guide/defining_systems/index.html">Defining systems</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a “System” of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
@@ -117,6 +117,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/odesystems/index.html">ODE systems</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/load_cellml_model.html">load_cellml_model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic_ode.html">SymbolicODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/base_ode.html">BaseODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_data.html">ODEData</a></li>
@@ -124,6 +125,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
@@ -288,41 +290,47 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.odesystems.variables</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""The states, parameters and observables a system declares.</span>
+<span></span><span class="sd">"""Variable records and sorted containers for ODE systems.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`Variable`</span>
-<span class="sd">    A named, unitful quantity with no value: an observable or a driver.</span>
+<span class="sd">    Named, unitful quantity without a default value (an observable or a</span>
+<span class="sd">    driver).</span>
 
 <span class="sd">:class:`State`</span>
-<span class="sd">    A state variable and its default initial value.</span>
+<span class="sd">    State variable with its default initial value.</span>
 
 <span class="sd">:class:`Parameter`</span>
-<span class="sd">    A parameter and its default value.</span>
+<span class="sd">    Parameter with its default value.</span>
 
 <span class="sd">:class:`VariableSet`</span>
-<span class="sd">    An ordered, immutable set of variables with name and index lookup.</span>
+<span class="sd">    Ordered, immutable set of variables with name and index lookup.</span>
 
+<span class="sd">    &gt;&gt;&gt; from cubie.odesystems import Variable, VariableSet</span>
 <span class="sd">    &gt;&gt;&gt; observables = VariableSet.of(Variable, ["v", "w"])</span>
 <span class="sd">    &gt;&gt;&gt; observables.get_indices(["w"])</span>
 <span class="sd">    array([1], dtype=int32)</span>
 
 <span class="sd">:class:`ValuedSet`</span>
-<span class="sd">    A :class:`VariableSet` of states or parameters, which adds their</span>
-<span class="sd">    defaults.</span>
+<span class="sd">    :class:`VariableSet` of states or parameters with default values.</span>
 
+<span class="sd">    &gt;&gt;&gt; from cubie.odesystems import State, VariableSet</span>
 <span class="sd">    &gt;&gt;&gt; states = VariableSet.of(State, {"x": 1.0, "y": 0.0})</span>
 <span class="sd">    &gt;&gt;&gt; states.defaults</span>
 <span class="sd">    {'x': 1.0, 'y': 0.0}</span>
 
 <span class="sd">:class:`CompiledParameter`</span>
-<span class="sd">    A parameter that is either swept or fixed at a value.</span>
+<span class="sd">    Parameter marked as either swept across runs or fixed at a constant</span>
+<span class="sd">    value.</span>
 
 <span class="sd">:class:`ParameterSet`</span>
-<span class="sd">    A :class:`VariableSet` of :class:`CompiledParameter` records: the</span>
-<span class="sd">    swept parameters, and the fixed value of every other parameter.</span>
+<span class="sd">    :class:`VariableSet` of :class:`CompiledParameter` records listing</span>
+<span class="sd">    every swept parameter and the fixed value of every other parameter.</span>
 
+<span class="sd">    &gt;&gt;&gt; from cubie.odesystems import (</span>
+<span class="sd">    ...     Parameter, ParameterSet, VariableSet,</span>
+<span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; parameters = VariableSet.of(Parameter, {"a": 1.0, "b": 2.0})</span>
 <span class="sd">    &gt;&gt;&gt; batch = ParameterSet.build(parameters, ["b"], {"a": 3.0})</span>
 <span class="sd">    &gt;&gt;&gt; batch.swept, batch.fixed</span>
@@ -331,7 +339,7 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.odesystems.layout.SystemLayout`</span>
-<span class="sd">    The variables in each device buffer, in buffer order.</span>
+<span class="sd">    Ordered variables for each solver buffer.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
@@ -365,14 +373,15 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.Variable">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Variable</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""A named quantity the equations read or produce.</span>
+<span class="w">    </span><span class="sd">"""Represent a named, unitful variable such as an observable.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    name</span>
-<span class="sd">        Symbol name, unique within its set.</span>
+<span class="sd">        Symbol name, unique within its :class:`VariableSet`.</span>
 <span class="sd">    unit</span>
-<span class="sd">        Unit string, shown in result legends.</span>
+<span class="sd">        Unit string shown in result legends. Defaults to</span>
+<span class="sd">        ``"dimensionless"``.</span>
 <span class="sd">    """</span>
 
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">converter</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span>
@@ -384,12 +393,17 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.State">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">State</span><span class="p">(</span><span class="n">Variable</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A state variable.</span>
+<span class="w">    </span><span class="sd">"""Represent a state variable and its default initial value.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
+<span class="sd">    name</span>
+<span class="sd">        State name, unique within its :class:`ValuedSet`.</span>
+<span class="sd">    unit</span>
+<span class="sd">        Unit string shown in result legends.</span>
 <span class="sd">    default</span>
-<span class="sd">        Initial value a run starts from when the caller gives none.</span>
+<span class="sd">        Default initial value used when you do not pass an initial</span>
+<span class="sd">        value for this state.</span>
 <span class="sd">    """</span>
 
     <span class="n">default</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">converter</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span></div>
@@ -400,13 +414,17 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.Parameter">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Parameter</span><span class="p">(</span><span class="n">Variable</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A parameter.</span>
+<span class="w">    </span><span class="sd">"""Represent a system parameter and its default value.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
+<span class="sd">    name</span>
+<span class="sd">        Parameter name, unique within its :class:`ValuedSet`.</span>
+<span class="sd">    unit</span>
+<span class="sd">        Unit string shown in result legends.</span>
 <span class="sd">    default</span>
-<span class="sd">        Value used when a batch neither sweeps the parameter nor gives</span>
-<span class="sd">        it a value.</span>
+<span class="sd">        Default value used when you neither sweep this parameter nor</span>
+<span class="sd">        override it with a fixed value.</span>
 <span class="sd">    """</span>
 
     <span class="n">default</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">converter</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span></div>
@@ -414,7 +432,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_optional_float</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Return ``value`` as a float, leaving ``None`` as it is."""</span>
+<span class="w">    </span><span class="sd">"""Return ``value`` as a float, leaving ``None`` unchanged."""</span>
     <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
 
 
@@ -422,26 +440,32 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.CompiledParameter">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">CompiledParameter</span><span class="p">(</span><span class="n">Variable</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A parameter that is either swept or fixed at a value.</span>
+<span class="w">    </span><span class="sd">"""Represent a parameter as compiled for a batch: swept or fixed.</span>
 
-<span class="sd">    The generated code reads a swept parameter from the parameters</span>
-<span class="sd">    array in each run, and writes a fixed parameter's value into the</span>
-<span class="sd">    source as a constant. Give a swept parameter no value, and give a</span>
-<span class="sd">    fixed parameter its value.</span>
+<span class="sd">    Cubie reads each swept parameter from the parameters array during</span>
+<span class="sd">    integration and compiles each fixed parameter's value directly into</span>
+<span class="sd">    the GPU code. Set ``swept=True`` with ``value=None`` for a swept</span>
+<span class="sd">    parameter, or ``swept=False`` with a numeric ``value`` for a fixed</span>
+<span class="sd">    parameter.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
+<span class="sd">    name</span>
+<span class="sd">        Parameter name.</span>
+<span class="sd">    unit</span>
+<span class="sd">        Unit string shown in result legends.</span>
 <span class="sd">    swept</span>
-<span class="sd">        ``True`` to read the parameter from the parameters array in</span>
-<span class="sd">        each run.</span>
+<span class="sd">        ``True`` to read this parameter from the parameters array on</span>
+<span class="sd">        each run, or ``False`` to compile ``value`` as a constant.</span>
 <span class="sd">    value</span>
-<span class="sd">        The value of a fixed parameter, or ``None`` for a swept</span>
+<span class="sd">        Constant value for a fixed parameter, or ``None`` for a swept</span>
 <span class="sd">        parameter.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If a swept parameter has a value or a fixed one has none.</span>
+<span class="sd">        If a swept parameter is given a value, or a fixed parameter has</span>
+<span class="sd">        ``value=None``.</span>
 <span class="sd">    """</span>
 
     <span class="n">swept</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">converter</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
@@ -507,16 +531,19 @@
 <span class="sd">        kind</span>
 <span class="sd">            :class:`Variable`, :class:`State` or :class:`Parameter`.</span>
 <span class="sd">        values</span>
-<span class="sd">            Names mapped to defaults, or bare names, in array order.</span>
-<span class="sd">            Bare names of a valued kind default to ``0.0``.</span>
+<span class="sd">            Mapping of names to defaults, or an iterable of bare names,</span>
+<span class="sd">            in array order. Bare names for :class:`State` or</span>
+<span class="sd">            :class:`Parameter` default to ``0.0``.</span>
 <span class="sd">        units</span>
-<span class="sd">            Unit strings by name; names left out are dimensionless.</span>
+<span class="sd">            Optional mapping of names to unit strings. Omitted names</span>
+<span class="sd">            default to ``"dimensionless"``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        VariableSet</span>
-<span class="sd">            A :class:`ValuedSet` for states or parameters, and a plain</span>
-<span class="sd">            set for valueless variables.</span>
+<span class="sd">            A :class:`ValuedSet` when ``kind`` is :class:`State` or</span>
+<span class="sd">            :class:`Parameter`, or a :class:`VariableSet` when ``kind``</span>
+<span class="sd">            is :class:`Variable`.</span>
 <span class="sd">        """</span>
         <span class="n">units</span> <span class="o">=</span> <span class="n">units</span> <span class="ow">or</span> <span class="p">{}</span>
         <span class="k">if</span> <span class="n">values</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -552,38 +579,43 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Variable names, in array order."""</span>
+<span class="w">        </span><span class="sd">"""Return the variable names in array order."""</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_index</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Number of variables."""</span>
+<span class="w">        </span><span class="sd">"""Return the number of variables in this set."""</span>
         <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">entries</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">empty</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether the set holds no variables."""</span>
+<span class="w">        </span><span class="sd">"""Return ``True`` when this set contains no variables."""</span>
         <span class="k">return</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">entries</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">units</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Unit string of each variable, by name."""</span>
+<span class="w">        </span><span class="sd">"""Return a mapping of variable names to unit strings."""</span>
         <span class="k">return</span> <span class="p">{</span><span class="n">entry</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">entry</span><span class="o">.</span><span class="n">unit</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">entries</span><span class="p">}</span>
 
 <div class="viewcode-block" id="VariableSet.subset">
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.subset">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">subset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"VariableSet"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the named variables as a set, in this set's order.</span>
+<span class="w">        </span><span class="sd">"""Return a set with only ``names``, keeping this set's order.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        names</span>
 <span class="sd">            Names of variables in this set, in any order.</span>
 
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        VariableSet</span>
+<span class="sd">            New set of the same type containing only ``names``.</span>
+
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        KeyError</span>
-<span class="sd">            If a name is not in the set.</span>
+<span class="sd">            If any name is not in this set.</span>
 <span class="sd">        """</span>
         <span class="n">names</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
         <span class="n">unknown</span> <span class="o">=</span> <span class="n">names</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_index</span><span class="p">)</span>
@@ -599,7 +631,7 @@
 <div class="viewcode-block" id="VariableSet.without_values">
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.without_values">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">without_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"VariableSet"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the names and units of this set, with no defaults."""</span>
+<span class="w">        </span><span class="sd">"""Return names and units in a :class:`VariableSet`."""</span>
         <span class="k">return</span> <span class="n">VariableSet</span><span class="p">(</span>
             <span class="p">[</span><span class="n">Variable</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">entry</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">entries</span><span class="p">]</span>
         <span class="p">)</span></div>
@@ -608,12 +640,22 @@
 <div class="viewcode-block" id="VariableSet.index">
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.index">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">index</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the row of the variable called ``name``.</span>
+<span class="w">        </span><span class="sd">"""Return the row index of the variable called ``name``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        name</span>
+<span class="sd">            Variable name to look up.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        int</span>
+<span class="sd">            Zero-based row index of ``name``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        KeyError</span>
-<span class="sd">            If no variable has that name.</span>
+<span class="sd">            If no variable in this set has that name.</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_index</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
@@ -654,9 +696,10 @@
 <span class="sd">        KeyError</span>
 <span class="sd">            If a name is not in the set and ``silent`` is ``False``.</span>
 <span class="sd">        IndexError</span>
-<span class="sd">            If an index is out of range.</span>
+<span class="sd">            If any index is out of range.</span>
 <span class="sd">        TypeError</span>
-<span class="sd">            If the input mixes names and indices or has another type.</span>
+<span class="sd">            If ``keys_or_indices`` mixes names and indices or has an</span>
+<span class="sd">            unsupported type.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">keys_or_indices</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
             <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">keys_or_indices</span><span class="p">):</span>
@@ -705,7 +748,18 @@
 <div class="viewcode-block" id="VariableSet.get_labels">
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.get_labels">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_labels</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indices</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">ndarray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the names at ``indices``."""</span>
+<span class="w">        </span><span class="sd">"""Return the variable names at ``indices``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        indices</span>
+<span class="sd">            Row indices into this set.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        list of str</span>
+<span class="sd">            Variable name for each index, in the same order.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">entries</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">index</span><span class="p">)]</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">]</span></div>
 </div>
 
@@ -760,13 +814,24 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">defaults</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Default value of each variable, by name, in array order."""</span>
+<span class="w">        </span><span class="sd">"""Return a mapping of variable names to defaults in order."""</span>
         <span class="k">return</span> <span class="p">{</span><span class="n">entry</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">entry</span><span class="o">.</span><span class="n">default</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">entries</span><span class="p">}</span>
 
 <div class="viewcode-block" id="ValuedSet.defaults_array">
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.ValuedSet.defaults_array">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">defaults_array</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the defaults as an array of ``precision``."""</span>
+<span class="w">        </span><span class="sd">"""Return the default values as a 1D array of ``precision``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        precision</span>
+<span class="sd">            NumPy floating-point dtype for the returned array.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        numpy.ndarray</span>
+<span class="sd">            One-dimensional array of defaults in row order.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="n">np_array</span><span class="p">(</span>
             <span class="p">[</span><span class="n">entry</span><span class="o">.</span><span class="n">default</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">entries</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">precision</span>
         <span class="p">)</span></div>
@@ -775,17 +840,22 @@
 <div class="viewcode-block" id="ValuedSet.with_defaults">
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.ValuedSet.with_defaults">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">with_defaults</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"ValuedSet"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a copy with new defaults for the named variables.</span>
+<span class="w">        </span><span class="sd">"""Return a copy with updated defaults for ``values``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        values</span>
-<span class="sd">            Names mapped to new default values.</span>
+<span class="sd">            Mapping of variable names to new default values.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        ValuedSet</span>
+<span class="sd">            New set with the requested default values replaced.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        KeyError</span>
-<span class="sd">            If a name is not in the set.</span>
+<span class="sd">            If any name is not in this set.</span>
 <span class="sd">        """</span>
         <span class="n">unknown</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">values</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_index</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
@@ -807,11 +877,12 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/variables.html#cubie.odesystems.variables.ParameterSet">[docs]</a>
 <span class="nd">@frozen</span><span class="p">(</span><span class="n">cache_hash</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ParameterSet</span><span class="p">(</span><span class="n">VariableSet</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""The swept and fixed parameters of a specialised system.</span>
+<span class="w">    </span><span class="sd">"""Store the swept and fixed parameters of a compiled system.</span>
 
-<span class="sd">    Hold one :class:`CompiledParameter` per parameter, in the system's</span>
-<span class="sd">    parameter order, and no defaults. Pass parameter arrays with one row</span>
-<span class="sd">    per swept parameter, in that order.</span>
+<span class="sd">    Contains one :class:`CompiledParameter` per declared parameter in</span>
+<span class="sd">    system parameter order. When you pass a parameter array directly to</span>
+<span class="sd">    a solver, supply one row per swept parameter in the order of</span>
+<span class="sd">    :attr:`swept`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -831,7 +902,7 @@
         <span class="n">swept</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
         <span class="n">values</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]],</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return ``(name, swept, value)`` for every parameter, in order.</span>
+<span class="w">        </span><span class="sd">"""Return ``(name, swept, value)`` tuples in parameter order.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -901,9 +972,10 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        KeyError</span>
-<span class="sd">            If a name is not a parameter.</span>
+<span class="sd">            If any name is not a declared parameter.</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If a swept name repeats or also has a value.</span>
+<span class="sd">            If a swept parameter name repeats or also appears in</span>
+<span class="sd">            ``values``.</span>
 <span class="sd">        """</span>
         <span class="n">resolved</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_resolve</span><span class="p">(</span><span class="n">parameters</span><span class="p">,</span> <span class="n">swept</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
@@ -916,12 +988,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">swept</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Names of the swept parameters, in row order."""</span>
+<span class="w">        </span><span class="sd">"""Return the swept parameter names in parameter-array order."""</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">entries</span> <span class="k">if</span> <span class="n">entry</span><span class="o">.</span><span class="n">swept</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">fixed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""The fixed value of every parameter that is not swept."""</span>
+<span class="w">        </span><span class="sd">"""Return a mapping of fixed parameter names to their values."""</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="n">entry</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">entry</span><span class="o">.</span><span class="n">value</span>
             <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">entries</span>

@@ -56,7 +56,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../user_guide/index.html">User Manual</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../user_guide/defining_systems/index.html">Defining systems</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a “System” of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
@@ -120,6 +120,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../odesystems/index.html">ODE systems</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../odesystems/load_cellml_model.html">load_cellml_model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic_ode.html">SymbolicODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/base_ode.html">BaseODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/ode_data.html">ODEData</a></li>
@@ -127,6 +128,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../odesystems/solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/odefile.html">ODEFile</a></li>
@@ -357,11 +359,6 @@ ignored.</p></li>
 <dd><p>Compile the explicit Runge–Kutta device step.</p>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.ERKStep.default_tableau">
-<span class="sig-name descname"><span class="pre">default_tableau</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">ERKTableau(a=((0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(0.161,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(-0.008480655492356989,</span> <span class="pre">0.335480655492357,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(2.8971530571054935,</span> <span class="pre">-6.359448489975075,</span> <span class="pre">4.3622954328695815,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(5.325864828439257,</span> <span class="pre">-11.748883564062828,</span> <span class="pre">7.4955393428898365,</span> <span class="pre">-0.09249506636175525,</span> <span class="pre">0.0,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(5.86145544294642,</span> <span class="pre">-12.92096931784711,</span> <span class="pre">8.159367898576159,</span> <span class="pre">-0.071584973281401,</span> <span class="pre">-0.028269050394068383,</span> <span class="pre">0.0,</span> <span class="pre">0.0),</span> <span class="pre">(0.09646076681806523,</span> <span class="pre">0.01,</span> <span class="pre">0.4798896504144996,</span> <span class="pre">1.379008574103742,</span> <span class="pre">-3.290069515436081,</span> <span class="pre">2.324710524099774,</span> <span class="pre">0.0)),</span> <span class="pre">b=(0.09646076681806523,</span> <span class="pre">0.01,</span> <span class="pre">0.4798896504144996,</span> <span class="pre">1.379008574103742,</span> <span class="pre">-3.290069515436081,</span> <span class="pre">2.324710524099774,</span> <span class="pre">0.0),</span> <span class="pre">c=(0.0,</span> <span class="pre">0.161,</span> <span class="pre">0.327,</span> <span class="pre">0.9,</span> <span class="pre">0.9800255409045097,</span> <span class="pre">1.0,</span> <span class="pre">1.0),</span> <span class="pre">order=5,</span> <span class="pre">b_hat=(0.09824077787029101,</span> <span class="pre">0.010816434459656746,</span> <span class="pre">0.4720087724042376,</span> <span class="pre">1.5237195812770048,</span> <span class="pre">-3.872426680888636,</span> <span class="pre">2.7827926300289607,</span> <span class="pre">-0.015151515151515152),</span> <span class="pre">embedded_order=4,</span> <span class="pre">dense_prediction_ratio_float16=0.0,</span> <span class="pre">dense_prediction_ratio_float32=0.0,</span> <span class="pre">dense_prediction_ratio_float64=0.0,</span> <span class="pre">defaults={})</span></span><a class="headerlink" href="#cubie.integrators.algorithms.ERKStep.default_tableau" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.ERKStep.family_defaults">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">family_defaults</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tableau</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults" title="cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults"><span class="pre">AlgorithmDefaults</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/generic_erk.html#ERKStep.family_defaults"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.ERKStep.family_defaults" title="Link to this definition"></a></dt>
@@ -433,21 +430,6 @@ or <code class="docutils literal notranslate"><span class="pre">&quot;shared&quo
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">first_same_as_last</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_erk.ERKStepConfig.first_same_as_last" title="Link to this definition"></a></dt>
 <dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when the tableau shares the first and last stage.</p>
 </dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_erk.ERKStepConfig.stage_accumulator_location">
-<span class="sig-name descname"><span class="pre">stage_accumulator_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_erk.ERKStepConfig.stage_accumulator_location" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_erk.ERKStepConfig.stage_rhs_location">
-<span class="sig-name descname"><span class="pre">stage_rhs_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_erk.ERKStepConfig.stage_rhs_location" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="cubie.integrators.algorithms.generic_erk.ERKStepConfig.tableau">
-<span class="sig-name descname"><span class="pre">tableau</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="generic_erk_tableaus.html#cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau" title="cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau"><span class="pre">ERKTableau</span></a></span><a class="headerlink" href="#cubie.integrators.algorithms.generic_erk.ERKStepConfig.tableau" title="Link to this definition"></a></dt>
-<dd></dd></dl>
 
 </dd></dl>
 

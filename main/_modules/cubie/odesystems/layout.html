@@ -53,7 +53,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../user_guide/index.html">User Manual</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../user_guide/defining_systems/index.html">Defining systems</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a “System” of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
@@ -117,6 +117,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/odesystems/index.html">ODE systems</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/load_cellml_model.html">load_cellml_model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic_ode.html">SymbolicODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/base_ode.html">BaseODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_data.html">ODEData</a></li>
@@ -124,6 +125,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
@@ -288,19 +290,25 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.odesystems.layout</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""The buffer layout a system compiles against.</span>
+<span></span><span class="sd">"""Buffer layout for a compiled ODE system.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`SystemLayout`</span>
-<span class="sd">    The variables held in each device buffer, in buffer order, and the</span>
-<span class="sd">    swept and fixed parameters.</span>
+<span class="sd">    Ordered variables for each solver buffer, together with the swept</span>
+<span class="sd">    and fixed parameters.</span>
 
+<span class="sd">    &gt;&gt;&gt; from cubie.odesystems import (</span>
+<span class="sd">    ...     Parameter,</span>
+<span class="sd">    ...     ParameterSet,</span>
+<span class="sd">    ...     SystemLayout,</span>
+<span class="sd">    ...     Variable,</span>
+<span class="sd">    ...     VariableSet,</span>
+<span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; states = VariableSet.of(Variable, ["x", "y"])</span>
 <span class="sd">    &gt;&gt;&gt; declared = VariableSet.of(Parameter, {"k": 1.0})</span>
-<span class="sd">    &gt;&gt;&gt; layout = SystemLayout(</span>
-<span class="sd">    ...     states=states, parameters=ParameterSet.build(declared, ["k"])</span>
-<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; params = ParameterSet.build(declared, ["k"])</span>
+<span class="sd">    &gt;&gt;&gt; layout = SystemLayout(states=states, parameters=params)</span>
 <span class="sd">    &gt;&gt;&gt; layout.dxdt_names</span>
 <span class="sd">    ('dx', 'dy')</span>
 <span class="sd">    &gt;&gt;&gt; layout.swept_names</span>
@@ -309,7 +317,7 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:mod:`cubie.odesystems.variables`</span>
-<span class="sd">    The variable sets a layout holds.</span>
+<span class="sd">    Variable set classes stored on :class:`SystemLayout`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
@@ -327,27 +335,26 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/layout.html#cubie.odesystems.layout.SystemLayout">[docs]</a>
 <span class="nd">@frozen</span><span class="p">(</span><span class="n">cache_hash</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SystemLayout</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The variables in each device buffer, in buffer order.</span>
+<span class="w">    </span><span class="sd">"""Store the ordered variables for each solver buffer of a system.</span>
 
-<span class="sd">    Hold the position of each variable in each device buffer of one</span>
-<span class="sd">    specialised system. Pass a parameters array with one row per swept</span>
-<span class="sd">    parameter, in the order of :attr:`parameters`.</span>
+<span class="sd">    When you pass a parameter array directly to a solver, supply one</span>
+<span class="sd">    row per swept parameter in the order of :attr:`swept_names`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    states</span>
-<span class="sd">        The states, in the order of the state buffer.</span>
+<span class="sd">        State variables in state-buffer order.</span>
 <span class="sd">    parameters</span>
-<span class="sd">        Every parameter, swept or fixed, in the system's parameter</span>
-<span class="sd">        order.</span>
+<span class="sd">        All declared parameters, marked as swept or fixed, in system</span>
+<span class="sd">        parameter order.</span>
 <span class="sd">    observables</span>
-<span class="sd">        The observables, in the order of the observables buffer.</span>
+<span class="sd">        Observable variables in observables-buffer order.</span>
 <span class="sd">    drivers</span>
-<span class="sd">        The drivers, in the order of the drivers buffer.</span>
+<span class="sd">        Driver variables in drivers-buffer order.</span>
 <span class="sd">    driver_derivatives</span>
-<span class="sd">        The driver index and order of each driver derivative the</span>
-<span class="sd">        equations read, in drivers-buffer order. The layout places</span>
-<span class="sd">        them after the drivers.</span>
+<span class="sd">        Pairs of ``(driver_index, order)`` for the driver derivatives</span>
+<span class="sd">        the system uses. Cubie places these derivatives after the</span>
+<span class="sd">        driver values in the drivers buffer, in this order.</span>
 <span class="sd">    """</span>
 
     <span class="n">states</span><span class="p">:</span> <span class="n">VariableSet</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -376,32 +383,32 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""State names, in the order of the state buffer."""</span>
+<span class="w">        </span><span class="sd">"""Return the state names in state-buffer order."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">names</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dxdt_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Names of the state derivatives, in the order of the output."""</span>
+<span class="w">        </span><span class="sd">"""Return the state derivative names in output-buffer order."""</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="sa">f</span><span class="s2">"d</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">swept_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Swept parameter names, in the order of the parameters array."""</span>
+<span class="w">        </span><span class="sd">"""Return the swept parameter names in parameter-array order."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">swept</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observable_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Observable names, in the order of the observables buffer."""</span>
+<span class="w">        </span><span class="sd">"""Return the observable names in observables-buffer order."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">names</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Driver names, in the order of the drivers buffer."""</span>
+<span class="w">        </span><span class="sd">"""Return the driver names in drivers-buffer order."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">drivers</span><span class="o">.</span><span class="n">names</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_drivers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Length of the drivers buffer: drivers plus derivatives."""</span>
+<span class="w">        </span><span class="sd">"""Return drivers-buffer length (drivers plus derivatives)."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">drivers</span><span class="o">.</span><span class="n">n</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">driver_derivatives</span><span class="p">)</span></div>
 
 </pre></div>

@@ -53,7 +53,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../user_guide/index.html">User Manual</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../user_guide/defining_systems/index.html">Defining systems</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a “System” of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
@@ -117,6 +117,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/odesystems/index.html">ODE systems</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/load_cellml_model.html">load_cellml_model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic_ode.html">SymbolicODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/base_ode.html">BaseODE</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_data.html">ODEData</a></li>
@@ -124,6 +125,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/layout.html">SystemLayout</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
@@ -288,28 +290,27 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.odesystems.baseODE</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Base classes for defining and compiling CUDA-backed ODE systems.</span>
+<span></span><span class="sd">"""Base class and build cache for CUDA-backed ODE and DAE systems.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ODECache`</span>
-<span class="sd">    Attrs container caching compiled CUDA device functions for an ODE</span>
-<span class="sd">    system (``dxdt``, linear operator, preconditioner, etc.).</span>
+<span class="sd">    Build cache holding compiled ``dxdt`` and observables device</span>
+<span class="sd">    functions, solver helpers and operation counts.</span>
 
 <span class="sd">:class:`BaseODE`</span>
-<span class="sd">    Abstract factory base for CUDA-backed ODE systems. Owns the</span>
-<span class="sd">    declared defaults, the child factory that assembles the system for</span>
-<span class="sd">    the parameters a batch compiles, and the codegen settings.</span>
+<span class="sd">    Base class behind :class:`~cubie.odesystems.SymbolicODE`, managing</span>
+<span class="sd">    declared defaults, swept and fixed parameters, compile settings and</span>
+<span class="sd">    the :class:`ODECache` build cache.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.CUDAFactory.CUDAFactory`</span>
-<span class="sd">    Parent factory class providing compilation and caching.</span>
+<span class="sd">    Parent factory class for compilation and caching.</span>
 <span class="sd">:class:`~cubie.odesystems.ODEData.ODEData`</span>
-<span class="sd">    Compile settings container owned by ``BaseODE``.</span>
-<span class="sd">:class:`~cubie.odesystems.symbolic.symbolicODE.SymbolicODE`</span>
-<span class="sd">    Concrete subclass that generates device functions from SymPy</span>
-<span class="sd">    expressions.</span>
+<span class="sd">    Compile settings container used with :class:`BaseODE`.</span>
+<span class="sd">:class:`~cubie.odesystems.SymbolicODE`</span>
+<span class="sd">    Symbolic ODE and DAE system built on :class:`BaseODE`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">abstractmethod</span>
@@ -350,20 +351,21 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/ode_cache.html#cubie.odesystems.ODECache">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ODECache</span><span class="p">(</span><span class="n">CUDADispatcherCache</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Cache the compiled base outputs and helper products of an ODE build.</span>
+<span class="w">    </span><span class="sd">"""Cache the compiled device functions and helpers of an ODE build.</span>
 
-<span class="sd">    Attributes</span>
+<span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    dxdt</span>
+<span class="sd">    dxdt_fn</span>
 <span class="sd">        Compiled right-hand-side device function.</span>
-<span class="sd">    observables</span>
-<span class="sd">        Compiled observables device function.</span>
+<span class="sd">    observables_fn</span>
+<span class="sd">        Compiled observables device function, or ``None``.</span>
 <span class="sd">    helpers</span>
-<span class="sd">        Memoized solver-helper factories and bound members for this</span>
-<span class="sd">        build. A true compile-setting change produces a fresh</span>
-<span class="sd">        ``ODECache`` and therefore a fresh member map.</span>
+<span class="sd">        Memoized solver-helper factories and compiled helper members</span>
+<span class="sd">        for this build. When a compile setting changes, cubie builds a</span>
+<span class="sd">        fresh :class:`ODECache` with an empty helper map.</span>
 <span class="sd">    operation_counts</span>
-<span class="sd">        Binary-operator counts of the ``dxdt`` and observables sources.</span>
+<span class="sd">        Binary-operator counts for the compiled ``dxdt`` and</span>
+<span class="sd">        observables functions.</span>
 <span class="sd">    """</span>
 
     <span class="n">dxdt_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">()</span>
@@ -376,23 +378,21 @@
 <div class="viewcode-block" id="BaseODE">
 <a class="viewcode-back" href="../../../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseODE</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Abstract base for CUDA-backed ordinary differential equation systems.</span>
+<span class="w">    </span><span class="sd">"""Base class behind :class:`~cubie.odesystems.SymbolicODE`.</span>
 
-<span class="sd">    Subclasses override :meth:`build` to compile a CUDA device function that</span>
-<span class="sd">    advances the system state and, optionally, provide analytic helpers via</span>
-<span class="sd">    :meth:`get_solver_helper`. The base class handles value management,</span>
-<span class="sd">    precision selection, and caching through :class:`CUDAFactory`.</span>
+<span class="sd">    Create ODE and DAE systems with</span>
+<span class="sd">    :func:`~cubie.odesystems.create_ODE_system` or</span>
+<span class="sd">    :func:`~cubie.odesystems.load_cellml_model` rather than</span>
+<span class="sd">    instantiating :class:`BaseODE` directly. Through :class:`BaseODE`,</span>
+<span class="sd">    cubie manages declared parameter and initial-value defaults, swept</span>
+<span class="sd">    and fixed parameters, compile settings and the :class:`ODECache`</span>
+<span class="sd">    build cache.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Only functions cached during :meth:`build` (typically ``dxdt``) are</span>
-<span class="sd">    available on this base class. Solver helper functions such as the linear</span>
-<span class="sd">    operator or preconditioner are generated only by subclasses like</span>
-<span class="sd">    :class:`SymbolicODE`.</span>
-
-<span class="sd">    ``BaseODE`` keeps parameter defaults and initial values outside its</span>
-<span class="sd">    compile settings, so it rebuilds only when a new default changes a</span>
-<span class="sd">    value compiled into the code.</span>
+<span class="sd">    Cubie keeps declared parameter defaults and default initial values</span>
+<span class="sd">    outside the compile settings, so changing an initial value does not</span>
+<span class="sd">    trigger a rebuild.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="BaseODE.__init__">
@@ -406,27 +406,26 @@
         <span class="n">operation_ordering</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">operation_ordering_default</span><span class="p">(),</span>
         <span class="n">name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the ODE system.</span>
+<span class="w">        </span><span class="sd">"""Initialise the ODE system.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        precision</span>
-<span class="sd">            Precision factory used for calculations.</span>
+<span class="sd">            NumPy floating-point data type used for compiled device</span>
+<span class="sd">            functions.</span>
 <span class="sd">        parameters</span>
-<span class="sd">            The parameters with their defaults.</span>
+<span class="sd">            Declared parameters with their default values.</span>
 <span class="sd">        specialiser</span>
-<span class="sd">            Child factory holding the ``compiled_parameters`` setting,</span>
-<span class="sd">            every parameter swept or fixed at a value, and building the</span>
-<span class="sd">            ``layout``, ``mass`` and equations of the system assembled</span>
-<span class="sd">            for them.</span>
+<span class="sd">            Child factory in which cubie stores ``compiled_parameters``</span>
+<span class="sd">            and builds the system's ``layout``, ``mass`` and equations.</span>
 <span class="sd">        initial_values</span>
-<span class="sd">            Default initial values by state name. States left out start</span>
-<span class="sd">            from ``0.0``.</span>
+<span class="sd">            Default initial values keyed by state name. Any state left</span>
+<span class="sd">            out starts from ``0.0``.</span>
 <span class="sd">        operation_ordering</span>
-<span class="sd">            Generated-operation ordering policy:</span>
-<span class="sd">            ``"liveness_auto"``, ``"kahn"``, ``"greedy"``, or</span>
-<span class="sd">            ``"dfs"``. Defaults to ``CUBIE_OPERATION_ORDERING``</span>
-<span class="sd">            (``liveness_auto`` when unset).</span>
+<span class="sd">            Ordering policy for generated operations:</span>
+<span class="sd">            ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or ``"dfs"``.</span>
+<span class="sd">            Defaults to ``CUBIE_OPERATION_ORDERING`` (or</span>
+<span class="sd">            ``"liveness_auto"`` when unset).</span>
 <span class="sd">        name</span>
 <span class="sd">            Printable identifier for the system. Defaults to ``None``.</span>
 <span class="sd">        """</span>
@@ -446,28 +445,32 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">specialiser</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CUDAFactory</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The child factory that assembles the compiled parameters."""</span>
+<span class="w">        </span><span class="sd">"""Return the child specialiser factory for this system."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">mass</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the system's mass matrix.</span>
+<span class="w">        </span><span class="sd">"""Return the system's mass matrix, or ``None`` for identity.</span>
 
-<span class="sd">        ``None`` implies identity, otherwise a diagonal 0/1 matrix</span>
-<span class="sd">        produced in structural simplification.</span>
+<span class="sd">        For a DAE, cubie produces a diagonal 0/1 mass matrix during</span>
+<span class="sd">        structural simplification.</span>
 <span class="sd">        """</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">mass</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">mass_diagonal_flags</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return per-state mass flags, ``True`` for a differential row."""</span>
+<span class="w">        </span><span class="sd">"""Return per-state flags for the mass matrix.</span>
+
+<span class="sd">        Each entry is ``True`` for a differential state and ``False``</span>
+<span class="sd">        for an algebraic state.</span>
+<span class="sd">        """</span>
 
         <span class="k">return</span> <span class="n">mass_diagonal_flags</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mass</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_states</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">operation_ordering</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the generated-operation ordering policy."""</span>
+<span class="w">        </span><span class="sd">"""Return the operation-ordering policy for generated code."""</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">operation_ordering</span>
 
@@ -489,13 +492,14 @@
 <a class="viewcode-back" href="../../../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.build">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ODECache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compile the ``dxdt`` system as a CUDA device function.</span>
+<span class="w">        </span><span class="sd">"""Compile the system's ``dxdt`` and observables functions.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ODECache</span>
-<span class="sd">            Cache containing the built ``dxdt`` function. Subclasses may add</span>
-<span class="sd">            further solver helpers to this cache as needed.</span>
+<span class="sd">            Cache holding the compiled ``dxdt_fn`` and</span>
+<span class="sd">            ``observables_fn`` device functions, operation counts and</span>
+<span class="sd">            an empty :class:`SolverHelperCache`.</span>
 <span class="sd">        """</span></div>
 
 
@@ -533,23 +537,23 @@
         <span class="n">names</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
         <span class="n">fixed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set the swept parameters to ``names``.</span>
+<span class="w">        </span><span class="sd">"""Choose which parameters vary across runs and fix the rest.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        names</span>
-<span class="sd">            Names of the parameters to sweep, in any order.</span>
+<span class="sd">            Names of the parameters to sweep across runs, in any order.</span>
 <span class="sd">        fixed</span>
-<span class="sd">            Fixed values for a subset of the other parameters. This</span>
-<span class="sd">            method fixes every parameter neither swept nor named here</span>
-<span class="sd">            at its default value.</span>
+<span class="sd">            Fixed values for non-swept parameters that differ from</span>
+<span class="sd">            their defaults. Any parameter neither in ``names`` nor in</span>
+<span class="sd">            ``fixed`` stays fixed at its default value.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        KeyError</span>
-<span class="sd">            If a name is not a parameter of the system.</span>
+<span class="sd">            If any name is not a parameter of the system.</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If a swept name repeats or also has a fixed value.</span>
+<span class="sd">            If a swept name repeats or also appears in ``fixed``.</span>
 <span class="sd">        """</span>
         <span class="n">names</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
         <span class="n">fixed</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">fixed</span> <span class="ow">or</span> <span class="p">{})</span>
@@ -572,10 +576,10 @@
 <div class="viewcode-block" id="BaseODE.set_default_parameters">
 <a class="viewcode-back" href="../../../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.set_default_parameters">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_default_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set parameter defaults.</span>
+<span class="w">        </span><span class="sd">"""Replace default parameter values and re-fix non-swept ones.</span>
 
-<span class="sd">        This method fixes every parameter that is not swept at its new</span>
-<span class="sd">        default value.</span>
+<span class="sd">        Every parameter that is not currently swept is compiled at its</span>
+<span class="sd">        updated default value.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -585,11 +589,11 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        KeyError</span>
-<span class="sd">            If a name is not a parameter of the system.</span>
+<span class="sd">            If any name is not a parameter of the system.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span><span class="o">.</span><span class="n">with_defaults</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-        <span class="c1"># We copy each fixed value into the compiled set when we build</span>
-        <span class="c1"># it, so build it again from the new defaults.</span>
+        <span class="c1"># Cubie copies fixed values into the compiled set on build, so</span>
+        <span class="c1"># rebuild the set from the updated defaults.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">set_swept_parameters</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">swept_parameters</span><span class="p">)</span></div>
 
 
@@ -618,27 +622,27 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">swept_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Names of the parameters array's rows, in order."""</span>
+<span class="w">        </span><span class="sd">"""Return swept parameter names in parameter-array row order."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">swept_parameters</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">fixed_parameter_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Values compiled into the code, keyed by parameter name."""</span>
+<span class="w">        </span><span class="sd">"""Return fixed parameter values compiled into the GPU code."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">fixed_parameter_values</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValuedSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Every parameter with its default value."""</span>
+<span class="w">        </span><span class="sd">"""Return every declared parameter with its default value."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">compiled_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ParameterSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The parameter set of the currently compiled system."""</span>
+<span class="w">        </span><span class="sd">"""Return the :class:`ParameterSet` of the current build."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">compiled_parameters</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">swept_set</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValuedSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The swept parameters with their default values, in row order."""</span>
+<span class="w">        </span><span class="sd">"""Return swept parameters and their defaults in row order."""</span>
         <span class="n">compiled</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compiled_parameters</span>
         <span class="n">parameters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_derived</span><span class="p">(</span>
@@ -649,8 +653,10 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">states</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValuedSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Every state with its default initial value, or ``0.0`` for a</span>
-<span class="sd">        state given none."""</span>
+<span class="w">        </span><span class="sd">"""Return every state with its default initial value.</span>
+
+<span class="sd">        States without an explicit initial value default to ``0.0``.</span>
+<span class="sd">        """</span>
         <span class="n">layout</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span>
         <span class="n">initial_values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_initial_values</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_derived</span><span class="p">(</span>
@@ -670,55 +676,58 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ValuedSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Alias for :attr:`states`."""</span>
+<span class="w">        </span><span class="sd">"""Return every state with its default initial value.</span>
+
+<span class="sd">        Alias for :attr:`states`.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SystemLayout</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The variables in each device buffer, in buffer order."""</span>
+<span class="w">        </span><span class="sd">"""Return the :class:`SystemLayout` for each solver buffer."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">layout</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VariableSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The system's observables."""</span>
+<span class="w">        </span><span class="sd">"""Return the :class:`VariableSet` of declared observables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">observables</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_states</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Number of state variables."""</span>
+<span class="w">        </span><span class="sd">"""Return the number of state variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">n</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Number of observable variables."""</span>
+<span class="w">        </span><span class="sd">"""Return the number of observable variables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">observables</span><span class="o">.</span><span class="n">n</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Number of parameters."""</span>
+<span class="w">        </span><span class="sd">"""Return the total number of declared parameters."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span><span class="o">.</span><span class="n">n</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">num_drivers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Length of the drivers buffer the device functions read."""</span>
+<span class="w">        </span><span class="sd">"""Return drivers-buffer length (drivers plus derivatives)."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">num_drivers</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_derivatives</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""The driver index and order of each driver derivative read.</span>
+<span class="w">        </span><span class="sd">"""Return ``(driver_index, order)`` driver-derivative pairs.</span>
 
-<span class="sd">        The derivatives follow the drivers in the drivers buffer, in</span>
-<span class="sd">        this order.</span>
+<span class="sd">        Cubie places these derivatives after the driver values in the</span>
+<span class="sd">        drivers buffer, in this order.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">driver_derivatives</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">sizes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SystemSizes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""System component sizes cached for solvers."""</span>
+<span class="w">        </span><span class="sd">"""Return the :class:`SystemSizes` counts for this build."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">sizes</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__getstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the pickled state without the build cache."""</span>
+<span class="w">        </span><span class="sd">"""Return pickled state with the build cache cleared."""</span>
         <span class="n">state</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">)</span>
         <span class="n">state</span><span class="p">[</span><span class="s2">"_cache"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="n">state</span><span class="p">[</span><span class="s2">"_cache_valid"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
@@ -727,27 +736,31 @@
 <div class="viewcode-block" id="BaseODE.copy">
 <a class="viewcode-back" href="../../../API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.copy">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"BaseODE"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return an independent system with these values and no build."""</span>
+<span class="w">        </span><span class="sd">"""Return an independent deep copy without the build cache."""</span>
         <span class="k">return</span> <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
 
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dxdt_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Compiled ``dxdt(state, parameters, drivers, observables, out, t)``</span>
-<span class="sd">        device function.</span>
+<span class="w">        </span><span class="sd">"""Return the compiled right-hand-side device function.</span>
+
+<span class="sd">        Signature: ``dxdt(state, parameters, drivers, observables, out,</span>
+<span class="sd">        t)``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"dxdt_fn"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observables_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compiled ``get_observables(state, parameters, drivers, observables,</span>
-<span class="sd">        t)`` device function.</span>
+<span class="w">        </span><span class="sd">"""Return the compiled observables device function.</span>
+
+<span class="sd">        Signature: ``get_observables(state, parameters, drivers,</span>
+<span class="sd">        observables, t)``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"observables_fn"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">operation_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Binary-operator count of the ``dxdt`` and observables sources."""</span>
+<span class="w">        </span><span class="sd">"""Return binary-operator count of ``dxdt`` and observables."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"operation_counts"</span><span class="p">)</span><span class="o">.</span><span class="n">total</span><span class="p">(</span>
             <span class="p">(</span><span class="s2">"dxdt"</span><span class="p">,</span> <span class="s2">"observables"</span><span class="p">)</span>
         <span class="p">)</span>
@@ -759,26 +772,29 @@
         <span class="n">role</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="o">**</span><span class="n">request_kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HelperResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the bound helper member for one role and variant.</span>
+<span class="w">        </span><span class="sd">"""Return the compiled solver helper for a role and variant.</span>
 
-<span class="sd">        Mass-consuming helpers read the system's own :attr:`mass`.</span>
+<span class="sd">        For helpers that depend on the mass matrix, cubie uses the</span>
+<span class="sd">        system's :attr:`mass`.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        role</span>
 <span class="sd">            Registered role name or preconditioner type name.</span>
 <span class="sd">        **request_kwargs</span>
-<span class="sd">            Remaining :class:`SolverHelperRequest` fields.</span>
+<span class="sd">            Additional :class:`SolverHelperRequest` keyword arguments.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        HelperResult</span>
-<span class="sd">            The bound device callable and its typed metadata.</span>
+<span class="sd">            Compiled device function and its metadata.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        NotImplementedError</span>
-<span class="sd">            Always; only :class:`SymbolicODE` generates helpers.</span>
+<span class="sd">            Always raised on :class:`BaseODE`. Use</span>
+<span class="sd">            :class:`~cubie.odesystems.SymbolicODE` to obtain compiled</span>
+<span class="sd">            solver helpers.</span>
 <span class="sd">        """</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
             <span class="s2">"Solver helpers are generated from symbolic systems; "</span>
