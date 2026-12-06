@@ -425,88 +425,65 @@
 <span class="sd">    """</span>
 
     <span class="c1"># System size parameters</span>
-    <span class="c1">#: Number of state variables.</span>
     <span class="n">n_states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-    <span class="c1">#: Number of system parameters.</span>
     <span class="n">n_parameters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-    <span class="c1">#: Number of driver signals.</span>
     <span class="n">n_drivers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-    <span class="c1">#: Number of observable variables.</span>
     <span class="n">n_observables</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-    <span class="c1">#: Number of error-estimate entries.</span>
     <span class="n">n_error</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-    <span class="c1">#: Number of iteration counters per save row.</span>
     <span class="n">n_counters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
 
     <span class="c1"># Array sizes</span>
-    <span class="c1">#: Number of elements in the state summary buffer.</span>
     <span class="n">state_summaries_buffer_height</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Number of elements in the observable summary buffer.</span>
     <span class="n">observable_summaries_buffer_height</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
     <span class="p">)</span>
 
     <span class="c1"># Buffer location settings</span>
-    <span class="c1">#: Memory location for the state buffer ("local" or "shared").</span>
     <span class="n">state_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the proposed state buffer.</span>
     <span class="n">proposed_state_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the parameters buffer.</span>
     <span class="n">parameters_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the drivers buffer.</span>
     <span class="n">drivers_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the proposed drivers buffer.</span>
     <span class="n">proposed_drivers_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the observables buffer.</span>
     <span class="n">observables_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the proposed observables buffer.</span>
     <span class="n">proposed_observables_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the error buffer.</span>
     <span class="n">error_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the iteration counters buffer.</span>
     <span class="n">counters_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the state summary buffer.</span>
     <span class="n">state_summary_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the observable summary buffer.</span>
     <span class="n">observable_summary_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the step-size buffer.</span>
     <span class="n">dt_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the step-acceptance flag buffer.</span>
     <span class="n">accept_step_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the per-step counters buffer.</span>
     <span class="n">proposed_counters_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
 
-    <span class="c1">#: Output flags selecting which arrays cubie writes.</span>
     <span class="n">compile_flags</span><span class="p">:</span> <span class="n">OutputCompileFlags</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">factory</span><span class="o">=</span><span class="n">OutputCompileFlags</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="n">OutputCompileFlags</span><span class="p">),</span>
@@ -524,46 +501,32 @@
     <span class="p">)</span>
 
     <span class="c1"># Flags for end-of-run behavior</span>
-    <span class="c1">#: Whether cubie saves the state at the end of the run.</span>
     <span class="n">save_last</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Whether cubie saves snapshots at ``save_every`` intervals.</span>
     <span class="n">save_regularly</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Whether cubie writes one summary at the end of the run.</span>
     <span class="n">summarise_last</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Whether cubie writes summaries at ``summarise_every`` intervals.</span>
     <span class="n">summarise_regularly</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
     <span class="p">)</span>
 
-    <span class="c1">#: Device function that writes state, observable, and counter rows.</span>
     <span class="n">save_state_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Device function that updates running summary buffers.</span>
     <span class="n">update_summaries_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Device function that finalises and resets summary buffers.</span>
     <span class="n">save_summaries_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Device function that accepts steps and picks the next step size.</span>
     <span class="n">step_controller_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Device function that computes one candidate integration step.</span>
     <span class="n">step_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Device function that evaluates driver signals at a time.</span>
     <span class="n">drivers_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Device function that computes observables from the state.</span>
     <span class="n">observables_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Device function that computes consistent DAE states at ``t0``.</span>
     <span class="n">initialise_state_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Device function that estimates each run's starting step size.</span>
     <span class="n">starting_step_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
     <span class="n">_dt</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">opt_gttype_validator</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
     <span class="p">)</span>
-    <span class="c1">#: Whether cubie runs with an adaptive step controller.</span>
     <span class="n">is_adaptive</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">optional</span><span class="p">(</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">bool</span><span class="p">)),</span>

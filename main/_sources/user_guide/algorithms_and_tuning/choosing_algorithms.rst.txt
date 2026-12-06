@@ -2,11 +2,11 @@ Choosing an Algorithm
 =====================
 
 Cubie provides several groups of ODE integration algorithms, from fast
-explicit methods for non-stiff systems to implicit and Rosenbrock-W
-methods for stiff systems. You select an algorithm by passing its name
-as ``method`` to :func:`~cubie.batchsolving.solver.solve_ivp` or
-``algorithm`` to :class:`~cubie.batchsolving.solver.Solver`. Cubie
-ignores letter case in algorithm names.
+explicit methods for non-stiff systems to implicit methods for stiff
+systems. You select an algorithm by passing its name as ``method`` to
+:func:`~cubie.batchsolving.solver.solve_ivp` or ``algorithm`` to
+:class:`~cubie.batchsolving.solver.Solver`. Cubie ignores letter case in
+algorithm names.
 
 Decision Guide
 --------------

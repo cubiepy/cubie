@@ -361,7 +361,6 @@
 <span class="sd">        Compiled CUDA device function that runs one trajectory.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Compiled CUDA device function that runs one trajectory.</span>
     <span class="n">loop_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">()</span></div>
 
 
@@ -394,11 +393,11 @@
 <span class="sd">"""Compile-critical loop setting names accepted by :class:`IVPLoop`.</span>
 
 <span class="sd">You can pass these setting names as keyword arguments to</span>
-<span class="sd">:class:`IVPLoop` or :meth:`IVPLoop.update`. Parent factories filter</span>
-<span class="sd">forwarded keyword arguments against this set. In addition to the</span>
-<span class="sd">loop-specific parameters below, this set includes all unroll settings</span>
-<span class="sd">from :data:`~cubie.CUDAFactory.ALL_UNROLL_PARAMETERS` and JIT compiler</span>
-<span class="sd">flags from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.</span>
+<span class="sd">:class:`IVPLoop` or :meth:`IVPLoop.update`. Cubie filters forwarded</span>
+<span class="sd">keyword arguments against this set. In addition to the loop-specific</span>
+<span class="sd">parameters below, this set includes all unroll settings from</span>
+<span class="sd">:data:`~cubie.CUDAFactory.ALL_UNROLL_PARAMETERS` and JIT compiler flags</span>
+<span class="sd">from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.</span>
 
 <span class="sd">.. list-table:: Parameter Summary</span>
 <span class="sd">   :header-rows: 1</span>
@@ -424,16 +423,18 @@
 <span class="sd">     - Whether cubie runs the loop with an adaptive step controller.</span>
 <span class="sd">   * - ``save_last``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Save the final state regardless of interval alignment.</span>
+<span class="sd">     - Whether cubie saves the final state regardless of interval</span>
+<span class="sd">       alignment.</span>
 <span class="sd">   * - ``save_regularly``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Save snapshots at ``save_every`` intervals.</span>
+<span class="sd">     - Whether cubie saves snapshots at ``save_every`` intervals.</span>
 <span class="sd">   * - ``summarise_last``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Write one summary at the end of the run.</span>
+<span class="sd">     - Whether cubie writes one summary at the end of the run.</span>
 <span class="sd">   * - ``summarise_regularly``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Write a summary at the end of each ``summarise_every`` window.</span>
+<span class="sd">     - Whether cubie writes a summary at the end of each</span>
+<span class="sd">       ``summarise_every`` window.</span>
 <span class="sd">   * - ``state_location`` … ``proposed_counters_location``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
 <span class="sd">     - Memory location (``"local"`` or ``"shared"``) for each buffer.</span>

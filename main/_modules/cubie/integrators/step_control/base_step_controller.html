@@ -614,23 +614,37 @@
 <a class="viewcode-back" href="../../../../API_reference/integrators/step_control/controller_cache.html#cubie.integrators.step_control.base_step_controller.ControllerCache">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ControllerCache</span><span class="p">(</span><span class="n">CUDADispatcherCache</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Compiled step-controller device function and metadata."""</span>
+<span class="w">    </span><span class="sd">"""Compiled step-controller device function and metadata.</span>
 
-    <span class="c1">#: Compiled CUDA device function, or ``-1`` before compilation.</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    step_controller_fn : Callable or int, default=-1</span>
+<span class="sd">        Compiled CUDA device function, or ``-1`` before compilation.</span>
+<span class="sd">    is_adaptive : bool, default=False</span>
+<span class="sd">        ``True`` when the controller adapts its step size.</span>
+<span class="sd">    dt : float, default=0.0</span>
+<span class="sd">        Fixed step size, or initial step size (``None`` when</span>
+<span class="sd">        estimated).</span>
+<span class="sd">    dt_min : float, default=0.0</span>
+<span class="sd">        Minimum allowed step size.</span>
+<span class="sd">    dt_max : float, default=0.0</span>
+<span class="sd">        Maximum allowed step size.</span>
+<span class="sd">    atol : ndarray or None, default=None</span>
+<span class="sd">        Per-state absolute error tolerances.</span>
+<span class="sd">    rtol : ndarray or None, default=None</span>
+<span class="sd">        Per-state relative error tolerances.</span>
+<span class="sd">    norm_fn : Callable or None, default=None</span>
+<span class="sd">        Compiled error-norm device function, or ``None`` for fixed</span>
+<span class="sd">        steps.</span>
+<span class="sd">    """</span>
+
     <span class="n">step_controller_fn</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">Callable</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-    <span class="c1">#: ``True`` when the controller adapts its step size.</span>
     <span class="n">is_adaptive</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="c1">#: Fixed step size, or initial step size (``None`` when estimated).</span>
     <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
-    <span class="c1">#: Minimum allowed step size.</span>
     <span class="n">dt_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
-    <span class="c1">#: Maximum allowed step size.</span>
     <span class="n">dt_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
-    <span class="c1">#: Per-state absolute error tolerances.</span>
     <span class="n">atol</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-    <span class="c1">#: Per-state relative error tolerances.</span>
     <span class="n">rtol</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-    <span class="c1">#: Compiled error-norm device function, or ``None`` for fixed steps.</span>
     <span class="n">norm_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
 
 
@@ -667,7 +681,6 @@
 <span class="sd">        or ``"shared"``).</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Number of state variables controlled per step.</span>
     <span class="n">n_states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">getype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
     <span class="n">_mass_flags</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -682,19 +695,15 @@
     <span class="n">_dt</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">opt_getype_validator</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the step history buffer (``"local"`` or</span>
-    <span class="c1">#: ``"shared"``).</span>
     <span class="n">timestep_memory_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Per-state absolute error tolerance vector.</span>
     <span class="n">atol</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">asarray</span><span class="p">([</span><span class="mf">1e-6</span><span class="p">]),</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">nonnegative_float_array_validator</span><span class="p">,</span>
         <span class="n">converter</span><span class="o">=</span><span class="n">Converter</span><span class="p">(</span><span class="n">tol_converter</span><span class="p">,</span> <span class="n">takes_self</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
         <span class="n">eq</span><span class="o">=</span><span class="n">cmp_using</span><span class="p">(</span><span class="n">eq</span><span class="o">=</span><span class="n">array_equal</span><span class="p">),</span>
     <span class="p">)</span>
-    <span class="c1">#: Per-state relative error tolerance vector.</span>
     <span class="n">rtol</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="n">asarray</span><span class="p">([</span><span class="mf">1e-6</span><span class="p">]),</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">nonnegative_float_array_validator</span><span class="p">,</span>
@@ -747,9 +756,12 @@
 <span class="sd">    :class:`~cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController`</span>
 <span class="sd">    for an adaptive controller), set ``_config_class``, and implement</span>
 <span class="sd">    :meth:`compile_controller`.</span>
+
+<span class="sd">    Cubie reads ``settings_keys`` (the frozenset of names in</span>
+<span class="sd">    :data:`ALL_STEP_CONTROLLER_PARAMETERS`) to filter keyword arguments</span>
+<span class="sd">    recognised across all step-controller types.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Keyword arguments recognised across all step-controller types.</span>
     <span class="n">settings_keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ALL_STEP_CONTROLLER_PARAMETERS</span><span class="p">)</span>
 
     <span class="n">_config_class</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Subclasses must override</span>

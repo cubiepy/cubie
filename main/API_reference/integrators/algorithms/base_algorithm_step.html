@@ -302,7 +302,11 @@
 <p>Abstract base class for integration step factories.</p>
 <p>When you write a custom integration step, subclass
 <code class="xref py py-class docutils literal notranslate"><span class="pre">ODEExplicitStep</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">ODEImplicitStep</span></code> and implement
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">build_step()</span></code>, or override <a class="reference internal" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.compile_step" title="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.compile_step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compile_step()</span></code></a> directly.</p>
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">build_step()</span></code>, or override <a class="reference internal" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.compile_step" title="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.compile_step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compile_step()</span></code></a> directly.
+Subclasses set <code class="docutils literal notranslate"><span class="pre">is_linear</span> <span class="pre">=</span> <span class="pre">True</span></code> when cubie solves each stage
+with a linear solver without Newton iteration, and set
+<code class="docutils literal notranslate"><span class="pre">default_tableau</span></code> to the default tableau for a bare group name
+(or <code class="docutils literal notranslate"><span class="pre">None</span></code> for tableau-free steps).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="base_step_config.html#cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig" title="cubie.integrators.algorithms.base_algorithm_step.BaseStepConfig"><span class="pre">BaseStepConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">_defaults</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults" title="cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults"><span class="pre">AlgorithmDefaults</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/algorithms/base_algorithm_step.html#BaseAlgorithmStep.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.__init__" title="Link to this definition"></a></dt>
@@ -436,9 +440,7 @@ unless <code class="docutils literal notranslate"><span class="pre">silent</span
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.default_tableau">
 <span class="sig-name descname"><span class="pre">default_tableau</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.default_tableau" title="Link to this definition"></a></dt>
-<dd><p>Default tableau for a bare group name, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for
-tableau-free steps.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.dxdt_fn">
@@ -506,9 +508,7 @@ or <code class="docutils literal notranslate"><span class="pre">None</span></cod
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_linear">
 <span class="sig-name descname"><span class="pre">is_linear</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_linear" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie uses a linear solver without Newton
-iteration.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.is_multistage">

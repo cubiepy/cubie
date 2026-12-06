@@ -340,10 +340,10 @@
 
 
 
-<span class="c1">#: Heun's improved Euler method of second order.</span>
-<span class="c1">#: Heun, K. "Neue Methoden zur approximativen Integration der</span>
-<span class="c1">#: Differentialgleichungen einer unabhängigen Veränderlichen." *Z.</span>
-<span class="c1">#: Math. Phys.* 45 (1900).</span>
+<span class="c1"># Heun's improved Euler method of second order.</span>
+<span class="c1"># Heun, K. "Neue Methoden zur approximativen Integration der</span>
+<span class="c1"># Differentialgleichungen einer unabhängigen Veränderlichen." Z. Math.</span>
+<span class="c1"># Phys. 45 (1900).</span>
 <span class="n">HEUN_21_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
     <span class="n">b</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span>
@@ -351,9 +351,9 @@
     <span class="n">order</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1">#: Ralston's third-order, three-stage explicit Runge--Kutta method.</span>
-<span class="c1">#: Ralston, A. "Runge-Kutta methods with minimum error bounds."</span>
-<span class="c1">#: *Math. Comp.* 16.80 (1962).</span>
+<span class="c1"># Ralston's third-order, three-stage explicit Runge-Kutta method.</span>
+<span class="c1"># Ralston, A. "Runge-Kutta methods with minimum error bounds." Math.</span>
+<span class="c1"># Comp. 16.80 (1962).</span>
 <span class="n">RALSTON_33_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
     <span class="n">b</span><span class="o">=</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">/</span> <span class="mf">9.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span> <span class="o">/</span> <span class="mf">9.0</span><span class="p">),</span>
@@ -361,9 +361,9 @@
     <span class="n">order</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1">#: Bogacki--Shampine 3(2) tableau with an embedded error estimate.</span>
-<span class="c1">#: Bogacki, P. and Shampine, L. F. "A 3(2) pair of Runge-Kutta</span>
-<span class="c1">#: formulas." *Appl. Math. Lett.* 2.4 (1989).</span>
+<span class="c1"># Bogacki-Shampine 3(2) tableau with an embedded error estimate.</span>
+<span class="c1"># Bogacki, P. and Shampine, L. F. "A 3(2) pair of Runge-Kutta</span>
+<span class="c1"># formulas." Appl. Math. Lett. 2.4 (1989).</span>
 <span class="n">BOGACKI_SHAMPINE_32_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -378,9 +378,10 @@
     <span class="n">embedded_order</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1">#: Dormand--Prince 5(4) tableau with an embedded error estimate.</span>
-<span class="c1">#: Dormand, J. R. and Prince, P. J. "A family of embedded Runge-Kutta</span>
-<span class="c1">#: formulae." *Journal of Computational and Applied Mathematics* 6.1 (1980).</span>
+<span class="c1"># Dormand-Prince 5(4) tableau with an embedded error estimate.</span>
+<span class="c1"># Dormand, J. R. and Prince, P. J. "A family of embedded Runge-Kutta</span>
+<span class="c1"># formulae." Journal of Computational and Applied Mathematics 6.1</span>
+<span class="c1"># (1980).</span>
 <span class="n">DORMAND_PRINCE_54_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -454,9 +455,10 @@
     <span class="n">embedded_order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1">#: Classical four-stage Runge--Kutta method introduced by Kutta (1901).</span>
-<span class="c1">#: Kutta, W. "Beitrag zur näherungsweisen Integration totaler</span>
-<span class="c1">#: Differentialgleichungen." *Zeitschrift für Mathematik und Physik* 46 (1901).</span>
+<span class="c1"># Classical four-stage Runge-Kutta method introduced by Kutta (1901).</span>
+<span class="c1"># Kutta, W. "Beitrag zur näherungsweisen Integration totaler</span>
+<span class="c1"># Differentialgleichungen." Zeitschrift für Mathematik und Physik 46</span>
+<span class="c1"># (1901).</span>
 <span class="n">CLASSICAL_RK4_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -474,10 +476,10 @@
     <span class="n">order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1">#: Cash--Karp 5(4) tableau with an embedded error estimate.</span>
-<span class="c1">#: Cash, J. R. and Karp, A. H. "A variable order Runge-Kutta method for</span>
-<span class="c1">#: initial value problems with rapidly varying right-hand sides." *ACM</span>
-<span class="c1">#: Transactions on Mathematical Software* 16.3 (1990).</span>
+<span class="c1"># Cash-Karp 5(4) tableau with an embedded error estimate.</span>
+<span class="c1"># Cash, J. R. and Karp, A. H. "A variable order Runge-Kutta method for</span>
+<span class="c1"># initial value problems with rapidly varying right-hand sides." ACM</span>
+<span class="c1"># Transactions on Mathematical Software 16.3 (1990).</span>
 <span class="n">CASH_KARP_54_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -538,10 +540,10 @@
     <span class="n">defaults</span><span class="o">=</span><span class="p">{</span><span class="s2">"step_controller"</span><span class="p">:</span> <span class="s2">"gustafsson"</span><span class="p">},</span>
 <span class="p">)</span>
 
-<span class="c1">#: Runge--Kutta--Fehlberg 5(4) tableau with an embedded error estimate.</span>
-<span class="c1">#: Fehlberg, E. "Low-order classical Runge-Kutta formulas with stepsize</span>
-<span class="c1">#: control and their application to some heat transfer problems." *NASA</span>
-<span class="c1">#: Technical Report* 315 (1969).</span>
+<span class="c1"># Runge-Kutta-Fehlberg 5(4) tableau with an embedded error estimate.</span>
+<span class="c1"># Fehlberg, E. "Low-order classical Runge-Kutta formulas with stepsize</span>
+<span class="c1"># control and their application to some heat transfer problems." NASA</span>
+<span class="c1"># Technical Report 315 (1969).</span>
 <span class="n">FEHLBERG_45_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -600,9 +602,9 @@
     <span class="n">embedded_order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1">#: Dormand--Prince 8(5,3) explicit Runge--Kutta method (DOP853).</span>
-<span class="c1">#: Hairer, Nørsett and Wanner (1993), "Solving Ordinary Differential</span>
-<span class="c1">#: Equations I", p. 178.</span>
+<span class="c1"># Dormand-Prince 8(5,3) explicit Runge-Kutta method (DOP853).</span>
+<span class="c1"># Hairer, Nørsett and Wanner (1993), "Solving Ordinary Differential</span>
+<span class="c1"># Equations I", p. 178.</span>
 <span class="n">DORMAND_PRINCE_853_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
     <span class="n">a</span><span class="o">=</span><span class="p">(</span>
         <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
@@ -809,10 +811,10 @@
     <span class="n">defaults</span><span class="o">=</span><span class="p">{</span><span class="s2">"step_controller"</span><span class="p">:</span> <span class="s2">"gustafsson"</span><span class="p">},</span>
 <span class="p">)</span>
 
-<span class="c1">#: Tsitouras 5(4) tableau (Tsit5) with an embedded error estimate.</span>
-<span class="c1">#: Tsitouras, Ch. (2011). "Runge--Kutta pairs of order 5(4) satisfying</span>
-<span class="c1">#: only the first column simplifying assumption." *Computers &amp;</span>
-<span class="c1">#: Mathematics with Applications*, 62(2), 770--775.</span>
+<span class="c1"># Tsitouras 5(4) tableau (Tsit5) with an embedded error estimate.</span>
+<span class="c1"># Tsitouras, Ch. (2011). "Runge-Kutta pairs of order 5(4) satisfying</span>
+<span class="c1"># only the first column simplifying assumption." Computers &amp;</span>
+<span class="c1"># Mathematics with Applications, 62(2), 770-775.</span>
 
 <span class="c1"># Note: the b_hat vector in the paper cited is not used in most libraries; it</span>
 <span class="c1"># represents the d=(b - b_hat) vector, and the final entry is incorrect (b7</span>
@@ -897,9 +899,9 @@
     <span class="n">embedded_order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1">#: Verner 7(6) explicit Runge--Kutta tableau (Vern7) with an embedded</span>
-<span class="c1">#: error estimate.</span>
-<span class="c1">#: Constants obtained from Verner's website:</span>
+<span class="c1"># Verner 7(6) explicit Runge-Kutta tableau (Vern7) with an embedded</span>
+<span class="c1"># error estimate.</span>
+<span class="c1"># Constants obtained from Verner's website:</span>
 <span class="c1"># https://www.sfu.ca/~jverner/RKV76.IIa.Efficient.00001675585.240711.CoeffsOnlyRATandRAD</span>
 
 <span class="n">VERNER_76_TABLEAU</span> <span class="o">=</span> <span class="n">ERKTableau</span><span class="p">(</span>
