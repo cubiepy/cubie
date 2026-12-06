@@ -3,10 +3,11 @@
 Published Classes
 -----------------
 :class:`SymbolicODE`
-    Concrete :class:`~cubie.odesystems.baseODE.BaseODE` subclass through
-    which cubie parses symbolic equations, specialises swept and fixed
-    parameters, caches generated source on disk, and compiles CUDA
-    device functions.
+    Cubie's symbolic ODE and DAE system class (built on
+    :class:`~cubie.odesystems.baseODE.BaseODE`). Through it, cubie
+    parses symbolic equations, specialises swept and fixed parameters,
+    caches generated source on disk, and compiles CUDA device
+    functions.
 
     >>> from cubie import create_ODE_system
     >>> ode = create_ODE_system(
@@ -30,7 +31,8 @@ Published Functions
 See Also
 --------
 :class:`~cubie.odesystems.baseODE.BaseODE`
-    Abstract base class providing cache management and value containers.
+    Base class for ODE systems with cache management and value
+    containers.
 :class:`~cubie.odesystems.symbolic.odefile.ODEFile`
     Disk-backed cache for generated factory functions.
 :class:`~cubie.odesystems.symbolic.specialiser.SystemSpecialiser`
@@ -209,9 +211,12 @@ def create_ODE_system(
 
 
 class SymbolicODE(BaseODE):
-    """Symbolic ODE or DAE system compiled to CUDA device functions.
+    """Cubie's symbolic ODE and DAE system class.
 
-    You normally build a :class:`SymbolicODE` with
+    :class:`SymbolicODE` is built on
+    :class:`~cubie.odesystems.baseODE.BaseODE` and represents a
+    symbolic ODE or DAE system that cubie compiles to CUDA device
+    functions. You normally build a :class:`SymbolicODE` with
     :func:`create_ODE_system`, :meth:`SymbolicODE.create` or
     :func:`~cubie.odesystems.symbolic.load_cellml_model`, and pass it
     to :func:`~cubie.batchsolving.solver.solve_ivp` or

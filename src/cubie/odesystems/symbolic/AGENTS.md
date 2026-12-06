@@ -18,9 +18,10 @@ structural simplification in `structural/`, and emits CUDA source strings in `co
 Through `SymbolicODE`, cubie parses input via `parsing.parse_system`, specialises the
 result for the chosen swept parameters into a `SpecialisedSystem`, generates `dxdt`,
 `observables` and solver-helper factories via `codegen/`, writes them to a per-system
-module on disk, and reloads the compiled factories. As the sole concrete `BaseODE`
-subclass, `SymbolicODE` is the main entry point for defining systems: users build one
-via `create_ODE_system()` (string, SymPy or callable) or `load_cellml_model()`.
+module on disk, and reloads the compiled factories. Built on `BaseODE`, `SymbolicODE`
+is cubie's symbolic ODE and DAE system class and the main entry point for defining
+systems: users build one via `create_ODE_system()` (string, SymPy or callable) or
+`load_cellml_model()`.
 
 See `CUDAFactory` (root) for the build, cache and `update` contract, closure capture,
 config and attrs conventions. See `BaseODE` (parent, `../AGENTS.md`) for `ODECache`,

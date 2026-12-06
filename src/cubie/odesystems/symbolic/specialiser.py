@@ -60,7 +60,6 @@ class SpecialiserConfig(_CubieConfigBase):
         the value cubie compiles into the GPU code.
     """
 
-    #: Swept parameter names and fixed parameter values to compile in.
     compiled_parameters: ParameterSet = field(
         validator=attrsval_instance_of(ParameterSet)
     )

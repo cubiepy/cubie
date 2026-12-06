@@ -37,8 +37,8 @@ System construction and specialisation
      - Build a :class:`~cubie.odesystems.SymbolicODE` from a Python
        function, equation strings or SymPy expressions.
    * - :doc:`SymbolicODE <symbolic_ode>`
-     - Concrete :class:`~cubie.odesystems.BaseODE` subclass for symbolic
-       ODE and DAE systems.
+     - Cubie's symbolic ODE and DAE system class (built on
+       :class:`~cubie.odesystems.BaseODE`).
    * - :doc:`SystemSpecialiser <symbolic/specialiser>`
      - Child factory and configuration container cubie uses to fold
        fixed parameter values and simplify a parsed system.
@@ -69,8 +69,8 @@ Solver-helper registry
    * - Page
      - Description
    * - :doc:`Solver-helper roles <symbolic/helper_registry>`
-     - Concrete solver-helper roles for implicit, Rosenbrock-W and DAE
-       methods, plus Jacobian, JVP and helper-digest functions.
+     - Concrete solver-helper roles for implicit methods, plus
+       Jacobian, JVP and helper-digest functions.
 
 Subpackages
 -----------
