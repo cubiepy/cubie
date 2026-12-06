@@ -507,14 +507,14 @@ unroll or JIT options). <code class="docutils literal notranslate"><span class="
 
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.integrators.loops.ode_loop.ALL_LOOP_SETTINGS">
-<span class="sig-prename descclassname"><span class="pre">cubie.integrators.loops.ode_loop.</span></span><span class="sig-name descname"><span class="pre">ALL_LOOP_SETTINGS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)"><span class="pre">set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop.ALL_LOOP_SETTINGS" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">cubie.integrators.loops.ode_loop.</span></span><span class="sig-name descname"><span class="pre">ALL_LOOP_SETTINGS</span></span><a class="headerlink" href="#cubie.integrators.loops.ode_loop.ALL_LOOP_SETTINGS" title="Link to this definition"></a></dt>
 <dd><p>Compile-critical loop setting names accepted by <a class="reference internal" href="#cubie.integrators.loops.ode_loop.IVPLoop" title="cubie.integrators.loops.ode_loop.IVPLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">IVPLoop</span></code></a>.</p>
 <p>You can pass these setting names as keyword arguments to
-<a class="reference internal" href="#cubie.integrators.loops.ode_loop.IVPLoop" title="cubie.integrators.loops.ode_loop.IVPLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">IVPLoop</span></code></a> or <code class="xref py py-meth docutils literal notranslate"><span class="pre">IVPLoop.update()</span></code>. Parent factories filter
-forwarded keyword arguments against this set. Along with the
-loop-specific parameters below, this set includes all unroll settings
-from <code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_UNROLL_PARAMETERS</span></code> and JIT compiler
-flags from <code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_JIT_PARAMETERS</span></code>.</p>
+<a class="reference internal" href="#cubie.integrators.loops.ode_loop.IVPLoop" title="cubie.integrators.loops.ode_loop.IVPLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">IVPLoop</span></code></a> or <code class="xref py py-meth docutils literal notranslate"><span class="pre">IVPLoop.update()</span></code>. Cubie filters forwarded
+keyword arguments against this set. In addition to the loop-specific
+parameters below, this set includes all unroll settings from
+<code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_UNROLL_PARAMETERS</span></code> and JIT compiler flags
+from <code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_JIT_PARAMETERS</span></code>.</p>
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Parameter Summary</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
 <thead>
