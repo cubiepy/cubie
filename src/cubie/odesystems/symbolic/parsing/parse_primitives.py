@@ -5,6 +5,7 @@ Leaf module below :mod:`normalise`, :mod:`assemble`, and
 parse constants, and the shared user-function helpers.
 """
 
+from collections.abc import Sequence
 import re
 from typing import (
     Callable,
@@ -12,7 +13,6 @@ from typing import (
     Iterable,
     List,
     Optional,
-    Sequence,
     Tuple,
     Union,
 )
@@ -371,14 +371,16 @@ def _rename_user_calls(
     return renamed_lines, rename
 
 
-def ordered_derivatives(entry) -> Tuple[Callable, ...]:
+def ordered_derivatives(
+    entry: Union[Callable, Sequence[Callable]],
+) -> Tuple[Callable, ...]:
     """Return a user function's derivative helpers, lowest order first.
 
     Parameters
     ----------
     entry
-        One callable, which evaluates the first derivative, or a list
-        or tuple of callables evaluating the first, second, ...
+        One callable, which evaluates the first derivative, or a
+        sequence of callables evaluating the first, second, ...
         derivatives. The order-``n`` helper takes the function's
         arguments followed by ``n`` argument indices.
 
@@ -390,14 +392,15 @@ def ordered_derivatives(entry) -> Tuple[Callable, ...]:
     Raises
     ------
     TypeError
-        ``entry`` is neither a callable nor a non-empty list or tuple
-        of callables.
+        ``entry`` is neither a callable nor a non-empty sequence of
+        callables.
     """
 
     if callable(entry):
         return (entry,)
     if (
-        not isinstance(entry, (list, tuple))
+        not isinstance(entry, Sequence)
+        or isinstance(entry, (str, bytes))
         or not entry
         or not all(callable(fn) for fn in entry)
     ):
