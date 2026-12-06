@@ -139,44 +139,34 @@ class LinearSolverBaseConfig(MatrixFreeSolverConfig):
     the buffers it uses.
     """
 
-    #: Whether cubie can assume the caller passes a zero initial guess.
     zero_initial_guess: bool = field(
         default=False, metadata={"constructor_only": True}
     )
-    #: Argument passed as the scaling reference to the weighted norm.
     norm_reference: str = field(
         default="state",
         validator=validators.in_(["state", "base_state"]),
     )
-    #: Memory location for the direct LU factor buffer.
     lu_factor_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the MR/SD preconditioned vector buffer.
     preconditioned_vec_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the MR/SD temporary buffer.
     temp_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the BiCGSTAB shadow residual buffer.
     r0_hat_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the BiCGSTAB search direction buffer.
     p_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the BiCGSTAB operator-product buffer.
     v_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the BiCGSTAB temporary buffer.
     tmp_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the BiCGSTAB preconditioned residual buffer.
     s_hat_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
@@ -215,9 +205,7 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
         ),
         metadata={"prefixed": True},
     )
-    #: Device function applying the linear operator ``F @ v``.
     operator_apply_fn: Optional[Callable] = device_function_field()
-    #: Device function applying an approximate inverse preconditioner.
     preconditioner_fn: Optional[Callable] = device_function_field()
     _residual_reduction: Optional[float] = field(
         default=None,
@@ -267,7 +255,6 @@ class LinearSolverCache(CUDADispatcherCache):
         Compiled CUDA device function that solves one linear system.
     """
 
-    #: Compiled CUDA device function that solves one linear system.
     linear_solver_fn: Callable = field(validator=is_device_validator)
 
 

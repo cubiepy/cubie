@@ -10,7 +10,7 @@ Published Classes
 
 :class:`BiCGSTABSolver`
     Factory that compiles a preconditioned BiCGSTAB linear solver for
-    implicit and Rosenbrock-W steps.
+    implicit steps.
 
 See Also
 --------

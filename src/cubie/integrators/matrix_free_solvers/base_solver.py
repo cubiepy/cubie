@@ -62,11 +62,9 @@ class MatrixFreeSolverConfig(MultipleInstanceCUDAFactoryConfig):
         the solver cache.
     """
 
-    #: Length of the solver vector (must be at least ``1``).
     solver_width: int = field(
         default=0, validator=getype_validator(int, 1)
     )
-    #: Compiled norm device function for convergence checks.
     norm_fn: Optional[Callable] = device_function_field(prefixed=True)
 
     def __attrs_post_init__(self):

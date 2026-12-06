@@ -209,6 +209,10 @@ by time (or summary window) first, then variable, then run:
    ``fixed_parameter_values`` for the value of each parameter that cubie
    held constant across the batch.
 
+Cubie overwrites a result's arrays when you call ``solver.solve()`` again on
+the same solver, so if you plan to reuse a solver and keep earlier outputs,
+save a copy such as ``result.state.copy()`` or use ``result.as_numpy``.
+
 You can also convert the result:
 
 - With ``result.as_numpy``, you get a dictionary of in-RAM NumPy copies

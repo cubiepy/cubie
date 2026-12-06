@@ -105,31 +105,23 @@ class NewtonKrylovConfig(MatrixFreeSolverConfig):
     :attr:`NewtonKrylov.newton_rtol`.
     """
 
-    #: Maximum Newton iterations per nonlinear solve.
     max_iters: int = field(
         default=8,
         validator=inrangetype_validator(int, 1, 32767),
         metadata={"prefixed": True},
     )
-    #: Whether cubie solves at ``step_start`` with cached auxiliaries.
     use_cached_auxiliaries: bool = field(default=False)
-    #: Device function evaluating the nonlinear stage residual.
     residual_fn: Optional[Callable] = device_function_field()
-    #: Compiled inner linear solver device function.
     krylov_linear_solver_fn: Optional[Callable] = device_function_field()
-    #: Memory location for the Newton update buffer.
     delta_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the nonlinear residual buffer.
     residual_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the single-element linear iteration counter.
     krylov_iters_local_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
-    #: Memory location for the persistent contraction-estimate buffer.
     prev_theta_location: str = field(
         default="local", validator=validators.in_(["local", "shared"])
     )
@@ -145,7 +137,6 @@ class NewtonKrylovCache(CUDADispatcherCache):
         Compiled CUDA device function that solves one nonlinear system.
     """
 
-    #: Compiled CUDA device function that solves one nonlinear system.
     nonlinear_solver_fn: Callable = field(validator=is_device_validator)
 
 

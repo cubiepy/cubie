@@ -17,17 +17,6 @@ Published Classes
     Holds device-array handles to the solve's output buffers plus the
     CUDA stream the solve ran on, without copying data to the host.
 
-Ownership
----------
-A :class:`SolveResult` holds the arrays cubie wrote the outputs into,
-without copying them. Keep the result object alive for as long as you
-need its data: once it is garbage collected, cubie writes the next
-solve's outputs into the same arrays, so arrays you extract from a
-result are valid only while the result lives. Cubie keeps results too
-large for RAM in files on disk and deletes those files on
-:meth:`SolveResult.close`, on context-manager exit, or at garbage
-collection.
-
 See Also
 --------
 :class:`~cubie.batchsolving.solver.Solver`
@@ -82,7 +71,7 @@ from cubie._utils import (
 )
 
 
-#: Correction types ordered from least to most robust.
+# Correction types ordered from least to most robust.
 _CORRECTION_ROBUSTNESS = (
     "steepest_descent",
     "minimal_residual",
@@ -235,19 +224,15 @@ class SolveSpec:
 class SolveResult:
     """Hold the output arrays of one solve and derive views on demand.
 
-    ``state`` (with its time column when time is saved),
-    ``observables``, the summary arrays, ``status_codes``, and
-    ``iteration_counters`` are the arrays cubie wrote the outputs into,
-    handed to the result without copying. Cubie builds combined
-    representations (:attr:`time_domain_array`, :attr:`summaries_array`)
-    and RAM copies (:attr:`as_numpy`, :attr:`as_pandas`,
-    :attr:`as_numpy_per_summary`) lazily on first access.
-
-    Keep the result object alive while you need its data: once it is
-    garbage collected, cubie writes the next solve's outputs into the
-    same arrays, so arrays you extract from a dead result are not safe
-    to read. Cubie keeps results too large for RAM in files on disk and
-    deletes those files on :meth:`close`, context exit, or collection.
+    :class:`SolveResult` holds ``state`` (with its time column when
+    time is saved), ``observables``, the summary arrays,
+    ``status_codes``, and ``iteration_counters``. Cubie builds combined
+    representations (:attr:`time_domain_array`,
+    :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,
+    :attr:`as_pandas`, :attr:`as_numpy_per_summary`) lazily on first
+    access. When outputs are too large for RAM, cubie stores them in
+    disk files and deletes those files when you call :meth:`close` or
+    exit a ``with`` block.
 
     Parameters
     ----------
@@ -381,12 +366,6 @@ class SolveResult:
         nan_error_trajectories: bool = True,
     ) -> "SolveResult":
         """Create a :class:`SolveResult` from the solver's last solve.
-
-        Cubie gives the result the arrays it wrote the outputs into,
-        without copying them. While you keep the result, cubie writes
-        the next solve's outputs into new arrays. Once the result is
-        garbage collected, cubie writes the next solve's outputs into
-        the same arrays.
 
         Parameters
         ----------

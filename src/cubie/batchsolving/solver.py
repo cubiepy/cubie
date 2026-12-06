@@ -291,9 +291,7 @@ def solve_ivp(
     SolveResult
         ``SolveResult`` holding the solve's output arrays. When you
         access ``as_numpy``, ``as_numpy_per_summary``, or ``as_pandas``,
-        cubie builds copies in RAM on demand. Cubie keeps results too
-        large for RAM in files on disk and deletes those files on
-        ``close()`` or context exit.
+        cubie builds copies in RAM on demand.
     """
     if not isinstance(system, BaseODE):
         system = _system_from_equations(
@@ -640,15 +638,14 @@ class Solver(DerivedValues):
         Returns
         -------
         SolveResult or DeviceSolveResult
-            ``SolveResult`` holding the arrays cubie wrote the outputs
-            into, without copying them. Keep the result alive while you
-            need its data: once it is garbage collected, cubie writes
-            the next solve's outputs into the same arrays. When you
-            access ``as_numpy``, ``as_numpy_per_summary``, or
+            ``SolveResult`` holding the solve's output arrays, or
+            ``DeviceSolveResult`` when ``on_device`` is ``True``. When
+            you access ``as_numpy``, ``as_numpy_per_summary``, or
             ``as_pandas``, cubie builds copies in RAM on demand. Cubie
-            keeps results too large for RAM in files on disk and deletes
-            those files on ``close()`` or context exit. Cubie returns a
-            ``DeviceSolveResult`` when ``on_device`` is ``True``.
+            overwrites a result's arrays on the next ``solve()`` call
+            on the same solver, so copy any array you want to keep
+            across solves (for example with ``result.state.copy()`` or
+            ``result.as_numpy``).
 
         Notes
         -----

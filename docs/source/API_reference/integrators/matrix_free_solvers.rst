@@ -20,9 +20,9 @@ Matrix-free solvers
 
 In :mod:`cubie.integrators.matrix_free_solvers`, cubie builds the CUDA
 device functions that solve the linear and nonlinear stage equations of
-implicit and Rosenbrock-W integration methods. You normally configure
-these solvers through the ``linear_correction_type``, ``newton_*``,
-``krylov_*`` and ``preconditioner_*`` options on
+implicit integration methods. You normally configure these solvers
+through the ``linear_correction_type``, ``newton_*``, ``krylov_*`` and
+``preconditioner_*`` options on
 :class:`~cubie.batchsolving.solver.Solver` or
 :func:`~cubie.batchsolving.solver.solve_ivp` (see
 :doc:`/user_guide/using_the_solver/configuration` and

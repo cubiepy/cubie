@@ -57,13 +57,10 @@ class LUSolverConfig(LinearSolverBaseConfig):
         for substitution-only prefactored variants.
     """
 
-    #: Generated direct-solve device function injected by the step.
     lu_solve_fn: Optional[Callable] = device_function_field()
-    #: Length of the per-call factor buffer (``0`` when prefactored).
     lu_nnz: int = field(
         default=0, validator=getype_validator(int, 0)
     )
-    #: Always ``True`` because cubie ignores the initial guess ``x``.
     zero_initial_guess: bool = field(default=True, init=False)
 
 

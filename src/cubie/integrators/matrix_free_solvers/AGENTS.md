@@ -125,6 +125,6 @@ function's algorithm, signature, buffers, or status logic.
   `cuda.any_sync`, `cuda.selp`).
 - `cubie._utils` — `build_config`, device and precision validators, and
   `PrecisionDType`.
-- Consumed by `cubie.integrators.algorithms.*` (implicit and Rosenbrock-W steps).
+- Consumed by `cubie.integrators.algorithms.*` (implicit steps).
 ### External
 - `numba-cuda-mlir`, `attrs`, `numpy`.
