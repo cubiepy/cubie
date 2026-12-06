@@ -25,11 +25,8 @@ from abc import abstractmethod
 from typing import Callable, Dict, Any, Optional, Set
 
 from attrs import Converter, define, field, validators, frozen
-from numpy import (
-    finfo as np_finfo,
-    floating as np_floating,
-    ndarray,
-)
+from numpy import finfo as np_finfo
+from numpy import ndarray
 
 from cubie._utils import (
     device_function_field,
@@ -233,12 +230,12 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
         return self._max_iters
 
     @property
-    def residual_reduction(self) -> np_floating:
+    def residual_reduction(self) -> float:
         """Return the relative stopping factor."""
         return self.precision(self._residual_reduction)
 
     @property
-    def residual_floor(self) -> np_floating:
+    def residual_floor(self) -> float:
         """Return the absolute stopping term in configured precision."""
         return self.precision(self._residual_floor)
 
@@ -420,7 +417,7 @@ class LinearSolverBase(MatrixFreeSolver):
         return self.max_iters
 
     @property
-    def krylov_residual_reduction(self) -> Optional[np_floating]:
+    def krylov_residual_reduction(self) -> Optional[float]:
         """Return the relative residual stopping factor, or ``None``.
 
         Returns
@@ -433,7 +430,7 @@ class LinearSolverBase(MatrixFreeSolver):
         return None
 
     @property
-    def krylov_residual_floor(self) -> Optional[np_floating]:
+    def krylov_residual_floor(self) -> Optional[float]:
         """Return the weighted-residual stopping floor, or ``None``.
 
         Returns
@@ -455,11 +452,11 @@ class IterativeLinearSolverBase(LinearSolverBase):
     """
 
     @property
-    def krylov_residual_reduction(self) -> np_floating:
+    def krylov_residual_reduction(self) -> float:
         """Return the relative residual stopping factor."""
         return self.compile_settings.residual_reduction
 
     @property
-    def krylov_residual_floor(self) -> np_floating:
+    def krylov_residual_floor(self) -> float:
         """Return the weighted-residual stopping floor."""
         return self.compile_settings.residual_floor

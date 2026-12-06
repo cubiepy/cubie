@@ -37,12 +37,9 @@ from typing import Callable, Optional, Set, Dict, Any
 from attrs import define, field, validators, frozen
 from numba_cuda_mlir.types import int32
 from cubie._cudasim_extensions import cuda
-from numpy import (
-    finfo as np_finfo,
-    floating as np_floating,
-    int32 as np_int32,
-    ndarray,
-)
+from numpy import finfo as np_finfo
+from numpy import int32 as np_int32
+from numpy import ndarray
 
 from cubie._utils import (
     device_function_field,
@@ -627,7 +624,7 @@ class NewtonKrylov(MatrixFreeSolver):
         return self.linear_solver.max_iters
 
     @property
-    def krylov_residual_reduction(self) -> Optional[np_floating]:
+    def krylov_residual_reduction(self) -> Optional[float]:
         """Return the relative stopping factor, or ``None``.
 
         Returns
@@ -640,7 +637,7 @@ class NewtonKrylov(MatrixFreeSolver):
         return self.linear_solver.krylov_residual_reduction
 
     @property
-    def krylov_residual_floor(self) -> Optional[np_floating]:
+    def krylov_residual_floor(self) -> Optional[float]:
         """Return the weighted-residual floor, or ``None``.
 
         Returns

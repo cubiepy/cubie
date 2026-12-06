@@ -28,7 +28,7 @@ from typing import Any, Callable, Dict, Optional, Set, Tuple
 from warnings import warn
 
 from attrs import field, frozen, validators
-from numpy import floating as np_floating, ndarray
+from numpy import ndarray
 
 from cubie._utils import (
     device_function_field,
@@ -869,7 +869,7 @@ class ODEImplicitStep(BaseAlgorithmStep):
         return int(self.solver.krylov_max_iters)
 
     @property
-    def krylov_residual_reduction(self) -> Optional[np_floating]:
+    def krylov_residual_reduction(self) -> Optional[float]:
         """Return the relative stopping factor, or ``None``.
 
         Returns
@@ -882,7 +882,7 @@ class ODEImplicitStep(BaseAlgorithmStep):
         return self.solver.krylov_residual_reduction
 
     @property
-    def krylov_residual_floor(self) -> Optional[np_floating]:
+    def krylov_residual_floor(self) -> Optional[float]:
         """Return the weighted-residual floor, or ``None``.
 
         Returns
