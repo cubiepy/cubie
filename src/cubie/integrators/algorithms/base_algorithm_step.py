@@ -753,14 +753,13 @@ class BaseAlgorithmStep(CUDAFactory):
     When you write a custom integration step, subclass
     :class:`ODEExplicitStep` or :class:`ODEImplicitStep` and implement
     :meth:`build_step`, or override :meth:`compile_step` directly.
+    Subclasses set ``is_linear = True`` when cubie solves each stage
+    with a linear solver without Newton iteration, and set
+    ``default_tableau`` to the default tableau for a bare group name
+    (or ``None`` for tableau-free steps).
     """
 
-    #: ``True`` when cubie uses a linear solver without Newton
-    #: iteration.
     is_linear = False
-
-    #: Default tableau for a bare group name, or ``None`` for
-    #: tableau-free steps.
     default_tableau = None
 
     settings_keys = frozenset(ALL_ALGORITHM_STEP_PARAMETERS)

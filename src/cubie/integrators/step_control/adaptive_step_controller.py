@@ -193,7 +193,6 @@ class AdaptiveStepControlConfig(BaseStepControllerConfig):
     _dt_max: float = field(
         default=DEFAULT_DT_MAX, validator=getype_validator(float, 0)
     )
-    #: Order of the integration algorithm.
     algorithm_order: int = field(default=1, validator=getype_validator(int, 1))
     _min_step_shrink: float = field(
         default=0.3,
@@ -215,7 +214,6 @@ class AdaptiveStepControlConfig(BaseStepControllerConfig):
         default=1.0,
         validator=getype_validator(float, 1.0),
     )
-    #: Compiled CUDA device function evaluating the scaled error norm.
     norm_fn: Optional[Callable] = device_function_field()
 
     def __attrs_post_init__(self) -> None:

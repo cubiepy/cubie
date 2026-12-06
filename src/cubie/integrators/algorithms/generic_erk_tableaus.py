@@ -46,10 +46,10 @@ class ERKTableau(ButcherTableau):
         self._validate_weight_sums()
 
 
-#: Heun's improved Euler method of second order.
-#: Heun, K. "Neue Methoden zur approximativen Integration der
-#: Differentialgleichungen einer unabhängigen Veränderlichen." *Z.
-#: Math. Phys.* 45 (1900).
+# Heun's improved Euler method of second order.
+# Heun, K. "Neue Methoden zur approximativen Integration der
+# Differentialgleichungen einer unabhängigen Veränderlichen." Z. Math.
+# Phys. 45 (1900).
 HEUN_21_TABLEAU = ERKTableau(
     a=((0.0, 0.0), (1.0, 0.0)),
     b=(0.5, 0.5),
@@ -57,9 +57,9 @@ HEUN_21_TABLEAU = ERKTableau(
     order=2,
 )
 
-#: Ralston's third-order, three-stage explicit Runge--Kutta method.
-#: Ralston, A. "Runge-Kutta methods with minimum error bounds."
-#: *Math. Comp.* 16.80 (1962).
+# Ralston's third-order, three-stage explicit Runge-Kutta method.
+# Ralston, A. "Runge-Kutta methods with minimum error bounds." Math.
+# Comp. 16.80 (1962).
 RALSTON_33_TABLEAU = ERKTableau(
     a=((0.0, 0.0, 0.0), (0.5, 0.0, 0.0), (0.0, 0.75, 0.0)),
     b=(2.0 / 9.0, 1.0 / 3.0, 4.0 / 9.0),
@@ -67,9 +67,9 @@ RALSTON_33_TABLEAU = ERKTableau(
     order=3,
 )
 
-#: Bogacki--Shampine 3(2) tableau with an embedded error estimate.
-#: Bogacki, P. and Shampine, L. F. "A 3(2) pair of Runge-Kutta
-#: formulas." *Appl. Math. Lett.* 2.4 (1989).
+# Bogacki-Shampine 3(2) tableau with an embedded error estimate.
+# Bogacki, P. and Shampine, L. F. "A 3(2) pair of Runge-Kutta
+# formulas." Appl. Math. Lett. 2.4 (1989).
 BOGACKI_SHAMPINE_32_TABLEAU = ERKTableau(
     a=(
         (0.0, 0.0, 0.0, 0.0),
@@ -84,9 +84,10 @@ BOGACKI_SHAMPINE_32_TABLEAU = ERKTableau(
     embedded_order=2,
 )
 
-#: Dormand--Prince 5(4) tableau with an embedded error estimate.
-#: Dormand, J. R. and Prince, P. J. "A family of embedded Runge-Kutta
-#: formulae." *Journal of Computational and Applied Mathematics* 6.1 (1980).
+# Dormand-Prince 5(4) tableau with an embedded error estimate.
+# Dormand, J. R. and Prince, P. J. "A family of embedded Runge-Kutta
+# formulae." Journal of Computational and Applied Mathematics 6.1
+# (1980).
 DORMAND_PRINCE_54_TABLEAU = ERKTableau(
     a=(
         (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
@@ -160,9 +161,10 @@ DORMAND_PRINCE_54_TABLEAU = ERKTableau(
     embedded_order=4,
 )
 
-#: Classical four-stage Runge--Kutta method introduced by Kutta (1901).
-#: Kutta, W. "Beitrag zur näherungsweisen Integration totaler
-#: Differentialgleichungen." *Zeitschrift für Mathematik und Physik* 46 (1901).
+# Classical four-stage Runge-Kutta method introduced by Kutta (1901).
+# Kutta, W. "Beitrag zur näherungsweisen Integration totaler
+# Differentialgleichungen." Zeitschrift für Mathematik und Physik 46
+# (1901).
 CLASSICAL_RK4_TABLEAU = ERKTableau(
     a=(
         (0.0, 0.0, 0.0, 0.0),
@@ -180,10 +182,10 @@ CLASSICAL_RK4_TABLEAU = ERKTableau(
     order=4,
 )
 
-#: Cash--Karp 5(4) tableau with an embedded error estimate.
-#: Cash, J. R. and Karp, A. H. "A variable order Runge-Kutta method for
-#: initial value problems with rapidly varying right-hand sides." *ACM
-#: Transactions on Mathematical Software* 16.3 (1990).
+# Cash-Karp 5(4) tableau with an embedded error estimate.
+# Cash, J. R. and Karp, A. H. "A variable order Runge-Kutta method for
+# initial value problems with rapidly varying right-hand sides." ACM
+# Transactions on Mathematical Software 16.3 (1990).
 CASH_KARP_54_TABLEAU = ERKTableau(
     a=(
         (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
@@ -244,10 +246,10 @@ CASH_KARP_54_TABLEAU = ERKTableau(
     defaults={"step_controller": "gustafsson"},
 )
 
-#: Runge--Kutta--Fehlberg 5(4) tableau with an embedded error estimate.
-#: Fehlberg, E. "Low-order classical Runge-Kutta formulas with stepsize
-#: control and their application to some heat transfer problems." *NASA
-#: Technical Report* 315 (1969).
+# Runge-Kutta-Fehlberg 5(4) tableau with an embedded error estimate.
+# Fehlberg, E. "Low-order classical Runge-Kutta formulas with stepsize
+# control and their application to some heat transfer problems." NASA
+# Technical Report 315 (1969).
 FEHLBERG_45_TABLEAU = ERKTableau(
     a=(
         (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
@@ -306,9 +308,9 @@ FEHLBERG_45_TABLEAU = ERKTableau(
     embedded_order=4,
 )
 
-#: Dormand--Prince 8(5,3) explicit Runge--Kutta method (DOP853).
-#: Hairer, Nørsett and Wanner (1993), "Solving Ordinary Differential
-#: Equations I", p. 178.
+# Dormand-Prince 8(5,3) explicit Runge-Kutta method (DOP853).
+# Hairer, Nørsett and Wanner (1993), "Solving Ordinary Differential
+# Equations I", p. 178.
 DORMAND_PRINCE_853_TABLEAU = ERKTableau(
     a=(
         (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
@@ -515,10 +517,10 @@ DORMAND_PRINCE_853_TABLEAU = ERKTableau(
     defaults={"step_controller": "gustafsson"},
 )
 
-#: Tsitouras 5(4) tableau (Tsit5) with an embedded error estimate.
-#: Tsitouras, Ch. (2011). "Runge--Kutta pairs of order 5(4) satisfying
-#: only the first column simplifying assumption." *Computers &
-#: Mathematics with Applications*, 62(2), 770--775.
+# Tsitouras 5(4) tableau (Tsit5) with an embedded error estimate.
+# Tsitouras, Ch. (2011). "Runge-Kutta pairs of order 5(4) satisfying
+# only the first column simplifying assumption." Computers &
+# Mathematics with Applications, 62(2), 770-775.
 
 # Note: the b_hat vector in the paper cited is not used in most libraries; it
 # represents the d=(b - b_hat) vector, and the final entry is incorrect (b7
@@ -603,9 +605,9 @@ TSITOURAS_54_TABLEAU = ERKTableau(
     embedded_order=4,
 )
 
-#: Verner 7(6) explicit Runge--Kutta tableau (Vern7) with an embedded
-#: error estimate.
-#: Constants obtained from Verner's website:
+# Verner 7(6) explicit Runge-Kutta tableau (Vern7) with an embedded
+# error estimate.
+# Constants obtained from Verner's website:
 # https://www.sfu.ca/~jverner/RKV76.IIa.Efficient.00001675585.240711.CoeffsOnlyRATandRAD
 
 VERNER_76_TABLEAU = ERKTableau(

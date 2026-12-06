@@ -69,7 +69,6 @@ class IVPLoopCache(CUDADispatcherCache):
         Compiled CUDA device function that runs one trajectory.
     """
 
-    #: Compiled CUDA device function that runs one trajectory.
     loop_fn: Callable = field()
 
 

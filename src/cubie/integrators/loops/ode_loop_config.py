@@ -133,88 +133,65 @@ class ODELoopConfig(CUDAFactoryConfig):
     """
 
     # System size parameters
-    #: Number of state variables.
     n_states: int = field(default=0, validator=getype_validator(int, 0))
-    #: Number of system parameters.
     n_parameters: int = field(default=0, validator=getype_validator(int, 0))
-    #: Number of driver signals.
     n_drivers: int = field(default=0, validator=getype_validator(int, 0))
-    #: Number of observable variables.
     n_observables: int = field(default=0, validator=getype_validator(int, 0))
-    #: Number of error-estimate entries.
     n_error: int = field(default=0, validator=getype_validator(int, 0))
-    #: Number of iteration counters per save row.
     n_counters: int = field(default=0, validator=getype_validator(int, 0))
 
     # Array sizes
-    #: Number of elements in the state summary buffer.
     state_summaries_buffer_height: int = field(
         default=0, validator=getype_validator(int, 0)
     )
-    #: Number of elements in the observable summary buffer.
     observable_summaries_buffer_height: int = field(
         default=0, validator=getype_validator(int, 0)
     )
 
     # Buffer location settings
-    #: Memory location for the state buffer ("local" or "shared").
     state_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the proposed state buffer.
     proposed_state_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the parameters buffer.
     parameters_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the drivers buffer.
     drivers_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the proposed drivers buffer.
     proposed_drivers_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the observables buffer.
     observables_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the proposed observables buffer.
     proposed_observables_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the error buffer.
     error_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the iteration counters buffer.
     counters_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the state summary buffer.
     state_summary_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the observable summary buffer.
     observable_summary_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the step-size buffer.
     dt_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the step-acceptance flag buffer.
     accept_step_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
-    #: Memory location for the per-step counters buffer.
     proposed_counters_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
 
-    #: Output flags selecting which arrays cubie writes.
     compile_flags: OutputCompileFlags = field(
         factory=OutputCompileFlags,
         validator=validators.instance_of(OutputCompileFlags),
@@ -232,46 +209,32 @@ class ODELoopConfig(CUDAFactoryConfig):
     )
 
     # Flags for end-of-run behavior
-    #: Whether cubie saves the state at the end of the run.
     save_last: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
-    #: Whether cubie saves snapshots at ``save_every`` intervals.
     save_regularly: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
-    #: Whether cubie writes one summary at the end of the run.
     summarise_last: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
-    #: Whether cubie writes summaries at ``summarise_every`` intervals.
     summarise_regularly: bool = field(
         default=False, validator=validators.instance_of(bool)
     )
 
-    #: Device function that writes state, observable, and counter rows.
     save_state_fn: Optional[Callable] = device_function_field()
-    #: Device function that updates running summary buffers.
     update_summaries_fn: Optional[Callable] = device_function_field()
-    #: Device function that finalises and resets summary buffers.
     save_summaries_fn: Optional[Callable] = device_function_field()
-    #: Device function that accepts steps and picks the next step size.
     step_controller_fn: Optional[Callable] = device_function_field()
-    #: Device function that computes one candidate integration step.
     step_fn: Optional[Callable] = device_function_field()
-    #: Device function that evaluates driver signals at a time.
     drivers_fn: Optional[Callable] = device_function_field()
-    #: Device function that computes observables from the state.
     observables_fn: Optional[Callable] = device_function_field()
-    #: Device function that computes consistent DAE states at ``t0``.
     initialise_state_fn: Optional[Callable] = device_function_field()
-    #: Device function that estimates each run's starting step size.
     starting_step_fn: Optional[Callable] = device_function_field()
     _dt: Optional[float] = field(
         default=0.01,
         validator=opt_gttype_validator(float, 0),
     )
-    #: Whether cubie runs with an adaptive step controller.
     is_adaptive: Optional[bool] = field(
         default=False,
         validator=validators.optional(validators.instance_of(bool)),

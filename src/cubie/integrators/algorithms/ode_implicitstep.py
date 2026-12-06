@@ -70,11 +70,11 @@ _VALID_CORRECTION_TYPES = (
     "lu",
 )
 
-#: Default linear solver choice when neither you nor the algorithm
-#: sets it.
+# Default linear solver choice when neither you nor the algorithm sets
+# it.
 DEFAULT_LINEAR_CORRECTION_TYPE = "minimal_residual"
 
-#: Linear solve defaults overlaid on unset keys for mass-matrix systems.
+# Linear solve defaults overlaid on unset keys for mass-matrix systems.
 DAE_SOLVER_DEFAULTS = {
     "linear_correction_type": "lu",
     "preconditioner_type": "jacobi",
