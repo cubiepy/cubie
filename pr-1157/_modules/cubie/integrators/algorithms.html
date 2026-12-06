@@ -359,6 +359,10 @@
     <span class="s2">"rosenbrock"</span><span class="p">:</span> <span class="n">GenericRosenbrockWStep</span><span class="p">,</span>
 <span class="p">}</span>
 
+<span class="n">_FAMILY_BY_STEP_CLASS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">constructor</span><span class="p">:</span> <span class="n">key</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">constructor</span> <span class="ow">in</span> <span class="n">_ALGORITHM_REGISTRY</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<span class="p">}</span>
+
 <span class="n">_TABLEAU_REGISTRY_BY_ALGORITHM</span> <span class="o">=</span> <span class="p">{</span>
     <span class="n">key</span><span class="p">:</span> <span class="p">(</span><span class="n">constructor</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">constructor</span> <span class="ow">in</span> <span class="n">_ALGORITHM_REGISTRY</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
@@ -449,6 +453,8 @@
 <span class="sd">    ----------</span>
 <span class="sd">    step_class</span>
 <span class="sd">        Step class for the chosen algorithm.</span>
+<span class="sd">    family</span>
+<span class="sd">        Name the step class is registered under, such as ``"erk"``.</span>
 <span class="sd">    tableau</span>
 <span class="sd">        Resolved tableau, or ``None`` for a tableau-free algorithm.</span>
 <span class="sd">    defaults</span>
@@ -465,6 +471,7 @@
 <span class="sd">    """</span>
 
     <span class="n">step_class</span><span class="p">:</span> <span class="n">Type</span><span class="p">[</span><span class="n">BaseAlgorithmStep</span><span class="p">]</span>
+    <span class="n">family</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">tableau</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ButcherTableau</span><span class="p">]</span>
     <span class="n">defaults</span><span class="p">:</span> <span class="n">AlgorithmDefaults</span>
     <span class="n">has_error_estimate</span><span class="p">:</span> <span class="nb">bool</span>
@@ -553,8 +560,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    AlgorithmFacts</span>
-<span class="sd">        Step class, resolved tableau, merged default settings and</span>
-<span class="sd">        capability flags.</span>
+<span class="sd">        Step class, family name, resolved tableau, merged default</span>
+<span class="sd">        settings and capability flags.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -574,6 +581,7 @@
         <span class="n">has_error_estimate</span> <span class="o">=</span> <span class="n">step_class</span><span class="o">.</span><span class="n">has_error_estimate</span>
     <span class="k">return</span> <span class="n">AlgorithmFacts</span><span class="p">(</span>
         <span class="n">step_class</span><span class="o">=</span><span class="n">step_class</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="n">_FAMILY_BY_STEP_CLASS</span><span class="p">[</span><span class="n">step_class</span><span class="p">],</span>
         <span class="n">tableau</span><span class="o">=</span><span class="n">tableau</span><span class="p">,</span>
         <span class="n">defaults</span><span class="o">=</span><span class="n">defaults</span><span class="p">,</span>
         <span class="n">has_error_estimate</span><span class="o">=</span><span class="n">has_error_estimate</span><span class="p">,</span>

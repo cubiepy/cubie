@@ -301,17 +301,6 @@
 <span class="sd">    Holds device-array handles to the solve's output buffers plus the</span>
 <span class="sd">    CUDA stream the solve ran on, without copying data to the host.</span>
 
-<span class="sd">Ownership</span>
-<span class="sd">---------</span>
-<span class="sd">A :class:`SolveResult` holds the arrays cubie wrote the outputs into,</span>
-<span class="sd">without copying them. Keep the result object alive for as long as you</span>
-<span class="sd">need its data: once it is garbage collected, cubie writes the next</span>
-<span class="sd">solve's outputs into the same arrays, so arrays you extract from a</span>
-<span class="sd">result are valid only while the result lives. Cubie keeps results too</span>
-<span class="sd">large for RAM in files on disk and deletes those files on</span>
-<span class="sd">:meth:`SolveResult.close`, on context-manager exit, or at garbage</span>
-<span class="sd">collection.</span>
-
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.batchsolving.solver.Solver`</span>
@@ -366,7 +355,7 @@
 <span class="p">)</span>
 
 
-<span class="c1">#: Correction types ordered from least to most robust.</span>
+<span class="c1"># Correction types ordered from least to most robust.</span>
 <span class="n">_CORRECTION_ROBUSTNESS</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"steepest_descent"</span><span class="p">,</span>
     <span class="s2">"minimal_residual"</span><span class="p">,</span>
@@ -524,19 +513,15 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SolveResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Hold the output arrays of one solve and derive views on demand.</span>
 
-<span class="sd">    ``state`` (with its time column when time is saved),</span>
-<span class="sd">    ``observables``, the summary arrays, ``status_codes``, and</span>
-<span class="sd">    ``iteration_counters`` are the arrays cubie wrote the outputs into,</span>
-<span class="sd">    handed to the result without copying. Cubie builds combined</span>
-<span class="sd">    representations (:attr:`time_domain_array`, :attr:`summaries_array`)</span>
-<span class="sd">    and RAM copies (:attr:`as_numpy`, :attr:`as_pandas`,</span>
-<span class="sd">    :attr:`as_numpy_per_summary`) lazily on first access.</span>
-
-<span class="sd">    Keep the result object alive while you need its data: once it is</span>
-<span class="sd">    garbage collected, cubie writes the next solve's outputs into the</span>
-<span class="sd">    same arrays, so arrays you extract from a dead result are not safe</span>
-<span class="sd">    to read. Cubie keeps results too large for RAM in files on disk and</span>
-<span class="sd">    deletes those files on :meth:`close`, context exit, or collection.</span>
+<span class="sd">    :class:`SolveResult` holds ``state`` (with its time column when</span>
+<span class="sd">    time is saved), ``observables``, the summary arrays,</span>
+<span class="sd">    ``status_codes``, and ``iteration_counters``. Cubie builds combined</span>
+<span class="sd">    representations (:attr:`time_domain_array`,</span>
+<span class="sd">    :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,</span>
+<span class="sd">    :attr:`as_pandas`, :attr:`as_numpy_per_summary`) lazily on first</span>
+<span class="sd">    access. When outputs are too large for RAM, cubie stores them in</span>
+<span class="sd">    disk files and deletes those files when you call :meth:`close` or</span>
+<span class="sd">    exit a ``with`` block.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -672,12 +657,6 @@
         <span class="n">nan_error_trajectories</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SolveResult"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a :class:`SolveResult` from the solver's last solve.</span>
-
-<span class="sd">        Cubie gives the result the arrays it wrote the outputs into,</span>
-<span class="sd">        without copying them. While you keep the result, cubie writes</span>
-<span class="sd">        the next solve's outputs into new arrays. Once the result is</span>
-<span class="sd">        garbage collected, cubie writes the next solve's outputs into</span>
-<span class="sd">        the same arrays.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

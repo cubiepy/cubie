@@ -295,7 +295,7 @@
 
 <span class="sd">:class:`MRLinearSolver`</span>
 <span class="sd">    Factory that compiles a preconditioned steepest-descent or</span>
-<span class="sd">    minimal-residual linear solver for implicit and Rosenbrock-W steps.</span>
+<span class="sd">    minimal-residual linear solver for implicit steps.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -337,7 +337,6 @@
 <span class="sd">        ``"steepest_descent"``.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Line-search strategy (minimal residual or steepest descent).</span>
     <span class="n">linear_correction_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"minimal_residual"</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"steepest_descent"</span><span class="p">,</span> <span class="s2">"minimal_residual"</span><span class="p">]),</span>

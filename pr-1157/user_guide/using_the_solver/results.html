@@ -490,6 +490,9 @@ belong to different parameters in two batches. You can read
 held constant across the batch.</p>
 </dd>
 </dl>
+<p>Cubie overwrites a result’s arrays when you call <code class="docutils literal notranslate"><span class="pre">solver.solve()</span></code> again on
+the same solver, so if you plan to reuse a solver and keep earlier outputs,
+save a copy such as <code class="docutils literal notranslate"><span class="pre">result.state.copy()</span></code> or use <code class="docutils literal notranslate"><span class="pre">result.as_numpy</span></code>.</p>
 <p>You can also convert the result:</p>
 <ul class="simple">
 <li><p>With <code class="docutils literal notranslate"><span class="pre">result.as_numpy</span></code>, you get a dictionary of in-RAM NumPy copies

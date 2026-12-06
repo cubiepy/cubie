@@ -494,50 +494,42 @@ read through <a class="reference internal" href="#cubie.integrators.matrix_free_
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.delta_location">
 <span class="sig-name descname"><span class="pre">delta_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.delta_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the Newton update buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.krylov_iters_local_location">
 <span class="sig-name descname"><span class="pre">krylov_iters_local_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.krylov_iters_local_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the single-element linear iteration counter.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.krylov_linear_solver_fn">
 <span class="sig-name descname"><span class="pre">krylov_linear_solver_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.krylov_linear_solver_fn" title="Link to this definition"></a></dt>
-<dd><p>Compiled inner linear solver device function.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.max_iters">
 <span class="sig-name descname"><span class="pre">max_iters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.max_iters" title="Link to this definition"></a></dt>
-<dd><p>Maximum Newton iterations per nonlinear solve.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.prev_theta_location">
 <span class="sig-name descname"><span class="pre">prev_theta_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.prev_theta_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the persistent contraction-estimate buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.residual_fn">
 <span class="sig-name descname"><span class="pre">residual_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.residual_fn" title="Link to this definition"></a></dt>
-<dd><p>Device function evaluating the nonlinear stage residual.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.residual_location">
 <span class="sig-name descname"><span class="pre">residual_location</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.residual_location" title="Link to this definition"></a></dt>
-<dd><p>Memory location for the nonlinear residual buffer.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.use_cached_auxiliaries">
 <span class="sig-name descname"><span class="pre">use_cached_auxiliaries</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig.use_cached_auxiliaries" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie solves at <code class="docutils literal notranslate"><span class="pre">step_start</span></code> with cached auxiliaries.</p>
-</dd></dl>
+<dd></dd></dl>
 
 </dd></dl>
 
@@ -554,8 +546,7 @@ read through <a class="reference internal" href="#cubie.integrators.matrix_free_
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovCache.nonlinear_solver_fn">
 <span class="sig-name descname"><span class="pre">nonlinear_solver_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovCache.nonlinear_solver_fn" title="Link to this definition"></a></dt>
-<dd><p>Compiled CUDA device function that solves one nonlinear system.</p>
-</dd></dl>
+<dd></dd></dl>
 
 </dd></dl>
 

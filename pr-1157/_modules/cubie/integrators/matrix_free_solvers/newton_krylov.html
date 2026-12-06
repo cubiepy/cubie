@@ -391,31 +391,23 @@
 <span class="sd">    :attr:`NewtonKrylov.newton_rtol`.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Maximum Newton iterations per nonlinear solve.</span>
     <span class="n">max_iters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
         <span class="n">validator</span><span class="o">=</span><span class="n">inrangetype_validator</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">32767</span><span class="p">),</span>
         <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"prefixed"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
     <span class="p">)</span>
-    <span class="c1">#: Whether cubie solves at ``step_start`` with cached auxiliaries.</span>
     <span class="n">use_cached_auxiliaries</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="c1">#: Device function evaluating the nonlinear stage residual.</span>
     <span class="n">residual_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Compiled inner linear solver device function.</span>
     <span class="n">krylov_linear_solver_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
-    <span class="c1">#: Memory location for the Newton update buffer.</span>
     <span class="n">delta_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the nonlinear residual buffer.</span>
     <span class="n">residual_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the single-element linear iteration counter.</span>
     <span class="n">krylov_iters_local_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span>
-    <span class="c1">#: Memory location for the persistent contraction-estimate buffer.</span>
     <span class="n">prev_theta_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"shared"</span><span class="p">])</span>
     <span class="p">)</span></div>
@@ -434,7 +426,6 @@
 <span class="sd">        Compiled CUDA device function that solves one nonlinear system.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: Compiled CUDA device function that solves one nonlinear system.</span>
     <span class="n">nonlinear_solver_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">is_device_validator</span><span class="p">)</span></div>
 
 
