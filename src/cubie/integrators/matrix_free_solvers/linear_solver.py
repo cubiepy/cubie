@@ -11,13 +11,13 @@ Published Classes
 
 :class:`MRLinearSolver`
     Factory that compiles a preconditioned steepest-descent or
-    minimal-residual linear solver for implicit steps.
+    minimal-residual linear solver for implicit and Rosenbrock-W steps.
 
 See Also
 --------
 :class:`IterativeLinearSolverBase`
     Abstract parent providing shared iterative linear-solver plumbing.
-:class:`~cubie.integrators.matrix_free_solvers.NewtonKrylov`
+:class:`NewtonKrylov`
     Newton--Krylov solver that wraps a linear solver.
 :mod:`cubie.integrators.algorithms.ode_implicitstep`
     Implicit step base class that builds linear solver instances.
@@ -51,6 +51,7 @@ class MRLinearSolverConfig(IterativeLinearSolverConfig):
         ``"steepest_descent"``.
     """
 
+    #: Line-search strategy (minimal residual or steepest descent).
     linear_correction_type: str = field(
         default="minimal_residual",
         validator=validators.in_(["steepest_descent", "minimal_residual"]),

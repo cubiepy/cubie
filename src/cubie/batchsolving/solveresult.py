@@ -224,8 +224,8 @@ class SolveSpec:
 class SolveResult:
     """Hold the output arrays of one solve and derive views on demand.
 
-    :class:`SolveResult` holds ``state`` (with its time column when
-    time is saved), ``observables``, the summary arrays,
+    In a :class:`SolveResult`, cubie stores ``state`` (with its time
+    column when time is saved), ``observables``, the summary arrays,
     ``status_codes``, and ``iteration_counters``. Cubie builds combined
     representations (:attr:`time_domain_array`,
     :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,
