@@ -92,7 +92,7 @@ def topological_sort(
     Raises
     ------
     ValueError
-        If a circular dependency prevents topological sorting.
+        If cubie detects a circular dependency in ``assignments``.
 
     Notes
     -----
@@ -218,8 +218,8 @@ def hash_system_definition(
     """Return a deterministic SHA-256 hash for a symbolic system.
 
     Cubie sorts equations by left-hand-side name before hashing so
-    equivalent systems defined from strings or SymPy expressions yield
-    the same digest.
+    cubie produces the same digest whether you define an equivalent
+    system from strings or SymPy expressions.
 
     Parameters
     ----------
@@ -265,6 +265,19 @@ def hash_system_definition(
     normalized_dxdt = "".join(dxdt_str.split())
 
     def ordered_labels(labels):
+        """Join an iterable of variable labels with pipe separators.
+
+        Parameters
+        ----------
+        labels
+            Variable labels in buffer order, or ``None``.
+
+        Returns
+        -------
+        str
+            Pipe-separated label string, or ``""`` when ``labels`` is
+            ``None``.
+        """
         if labels is None:
             return ""
         return "|".join(str(label) for label in labels)
@@ -335,8 +348,9 @@ def prune_unused_assignments(
 
     Notes
     -----
-    Pass ``expressions`` in topological order. If cubie finds no
-    matching output symbols, cubie returns ``expressions`` unchanged.
+    When you call ``prune_unused_assignments``, pass ``expressions`` in
+    topological order. If cubie finds no matching output symbols, cubie
+    returns ``expressions`` unchanged.
     """
     exprs = list(expressions)
     if not exprs:

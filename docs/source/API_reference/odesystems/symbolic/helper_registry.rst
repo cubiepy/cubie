@@ -4,9 +4,9 @@ Solver-helper roles
 .. currentmodule:: cubie.odesystems.symbolic.helper_registry
 
 In :mod:`cubie.odesystems.symbolic.helper_registry`, cubie registers the
-concrete solver-helper roles that
-:meth:`~cubie.odesystems.SymbolicODE.get_solver_helper` dispatches to
-when compiling implicit, Rosenbrock-W and DAE integrators.
+concrete solver-helper roles used by
+:meth:`~cubie.odesystems.SymbolicODE.get_solver_helper` when cubie
+compiles implicit, Rosenbrock-W and DAE integrators.
 
 Linear operators and preconditioners
 ------------------------------------

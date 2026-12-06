@@ -155,8 +155,9 @@ def create_ODE_system(
         file. Defaults to ``unnamed_`` followed by the first eight
         characters of the parsed-system hash.
     strict
-        When ``True``, require every symbol in ``dxdt`` to be listed in
-        ``states``, ``parameters``, ``observables`` or ``drivers``.
+        When ``True``, cubie requires you to list every symbol in
+        ``dxdt`` under ``states``, ``parameters``, ``observables`` or
+        ``drivers``.
     state_priority
         Dict of variable names to numeric priorities for DAE state
         selection (cubie prefers higher-priority variables as solver
@@ -166,19 +167,21 @@ def create_ODE_system(
         structural simplification.
     simplify_options
         Extra keyword arguments cubie forwards to
-        :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.
+        :func:`structural_simplify
+        <cubie.odesystems.symbolic.structural.structural_simplify>`
+        when simplifying a DAE.
     operation_ordering
         Operation-ordering policy for generated code:
         ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or ``"dfs"``.
         Defaults to ``CUBIE_OPERATION_ORDERING`` (``"liveness_auto"``
         when unset).
     swept_parameters
-        Names of parameters you plan to sweep across a batch. Cubie
-        compiles every other parameter in at its default value, and
-        compiles every parameter in when you omit this argument. Cubie
-        also updates swept parameters automatically to match each
-        solve's inputs, so passing them here avoids re-specialising on
-        the first solve.
+        Names of parameters you plan to sweep across a batch. By
+        default, cubie compiles every parameter in at its default value
+        and automatically re-specialises the system when you sweep
+        parameters in a solve. If you pass ``swept_parameters`` here,
+        cubie specialises for those parameters immediately so it does
+        not need to re-specialise on your first solve.
 
     Returns
     -------
@@ -208,12 +211,14 @@ def create_ODE_system(
 class SymbolicODE(BaseODE):
     """Symbolic ODE or DAE system compiled to CUDA device functions.
 
-    You normally create a :class:`SymbolicODE` through
-    :func:`create_ODE_system`, :meth:`SymbolicODE.create`, or
-    :func:`~cubie.odesystems.symbolic.load_cellml_model`. Cubie keeps
-    the unspecialised :class:`ParsedSystem` alongside a
-    :class:`SystemSpecialiser` child factory so updating swept or fixed
-    parameters re-specialises the system without re-parsing it.
+    You normally build a :class:`SymbolicODE` with
+    :func:`create_ODE_system`, :meth:`SymbolicODE.create` or
+    :func:`~cubie.odesystems.symbolic.load_cellml_model`, and pass it
+    to :func:`~cubie.batchsolving.solver.solve_ivp` or
+    :class:`~cubie.batchsolving.solver.Solver`. You can inspect its
+    states, parameters, observables, drivers and units directly, or
+    open the optional Qt editors with :meth:`parameters_gui` and
+    :meth:`states_gui`.
     """
 
     def __init__(
@@ -225,6 +230,11 @@ class SymbolicODE(BaseODE):
         swept_parameters: Optional[Iterable[str]] = None,
     ):
         """Specialise a parsed system for a set of swept parameters.
+
+        Cubie keeps the unspecialised :class:`ParsedSystem` alongside a
+        :class:`SystemSpecialiser` child factory so that when you
+        change swept or fixed parameters, cubie re-specialises the
+        system without re-parsing it.
 
         Parameters
         ----------
@@ -242,12 +252,13 @@ class SymbolicODE(BaseODE):
             ``CUBIE_OPERATION_ORDERING`` (``"liveness_auto"`` when
             unset).
         swept_parameters
-            Names of parameters you plan to sweep across a batch. Cubie
-            compiles every other parameter in at its default value, and
-            compiles every parameter in when you omit this argument.
-            Cubie also updates swept parameters automatically to match
-            each solve's inputs, so passing them here avoids
-            re-specialising on the first solve.
+            Names of parameters you plan to sweep across a batch. By
+            default, cubie compiles every parameter in at its default
+            value and automatically re-specialises the system when you
+            sweep parameters in a solve. If you pass
+            ``swept_parameters`` here, cubie specialises for those
+            parameters immediately so it does not need to re-specialise
+            on your first solve.
         """
         if operation_ordering is None:
             operation_ordering = operation_ordering_default()
@@ -258,9 +269,9 @@ class SymbolicODE(BaseODE):
         specialiser = SystemSpecialiser(
             parsed_system, ParameterSet.build(declared, swept_parameters or ())
         )
-        # Keep every declared initial value, including states removed
-        # by simplification, so later specialisations that retain those
-        # states start from your original values.
+        # Keep every declared initial value, including values for
+        # states cubie removes during simplification, so cubie still
+        # has your initial value if a later specialisation keeps it.
         super().__init__(
             precision,
             declared,
@@ -355,8 +366,9 @@ class SymbolicODE(BaseODE):
             module file. Defaults to ``unnamed_`` followed by the first
             eight characters of the parsed-system hash.
         strict
-            When ``True``, require every symbol in ``dxdt`` to be
-            explicitly categorised.
+            When ``True``, cubie requires you to list every symbol in
+            ``dxdt`` under ``states``, ``parameters``, ``observables``
+            or ``drivers``.
         state_units
             Optional unit strings for states. Defaults to
             ``"dimensionless"``.
@@ -378,18 +390,21 @@ class SymbolicODE(BaseODE):
             during structural simplification.
         simplify_options
             Extra keyword arguments cubie forwards to
-            :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.
+            :func:`structural_simplify
+            <cubie.odesystems.symbolic.structural.structural_simplify>`
+            when simplifying a DAE.
         operation_ordering
             Operation-ordering policy for generated code:
             ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or ``"dfs"``.
             Defaults to ``CUBIE_OPERATION_ORDERING``.
         swept_parameters
-            Names of parameters you plan to sweep across a batch. Cubie
-            compiles every other parameter in at its default value, and
-            compiles every parameter in when you omit this argument.
-            Cubie also updates swept parameters automatically to match
-            each solve's inputs, so passing them here avoids
-            re-specialising on the first solve.
+            Names of parameters you plan to sweep across a batch. By
+            default, cubie compiles every parameter in at its default
+            value and automatically re-specialises the system when you
+            sweep parameters in a solve. If you pass
+            ``swept_parameters`` here, cubie specialises for those
+            parameters immediately so it does not need to re-specialise
+            on your first solve.
 
         Returns
         -------
@@ -471,9 +486,9 @@ class SymbolicODE(BaseODE):
         injections = {
             name: func for name, func in functions.items() if is_devfunc(func)
         }
-        # Because the string parser renames user functions with a
-        # trailing underscore, inject each device callable under its
-        # alias as well.
+        # When cubie parses equation strings, it renames user functions
+        # with a trailing underscore, so inject each device callable
+        # under its alias as well.
         for alias, original in self.equations.function_aliases.items():
             func = functions.get(original)
             if func is not None and is_devfunc(func):
@@ -597,8 +612,8 @@ class SymbolicODE(BaseODE):
 
         Notes
         -----
-        Requires an installed Qt binding (PyQt6, PyQt5, PySide6 or
-        PySide2).
+        You need an installed Qt binding (PyQt6, PyQt5, PySide6 or
+        PySide2) to open this dialog.
 
         Examples
         --------
@@ -625,8 +640,8 @@ class SymbolicODE(BaseODE):
 
         Notes
         -----
-        Requires an installed Qt binding (PyQt6, PyQt5, PySide6 or
-        PySide2).
+        You need an installed Qt binding (PyQt6, PyQt5, PySide6 or
+        PySide2) to open this dialog.
 
         Examples
         --------

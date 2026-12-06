@@ -56,15 +56,15 @@ You can configure the compiled-kernel cache with keyword arguments on
    compiles the solver without reading or writing the disk cache.
 
 ``cache_dir="path/to/dir"``
-   Tell cubie to store compiled kernels in this directory instead of the
-   default cache location.
+   When you set ``cache_dir``, cubie stores compiled kernels in that
+   directory instead of the default cache location.
 
 ``max_cache_entries=N``
-   Limit each cache directory to at most ``N`` compiled kernels, so
-   cubie removes the least recently used entry when the cache is full.
-   Set ``0`` to keep every kernel. If you leave this out, cubie reads
-   ``CUBIE_MAX_CACHE_ENTRIES`` from the environment and defaults to
-   ``0``.
+   When you set ``max_cache_entries``, cubie keeps at most ``N``
+   compiled kernels in each cache directory and removes the least
+   recently used entry when the cache is full. When you pass ``0`` (the
+   default when ``CUBIE_MAX_CACHE_ENTRIES`` is unset), cubie keeps every
+   kernel.
 
 .. code-block:: python
 

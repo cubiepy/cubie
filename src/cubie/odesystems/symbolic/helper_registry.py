@@ -1,13 +1,14 @@
 """Concrete solver-helper roles for symbolic CUDA code generation.
 
-Each class in this module subclasses
-:class:`~cubie.odesystems.solver_helpers.SolverHelperRole` to declare
-its capabilities, binding contract and code generator. When you call
-:meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`, cubie computes
-two digests per request: :func:`helper_source_hash` identifies the
-generated factory function on disk, and :func:`helper_member_hash` keys
-the bound device function in memory so bindings that share source reuse
-one generated factory.
+In this module, cubie defines one
+:class:`~cubie.odesystems.solver_helpers.SolverHelperRole` subclass per
+role to declare its capabilities, binding contract and code generator.
+When you call :meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`,
+cubie computes two digests per request: cubie uses
+:func:`helper_source_hash` to name the generated factory function on
+disk, and uses :func:`helper_member_hash` to key the bound device
+function in memory so cubie reuses one generated factory across
+bindings that share source.
 
 See Also
 --------
@@ -304,8 +305,9 @@ class JacobiPreconditioner(SolverHelperRole):
         str
             Generated Python factory source.
         """
-        # Cached variants read Jacobian entries from the JVP graph, so
-        # build the full Jacobian only for uncached variants.
+        # For cached variants, cubie reads Jacobian entries from the
+        # JVP graph, so build the full Jacobian only for uncached
+        # variants.
         jacobian = None
         if request.variant not in (
             HelperVariant.CACHED,
@@ -567,7 +569,7 @@ class LuSmoothingSolve(SolverHelperRole):
 
     @classmethod
     def uses_cache_selection(cls, variant):
-        """Return ``False`` because smoothing solves read LU factors.
+        """Return ``False`` because cubie reads prefactored LU blocks.
 
         Parameters
         ----------
@@ -957,7 +959,8 @@ def helper_source_hash(system, request: SolverHelperRequest) -> str:
     Returns
     -------
     str
-        Canonical hex digest naming the generated factory on disk.
+        Canonical hex digest that cubie uses to name the generated
+        factory on disk.
     """
     selection = None
     if request.role.uses_cache_selection(request.variant):
@@ -998,7 +1001,8 @@ def helper_member_hash(source_hash: str, canonical_args: tuple) -> str:
     Returns
     -------
     str
-        Canonical hex digest keying ``ODECache.helpers.members``.
+        Canonical hex digest that cubie uses to key
+        ``ODECache.helpers.members``.
     """
     return canonical_digest(
         ("cubie-helper-member", source_hash, canonical_args)

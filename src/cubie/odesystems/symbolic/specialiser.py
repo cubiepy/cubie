@@ -70,8 +70,9 @@ class SystemSpecialiser(CUDAFactory):
     """Assemble a parsed system for the parameters you sweep or fix.
 
     Cubie attaches one :class:`SystemSpecialiser` to each
-    :class:`~cubie.odesystems.SymbolicODE` so changing swept parameters
-    or fixed parameter values re-specialises only the affected system.
+    :class:`~cubie.odesystems.SymbolicODE` so that when you change
+    swept parameters or fixed parameter values, cubie re-specialises
+    the parsed system without re-parsing it.
 
     Parameters
     ----------
@@ -87,6 +88,16 @@ class SystemSpecialiser(CUDAFactory):
         parsed_system: ParsedSystem,
         compiled_parameters: ParameterSet,
     ) -> None:
+        """Initialise the specialiser for a parsed system and batch.
+
+        Parameters
+        ----------
+        parsed_system
+            Parsed system with every parameter left as a symbol.
+        compiled_parameters
+            Every declared parameter, marked either as swept or as
+            fixed at the value cubie compiles into the GPU code.
+        """
         super().__init__()
         self._parsed_system = parsed_system
         self.setup_compile_settings(
