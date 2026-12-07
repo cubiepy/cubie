@@ -653,7 +653,7 @@ class BatchSolverKernel(CUDAFactory):
             precision(0.0),  # duration
             precision(0.0),  # warmup
             precision(0.0),  # t0
-            np_int32(0),  # save count
+            precision(0.0),  # save count
             np_int32(0),  # summary count
             1,  # runs
         )
@@ -693,7 +693,7 @@ class BatchSolverKernel(CUDAFactory):
         """Return the kernel's positional arguments for one chunk."""
         duration, warmup, t0 = chunk_run_params.time_scalars
         counts = self._duration_counts(duration)
-        save_count = np_int32(counts.save_events)
+        save_count = self.precision(counts.save_events)
         summary_count = np_int32(counts.summary_samples)
         return (
             self.input_arrays.device_initial_values,
@@ -1213,7 +1213,8 @@ class BatchSolverKernel(CUDAFactory):
             t0
                 Start time of the chunk integration window.
             save_count
-                Number of scheduled save rows, initial included.
+                Number of scheduled save rows, initial included, as a
+                float in the run precision.
             summary_count
                 Number of scheduled summary samples.
             n_runs

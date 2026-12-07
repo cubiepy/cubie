@@ -24,9 +24,10 @@ intervals, boolean control-flow constants, and device-function references.
 `IVPLoop` registers the following buffers in run precision: `state`,
 `proposed_state`, `parameters`, `drivers`, `proposed_drivers`, `observables`,
 `proposed_observables`, `error`, `state_summary`, `observable_summary`, and
-`dt` (size 1). It also registers three `np_int32` buffers: `counters` (per-save
-iteration counts), `accept_step` (size 1), and `proposed_counters` (size 2, for
-Newton and Krylov counts). The step controller writes the next step size to
+`dt` (size 1). It also registers four `np_int32` buffers: `counters` (per-save
+iteration counts), `accept_step` (size 1), `proposed_counters` (size 2, for
+Newton and Krylov counts), and `save_row` (size 1, the index of the next output
+row). The step controller writes the next step size to
 `dt[0]` and its accept flag to `accept_step[0]`.
 
 `SingleIntegratorRunCore` registers the algorithm step, controller,
@@ -62,6 +63,15 @@ capped at `t_end`. For the last event of a schedule, `event_time` also returns
 `t_end` from the representable time just before it.
 `SingleIntegratorRun.regular_event_count` counts the events of a schedule, and
 `loop_fn` stops the schedule at that count.
+
+`save_intervals` is also the number of rows written, and `loop_fn` compares it
+with `save_count`, which the kernel passes as a float. `loop_fn` holds the
+integer row index in the `save_row` buffer and reads it only when it saves, so
+that `save_intervals` is the only save counter in a register across a step. A
+second counter in a register costs the adaptive Radau kernel 5 registers and 2
+of its 12 resident blocks per SM (RTX 4070 SUPER, measured with
+`benchmarks/ab_gate.py`), and converting between the two per save costs an
+explicit kernel that saves often about 12 % of its kernel time.
 
 Before stepping, `loop_fn` resets the summary buffers via `save_summaries_fn`
 when `summarise` is true. When `settling_time == 0.0`, it writes the first

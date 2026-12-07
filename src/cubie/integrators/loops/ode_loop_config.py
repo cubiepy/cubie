@@ -127,7 +127,7 @@ class ODELoopConfig(CUDAFactoryConfig):
     drivers_location, proposed_drivers_location, observables_location, \
     proposed_observables_location, error_location, counters_location, \
     state_summary_location, observable_summary_location, dt_location, \
-    accept_step_location, proposed_counters_location
+    accept_step_location, proposed_counters_location, save_row_location
         Memory location (``"local"`` or ``"shared"``) for each loop
         buffer.
     """
@@ -183,6 +183,9 @@ class ODELoopConfig(CUDAFactoryConfig):
         default="local", validator=validators.in_(["shared", "local"])
     )
     dt_location: str = field(
+        default="local", validator=validators.in_(["shared", "local"])
+    )
+    save_row_location: str = field(
         default="local", validator=validators.in_(["shared", "local"])
     )
     accept_step_location: str = field(

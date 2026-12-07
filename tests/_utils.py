@@ -1057,7 +1057,7 @@ def run_device_loop(
     persistent_required = max(1, singleintegratorrun.persistent_local_elements)
 
     numba_precision = from_dtype(precision)
-    save_count = np.int32(singleintegratorrun.save_event_count(duration))
+    save_count = precision(singleintegratorrun.save_event_count(duration))
     summary_count = np.int32(
         singleintegratorrun.summary_sample_count(duration)
     )
