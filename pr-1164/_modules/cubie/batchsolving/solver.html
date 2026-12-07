@@ -292,9 +292,8 @@
   <h1>Source code for cubie.batchsolving.solver</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""High level batch-solver interface.</span>
 
-<span class="sd">This module exposes the user-facing :class:`Solver` class and a</span>
-<span class="sd">convenience wrapper :func:`solve_ivp` for solving batches of initial</span>
-<span class="sd">value problems on the GPU.</span>
+<span class="sd">Solve batches of initial value problems on the GPU with :class:`Solver`</span>
+<span class="sd">or the one-call wrapper :func:`solve_ivp`.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -304,8 +303,7 @@
 <span class="sd">Module-Level Functions</span>
 <span class="sd">----------------------</span>
 <span class="sd">:func:`solve_ivp`</span>
-<span class="sd">    Convenience wrapper that creates a :class:`Solver` and executes a</span>
-<span class="sd">    single batch solve in one call.</span>
+<span class="sd">    Create a :class:`Solver` and run a single batch solve in one call.</span>
 
 <span class="sd">Notes</span>
 <span class="sd">-----</span>
@@ -518,8 +516,8 @@
 <span class="sd">        ``create_ODE_system`` and reuse a :class:`Solver` instead.</span>
 <span class="sd">    y0</span>
 <span class="sd">        Initial state values for each run as arrays or dictionaries</span>
-<span class="sd">        mapping labels to arrays. ``None`` starts every run from the</span>
-<span class="sd">        system's default initial values. If you've provided raw</span>
+<span class="sd">        mapping labels to arrays. When ``None``, cubie starts every run</span>
+<span class="sd">        from the system's default initial values. If you've provided raw</span>
 <span class="sd">        equations and given either no ``y0`` or ``y0`` as an array, the</span>
 <span class="sd">        state symbols will be inferred from the equations (any symbol</span>
 <span class="sd">        with a ``d`` prefix to indicate a derivative).</span>
@@ -707,10 +705,6 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Instances coordinate batch grid construction, kernel configuration,</span>
-<span class="sd">    and driver interpolation so that :meth:`solve` orchestrates a</span>
-<span class="sd">    complete GPU integration run.</span>
-
 <span class="sd">    When specifying variables:</span>
 
 <span class="sd">    - ``None`` means "use all" (default behavior for both states and</span>
@@ -1353,8 +1347,8 @@
 <span class="sd">        ----------</span>
 <span class="sd">        initial_values</span>
 <span class="sd">            Dict of state names to values, or an ``(n_states, n_runs)``</span>
-<span class="sd">            array. ``None`` starts every run from the system's default</span>
-<span class="sd">            initial values.</span>
+<span class="sd">            array. When ``None``, cubie starts every run from the</span>
+<span class="sd">            system's default initial values.</span>
 <span class="sd">        parameters</span>
 <span class="sd">            Parameter values for each run, as in :meth:`solve`.</span>
 <span class="sd">        drivers</span>
@@ -1436,8 +1430,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Record given settings, resolve them, and update the kernel.</span>
 
-<span class="sd">        ``None`` makes a setting not given and returns it to its</span>
-<span class="sd">        default.</span>
+<span class="sd">        When you pass ``None`` for a setting, cubie clears your</span>
+<span class="sd">        override and restores its default.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1550,8 +1544,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        state_labels</span>
-<span class="sd">            Labels of states to query. ``None`` returns indices for all</span>
-<span class="sd">            states.</span>
+<span class="sd">            Labels of states to query. When ``None``, cubie returns</span>
+<span class="sd">            indices for all states.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1571,8 +1565,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        observable_labels</span>
-<span class="sd">            Labels of observables to query. ``None`` returns indices</span>
-<span class="sd">            for all observables.</span>
+<span class="sd">            Labels of observables to query. When ``None``, cubie</span>
+<span class="sd">            returns indices for all observables.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1852,7 +1846,11 @@
     <span class="c1"># Pass-through properties for solve_info components</span>
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the first step, or ``None`` when estimated per run."""</span>
+<span class="w">        </span><span class="sd">"""Return the initial step size.</span>
+
+<span class="sd">        Return ``None`` when cubie estimates the initial step size per</span>
+<span class="sd">        run.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">dt</span>
 
     <span class="nd">@property</span>
@@ -1872,9 +1870,9 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the summary window.</span>
+<span class="w">        </span><span class="sd">"""Return the summary interval.</span>
 
-<span class="sd">        ``None`` summarises once at the end of the integration.</span>
+<span class="sd">        Return ``None`` when cubie summarises once across the full run.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">effective</span><span class="o">.</span><span class="n">summarise_every</span>
 

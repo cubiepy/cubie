@@ -415,7 +415,11 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">validate_sizing</span><span class="p">(</span><span class="n">waves</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">target_ms</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Reject ``waves`` &lt; 1 or non-integer, or ``target_ms`` &lt; 10."""</span>
+<span class="w">    </span><span class="sd">"""Raise ValueError unless ``waves`` and ``target_ms`` are valid.</span>
+
+<span class="sd">    ``waves`` must be a positive integer and ``target_ms`` must be at</span>
+<span class="sd">    least 10 milliseconds.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">waves</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">waves</span> <span class="o">!=</span> <span class="nb">int</span><span class="p">(</span><span class="n">waves</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"waves must be a positive integer, got </span><span class="si">{</span><span class="n">waves</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">isfinite</span><span class="p">(</span><span class="n">target_ms</span><span class="p">)</span> <span class="ow">and</span> <span class="n">target_ms</span> <span class="o">&gt;=</span> <span class="mf">10.0</span><span class="p">):</span>
@@ -812,8 +816,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">set_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runs</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Stage ``runs`` grid columns on the device.</span>
 
-<span class="sd">        Repeats columns from the start when the grid is shorter than</span>
-<span class="sd">        ``runs``.</span>
+<span class="sd">        Repeat columns from the start when the grid has fewer than</span>
+<span class="sd">        ``runs`` columns.</span>
 <span class="sd">        """</span>
         <span class="n">inits</span><span class="p">,</span> <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
         <span class="n">runs</span> <span class="o">=</span> <span class="n">inits</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">runs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span>
@@ -851,8 +855,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Candidate</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Candidate</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Compile ``candidates`` in workers when faster than serially.</span>
 
-<span class="sd">        Return the accepted candidates. Rejected candidates keep their</span>
-<span class="sd">        error messages.</span>
+<span class="sd">        Record the error message for each rejected candidate and return</span>
+<span class="sd">        the accepted candidates.</span>
 <span class="sd">        """</span>
         <span class="n">solver</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span>
         <span class="n">missing</span> <span class="o">=</span> <span class="p">[]</span>
@@ -865,7 +869,8 @@
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-                <span class="c1"># Invalid parameters from grids like calibration raise.</span>
+                <span class="c1"># Reject candidates whose settings fail validation on</span>
+                <span class="c1"># this solver.</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_reject</span><span class="p">(</span><span class="n">candidate</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="k">continue</span>
             <span class="c1"># Without the disk cache, a compile is lost on switch.</span>
@@ -927,8 +932,8 @@
         <span class="p">]</span>
         <span class="n">unloaded</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># Write to every worker before reading from any. A read</span>
-            <span class="c1"># blocks until that worker has finished compiling.</span>
+            <span class="c1"># Write to every worker before reading stdout, because</span>
+            <span class="c1"># reading blocks until that worker finishes compiling.</span>
             <span class="k">for</span> <span class="n">process</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">assigned</span><span class="p">):</span>
                 <span class="n">settings_list</span> <span class="o">=</span> <span class="p">[</span>
                     <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_record</span><span class="p">,</span> <span class="o">**</span><span class="n">candidate</span><span class="o">.</span><span class="n">settings</span><span class="p">}</span>
@@ -985,7 +990,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">solve_ms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocksize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Solve the staged batch once.</span>
 
-<span class="sd">        Returns the kernel time in milliseconds.</span>
+<span class="sd">        Return the kernel time in milliseconds.</span>
 <span class="sd">        """</span>
         <span class="n">solver</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span>
         <span class="n">check_duration</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">effective</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span>
@@ -1018,7 +1023,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">warm</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Warm the GPU clocks with the busy kernel.</span>
 
-<span class="sd">        Returns the elapsed kernel time in milliseconds.</span>
+<span class="sd">        Return the elapsed kernel time in milliseconds.</span>
 <span class="sd">        """</span>
         <span class="n">measured</span> <span class="o">=</span> <span class="n">warm_clocks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">stream</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="sa">f</span><span class="s2">"warm: </span><span class="si">{</span><span class="n">measured</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms busy"</span><span class="p">)</span>
@@ -1116,8 +1121,8 @@
         <span class="p">)</span>
         <span class="n">grid_per_run</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">staged_bytes</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">runs</span>
         <span class="n">device_per_run</span> <span class="o">=</span> <span class="n">allocated</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">runs</span> <span class="o">+</span> <span class="n">grid_per_run</span>
-        <span class="c1"># Windows charges device bytes to RAM, and staging adds the</span>
-        <span class="c1"># repeat index and grid.</span>
+        <span class="c1"># Count device bytes against host RAM on Windows alongside the</span>
+        <span class="c1"># staged grid and repeat index.</span>
         <span class="n">host_per_run</span> <span class="o">=</span> <span class="n">device_per_run</span> <span class="o">+</span> <span class="n">grid_per_run</span> <span class="o">+</span> <span class="n">HOST_BYTES_PER_RUN</span>
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span>
             <span class="nb">min</span><span class="p">(</span>

@@ -673,12 +673,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">smoothing_gamma</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the bottom-right ``a`` element for the error smoother."""</span>
+<span class="w">        </span><span class="sd">"""Return the bottom-right ``a`` entry for error smoothing."""</span>
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">supports_smoothed_error</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether the tableau defines a smoothed error estimate."""</span>
+<span class="w">        </span><span class="sd">"""Return whether cubie can smooth this tableau's error."""</span>
         <span class="k">return</span> <span class="kc">False</span>
 
 <div class="viewcode-block" id="ButcherTableau.smoothed_error_weights">
@@ -736,7 +736,10 @@
         <span class="n">rows</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``rows`` as a zero-padded square array in the precision."""</span>
+<span class="w">        </span><span class="sd">"""Return ``rows`` as a zero-padded square array.</span>
+
+<span class="sd">        Cast every entry to ``precision``.</span>
+<span class="sd">        """</span>
 
         <span class="n">typed</span> <span class="o">=</span> <span class="n">np_zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_count</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">precision</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">row_idx</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
@@ -751,21 +754,27 @@
         <span class="n">rows</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``rows`` transposed: ``[column][row]`` in the precision."""</span>
+<span class="w">        </span><span class="sd">"""Return ``rows`` transposed in ``precision``.</span>
+
+<span class="sd">        Index the returned array as ``[column][row]``.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">typed_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ButcherTableau.a_flat">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.a_flat">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">a_flat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the ``a`` matrix flattened row-major in the precision."""</span>
+<span class="w">        </span><span class="sd">"""Return ``a`` flattened row-major in ``precision``."""</span>
         <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">typed_rows</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span></div>
 
 
 <div class="viewcode-block" id="ButcherTableau.explicit_terms">
 <a class="viewcode-back" href="../../../../API_reference/integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau.explicit_terms">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">explicit_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``a`` transposed with the diagonal and above zeroed."""</span>
+<span class="w">        </span><span class="sd">"""Return ``a`` transposed with its strictly lower entries.</span>
+
+<span class="sd">        Zero the diagonal and all entries above it.</span>
+<span class="sd">        """</span>
         <span class="n">strictly_lower</span> <span class="o">=</span> <span class="n">np_tril</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">typed_rows</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">,</span> <span class="n">precision</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="n">strictly_lower</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
 
@@ -788,7 +797,10 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np_ndarray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the embedded error weights, ``None`` without an estimate."""</span>
+<span class="w">        </span><span class="sd">"""Return the embedded error weights in ``precision``.</span>
+
+<span class="sd">        Return ``None`` when the tableau has no embedded error estimate.</span>
+<span class="sd">        """</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_error_estimate</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
@@ -1196,8 +1208,8 @@
 <span class="sd">        unless ``silent`` is ``True``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="s2">"tableau"</span> <span class="ow">in</span> <span class="n">updates</span> <span class="ow">and</span> <span class="n">updates</span><span class="p">[</span><span class="s2">"tableau"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="c1"># We build a step around its tableau, so a caller that</span>
-            <span class="c1"># passes None gets the tableau already in use.</span>
+            <span class="c1"># Keep the step's compiled tableau when an update passes</span>
+            <span class="c1"># None.</span>
             <span class="n">updates</span><span class="p">[</span><span class="s2">"tableau"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">tableau</span>
         <span class="n">recognised</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_updates</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span>
 
@@ -1505,7 +1517,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">step_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the cached device function that advances the solution."""</span>
+<span class="w">        </span><span class="sd">"""Return the cached step device function."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"step_fn"</span><span class="p">)</span>
 
 <div class="viewcode-block" id="BaseAlgorithmStep.copy">

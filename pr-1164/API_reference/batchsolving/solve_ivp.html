@@ -313,8 +313,8 @@ parameter names and defaults from a <code class="docutils literal notranslate"><
 repeated solves of the same system, build it once with
 <code class="docutils literal notranslate"><span class="pre">create_ODE_system</span></code> and reuse a <a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> instead.</p></li>
 <li><p><strong>y0</strong> – Initial state values for each run as arrays or dictionaries
-mapping labels to arrays. <code class="docutils literal notranslate"><span class="pre">None</span></code> starts every run from the
-system’s default initial values. If you’ve provided raw
+mapping labels to arrays. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie starts every run
+from the system’s default initial values. If you’ve provided raw
 equations and given either no <code class="docutils literal notranslate"><span class="pre">y0</span></code> or <code class="docutils literal notranslate"><span class="pre">y0</span></code> as an array, the
 state symbols will be inferred from the equations (any symbol
 with a <code class="docutils literal notranslate"><span class="pre">d</span></code> prefix to indicate a derivative).</p></li>

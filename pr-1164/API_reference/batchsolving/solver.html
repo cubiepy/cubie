@@ -350,9 +350,6 @@ ones resolved from it, an
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Instances coordinate batch grid construction, kernel configuration,
-and driver interpolation so that <a class="reference internal" href="#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> orchestrates a
-complete GPU integration run.</p>
 <p>When specifying variables:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> means “use all” (default behavior for both states and
@@ -616,7 +613,9 @@ for <a class="reference internal" href="#cubie.batchsolving.solver.Solver.optimi
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.dt">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.dt" title="Link to this definition"></a></dt>
-<dd><p>Return the first step, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when estimated per run.</p>
+<dd><p>Return the initial step size.</p>
+<p>Return <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie estimates the initial step size per
+run.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -649,8 +648,8 @@ for <a class="reference internal" href="#cubie.batchsolving.solver.Solver.optimi
 <dd><p>Return indices for the specified observables.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>observable_labels</strong> – Labels of observables to query. <code class="docutils literal notranslate"><span class="pre">None</span></code> returns indices
-for all observables.</p>
+<dd class="field-odd"><p><strong>observable_labels</strong> – Labels of observables to query. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie
+returns indices for all observables.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Integer indices corresponding to the requested observables.</p>
@@ -667,8 +666,8 @@ for all observables.</p>
 <dd><p>Return indices for the specified state variables.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>state_labels</strong> – Labels of states to query. <code class="docutils literal notranslate"><span class="pre">None</span></code> returns indices for all
-states.</p>
+<dd class="field-odd"><p><strong>state_labels</strong> – Labels of states to query. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie returns
+indices for all states.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Integer indices corresponding to the requested states.</p>
@@ -752,8 +751,8 @@ earlier <a class="reference internal" href="#cubie.batchsolving.solver.Solver.op
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>initial_values</strong> – Dict of state names to values, or an <code class="docutils literal notranslate"><span class="pre">(n_states,</span> <span class="pre">n_runs)</span></code>
-array. <code class="docutils literal notranslate"><span class="pre">None</span></code> starts every run from the system’s default
-initial values.</p></li>
+array. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie starts every run from the
+system’s default initial values.</p></li>
 <li><p><strong>parameters</strong> – Parameter values for each run, as in <a class="reference internal" href="#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>.</p></li>
 <li><p><strong>drivers</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code>
 replacing the solver’s configured samples.</p></li>
@@ -1139,8 +1138,8 @@ omitted.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.summarise_every">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.summarise_every" title="Link to this definition"></a></dt>
-<dd><p>Return the summary window.</p>
-<p><code class="docutils literal notranslate"><span class="pre">None</span></code> summarises once at the end of the integration.</p>
+<dd><p>Return the summary interval.</p>
+<p>Return <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie summarises once across the full run.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -1208,8 +1207,8 @@ omitted.</p>
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.update">
 <span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">updates_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">silent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Set" title="(in Python v3.15)"><span class="pre">Set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/solver.html#Solver.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.solver.Solver.update" title="Link to this definition"></a></dt>
 <dd><p>Record given settings, resolve them, and update the kernel.</p>
-<p><code class="docutils literal notranslate"><span class="pre">None</span></code> makes a setting not given and returns it to its
-default.</p>
+<p>When you pass <code class="docutils literal notranslate"><span class="pre">None</span></code> for a setting, cubie clears your
+override and restores its default.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
