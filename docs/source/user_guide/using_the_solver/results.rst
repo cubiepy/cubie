@@ -174,30 +174,21 @@ you save.
 Result formats
 --------------
 
-Cubie returns each output in the ``SolveResult`` as a NumPy array, indexed
-by time (or summary window) first, then variable, then run. When you do
-not request an individual output—``state``, ``observables``, ``time``, or
-``iteration_counters``—cubie returns ``None`` for that attribute. When no
-time-domain or summary outputs are active, cubie returns an empty array
-for ``time_domain_array`` or ``summaries_array``, and cubie always returns
-``status_codes``:
+Cubie returns each requested output in the ``SolveResult`` as a NumPy
+array, indexed by time (or summary window) first, then variable, then run:
 
 ``state`` and ``observables``
-   The saved state trajectories and saved observable trajectories. Even
-   when you save time as well, cubie puts only the saved state variables
-   in ``state``.
+   The saved state trajectories and saved observable trajectories.
 
 ``time``
-   The time of each saved point as a 2-D array indexed by time and run,
-   with no variable axis.
+   The time of each saved point, one column per run (shape ``(time, run)``
+   in the default axis order).
 
 ``time_domain_array``
-   All active time-domain outputs in one array: cubie places saved states
+   All saved time-domain outputs in one array: cubie places saved states
    first, then saved times when you include ``"time"`` in
    ``output_types``, and then saved observables. You can read
-   ``time_domain_legend`` for the label of each column index, including
-   ``"time"`` between the saved states and saved observables when you save
-   time.
+   ``time_domain_legend`` for the label of each column index.
 
 ``summaries_array``
    Every summary metric, one row per summary window. You can read
@@ -220,8 +211,9 @@ for ``time_domain_array`` or ``summaries_array``, and cubie always returns
    ``fixed_parameter_values`` for the value of each parameter that cubie
    held constant across the batch.
 
-As long as you keep a ``SolveResult``, cubie leaves its host arrays intact
-when you call ``solver.solve()`` again on the same solver.
+Cubie overwrites a result's arrays when you call ``solver.solve()`` again on
+the same solver, so if you plan to reuse a solver and keep earlier outputs,
+save a copy such as ``result.state.copy()`` or use ``result.as_numpy``.
 
 You can also convert the result:
 
@@ -240,14 +232,10 @@ Device-resident results
 
 In a normal solve, cubie copies the outputs from the GPU to the host
 before it returns. If you want to feed the outputs straight into more GPU
-work, you can pass ``on_device=True`` to ``Solver.solve`` to skip that
-copy. Cubie returns a
-:class:`~cubie.batchsolving.solveresult.DeviceSolveResult` with device
-views of the outputs you requested—including ``state`` (only the saved
-states, or ``None`` if you did not save states), ``time`` (a 2-D
-``(time, run)`` view of the saved times, or ``None`` if you did not save
-time), ``observables``, ``state_summaries``, ``observable_summaries``,
-``iteration_counters``, and ``status_codes``:
+work, pass ``on_device=True`` to ``Solver.solve`` to skip that copy and
+receive a :class:`~cubie.batchsolving.solveresult.DeviceSolveResult` of
+GPU arrays (including ``state``, ``time``, ``observables``, summaries,
+``iteration_counters``, and ``status_codes``):
 
 .. code-block:: python
 
