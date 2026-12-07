@@ -1561,13 +1561,14 @@ class BatchSolverKernel(CUDAFactory):
         return legend
 
     def _time_domain_legend(self) -> Dict[int, str]:
-        """Label each column of the combined time-domain output.
+        """Return a label for each column of the time-domain output.
 
         Returns
         -------
         dict[int, str]
-            Mapping from column index to label: the saved states, then
-            ``"time"`` when time is saved, then the saved observables.
+            Mapping from column index to label. The saved states come
+            first, then ``"time"`` when you save time, then the saved
+            observables.
         """
         variables = self._variable_legend(
             self.saved_state_indices, self.saved_observable_indices
