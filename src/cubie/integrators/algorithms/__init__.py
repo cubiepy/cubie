@@ -265,8 +265,8 @@ def algorithm_facts(
     Returns
     -------
     AlgorithmFacts
-        Step class, family name, resolved tableau, merged default
-        settings and capability flags.
+        Step class, registered algorithm group name (``family``),
+        resolved tableau, merged default settings and capability flags.
 
     Raises
     ------

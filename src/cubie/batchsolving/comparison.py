@@ -123,7 +123,11 @@ def warm_clocks(stream: Any) -> float:
 
 
 def validate_sizing(waves: int, target_ms: float) -> None:
-    """Reject ``waves`` < 1 or non-integer, or ``target_ms`` < 10."""
+    """Raise ValueError unless ``waves`` and ``target_ms`` are valid.
+
+    ``waves`` must be a positive integer and ``target_ms`` must be at
+    least 10 milliseconds.
+    """
     if int(waves) < 1 or waves != int(waves):
         raise ValueError(f"waves must be a positive integer, got {waves!r}")
     if not (isfinite(target_ms) and target_ms >= 10.0):
@@ -489,8 +493,8 @@ class ComparisonRunner:
     def set_batch(self, runs: Optional[int] = None) -> None:
         """Stage ``runs`` grid columns on the device.
 
-        Repeats columns from the start when the grid is shorter than
-        ``runs``.
+        Repeat columns from the start when the grid has fewer than
+        ``runs`` columns.
         """
         inits, params = self._grid
         runs = inits.shape[1] if runs is None else int(runs)
@@ -522,8 +526,8 @@ class ComparisonRunner:
     def compile(self, candidates: Sequence[Candidate]) -> List[Candidate]:
         """Compile ``candidates`` in workers when faster than serially.
 
-        Return the accepted candidates. Rejected candidates keep their
-        error messages.
+        Record the error message for each rejected candidate and return
+        the accepted candidates.
         """
         solver = self._solver
         missing = []
@@ -536,7 +540,8 @@ class ComparisonRunner:
             try:
                 self.select(candidate)
             except Exception as exc:
-                # Invalid parameters from grids like calibration raise.
+                # Reject candidates whose settings fail validation on
+                # this solver.
                 self._reject(candidate, f"{type(exc).__name__}: {exc}")
                 continue
             # Without the disk cache, a compile is lost on switch.
@@ -595,8 +600,8 @@ class ComparisonRunner:
         ]
         unloaded = []
         try:
-            # Write to every worker before reading from any. A read
-            # blocks until that worker has finished compiling.
+            # Write to every worker before reading stdout, because
+            # reading blocks until that worker finishes compiling.
             for process, group in zip(processes, assigned):
                 settings_list = [
                     {**self._record, **candidate.settings}
@@ -650,7 +655,7 @@ class ComparisonRunner:
     def solve_ms(self, blocksize: Optional[int] = None) -> float:
         """Solve the staged batch once.
 
-        Returns the kernel time in milliseconds.
+        Return the kernel time in milliseconds.
         """
         solver = self._solver
         check_duration(solver.effective, self.duration, solver.precision)
@@ -680,7 +685,7 @@ class ComparisonRunner:
     def warm(self) -> float:
         """Warm the GPU clocks with the busy kernel.
 
-        Returns the elapsed kernel time in milliseconds.
+        Return the elapsed kernel time in milliseconds.
         """
         measured = warm_clocks(self._solver.kernel.stream)
         self.emit(f"warm: {measured:.1f} ms busy")
@@ -760,8 +765,8 @@ class ComparisonRunner:
         )
         grid_per_run = self.staged_bytes / self.runs
         device_per_run = allocated / self.runs + grid_per_run
-        # Windows charges device bytes to RAM, and staging adds the
-        # repeat index and grid.
+        # Count device bytes against host RAM on Windows alongside the
+        # staged grid and repeat index.
         host_per_run = device_per_run + grid_per_run + HOST_BYTES_PER_RUN
         return int(
             min(

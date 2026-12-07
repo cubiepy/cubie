@@ -78,7 +78,7 @@ algorithm name or `ButcherTableau` to the matching factory.
   in `ALL_ALGORITHM_STEP_PARAMETERS` go to `step_default_settings` and the rest
   go to `controller_default_settings`. Call `family_defaults(tableau)` or
   `algorithm_facts(algorithm, tableau)` (`AlgorithmFacts`: step class,
-  family name, tableau, defaults, `has_error_estimate`, `is_implicit`,
+  `family`, tableau, defaults, `has_error_estimate`, `is_implicit`,
   `is_linear`) when you need this metadata without building a step instance.
 - Step constructors pick fixed-step defaults for errorless tableaus via
   `family_defaults()`. `batchsolving/resolve_defaults.py` enforces fixed
@@ -187,8 +187,8 @@ stores `stage_increment / dt`. For explicit stages, cubie calls the generated
   solver children, and writes their device functions and an `OperationCounts`
   object into the config. `build()` reads only the config. Passing a different
   `tableau` or `n_states` to `update()` raises, and `SingleIntegratorRunCore`
-  rebuilds the step instead. A step given `tableau=None` in `update()` keeps
-  the tableau you built it with.
+  rebuilds the step instead. When `update()` receives `tableau=None`,
+  `BaseAlgorithmStep` keeps the tableau it was built with.
 - `BatchSolverKernel.performance_defaults` reads `performance_defaults` and
   `step_operation_count`. `Solver.optimize` benchmarks the configurations in
   `optimisation_candidates`.

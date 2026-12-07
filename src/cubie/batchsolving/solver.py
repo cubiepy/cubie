@@ -1,8 +1,7 @@
 """High level batch-solver interface.
 
-This module exposes the user-facing :class:`Solver` class and a
-convenience wrapper :func:`solve_ivp` for solving batches of initial
-value problems on the GPU.
+Solve batches of initial value problems on the GPU with :class:`Solver`
+or the one-call wrapper :func:`solve_ivp`.
 
 Published Classes
 -----------------
@@ -12,8 +11,7 @@ Published Classes
 Module-Level Functions
 ----------------------
 :func:`solve_ivp`
-    Convenience wrapper that creates a :class:`Solver` and executes a
-    single batch solve in one call.
+    Create a :class:`Solver` and run a single batch solve in one call.
 
 Notes
 -----
@@ -224,8 +222,8 @@ def solve_ivp(
         ``create_ODE_system`` and reuse a :class:`Solver` instead.
     y0
         Initial state values for each run as arrays or dictionaries
-        mapping labels to arrays. ``None`` starts every run from the
-        system's default initial values. If you've provided raw
+        mapping labels to arrays. When ``None``, cubie starts every run
+        from the system's default initial values. If you've provided raw
         equations and given either no ``y0`` or ``y0`` as an array, the
         state symbols will be inferred from the equations (any symbol
         with a ``d`` prefix to indicate a derivative).
@@ -410,10 +408,6 @@ class Solver(DerivedValues):
 
     Notes
     -----
-    Instances coordinate batch grid construction, kernel configuration,
-    and driver interpolation so that :meth:`solve` orchestrates a
-    complete GPU integration run.
-
     When specifying variables:
 
     - ``None`` means "use all" (default behavior for both states and
@@ -1015,8 +1009,8 @@ class Solver(DerivedValues):
         ----------
         initial_values
             Dict of state names to values, or an ``(n_states, n_runs)``
-            array. ``None`` starts every run from the system's default
-            initial values.
+            array. When ``None``, cubie starts every run from the
+            system's default initial values.
         parameters
             Parameter values for each run, as in :meth:`solve`.
         drivers
@@ -1095,8 +1089,8 @@ class Solver(DerivedValues):
     ) -> Set[str]:
         """Record given settings, resolve them, and update the kernel.
 
-        ``None`` makes a setting not given and returns it to its
-        default.
+        When you pass ``None`` for a setting, cubie clears your
+        override and restores its default.
 
         Parameters
         ----------
@@ -1203,8 +1197,8 @@ class Solver(DerivedValues):
         Parameters
         ----------
         state_labels
-            Labels of states to query. ``None`` returns indices for all
-            states.
+            Labels of states to query. When ``None``, cubie returns
+            indices for all states.
 
         Returns
         -------
@@ -1221,8 +1215,8 @@ class Solver(DerivedValues):
         Parameters
         ----------
         observable_labels
-            Labels of observables to query. ``None`` returns indices
-            for all observables.
+            Labels of observables to query. When ``None``, cubie
+            returns indices for all observables.
 
         Returns
         -------
@@ -1501,7 +1495,11 @@ class Solver(DerivedValues):
     # Pass-through properties for solve_info components
     @property
     def dt(self) -> Optional[float]:
-        """Return the first step, or ``None`` when estimated per run."""
+        """Return the initial step size.
+
+        Return ``None`` when cubie estimates the initial step size per
+        run.
+        """
         return self.kernel.dt
 
     @property
@@ -1521,9 +1519,9 @@ class Solver(DerivedValues):
 
     @property
     def summarise_every(self) -> Optional[float]:
-        """Return the summary window.
+        """Return the summary interval.
 
-        ``None`` summarises once at the end of the integration.
+        Return ``None`` when cubie summarises once across the full run.
         """
         return self.effective.summarise_every
 
