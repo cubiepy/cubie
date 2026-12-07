@@ -503,7 +503,9 @@ extra stops during integration.</p>
 sliding windows:</p>
 <ol class="arabic simple">
 <li><p>Every <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> time units, cubie samples the
-variables and updates each metric.</p></li>
+variables and updates each metric. The first sample is one
+<code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> after the start of the recorded period
+(<code class="docutils literal notranslate"><span class="pre">t0</span> <span class="pre">+</span> <span class="pre">settling_time</span></code>), so each window ends on a sample.</p></li>
 <li><p>Every <code class="docutils literal notranslate"><span class="pre">summarise_every</span></code> time units, cubie finalises the metrics for
 the completed window, writes the results, and resets each window’s
 statistics. For derivative and peak metrics, cubie continues tracking
