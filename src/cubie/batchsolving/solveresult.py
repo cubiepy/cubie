@@ -224,10 +224,10 @@ class SolveSpec:
 class SolveResult:
     """Hold the output arrays of one solve and derive views on demand.
 
-    In a :class:`SolveResult`, cubie stores ``state`` (with its time
-    column when time is saved), ``observables``, the summary arrays,
-    ``status_codes``, and ``iteration_counters``. Cubie builds combined
-    representations (:attr:`time_domain_array`,
+    In a :class:`SolveResult`, cubie stores the state buffer (with its
+    time column when time is saved), ``observables``, the summary
+    arrays, ``status_codes``, and ``iteration_counters``. Cubie builds
+    combined representations (:attr:`time_domain_array`,
     :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,
     :attr:`as_pandas`, :attr:`as_numpy_per_summary`) lazily on first
     access. When outputs are too large for RAM, cubie stores them in
@@ -478,9 +478,9 @@ class SolveResult:
 
     @property
     def state(self) -> Optional[NDArray]:
-        """State output buffer, with its time column when time is saved."""
-        if self._active_outputs.state or self._save_time:
-            return self._state
+        """Saved state trajectories, or ``None`` when not saved."""
+        if self._active_outputs.state:
+            return self._state_less_time
         return None
 
     @property
@@ -524,17 +524,18 @@ class SolveResult:
 
     @property
     def time_domain_array(self) -> NDArray:
-        """Combined time-domain outputs (states then observables).
+        """Combined time-domain outputs: states, time, then observables.
 
-        A single active source is returned as a view of the owned
-        buffer — no copy, no RAM beyond what the solve already used.
-        Two active sources concatenate into RAM on first access.
+        :attr:`time_domain_legend` names each column. Time appears only
+        when it is saved. A single active source is returned as a view
+        of the owned buffer, with no copy. Two active sources
+        concatenate into RAM on first access.
         """
         if self._time_domain_cache is None:
             self._time_domain_cache = self._combine_active(
                 (
-                    self._state_less_time
-                    if self._active_outputs.state
+                    self._state
+                    if self._active_outputs.state or self._save_time
                     else None
                 ),
                 (
@@ -1002,10 +1003,33 @@ class DeviceSolveResult:
 
     @property
     def state(self) -> Optional[DeviceNDArrayBase]:
-        """Device state buffer, with its time column when time is saved."""
-        if self._active_outputs.state or self._save_time:
+        """Device view of the saved states, or ``None`` when not saved."""
+        if not self._active_outputs.state:
+            return None
+        if not self._save_time:
             return self._state
-        return None
+        var_index = self._stride_order.index("variable")
+        state_slice = slice_variable_dimension(
+            slice(None, -1), var_index, len(self._stride_order)
+        )
+        return self._state[state_slice]
+
+    @property
+    def time(self) -> Optional[DeviceNDArrayBase]:
+        """Device view of the saved times, or ``None`` when not saved.
+
+        Returns
+        -------
+        DeviceNDArrayBase or None
+            The time column of the state buffer, with the variable axis
+            removed.
+        """
+        if not self._save_time or self._state is None:
+            return None
+        var_index = self._stride_order.index("variable")
+        time_index = [slice(None)] * len(self._stride_order)
+        time_index[var_index] = self._state.shape[var_index] - 1
+        return self._state[tuple(time_index)]
 
     @property
     def observables(self) -> Optional[DeviceNDArrayBase]:
