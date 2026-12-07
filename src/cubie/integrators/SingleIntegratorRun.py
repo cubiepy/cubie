@@ -40,6 +40,10 @@ def regular_event_count(
 ) -> int:
     """Count scheduled events of ``interval`` within ``duration``.
 
+    An event that falls within four units of ``precision`` roundoff
+    past the end of ``duration`` counts, and the loop writes it at the
+    end time.
+
     Parameters
     ----------
     duration
@@ -54,9 +58,7 @@ def regular_event_count(
     int
         Number of scheduled events, excluding the initial sample.
     """
-    total_events = np_float64(precision(duration)) / np_float64(
-        precision(interval)
-    )
+    total_events = np_float64(duration) / np_float64(interval)
     allowance = min(
         4.0 * float(np_finfo(precision).eps) * total_events, 0.49
     )
@@ -191,6 +193,16 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
         """Return ``True`` when cubie writes a summary each window."""
         return self._loop.compile_settings.summarise_regularly
 
+    @property
+    def _save_interval(self) -> Optional[float]:
+        """Return the save interval as given, or ``None`` if unset."""
+        return self._loop.compile_settings.save_every_unrounded
+
+    @property
+    def _sample_interval(self) -> Optional[float]:
+        """Return the sample interval as given, or ``None`` if unset."""
+        return self._loop.compile_settings.sample_summaries_every_unrounded
+
     def output_length(self, duration: float) -> int:
         """Calculate the number of time-domain rows for ``duration``.
 
@@ -210,7 +222,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
         initial_sample = 1
         if self.save_regularly:
             regular_samples = regular_event_count(
-                duration, self.save_every, self.precision
+                duration, self._save_interval, self.precision
             )
         return regular_samples + initial_sample + final_samples
 
@@ -219,7 +231,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
         if not self.save_regularly:
             return 1
         return regular_event_count(
-            duration, self.save_every, self.precision
+            duration, self._save_interval, self.precision
         ) + 1
 
     def summary_sample_count(self, duration: float) -> int:
@@ -227,7 +239,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
         if not (self.summarise_regularly or self.summarise_last):
             return 0
         return regular_event_count(
-            duration, self.sample_summaries_every, self.precision
+            duration, self._sample_interval, self.precision
         )
 
     def summaries_length(self, duration: float) -> int:
@@ -253,9 +265,8 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
 
         regular_summaries = 0
         if self.summarise_regularly:
-            sample_every = self.sample_summaries_every
             updates = regular_event_count(
-                duration, sample_every, self.precision
+                duration, self._sample_interval, self.precision
             )
             samples_per_summary = (
                 self._loop.compile_settings.samples_per_summary

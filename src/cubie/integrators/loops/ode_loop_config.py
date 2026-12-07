@@ -30,6 +30,7 @@ See Also
 from typing import Callable, Optional
 
 from attrs import field, validators, frozen
+from numpy import float64 as np_float64
 from cubie.CUDAFactory import CUDAFactoryConfig
 from warnings import warn
 
@@ -303,6 +304,20 @@ class ODELoopConfig(CUDAFactoryConfig):
         if self._save_every is None:
             return None
         return self.precision(self._save_every)
+
+    @property
+    def save_every_unrounded(self) -> Optional[float]:
+        """Return the save interval as given, in float64, or ``None``."""
+        if self._save_every is None:
+            return None
+        return np_float64(self._save_every)
+
+    @property
+    def sample_summaries_every_unrounded(self) -> Optional[float]:
+        """Return the sample interval as given, in float64, or ``None``."""
+        if self._sample_summaries_every is None:
+            return None
+        return np_float64(self._sample_summaries_every)
 
     @property
     def summarise_every(self) -> Optional[float]:
