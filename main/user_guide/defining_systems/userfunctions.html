@@ -379,7 +379,7 @@ keys as <code class="docutils literal notranslate"><span class="pre">user_functi
 <ul class="simple">
 <li><p>Write each derivative as a CUDA device function too. Write the first
 derivative to accept your function’s arguments followed by the 0-based
-index of the argument with respect to which cubie differentiates.</p></li>
+index identifying which argument cubie is differentiating.</p></li>
 <li><p>For higher orders, pass a list of functions, lowest order first. Write
 each order-<code class="docutils literal notranslate"><span class="pre">n</span></code> derivative to accept your function’s arguments
 followed by <code class="docutils literal notranslate"><span class="pre">n</span></code> argument indices.</p></li>

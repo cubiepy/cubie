@@ -299,84 +299,68 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.odesystems.load_cellml_model">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.</span></span><span class="sig-name descname"><span class="pre">load_cellml_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'numpy.float32'&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">observables</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fix_singularities</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">voltage_variable</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_gui</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">swept_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/odesystems/symbolic/parsing/cellml.html#load_cellml_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.load_cellml_model" title="Link to this definition"></a></dt>
-<dd><p>Load a CellML model and return an initialized SymbolicODE system.</p>
-<p>This function uses the cellmlmanip library to parse CellML files
-and converts them into a ready-to-use SymbolicODE system with all
-differential equations and algebraic constraints properly configured.</p>
+<dd><p>Load a CellML 1.0 or 1.1 model into a <a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a>.</p>
+<p>Cubie parses the CellML file, turns differential equations into
+states (keeping the model’s initial values), turns constant
+algebraic variables into parameters, and evaluates expression-based
+algebraic variables as intermediate values unless you list them in
+<code class="docutils literal notranslate"><span class="pre">observables</span></code>. Cubie converts CellML’s <code class="docutils literal notranslate"><span class="pre">component$variable</span></code>
+names into <code class="docutils literal notranslate"><span class="pre">component_variable</span></code> identifiers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Filesystem path to the CellML source file. Must have .cellml
-extension and be a valid CellML 1.0 or 1.1 model file.</p></li>
-<li><p><strong>precision</strong> (<em>numpy dtype</em><em>, </em><em>optional</em>) – Target floating-point precision for compiled kernels.
-Default is np.float32.</p></li>
-<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Identifier for the generated system. If None, uses the
-filename without extension.</p></li>
-<li><p><strong>observables</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – List of symbol names to assign as observables. Otherwise,
-these symbols become anonymous auxiliaries.</p></li>
-<li><p><strong>fix_singularities</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, rewrite removable Goldman-Hodgkin-Katz singularities
-(<code class="docutils literal notranslate"><span class="pre">U</span> <span class="pre">/</span> <span class="pre">(exp(U)</span> <span class="pre">-</span> <span class="pre">1)</span></code>) with cellmlmanip’s piecewise
-replacement before parsing. Default is True.</p></li>
-<li><p><strong>voltage_variable</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Name of the membrane voltage variable used by the singularity
-rewrite. If None while <code class="docutils literal notranslate"><span class="pre">fix_singularities</span></code> is True, the
-voltage state is auto-detected by name; when none is found a
-UserWarning is issued and the rewrite is skipped. Ignored when
-<code class="docutils literal notranslate"><span class="pre">fix_singularities</span></code> is False.</p></li>
-<li><p><strong>show_gui</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, launch the parameter and initial-value editor GUI
-before parsing. Default is False.</p></li>
-<li><p><strong>swept_parameters</strong> (<em>iterable</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Names of the parameters that vary between the runs of a batch.
-Every other parameter is compiled in at its default value, and
-when you leave this out every parameter is compiled in. A solve
-sets the swept parameters to match its inputs, so giving them
-here saves specialising the system again at the first solve,
-which can take 10-100 ms.</p></li>
+<li><p><strong>path</strong> – Path to a <code class="docutils literal notranslate"><span class="pre">.cellml</span></code> file as a string.</p></li>
+<li><p><strong>precision</strong> – Floating-point precision for compiled kernels: <code class="docutils literal notranslate"><span class="pre">np.float32</span></code>
+(default) or <code class="docutils literal notranslate"><span class="pre">np.float64</span></code>.</p></li>
+<li><p><strong>name</strong> – Name for the system. If you omit it, cubie uses the filename
+without its <code class="docutils literal notranslate"><span class="pre">.cellml</span></code> extension.</p></li>
+<li><p><strong>observables</strong> – Sanitised variable names (<code class="docutils literal notranslate"><span class="pre">component_variable</span></code>) whose
+trajectories you want to record.</p></li>
+<li><p><strong>fix_singularities</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), rewrite removable Goldman-Hodgkin-Katz
+singularities of the form <code class="docutils literal notranslate"><span class="pre">U</span> <span class="pre">/</span> <span class="pre">(exp(U)</span> <span class="pre">-</span> <span class="pre">1)</span></code> before building
+the system so implicit solves avoid <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">/</span> <span class="pre">0</span></code> errors.</p></li>
+<li><p><strong>voltage_variable</strong> – CellML name (for example <code class="docutils literal notranslate"><span class="pre">&quot;membrane$V&quot;</span></code>) of the
+membrane-voltage variable used when rewriting singularities. If
+you omit it while <code class="docutils literal notranslate"><span class="pre">fix_singularities</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie
+detects the voltage state from the model’s names and skips the
+rewrite with a warning if none matches. Ignored when
+<code class="docutils literal notranslate"><span class="pre">fix_singularities</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>show_gui</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, open an interactive editor so you can inspect and
+adjust parameter values and initial states before building the
+system. You need <code class="docutils literal notranslate"><span class="pre">qtpy</span></code> and a Qt binding installed to use the
+editor. Default is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>swept_parameters</strong> – Names of the parameters that vary across the runs of a batch.
+Cubie compiles every other parameter into the GPU code at its
+default value, or compiles all parameters in when you omit this.
+Passing your swept parameters here avoids re-specialising the
+system on the first solve.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Initialized ODE system ready for use with solve_ivp.
-State variables are configured with initial values from the
-CellML model; every named numeric quantity is a parameter.</p>
+<dd class="field-even"><p>Parsed ODE system ready to pass to <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> or
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE">SymbolicODE</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If cellmlmanip is not installed. Install with:
-    pip install cellmlmanip</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If path is not a string.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(in Python v3.15)"><strong>FileNotFoundError</strong></a> – If the specified CellML file does not exist.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the file does not have .cellml extension, or if an explicit
-    <code class="docutils literal notranslate"><span class="pre">voltage_variable</span></code> cannot be resolved for singularity removal.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">path</span></code> is not a string.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(in Python v3.15)"><strong>FileNotFoundError</strong></a> – If the CellML file does not exist.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">path</span></code> does not end with <code class="docutils literal notranslate"><span class="pre">.cellml</span></code>, if the model uses
+    more than one independent variable in derivatives, or if you
+    pass a <code class="docutils literal notranslate"><span class="pre">voltage_variable</span></code> that is not in the model.</p></li>
 </ul>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
-<p>Load a CellML model and run a simulation:</p>
+<p>Load a CellML model and integrate it with its default initial
+states and parameters:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_cellml_model</span><span class="p">,</span> <span class="n">solve_ivp</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="gp">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Load the model</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">ode_system</span> <span class="o">=</span> <span class="n">load_cellml_model</span><span class="p">(</span><span class="s2">"beeler_reuter_model_1977.cellml"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Set up simulation</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">t_span</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">initial_states</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">ode_system</span><span class="o">.</span><span class="n">num_states</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Run simulation</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span><span class="n">ode_system</span><span class="p">,</span> <span class="n">t_span</span><span class="p">,</span> <span class="n">initial_states</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">system</span> <span class="o">=</span> <span class="n">load_cellml_model</span><span class="p">(</span><span class="s2">"beeler_reuter_model_1977.cellml"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">100.0</span><span class="p">)</span>
 </pre></div>
 </div>
-<p class="rubric">Notes</p>
-<ul class="simple">
-<li><p>Differential equations become state equations in the ODE system</p></li>
-<li><p>Algebraic equations become observables or anonymous auxiliaries</p></li>
-<li><p>State variables are converted from sympy.Dummy to sympy.Symbol</p></li>
-<li><p>Initial values from CellML are preserved in the ODE system</p></li>
-<li><p>Supports CellML 1.0 and 1.1 formats</p></li>
-<li><p>CellML models from Physiome repository are compatible</p></li>
-<li><p>The cellmlmanip library handles the complex CellML XML parsing</p></li>
-</ul>
 </dd></dl>
 
 </section>

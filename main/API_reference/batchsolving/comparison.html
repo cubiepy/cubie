@@ -320,7 +320,7 @@ configuration at <code class="xref py py-meth docutils literal notranslate"><spa
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">_compile_in_workers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">candidates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Candidate</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Candidate</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner._compile_in_workers"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Compile <code class="docutils literal notranslate"><span class="pre">candidates</span></code> into the kernel cache in spawned workers.</p>
+<dd><p>Compile <code class="docutils literal notranslate"><span class="pre">candidates</span></code> into the cache in spawned workers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Candidates that still need compiling in this process. The
@@ -336,7 +336,7 @@ system.</p>
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">_launch_blocks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">blocksize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">runs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner._launch_blocks"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Return blocks per SM and runs per block of the current launch.</p>
+<dd><p>Return blocks per SM and runs per block for this launch.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -348,7 +348,7 @@ system.</p>
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">_stage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner._stage"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Upload <code class="docutils literal notranslate"><span class="pre">grid</span></code>; keep a grid with no variables on the host.</p>
+<dd><p>Upload <code class="docutils literal notranslate"><span class="pre">grid</span></code>, keeping empty grids on the host.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -366,8 +366,9 @@ system.</p>
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">compile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">candidates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Candidate</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Candidate</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner.compile"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Compile the candidates, pooled if cheaper than serially;
-return the accepted ones, a rejected one keeps its error.</p>
+<dd><p>Compile <code class="docutils literal notranslate"><span class="pre">candidates</span></code> in workers when faster than serially.</p>
+<p>Record the error message for each rejected candidate and return
+the accepted candidates.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -411,7 +412,7 @@ return the kernel time at the staged batch.</p>
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">rejection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">candidate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Candidate</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner.rejection"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Return why <code class="docutils literal notranslate"><span class="pre">candidate</span></code> was rejected; empty when it was not.</p>
+<dd><p>Return the rejection reason for <code class="docutils literal notranslate"><span class="pre">candidate</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -423,7 +424,9 @@ return the kernel time at the staged batch.</p>
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">set_batch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">runs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner.set_batch"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Stage <code class="docutils literal notranslate"><span class="pre">runs</span></code> grid columns on the device, cycling if short.</p>
+<dd><p>Stage <code class="docutils literal notranslate"><span class="pre">runs</span></code> grid columns on the device.</p>
+<p>Repeat columns from the start when the grid has fewer than
+<code class="docutils literal notranslate"><span class="pre">runs</span></code> columns.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -436,7 +439,8 @@ candidate; keep the counts for <code class="xref py py-meth docutils literal not
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">solve_ms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">blocksize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner.solve_ms"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Solve the staged batch once; return its kernel milliseconds.</p>
+<dd><p>Solve the staged batch once.</p>
+<p>Return the kernel time in milliseconds.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -457,7 +461,8 @@ rejected or failing candidate records its error and no times.</p>
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">warm</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner.warm"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Lift the clocks with the busy kernel; return its milliseconds.</p>
+<dd><p>Warm the GPU clocks with the busy kernel.</p>
+<p>Return the elapsed kernel time in milliseconds.</p>
 </dd></dl>
 
 </dd></dl>
@@ -465,7 +470,7 @@ rejected or failing candidate records its error and no times.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.batchsolving.comparison.rank_timings">
 <span class="sig-prename descclassname"><span class="pre">cubie.batchsolving.comparison.</span></span><span class="sig-name descname"><span class="pre">rank_timings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><span class="pre">CandidateTiming</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><span class="pre">CandidateTiming</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#rank_timings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.comparison.rank_timings" title="Link to this definition"></a></dt>
-<dd><p>Order timed candidates: the top success tier by time, then the rest.</p>
+<dd><p>Order timed candidates by success tier, then fastest time.</p>
 <p>The top tier holds every candidate whose success rate is at least
 <code class="xref py py-data docutils literal notranslate"><span class="pre">SUCCESS_TIER_FRACTION</span></code> of the best success rate.</p>
 </dd></dl>

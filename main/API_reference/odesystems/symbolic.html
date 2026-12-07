@@ -304,7 +304,8 @@
 definitions, specialises swept and fixed parameters, caches generated
 CUDA factory source on disk, and builds compiled device functions. You
 normally construct a system through
-<a class="reference internal" href="create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a> or <code class="docutils literal notranslate"><span class="pre">load_cellml_model</span></code>
+<a class="reference internal" href="create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a> or
+<a class="reference internal" href="load_cellml_model.html#cubie.odesystems.load_cellml_model" title="cubie.odesystems.load_cellml_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_cellml_model()</span></code></a>
 (see <a class="reference internal" href="../../user_guide/defining_systems/index.html"><span class="doc">Defining systems</span></a>), and cubie returns a
 <a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a>.</p>
 </section>
@@ -325,11 +326,15 @@ normally construct a system through
 <td><p>Build a <a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> from a Python
 function, equation strings or SymPy expressions.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="symbolic_ode.html"><span class="doc">SymbolicODE</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="load_cellml_model.html"><span class="doc">load_cellml_model</span></a></p></td>
+<td><p>Load a CellML 1.0 or 1.1 model into a
+<a class="reference internal" href="symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="symbolic_ode.html"><span class="doc">SymbolicODE</span></a></p></td>
 <td><p>Cubie’s symbolic ODE and DAE system class (built on
 <a class="reference internal" href="base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="symbolic/specialiser.html"><span class="doc">SystemSpecialiser</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="symbolic/specialiser.html"><span class="doc">SystemSpecialiser</span></a></p></td>
 <td><p>Child factory and configuration container cubie uses to fold
 fixed parameter values and simplify a parsed system.</p></td>
 </tr>

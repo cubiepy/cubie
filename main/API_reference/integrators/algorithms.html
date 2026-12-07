@@ -313,8 +313,9 @@ configure.</p>
 <p>When you select an algorithm by a bare group name (such as
 <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;erk&quot;</span></code>), cubie uses the default method and step controller
 shown below. When you pass a specific tableau name or alias (such as
-<code class="docutils literal notranslate"><span class="pre">algorithm=&quot;radau&quot;</span></code>), cubie uses that tableau with the same step
-class.</p>
+<code class="docutils literal notranslate"><span class="pre">algorithm=&quot;radau&quot;</span></code>) or a
+<a class="reference internal" href="algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code></a>
+instance, cubie uses that tableau with the matching step class.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 20.0%" />

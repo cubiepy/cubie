@@ -301,8 +301,8 @@ step-function factory.</p>
 <section id="adding-an-erk-tableau">
 <h2>Adding an ERK Tableau<a class="headerlink" href="#adding-an-erk-tableau" title="Link to this heading"></a></h2>
 <p>To add an explicit Runge–Kutta method, register an
-<code class="xref py py-class docutils literal notranslate"><span class="pre">ERKTableau</span></code> in
-<code class="docutils literal notranslate"><span class="pre">ERK_TABLEAU_REGISTRY</span></code> in
+<a class="reference internal" href="../API_reference/integrators/algorithms/generic_erk_tableaus.html#cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau" title="cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau"><code class="xref py py-class docutils literal notranslate"><span class="pre">ERKTableau</span></code></a>
+in <code class="docutils literal notranslate"><span class="pre">ERK_TABLEAU_REGISTRY</span></code> in
 <code class="docutils literal notranslate"><span class="pre">src/cubie/integrators/algorithms/generic_erk_tableaus.py</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.integrators.algorithms.generic_erk_tableaus</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">ERK_TABLEAU_REGISTRY</span><span class="p">,</span>
@@ -320,8 +320,10 @@ step-function factory.</p>
 </pre></div>
 </div>
 <p>Once registered in <code class="docutils literal notranslate"><span class="pre">generic_erk_tableaus.py</span></code>, users can select the
-method with <code class="docutils literal notranslate"><span class="pre">Solver(system,</span> <span class="pre">algorithm=&quot;heun_euler_21&quot;)</span></code>, or pass an
-unregistered tableau with <code class="docutils literal notranslate"><span class="pre">algorithm=&quot;erk&quot;,</span> <span class="pre">tableau=my_tableau</span></code>.</p>
+method with <code class="docutils literal notranslate"><span class="pre">Solver(system,</span> <span class="pre">algorithm=&quot;heun_euler_21&quot;)</span></code>. Users can
+also pass an unregistered tableau directly with
+<code class="docutils literal notranslate"><span class="pre">Solver(system,</span> <span class="pre">algorithm=my_tableau)</span></code>, or with
+<code class="docutils literal notranslate"><span class="pre">algorithm=&quot;erk&quot;,</span> <span class="pre">tableau=my_tableau</span></code>.</p>
 </section>
 <section id="adding-a-dirk-firk-or-rosenbrock-tableau">
 <h2>Adding a DIRK, FIRK or Rosenbrock Tableau<a class="headerlink" href="#adding-a-dirk-firk-or-rosenbrock-tableau" title="Link to this heading"></a></h2>

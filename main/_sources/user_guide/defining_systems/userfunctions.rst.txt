@@ -95,7 +95,7 @@ keys as ``user_functions``:
 
 - Write each derivative as a CUDA device function too. Write the first
   derivative to accept your function's arguments followed by the 0-based
-  index of the argument with respect to which cubie differentiates.
+  index identifying which argument cubie is differentiating.
 - For higher orders, pass a list of functions, lowest order first. Write
   each order-``n`` derivative to accept your function's arguments
   followed by ``n`` argument indices.

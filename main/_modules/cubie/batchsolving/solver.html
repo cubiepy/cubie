@@ -292,9 +292,8 @@
   <h1>Source code for cubie.batchsolving.solver</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""High level batch-solver interface.</span>
 
-<span class="sd">This module exposes the user-facing :class:`Solver` class and a convenience</span>
-<span class="sd">wrapper :func:`solve_ivp` for solving batches of initial value problems on the</span>
-<span class="sd">GPU.</span>
+<span class="sd">Solve batches of initial value problems on the GPU with :class:`Solver`</span>
+<span class="sd">or the one-call wrapper :func:`solve_ivp`.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -304,14 +303,12 @@
 <span class="sd">Module-Level Functions</span>
 <span class="sd">----------------------</span>
 <span class="sd">:func:`solve_ivp`</span>
-<span class="sd">    Convenience wrapper that creates a :class:`Solver` and executes a single</span>
-<span class="sd">    batch solve in one call.</span>
+<span class="sd">    Create a :class:`Solver` and run a single batch solve in one call.</span>
 
 <span class="sd">Notes</span>
 <span class="sd">-----</span>
-<span class="sd">When GPU memory is insufficient for the full batch, arrays are automatically</span>
-<span class="sd">chunked along the run axis. Chunking is transparent to the user and requires</span>
-<span class="sd">no configuration.</span>
+<span class="sd">When GPU memory is insufficient for the full batch, cubie chunks arrays</span>
+<span class="sd">automatically along the run axis.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -507,22 +504,21 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    system</span>
-<span class="sd">        System model defining the differential equations. Accepts a</span>
+<span class="sd">        System model defining the differential equations. You can pass a</span>
 <span class="sd">        prebuilt :class:`~cubie.odesystems.baseODE.BaseODE`, or raw</span>
 <span class="sd">        equations as a Python callable, an equation string, or an</span>
-<span class="sd">        iterable of equation strings. Raw equations are converted with</span>
+<span class="sd">        iterable of equation strings. When you pass raw equations, cubie</span>
+<span class="sd">        builds the system with</span>
 <span class="sd">        :func:`~cubie.odesystems.symbolic.symbolicODE.create_ODE_system`,</span>
-<span class="sd">        taking state names and defaults from a ``y0`` dict and</span>
-<span class="sd">        parameter names and defaults from a ``parameters`` dict; for</span>
-<span class="sd">        repeated solves of the same system, build it once with</span>
-<span class="sd">        ``create_ODE_system`` and reuse a :class:`Solver` instead.</span>
+<span class="sd">        taking state and parameter names from ``y0`` and ``parameters``</span>
+<span class="sd">        dicts (or inferring ``d``-prefixed derivatives from the</span>
+<span class="sd">        equations when ``y0`` is omitted or an array). For repeated</span>
+<span class="sd">        solves of the same system, build it once with</span>
+<span class="sd">        ``create_ODE_system`` and reuse a :class:`Solver`.</span>
 <span class="sd">    y0</span>
-<span class="sd">        Initial state values for each run as arrays or dictionaries mapping</span>
-<span class="sd">        labels to arrays. ``None`` starts every run from the system's</span>
-<span class="sd">        default initial values. If you've provided raw equations and</span>
-<span class="sd">        given either no ``y0`` or ``y0`` as an array, the state symbols</span>
-<span class="sd">        will be inferred from the equations (any symbol with a ``d``</span>
-<span class="sd">        prefix to indicate a derivative).</span>
+<span class="sd">        Initial state values for each run as arrays or dictionaries</span>
+<span class="sd">        mapping labels to arrays. When ``None``, cubie starts every run</span>
+<span class="sd">        from the system's default initial values.</span>
 <span class="sd">    parameters</span>
 <span class="sd">        Parameter values for each run, as a dict mapping parameter</span>
 <span class="sd">        names to values or as an array. Cubie uses the default value</span>
@@ -538,8 +534,9 @@
 <span class="sd">        The :class:`~cubie.array_interpolator.DriverSamples` to</span>
 <span class="sd">        interpolate during integration.</span>
 <span class="sd">    method</span>
-<span class="sd">        Integration algorithm name or :class:`ButcherTableau` instance.</span>
-<span class="sd">        Default is ``"tsit5"``.</span>
+<span class="sd">        Integration algorithm name or</span>
+<span class="sd">        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`</span>
+<span class="sd">        instance. Default is ``"tsit5"``.</span>
 <span class="sd">    duration</span>
 <span class="sd">        Total integration time. Default is ``1.0``.</span>
 <span class="sd">    settling_time</span>
@@ -651,24 +648,25 @@
 <span class="sd">    system</span>
 <span class="sd">        System model containing the ODEs to integrate.</span>
 <span class="sd">    algorithm</span>
-<span class="sd">        Integration algorithm name or :class:`ButcherTableau` instance.</span>
-<span class="sd">        Defaults to ``"tsit5"``.</span>
+<span class="sd">        Integration algorithm name or</span>
+<span class="sd">        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`</span>
+<span class="sd">        instance. Defaults to ``"tsit5"``.</span>
 <span class="sd">    lineinfo</span>
 <span class="sd">        Compile all kernels and device functions with source-line</span>
 <span class="sd">        correlation data for profilers such as Nsight Compute. ``None``</span>
 <span class="sd">        defers to the ``CUBIE_LINEINFO`` environment variable (default</span>
 <span class="sd">        off). Changing it later via :meth:`update` triggers a rebuild.</span>
 <span class="sd">    step_control_settings</span>
-<span class="sd">        Explicit controller configuration that overrides solver defaults.</span>
+<span class="sd">        Explicit controller configuration overriding solver defaults.</span>
 <span class="sd">    algorithm_settings</span>
 <span class="sd">        Explicit algorithm configuration overriding solver defaults.</span>
 <span class="sd">    system_settings</span>
 <span class="sd">        Explicit system configuration; each key may also be a keyword</span>
 <span class="sd">        argument.</span>
 <span class="sd">    output_settings</span>
-<span class="sd">        Explicit output configuration overriding solver defaults. Individual</span>
-<span class="sd">        selectors such as ``save_variables`` or index-based parameters may also</span>
-<span class="sd">        be supplied as keyword arguments.</span>
+<span class="sd">        Explicit output configuration overriding solver defaults.</span>
+<span class="sd">        Individual selectors such as ``save_variables`` or index-based</span>
+<span class="sd">        parameters may also be supplied as keyword arguments.</span>
 <span class="sd">    memory_settings</span>
 <span class="sd">        Memory configuration; each key may also be a keyword argument.</span>
 <span class="sd">        Host result arrays too large for RAM are backed by temporary</span>
@@ -705,10 +703,6 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Instances coordinate batch grid construction, kernel configuration, and</span>
-<span class="sd">    driver interpolation so that :meth:`solve` orchestrates a complete GPU</span>
-<span class="sd">    integration run.</span>
-
 <span class="sd">    When specifying variables:</span>
 
 <span class="sd">    - ``None`` means "use all" (default behavior for both states and</span>
@@ -819,7 +813,11 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">optimisation_candidates</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return optimisation candidates; ``force`` frees the given keys."""</span>
+<span class="w">        </span><span class="sd">"""Return optimisation candidates.</span>
+
+<span class="sd">        When ``force`` is ``True``, cubie will overwrite settings you've</span>
+<span class="sd">        set explicitly.</span>
+<span class="sd">        """</span>
         <span class="n">candidates</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">combo</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">single_integrator</span><span class="o">.</span><span class="n">optimisation_candidates</span><span class="p">:</span>
             <span class="n">free</span> <span class="o">=</span> <span class="p">{</span>
@@ -840,7 +838,7 @@
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Solver"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return self so the solver can be used as a context manager."""</span>
+<span class="w">        </span><span class="sd">"""Return self for context-manager use."""</span>
         <span class="k">return</span> <span class="bp">self</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc</span><span class="p">,</span> <span class="n">traceback</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -858,10 +856,11 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        output_settings</span>
-<span class="sd">            Output configuration kwargs. Entries used are ``save_variables``,</span>
-<span class="sd">            ``summarise_variables``, ``saved_state_indices``,</span>
-<span class="sd">            ``saved_observable_indices``, ``summarised_state_indices``,</span>
-<span class="sd">            and ``summarised_observable_indices``.</span>
+<span class="sd">            Output configuration kwargs. Entries used are</span>
+<span class="sd">            ``save_variables``, ``summarise_variables``,</span>
+<span class="sd">            ``saved_state_indices``, ``saved_observable_indices``,</span>
+<span class="sd">            ``summarised_state_indices``, and</span>
+<span class="sd">            ``summarised_observable_indices``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1165,7 +1164,9 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; inits, params = solver.prepare_grid_arrays(</span>
-<span class="sd">        ...     {"x": [1, 2, 3]}, {"p": [0.1, 0.2]}, grid_type="combinatorial"</span>
+<span class="sd">        ...     {"x": [1, 2, 3]},</span>
+<span class="sd">        ...     {"p": [0.1, 0.2]},</span>
+<span class="sd">        ...     grid_type="combinatorial",</span>
 <span class="sd">        ... )</span>
 <span class="sd">        &gt;&gt;&gt; result = solver.solve(inits, params)  # Uses fast path</span>
 <span class="sd">        """</span>
@@ -1334,7 +1335,7 @@
         <span class="n">max_parallel</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
         <span class="n">fix_constant_parameters</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OptimizeResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Time placement, unrolling and launch options; keep the fastest.</span>
+<span class="w">        </span><span class="sd">"""Time placement, unrolling and launch options for this solver.</span>
 
 <span class="sd">        Cubie keeps any settings you set explicitly—and any settings an</span>
 <span class="sd">        earlier :meth:`optimize` call applied—unless you pass</span>
@@ -1343,9 +1344,9 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        initial_values</span>
-<span class="sd">            Dict of state names to values, or an (n_states, n_runs) array.</span>
-<span class="sd">            ``None`` starts every run from the system's default initial</span>
-<span class="sd">            values.</span>
+<span class="sd">            Dict of state names to values, or an ``(n_states, n_runs)``</span>
+<span class="sd">            array. When ``None``, cubie starts every run from the</span>
+<span class="sd">            system's default initial values.</span>
 <span class="sd">        parameters</span>
 <span class="sd">            Parameter values for each run, as in :meth:`solve`.</span>
 <span class="sd">        drivers</span>
@@ -1425,10 +1426,10 @@
         <span class="n">silent</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Record the given settings, resolve them and update the kernel.</span>
+<span class="w">        </span><span class="sd">"""Record given settings, resolve them, and update the kernel.</span>
 
-<span class="sd">        ``None`` makes a setting not given and returns it to its</span>
-<span class="sd">        default.</span>
+<span class="sd">        When you pass ``None`` for a setting, cubie clears your</span>
+<span class="sd">        override and restores its default.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1541,7 +1542,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        state_labels</span>
-<span class="sd">            Labels of states to query. ``None`` returns indices for all states.</span>
+<span class="sd">            Labels of states to query. When ``None``, cubie returns</span>
+<span class="sd">            indices for all states.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1561,8 +1563,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        observable_labels</span>
-<span class="sd">            Labels of observables to query. ``None`` returns indices for all</span>
-<span class="sd">            observables.</span>
+<span class="sd">            Labels of observables to query. When ``None``, cubie</span>
+<span class="sd">            returns indices for all observables.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1842,7 +1844,11 @@
     <span class="c1"># Pass-through properties for solve_info components</span>
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the first step, or ``None`` when each run estimates it."""</span>
+<span class="w">        </span><span class="sd">"""Return the initial step size.</span>
+
+<span class="sd">        Return ``None`` when cubie estimates the initial step size per</span>
+<span class="sd">        run.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">dt</span>
 
     <span class="nd">@property</span>
@@ -1862,7 +1868,10 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the summary window; ``None`` summarises once at the end."""</span>
+<span class="w">        </span><span class="sd">"""Return the summary interval.</span>
+
+<span class="sd">        Return ``None`` when cubie summarises once across the full run.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">effective</span><span class="o">.</span><span class="n">summarise_every</span>
 
     <span class="nd">@property</span>

@@ -368,7 +368,7 @@
 <span class="sd">"""Fewest occupancy waves a timed batch fills at any launch."""</span>
 
 <span class="n">HOST_BYTES_PER_RUN</span> <span class="o">=</span> <span class="n">np_dtype</span><span class="p">(</span><span class="n">np_intp</span><span class="p">)</span><span class="o">.</span><span class="n">itemsize</span> <span class="o">+</span> <span class="n">np_dtype</span><span class="p">(</span><span class="n">np_int32</span><span class="p">)</span><span class="o">.</span><span class="n">itemsize</span>
-<span class="sd">"""Host bytes per run besides the grid: the repeat index and status code."""</span>
+<span class="sd">"""Host bytes per run besides the grid (repeat index and status)."""</span>
 
 <span class="n">WORKER_STARTUP_SECONDS</span> <span class="o">=</span> <span class="mf">12.0</span>
 <span class="sd">"""Wall seconds a spawned worker spends importing cubie.</span>
@@ -415,7 +415,11 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">validate_sizing</span><span class="p">(</span><span class="n">waves</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">target_ms</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Reject ``waves`` under 1 or fractional, ``target_ms`` under 10."""</span>
+<span class="w">    </span><span class="sd">"""Raise ValueError unless ``waves`` and ``target_ms`` are valid.</span>
+
+<span class="sd">    ``waves`` must be a positive integer and ``target_ms`` must be at</span>
+<span class="sd">    least 10 milliseconds.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">waves</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">waves</span> <span class="o">!=</span> <span class="nb">int</span><span class="p">(</span><span class="n">waves</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"waves must be a positive integer, got </span><span class="si">{</span><span class="n">waves</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">isfinite</span><span class="p">(</span><span class="n">target_ms</span><span class="p">)</span> <span class="ow">and</span> <span class="n">target_ms</span> <span class="o">&gt;=</span> <span class="mf">10.0</span><span class="p">):</span>
@@ -426,7 +430,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">warn_low_waves</span><span class="p">(</span><span class="n">fewest</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">advice</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Warn that a given batch fills ``fewest`` waves, under the floor."""</span>
+<span class="w">    </span><span class="sd">"""Warn that a batch fills ``fewest`` waves, below the floor."""</span>
     <span class="n">warn</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"The batch passed only fills </span><span class="si">{</span><span class="n">fewest</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> occupancy waves; the "</span>
         <span class="s2">"results might not represent the best timing for your system. "</span>
@@ -598,7 +602,7 @@
 <div class="viewcode-block" id="rank_timings">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.rank_timings">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">rank_timings</span><span class="p">(</span><span class="n">timings</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">CandidateTiming</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">CandidateTiming</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Order timed candidates: the top success tier by time, then the rest.</span>
+<span class="w">    </span><span class="sd">"""Order timed candidates by success tier, then fastest time.</span>
 
 <span class="sd">    The top tier holds every candidate whose success rate is at least</span>
 <span class="sd">    :data:`SUCCESS_TIER_FRACTION` of the best success rate.</span>
@@ -630,7 +634,7 @@
 <span class="sd">    misses</span>
 <span class="sd">        Candidates left to compile.</span>
 <span class="sd">    max_parallel</span>
-<span class="sd">        Most workers a pool may hold.</span>
+<span class="sd">        Maximum number of worker processes to run at once.</span>
 <span class="sd">    startup_seconds</span>
 <span class="sd">        Seconds a worker spends importing cubie; the module's</span>
 <span class="sd">        :data:`WORKER_STARTUP_SECONDS` when not given.</span>
@@ -648,7 +652,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_compile_candidate</span><span class="p">(</span>
     <span class="n">system_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">settings</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">cache_root</span><span class="p">:</span> <span class="n">Any</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Compile one settings set in a worker; return its error, if any."""</span>
+<span class="w">    </span><span class="sd">"""Compile one settings dict in a worker and return any error."""</span>
     <span class="k">if</span> <span class="n">cache_root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">set_cache_root</span><span class="p">(</span><span class="n">cache_root</span><span class="p">)</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.batchsolving.solver</span><span class="w"> </span><span class="kn">import</span> <span class="n">Solver</span>
@@ -795,7 +799,7 @@
 <div class="viewcode-block" id="ComparisonRunner.rejection">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.rejection">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">rejection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">candidate</span><span class="p">:</span> <span class="n">Candidate</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return why ``candidate`` was rejected; empty when it was not."""</span>
+<span class="w">        </span><span class="sd">"""Return the rejection reason for ``candidate``, or ``""``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rejected</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_settings_key</span><span class="p">(</span><span class="n">candidate</span><span class="o">.</span><span class="n">settings</span><span class="p">),</span> <span class="s2">""</span><span class="p">)</span></div>
 
 
@@ -810,7 +814,11 @@
 <div class="viewcode-block" id="ComparisonRunner.set_batch">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.set_batch">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runs</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Stage ``runs`` grid columns on the device, cycling if short."""</span>
+<span class="w">        </span><span class="sd">"""Stage ``runs`` grid columns on the device.</span>
+
+<span class="sd">        Repeat columns from the start when the grid has fewer than</span>
+<span class="sd">        ``runs`` columns.</span>
+<span class="sd">        """</span>
         <span class="n">inits</span><span class="p">,</span> <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
         <span class="n">runs</span> <span class="o">=</span> <span class="n">inits</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">runs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">runs</span> <span class="o">!=</span> <span class="n">inits</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
@@ -836,7 +844,7 @@
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner._stage">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_stage</span><span class="p">(</span><span class="n">grid</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Upload ``grid``; keep a grid with no variables on the host."""</span>
+<span class="w">        </span><span class="sd">"""Upload ``grid``, keeping empty grids on the host."""</span>
         <span class="k">if</span> <span class="n">grid</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">grid</span>
         <span class="k">return</span> <span class="n">cuda</span><span class="o">.</span><span class="n">to_device</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span></div>
@@ -845,8 +853,11 @@
 <div class="viewcode-block" id="ComparisonRunner.compile">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.compile">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Candidate</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Candidate</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Compile the candidates, pooled if cheaper than serially;</span>
-<span class="sd">        return the accepted ones, a rejected one keeps its error."""</span>
+<span class="w">        </span><span class="sd">"""Compile ``candidates`` in workers when faster than serially.</span>
+
+<span class="sd">        Record the error message for each rejected candidate and return</span>
+<span class="sd">        the accepted candidates.</span>
+<span class="sd">        """</span>
         <span class="n">solver</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span>
         <span class="n">missing</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
@@ -858,10 +869,11 @@
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-                <span class="c1"># Invalid parameters from grids like calibration's raise.</span>
+                <span class="c1"># Reject candidates whose settings fail validation on</span>
+                <span class="c1"># this solver.</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_reject</span><span class="p">(</span><span class="n">candidate</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="k">continue</span>
-            <span class="c1"># Without the disk cache a compile is lost at the next switch.</span>
+            <span class="c1"># Without the disk cache, a compile is lost on switch.</span>
             <span class="k">if</span> <span class="n">solver</span><span class="o">.</span><span class="n">cache_enabled</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">solver</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">kernel_is_cached</span><span class="p">():</span>
                 <span class="n">missing</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span>
         <span class="c1"># The first miss's compile time decides whether the rest pool.</span>
@@ -895,7 +907,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_compile_in_workers</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Candidate</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Candidate</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Compile ``candidates`` into the kernel cache in spawned workers.</span>
+<span class="w">        </span><span class="sd">"""Compile ``candidates`` into the cache in spawned workers.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -920,8 +932,8 @@
         <span class="p">]</span>
         <span class="n">unloaded</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># Write to every worker before reading from any. A read</span>
-            <span class="c1"># blocks until that worker has finished compiling.</span>
+            <span class="c1"># Write to every worker before reading stdout, because</span>
+            <span class="c1"># reading blocks until that worker finishes compiling.</span>
             <span class="k">for</span> <span class="n">process</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">assigned</span><span class="p">):</span>
                 <span class="n">settings_list</span> <span class="o">=</span> <span class="p">[</span>
                     <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_record</span><span class="p">,</span> <span class="o">**</span><span class="n">candidate</span><span class="o">.</span><span class="n">settings</span><span class="p">}</span>
@@ -976,7 +988,10 @@
 <div class="viewcode-block" id="ComparisonRunner.solve_ms">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.solve_ms">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">solve_ms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocksize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Solve the staged batch once; return its kernel milliseconds."""</span>
+<span class="w">        </span><span class="sd">"""Solve the staged batch once.</span>
+
+<span class="sd">        Return the kernel time in milliseconds.</span>
+<span class="sd">        """</span>
         <span class="n">solver</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span>
         <span class="n">check_duration</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">effective</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span> <span class="n">solver</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span>
         <span class="c1"># Launch the kernel directly on the staged arrays, so each timed</span>
@@ -1006,7 +1021,10 @@
 <div class="viewcode-block" id="ComparisonRunner.warm">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.warm">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">warm</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Lift the clocks with the busy kernel; return its milliseconds."""</span>
+<span class="w">        </span><span class="sd">"""Warm the GPU clocks with the busy kernel.</span>
+
+<span class="sd">        Return the elapsed kernel time in milliseconds.</span>
+<span class="sd">        """</span>
         <span class="n">measured</span> <span class="o">=</span> <span class="n">warm_clocks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">stream</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="sa">f</span><span class="s2">"warm: </span><span class="si">{</span><span class="n">measured</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms busy"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">measured</span></div>
@@ -1033,7 +1051,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_launch_blocks</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">blocksize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">runs</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return blocks per SM and runs per block of the current launch."""</span>
+<span class="w">        </span><span class="sd">"""Return blocks per SM and runs per block for this launch."""</span>
         <span class="n">kernel</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="o">.</span><span class="n">kernel</span>
         <span class="n">actual</span><span class="p">,</span> <span class="n">dynamic</span> <span class="o">=</span> <span class="n">kernel</span><span class="o">.</span><span class="n">launch_geometry</span><span class="p">(</span><span class="n">blocksize</span><span class="p">,</span> <span class="n">runs</span><span class="o">=</span><span class="n">runs</span><span class="p">)</span>
         <span class="n">blocks</span> <span class="o">=</span> <span class="n">active_blocks_per_multiprocessor</span><span class="p">(</span>
@@ -1103,7 +1121,8 @@
         <span class="p">)</span>
         <span class="n">grid_per_run</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">staged_bytes</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">runs</span>
         <span class="n">device_per_run</span> <span class="o">=</span> <span class="n">allocated</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">runs</span> <span class="o">+</span> <span class="n">grid_per_run</span>
-        <span class="c1"># Windows charges device bytes to RAM; staging adds index and grid.</span>
+        <span class="c1"># Count device bytes against host RAM on Windows alongside the</span>
+        <span class="c1"># staged grid and repeat index.</span>
         <span class="n">host_per_run</span> <span class="o">=</span> <span class="n">device_per_run</span> <span class="o">+</span> <span class="n">grid_per_run</span> <span class="o">+</span> <span class="n">HOST_BYTES_PER_RUN</span>
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span>
             <span class="nb">min</span><span class="p">(</span>

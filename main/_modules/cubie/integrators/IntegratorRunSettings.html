@@ -295,9 +295,9 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`IntegratorRunSettings`</span>
-<span class="sd">    Frozen configuration holding the algorithm and step-controller</span>
-<span class="sd">    names, driver device functions, captured loop device function, and</span>
-<span class="sd">    inherited precision and compile flags.</span>
+<span class="sd">    Frozen configuration holding the algorithm name, optional tableau,</span>
+<span class="sd">    step-controller name, driver device functions, captured loop device</span>
+<span class="sd">    function, and inherited precision and compile flags.</span>
 
 <span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
 <span class="sd">    &gt;&gt;&gt; settings = IntegratorRunSettings(</span>
@@ -339,7 +339,9 @@
 <span class="sd">    algorithm</span>
 <span class="sd">        Name of the integration algorithm.</span>
 <span class="sd">    tableau</span>
-<span class="sd">        Tableau for an algorithm name that takes one, or ``None``.</span>
+<span class="sd">        Custom</span>
+<span class="sd">        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`</span>
+<span class="sd">        for a tableau-based algorithm, or ``None``.</span>
 <span class="sd">    step_controller</span>
 <span class="sd">        Name of the step-size controller.</span>
 <span class="sd">    drivers_fn</span>

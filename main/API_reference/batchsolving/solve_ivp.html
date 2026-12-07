@@ -303,21 +303,20 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> – System model defining the differential equations. Accepts a
+<li><p><strong>system</strong> – System model defining the differential equations. You can pass a
 prebuilt <a class="reference internal" href="../odesystems/base_ode.html#cubie.odesystems.BaseODE" title="cubie.odesystems.baseODE.BaseODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseODE</span></code></a>, or raw
 equations as a Python callable, an equation string, or an
-iterable of equation strings. Raw equations are converted with
+iterable of equation strings. When you pass raw equations, cubie
+builds the system with
 <code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code>,
-taking state names and defaults from a <code class="docutils literal notranslate"><span class="pre">y0</span></code> dict and
-parameter names and defaults from a <code class="docutils literal notranslate"><span class="pre">parameters</span></code> dict; for
-repeated solves of the same system, build it once with
-<code class="docutils literal notranslate"><span class="pre">create_ODE_system</span></code> and reuse a <a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> instead.</p></li>
-<li><p><strong>y0</strong> – Initial state values for each run as arrays or dictionaries mapping
-labels to arrays. <code class="docutils literal notranslate"><span class="pre">None</span></code> starts every run from the system’s
-default initial values. If you’ve provided raw equations and
-given either no <code class="docutils literal notranslate"><span class="pre">y0</span></code> or <code class="docutils literal notranslate"><span class="pre">y0</span></code> as an array, the state symbols
-will be inferred from the equations (any symbol with a <code class="docutils literal notranslate"><span class="pre">d</span></code>
-prefix to indicate a derivative).</p></li>
+taking state and parameter names from <code class="docutils literal notranslate"><span class="pre">y0</span></code> and <code class="docutils literal notranslate"><span class="pre">parameters</span></code>
+dicts (or inferring <code class="docutils literal notranslate"><span class="pre">d</span></code>-prefixed derivatives from the
+equations when <code class="docutils literal notranslate"><span class="pre">y0</span></code> is omitted or an array). For repeated
+solves of the same system, build it once with
+<code class="docutils literal notranslate"><span class="pre">create_ODE_system</span></code> and reuse a <a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>.</p></li>
+<li><p><strong>y0</strong> – Initial state values for each run as arrays or dictionaries
+mapping labels to arrays. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie starts every run
+from the system’s default initial values.</p></li>
 <li><p><strong>parameters</strong> – Parameter values for each run, as a dict mapping parameter
 names to values or as an array. Cubie uses the default value
 of every parameter you leave out of a dict. An array may have
@@ -330,8 +329,9 @@ dict, or an empty 1D array, cubie uses the default parameters
 for all runs.</p></li>
 <li><p><strong>drivers</strong> – The <code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code> to
 interpolate during integration.</p></li>
-<li><p><strong>method</strong> – Integration algorithm name or <code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code> instance.
-Default is <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code>.</p></li>
+<li><p><strong>method</strong> – Integration algorithm name or
+<a class="reference internal" href="../integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code></a>
+instance. Default is <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code>.</p></li>
 <li><p><strong>duration</strong> – Total integration time. Default is <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p></li>
 <li><p><strong>settling_time</strong> – Warm-up period prior to storing outputs. Default is <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
 <li><p><strong>t0</strong> – Initial integration time supplied to the solver. Default is
