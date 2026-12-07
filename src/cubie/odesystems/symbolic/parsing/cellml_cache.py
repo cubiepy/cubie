@@ -15,23 +15,24 @@ class CellMLCache:
     """Cache up to five parsed configurations per CellML model."""
 
     def __init__(self, model_name: str, cellml_path: str) -> None:
-        """Initialize cache manager for a CellML model.
+        """Initialise the on-disk cache manager for a CellML model.
 
         Parameters
         ----------
-        model_name : str
-            Name used for cache directory (typically cellml filename stem)
-        cellml_path : str
-            Path to source CellML file
+        model_name
+            Name used for the cache subdirectory (typically the file
+            stem).
+        cellml_path
+            Path to the source CellML file.
 
         Raises
         ------
         TypeError
-            If model_name or cellml_path are not strings
+            If ``model_name`` or ``cellml_path`` is not a string.
         ValueError
-            If model_name is empty string
+            If ``model_name`` is empty.
         FileNotFoundError
-            If cellml_path does not exist
+            If ``cellml_path`` does not exist.
         """
         # Validate model_name type
         if not isinstance(model_name, str):
@@ -61,22 +62,22 @@ class CellMLCache:
         self.max_entries = 5  # LRU cache limit
 
     def get_cellml_hash(self) -> str:
-        """Compute SHA256 hash of CellML file content.
+        """Return the SHA-256 hex digest of the CellML file content.
 
-        Reads entire file content and computes hash for cache validation.
-        Whitespace changes will change the hash.
+        Read the file in binary mode so any byte change (including
+        whitespace) produces a different digest.
 
         Returns
         -------
         str
-            Hexadecimal hash string (64 characters)
+            64-character hexadecimal SHA-256 digest.
 
         Raises
         ------
         FileNotFoundError
-            If CellML file has been deleted since initialization
-        IOError
-            If file cannot be read
+            If the CellML file has been deleted since initialisation.
+        OSError
+            If the file cannot be read.
         """
         # Read file content in binary mode for hashing
         with open(self.cellml_path, "rb") as f:
@@ -129,11 +130,11 @@ class CellMLCache:
         parameter_values: Optional[Mapping[str, Any]] = None,
         initial_values: Optional[Mapping[str, Any]] = None,
     ) -> str:
-        """Compute cache key from file content hash and argument hash.
+        """Return the 16-character cache key for the file and arguments.
 
-        Returns a short hash (first 16 chars) for use in filename. We
-        leave precision out of the key because the cached parsed system
-        is the same at every precision.
+        Omit precision from the key because cubie caches the
+        unspecialised parsed system, which is identical across
+        precisions.
         """
         file_hash = self.get_cellml_hash()
         args_str = self._serialize_args(
@@ -157,9 +158,10 @@ class CellMLCache:
             return {"version": 1, "file_hash": None, "entries": []}
 
     def _save_manifest(self, manifest: dict) -> None:
-        """Save manifest to disk. Creates directory if needed.
+        """Save ``manifest`` to disk, creating its directory first.
 
-        Caching is opportunistic - failures are logged but don't raise.
+        Log write failures instead of raising so caching stays
+        opportunistic.
         """
         try:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
@@ -196,12 +198,13 @@ class CellMLCache:
         return manifest
 
     def cache_valid(self, args_hash: str) -> bool:
-        """Check if cache for given args_hash exists and file hash matches.
+        """Return whether a valid cache entry exists for ``args_hash``.
 
         Returns
         -------
         bool
-            True if cache exists and is current, False otherwise
+            ``True`` when the file hash matches the manifest and the
+            pickle file for ``args_hash`` exists on disk.
         """
         manifest = self._load_manifest()
         current_file_hash = self.get_cellml_hash()
@@ -219,12 +222,13 @@ class CellMLCache:
         return False
 
     def load_from_cache(self, args_hash: str) -> Optional[dict]:
-        """Load cached data for given args_hash. Updates LRU order.
+        """Load the cached entry for ``args_hash`` and update LRU order.
 
         Returns
         -------
         dict or None
-            Dictionary with cached data. Returns None if load fails.
+            Cached payload dictionary, or ``None`` if no valid entry
+            exists or loading fails.
         """
         if not self.cache_valid(args_hash):
             return None
@@ -250,19 +254,20 @@ class CellMLCache:
         parsed_system,
         name: str,
     ) -> None:
-        """Save cached data for given args_hash. Handles LRU eviction.
+        """Save ``parsed_system`` under ``args_hash`` with LRU eviction.
 
-        We cache the parsed system before it is specialised, so one
-        entry serves every choice of swept parameters.
+        Cache the unspecialised parsed system so one entry serves every
+        choice of swept parameters and precision.
 
         Parameters
         ----------
-        args_hash : str
-            Cache key computed from arguments
-        parsed_system : ParsedSystem
+        args_hash
+            Cache key computed from the file digest and loader
+            arguments.
+        parsed_system
             Parsed system with every parameter left as a symbol.
-        name : str
-            Model name
+        name
+            Model name stored alongside the parsed system.
         """
         try:
             self.cache_dir.mkdir(parents=True, exist_ok=True)

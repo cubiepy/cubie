@@ -1,10 +1,10 @@
 """Assemble normalised systems into specialised systems.
 
-:func:`assemble_simplified` structurally simplifies a normalised
-system and packages the result as a :class:`SpecialisedSystem`: the
-buffer layout, the surviving states and observables, the
-``ParsedEquations``, the source hash and the mass matrix of a torn
-system. Equations are engine IR pairs throughout.
+In :func:`assemble_simplified`, cubie runs structural simplification on
+a normalised system and packages the result as a
+:class:`SpecialisedSystem` holding the buffer layout, surviving states
+and observables, :class:`~.parse_primitives.ParsedEquations`, source
+hash and mass matrix. Equations stay as engine IR pairs throughout.
 """
 
 from typing import (
@@ -60,28 +60,28 @@ from cubie._utils import (
 
 @frozen
 class SpecialisedSystem(CUDADispatcherCache):
-    """A parsed system assembled for the parameters a batch compiles.
+    """Parsed system assembled for one batch's compiled parameters.
 
     Parameters
     ----------
     layout
-        The variables in each device buffer, in buffer order, and the
-        parameters as the batch compiles them.
+        Variables in each device buffer in buffer order, together with
+        the compiled swept and fixed parameters.
     equations
-        The equations, with every fixed parameter folded in.
+        System equations with every fixed parameter folded in.
     functions
-        Every callable the generated code may call, by the name it is
-        called with: user functions, inlined helpers and derivative
-        helpers.
+        Callables referenced by the generated code, keyed by call name
+        (user functions, inlined helpers and derivative helpers).
     fn_hash
-        Hash of every value the generated source embeds.
+        Deterministic hash of the specialised equations, layout and
+        function bindings.
     mass
-        The mass matrix as a float64 array, or ``None`` for an ODE.
+        Mass matrix as a float64 array, or ``None`` for an ODE.
 
     Attributes
     ----------
     sizes
-        The length of each buffer in ``layout``.
+        Buffer lengths derived from ``layout``.
     """
 
     layout: SystemLayout = field()
@@ -108,12 +108,12 @@ def _driver_derivatives(
     registry: DerivativeRegistry,
     driver_names: Iterable[str],
 ) -> Dict[ir.Sym, Tuple[ir.Sym, int]]:
-    """Map each driver derivative the reduced system reads.
+    """Map each driver derivative used in ``simplified``.
 
     Parameters
     ----------
     simplified
-        The structurally simplified system.
+        Structurally simplified system.
     registry
         Derivative registry recording each symbol's base and order.
     driver_names
@@ -122,8 +122,8 @@ def _driver_derivatives(
     Returns
     -------
     dict
-        Each driver derivative symbol mapped to ``(driver, order)``,
-        sorted by driver name and then order.
+        Driver derivative symbols mapped to ``(driver, order)``, sorted
+        by driver name and then derivative order.
     """
 
     expressions = [
@@ -231,10 +231,10 @@ def assemble_simplified(
 ) -> SpecialisedSystem:
     """Structurally simplify a normalised system and package it.
 
-    Pass the compiled parameter set whose fixed values ``normalised``
-    already holds as numbers. Return the states, observables and
-    drivers in sorted name order, and the mass matrix of a torn system
-    as ``mass``.
+    Expect fixed parameter values from ``parameters`` to be substituted
+    into ``normalised`` already. Return a :class:`SpecialisedSystem`
+    with states, observables and drivers sorted by name, and attach the
+    mass matrix as ``mass`` when tearing leaves algebraic residuals.
     """
 
     priorities = {}

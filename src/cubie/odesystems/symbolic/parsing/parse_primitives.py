@@ -118,9 +118,10 @@ class ParsedEquations:
         Solver mass matrix derived by structural simplification as
         nested row tuples; ``None`` for solved (identity) systems.
     driver_derivatives
-        Each driver derivative symbol the equations read, mapped to
-        ``(driver, order)``, in the order the derivatives follow the
-        drivers in the drivers buffer.
+        Mapping from each driver-derivative symbol used by the
+        equations to ``(driver, order)``, ordered to match the
+        driver-derivative slots placed after the drivers in the drivers
+        buffer.
     """
 
     ordered: Tuple[Tuple[ir_expr.Expr, ir_expr.Expr], ...]
@@ -177,19 +178,19 @@ class ParsedEquations:
 
     @property
     def state_symbols(self) -> frozenset:
-        """Symbols representing derivative outputs."""
+        """Return symbols representing derivative outputs."""
 
         return self._state_symbols
 
     @property
     def observable_symbols(self) -> frozenset:
-        """Symbols representing observable outputs."""
+        """Return symbols representing observable outputs."""
 
         return self._observable_symbols
 
     @property
     def auxiliary_symbols(self) -> frozenset:
-        """Symbols representing auxiliary assignments."""
+        """Return symbols representing auxiliary assignments."""
 
         return self._auxiliary_symbols
 
@@ -508,28 +509,30 @@ def check_derivative_orders(
 ) -> None:
     """Raise when ``expressions`` need a derivative no helper supplies.
 
-    Differentiating past the last helper leaves a ``d_<name>`` call in
-    the expressions, which no generated module can evaluate. We count
-    the ``d_`` prefixes on each call to find the order the user needs
-    to supply.
+    When cubie differentiates a user function past its last supplied
+    helper, it emits a ``d_<name>`` placeholder call that no generated
+    module can evaluate. Count the ``d_`` prefixes on each unresolved
+    call to determine the highest derivative order the user must supply.
 
     Parameters
     ----------
     expressions
-        Expressions to scan for ``d_<name>`` calls.
+        IR expressions to scan for unresolved ``d_<name>`` calls.
     function_aliases
-        Maps the name each function is called by to the user's name
-        for it.
+        Mapping from each internal call name to the user's function
+        name.
     derivative_names
-        Maps the name of each user function, and of each helper, to the
-        name of the helper for its next derivative.
+        Mapping from each user function or helper name to the name of
+        the helper for its next derivative.
     generating
-        What the expressions build, named in the error message.
+        Label for the code being generated, included in the error
+        message.
 
     Raises
     ------
     ValueError
-        A function is differentiated past its last helper.
+        If any user function is differentiated past its last supplied
+        derivative helper.
     """
 
     by_function = _derivative_names_by_function(
@@ -597,10 +600,10 @@ def _build_sympy_user_functions(
 
     Notes
     -----
-    Device functions or user functions with derivative helpers are wrapped in
-    dynamic ``Function`` subclasses whose ``fdiff`` method yields symbolic
-    derivative placeholders so that downstream printers can emit gradient
-    kernels.
+    For device functions or user functions with derivative helpers,
+    cubie wraps each function in a dynamic ``Function`` subclass whose
+    ``fdiff`` returns a symbolic derivative placeholder so downstream
+    code generation can emit calls to the derivative helper.
     """
     parse_locals = {}
     alias_map = {}

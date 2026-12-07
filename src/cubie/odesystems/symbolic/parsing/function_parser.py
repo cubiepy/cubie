@@ -1,8 +1,7 @@
 """Bridge function inspection output to the parser's equation format.
 
-Converts the AST metadata from :func:`inspect_ode_function` into
-``(equation_map, funcs, new_params)`` — the same triple that the string
-and SymPy branches of :func:`~.parser.parse_system` produce.
+Convert AST metadata from :func:`inspect_ode_function` into
+``(equation_map, funcs, new_params)`` for :func:`~.parser.parse_system`.
 
 Published Functions
 -------------------
@@ -71,32 +70,35 @@ def parse_function_input(
     func
         Python function defining the ODE right-hand side.
     declared_states
-        State names in written order. ``y[i]`` reads the i-th name, and
-        the i-th entry of a list return is its derivative.
+        State names in written order. Cubie binds ``y[i]`` to the
+        ``i``-th name and maps the ``i``-th entry of a list or tuple
+        return to its derivative.
     parameters
-        Declared parameter names. Read them by name through the first
-        container argument after the state, as ``p.k`` or ``p["k"]``.
+        Declared parameter names, read by name through the first
+        container argument after the state (such as ``p.k`` or
+        ``p["k"]``) or through a matching scalar argument.
     drivers
-        Declared driver names. Read them by name through the second
-        container argument, as ``d.forcing``.
+        Declared driver names, read by name through the second
+        container argument (such as ``d.forcing``) or through a
+        matching scalar argument.
     observables
         Observable variable names to extract from local assignments.
     user_functions
         Mapping of callable names used in the function body to their
-        implementations. Non-device callables are inlined
-        symbolically; device functions and callables with derivative
-        helpers stay as symbolic calls.
+        implementations. Cubie inlines non-device callables symbolically
+        and keeps device functions and callables with derivative helpers
+        as symbolic calls.
     user_function_derivatives
         Mapping of callable names to derivative helper functions.
     strict
-        When ``True`` container accesses on undeclared names raise
-        instead of inferring new parameters.
+        When ``True``, raise ``ValueError`` on undeclared container or
+        scalar accesses instead of inferring new parameters.
 
     Returns
     -------
     tuple
-        ``(equation_map, funcs, new_params)`` matching the output contract
-        of the string and SymPy branches in :func:`~.parser.parse_system`.
+        ``(equation_map, funcs, new_params)`` for
+        :func:`~.parser.parse_system`.
     """
     if observables is None:
         observables = []
@@ -238,9 +240,9 @@ def _resolve_called_functions(
     Returns
     -------
     dict
-        Resolved callables keyed by the names used in the function
-        body. Unknown names are omitted; reachable unknown calls have
-        already raised during expression conversion.
+        Resolved callables keyed by the names used in the function body.
+        Omit unknown names (cubie raises on reachable unknown calls
+        during expression conversion).
     """
     resolved: Dict[str, Callable] = {}
     ufuncs = user_functions or {}
@@ -273,8 +275,8 @@ def _build_name_hints(
     Returns
     -------
     dict
-        Mapping from declared symbol names to the container access the
-        unknown-name error message should recommend.
+        Mapping from declared symbol names to the container spelling to
+        suggest in unknown-name errors.
     """
     hints: Dict[str, str] = {}
     parameter_base, driver_base = _container_roles(inspection)
@@ -298,24 +300,23 @@ def infer_function_states(func: Callable) -> Dict[str, float]:
     Returns
     -------
     dict
-        Mapping from inferred state names to a default initial value
-        of ``0.0``, in state order.
+        Inferred state names mapped to ``0.0``, in state order.
 
     Raises
     ------
     ValueError
-        When the return form carries no binding between return
-        positions and state names (a list/tuple return combined with
-        named state access).
+        If the function returns a list or tuple while accessing states
+        by name, so cubie cannot match return positions to state names.
 
     Notes
     -----
-    A dict return names and orders the states through its keys. A
-    list/tuple (or scalar) return with purely positional state access
-    (``y[0]``, ``y[1]``) binds return position ``i`` to state ``i``,
-    so names are synthesised from the state argument name (``y0``,
-    ``y1``, ...). A list/tuple return combined with attribute or
-    string state access is genuinely ambiguous and raises.
+    When the function returns a dict, cubie takes the state names and
+    order from its keys. When it returns a list, tuple or scalar with
+    purely positional state access (``y[0]``, ``y[1]``), cubie matches
+    return position ``i`` to state ``i`` and synthesises names from the
+    state argument (``y0``, ``y1``, ...). When it returns a list or
+    tuple with attribute or string state access, cubie raises
+    ``ValueError``.
     """
     inspection = inspect_ode_function(func)
     ret_value = inspection.return_node.value
@@ -415,8 +416,8 @@ def _build_symbol_map(
     observables
         Declared observable names.
     strict
-        When ``True`` undeclared container accesses raise instead of
-        inferring new parameters.
+        When ``True``, raise ``ValueError`` on undeclared container or
+        scalar accesses instead of inferring new parameters.
     state_order
         State names in written order, used for positional access.
 
@@ -621,7 +622,7 @@ def _resolve_alias(
     inspection: FunctionInspection,
     smap: Dict[str, sp.Basic],
 ) -> Optional[sp.Basic]:
-    """If expr_node is a direct access on state/parameter, return symbol."""
+    """Return the symbol for a direct state or parameter access."""
     if isinstance(expr_node, ast.Subscript):
         if isinstance(expr_node.value, ast.Name):
             base = expr_node.value.id
@@ -643,7 +644,7 @@ def _resolve_alias(
 def _is_access_alias(
     expr_node: ast.expr, inspection: FunctionInspection
 ) -> bool:
-    """Check if an assignment is a direct state/parameter access."""
+    """Return whether ``expr_node`` directly accesses a variable."""
     if isinstance(expr_node, ast.Subscript):
         if isinstance(expr_node.value, ast.Name):
             base = expr_node.value.id
@@ -675,9 +676,9 @@ def _unpack_return(
     converter
         AST-to-SymPy converter with populated symbol map.
     assignments
-        Local assignments from the function body.  When a return
-        element is a bare ``ast.Name`` that matches an assignment,
-        the assignment expression is converted instead (inlining).
+        Local assignments from the function body. When a return element
+        is a bare ``ast.Name`` in ``assignments``, convert its assigned
+        expression in place.
 
     Returns
     -------

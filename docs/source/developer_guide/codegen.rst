@@ -30,9 +30,8 @@ Parser
 
 In ``src/cubie/odesystems/symbolic/parsing/``, cubie parses equation
 strings, Python functions, SymPy expressions and CellML files, classifies
-states (variables with ``d<name>`` on the left-hand side), parameters,
-drivers and observables, and converts every expression to engine IR
-before returning a ``ParsedSystem``.
+states, parameters, drivers and observables, and converts every
+expression to engine IR before returning a ``ParsedSystem``.
 
 Specialisation
 --------------

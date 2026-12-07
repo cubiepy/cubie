@@ -1,35 +1,33 @@
 """Auxiliary caching planner for JVP solver helpers.
 
-Selects v-independent assignments in the JVP graph (named
-auxiliaries, Jacobian entries, ``_cse`` locals) for once-per-step
-caching. A cached value is read from a ``cached_aux`` buffer slot
-in the runtime operator body and computed in the ``prepare_jac``
-fill. Selection is a maximum-weight closure problem solved by
-min-cut: a removed node earns its device-weighted cost, each
-cached slot charges ``read_price`` per operator evaluation, and a
-removed node stays uncached only when every consumer is removed.
-Over-cap plans are re-solved at bisected higher prices and trimmed
-to ``cache_slot_limit``.
+Select ``v``-independent assignments in the JVP graph (named
+auxiliaries, Jacobian entries and ``_cse`` locals) to cache once per
+step in ``prepare_jac`` and read from ``cached_aux`` slots in the
+runtime operator body. Model selection as a min-cut maximum-weight
+closure problem: removing a node from runtime saves its device-weighted
+cost, each cached slot adds ``read_price`` per operator evaluation, and
+cubie leaves a removed node uncached only when every consumer is also
+removed. Re-solve over-cap plans at bisected higher prices and trim to
+``cache_slot_limit``.
 
 Published Classes
 -----------------
 :class:`CacheSelection`
-    Frozen attrs container capturing the final cache plan: which
-    leaves to cache, which nodes to remove from runtime, and the
-    estimated costs.
+    Frozen attrs container holding the final cache plan: which leaves to
+    cache, which nodes to remove from runtime, and the estimated costs.
 
 Published Functions
 -------------------
 :func:`plan_auxiliary_cache`
-    Analyse a :class:`~.jvp_equations.JVPEquations` instance and persist
-    the computed cache plan.
+    Analyse a :class:`~.jvp_equations.JVPEquations` instance and store
+    the computed cache plan on it.
 
 See Also
 --------
 :class:`~cubie.odesystems.symbolic.parsing.jvp_equations.JVPEquations`
-    Owns the dependency metadata consumed by this module.
+    Holds the dependency metadata consumed by this module.
 :mod:`cubie.odesystems.symbolic.codegen.linear_operators`
-    Generates cached linear operator code using the cache plan.
+    Generates cached linear operator code from the cache plan.
 """
 
 from collections import deque
@@ -42,30 +40,30 @@ from cubie.odesystems.symbolic.parsing.jvp_equations import JVPEquations
 
 @attrs.frozen
 class CacheSelection:
-    """Capture the final auxiliary cache plan.
+    """Frozen container holding the final auxiliary cache plan.
 
     Parameters
     ----------
     cached_leaf_order
-        Cached leaves in evaluation order. Slot indices bind
-        positionally to this order across the cached helper family.
+        Cached leaves in evaluation order; cubie assigns ``cached_aux``
+        slot indices positionally in this order across cached helpers.
     removal_nodes
         Symbols removed from runtime evaluation.
     runtime_nodes
-        Symbols that remain in runtime evaluation.
+        Symbols evaluated at runtime.
     prepare_nodes
-        Symbols evaluated when populating the cache.
+        Symbols evaluated in ``prepare_jac`` to populate the cache.
     saved
         Total device-weighted operations removed from each runtime
         operator evaluation.
     fill_cost
-        Device-weighted operations required to populate the cache
-        once per step.
+        Device-weighted operations required to populate the cache once
+        per step.
     duplicate_cost
-        Device-weighted operations computed in both the fill and
+        Device-weighted operations evaluated in both ``prepare_jac`` and
         the runtime body (shared producers of cached leaves).
     read_price
-        Per-slot read price the plan was solved at.
+        Per-slot read price used to solve the plan.
     """
 
     cached_leaf_order = attrs.field(converter=tuple)
@@ -166,9 +164,10 @@ class _Network:
 
 
 def _candidate_symbols(equations: JVPEquations) -> list:
-    """Return cacheable symbols in evaluation order.
+    """Return cacheable ``v``-independent symbols in evaluation order.
 
-    Every v-independent auxiliary feeding the JVP outputs qualifies.
+    Include every ``v``-independent auxiliary that feeds at least one
+    JVP output.
     """
     v_dependent = equations.v_dependent_nodes
     return [
@@ -344,21 +343,21 @@ def _empty_selection(equations: JVPEquations) -> CacheSelection:
 
 
 def plan_auxiliary_cache(equations: JVPEquations) -> CacheSelection:
-    """Compute and persist the auxiliary cache plan for ``equations``.
+    """Compute and store the auxiliary cache plan for ``equations``.
 
-    Solves for the removed region and cached frontier maximising
+    Solve for the removed region and cached frontier that maximise
     device-weighted runtime savings net of ``read_price`` per slot,
     within ``cache_slot_limit`` slots.
 
     Parameters
     ----------
     equations
-        JVP equations to optimize with caching.
+        JVP equations to optimise with auxiliary caching.
 
     Returns
     -------
     CacheSelection
-        The computed cache plan, also stored in ``equations``.
+        Computed cache plan, also stored on ``equations``.
     """
     slot_limit = equations.cache_slot_limit
     ops_cost = equations.ops_cost

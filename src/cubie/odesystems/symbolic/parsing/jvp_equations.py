@@ -21,22 +21,22 @@ import attrs
 
 @attrs.define
 class JVPEquations:
-    """Capture ordered auxiliary and JVP assignments with dependency metadata.
+    """Store auxiliary and JVP assignments with dependency metadata.
 
     Parameters
     ----------
     assignments
-        Topologically ordered sequence of symbolic assignments defining the
-        Jacobian-vector product. Entries include auxiliary intermediates and
-        the ``jvp[<idx>]`` outputs produced by the Jacobian generator.
+        Topologically ordered sequence of engine-IR assignments defining
+        the Jacobian-vector product, including auxiliary intermediates
+        and ``jvp[<idx>]`` outputs.
     max_cached_terms
-        Optional upper bound on the number of auxiliary expressions that may be
-        cached. Defaults to twice the number of JVP outputs when omitted.
+        Optional upper bound on cached auxiliary leaves. Defaults to
+        twice the number of JVP outputs when omitted.
     read_price
         Device-weighted cost charged per cached slot read in each
         runtime operator evaluation.
     entry_symbols
-        Mapping from ``(row, col)`` to the graph symbol holding that
+        Mapping from ``(row, col)`` to the graph symbol for that
         Jacobian entry; empty when omitted.
     """
 
@@ -250,14 +250,13 @@ class JVPEquations:
 
     @property
     def v_dependent_nodes(self) -> frozenset:
-        """Return auxiliary symbols reading ``v`` directly or transitively."""
+        """Return auxiliary symbols that depend on ``v``."""
 
         return self._v_dependent
 
     @property
     def total_ops_cost(self) -> Mapping[ir.Expr, int]:
-        """Return cumulative operation counts for auxiliaries and JVP outputs.
-        """
+        """Return cumulative op counts for auxiliaries and JVP outputs."""
 
         return self._total_ops_cost
 
@@ -344,8 +343,8 @@ class JVPEquations:
     def cached_runtime_assignments(self) -> List[Tuple[ir.Expr, ir.Expr]]:
         """Return every non-JVP assignment with cached slots bound.
 
-        Cached symbols read their ``cached_aux`` slot; all other
-        symbols keep their defining expressions, in canonical order.
+        Bind each cached symbol to its ``cached_aux`` slot and keep the
+        defining expression for every other symbol, in canonical order.
         """
         slots = {
             lhs: idx for idx, lhs in enumerate(self.cached_slot_order)
@@ -360,8 +359,7 @@ class JVPEquations:
         return assignments
 
     def prepare_fill_assignments(self) -> List[Tuple[ir.Expr, ir.Expr]]:
-        """Return the prepare chain with a slot store after each
-        cached symbol's definition."""
+        """Return prepare assignments with cached-slot stores."""
         cached_assigns, _, prepare_assigns = self.cached_partition()
         slots = {
             lhs: idx for idx, (lhs, _) in enumerate(cached_assigns)

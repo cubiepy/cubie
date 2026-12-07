@@ -1,13 +1,14 @@
 """Inspect Python callables to extract ODE structure via AST analysis.
 
-Walks the abstract syntax tree of a user-provided function to identify
+Walk the abstract syntax tree of a user-provided function to identify
 state accesses, parameter accesses, local assignments, return
-expressions, and function calls. Converts AST nodes to SymPy expressions.
+expressions and function calls, and convert AST expression nodes to
+SymPy expressions.
 
 Published Functions
 -------------------
 :func:`inspect_ode_function`
-    Analyse a callable and return a :class:`FunctionInspection` dataclass.
+    Analyse a callable and return a :class:`FunctionInspection`.
 
 Published Classes
 -----------------
@@ -15,7 +16,8 @@ Published Classes
     Result container holding parsed AST metadata.
 
 :class:`AstToSympyConverter`
-    Recursive converter from :mod:`ast` nodes to :mod:`sympy` expressions.
+    Recursive converter from :mod:`ast` nodes to :mod:`sympy`
+    expressions.
 """
 
 import ast
@@ -218,13 +220,12 @@ class _OdeAstVisitor(ast.NodeVisitor):
     # -- If/elif/else → IfExp synthesis --------------------------------
 
     def visit_If(self, node: ast.If) -> None:
-        """Convert if/elif/else assignment blocks to ``ast.IfExp`` nodes.
+        """Convert ``if``/``elif``/``else`` blocks to ``ast.IfExp``.
 
-        Intercepts the ``If`` node so that ``generic_visit`` does not
-        recurse into both branches and silently overwrite assignments.
-        Instead, assignments from each branch are collected and merged
-        into ``IfExp`` (ternary) nodes that the downstream converter
-        maps to ``sp.Piecewise``.
+        Intercept the ``If`` node so ``generic_visit`` does not recurse
+        into both branches and overwrite assignments. Collect
+        assignments from each branch and merge them into ``IfExp``
+        ternary nodes for downstream conversion to ``sp.Piecewise``.
         """
         if_assigns = self._collect_branch_assignments(node.body)
         else_assigns = self._collect_branch_assignments(node.orelse)
@@ -271,9 +272,9 @@ class _OdeAstVisitor(ast.NodeVisitor):
     def _visit_exprs_in_stmts(self, stmts: list) -> None:
         """Visit expression sub-trees for accesses and calls only.
 
-        For-loops are unrolled first so that recorded accesses carry
-        the substituted constant subscripts (``y[0]``, not ``y[i]``),
-        matching what :meth:`_collect_branch_assignments` converts.
+        Unroll ``for`` loops first so cubie records accesses with their
+        substituted constant subscripts (``y[0]`` rather than ``y[i]``),
+        matching :meth:`_collect_branch_assignments`.
         """
         for stmt in self._flatten_for_loops(stmts):
             if isinstance(stmt, ast.If):
@@ -311,10 +312,10 @@ class _OdeAstVisitor(ast.NodeVisitor):
     ) -> Dict[str, ast.expr]:
         """Extract assignments from a branch body without side effects.
 
-        Handles ``Assign``, ``AnnAssign``, ``AugAssign``, nested ``If``
-        (for elif chains), and ``For`` (unrolled before processing).
-        Statements with no branch-expression equivalent (``return``,
-        ``while``, ``with``, ...) raise.  Returns
+        Handle ``Assign``, ``AnnAssign``, ``AugAssign``, nested ``If``
+        (for ``elif`` chains) and ``For`` (unrolled first). Raise
+        ``NotImplementedError`` on statements with no branch-expression
+        equivalent (such as ``return``, ``while`` or ``with``). Return
         ``{name: ast_expression_node}``.
         """
         branch: Dict[str, ast.expr] = {}
@@ -444,11 +445,11 @@ class _OdeAstVisitor(ast.NodeVisitor):
     # -- For-loop unrolling --------------------------------------------
 
     def visit_For(self, node: ast.For) -> None:
-        """Unroll for-loops with constant iterables.
+        """Unroll ``for`` loops with constant iterables.
 
-        Substitutes the loop variable with each concrete value and
-        visits the body repeatedly, so that ``y[i]`` becomes ``y[0]``,
-        ``y[1]``, etc.
+        Substitute the loop variable with each concrete value and visit
+        the body repeatedly, turning ``y[i]`` into ``y[0]``, ``y[1]``
+        and so on.
         """
         for stmt in self._unroll_for(node):
             self.visit(stmt)
@@ -646,10 +647,10 @@ def _substitute_name(node: ast.AST, name: str, value: Any) -> ast.AST:
 
 
 def _extract_for_iterable(node: ast.expr) -> list:
-    """Extract concrete values from a for-loop iterable.
+    """Extract concrete values from a ``for``-loop iterable.
 
-    Supports ``range(stop)``, ``range(start, stop)``,
-    ``range(start, stop, step)``, literal lists, and literal tuples.
+    Accept ``range(stop)``, ``range(start, stop)``,
+    ``range(start, stop, step)``, literal lists and literal tuples.
     """
     if isinstance(node, ast.Call):
         if isinstance(node.func, ast.Name) and node.func.id == "range":
@@ -712,28 +713,26 @@ class AstToSympyConverter:
     Parameters
     ----------
     symbol_map
-        Mapping of variable names to SymPy symbols/expressions.
+        Mapping of variable names to SymPy symbols or expressions.
     user_callables
-        Mapping of user-defined function names to their Python
-        implementations. Calls to these names take priority over
+        Mapping of user-defined function names to Python callables.
+        Cubie resolves calls against this mapping before
         :data:`KNOWN_FUNCTIONS`.
     user_function_classes
         Mapping of user-defined function names to SymPy ``Function``
-        placeholders (or subclasses) applied when a call stays
-        symbolic.
+        placeholders or subclasses used when a call stays symbolic.
     symbolic_user_names
-        User-function names that must never be inlined (device
+        User-function names that cubie must keep symbolic (device
         functions and functions with derivative helpers).
     inline_assignments
-        Local assignment names whose AST expression is converted in
-        place of the bare name (derivative-output names such as
-        ``dx``).
+        Local assignment names whose AST expression cubie converts in
+        place of the bare name (such as derivative locals like ``dx``).
     strict_names
-        When ``True`` an unknown bare name raises ``ValueError``
-        instead of creating a dangling symbol.
+        When ``True``, raise ``ValueError`` on an unknown bare name
+        instead of creating a new SymPy symbol.
     name_hints
-        Mapping of known-but-unreachable names to the access spelling
-        the error message should suggest (e.g. ``{"mu": "p.mu"}``).
+        Mapping from declared names to the container spelling to suggest
+        in unknown-name errors (for example ``{"mu": "p.mu"}``).
     """
 
     def __init__(
@@ -1142,8 +1141,8 @@ def _validate_access_consistency(
     Raises
     ------
     ValueError
-        If both integer and string subscript patterns are used on the
-        same base.
+        If more than one access pattern (integer subscript, string
+        subscript or attribute access) is used on the same base.
     """
     patterns = {a["pattern_type"] for a in accesses}
     patterns.discard("expr")
