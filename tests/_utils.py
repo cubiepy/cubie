@@ -2375,16 +2375,16 @@ DENSE_PREDICTION_ITERATION_CASES = [
         },
         id="dirk-fixed",
     ),
-    # These tableaus' float32 ceilings sit below the fixed
-    # controller's nominal ratio of 1; prediction applies on the
-    # tiny clamped steps float32 save-boundary rounding inserts,
-    # which is enough for the strict iteration guard.
+    # This tableau's float32 ceiling sits below the fixed
+    # controller's nominal ratio of 1. The step does not divide the
+    # test's save interval, so prediction applies on the clamped step
+    # before each save.
     pytest.param(
         {
             **LORENZ_ITERATION_BASE,
             "algorithm": "trapezoidal_dirk",
             "step_controller": "fixed",
-            "dt": 0.005,
+            "dt": 0.004,
         },
         id="dirk-explicit-first-stage",
     ),
