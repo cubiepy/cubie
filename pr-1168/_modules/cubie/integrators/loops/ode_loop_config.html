@@ -421,7 +421,7 @@
 <span class="sd">    drivers_location, proposed_drivers_location, observables_location, \</span>
 <span class="sd">    proposed_observables_location, error_location, counters_location, \</span>
 <span class="sd">    state_summary_location, observable_summary_location, dt_location, \</span>
-<span class="sd">    accept_step_location, proposed_counters_location</span>
+<span class="sd">    accept_step_location, proposed_counters_location, save_row_location</span>
 <span class="sd">        Memory location (``"local"`` or ``"shared"``) for each loop</span>
 <span class="sd">        buffer.</span>
 <span class="sd">    """</span>
@@ -477,6 +477,9 @@
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
     <span class="n">dt_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
+    <span class="p">)</span>
+    <span class="n">save_row_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">([</span><span class="s2">"shared"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">])</span>
     <span class="p">)</span>
     <span class="n">accept_step_location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>

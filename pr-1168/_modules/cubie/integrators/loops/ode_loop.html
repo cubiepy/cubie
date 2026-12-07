@@ -389,6 +389,7 @@
     <span class="s2">"state_summary_location"</span><span class="p">,</span>
     <span class="s2">"observable_summary_location"</span><span class="p">,</span>
     <span class="s2">"dt_location"</span><span class="p">,</span>
+    <span class="s2">"save_row_location"</span><span class="p">,</span>
     <span class="s2">"accept_step_location"</span><span class="p">,</span>
     <span class="s2">"proposed_counters_location"</span><span class="p">,</span>
 <span class="p">}</span> <span class="o">|</span> <span class="n">ALL_UNROLL_PARAMETERS</span> <span class="o">|</span> <span class="n">ALL_JIT_PARAMETERS</span>
@@ -662,6 +663,13 @@
             <span class="s2">"dt"</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">dt_location</span>
         <span class="p">)</span>
         <span class="n">buffer_registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
+            <span class="s2">"save_row"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="p">,</span>
+            <span class="mi">1</span><span class="p">,</span>
+            <span class="n">config</span><span class="o">.</span><span class="n">save_row_location</span><span class="p">,</span>
+            <span class="n">dtype</span><span class="o">=</span><span class="n">np_int32</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">buffer_registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
             <span class="s2">"accept_step"</span><span class="p">,</span>
             <span class="bp">self</span><span class="p">,</span>
             <span class="mi">1</span><span class="p">,</span>
@@ -743,6 +751,7 @@
             <span class="s2">"controller_persistent"</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">zero</span><span class="o">=</span><span class="kc">True</span>
         <span class="p">)</span>
         <span class="n">alloc_dt</span> <span class="o">=</span> <span class="n">getalloc</span><span class="p">(</span><span class="s2">"dt"</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">zero</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">alloc_save_row</span> <span class="o">=</span> <span class="n">getalloc</span><span class="p">(</span><span class="s2">"save_row"</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">zero</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">alloc_accept_step</span> <span class="o">=</span> <span class="n">getalloc</span><span class="p">(</span><span class="s2">"accept_step"</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="n">zero</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">alloc_proposed_counters</span> <span class="o">=</span> <span class="n">getalloc</span><span class="p">(</span><span class="s2">"proposed_counters"</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
         <span class="n">alloc_initialiser_shared</span> <span class="o">=</span> <span class="n">getalloc</span><span class="p">(</span>
@@ -895,7 +904,8 @@
 <span class="sd">                Initial integration time.</span>
 <span class="sd">            save_count</span>
 <span class="sd">                Number of scheduled save rows, including the initial</span>
-<span class="sd">                save (:meth:`SingleIntegratorRun.save_event_count`).</span>
+<span class="sd">                save (:meth:`SingleIntegratorRun.save_event_count`), as</span>
+<span class="sd">                a float in the run precision.</span>
 <span class="sd">            summary_count</span>
 <span class="sd">                Number of scheduled summary samples</span>
 <span class="sd">                (:meth:`SingleIntegratorRun.summary_sample_count`).</span>
@@ -957,6 +967,7 @@
                 <span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_local</span>
             <span class="p">)</span>
             <span class="n">dt</span> <span class="o">=</span> <span class="n">alloc_dt</span><span class="p">(</span><span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_local</span><span class="p">)</span>
+            <span class="n">save_row</span> <span class="o">=</span> <span class="n">alloc_save_row</span><span class="p">(</span><span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_local</span><span class="p">)</span>
             <span class="n">accept_step</span> <span class="o">=</span> <span class="n">alloc_accept_step</span><span class="p">(</span><span class="n">shared_scratch</span><span class="p">,</span> <span class="n">persistent_local</span><span class="p">)</span>
 
             <span class="n">proposed_counters</span> <span class="o">=</span> <span class="n">alloc_proposed_counters</span><span class="p">(</span>
@@ -979,7 +990,6 @@
             <span class="n">first_step_flag</span> <span class="o">=</span> <span class="kc">True</span>
             <span class="n">prev_step_accepted_flag</span> <span class="o">=</span> <span class="kc">True</span>
             <span class="n">stagnant_counts</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-            <span class="n">save_idx</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
             <span class="n">summary_idx</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
             <span class="n">update_idx</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
             <span class="c1"># Derive every event time from its interval count, counted</span>
@@ -1047,14 +1057,14 @@
             <span class="c1"># starting at t0</span>
             <span class="k">if</span> <span class="n">settling_time</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">:</span>
                 <span class="c1"># Save at t0, then advance to the first interval save.</span>
+                <span class="n">save_intervals</span> <span class="o">=</span> <span class="n">typed_one</span>
                 <span class="k">if</span> <span class="n">save_regularly</span><span class="p">:</span>
-                    <span class="n">save_intervals</span> <span class="o">=</span> <span class="n">typed_one</span>
                     <span class="n">next_save</span> <span class="o">=</span> <span class="n">event_time</span><span class="p">(</span>
                         <span class="n">output_start</span><span class="p">,</span>
                         <span class="n">save_intervals</span><span class="p">,</span>
                         <span class="n">save_every</span><span class="p">,</span>
                         <span class="n">t_end</span><span class="p">,</span>
-                        <span class="n">bool_</span><span class="p">(</span><span class="n">save_count</span> <span class="o">&lt;=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">2</span><span class="p">)),</span>
+                        <span class="n">bool_</span><span class="p">(</span><span class="n">save_intervals</span> <span class="o">+</span> <span class="n">typed_one</span> <span class="o">&gt;=</span> <span class="n">save_count</span><span class="p">),</span>
                     <span class="p">)</span>
                     <span class="k">if</span> <span class="n">fixed_mode</span><span class="p">:</span>
                         <span class="n">next_save64</span> <span class="o">=</span> <span class="n">float64</span><span class="p">(</span><span class="n">next_save</span><span class="p">)</span>
@@ -1075,13 +1085,11 @@
                     <span class="n">observables_buffer</span><span class="p">,</span>
                     <span class="n">counters_since_save</span><span class="p">,</span>
                     <span class="n">t_prec</span><span class="p">,</span>
-                    <span class="n">state_output</span><span class="p">[</span><span class="n">save_idx</span> <span class="o">*</span> <span class="n">save_state_bool</span><span class="p">,</span> <span class="p">:],</span>
-                    <span class="n">observables_output</span><span class="p">[</span><span class="n">save_idx</span> <span class="o">*</span> <span class="n">save_obs_bool</span><span class="p">,</span> <span class="p">:],</span>
-                    <span class="n">iteration_counters_output</span><span class="p">[</span>
-                        <span class="n">save_idx</span> <span class="o">*</span> <span class="n">save_counters_bool</span><span class="p">,</span> <span class="p">:</span>
-                    <span class="p">],</span>
+                    <span class="n">state_output</span><span class="p">[</span><span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="p">:],</span>
+                    <span class="n">observables_output</span><span class="p">[</span><span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="p">:],</span>
+                    <span class="n">iteration_counters_output</span><span class="p">[</span><span class="n">int32</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="p">:],</span>
                 <span class="p">)</span>
-                <span class="n">save_idx</span> <span class="o">+=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+                <span class="n">save_row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 
             <span class="c1"># Reset the summary accumulators before stepping (divisor</span>
             <span class="c1"># unused).</span>
@@ -1147,7 +1155,7 @@
                     <span class="c1"># Keep stepping until every schedule finishes.</span>
                     <span class="n">finished</span> <span class="o">=</span> <span class="kc">True</span>
                     <span class="k">if</span> <span class="n">save_scheduled</span><span class="p">:</span>
-                        <span class="n">save_finished</span> <span class="o">=</span> <span class="n">bool_</span><span class="p">(</span><span class="n">save_idx</span> <span class="o">&gt;=</span> <span class="n">save_count</span><span class="p">)</span>
+                        <span class="n">save_finished</span> <span class="o">=</span> <span class="n">bool_</span><span class="p">(</span><span class="n">save_intervals</span> <span class="o">&gt;=</span> <span class="n">save_count</span><span class="p">)</span>
                         <span class="n">finished</span> <span class="o">&amp;=</span> <span class="n">save_finished</span>
                     <span class="k">if</span> <span class="n">summarise</span><span class="p">:</span>
                         <span class="n">summary_finished</span> <span class="o">=</span> <span class="n">bool_</span><span class="p">(</span>
@@ -1432,15 +1440,22 @@
                         <span class="c1"># Stamp a save that fired within roundoff of</span>
                         <span class="c1"># its scheduled time with that time.</span>
                         <span class="n">save_time</span> <span class="o">=</span> <span class="n">fmax</span><span class="p">(</span><span class="n">t_prec</span><span class="p">,</span> <span class="n">next_save</span><span class="p">)</span>
+                        <span class="c1"># Read the row index from its buffer, so that</span>
+                        <span class="c1"># the interval count is the only save counter</span>
+                        <span class="c1"># held in a register across a step.</span>
+                        <span class="n">row</span> <span class="o">=</span> <span class="n">save_row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                        <span class="n">save_row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span> <span class="o">+</span> <span class="n">int32</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+                        <span class="n">save_intervals</span> <span class="o">=</span> <span class="n">save_intervals</span> <span class="o">+</span> <span class="n">typed_one</span>
                         <span class="c1"># Advance the save schedule,</span>
                         <span class="k">if</span> <span class="n">save_regularly</span><span class="p">:</span>
-                            <span class="n">save_intervals</span> <span class="o">=</span> <span class="n">save_intervals</span> <span class="o">+</span> <span class="n">typed_one</span>
                             <span class="n">next_save</span> <span class="o">=</span> <span class="n">event_time</span><span class="p">(</span>
                                 <span class="n">output_start</span><span class="p">,</span>
                                 <span class="n">save_intervals</span><span class="p">,</span>
                                 <span class="n">save_every</span><span class="p">,</span>
                                 <span class="n">t_end</span><span class="p">,</span>
-                                <span class="n">bool_</span><span class="p">(</span><span class="n">save_idx</span> <span class="o">+</span> <span class="n">int32</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">save_count</span><span class="p">),</span>
+                                <span class="n">bool_</span><span class="p">(</span>
+                                    <span class="n">save_intervals</span> <span class="o">+</span> <span class="n">typed_one</span> <span class="o">&gt;=</span> <span class="n">save_count</span>
+                                <span class="p">),</span>
                             <span class="p">)</span>
                             <span class="c1"># and refresh its f64 copy in fixed mode.</span>
                             <span class="k">if</span> <span class="n">fixed_mode</span><span class="p">:</span>
@@ -1451,13 +1466,12 @@
                             <span class="n">observables_buffer</span><span class="p">,</span>
                             <span class="n">counters_since_save</span><span class="p">,</span>
                             <span class="n">save_time</span><span class="p">,</span>
-                            <span class="n">state_output</span><span class="p">[</span><span class="n">save_idx</span> <span class="o">*</span> <span class="n">save_state_bool</span><span class="p">,</span> <span class="p">:],</span>
-                            <span class="n">observables_output</span><span class="p">[</span><span class="n">save_idx</span> <span class="o">*</span> <span class="n">save_obs_bool</span><span class="p">,</span> <span class="p">:],</span>
+                            <span class="n">state_output</span><span class="p">[</span><span class="n">row</span> <span class="o">*</span> <span class="n">save_state_bool</span><span class="p">,</span> <span class="p">:],</span>
+                            <span class="n">observables_output</span><span class="p">[</span><span class="n">row</span> <span class="o">*</span> <span class="n">save_obs_bool</span><span class="p">,</span> <span class="p">:],</span>
                             <span class="n">iteration_counters_output</span><span class="p">[</span>
-                                <span class="n">save_idx</span> <span class="o">*</span> <span class="n">save_counters_bool</span><span class="p">,</span> <span class="p">:</span>
+                                <span class="n">row</span> <span class="o">*</span> <span class="n">save_counters_bool</span><span class="p">,</span> <span class="p">:</span>
                             <span class="p">],</span>
                         <span class="p">)</span>
-                        <span class="n">save_idx</span> <span class="o">+=</span> <span class="n">int32</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
                         <span class="c1"># Step on to the end of the run.</span>
                         <span class="k">if</span> <span class="n">retarget_end</span><span class="p">:</span>
                             <span class="n">t_end</span> <span class="o">=</span> <span class="n">final_time</span>

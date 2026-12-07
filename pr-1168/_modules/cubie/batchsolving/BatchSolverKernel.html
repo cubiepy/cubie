@@ -973,7 +973,7 @@
             <span class="n">precision</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span>  <span class="c1"># duration</span>
             <span class="n">precision</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span>  <span class="c1"># warmup</span>
             <span class="n">precision</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span>  <span class="c1"># t0</span>
-            <span class="n">np_int32</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>  <span class="c1"># save count</span>
+            <span class="n">precision</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span>  <span class="c1"># save count</span>
             <span class="n">np_int32</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>  <span class="c1"># summary count</span>
             <span class="mi">1</span><span class="p">,</span>  <span class="c1"># runs</span>
         <span class="p">)</span>
@@ -1022,7 +1022,7 @@
 <span class="w">        </span><span class="sd">"""Return the kernel's positional arguments for one chunk."""</span>
         <span class="n">duration</span><span class="p">,</span> <span class="n">warmup</span><span class="p">,</span> <span class="n">t0</span> <span class="o">=</span> <span class="n">chunk_run_params</span><span class="o">.</span><span class="n">time_scalars</span>
         <span class="n">counts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_duration_counts</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
-        <span class="n">save_count</span> <span class="o">=</span> <span class="n">np_int32</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">save_events</span><span class="p">)</span>
+        <span class="n">save_count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">save_events</span><span class="p">)</span>
         <span class="n">summary_count</span> <span class="o">=</span> <span class="n">np_int32</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">summary_samples</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">input_arrays</span><span class="o">.</span><span class="n">device_initial_values</span><span class="p">,</span>
@@ -1578,7 +1578,8 @@
 <span class="sd">            t0</span>
 <span class="sd">                Start time of the chunk integration window.</span>
 <span class="sd">            save_count</span>
-<span class="sd">                Number of scheduled save rows, initial included.</span>
+<span class="sd">                Number of scheduled save rows, initial included, as a</span>
+<span class="sd">                float in the run precision.</span>
 <span class="sd">            summary_count</span>
 <span class="sd">                Number of scheduled summary samples.</span>
 <span class="sd">            n_runs</span>
