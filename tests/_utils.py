@@ -2819,6 +2819,13 @@ SETTLED_OUTPUTS_LAST = {
     "output_types": ["state", "time", "mean", "max", "min"],
 }
 
+# First and last rows only, after a settling period, with no summaries.
+SETTLED_STATE_LAST = {
+    **MIXED_OUTPUTS_LAST,
+    "warmup": 0.25,
+    "output_types": ["state", "time"],
+}
+
 # Saves and summary samples on separate grids that float32 addition
 # cannot follow from a large start time.
 TWO_CADENCES_LARGE_T0 = {

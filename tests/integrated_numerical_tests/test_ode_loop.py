@@ -17,6 +17,7 @@ from tests._utils import (
     MIXED_OUTPUTS_WINDOWED,
     MIXED_OUTPUTS_WINDOWED_SHORT_SCHEDULE,
     SETTLED_OUTPUTS_LAST,
+    SETTLED_STATE_LAST,
     TWO_CADENCES_LARGE_T0,
     LARGE_T0_SMALL_STEPS_F32,
     LARGE_T0_SMALL_STEPS_F64,
@@ -426,6 +427,40 @@ def test_final_outputs_after_settling(
     np.testing.assert_allclose(
         device_loop_outputs.state_summaries,
         cpu_loop_outputs["state_summaries"],
+        rtol=tolerance.rel_loose,
+        atol=tolerance.abs_loose,
+    )
+
+
+@pytest.mark.parametrize(
+    "solver_settings_override",
+    [SETTLED_STATE_LAST],
+    indirect=True,
+)
+def test_first_and_last_rows_after_settling(
+    device_loop_outputs,
+    cpu_loop_outputs,
+    precision,
+    solver_settings,
+    tolerance,
+):
+    """With no summaries, the rows hold the settled and end states."""
+    start = precision(
+        float(solver_settings["t0"]) + float(solver_settings["warmup"])
+    )
+    end_time = precision(
+        float(solver_settings["t0"])
+        + float(solver_settings["warmup"])
+        + float(solver_settings["duration"])
+    )
+    state = device_loop_outputs.state
+    assert device_loop_outputs.status == 0
+    assert state.shape[0] == 2
+    assert state[0, -1] == start
+    assert state[1, -1] == end_time
+    np.testing.assert_allclose(
+        state,
+        cpu_loop_outputs["state"],
         rtol=tolerance.rel_loose,
         atol=tolerance.abs_loose,
     )
