@@ -16,8 +16,7 @@ Module-Level Functions
 Notes
 -----
 When GPU memory is insufficient for the full batch, cubie chunks arrays
-automatically along the run axis. Chunking is transparent to the user
-and requires no configuration.
+automatically along the run axis.
 
 See Also
 --------
@@ -211,22 +210,21 @@ def solve_ivp(
     Parameters
     ----------
     system
-        System model defining the differential equations. Accepts a
+        System model defining the differential equations. You can pass a
         prebuilt :class:`~cubie.odesystems.baseODE.BaseODE`, or raw
         equations as a Python callable, an equation string, or an
-        iterable of equation strings. Raw equations are converted with
+        iterable of equation strings. When you pass raw equations, cubie
+        builds the system with
         :func:`~cubie.odesystems.symbolic.symbolicODE.create_ODE_system`,
-        taking state names and defaults from a ``y0`` dict and
-        parameter names and defaults from a ``parameters`` dict; for
-        repeated solves of the same system, build it once with
-        ``create_ODE_system`` and reuse a :class:`Solver` instead.
+        taking state and parameter names from ``y0`` and ``parameters``
+        dicts (or inferring ``d``-prefixed derivatives from the
+        equations when ``y0`` is omitted or an array). For repeated
+        solves of the same system, build it once with
+        ``create_ODE_system`` and reuse a :class:`Solver`.
     y0
         Initial state values for each run as arrays or dictionaries
         mapping labels to arrays. When ``None``, cubie starts every run
-        from the system's default initial values. If you've provided raw
-        equations and given either no ``y0`` or ``y0`` as an array, the
-        state symbols will be inferred from the equations (any symbol
-        with a ``d`` prefix to indicate a derivative).
+        from the system's default initial values.
     parameters
         Parameter values for each run, as a dict mapping parameter
         names to values or as an array. Cubie uses the default value
@@ -509,8 +507,8 @@ class Solver(DerivedValues):
     ) -> Tuple[Dict[str, Any], ...]:
         """Return optimisation candidates.
 
-        When ``force`` is ``True``, cubie also varies settings you set
-        explicitly.
+        When ``force`` is ``True``, cubie will overwrite settings you've
+        set explicitly.
         """
         candidates = []
         for combo in self.kernel.single_integrator.optimisation_candidates:

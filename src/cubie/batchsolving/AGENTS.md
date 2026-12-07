@@ -62,13 +62,14 @@ given `None` from `kernel.performance_defaults()` under `auto_performance`; othe
 falls to its declared default. `duration`, `settling_time` and `t0` are per-solve
 arguments, never settings: `solve` checks them with `check_duration` and `compile` takes
 none of them. `update` returns early when nothing changed and the system is not stale.
-Passing `None` restores a setting to its declared default, and
-`time_logging_level` sets the global logger. When you pass a `ButcherTableau`
-as `algorithm`, the Solver passes its children the registered algorithm group
-name (`AlgorithmFacts.family`: `"erk"`, `"dirk"`, `"firk"` or `"rosenbrock"`)
-as `algorithm` and the instance as `tableau`. `settings_dict()` is the given
-record plus the logger's level; `copy()` rebuilds from it on a copied system. Child `update` calls are `silent=True`. New result
-accessors go on `kernel` with a `Solver` property.
+When you pass `None` for a setting, cubie restores its declared default, and
+when you set `time_logging_level`, cubie updates the global logger. When you
+pass a `ButcherTableau` as `algorithm`, cubie resolves `algorithm` to the
+registered group name (`AlgorithmFacts.family`: `"erk"`, `"dirk"`, `"firk"` or
+`"rosenbrock"`) and passes the tableau instance through `tableau`.
+`settings_dict()` is the given record plus the logger's level; `copy()`
+rebuilds from it on a copied system. Child `update` calls are `silent=True`.
+New result accessors go on `kernel` with a `Solver` property.
 
 A system changed outside the Solver is `kernel.system_config_stale`, which checks whether
 the system's settings snapshot is the one the kernel last built against; the next
@@ -207,14 +208,15 @@ a swept or fixed parameter can change which driver derivatives the reduced equat
   `comparison.py`; both entry points take `auto_size`, `waves` and `target_ms` only.
 - Cubie drops any candidate it rejects, recording its error message with no timing.
 - `run_optimization(compile_only=True)` compiles the candidate kernels and runs nothing.
-- `ComparisonRunner.compile` compiles the first uncached candidate in the calling
-  process. When `worth_parallelising` returns `True`, it divides the remaining candidates
-  among up to `max_parallel` worker processes, each started with
-  `python -m cubie.batchsolving._compile_worker`. Starting each worker with `-m` avoids
-  re-importing the user's script, so users do not need an
-  `if __name__ == "__main__":` guard. A worker cannot unpickle a system that uses a
-  function defined in the user's script; `compile` then compiles the candidates in the
-  calling process. `compile` rejects the candidates of a worker that exits with an error.
+- In `ComparisonRunner.compile`, cubie compiles the first uncached candidate in
+  the calling process. When `worth_parallelising` returns `True`, cubie divides
+  the remaining candidates across up to `max_parallel` worker processes launched
+  with `python -m cubie.batchsolving._compile_worker`, which avoids re-importing
+  the user's script and removes any need for an `if __name__ == "__main__":`
+  guard. If a worker cannot unpickle the system (for example when it references a
+  function defined in `__main__`), cubie compiles the remaining candidates in the
+  calling process. If a worker exits with a non-zero code, cubie rejects its
+  assigned candidates.
 
 ## Dependencies
 ### Internal
