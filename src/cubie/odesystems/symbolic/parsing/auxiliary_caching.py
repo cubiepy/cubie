@@ -149,7 +149,7 @@ class _Network:
                 pointers[node] += 1
 
     def source_side(self, source: int) -> List[bool]:
-        """Return residual reachability from ``source`` after max-flow."""
+        """Return residual reachability from ``source`` after flow."""
         seen = [False] * self.size
         seen[source] = True
         stack = [source]

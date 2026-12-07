@@ -35,7 +35,7 @@ __all__ = [
     "TIME_SYMBOL",
 ]
 
-# Lambda notation, Auto-number, factorial notation, implicit multiplication
+# Lambda, auto-number, factorial, and implicit multiplication.
 PARSE_TRANSFORMS = (T[0][0], T[3][0], T[4][0], T[8][0])
 
 _INDEXED_NAME_PATTERN = re.compile(r"(?P<name>[A-Za-z_]\w*)\[(?P<index>\d+)\]")
@@ -87,7 +87,7 @@ KNOWN_FUNCTIONS = {
 
 @attrs.define(frozen=True)
 class ParsedEquations:
-    """Container separating state, observable, and auxiliary assignments.
+    """Container separating state, observable and auxiliary equations.
 
     Parameters
     ----------
@@ -148,7 +148,7 @@ class ParsedEquations:
     ] = attrs.field(factory=dict, repr=False)
 
     def __iter__(self) -> Iterable[Tuple[ir_expr.Expr, ir_expr.Expr]]:
-        """Iterate over all equations in the original evaluation order."""
+        """Iterate over all equations in evaluation order."""
 
         return iter(self.ordered)
 
@@ -160,12 +160,12 @@ class ParsedEquations:
     def __getitem__(
         self, index: int
     ) -> Tuple[ir_expr.Expr, ir_expr.Expr]:
-        """Return the equation at ``index`` from the original ordering."""
+        """Return the equation at ``index`` in evaluation order."""
 
         return self.ordered[index]
 
     def copy(self) -> Dict[ir_expr.Expr, ir_expr.Expr]:
-        """Return a mapping copy compatible with ``topological_sort``."""
+        """Return a dict copy compatible with ``topological_sort``."""
 
         return {lhs: rhs for lhs, rhs in self.ordered}
 
@@ -274,9 +274,9 @@ class EquationWarning(Warning):
 _func_call_re = re.compile(r"\b([A-Za-z_]\w*)\s*\(")
 
 
-# ---------------------------- Input cleaning ------------------------------- #
+# ------------------------- Input cleaning -------------------------- #
 def _sanitise_input_math(expr_str: str) -> str:
-    """Convert Python conditional syntax into SymPy-compatible constructs.
+    """Convert Python conditional syntax to SymPy-compatible syntax.
 
     Parameters
     ----------
@@ -293,17 +293,17 @@ def _sanitise_input_math(expr_str: str) -> str:
 
 
 def _replace_if(expr_str: str) -> str:
-    """Recursively replace ternary conditionals with ``Piecewise`` blocks.
+    """Recursively rewrite ternary conditionals as ``Piecewise``.
 
     Parameters
     ----------
     expr_str
-        Expression string that may contain inline conditional expressions.
+        Expression string that may contain inline conditionals.
 
     Returns
     -------
     str
-        Expression with ternary conditionals rewritten for SymPy parsing.
+        Expression with ternary conditionals rewritten for SymPy.
     """
     match = re.search(r"(.+?) if (.+?) else (.+)", expr_str)
     if match:
@@ -325,8 +325,8 @@ def _normalise_indexed_tokens(lines: Iterable[str]) -> list[str]:
     Returns
     -------
     list[str]
-        Lines with occurrences of ``name[index]`` rewritten as ``nameindex``
-        whenever ``index`` is an integer literal.
+        Lines with ``name[index]`` rewritten as ``nameindex`` whenever
+        ``index`` is an integer literal.
     """
 
     def _replace(match: re.Match[str]) -> str:
@@ -337,14 +337,14 @@ def _normalise_indexed_tokens(lines: Iterable[str]) -> list[str]:
     return [_INDEXED_NAME_PATTERN.sub(_replace, line) for line in lines]
 
 
-# ---------------------------- Function handling --------------------------- #
+# ------------------------ Function handling ------------------------ #
 
 
 def _rename_user_calls(
     lines: Iterable[str],
     user_functions: Optional[Dict[str, Callable]] = None,
 ) -> Tuple[List[str], Dict[str, str]]:
-    """Rename user-defined callables to avoid collisions with SymPy names.
+    """Rename user callables to avoid collisions with SymPy names.
 
     Parameters
     ----------
@@ -357,7 +357,7 @@ def _rename_user_calls(
     Returns
     -------
     tuple
-        Sanitised lines and a mapping from original names to suffixed names.
+        Sanitised lines and a mapping from original to suffixed names.
     """
     if not user_functions:
         return list(lines), {}
@@ -578,18 +578,18 @@ def _build_sympy_user_functions(
         Dict[str, Union[Callable, Sequence[Callable]]]
     ] = None,
 ) -> Tuple[Dict[str, object], Dict[str, str], Dict[str, bool]]:
-    """Create SymPy ``Function`` placeholders for user-defined callables.
+    """Create SymPy ``Function`` placeholders for user callables.
 
     Parameters
     ----------
     user_functions
-        Mapping of user-provided callable names to their implementations.
+        Mapping of user-provided callable names to implementations.
     rename
-        Mapping from original user function names to temporary suffixed names
-        used during parsing.
+        Mapping from original user function names to temporary
+        suffixed names used during parsing.
     user_function_derivatives
-        Mapping from user function names to callables that evaluate analytic
-        derivatives. A value may be one callable, for the first
+        Mapping from user function names to analytic derivative
+        callables. A value may be one callable, for the first
         derivative, or a list of callables for the first, second, ...
         derivatives (see :func:`ordered_derivatives`).
 
@@ -631,8 +631,8 @@ def _build_sympy_user_functions(
                 deriv_print_name = None
         should_wrap = dev or deriv_callable is not None
         if should_wrap:
-            # Build a dynamic Function subclass with name sym_name and fdiff
-            # that generates <deriv_print_name or d_orig>(args..., argindex-1)
+            # Build a dynamic Function subclass whose fdiff emits
+            # <deriv_print_name or d_orig>(args..., argindex-1).
             def _make_class(
                 sym_name=sym_name,
                 orig_name=orig_name,
@@ -664,21 +664,21 @@ def _inline_nondevice_calls(
     user_functions: Dict[str, Callable],
     rename: Dict[str, str],
 ) -> sp.Expr:
-    """Inline callable results for non-device user functions when possible.
+    """Inline results for non-device user functions when possible.
 
     Parameters
     ----------
     expr
-        Expression potentially containing calls to user-defined functions.
+        Expression that may contain calls to user-defined functions.
     user_functions
-        Mapping from user-provided function names to their implementations.
+        Mapping from user-provided function names to implementations.
     rename
-        Mapping from original user function names to suffixed parser names.
+        Mapping from original user function names to suffixed names.
 
     Returns
     -------
     sympy.Expr
-        Expression with inlineable calls replaced by their evaluated result.
+        Expression with inlineable calls replaced by their results.
     """
     if not user_functions:
         return expr
@@ -706,7 +706,7 @@ def _inline_nondevice_calls(
         except Exception:
             return applied
 
-    # Replace any AppliedUndef whose name matches an underscored function
+    # Replace any AppliedUndef matching an underscored user function.
     for _, sym_name in rename.items():
         f = sp.Function(sym_name)
         expr = expr.replace(

@@ -599,7 +599,7 @@ def _build_symbol_map(
                 )
         smap[arg_name] = target_sym
 
-    # Assignments that alias state accesses: map local name to state symbol
+    # Map local alias assignments directly to their state symbols.
     for name, expr_node in inspection.assignments.items():
         sym = _resolve_alias(expr_node, inspection, smap)
         if sym is not None:

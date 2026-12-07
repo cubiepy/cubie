@@ -291,7 +291,7 @@ class _OdeAstVisitor(ast.NodeVisitor):
                 self._visit_expr(stmt.value)
 
     def _visit_expr(self, node: ast.expr) -> None:
-        """Visit an expression sub-tree to capture accesses and calls."""
+        """Visit an expression sub-tree to record accesses and calls."""
         for child in ast.walk(node):
             if isinstance(child, ast.Subscript):
                 # walk already recurses, so record without

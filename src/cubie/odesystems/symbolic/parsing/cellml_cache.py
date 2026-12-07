@@ -173,7 +173,7 @@ class CellMLCache:
             )
 
     def _update_lru_order(self, manifest: dict, args_hash: str) -> dict:
-        """Move args_hash to end of entries list (most recently used)."""
+        """Move ``args_hash`` to the end of entries as most recent."""
         entries = manifest.get("entries", [])
         # Remove existing entry if present
         entries = [e for e in entries if e.get("args_hash") != args_hash]

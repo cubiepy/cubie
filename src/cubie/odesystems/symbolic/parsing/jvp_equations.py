@@ -190,7 +190,7 @@ class JVPEquations:
 
     @property
     def non_jvp_exprs(self) -> Mapping[ir.Expr, ir.Expr]:
-        """Return mapping from auxiliary symbols to their expressions."""
+        """Return auxiliary symbols mapped to their expressions."""
 
         return self._non_jvp_exprs
 
@@ -226,13 +226,13 @@ class JVPEquations:
 
     @property
     def jvp_closure_usage(self) -> Mapping[ir.Expr, int]:
-        """Return transitive JVP usage counts across dependency chains."""
+        """Return transitive JVP usage counts across dependencies."""
 
         return self._jvp_closure_usage
 
     @property
     def cache_slot_limit(self) -> int:
-        """Return the maximum number of cached auxiliary leaves permitted."""
+        """Return the maximum number of cached auxiliary leaves."""
 
         return self._cache_slot_limit
 
@@ -256,7 +256,7 @@ class JVPEquations:
 
     @property
     def total_ops_cost(self) -> Mapping[ir.Expr, int]:
-        """Return cumulative op counts for auxiliaries and JVP outputs."""
+        """Return cumulative op counts for auxiliaries and JVP terms."""
 
         return self._total_ops_cost
 
@@ -295,7 +295,7 @@ class JVPEquations:
         List[Tuple[ir.Expr, ir.Expr]],
         List[Tuple[ir.Expr, ir.Expr]],
     ]:
-        """Return cached, runtime, and preparation assignments from selection.
+        """Return cached, runtime and prepare assignments.
 
         Returns
         -------

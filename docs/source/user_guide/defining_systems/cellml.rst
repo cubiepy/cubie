@@ -3,9 +3,7 @@ CellML Models
 
 `CellML <https://www.cellml.org/>`__ is an XML format for describing
 mathematical models of biological systems. Cubie imports CellML 1.0 and
-1.1 files into :class:`~cubie.odesystems.SymbolicODE` objects using a
-bundled copy of ``cellmlmanip``, so you don't need to install any extra
-packages.
+1.1 files directly into :class:`~cubie.odesystems.SymbolicODE` objects.
 
 Loading a CellML Model
 ----------------------
@@ -29,19 +27,20 @@ For algebraic variables defined by expressions, cubie evaluates them
 internally as needed, and records their trajectories only when you list
 them in ``observables``. Because CellML separates component and variable
 names with ``$`` (such as ``sodium_current$i_Na``), cubie replaces ``$``
-with ``_`` in the loaded system, so list the sanitised names in
+with ``_`` in the loaded system, so you pass the sanitised names in
 ``observables``.
 
 You can also pass these optional arguments to
 :func:`~cubie.odesystems.load_cellml_model`:
 
 ``precision``
-   Choose ``np.float32`` (default) for single precision or ``np.float64``
-   for double precision.
+   By default, cubie compiles the system in single precision
+   (``np.float32``). You can pass ``np.float64`` for double precision.
 
 ``name``
-   Set a custom name for the system. If you leave this out, cubie uses
-   the CellML filename without its extension.
+   By default, cubie names the system after the CellML filename without
+   its extension. You can pass ``name`` to give the system a custom
+   name.
 
 ``fix_singularities`` (default ``True``)
    By default, cubie rewrites removable Goldman–Hodgkin–Katz
@@ -50,11 +49,11 @@ You can also pass these optional arguments to
    implicit solve and fail to converge, especially in single precision.
 
 ``voltage_variable``
-   Name the membrane-voltage variable (using its CellML name, such as
-   ``"membrane$V"``) that cubie should use when rewriting singularities.
-   If you omit it, cubie tries to detect the voltage state from the
-   model's names, and skips the rewrite with a warning if it can't find
-   one.
+   When rewriting singularities, cubie automatically detects the
+   membrane-voltage state from the model's names and skips the rewrite
+   with a warning if none matches. If your model uses a different
+   voltage name, you can pass its CellML name (such as
+   ``"membrane$V"``).
 
 ``show_gui`` (default ``False``)
    When you pass ``show_gui=True``, cubie opens an interactive editor so
@@ -62,10 +61,15 @@ You can also pass these optional arguments to
    before building the system. You need ``qtpy`` and a Qt binding
    installed to use the editor.
 
+``swept_parameters``
+   If you plan to sweep specific parameters across a batch, you can pass
+   their names here so cubie builds the system for those swept
+   parameters up front rather than rebuilding on your first solve.
+
 Limitations
 -----------
 
-- Cubie supports CellML 1.0 and 1.1 models; cubie may not parse every
+- Cubie supports CellML 1.0 and 1.1 models, and may not parse every
   CellML 2.0 feature.
 - The first time you load a large CellML model (hundreds of states),
   cubie may take a few seconds to parse and differentiate it. After that,

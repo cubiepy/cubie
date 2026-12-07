@@ -122,7 +122,7 @@ class ParsedSystem:
 
     @property
     def declared_parameters(self) -> ValuedSet:
-        """Return declared parameters with defaults and units, sorted."""
+        """Return declared parameters sorted by name."""
         units = self.parameter_units or {}
         return VariableSet.of(
             Parameter, dict(sorted(self.parameters.items())), units
