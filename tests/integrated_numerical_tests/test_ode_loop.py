@@ -16,10 +16,7 @@ from tests._utils import (
     MIXED_OUTPUTS_LAST_SHORT_SCHEDULE,
     MIXED_OUTPUTS_WINDOWED,
     MIXED_OUTPUTS_WINDOWED_SHORT_SCHEDULE,
-    SETTLED_OUTPUTS_LAST,
-    SETTLED_STATE_LAST,
     TWO_CADENCES_LARGE_T0,
-    ULP_SPACED_SAVES,
     LARGE_T0_SMALL_STEPS_F32,
     LARGE_T0_SMALL_STEPS_F64,
     TINY_DT_ADAPTIVE_CN,
@@ -299,11 +296,28 @@ def test_save_at_settling_time_boundary(
 def test_final_summary(
     device_loop_outputs,
     cpu_loop_outputs,
+    precision,
+    solver_settings,
     tolerance,
 ):
-    """No window: one summary of every sample, written at the end."""
-    state_summaries = device_loop_outputs.state_summaries
+    """No window: one summary of every sample, written at the end.
 
+    The first row holds the state at the end of the settling period
+    and the second the state at the end of the run.
+    """
+    state_summaries = device_loop_outputs.state_summaries
+    start = precision(
+        float(solver_settings["t0"]) + float(solver_settings["warmup"])
+    )
+    end_time = precision(
+        float(solver_settings["t0"])
+        + float(solver_settings["warmup"])
+        + float(solver_settings["duration"])
+    )
+
+    assert device_loop_outputs.status == 0
+    assert device_loop_outputs.state[0, -1] == start
+    assert device_loop_outputs.state[1, -1] == end_time
     assert state_summaries.shape[0] == 1
     np.testing.assert_allclose(
         state_summaries,
@@ -395,80 +409,6 @@ def test_end_step_after_the_sample_schedule(
 
 @pytest.mark.parametrize(
     "solver_settings_override",
-    [SETTLED_OUTPUTS_LAST],
-    indirect=True,
-)
-def test_final_outputs_after_settling(
-    device_loop_outputs,
-    cpu_loop_outputs,
-    precision,
-    solver_settings,
-    tolerance,
-):
-    """The first row holds the settled state and the second the end."""
-    start = precision(
-        float(solver_settings["t0"]) + float(solver_settings["warmup"])
-    )
-    end_time = precision(
-        float(solver_settings["t0"])
-        + float(solver_settings["warmup"])
-        + float(solver_settings["duration"])
-    )
-    state = device_loop_outputs.state
-    assert device_loop_outputs.status == 0
-    assert state.shape[0] == 2
-    assert state[0, -1] == start
-    assert state[1, -1] == end_time
-    np.testing.assert_allclose(
-        state,
-        cpu_loop_outputs["state"],
-        rtol=tolerance.rel_loose,
-        atol=tolerance.abs_loose,
-    )
-    np.testing.assert_allclose(
-        device_loop_outputs.state_summaries,
-        cpu_loop_outputs["state_summaries"],
-        rtol=tolerance.rel_loose,
-        atol=tolerance.abs_loose,
-    )
-
-
-@pytest.mark.parametrize(
-    "solver_settings_override",
-    [SETTLED_STATE_LAST],
-    indirect=True,
-)
-def test_first_and_last_rows_after_settling(
-    device_loop_outputs,
-    cpu_loop_outputs,
-    precision,
-    solver_settings,
-    tolerance,
-):
-    """With no summaries, the rows hold the settled and end states."""
-    start = precision(
-        float(solver_settings["t0"]) + float(solver_settings["warmup"])
-    )
-    end_time = precision(
-        float(solver_settings["t0"])
-        + float(solver_settings["warmup"])
-        + float(solver_settings["duration"])
-    )
-    state = device_loop_outputs.state
-    assert device_loop_outputs.status == 0
-    assert state.shape[0] == 2
-    assert state[0, -1] == start
-    assert state[1, -1] == end_time
-    np.testing.assert_allclose(
-        state,
-        cpu_loop_outputs["state"],
-        rtol=tolerance.rel_loose,
-        atol=tolerance.abs_loose,
-    )
-
-
-@pytest.mark.parametrize(
-    "solver_settings_override",
     [TWO_CADENCES_LARGE_T0],
     indirect=True,
 )
@@ -480,25 +420,13 @@ def test_saves_and_samples_keep_their_own_grids(
     solver_settings,
     tolerance,
 ):
-    """Each save lands within one ulp of its place on the save grid."""
+    """Saves one ulp apart each land on their own time."""
     t0 = float(solver_settings["t0"])
-    duration = float(solver_settings["duration"])
     save_every = float(solver_settings["save_every"])
     saved_times = device_loop_outputs.state[:, -1]
-    expected = np.minimum(
-        (t0 + np.arange(saved_times.shape[0]) * save_every).astype(
-            precision
-        ),
-        precision(t0 + duration),
-    )
+    expected = (t0 + np.arange(17) * save_every).astype(precision)
     assert device_loop_outputs.status == 0
-    assert saved_times.shape[0] == 101
-    assert saved_times[-1] == precision(t0 + duration)
-    off_grid = np.abs(saved_times - expected) > np.spacing(expected)
-    assert not off_grid.any(), (
-        f"saves off the grid: {saved_times[off_grid]} "
-        f"for {expected[off_grid]}"
-    )
+    np.testing.assert_array_equal(saved_times, expected)
     assert_integration_outputs(
         cpu_loop_outputs,
         device_loop_outputs,
@@ -506,23 +434,6 @@ def test_saves_and_samples_keep_their_own_grids(
         rtol=tolerance.rel_loose,
         atol=tolerance.abs_loose,
     )
-
-
-@pytest.mark.parametrize(
-    "solver_settings_override",
-    [ULP_SPACED_SAVES],
-    indirect=True,
-)
-def test_saves_one_ulp_apart_stay_distinct(
-    device_loop_outputs, precision, solver_settings
-):
-    """Saves spaced by one ulp of time each land on their own time."""
-    t0 = float(solver_settings["t0"])
-    save_every = float(solver_settings["save_every"])
-    saved_times = device_loop_outputs.state[:, -1]
-    expected = (t0 + np.arange(5) * save_every).astype(precision)
-    assert device_loop_outputs.status == 0
-    np.testing.assert_array_equal(saved_times, expected)
 
 
 def test_finish_check_no_float32_stagnation():

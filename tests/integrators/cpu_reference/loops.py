@@ -256,11 +256,10 @@ def run_reference_loop(
             taken_before >= max_summary_samples - 1,
         )
 
+    first_sample = 1
     if warmup > np.float64(0.0):
-        first_sample = 0
         save_idx = 0
     else:
-        first_sample = 1
         state_history = [state.copy()]
         observable_history.append(observables.copy())
         time_history = [precision(t)]

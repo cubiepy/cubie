@@ -225,7 +225,9 @@ Cubie computes summaries over fixed, non-overlapping windows rather than
 sliding windows:
 
 1. Every ``sample_summaries_every`` time units, cubie samples the
-   variables and updates each metric.
+   variables and updates each metric. The first sample is one
+   ``sample_summaries_every`` after the start of the recorded period
+   (``t0 + settling_time``), so each window ends on a sample.
 2. Every ``summarise_every`` time units, cubie finalises the metrics for
    the completed window, writes the results, and resets each window's
    statistics. For derivative and peak metrics, cubie continues tracking

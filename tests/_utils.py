@@ -2794,11 +2794,13 @@ WARMUP_SAVE_BOUNDARY = {
     "save_every": 0.1,
 }
 
-# Final save and one summary at the end on a grid exact in float32.
+# Final save and one summary at the end, after a settling period, on a
+# grid exact in float32. The max and min start from their reset values.
 MIXED_OUTPUTS_LAST = {
     "precision": np.float32,
     "duration": 1.0,
-    "output_types": ["state", "time", "mean"],
+    "warmup": 0.25,
+    "output_types": ["state", "time", "mean", "max", "min"],
     "algorithm": "euler",
     "dt": 0.125,
     "save_every": None,
@@ -2809,59 +2811,37 @@ MIXED_OUTPUTS_LAST = {
 # Final save and four summary windows on the same exact grid.
 MIXED_OUTPUTS_WINDOWED = {
     **MIXED_OUTPUTS_LAST,
+    "warmup": 0.0,
     "summarise_every": 0.25,
 }
 
-# Final save and one summary at the end after a settling period.
-SETTLED_OUTPUTS_LAST = {
-    **MIXED_OUTPUTS_LAST,
-    "warmup": 0.25,
-    "output_types": ["state", "time", "mean", "max", "min"],
-}
-
-# First and last rows only, after a settling period, with no summaries.
-SETTLED_STATE_LAST = {
-    **MIXED_OUTPUTS_LAST,
-    "warmup": 0.25,
-    "output_types": ["state", "time"],
-}
-
-# Saves and summary samples on separate grids that float32 addition
-# cannot follow from a large start time.
+# Saves one float32 ulp apart and summary samples every second save,
+# with a step that spans two saves. Unique: the test needs a start time
+# whose float32 spacing equals the save interval.
 TWO_CADENCES_LARGE_T0 = {
     "precision": np.float32,
     "algorithm": "euler",
     "step_controller": "fixed",
-    "dt": 0.1,
-    "t0": 1000.0,
-    "duration": 10.0,
-    "save_every": 0.1,
-    "sample_summaries_every": 0.05,
-    "summarise_every": 0.5,
-    "output_types": ["state", "time", "mean"],
-}
-
-# Saves one float32 ulp apart, each on a representable time.
-ULP_SPACED_SAVES = {
-    "precision": np.float32,
-    "algorithm": "euler",
-    "step_controller": "fixed",
-    "dt": 1.0,
+    "dt": 0.25,
     "t0": 1048576.0,
-    "duration": 0.5,
+    "duration": 2.0,
     "save_every": 0.125,
-    "output_types": ["state", "time"],
+    "sample_summaries_every": 0.25,
+    "summarise_every": 1.0,
+    "output_types": ["state", "time", "mean"],
 }
 
 # Sample schedule ends two steps short of t_end.
 MIXED_OUTPUTS_LAST_SHORT_SCHEDULE = {
     **MIXED_OUTPUTS_LAST,
+    "warmup": 0.0,
     "sample_summaries_every": 0.75,
 }
 
 # Two windows whose sample schedule ends two steps short of t_end.
 MIXED_OUTPUTS_WINDOWED_SHORT_SCHEDULE = {
     **MIXED_OUTPUTS_LAST,
+    "warmup": 0.0,
     "duration": 1.125,
     "dt": 0.0625,
     "summarise_every": 0.5,

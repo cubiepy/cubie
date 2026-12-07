@@ -765,17 +765,6 @@ class IVPLoop(CUDAFactory):
                     )
                     if fixed_mode:
                         next_save64 = float64(next_save)
-                if summarise:
-                    sample_intervals = typed_one
-                    next_update_summary = event_time(
-                        output_start,
-                        sample_intervals,
-                        sample_summaries_every,
-                        t_end,
-                        bool_(summary_count <= int32(1)),
-                    )
-                    if fixed_mode:
-                        next_summary64 = float64(next_update_summary)
 
                 save_state(
                     state_buffer,
@@ -787,6 +776,20 @@ class IVPLoop(CUDAFactory):
                     iteration_counters_output[int32(0), :],
                 )
                 save_row[0] = int32(1)
+
+            # Take the first summary sample one interval after the output
+            # start, so that every window ends on a sample.
+            if summarise:
+                sample_intervals = typed_one
+                next_update_summary = event_time(
+                    output_start,
+                    sample_intervals,
+                    sample_summaries_every,
+                    t_end,
+                    bool_(summary_count <= int32(1)),
+                )
+                if fixed_mode:
+                    next_summary64 = float64(next_update_summary)
 
             # Reset the summary accumulators before stepping (divisor
             # unused).

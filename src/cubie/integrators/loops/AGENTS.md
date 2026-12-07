@@ -72,10 +72,11 @@ adaptive Radau kernel of `benchmarks/ab_gate.py` keeps 12 resident blocks per SM
 at 80 registers on an RTX 4070 SUPER and has none to spare.
 
 Before stepping, `loop_fn` resets the summary buffers via `save_summaries_fn`
-when `summarise` is true. When `settling_time == 0.0`, it writes the first
-output row at `t0` via `save_state_fn` and schedules the first summary sample
-one interval later. When `settling_time > 0`, it schedules both the first output
-row and the first summary sample at the output start.
+when `summarise` is true and schedules the first summary sample one interval
+after the output start, so that every summary window ends on a sample. When
+`settling_time == 0.0`, it writes the first output row at `t0` via
+`save_state_fn`. When `settling_time > 0`, it schedules the first output row at
+the output start.
 
 During stepping, `loop_fn` tracks a `next_*` event time for each enabled output
 stream and clamps each step so it does not overshoot the next due event. An
