@@ -76,7 +76,7 @@ TIMED_WAVES_FLOOR = 2
 """Fewest occupancy waves a timed batch fills at any launch."""
 
 HOST_BYTES_PER_RUN = np_dtype(np_intp).itemsize + np_dtype(np_int32).itemsize
-"""Host bytes per run besides the grid: the repeat index and status code."""
+"""Host bytes per run besides the grid (repeat index and status)."""
 
 WORKER_STARTUP_SECONDS = 12.0
 """Wall seconds a spawned worker spends importing cubie.
@@ -123,7 +123,7 @@ def warm_clocks(stream: Any) -> float:
 
 
 def validate_sizing(waves: int, target_ms: float) -> None:
-    """Reject ``waves`` under 1 or fractional, ``target_ms`` under 10."""
+    """Reject ``waves`` < 1 or non-integer, or ``target_ms`` < 10."""
     if int(waves) < 1 or waves != int(waves):
         raise ValueError(f"waves must be a positive integer, got {waves!r}")
     if not (isfinite(target_ms) and target_ms >= 10.0):
@@ -134,7 +134,7 @@ def validate_sizing(waves: int, target_ms: float) -> None:
 
 
 def warn_low_waves(fewest: float, advice: str = "") -> None:
-    """Warn that a given batch fills ``fewest`` waves, under the floor."""
+    """Warn that a batch fills ``fewest`` waves, below the floor."""
     warn(
         f"The batch passed only fills {fewest:.2f} occupancy waves; the "
         "results might not represent the best timing for your system. "
@@ -298,7 +298,7 @@ class CandidateTiming:
 
 
 def rank_timings(timings: Sequence[CandidateTiming]) -> List[CandidateTiming]:
-    """Order timed candidates: the top success tier by time, then the rest.
+    """Order timed candidates by success tier, then fastest time.
 
     The top tier holds every candidate whose success rate is at least
     :data:`SUCCESS_TIER_FRACTION` of the best success rate.
@@ -329,7 +329,7 @@ def worth_parallelising(
     misses
         Candidates left to compile.
     max_parallel
-        Most workers a pool may hold.
+        Maximum number of worker processes to run at once.
     startup_seconds
         Seconds a worker spends importing cubie; the module's
         :data:`WORKER_STARTUP_SECONDS` when not given.
@@ -347,7 +347,7 @@ def worth_parallelising(
 def _compile_candidate(
     system_bytes: bytes, settings: Dict[str, Any], cache_root: Any
 ) -> str:
-    """Compile one settings set in a worker; return its error, if any."""
+    """Compile one settings dict in a worker and return any error."""
     if cache_root is not None:
         set_cache_root(cache_root)
     from cubie.batchsolving.solver import Solver
@@ -478,7 +478,7 @@ class ComparisonRunner:
         self._solver.kernel.resident_blocks = candidate.resident_blocks
 
     def rejection(self, candidate: Candidate) -> str:
-        """Return why ``candidate`` was rejected; empty when it was not."""
+        """Return the rejection reason for ``candidate``, or ``""``."""
         return self._rejected.get(_settings_key(candidate.settings), "")
 
     def _reject(self, candidate: Candidate, error: str) -> None:
@@ -487,7 +487,11 @@ class ComparisonRunner:
         self.emit(f"  {candidate.label}: rejected ({error})")
 
     def set_batch(self, runs: Optional[int] = None) -> None:
-        """Stage ``runs`` grid columns on the device, cycling if short."""
+        """Stage ``runs`` grid columns on the device.
+
+        Repeats columns from the start when the grid is shorter than
+        ``runs``.
+        """
         inits, params = self._grid
         runs = inits.shape[1] if runs is None else int(runs)
         if runs != inits.shape[1]:
@@ -510,14 +514,17 @@ class ComparisonRunner:
 
     @staticmethod
     def _stage(grid: ndarray) -> Any:
-        """Upload ``grid``; keep a grid with no variables on the host."""
+        """Upload ``grid``, keeping empty grids on the host."""
         if grid.shape[0] == 0:
             return grid
         return cuda.to_device(grid)
 
     def compile(self, candidates: Sequence[Candidate]) -> List[Candidate]:
-        """Compile the candidates, pooled if cheaper than serially;
-        return the accepted ones, a rejected one keeps its error."""
+        """Compile ``candidates`` in workers when faster than serially.
+
+        Return the accepted candidates. Rejected candidates keep their
+        error messages.
+        """
         solver = self._solver
         missing = []
         seen = set()
@@ -529,10 +536,10 @@ class ComparisonRunner:
             try:
                 self.select(candidate)
             except Exception as exc:
-                # Invalid parameters from grids like calibration's raise.
+                # Invalid parameters from grids like calibration raise.
                 self._reject(candidate, f"{type(exc).__name__}: {exc}")
                 continue
-            # Without the disk cache a compile is lost at the next switch.
+            # Without the disk cache, a compile is lost on switch.
             if solver.cache_enabled and not solver.kernel.kernel_is_cached():
                 missing.append(candidate)
         # The first miss's compile time decides whether the rest pool.
@@ -563,7 +570,7 @@ class ComparisonRunner:
     def _compile_in_workers(
         self, candidates: Sequence[Candidate]
     ) -> List[Candidate]:
-        """Compile ``candidates`` into the kernel cache in spawned workers.
+        """Compile ``candidates`` into the cache in spawned workers.
 
         Returns
         -------
@@ -641,7 +648,10 @@ class ComparisonRunner:
         return unloaded
 
     def solve_ms(self, blocksize: Optional[int] = None) -> float:
-        """Solve the staged batch once; return its kernel milliseconds."""
+        """Solve the staged batch once.
+
+        Returns the kernel time in milliseconds.
+        """
         solver = self._solver
         check_duration(solver.effective, self.duration, solver.precision)
         # Launch the kernel directly on the staged arrays, so each timed
@@ -668,7 +678,10 @@ class ComparisonRunner:
         )
 
     def warm(self) -> float:
-        """Lift the clocks with the busy kernel; return its milliseconds."""
+        """Warm the GPU clocks with the busy kernel.
+
+        Returns the elapsed kernel time in milliseconds.
+        """
         measured = warm_clocks(self._solver.kernel.stream)
         self.emit(f"warm: {measured:.1f} ms busy")
         return measured
@@ -689,7 +702,7 @@ class ComparisonRunner:
     def _launch_blocks(
         self, blocksize: Optional[int], runs: Optional[int]
     ) -> Tuple[int, int]:
-        """Return blocks per SM and runs per block of the current launch."""
+        """Return blocks per SM and runs per block for this launch."""
         kernel = self._solver.kernel
         actual, dynamic = kernel.launch_geometry(blocksize, runs=runs)
         blocks = active_blocks_per_multiprocessor(
@@ -747,7 +760,8 @@ class ComparisonRunner:
         )
         grid_per_run = self.staged_bytes / self.runs
         device_per_run = allocated / self.runs + grid_per_run
-        # Windows charges device bytes to RAM; staging adds index and grid.
+        # Windows charges device bytes to RAM, and staging adds the
+        # repeat index and grid.
         host_per_run = device_per_run + grid_per_run + HOST_BYTES_PER_RUN
         return int(
             min(

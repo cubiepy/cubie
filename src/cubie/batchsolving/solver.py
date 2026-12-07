@@ -1,8 +1,8 @@
 """High level batch-solver interface.
 
-This module exposes the user-facing :class:`Solver` class and a convenience
-wrapper :func:`solve_ivp` for solving batches of initial value problems on the
-GPU.
+This module exposes the user-facing :class:`Solver` class and a
+convenience wrapper :func:`solve_ivp` for solving batches of initial
+value problems on the GPU.
 
 Published Classes
 -----------------
@@ -12,14 +12,14 @@ Published Classes
 Module-Level Functions
 ----------------------
 :func:`solve_ivp`
-    Convenience wrapper that creates a :class:`Solver` and executes a single
-    batch solve in one call.
+    Convenience wrapper that creates a :class:`Solver` and executes a
+    single batch solve in one call.
 
 Notes
 -----
-When GPU memory is insufficient for the full batch, arrays are automatically
-chunked along the run axis. Chunking is transparent to the user and requires
-no configuration.
+When GPU memory is insufficient for the full batch, cubie chunks arrays
+automatically along the run axis. Chunking is transparent to the user
+and requires no configuration.
 
 See Also
 --------
@@ -223,12 +223,12 @@ def solve_ivp(
         repeated solves of the same system, build it once with
         ``create_ODE_system`` and reuse a :class:`Solver` instead.
     y0
-        Initial state values for each run as arrays or dictionaries mapping
-        labels to arrays. ``None`` starts every run from the system's
-        default initial values. If you've provided raw equations and
-        given either no ``y0`` or ``y0`` as an array, the state symbols
-        will be inferred from the equations (any symbol with a ``d``
-        prefix to indicate a derivative).
+        Initial state values for each run as arrays or dictionaries
+        mapping labels to arrays. ``None`` starts every run from the
+        system's default initial values. If you've provided raw
+        equations and given either no ``y0`` or ``y0`` as an array, the
+        state symbols will be inferred from the equations (any symbol
+        with a ``d`` prefix to indicate a derivative).
     parameters
         Parameter values for each run, as a dict mapping parameter
         names to values or as an array. Cubie uses the default value
@@ -244,8 +244,9 @@ def solve_ivp(
         The :class:`~cubie.array_interpolator.DriverSamples` to
         interpolate during integration.
     method
-        Integration algorithm name or :class:`ButcherTableau` instance.
-        Default is ``"tsit5"``.
+        Integration algorithm name or
+        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
+        instance. Default is ``"tsit5"``.
     duration
         Total integration time. Default is ``1.0``.
     settling_time
@@ -354,24 +355,25 @@ class Solver(DerivedValues):
     system
         System model containing the ODEs to integrate.
     algorithm
-        Integration algorithm name or :class:`ButcherTableau` instance.
-        Defaults to ``"tsit5"``.
+        Integration algorithm name or
+        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
+        instance. Defaults to ``"tsit5"``.
     lineinfo
         Compile all kernels and device functions with source-line
         correlation data for profilers such as Nsight Compute. ``None``
         defers to the ``CUBIE_LINEINFO`` environment variable (default
         off). Changing it later via :meth:`update` triggers a rebuild.
     step_control_settings
-        Explicit controller configuration that overrides solver defaults.
+        Explicit controller configuration overriding solver defaults.
     algorithm_settings
         Explicit algorithm configuration overriding solver defaults.
     system_settings
         Explicit system configuration; each key may also be a keyword
         argument.
     output_settings
-        Explicit output configuration overriding solver defaults. Individual
-        selectors such as ``save_variables`` or index-based parameters may also
-        be supplied as keyword arguments.
+        Explicit output configuration overriding solver defaults.
+        Individual selectors such as ``save_variables`` or index-based
+        parameters may also be supplied as keyword arguments.
     memory_settings
         Memory configuration; each key may also be a keyword argument.
         Host result arrays too large for RAM are backed by temporary
@@ -408,9 +410,9 @@ class Solver(DerivedValues):
 
     Notes
     -----
-    Instances coordinate batch grid construction, kernel configuration, and
-    driver interpolation so that :meth:`solve` orchestrates a complete GPU
-    integration run.
+    Instances coordinate batch grid construction, kernel configuration,
+    and driver interpolation so that :meth:`solve` orchestrates a
+    complete GPU integration run.
 
     When specifying variables:
 
@@ -511,7 +513,11 @@ class Solver(DerivedValues):
     def optimisation_candidates(
         self, force: bool = False
     ) -> Tuple[Dict[str, Any], ...]:
-        """Return optimisation candidates; ``force`` frees the given keys."""
+        """Return optimisation candidates.
+
+        When ``force`` is ``True``, cubie also varies settings you set
+        explicitly.
+        """
         candidates = []
         for combo in self.kernel.single_integrator.optimisation_candidates:
             free = {
@@ -528,7 +534,7 @@ class Solver(DerivedValues):
         return type(self)(self.system.copy(), **self.settings_dict())
 
     def __enter__(self) -> "Solver":
-        """Return self so the solver can be used as a context manager."""
+        """Return self for context-manager use."""
         return self
 
     def __exit__(self, exc_type, exc, traceback) -> None:
@@ -544,10 +550,11 @@ class Solver(DerivedValues):
         Parameters
         ----------
         output_settings
-            Output configuration kwargs. Entries used are ``save_variables``,
-            ``summarise_variables``, ``saved_state_indices``,
-            ``saved_observable_indices``, ``summarised_state_indices``,
-            and ``summarised_observable_indices``.
+            Output configuration kwargs. Entries used are
+            ``save_variables``, ``summarise_variables``,
+            ``saved_state_indices``, ``saved_observable_indices``,
+            ``summarised_state_indices``, and
+            ``summarised_observable_indices``.
 
         Raises
         ------
@@ -836,7 +843,9 @@ class Solver(DerivedValues):
         Examples
         --------
         >>> inits, params = solver.prepare_grid_arrays(
-        ...     {"x": [1, 2, 3]}, {"p": [0.1, 0.2]}, grid_type="combinatorial"
+        ...     {"x": [1, 2, 3]},
+        ...     {"p": [0.1, 0.2]},
+        ...     grid_type="combinatorial",
         ... )
         >>> result = solver.solve(inits, params)  # Uses fast path
         """
@@ -996,7 +1005,7 @@ class Solver(DerivedValues):
         max_parallel: int = 4,
         fix_constant_parameters: bool = True,
     ) -> OptimizeResult:
-        """Time placement, unrolling and launch options; keep the fastest.
+        """Time placement, unrolling and launch options for this solver.
 
         Cubie keeps any settings you set explicitly—and any settings an
         earlier :meth:`optimize` call applied—unless you pass
@@ -1005,9 +1014,9 @@ class Solver(DerivedValues):
         Parameters
         ----------
         initial_values
-            Dict of state names to values, or an (n_states, n_runs) array.
-            ``None`` starts every run from the system's default initial
-            values.
+            Dict of state names to values, or an ``(n_states, n_runs)``
+            array. ``None`` starts every run from the system's default
+            initial values.
         parameters
             Parameter values for each run, as in :meth:`solve`.
         drivers
@@ -1084,7 +1093,7 @@ class Solver(DerivedValues):
         silent: bool = False,
         **kwargs: Any,
     ) -> Set[str]:
-        """Record the given settings, resolve them and update the kernel.
+        """Record given settings, resolve them, and update the kernel.
 
         ``None`` makes a setting not given and returns it to its
         default.
@@ -1194,7 +1203,8 @@ class Solver(DerivedValues):
         Parameters
         ----------
         state_labels
-            Labels of states to query. ``None`` returns indices for all states.
+            Labels of states to query. ``None`` returns indices for all
+            states.
 
         Returns
         -------
@@ -1211,8 +1221,8 @@ class Solver(DerivedValues):
         Parameters
         ----------
         observable_labels
-            Labels of observables to query. ``None`` returns indices for all
-            observables.
+            Labels of observables to query. ``None`` returns indices
+            for all observables.
 
         Returns
         -------
@@ -1491,7 +1501,7 @@ class Solver(DerivedValues):
     # Pass-through properties for solve_info components
     @property
     def dt(self) -> Optional[float]:
-        """Return the first step, or ``None`` when each run estimates it."""
+        """Return the first step, or ``None`` when estimated per run."""
         return self.kernel.dt
 
     @property
@@ -1511,7 +1521,10 @@ class Solver(DerivedValues):
 
     @property
     def summarise_every(self) -> Optional[float]:
-        """Return the summary window; ``None`` summarises once at the end."""
+        """Return the summary window.
+
+        ``None`` summarises once at the end of the integration.
+        """
         return self.effective.summarise_every
 
     @property

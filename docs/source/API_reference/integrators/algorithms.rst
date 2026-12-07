@@ -52,8 +52,9 @@ Default settings
 When you select an algorithm by a bare group name (such as
 ``algorithm="erk"``), cubie uses the default method and step controller
 shown below. When you pass a specific tableau name or alias (such as
-``algorithm="radau"``), cubie uses that tableau with the same step
-class.
+``algorithm="radau"``) or a
+:class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
+instance, cubie uses that tableau with the matching step class.
 
 .. list-table::
    :header-rows: 1

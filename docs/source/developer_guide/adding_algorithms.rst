@@ -9,8 +9,8 @@ Adding an ERK Tableau
 ---------------------
 
 To add an explicit Runge--Kutta method, register an
-:class:`~cubie.integrators.algorithms.ERKTableau` in
-``ERK_TABLEAU_REGISTRY`` in
+:class:`~cubie.integrators.algorithms.generic_erk_tableaus.ERKTableau`
+in ``ERK_TABLEAU_REGISTRY`` in
 ``src/cubie/integrators/algorithms/generic_erk_tableaus.py``:
 
 .. code-block:: python
@@ -30,8 +30,10 @@ To add an explicit Runge--Kutta method, register an
    )
 
 Once registered in ``generic_erk_tableaus.py``, users can select the
-method with ``Solver(system, algorithm="heun_euler_21")``, or pass an
-unregistered tableau with ``algorithm="erk", tableau=my_tableau``.
+method with ``Solver(system, algorithm="heun_euler_21")``. Users can
+also pass an unregistered tableau directly with
+``Solver(system, algorithm=my_tableau)``, or with
+``algorithm="erk", tableau=my_tableau``.
 
 Adding a DIRK, FIRK or Rosenbrock Tableau
 -----------------------------------------

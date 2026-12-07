@@ -76,7 +76,7 @@ Choosing the algorithm
 **algorithm** — the integration algorithm.
     You can pass an algorithm name (see
     :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`) or a
-    :class:`~cubie.integrators.algorithms.ButcherTableau`.
+    :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`.
     ``solve_ivp`` calls this option ``method``.
 
     - Default: ``"tsit5"``
