@@ -144,10 +144,10 @@ outputs (states, observables, timestamps and iteration counters).
        output_types=["state"],
    )
 
-Cubie saves row ``k`` at ``t0 + settling_time + k * save_every``, rounded
-to the precision of the system. If ``duration`` is not a whole number of
-``save_every`` intervals, the last row is the last one that fits inside
-``duration``.
+Cubie saves row ``k`` at ``t0 + settling_time + k * save_every``, to
+within one unit of roundoff in the precision of the system. If
+``duration`` is not a whole number of ``save_every`` intervals, the last
+row is the last one that fits inside ``duration``.
 
 summarise_every
 ~~~~~~~~~~~~~~~

@@ -47,7 +47,7 @@ def _collect_saved_outputs(
 def _event_count(duration: float, interval: float, precision) -> int:
     """Count the scheduled events in ``duration``, the device's rule."""
 
-    total = np.float64(duration) / np.float64(interval)
+    total = np.float64(precision(duration)) / np.float64(precision(interval))
     allowance = min(4.0 * float(np.finfo(precision).eps) * total, 0.49)
     return int(np.floor(total + allowance))
 
@@ -102,9 +102,9 @@ def run_reference_loop(
     flags = output_functions.compile_flags
     save_last = solver_settings["save_every"] is None
     if save_last:
-        save_every = np.float64(duration)
+        save_every = precision(duration)
     else:
-        save_every = np.float64(solver_settings["save_every"])
+        save_every = precision(solver_settings["save_every"])
     summarise = bool(flags.summarise)
     summarise_every = solver_settings["summarise_every"]
     sample_summaries_every = solver_settings.get("sample_summaries_every")
@@ -117,7 +117,6 @@ def run_reference_loop(
     elif summarise_last:
         summarise_every = duration
     summarise_every = precision(summarise_every)
-    sample_interval = np.float64(sample_summaries_every)
     sample_summaries_every = precision(sample_summaries_every)
 
     # Mirrors SingleIntegratorRunCore's derivation: an unset
@@ -229,16 +228,25 @@ def run_reference_loop(
         )
 
     end_time = precision(warmup + t0 + duration)
-    # Events sit a whole number of intervals after the output start.
-    output_start = np.float64(precision(warmup)) + np.float64(precision(t0))
+    output_start = precision(precision(warmup) + precision(t0))
+    slack = precision(np.finfo(precision).eps)
+
+    def reach(time):
+        """Return ``time`` moved one unit of roundoff later."""
+        return precision(time + precision(abs(time) * slack))
+
+    def event_time(index, interval):
+        """Return the time ``index`` intervals after the output start."""
+        scheduled = precision(
+            output_start + precision(precision(index) * interval)
+        )
+        return end_time if reach(scheduled) >= end_time else scheduled
 
     def save_time_at(index):
-        return min(precision(output_start + index * save_every), end_time)
+        return event_time(index, save_every)
 
     def sample_time_at(index):
-        return min(
-            precision(output_start + index * sample_interval), end_time
-        )
+        return event_time(index, sample_summaries_every)
 
     if warmup > np.float64(0.0):
         first_sample = 0
@@ -282,14 +290,14 @@ def run_reference_loop(
             break
 
         # An unclamped step would reach the next event.
-        landing = precision(t + dt)
+        landing = reach(precision(t + dt))
         if landing >= next_event_time:
             forced_dt = min(precision(next_event_time - t32), dt)
             truncated = bool(forced_dt != dt)
             dt = forced_dt
             # A clamped step lands on the earliest event only.
             if truncated:
-                landing = next_event_time
+                landing = reach(next_event_time)
             do_save = bool(
                 save_idx < max_save_samples and next_save_time <= landing
             )
@@ -334,7 +342,7 @@ def run_reference_loop(
             if len(state_history) < max_save_samples:
                 state_history.append(result.state.copy())
                 observable_history.append(result.observables.copy())
-                time_history.append(t32)
+                time_history.append(max(t32, next_save_time))
                 counter_history.append(counters_since_save.copy())
             counters_since_save[:] = 0
             save_idx += 1

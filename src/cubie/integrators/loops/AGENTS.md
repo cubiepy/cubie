@@ -55,12 +55,12 @@ as scratch space before the first step overwrites them.
 
 ## Output scheduling
 `loop_fn` places every scheduled event a whole number of intervals after the
-output start, `t0 + settling_time`. It computes each event time in `float64`
-from the event's index and the interval as the user gave it
-(`save_every_unrounded`, `sample_summaries_every_unrounded`), narrows it to the
-run precision, and caps it at `t_end`. `SingleIntegratorRun.regular_event_count`
-counts the events from the same unrounded interval, and `loop_fn` stops each
-schedule at that count.
+output start, `t0 + settling_time`. It keeps the interval count of each schedule
+as a float (`save_intervals`, `sample_intervals`) and computes each event time
+with `event_time` as `output_start + intervals * interval` in the run precision.
+`event_time` returns `t_end` for an event within one unit of roundoff of `t_end`
+or beyond it. `SingleIntegratorRun.regular_event_count` counts the events of a
+schedule, and `loop_fn` stops the schedule at that count.
 
 Before stepping, `loop_fn` resets the summary buffers via `save_summaries_fn`
 when `summarise` is true. When `settling_time == 0.0`, it writes the first
@@ -69,15 +69,21 @@ one interval later. When `settling_time > 0`, it schedules both the first output
 row and the first summary sample at the output start.
 
 During stepping, `loop_fn` tracks a `next_*` event time for each enabled output
-stream and clamps each step so it does not overshoot the next due event. On a
-clamped step, `loop_fn` lands on the earliest due event and fires only the
-events at that time. On an unclamped step, it fires every event the step
-reaches.
+stream and clamps each step so it does not overshoot the next due event. An
+event is due when an unclamped step would end at its time, later, or within one
+unit of roundoff before it (`due_slack`, the run precision's epsilon), so
+`loop_fn` takes no extra step of one ulp to reach an event. On a clamped step,
+`loop_fn` lands on the earliest due event and fires only the events within
+roundoff of that time. On an unclamped step, it fires every due event.
 - `save_every`: when a step reaches `next_save`, `loop_fn` calls `save_state_fn`
   to write state, observables, and per-save counters to the next row, then sets
-  `next_save` to the next row's time.
-- `save_last`: the host schedules one save, the first output row. `loop_fn`
-  writes the second row on the `at_end` step.
+  `next_save` to the next row's time. It stamps the row with the later of the
+  step's end time and the scheduled time.
+- `save_last`: `loop_fn` writes the first row at the output start and the second
+  at `t_end`. When summaries are compiled, the host's `save_count` of 1
+  schedules the first row as a save event. Otherwise `loop_fn` steps to the
+  output start as if it were `t_end`, writes the row on that `at_end` step, and
+  then sets `t_end` to the end of the run (`retarget_end`).
 - `sample_summaries_every`: when a step reaches `next_update_summary`, `loop_fn`
   calls `update_summaries_fn` to accumulate one sample, then sets
   `next_update_summary` to the next sample's time.
@@ -139,11 +145,11 @@ same for summaries). `at_end` marks the step that lands on `t_end`.
 - `cubie.result_codes` (`CUBIE_RESULT_CODES`)
 - `cubie._utils` (`PrecisionDType`, `device_function_field`, `getype_validator`,
   `opt_gttype_validator`)
-- `cubie._cudasim_extensions` (`cuda`, `fmin`)
+- `cubie._cudasim_extensions` (`cuda`, `fmax`, `fmin`)
 - `cubie.backend.intrinsics` (`narrow_f64`, `unroll_if`)
 - `cubie.outputhandling.output_config` (`OutputCompileFlags`)
 
 ### External
 - `numba_cuda_mlir.types` (`boolean as bool_`, `float32`, `float64`, `int32`)
-- `numpy` (`int32 as np_int32`, for the integer-typed buffers)
+- `numpy` (`int32 as np_int32`, for the integer-typed buffers; `finfo`)
 - `attrs`

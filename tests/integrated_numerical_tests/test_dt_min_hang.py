@@ -23,8 +23,8 @@ from tests._utils import (
 
 def _expected_schedule(precision, save_every, n_saves, t_end):
     """Return each save's whole number of intervals, capped at t_end."""
-    schedule = np.arange(n_saves) * np.float64(save_every)
-    return np.minimum(schedule.astype(precision), t_end)
+    schedule = np.arange(n_saves, dtype=precision) * precision(save_every)
+    return np.minimum(schedule, t_end)
 
 
 def _assert_on_schedule(times, expected):

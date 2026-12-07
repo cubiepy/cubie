@@ -441,7 +441,7 @@ def test_saves_and_samples_keep_their_own_grids(
     solver_settings,
     tolerance,
 ):
-    """Each save lands a whole number of save intervals after t0."""
+    """Each save lands within one ulp of its place on the save grid."""
     t0 = float(solver_settings["t0"])
     duration = float(solver_settings["duration"])
     save_every = float(solver_settings["save_every"])
@@ -454,7 +454,12 @@ def test_saves_and_samples_keep_their_own_grids(
     )
     assert device_loop_outputs.status == 0
     assert saved_times.shape[0] == 101
-    np.testing.assert_array_equal(saved_times, expected)
+    assert saved_times[-1] == precision(t0 + duration)
+    off_grid = np.abs(saved_times - expected) > np.spacing(expected)
+    assert not off_grid.any(), (
+        f"saves off the grid: {saved_times[off_grid]} "
+        f"for {expected[off_grid]}"
+    )
     assert_integration_outputs(
         cpu_loop_outputs,
         device_loop_outputs,
