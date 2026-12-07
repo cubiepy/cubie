@@ -773,9 +773,10 @@
         <span class="n">typed_one</span> <span class="o">=</span> <span class="n">precision</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
         <span class="n">save_every</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">save_every</span>
         <span class="n">sample_summaries_every</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">sample_summaries_every</span>
-        <span class="c1"># A step that ends on the representable time just before an</span>
-        <span class="c1"># event counts as reaching it. Adding this fraction of a time</span>
-        <span class="c1"># rounds to the next representable time anywhere in a binade.</span>
+        <span class="c1"># Count a step as reaching an event when it ends on the</span>
+        <span class="c1"># representable time just before the event. Adding this fraction</span>
+        <span class="c1"># of a time rounds to the next representable time anywhere in a</span>
+        <span class="c1"># binade.</span>
         <span class="n">due_slack</span> <span class="o">=</span> <span class="n">precision</span><span class="p">(</span><span class="mf">0.6</span> <span class="o">*</span> <span class="n">np_finfo</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span>
         <span class="n">samples_per_summary</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">samples_per_summary</span><span class="p">)</span>
 
@@ -784,9 +785,10 @@
         <span class="n">save_regularly</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">save_regularly</span>
         <span class="n">summarise_last</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">summarise_last</span>
         <span class="n">summarise_regularly</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">summarise_regularly</span>
-        <span class="c1"># A save-last run writes its first row at the output start. With</span>
-        <span class="c1"># summaries compiled, schedule that row as a save event; without</span>
-        <span class="c1"># them, step to the output start as if it were the end time.</span>
+        <span class="c1"># Write the first row of a save-last run at the output start.</span>
+        <span class="c1"># With summaries compiled, schedule that row as a save event;</span>
+        <span class="c1"># without them, step to the output start as if it were the end</span>
+        <span class="c1"># time.</span>
         <span class="n">save_scheduled</span> <span class="o">=</span> <span class="n">save_regularly</span> <span class="ow">or</span> <span class="p">(</span><span class="n">save_last</span> <span class="ow">and</span> <span class="n">summarise</span><span class="p">)</span>
         <span class="n">retarget_end</span> <span class="o">=</span> <span class="n">save_last</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">summarise</span>
 
