@@ -254,6 +254,7 @@ def test_adaptive_controller_with_float32(
     )
 
 
+@pytest.mark.nocudasim
 @pytest.mark.parametrize(
     "solver_settings_override",
     [
@@ -271,6 +272,8 @@ def test_save_at_settling_time_boundary(
     (the warmup boundary), 1.2, and the run end. Each save sits a
     whole number of save intervals after the warmup boundary, and the
     last one is capped at ``precision(t0 + warmup + duration)``.
+    Marked nocudasim: the simulator's float32 sum of the three times
+    rounds one ulp above that end time.
     """
     step = float(solver_settings["save_every"])
     boundary = float(precision(solver_settings["warmup"])) + float(
