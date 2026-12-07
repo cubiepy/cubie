@@ -67,11 +67,9 @@ capped at `t_end`. For the last event of a schedule, `event_time` also returns
 `save_intervals` is also the number of rows written, and `loop_fn` compares it
 with `save_count`, which the kernel passes as a float. `loop_fn` holds the
 integer row index in the `save_row` buffer and reads it only when it saves, so
-that `save_intervals` is the only save counter in a register across a step. A
-second counter in a register costs the adaptive Radau kernel 5 registers and 2
-of its 12 resident blocks per SM (RTX 4070 SUPER, measured with
-`benchmarks/ab_gate.py`), and converting between the two per save costs an
-explicit kernel that saves often about 12 % of its kernel time.
+that `save_intervals` is the only save counter in a register across a step. The
+adaptive Radau kernel of `benchmarks/ab_gate.py` keeps 12 resident blocks per SM
+at 80 registers on an RTX 4070 SUPER and has none to spare.
 
 Before stepping, `loop_fn` resets the summary buffers via `save_summaries_fn`
 when `summarise` is true. When `settling_time == 0.0`, it writes the first

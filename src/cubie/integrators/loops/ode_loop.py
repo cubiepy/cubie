@@ -468,9 +468,10 @@ class IVPLoop(CUDAFactory):
         typed_one = precision(1.0)
         save_every = config.save_every
         sample_summaries_every = config.sample_summaries_every
-        # A step that ends on the representable time just before an
-        # event counts as reaching it. Adding this fraction of a time
-        # rounds to the next representable time anywhere in a binade.
+        # Count a step as reaching an event when it ends on the
+        # representable time just before the event. Adding this fraction
+        # of a time rounds to the next representable time anywhere in a
+        # binade.
         due_slack = precision(0.6 * np_finfo(config.precision).eps)
         samples_per_summary = int32(config.samples_per_summary)
 
@@ -479,9 +480,10 @@ class IVPLoop(CUDAFactory):
         save_regularly = config.save_regularly
         summarise_last = config.summarise_last
         summarise_regularly = config.summarise_regularly
-        # A save-last run writes its first row at the output start. With
-        # summaries compiled, schedule that row as a save event; without
-        # them, step to the output start as if it were the end time.
+        # Write the first row of a save-last run at the output start.
+        # With summaries compiled, schedule that row as a save event;
+        # without them, step to the output start as if it were the end
+        # time.
         save_scheduled = save_regularly or (save_last and summarise)
         retarget_end = save_last and not summarise
 
