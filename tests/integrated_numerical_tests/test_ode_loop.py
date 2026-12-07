@@ -16,6 +16,8 @@ from tests._utils import (
     MIXED_OUTPUTS_LAST_SHORT_SCHEDULE,
     MIXED_OUTPUTS_WINDOWED,
     MIXED_OUTPUTS_WINDOWED_SHORT_SCHEDULE,
+    SETTLED_OUTPUTS_LAST,
+    TWO_CADENCES_LARGE_T0,
     LARGE_T0_SMALL_STEPS_F32,
     LARGE_T0_SMALL_STEPS_F64,
     TINY_DT_ADAPTIVE_CN,
@@ -252,7 +254,6 @@ def test_adaptive_controller_with_float32(
     )
 
 
-@pytest.mark.nocudasim
 @pytest.mark.parametrize(
     "solver_settings_override",
     [
@@ -267,20 +268,14 @@ def test_save_at_settling_time_boundary(
     continues through the saved window.
 
     The run spans t0 + warmup + duration = 1.3, with saves at 1.1
-    (the warmup boundary), 1.2, and the run end. Save stamps are
-    ``precision(t)`` where ``t`` accumulates in float64, so the
-    final stamp is the float32 view of the committed end-of-run
-    time: on hardware it equals ``precision(t0 + warmup +
-    duration)``, one float32 ulp below the accumulated float32
-    schedule value (1.3000001) that the third ``next_save``
-    overshoots to. Marked nocudasim: the last-ulp outcome of the
-    boundary-straddling truncation decisions differs between the
-    simulator's Python arithmetic and compiled device arithmetic
-    (the simulator stamps 1.3000001 here); the hardware value is
-    the specification.
+    (the warmup boundary), 1.2, and the run end. Each save sits a
+    whole number of save intervals after the warmup boundary, and the
+    last one is capped at ``precision(t0 + warmup + duration)``.
     """
-    step = precision(0.1)
-    boundary = precision(precision(1.0) + step)
+    step = float(solver_settings["save_every"])
+    boundary = float(precision(solver_settings["warmup"])) + float(
+        precision(solver_settings["t0"])
+    )
     second_save = precision(boundary + step)
     end_time = precision(
         float(solver_settings["t0"])
@@ -388,6 +383,82 @@ def test_end_step_after_the_sample_schedule(
     np.testing.assert_allclose(
         device_loop_outputs.state_summaries,
         cpu_loop_outputs["state_summaries"],
+        rtol=tolerance.rel_loose,
+        atol=tolerance.abs_loose,
+    )
+
+
+@pytest.mark.parametrize(
+    "solver_settings_override",
+    [SETTLED_OUTPUTS_LAST],
+    indirect=True,
+)
+def test_final_outputs_after_settling(
+    device_loop_outputs,
+    cpu_loop_outputs,
+    precision,
+    solver_settings,
+    tolerance,
+):
+    """The first row holds the settled state and the second the end."""
+    start = precision(
+        float(solver_settings["t0"]) + float(solver_settings["warmup"])
+    )
+    end_time = precision(
+        float(solver_settings["t0"])
+        + float(solver_settings["warmup"])
+        + float(solver_settings["duration"])
+    )
+    state = device_loop_outputs.state
+    assert device_loop_outputs.status == 0
+    assert state.shape[0] == 2
+    assert state[0, -1] == start
+    assert state[1, -1] == end_time
+    np.testing.assert_allclose(
+        state,
+        cpu_loop_outputs["state"],
+        rtol=tolerance.rel_loose,
+        atol=tolerance.abs_loose,
+    )
+    np.testing.assert_allclose(
+        device_loop_outputs.state_summaries,
+        cpu_loop_outputs["state_summaries"],
+        rtol=tolerance.rel_loose,
+        atol=tolerance.abs_loose,
+    )
+
+
+@pytest.mark.parametrize(
+    "solver_settings_override",
+    [TWO_CADENCES_LARGE_T0],
+    indirect=True,
+)
+def test_saves_and_samples_keep_their_own_grids(
+    device_loop_outputs,
+    cpu_loop_outputs,
+    output_functions,
+    precision,
+    solver_settings,
+    tolerance,
+):
+    """Each save lands a whole number of save intervals after t0."""
+    t0 = float(solver_settings["t0"])
+    duration = float(solver_settings["duration"])
+    save_every = float(solver_settings["save_every"])
+    saved_times = device_loop_outputs.state[:, -1]
+    expected = np.minimum(
+        (t0 + np.arange(saved_times.shape[0]) * save_every).astype(
+            precision
+        ),
+        precision(t0 + duration),
+    )
+    assert device_loop_outputs.status == 0
+    assert saved_times.shape[0] == 101
+    np.testing.assert_array_equal(saved_times, expected)
+    assert_integration_outputs(
+        cpu_loop_outputs,
+        device_loop_outputs,
+        output_functions,
         rtol=tolerance.rel_loose,
         atol=tolerance.abs_loose,
     )

@@ -1,8 +1,8 @@
 """Save-schedule tests for float32 rounding effects.
 
-Every save must land within one ulp of the schedule the device
-accumulates in the run precision, capped at the end time, and every
-allocated output row must be written.
+Every save must land within one ulp of its whole number of save
+intervals, capped at the end time, and every allocated output row must
+be written.
 """
 
 import numpy as np
@@ -22,11 +22,9 @@ from tests._utils import (
 
 
 def _expected_schedule(precision, save_every, n_saves, t_end):
-    """Accumulate the save schedule as the loop does, capped at t_end."""
-    schedule = [precision(0.0)]
-    for _ in range(n_saves - 1):
-        schedule.append(precision(schedule[-1] + precision(save_every)))
-    return np.minimum(np.array(schedule, dtype=precision), t_end)
+    """Return each save's whole number of intervals, capped at t_end."""
+    schedule = np.arange(n_saves) * np.float64(save_every)
+    return np.minimum(schedule.astype(precision), t_end)
 
 
 def _assert_on_schedule(times, expected):

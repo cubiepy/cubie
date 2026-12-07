@@ -2812,6 +2812,28 @@ MIXED_OUTPUTS_WINDOWED = {
     "summarise_every": 0.25,
 }
 
+# Final save and one summary at the end after a settling period.
+SETTLED_OUTPUTS_LAST = {
+    **MIXED_OUTPUTS_LAST,
+    "warmup": 0.25,
+    "output_types": ["state", "time", "mean", "max", "min"],
+}
+
+# Saves and summary samples on separate grids that float32 addition
+# cannot follow from a large start time.
+TWO_CADENCES_LARGE_T0 = {
+    "precision": np.float32,
+    "algorithm": "euler",
+    "step_controller": "fixed",
+    "dt": 0.1,
+    "t0": 1000.0,
+    "duration": 10.0,
+    "save_every": 0.1,
+    "sample_summaries_every": 0.05,
+    "summarise_every": 0.5,
+    "output_types": ["state", "time", "mean"],
+}
+
 # Sample schedule ends two steps short of t_end.
 MIXED_OUTPUTS_LAST_SHORT_SCHEDULE = {
     **MIXED_OUTPUTS_LAST,

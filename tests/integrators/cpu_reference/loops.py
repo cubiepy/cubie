@@ -47,7 +47,7 @@ def _collect_saved_outputs(
 def _event_count(duration: float, interval: float, precision) -> int:
     """Count the scheduled events in ``duration``, the device's rule."""
 
-    total = np.float64(precision(duration)) / np.float64(precision(interval))
+    total = np.float64(duration) / np.float64(interval)
     allowance = min(4.0 * float(np.finfo(precision).eps) * total, 0.49)
     return int(np.floor(total + allowance))
 
@@ -102,9 +102,9 @@ def run_reference_loop(
     flags = output_functions.compile_flags
     save_last = solver_settings["save_every"] is None
     if save_last:
-        save_every = precision(duration)
+        save_every = np.float64(duration)
     else:
-        save_every = precision(solver_settings["save_every"])
+        save_every = np.float64(solver_settings["save_every"])
     summarise = bool(flags.summarise)
     summarise_every = solver_settings["summarise_every"]
     sample_summaries_every = solver_settings.get("sample_summaries_every")
@@ -117,6 +117,7 @@ def run_reference_loop(
     elif summarise_last:
         summarise_every = duration
     summarise_every = precision(summarise_every)
+    sample_interval = np.float64(sample_summaries_every)
     sample_summaries_every = precision(sample_summaries_every)
 
     # Mirrors SingleIntegratorRunCore's derivation: an unset
@@ -227,21 +228,30 @@ def run_reference_loop(
             t32,
         )
 
+    end_time = precision(warmup + t0 + duration)
+    # Events sit a whole number of intervals after the output start.
+    output_start = np.float64(precision(warmup)) + np.float64(precision(t0))
+
+    def save_time_at(index):
+        return min(precision(output_start + index * save_every), end_time)
+
+    def sample_time_at(index):
+        return min(
+            precision(output_start + index * sample_interval), end_time
+        )
+
     if warmup > np.float64(0.0):
-        next_save_time = precision(warmup + t0)
-        next_summary_sample_time = precision(warmup + t0)
+        first_sample = 0
         save_idx = 0
     else:
-        next_save_time = precision(warmup + t0 + save_every)
-        next_summary_sample_time = precision(
-            warmup + t0 + sample_summaries_every
-        )
+        first_sample = 1
         state_history = [state.copy()]
         observable_history.append(observables.copy())
         time_history = [precision(t)]
         save_idx = 1
+    next_save_time = save_time_at(save_idx)
+    next_summary_sample_time = sample_time_at(first_sample)
 
-    end_time = precision(warmup + t0 + duration)
     if not summarise:
         # No summary events are scheduled.
         next_summary_sample_time = precision(np.inf)
@@ -272,14 +282,21 @@ def run_reference_loop(
             break
 
         # An unclamped step would reach the next event.
-        if precision(t + dt) >= next_event_time:
+        landing = precision(t + dt)
+        if landing >= next_event_time:
             forced_dt = min(precision(next_event_time - t32), dt)
             truncated = bool(forced_dt != dt)
             dt = forced_dt
-            if next_event_time == next_save_time:
-                do_save = True
-            if next_event_time == next_summary_sample_time:
-                do_summary_sample = True
+            # A clamped step lands on the earliest event only.
+            if truncated:
+                landing = next_event_time
+            do_save = bool(
+                save_idx < max_save_samples and next_save_time <= landing
+            )
+            do_summary_sample = bool(
+                summary_idx < max_summary_samples
+                and next_summary_sample_time <= landing
+            )
 
         result = stepper.step(
             state=state,
@@ -317,23 +334,20 @@ def run_reference_loop(
             if len(state_history) < max_save_samples:
                 state_history.append(result.state.copy())
                 observable_history.append(result.observables.copy())
-                time_history.append(precision(t32 - warmup))
+                time_history.append(t32)
                 counter_history.append(counters_since_save.copy())
             counters_since_save[:] = 0
-            next_save_time = min(
-                precision(next_save_time + save_every), end_time
-            )
             save_idx += 1
+            next_save_time = save_time_at(save_idx)
 
         if do_summary_sample:
             if summary_idx < max_summary_samples:
                 summary_state_history.append(result.state.copy())
                 summary_observable_history.append(result.observables.copy())
-            next_summary_sample_time = min(
-                precision(next_summary_sample_time + sample_summaries_every),
-                end_time,
-            )
             summary_idx += 1
+            next_summary_sample_time = sample_time_at(
+                summary_idx + first_sample
+            )
 
     state_output = _collect_saved_outputs(
         state_history,
