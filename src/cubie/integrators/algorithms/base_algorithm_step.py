@@ -372,12 +372,12 @@ class ButcherTableau:
 
     @property
     def smoothing_gamma(self) -> float:
-        """Return the bottom-right ``a`` element for the error smoother."""
+        """Return the bottom-right ``a`` entry for error smoothing."""
         return float(self.a[-1][-1])
 
     @property
     def supports_smoothed_error(self) -> bool:
-        """Return whether the tableau defines a smoothed error estimate."""
+        """Return whether cubie can smooth this tableau's error."""
         return False
 
     def smoothed_error_weights(
@@ -430,7 +430,10 @@ class ButcherTableau:
         rows: Sequence[Sequence[float]],
         precision: PrecisionDType,
     ) -> np_ndarray:
-        """Return ``rows`` as a zero-padded square array in the precision."""
+        """Return ``rows`` as a zero-padded square array.
+
+        Cast every entry to ``precision``.
+        """
 
         typed = np_zeros((len(rows), self.stage_count), dtype=precision)
         for row_idx, row in enumerate(rows):
@@ -442,15 +445,21 @@ class ButcherTableau:
         rows: Sequence[Sequence[float]],
         precision: PrecisionDType,
     ) -> np_ndarray:
-        """Return ``rows`` transposed: ``[column][row]`` in the precision."""
+        """Return ``rows`` transposed in ``precision``.
+
+        Index the returned array as ``[column][row]``.
+        """
         return np_ascontiguousarray(self.typed_rows(rows, precision).T)
 
     def a_flat(self, precision) -> np_ndarray:
-        """Return the ``a`` matrix flattened row-major in the precision."""
+        """Return ``a`` flattened row-major in ``precision``."""
         return np_ascontiguousarray(self.typed_rows(self.a, precision).ravel())
 
     def explicit_terms(self, precision) -> np_ndarray:
-        """Return ``a`` transposed with the diagonal and above zeroed."""
+        """Return ``a`` transposed with its strictly lower entries.
+
+        Zero the diagonal and all entries above it.
+        """
         strictly_lower = np_tril(self.typed_rows(self.a, precision), -1)
         return np_ascontiguousarray(strictly_lower.T)
 
@@ -467,7 +476,10 @@ class ButcherTableau:
         self,
         precision: PrecisionDType,
     ) -> Optional[np_ndarray]:
-        """Return the embedded error weights, ``None`` without an estimate."""
+        """Return the embedded error weights in ``precision``.
+
+        Return ``None`` when the tableau has no embedded error estimate.
+        """
 
         if not self.has_error_estimate:
             return None
@@ -839,8 +851,8 @@ class BaseAlgorithmStep(CUDAFactory):
         unless ``silent`` is ``True``.
         """
         if "tableau" in updates and updates["tableau"] is None:
-            # We build a step around its tableau, so a caller that
-            # passes None gets the tableau already in use.
+            # Keep the step's compiled tableau when an update passes
+            # None.
             updates["tableau"] = self.compile_settings.tableau
         recognised = self._apply_updates(updates)
 
@@ -1132,7 +1144,7 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def step_fn(self) -> Callable:
-        """Return the cached device function that advances the solution."""
+        """Return the cached step device function."""
         return self.get_cached_output("step_fn")
 
     def copy(self) -> "BaseAlgorithmStep":

@@ -204,7 +204,7 @@ class SingleIntegratorRunCore(CUDAFactory):
     # Children
     # ------------------------------------------------------------------
     def _step_selection(self) -> Tuple[str, Any, int]:
-        """Return the settings that decide which step object is built."""
+        """Return the settings that select the algorithm step."""
         config = self.compile_settings
         return (config.algorithm, config.tableau, self._system.sizes.states)
 

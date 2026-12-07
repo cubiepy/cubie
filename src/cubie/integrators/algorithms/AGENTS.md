@@ -78,7 +78,7 @@ algorithm name or `ButcherTableau` to the matching factory.
   in `ALL_ALGORITHM_STEP_PARAMETERS` go to `step_default_settings` and the rest
   go to `controller_default_settings`. Call `family_defaults(tableau)` or
   `algorithm_facts(algorithm, tableau)` (`AlgorithmFacts`: step class,
-  family name, tableau, defaults, `has_error_estimate`, `is_implicit`,
+  `family`, tableau, defaults, `has_error_estimate`, `is_implicit`,
   `is_linear`) when you need this metadata without building a step instance.
 - Step constructors pick fixed-step defaults for errorless tableaus via
   `family_defaults()`. `batchsolving/resolve_defaults.py` enforces fixed
@@ -182,13 +182,13 @@ stores `stage_increment / dt`. For explicit stages, cubie calls the generated
   chains, `stacked=True` for FIRK, `jacobian_at="state"` for error smoothing,
   and `prefactored=True` for step-start LU factors. Cubie validates
   `preconditioner_type` against `PRECONDITIONER_ROLES`.
-- Constructors and `update()` (when given a recognised key) call
-  `build_implicit_helpers()`, which requests the helpers, pushes them into the
-  solver children, and writes their device functions and an `OperationCounts`
-  object into the config. `build()` reads only the config. Passing a different
-  `tableau` or `n_states` to `update()` raises, and `SingleIntegratorRunCore`
-  rebuilds the step instead. A step given `tableau=None` in `update()` keeps
-  the tableau you built it with.
+- At construction and in `update()` (when you pass a recognised key), cubie
+  calls `build_implicit_helpers()` to request the solver helpers, pass them to
+  the child solver factories, and store their device functions and
+  `OperationCounts` on the step config (`build()` reads only that config).
+  Cubie raises if you change `tableau` or `n_states` through a step's
+  `update()` (rebuilding the step in `SingleIntegratorRunCore` instead), and
+  keeps the step's existing tableau when you pass `tableau=None`.
 - `BatchSolverKernel.performance_defaults` reads `performance_defaults` and
   `step_operation_count`. `Solver.optimize` benchmarks the configurations in
   `optimisation_candidates`.

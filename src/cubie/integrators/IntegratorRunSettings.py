@@ -3,9 +3,9 @@
 Published Classes
 -----------------
 :class:`IntegratorRunSettings`
-    Frozen configuration holding the algorithm and step-controller
-    names, driver device functions, captured loop device function, and
-    inherited precision and compile flags.
+    Frozen configuration holding the algorithm name, optional tableau,
+    step-controller name, driver device functions, captured loop device
+    function, and inherited precision and compile flags.
 
     >>> from numpy import float32
     >>> settings = IntegratorRunSettings(
@@ -45,7 +45,9 @@ class IntegratorRunSettings(CUDAFactoryConfig):
     algorithm
         Name of the integration algorithm.
     tableau
-        Tableau for an algorithm name that takes one, or ``None``.
+        Custom
+        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
+        for a tableau-based algorithm, or ``None``.
     step_controller
         Name of the step-size controller.
     drivers_fn

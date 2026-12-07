@@ -41,9 +41,9 @@ def compile_candidates(
     Returns
     -------
     list of str or None
-        One error message per candidate, in the order given. The
-        message is empty for a candidate that compiled. ``None`` if
-        the system cannot be unpickled in this process.
+        One error string per candidate in input order (``""`` when the
+        worker compiles the candidate without error), or ``None`` when
+        this process cannot unpickle the system.
     """
     try:
         pickle.loads(system_bytes)

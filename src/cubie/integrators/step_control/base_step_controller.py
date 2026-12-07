@@ -82,7 +82,8 @@ ALL_STEP_CONTROLLER_PARAMETERS = {
 }
 """All keyword arguments accepted across cubie's step controllers.
 
-You can pass these options to :class:`~cubie.batchsolving.solver.Solver`,
+You can pass these options to
+:class:`~cubie.batchsolving.solver.Solver`,
 :func:`~cubie.batchsolving.solver.solve_ivp`,
 :func:`~cubie.integrators.step_control.get_controller`, or a specific
 controller constructor.
