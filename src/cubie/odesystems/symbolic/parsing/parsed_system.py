@@ -1,6 +1,15 @@
 """Parsed systems with every parameter left as a symbol."""
 
-from typing import Any, Callable, Dict, Iterable, List, Optional
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    Iterable,
+    List,
+    Optional,
+    Sequence,
+    Union,
+)
 
 import attrs
 
@@ -67,7 +76,9 @@ class ParsedSystem:
     driver_names: List[str]
     known_symbol_map: Dict[str, Any]
     user_functions: Optional[Dict[str, Callable]]
-    user_function_derivatives: Optional[Dict[str, Callable]]
+    user_function_derivatives: Optional[
+        Dict[str, Union[Callable, Sequence[Callable]]]
+    ]
     state_priority: Optional[Dict[str, float]] = None
     irreducible: Optional[Iterable[str]] = None
     simplify_options: Optional[Dict[str, Any]] = None

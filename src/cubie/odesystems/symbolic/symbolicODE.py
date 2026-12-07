@@ -47,6 +47,7 @@ from typing import (
     Callable,
     Iterable,
     Optional,
+    Sequence,
     Union,
 )
 
@@ -106,7 +107,9 @@ def create_ODE_system(
     parameters: Optional[Union[dict[str, float], Iterable[str]]] = None,
     drivers: Optional[Union[Iterable[str], dict[str, Any]]] = None,
     user_functions: Optional[dict[str, Callable]] = None,
-    user_function_derivatives: Optional[dict[str, Callable]] = None,
+    user_function_derivatives: Optional[
+        dict[str, Union[Callable, Sequence[Callable]]]
+    ] = None,
     name: Optional[str] = None,
     strict: bool = False,
     state_priority: Optional[dict[str, float]] = None,
@@ -318,7 +321,9 @@ class SymbolicODE(BaseODE):
         parameters: Optional[Union[dict[str, float], Iterable[str]]] = None,
         drivers: Optional[Union[Iterable[str], dict[str, Any]]] = None,
         user_functions: Optional[dict[str, Callable]] = None,
-        user_function_derivatives: Optional[dict[str, Callable]] = None,
+        user_function_derivatives: Optional[
+            dict[str, Union[Callable, Sequence[Callable]]]
+        ] = None,
         name: Optional[str] = None,
         strict: bool = False,
         state_units: Optional[Union[dict[str, str], Iterable[str]]] = None,

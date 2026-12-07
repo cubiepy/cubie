@@ -7,7 +7,17 @@ buffer layout, the surviving states and observables, the
 system. Equations are engine IR pairs throughout.
 """
 
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    Iterable,
+    List,
+    Optional,
+    Sequence,
+    Tuple,
+    Union,
+)
 from warnings import warn
 
 import sympy as sp
@@ -209,7 +219,9 @@ def assemble_simplified(
     driver_names: List[str],
     known_symbol_map: Dict[str, sp.Symbol],
     user_functions: Optional[Dict[str, Callable]],
-    user_function_derivatives: Optional[Dict[str, Callable]],
+    user_function_derivatives: Optional[
+        Dict[str, Union[Callable, Sequence[Callable]]]
+    ],
     state_priority: Optional[Dict[str, float]] = None,
     irreducible: Optional[Iterable[str]] = None,
     state_units: Optional[Dict[str, str]] = None,

@@ -11,6 +11,7 @@ from typing import (
     Iterable,
     List,
     Optional,
+    Sequence,
     Union,
 )
 
@@ -160,7 +161,9 @@ def parse_system(
     parameters: Optional[Union[Dict[str, float], Iterable[str]]] = None,
     drivers: Optional[Union[Iterable[str], Dict[str, Any]]] = None,
     user_functions: Optional[Dict[str, Callable]] = None,
-    user_function_derivatives: Optional[Dict[str, Callable]] = None,
+    user_function_derivatives: Optional[
+        Dict[str, Union[Callable, Sequence[Callable]]]
+    ] = None,
     strict: bool = False,
     state_units: Optional[Union[Dict[str, str], Iterable[str]]] = None,
     parameter_units: Optional[Union[Dict[str, str], Iterable[str]]] = None,

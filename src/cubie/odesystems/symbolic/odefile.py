@@ -14,7 +14,7 @@ Published Constants
 
 from importlib import util
 from pathlib import Path
-from typing import Callable, Optional, Tuple
+from typing import Callable, Optional, Tuple, Union
 
 from cubie._utils import package_source_hash
 from cubie.cache_root import get_cache_root
@@ -22,7 +22,7 @@ from cubie.cubie_cache import _CacheFileLock
 from cubie.time_logger import default_timelogger
 
 
-def _salted_hash(fn_hash) -> str:
+def _salted_hash(fn_hash: Union[str, int]) -> str:
     """Combine a system hash with the package source hash.
 
     Cubie writes both hashes into the generated file header so cubie
@@ -60,7 +60,9 @@ class ODEFile:
     factories through ``importlib``.
     """
 
-    def __init__(self, system_name: str, fn_hash: int) -> None:
+    def __init__(
+        self, system_name: str, fn_hash: Union[str, int]
+    ) -> None:
         """Initialise a disk cache file for one specialised system.
 
         Parameters
@@ -84,7 +86,7 @@ class ODEFile:
         """Path of the lock file cubie uses to guard module writes."""
         return self.file_path.with_suffix(".lock")
 
-    def _init_file(self, fn_hash: int) -> bool:
+    def _init_file(self, fn_hash: Union[str, int]) -> bool:
         """Create or reset the generated file when its hash is stale.
 
         Parameters
@@ -105,7 +107,7 @@ class ODEFile:
             return True
         return False
 
-    def cached_file_valid(self, fn_hash: int) -> bool:
+    def cached_file_valid(self, fn_hash: Union[str, int]) -> bool:
         """Return whether the cache file exists with a matching hash.
 
         Parameters

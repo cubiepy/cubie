@@ -694,7 +694,7 @@ class SolveResult:
         }
 
     @property
-    def as_numpy(self) -> dict[str, Optional[NDArray]]:
+    def as_numpy(self) -> dict[str, Any]:
         """
         Return the results as in-RAM copies of NumPy arrays.
 
@@ -732,7 +732,7 @@ class SolveResult:
         }
 
     @property
-    def as_numpy_per_summary(self) -> dict[str, Optional[NDArray]]:
+    def as_numpy_per_summary(self) -> dict[str, Any]:
         """
         Return the results as separate NumPy arrays per summary type.
 
