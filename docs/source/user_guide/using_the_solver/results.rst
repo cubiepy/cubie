@@ -175,17 +175,26 @@ Result formats
 --------------
 
 Cubie returns each output in the ``SolveResult`` as a NumPy array, indexed
-by time (or summary window) first, then variable, then run:
+by time (or summary window) first, then variable, then run. If you did not
+request an output in ``output_types``, cubie returns ``None`` for that
+attribute:
 
 ``state`` and ``observables``
-   The state and observable trajectories.
-
-``time_domain_array``
-   The states followed by the observables, in one array. You can read
-   ``time_domain_legend`` for the label of each variable index.
+   The saved state trajectories and saved observable trajectories. Even
+   when you save time as well, cubie puts only the saved state variables
+   in ``state``.
 
 ``time``
-   The time of each saved point, one column per run.
+   The time of each saved point as a 2-D array indexed by time and run,
+   with no variable axis.
+
+``time_domain_array``
+   All active time-domain outputs in one array: cubie places saved states
+   first, then saved times when you include ``"time"`` in
+   ``output_types``, and then saved observables. You can read
+   ``time_domain_legend`` for the label of each column index, including
+   ``"time"`` between the saved states and saved observables when you save
+   time.
 
 ``summaries_array``
    Every summary metric, one row per summary window. You can read
@@ -203,15 +212,13 @@ by time (or summary window) first, then variable, then run:
    codes. See :doc:`/troubleshooting`.
 
 ``parameter_legend`` and ``fixed_parameter_values``
-   Cubie sorts the swept parameters by name, so the same row number can
-   belong to different parameters in two batches. You can read
+   Cubie sorts the swept parameters by name. You can read
    ``parameter_legend`` for the name of the parameter in each row, and
    ``fixed_parameter_values`` for the value of each parameter that cubie
    held constant across the batch.
 
-Cubie overwrites a result's arrays when you call ``solver.solve()`` again on
-the same solver, so if you plan to reuse a solver and keep earlier outputs,
-save a copy such as ``result.state.copy()`` or use ``result.as_numpy``.
+As long as you keep a ``SolveResult``, cubie leaves its host arrays intact
+when you call ``solver.solve()`` again on the same solver.
 
 You can also convert the result:
 
@@ -229,10 +236,15 @@ Device-resident results
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 In a normal solve, cubie copies the outputs from the GPU to the host
-before it returns. If you feed the outputs straight into more GPU work, pass
-``on_device=True`` to ``Solver.solve`` to skip that copy. You get a
-:class:`~cubie.batchsolving.solveresult.DeviceSolveResult` of device
-arrays instead:
+before it returns. If you want to feed the outputs straight into more GPU
+work, you can pass ``on_device=True`` to ``Solver.solve`` to skip that
+copy. Cubie returns a
+:class:`~cubie.batchsolving.solveresult.DeviceSolveResult` with device
+views of the outputs you requested—including ``state`` (only the saved
+states, or ``None`` if you did not save states), ``time`` (a 2-D
+``(time, run)`` view of the saved times, or ``None`` if you did not save
+time), ``observables``, ``state_summaries``, ``observable_summaries``,
+``iteration_counters``, and ``status_codes``:
 
 .. code-block:: python
 
@@ -242,10 +254,12 @@ arrays instead:
    result = solver.solve(
        parameters={"b": np.linspace(0.01, 0.05, 10000)},
        duration=100.0,
+       output_types=["state", "time"],
        on_device=True,
    )
    result.stream.synchronize()      # the outputs are ready after this
-   device_state = result.state      # GPU array, no host copy made
+   device_state = result.state      # GPU view of states, no host copy made
+   device_time = result.time        # GPU view of times, shape (time, run)
 
 A few points to keep in mind:
 
@@ -253,10 +267,11 @@ A few points to keep in mind:
   queue more work on ``result.stream`` straight away. To read the
   outputs on the host, synchronise that stream first and then copy them,
   for example with ``result.state.copy_to_host()``.
-- Cubie overwrites the arrays on the next ``solve()`` on the same solver.
+- Cubie overwrites these device arrays on the next ``solve()`` call on
+  the same solver, so copy any device array you want to keep.
 - Cubie skips the host-side work, so you get no time-domain or summary
   legends and no NaN masking of failed runs.
-- Your batch must fit on the GPU in one chunk, or cubie raises
-  ``ValueError``.
-- ``on_device=True`` is available only on ``Solver.solve``, not on
+- When you pass ``on_device=True``, cubie raises ``ValueError`` if it
+  cannot fit your batch on the GPU in one chunk.
+- You can use ``on_device=True`` only with ``Solver.solve``, not with
   ``solve_ivp``.
