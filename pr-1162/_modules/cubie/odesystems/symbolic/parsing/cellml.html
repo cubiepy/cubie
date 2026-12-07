@@ -468,13 +468,12 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Load a CellML 1.0 or 1.1 model into a :class:`SymbolicODE`.</span>
 
-<span class="sd">    Cubie parses the CellML file with its bundled copy of</span>
-<span class="sd">    ``cellmlmanip``, turns differential equations into states (keeping</span>
-<span class="sd">    the model's initial values), turns constant algebraic variables into</span>
-<span class="sd">    parameters, and evaluates expression-based algebraic variables as</span>
-<span class="sd">    intermediate values unless you list them in ``observables``. Cubie</span>
-<span class="sd">    converts CellML's ``component$variable`` names into</span>
-<span class="sd">    ``component_variable`` identifiers.</span>
+<span class="sd">    Cubie parses the CellML file, turns differential equations into</span>
+<span class="sd">    states (keeping the model's initial values), turns constant</span>
+<span class="sd">    algebraic variables into parameters, and evaluates expression-based</span>
+<span class="sd">    algebraic variables as intermediate values unless you list them in</span>
+<span class="sd">    ``observables``. Cubie converts CellML's ``component$variable``</span>
+<span class="sd">    names into ``component_variable`` identifiers.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

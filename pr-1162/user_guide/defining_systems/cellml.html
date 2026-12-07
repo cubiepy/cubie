@@ -298,9 +298,7 @@
 <h1>CellML Models<a class="headerlink" href="#cellml-models" title="Link to this heading"></a></h1>
 <p><a class="reference external" href="https://www.cellml.org/">CellML</a> is an XML format for describing
 mathematical models of biological systems. Cubie imports CellML 1.0 and
-1.1 files into <a class="reference internal" href="../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> objects using a
-bundled copy of <code class="docutils literal notranslate"><span class="pre">cellmlmanip</span></code>, so you don’t need to install any extra
-packages.</p>
+1.1 files directly into <a class="reference internal" href="../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> objects.</p>
 <section id="loading-a-cellml-model">
 <h2>Loading a CellML Model<a class="headerlink" href="#loading-a-cellml-model" title="Link to this heading"></a></h2>
 <p>Call <a class="reference internal" href="../../API_reference/odesystems/load_cellml_model.html#cubie.odesystems.load_cellml_model" title="cubie.odesystems.load_cellml_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_cellml_model()</span></code></a> with the path to your
@@ -320,39 +318,44 @@ For algebraic variables defined by expressions, cubie evaluates them
 internally as needed, and records their trajectories only when you list
 them in <code class="docutils literal notranslate"><span class="pre">observables</span></code>. Because CellML separates component and variable
 names with <code class="docutils literal notranslate"><span class="pre">$</span></code> (such as <code class="docutils literal notranslate"><span class="pre">sodium_current$i_Na</span></code>), cubie replaces <code class="docutils literal notranslate"><span class="pre">$</span></code>
-with <code class="docutils literal notranslate"><span class="pre">_</span></code> in the loaded system, so list the sanitised names in
+with <code class="docutils literal notranslate"><span class="pre">_</span></code> in the loaded system, so you pass the sanitised names in
 <code class="docutils literal notranslate"><span class="pre">observables</span></code>.</p>
 <p>You can also pass these optional arguments to
 <a class="reference internal" href="../../API_reference/odesystems/load_cellml_model.html#cubie.odesystems.load_cellml_model" title="cubie.odesystems.load_cellml_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_cellml_model()</span></code></a>:</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">precision</span></code></dt><dd><p>Choose <code class="docutils literal notranslate"><span class="pre">np.float32</span></code> (default) for single precision or <code class="docutils literal notranslate"><span class="pre">np.float64</span></code>
-for double precision.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">precision</span></code></dt><dd><p>By default, cubie compiles the system in single precision
+(<code class="docutils literal notranslate"><span class="pre">np.float32</span></code>). You can pass <code class="docutils literal notranslate"><span class="pre">np.float64</span></code> for double precision.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">name</span></code></dt><dd><p>Set a custom name for the system. If you leave this out, cubie uses
-the CellML filename without its extension.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">name</span></code></dt><dd><p>By default, cubie names the system after the CellML filename without
+its extension. You can pass <code class="docutils literal notranslate"><span class="pre">name</span></code> to give the system a custom
+name.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">fix_singularities</span></code> (default <code class="docutils literal notranslate"><span class="pre">True</span></code>)</dt><dd><p>By default, cubie rewrites removable Goldman–Hodgkin–Katz
 singularities of the form <code class="docutils literal notranslate"><span class="pre">U</span> <span class="pre">/</span> <span class="pre">(exp(U)</span> <span class="pre">-</span> <span class="pre">1)</span></code> before building the
 system. Without this rewrite, cubie can hit <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">/</span> <span class="pre">0</span></code> during an
 implicit solve and fail to converge, especially in single precision.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">voltage_variable</span></code></dt><dd><p>Name the membrane-voltage variable (using its CellML name, such as
-<code class="docutils literal notranslate"><span class="pre">&quot;membrane$V&quot;</span></code>) that cubie should use when rewriting singularities.
-If you omit it, cubie tries to detect the voltage state from the
-model’s names, and skips the rewrite with a warning if it can’t find
-one.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">voltage_variable</span></code></dt><dd><p>When rewriting singularities, cubie automatically detects the
+membrane-voltage state from the model’s names and skips the rewrite
+with a warning if none matches. If your model uses a different
+voltage name, you can pass its CellML name (such as
+<code class="docutils literal notranslate"><span class="pre">&quot;membrane$V&quot;</span></code>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">show_gui</span></code> (default <code class="docutils literal notranslate"><span class="pre">False</span></code>)</dt><dd><p>When you pass <code class="docutils literal notranslate"><span class="pre">show_gui=True</span></code>, cubie opens an interactive editor so
 you can inspect and adjust the model’s parameters and initial values
 before building the system. You need <code class="docutils literal notranslate"><span class="pre">qtpy</span></code> and a Qt binding
 installed to use the editor.</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">swept_parameters</span></code></dt><dd><p>If you plan to sweep specific parameters across a batch, you can pass
+their names here so cubie builds the system for those swept
+parameters up front rather than rebuilding on your first solve.</p>
+</dd>
 </dl>
 </section>
 <section id="limitations">
 <h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Cubie supports CellML 1.0 and 1.1 models; cubie may not parse every
+<li><p>Cubie supports CellML 1.0 and 1.1 models, and may not parse every
 CellML 2.0 feature.</p></li>
 <li><p>The first time you load a large CellML model (hundreds of states),
 cubie may take a few seconds to parse and differentiate it. After that,
