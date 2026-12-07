@@ -306,7 +306,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">util</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">package_source_hash</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.cache_root</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_cache_root</span>
@@ -314,7 +314,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.time_logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_timelogger</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_salted_hash</span><span class="p">(</span><span class="n">fn_hash</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_salted_hash</span><span class="p">(</span><span class="n">fn_hash</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Combine a system hash with the package source hash.</span>
 
 <span class="sd">    Cubie writes both hashes into the generated file header so cubie</span>
@@ -356,7 +356,9 @@
 
 <div class="viewcode-block" id="ODEFile.__init__">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic/odefile.html#cubie.odesystems.symbolic.odefile.ODEFile.__init__">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">system_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fn_hash</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">system_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fn_hash</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialise a disk cache file for one specialised system.</span>
 
 <span class="sd">        Parameters</span>
@@ -383,7 +385,7 @@
 
 <div class="viewcode-block" id="ODEFile._init_file">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic/odefile.html#cubie.odesystems.symbolic.odefile.ODEFile._init_file">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_init_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fn_hash</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_init_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fn_hash</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create or reset the generated file when its hash is stale.</span>
 
 <span class="sd">        Parameters</span>
@@ -407,7 +409,7 @@
 
 <div class="viewcode-block" id="ODEFile.cached_file_valid">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic/odefile.html#cubie.odesystems.symbolic.odefile.ODEFile.cached_file_valid">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">cached_file_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fn_hash</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cached_file_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fn_hash</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return whether the cache file exists with a matching hash.</span>
 
 <span class="sd">        Parameters</span>
