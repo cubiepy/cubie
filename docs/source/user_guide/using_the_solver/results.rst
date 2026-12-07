@@ -175,9 +175,12 @@ Result formats
 --------------
 
 Cubie returns each output in the ``SolveResult`` as a NumPy array, indexed
-by time (or summary window) first, then variable, then run. If you did not
-request an output in ``output_types``, cubie returns ``None`` for that
-attribute:
+by time (or summary window) first, then variable, then run. When you do
+not request an individual output—``state``, ``observables``, ``time``, or
+``iteration_counters``—cubie returns ``None`` for that attribute. When no
+time-domain or summary outputs are active, cubie returns an empty array
+for ``time_domain_array`` or ``summaries_array``, and cubie always returns
+``status_codes``:
 
 ``state`` and ``observables``
    The saved state trajectories and saved observable trajectories. Even
