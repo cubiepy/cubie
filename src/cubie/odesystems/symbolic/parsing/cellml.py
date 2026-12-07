@@ -1,36 +1,21 @@
-"""Load CellML models into CuBIE's symbolic ODE framework.
+"""Load CellML 1.0 and 1.1 models into cubie's symbolic ODE framework.
 
-Wraps the ``cellmlmanip`` library to parse CellML files and convert
-them into :class:`~cubie.odesystems.symbolic.symbolicODE.SymbolicODE`
-instances. Inspired by :mod:`chaste_codegen.model_with_conversions`
-(BSD 3-Clause); only the subset required for basic model loading is
-implemented.
+Wraps the vendored :mod:`cubie.vendored.cellmlmanip` package to parse
+CellML files and build :class:`~cubie.odesystems.SymbolicODE` instances.
 
 Published Functions
 -------------------
 :func:`load_cellml_model`
-    Parse a CellML file and return a fully initialised
-    :class:`~cubie.odesystems.symbolic.symbolicODE.SymbolicODE`.
-
-    >>> from cubie.odesystems.symbolic.parsing.cellml import (
-    ...     load_cellml_model,
-    ... )
-    >>> ode = load_cellml_model("cardiac_model.cellml")
-    >>> ode.num_states  # doctest: +SKIP
-    18
-
-Notes
------
-``cellmlmanip`` is vendored under
-:mod:`cubie.vendored.cellmlmanip`, so no external install is
-required.
+    Parse a CellML file and return a
+    :class:`~cubie.odesystems.SymbolicODE`.
 
 See Also
 --------
-:class:`~cubie.odesystems.symbolic.symbolicODE.SymbolicODE`
-    Object returned by :func:`load_cellml_model`.
-:func:`~cubie.odesystems.symbolic.symbolicODE.create_ODE_system`
-    String-based alternative for hand-written equations.
+:class:`~cubie.odesystems.SymbolicODE`
+    System class returned by :func:`load_cellml_model`.
+:func:`~cubie.odesystems.create_ODE_system`
+    Build a system from a Python function, equation strings or SymPy
+    expressions.
 """
 
 from cubie.vendored import cellmlmanip
@@ -74,11 +59,10 @@ default_timelogger.register_event(
 
 
 def _sanitize_symbol_name(name: str) -> str:
-    """Sanitize CellML symbol names for Python identifiers.
+    """Convert a CellML symbol name into a valid Python identifier.
 
-    CellML uses $ for namespacing and allows names starting with _
-    followed by numbers. We need to convert these to valid Python
-    identifiers.
+    Replace ``$`` and ``.`` separators with ``_`` and prefix names that
+    would start with a digit or an underscore followed by a digit.
     """
     # Replace $ with _
     name = name.replace('$', '_')
@@ -104,10 +88,10 @@ def _sanitize_symbol_name(name: str) -> str:
 def _find_membrane_voltage(model) -> Optional[sp.Symbol]:
     """Return the state variable identified as membrane voltage.
 
-    Matches the first membrane-component state whose lowercased name
-    ends with ``$v`` or contains ``$voltage`` (e.g. ``membrane$V``), so
-    that other membrane states such as ``membrane$reversal_potential``
-    are not misidentified.
+    Match the first membrane-component state whose lowercased name ends
+    with ``$v`` or contains ``$voltage`` (such as ``membrane$V``), so
+    other membrane states such as ``membrane$reversal_potential`` are
+    not matched.
 
     Parameters
     ----------
@@ -132,30 +116,25 @@ def _find_membrane_voltage(model) -> Optional[sp.Symbol]:
 def _remove_fixable_singularities(model, voltage_variable) -> None:
     """Rewrite removable GHK singularities in a CellML model in place.
 
-    Goldman-Hodgkin-Katz current terms of the form ``U / (exp(U) - 1)``
-    evaluate to ``0 / 0`` at ``U == 0`` and produce non-finite
-    gradients that break float32 Newton-Krylov solves. ``cellmlmanip``
-    replaces them with a piecewise bridge across the singular point,
-    given the membrane voltage variable.
-
-    When ``voltage_variable`` is ``None`` the voltage state is
-    auto-detected by name: on success the detected name is logged at
-    INFO level; when no membrane voltage can be found a
-    :class:`UserWarning` is issued and the rewrite is skipped so that
-    non-cardiac models still load.
+    Replace Goldman-Hodgkin-Katz terms of the form ``U / (exp(U) - 1)``
+    with ``cellmlmanip``'s piecewise bridge across ``U == 0`` so single-
+    precision implicit solves avoid ``0 / 0`` errors. When
+    ``voltage_variable`` is ``None``, detect the membrane-voltage state
+    from its name, log it at ``INFO`` level, or emit a
+    :class:`UserWarning` and skip the rewrite if none matches.
 
     Parameters
     ----------
     model
         A ``cellmlmanip`` model instance, mutated in place.
     voltage_variable
-        Name of the membrane voltage variable, or ``None`` to
-        auto-detect it.
+        CellML name of the membrane-voltage variable, or ``None`` to
+        detect it automatically.
 
     Raises
     ------
     ValueError
-        When an explicitly named variable is not found in the model.
+        If an explicit ``voltage_variable`` is not found in ``model``.
     """
     if voltage_variable is None:
         voltage = _find_membrane_voltage(model)
@@ -193,93 +172,76 @@ def load_cellml_model(
     show_gui: bool = False,
     swept_parameters: Optional[Iterable[str]] = None,
 ):
-    """Load a CellML model and return an initialized SymbolicODE system.
+    """Load a CellML 1.0 or 1.1 model into a :class:`SymbolicODE`.
 
-    This function uses the cellmlmanip library to parse CellML files
-    and converts them into a ready-to-use SymbolicODE system with all
-    differential equations and algebraic constraints properly configured.
+    Cubie parses the CellML file, turns differential equations into
+    states (keeping the model's initial values), turns constant
+    algebraic variables into parameters, and evaluates expression-based
+    algebraic variables as intermediate values unless you list them in
+    ``observables``. Cubie converts CellML's ``component$variable``
+    names into ``component_variable`` identifiers.
 
     Parameters
     ----------
-    path : str
-        Filesystem path to the CellML source file. Must have .cellml
-        extension and be a valid CellML 1.0 or 1.1 model file.
-    precision : numpy dtype, optional
-        Target floating-point precision for compiled kernels.
-        Default is np.float32.
-    name : str, optional
-        Identifier for the generated system. If None, uses the
-        filename without extension.
-    observables : list of str, optional
-        List of symbol names to assign as observables. Otherwise,
-        these symbols become anonymous auxiliaries.
-    fix_singularities : bool, optional
-        If True, rewrite removable Goldman-Hodgkin-Katz singularities
-        (``U / (exp(U) - 1)``) with cellmlmanip's piecewise
-        replacement before parsing. Default is True.
-    voltage_variable : str, optional
-        Name of the membrane voltage variable used by the singularity
-        rewrite. If None while ``fix_singularities`` is True, the
-        voltage state is auto-detected by name; when none is found a
-        UserWarning is issued and the rewrite is skipped. Ignored when
-        ``fix_singularities`` is False.
-    show_gui : bool, optional
-        If True, launch the parameter and initial-value editor GUI
-        before parsing. Default is False.
-    swept_parameters : iterable of str, optional
-        Names of the parameters that vary between the runs of a batch.
-        Every other parameter is compiled in at its default value, and
-        when you leave this out every parameter is compiled in. A solve
-        sets the swept parameters to match its inputs, so giving them
-        here saves specialising the system again at the first solve,
-        which can take 10-100 ms.
+    path
+        Path to a ``.cellml`` file as a string.
+    precision
+        Floating-point precision for compiled kernels: ``np.float32``
+        (default) or ``np.float64``.
+    name
+        Name for the system. If you omit it, cubie uses the filename
+        without its ``.cellml`` extension.
+    observables
+        Sanitised variable names (``component_variable``) whose
+        trajectories you want to record.
+    fix_singularities
+        When ``True`` (default), rewrite removable Goldman-Hodgkin-Katz
+        singularities of the form ``U / (exp(U) - 1)`` before building
+        the system so implicit solves avoid ``0 / 0`` errors.
+    voltage_variable
+        CellML name (for example ``"membrane$V"``) of the
+        membrane-voltage variable used when rewriting singularities. If
+        you omit it while ``fix_singularities`` is ``True``, cubie
+        detects the voltage state from the model's names and skips the
+        rewrite with a warning if none matches. Ignored when
+        ``fix_singularities`` is ``False``.
+    show_gui
+        When ``True``, open an interactive editor so you can inspect and
+        adjust parameter values and initial states before building the
+        system. You need ``qtpy`` and a Qt binding installed to use the
+        editor. Default is ``False``.
+    swept_parameters
+        Names of the parameters that vary across the runs of a batch.
+        Cubie compiles every other parameter into the GPU code at its
+        default value, or compiles all parameters in when you omit this.
+        Passing your swept parameters here avoids re-specialising the
+        system on the first solve.
 
     Returns
     -------
     SymbolicODE
-        Initialized ODE system ready for use with solve_ivp.
-        State variables are configured with initial values from the
-        CellML model; every named numeric quantity is a parameter.
+        Parsed ODE system ready to pass to :func:`~cubie.solve_ivp` or
+        :class:`~cubie.Solver`.
 
     Raises
     ------
-    ImportError
-        If cellmlmanip is not installed. Install with:
-        pip install cellmlmanip
     TypeError
-        If path is not a string.
+        If ``path`` is not a string.
     FileNotFoundError
-        If the specified CellML file does not exist.
+        If the CellML file does not exist.
     ValueError
-        If the file does not have .cellml extension, or if an explicit
-        ``voltage_variable`` cannot be resolved for singularity removal.
+        If ``path`` does not end with ``.cellml``, if the model uses
+        more than one independent variable in derivatives, or if you
+        pass a ``voltage_variable`` that is not in the model.
 
     Examples
     --------
-    Load a CellML model and run a simulation:
+    Load a CellML model and integrate it with its default initial
+    states and parameters:
 
     >>> from cubie import load_cellml_model, solve_ivp
-    >>> import numpy as np
-    >>>
-    >>> # Load the model
-    >>> ode_system = load_cellml_model("beeler_reuter_model_1977.cellml")
-    >>>
-    >>> # Set up simulation
-    >>> t_span = (0.0, 100.0)
-    >>> initial_states = np.ones(ode_system.num_states, dtype=np.float32)
-    >>>
-    >>> # Run simulation
-    >>> result = solve_ivp(ode_system, t_span, initial_states)
-
-    Notes
-    -----
-    - Differential equations become state equations in the ODE system
-    - Algebraic equations become observables or anonymous auxiliaries
-    - State variables are converted from sympy.Dummy to sympy.Symbol
-    - Initial values from CellML are preserved in the ODE system
-    - Supports CellML 1.0 and 1.1 formats
-    - CellML models from Physiome repository are compatible
-    - The cellmlmanip library handles the complex CellML XML parsing
+    >>> system = load_cellml_model("beeler_reuter_model_1977.cellml")
+    >>> result = solve_ivp(system, duration=100.0)
     """
     # Validate input type
     if not isinstance(path, str):

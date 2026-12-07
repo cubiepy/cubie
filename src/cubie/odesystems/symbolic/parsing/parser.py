@@ -1,7 +1,10 @@
-"""Parse ODE and DAE definitions into engine IR equations.
+"""Parse ODE and DAE definitions into a :class:`ParsedSystem`.
 
-String, SymPy, and callable inputs produce :class:`ParsedEquations`.
-DAEs pass through structural simplification before assembly.
+Accept equation strings, SymPy equations, pre-converted engine IR pairs
+and Python callables, normalise them into engine IR, and return a
+:class:`~.parsed_system.ParsedSystem`. Calling
+:meth:`~ParsedSystem.assemble` runs structural simplification and builds
+:class:`~.parse_primitives.ParsedEquations`.
 """
 
 from typing import (
@@ -30,28 +33,27 @@ from cubie.odesystems.symbolic.parsing.normalise import normalise_input
 from cubie.odesystems.symbolic.parsing.parsed_system import ParsedSystem
 
 def _detect_input_type(dxdt: Union[str, Iterable, Callable]) -> str:
-    """Detect whether dxdt contains strings, SymPy expressions, or a callable.
+    """Detect whether ``dxdt`` is strings, SymPy/IR or a callable.
 
-    Determines input format by inspecting the type of dxdt itself and,
-    for iterables, examining the first element to categorize as either
-    string-based or SymPy-based input.
+    Inspect ``dxdt`` and, for an iterable, its first element to classify
+    the input as ``"string"``, ``"sympy"`` or ``"function"``.
 
     Parameters
     ----------
     dxdt
-        System equations as string, iterable, or callable.
+        System equations as a string, iterable or callable.
 
     Returns
     -------
     str
-        Either 'string', 'sympy', or 'function' indicating input format.
+        ``"string"``, ``"sympy"`` or ``"function"``.
 
     Raises
     ------
     TypeError
-        If input type cannot be determined or is invalid.
+        If the input type is invalid or cannot be classified.
     ValueError
-        If empty iterable is provided.
+        If ``dxdt`` is an empty iterable.
     """
     if dxdt is None:
         raise TypeError("dxdt cannot be None")
@@ -134,7 +136,7 @@ def _units_by_name(
     units: Optional[Union[Dict[str, str], Iterable[str]]],
     label: str,
 ) -> Optional[Dict[str, str]]:
-    """Return ``units`` keyed by name; a list follows ``names``."""
+    """Return ``units`` keyed by name, zipping lists with ``names``."""
     if units is None:
         return None
     if isinstance(units, dict):
@@ -173,50 +175,57 @@ def parse_system(
     irreducible: Optional[Iterable[str]] = None,
     simplify_options: Optional[Dict[str, Any]] = None,
 ):
-    """Parse user equations and symbol metadata into a parsed system.
+    """Parse equations and variable metadata into a ``ParsedSystem``.
 
     Parameters
     ----------
     dxdt
-        System equations as a newline-delimited string, an iterable
-        of strings, SymPy equations, or a callable. In addition to
-        explicit forms, implicit equations (``0 = g(...)``),
-        higher-order/nested derivatives, derivative terms inside
-        expressions, and algebraic unknowns are accepted (symbolic
-        input only); such systems route through structural
-        simplification automatically.
+        System equations as a newline-delimited string, an iterable of
+        strings, SymPy equations, pre-converted engine IR pairs or a
+        Python callable. For symbolic input, cubie also accepts
+        implicit equations (``0 = g(...)``), higher-order or nested
+        derivatives, derivative terms inside expressions and algebraic
+        unknowns, and simplifies them structurally during assembly.
     states
-        All unknowns of the system (differential or algebraic) as
-        names or a mapping to initial values.
+        Unknowns of the system (differential or algebraic) as names or
+        a mapping to initial values.
     observables
-        Observable variable names whose trajectories should be saved.
+        Observable variable names whose trajectories you want to record.
     parameters
-        Parameter names or mapping to default values.
+        Parameter names or a mapping to default values.
     drivers
-        Names of the drivers you supply at solve time, as a list, or as a
-        dict whose keys are the names. ``parse_system`` reads only the
-        keys.
+        Driver names that you supply at solve time, as a list or a dict
+        whose keys are the names (cubie ignores any dict values).
     user_functions
-        Mapping of callable names used in equations to their implementations.
+        Mapping of callable names used in equations to their
+        implementations.
     user_function_derivatives
-        Mapping of callable names to derivative helper functions. A
-        value may also be a list of helpers evaluating the first,
-        second, ... derivatives.
+        Mapping of callable names to derivative helper functions. Pass
+        one callable for the first derivative, or a list of callables
+        for the first, second, ... derivatives.
     strict
-        When ``False``, infer missing symbol declarations from equation usage.
+        When ``False`` (default), infer undeclared right-hand-side
+        symbols as parameters (with default ``0.0``). When ``True``,
+        require every symbol to be declared.
     state_units
-        Optional units for states. Defaults to "dimensionless".
+        Optional unit strings for states (defaults to
+        ``"dimensionless"``).
     parameter_units
-        Optional units for parameters. Defaults to "dimensionless".
+        Optional unit strings for parameters (defaults to
+        ``"dimensionless"``).
     observable_units
-        Optional units for observables. Defaults to "dimensionless".
+        Optional unit strings for observables (defaults to
+        ``"dimensionless"``).
     driver_units
-        Optional units for drivers. Defaults to "dimensionless".
+        Optional unit strings for drivers (defaults to
+        ``"dimensionless"``).
     state_priority
-        Per-unknown state-selection priorities (higher values are
-        preferred as solver states).
+        Per-unknown state-selection priorities; cubie prefers unknowns
+        with higher priorities as solver states during DAE
+        simplification.
     irreducible
-        Unknowns that must not be eliminated.
+        Unknowns that cubie must not eliminate during structural
+        simplification.
     simplify_options
         Extra keyword arguments forwarded to
         :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.
@@ -224,14 +233,9 @@ def parse_system(
     Returns
     -------
     ParsedSystem
-        The parsed system with every parameter left as a symbol.
-        :meth:`ParsedSystem.specialise` builds the equations for a
-        choice of swept parameters.
-
-    Notes
-    -----
-    With ``strict=False``, undeclared variables inferred from usage
-    are added automatically as parameters.
+        Parsed system with every parameter left as a symbol. Call
+        :meth:`ParsedSystem.specialise` or :meth:`ParsedSystem.assemble`
+        to fold fixed parameters and build the specialised equations.
     """
     input_type = _detect_input_type(dxdt)
     state_units = _units_by_name(states, state_units, "state")

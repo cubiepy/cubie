@@ -105,10 +105,10 @@ class ParsedSystem:
     def definition_hash(self) -> str:
         """Return a hash of the equations and variable names.
 
-        We hash the equations with every parameter left as a symbol and
-        leave out which parameters are swept and their values, so we
-        can name an unnamed system the same way whichever parameters
-        it sweeps.
+        Hash the equations with every parameter left as a symbol and
+        omit which parameters are swept and their values, so cubie gives
+        an unnamed system the same default name regardless of which
+        parameters you sweep.
         """
         return hash_system_definition(
             self.normalised.equations,
@@ -122,7 +122,7 @@ class ParsedSystem:
 
     @property
     def declared_parameters(self) -> ValuedSet:
-        """Every parameter with its default and unit, in sorted order."""
+        """Return declared parameters sorted by name."""
         units = self.parameter_units or {}
         return VariableSet.of(
             Parameter, dict(sorted(self.parameters.items())), units
@@ -133,31 +133,32 @@ class ParsedSystem:
         swept: Iterable[str] = (),
         values: Optional[Dict[str, float]] = None,
     ) -> SpecialisedSystem:
-        """Assemble the system with ``swept`` as the array's rows.
+        """Assemble the system for the chosen swept parameters.
 
         Parameters
         ----------
         swept
             Names of the parameters to read from the parameters array,
             in any order. Pass parameter arrays with one row per swept
-            parameter, in the system's parameter order. ``specialise``
-            substitutes every other parameter as a number.
+            parameter, ordered to match the system's parameter order.
+            Cubie substitutes every other parameter as a numeric
+            literal.
         values
-            Values for some of the other parameters. The rest take
-            their parsed defaults.
+            Override values for a subset of the fixed parameters. For
+            any fixed parameter you omit, cubie uses its parsed default.
 
         Returns
         -------
         SpecialisedSystem
-            The layout, equations, callables, source hash and mass
-            matrix.
+            Layout, equations, callables, source hash and mass matrix.
 
         Raises
         ------
         KeyError
-            If a name is not a parameter.
+            If a name in ``swept`` or ``values`` is not a declared
+            parameter.
         ValueError
-            If a swept name repeats or also has a value.
+            If a swept name repeats or also appears in ``values``.
         """
 
         return self.assemble(

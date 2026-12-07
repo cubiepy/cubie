@@ -1,32 +1,31 @@
 """Normalise user equation input into structural IR equations.
 
-The single symbolic front end: string and SymPy input converge on
-one representation — a list of ``(lhs, rhs)`` pairs of engine IR
-expressions, with derivatives replaced by
+Single symbolic front end for string, SymPy and pre-converted IR input.
+Cubie normalises every input into a list of ``(lhs, rhs)`` engine-IR
+pairs using
 :class:`~cubie.odesystems.symbolic.structural.symbolics.DerivativeRegistry`
-symbols (``x_t``, ``x_tt``, ... clear of every name in the input) —
-plus the resolved declarations.
+symbols (``x_t``, ``x_tt``, ... reserved clear of every name in the
+input), together with the resolved variable declarations.
 
-SymPy is the parsing layer only: strings parse through
-``sympy.parse_expr`` and SymPy input is accepted directly, but every
-expression converts to engine IR here, at the parse boundary, before
-any downstream pass runs. Pre-converted IR ``(lhs, rhs)`` pairs (the
-CellML loader's output) pass through without touching SymPy.
+Cubie uses SymPy only at the parse boundary: strings are parsed with
+``sympy.parse_expr`` and SymPy equations are accepted directly, then
+converted to engine IR before any downstream pass runs. Pre-converted
+IR ``(lhs, rhs)`` pairs (such as CellML output) pass through without
+invoking SymPy.
 
-Left-hand sides are state-aware: ``dX`` names the derivative of
-``X`` only when ``X`` is a declared unknown (otherwise ``dX`` is an
-auxiliary, or an inferred state when no states were declared). A
-bare, unassigned ``dX`` token anywhere else — inside an expression
-left-hand side (``c*dx = f(...)``, an implicit equation) or on a
-right-hand side — binds to the derivative of unknown ``X``.
-Derivatives inside expressions may also use the explicit
-``d(x, t)`` call (strings) or :class:`sympy.Derivative` (SymPy
-input).
+Left-hand sides are state-aware: cubie treats ``dX`` on the left-hand
+side as the derivative of ``X`` only when ``X`` is a declared unknown
+(or when no states are declared in non-strict mode, in which case cubie
+infers ``X`` as a state). Cubie binds any unassigned ``dX`` token inside
+an expression left-hand side (such as ``c*dx = f(...)``) or on a
+right-hand side to the derivative of unknown ``X``. You can also write
+explicit derivatives inside expressions using ``d(x, t)`` (strings) or
+:class:`sympy.Derivative` (SymPy input).
 
 Published Functions
 -------------------
 :func:`normalise_input`
-    Parse string, SymPy, or IR equations into a
+    Parse string, SymPy or IR equations into a
     :class:`NormalisedSystem`.
 """
 
@@ -161,35 +160,36 @@ def _derivative_print_names(
     ],
     rename: Dict[str, str],
 ) -> Dict[str, str]:
-    """Map each function, and each helper, to its next derivative's name.
+    """Map each user function and helper to its next derivative's name.
 
-    The generated module looks every helper up by its ``__name__``, so
-    two different callables with one name would silently replace each
-    other. We reject that, a helper named like a user function, and a
-    helper given two different next derivatives.
+    Generated modules resolve every helper by its ``__name__``, so
+    reject two distinct helpers sharing a name, a helper sharing a user
+    function's name, or a helper mapped to two different next
+    derivatives.
 
     Parameters
     ----------
     user_functions
-        User functions by name; ``None`` accepts every entry of
-        ``user_function_derivatives``.
+        User functions keyed by name; pass ``None`` to accept every
+        entry in ``user_function_derivatives``.
     user_function_derivatives
-        User-function name to its helper or list of helpers.
+        User-function name mapped to one helper or a sequence of
+        helpers.
     rename
-        Maps each original user-function name to the name it is
-        called by.
+        Mapping from each original user-function name to its renamed
+        call name.
 
     Returns
     -------
     dict
-        Maps the name of each user function, and of each helper, to the
-        name of the helper for its next derivative. Functions without a
-        helper are left out and differentiate to ``d_<name>``.
+        Mapping from each user function or helper name to the name of
+        the helper for its next derivative. Functions without a helper
+        are omitted so cubie emits ``d_<name>`` placeholders for them.
 
     Raises
     ------
     ValueError
-        Helper names clash as described above.
+        If helper names clash or conflict as described above.
     """
 
     function_names = set(user_functions or ()) | set(rename.values())
@@ -230,11 +230,11 @@ def _replace_derivative_calls(
 ) -> sp.Expr:
     """Replace ``d(x, t)`` calls with registry derivative symbols.
 
-    Nested calls resolve innermost-first, producing higher-order
-    derivative symbols. Raises when the differentiated quantity is
-    not an unknown symbol. The registry works in IR symbols; the
-    replacement embeds a same-named SymPy symbol, which converts back
-    to the identical interned IR node at the conversion step.
+    Resolve nested calls innermost-first to produce higher-order
+    derivative symbols, and raise ``ValueError`` when the differentiated
+    quantity is not an unknown symbol. Embed a same-named SymPy symbol
+    for each registry IR symbol so IR conversion recovers the identical
+    interned node.
     """
 
     def repl(call: sp.Expr) -> sp.Expr:
@@ -361,7 +361,7 @@ def _infer_parameters(
 ) -> List[str]:
     """Collect undeclared free symbols as parameter names.
 
-    Iterates atoms in structural sort-key order so the inferred
+    Iterate atoms in structural sort-key order so the inferred
     parameter order is deterministic across processes.
     """
 
@@ -645,14 +645,12 @@ def _parse_sympy_equations(
 ):
     """Normalise SymPy or IR equation input into ``(lhs, rhs)`` pairs.
 
-    Returns ``(equations, funcs, new_params, aux_names,
-    inferred_states, rename)``. SymPy sides convert to engine IR
-    after derivative replacement and user-function resolution;
-    ``(lhs, rhs)`` pairs whose sides are already IR expressions pass
-    through without touching SymPy. User-function calls appearing as
-    :class:`~sympy.core.function.AppliedUndef` nodes are resolved
-    against ``user_functions``: non-device callables are inlined and
-    device callables are kept as symbolic calls.
+    Return ``(equations, funcs, new_params, aux_names, inferred_states,
+    rename)``. Convert SymPy sides to engine IR after replacing
+    derivatives and resolving user functions, and keep pre-converted IR
+    pairs untouched. Resolve :class:`~sympy.core.function.AppliedUndef`
+    calls against ``user_functions``, inlining non-device callables and
+    keeping device callables as symbolic calls.
     """
 
     if isinstance(dxdt, (list, tuple)):
@@ -793,10 +791,10 @@ def _parse_sympy_equations(
 
 
 def _input_names(dxdt) -> Set[str]:
-    """Every name the equation input ``dxdt`` spells.
+    """Return every identifier or symbol name appearing in ``dxdt``.
 
-    Names of string sides are read as identifiers, of SymPy sides as
-    free symbols, and of IR sides as free symbols.
+    Collect identifier tokens from string sides and free-symbol names
+    from SymPy and engine-IR sides.
     """
 
     if isinstance(dxdt, str):
@@ -855,8 +853,8 @@ def normalise_input(
     strict
         Reject undeclared symbols instead of inferring them.
     state_names
-        Names of the declared states; controls derivative-name
-        binding on right-hand sides and ``dX`` state inference.
+        Declared state names used to govern derivative-name binding on
+        right-hand sides and ``dX`` state inference.
     """
 
     state_names = set(state_names)

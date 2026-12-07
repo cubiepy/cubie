@@ -20,7 +20,8 @@ In :mod:`cubie.odesystems.symbolic`, cubie parses symbolic ODE and DAE
 definitions, specialises swept and fixed parameters, caches generated
 CUDA factory source on disk, and builds compiled device functions. You
 normally construct a system through
-:func:`~cubie.odesystems.create_ODE_system` or ``load_cellml_model``
+:func:`~cubie.odesystems.create_ODE_system` or
+:func:`~cubie.odesystems.load_cellml_model`
 (see :doc:`/user_guide/defining_systems/index`), and cubie returns a
 :class:`~cubie.odesystems.SymbolicODE`.
 
@@ -36,6 +37,9 @@ System construction and specialisation
    * - :doc:`create_ODE_system <create_ode_system>`
      - Build a :class:`~cubie.odesystems.SymbolicODE` from a Python
        function, equation strings or SymPy expressions.
+   * - :doc:`load_cellml_model <load_cellml_model>`
+     - Load a CellML 1.0 or 1.1 model into a
+       :class:`~cubie.odesystems.SymbolicODE`.
    * - :doc:`SymbolicODE <symbolic_ode>`
      - Cubie's symbolic ODE and DAE system class (built on
        :class:`~cubie.odesystems.BaseODE`).
