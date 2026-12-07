@@ -229,24 +229,32 @@ def run_reference_loop(
 
     end_time = precision(warmup + t0 + duration)
     output_start = precision(precision(warmup) + precision(t0))
-    slack = precision(np.finfo(precision).eps)
+    slack = precision(0.6 * np.finfo(precision).eps)
 
     def reach(time):
         """Return ``time`` moved one unit of roundoff later."""
         return precision(time + precision(abs(time) * slack))
 
-    def event_time(index, interval):
+    def event_time(index, interval, is_last):
         """Return the time ``index`` intervals after the output start."""
         scheduled = precision(
             output_start + precision(precision(index) * interval)
         )
-        return end_time if reach(scheduled) >= end_time else scheduled
+        if is_last and reach(scheduled) >= end_time:
+            return end_time
+        return min(scheduled, end_time)
 
     def save_time_at(index):
-        return event_time(index, save_every)
+        return event_time(index, save_every, index >= max_save_samples - 1)
 
     def sample_time_at(index):
-        return event_time(index, sample_summaries_every)
+        # Sample ``index`` is the last when it is the count-th taken.
+        taken_before = index - first_sample
+        return event_time(
+            index,
+            sample_summaries_every,
+            taken_before >= max_summary_samples - 1,
+        )
 
     if warmup > np.float64(0.0):
         first_sample = 0

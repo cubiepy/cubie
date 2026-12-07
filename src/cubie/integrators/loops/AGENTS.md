@@ -57,10 +57,11 @@ as scratch space before the first step overwrites them.
 `loop_fn` places every scheduled event a whole number of intervals after the
 output start, `t0 + settling_time`. It keeps the interval count of each schedule
 as a float (`save_intervals`, `sample_intervals`) and computes each event time
-with `event_time` as `output_start + intervals * interval` in the run precision.
-`event_time` returns `t_end` for an event within one unit of roundoff of `t_end`
-or beyond it. `SingleIntegratorRun.regular_event_count` counts the events of a
-schedule, and `loop_fn` stops the schedule at that count.
+with `event_time` as `output_start + intervals * interval` in the run precision,
+capped at `t_end`. For the last event of a schedule, `event_time` also returns
+`t_end` from the representable time just before it.
+`SingleIntegratorRun.regular_event_count` counts the events of a schedule, and
+`loop_fn` stops the schedule at that count.
 
 Before stepping, `loop_fn` resets the summary buffers via `save_summaries_fn`
 when `summarise` is true. When `settling_time == 0.0`, it writes the first
@@ -70,11 +71,12 @@ row and the first summary sample at the output start.
 
 During stepping, `loop_fn` tracks a `next_*` event time for each enabled output
 stream and clamps each step so it does not overshoot the next due event. An
-event is due when an unclamped step would end at its time, later, or within one
-unit of roundoff before it (`due_slack`, the run precision's epsilon), so
-`loop_fn` takes no extra step of one ulp to reach an event. On a clamped step,
-`loop_fn` lands on the earliest due event and fires only the events within
-roundoff of that time. On an unclamped step, it fires every due event.
+event is due when an unclamped step would end at its time, later, or on the
+representable time just before it, so `loop_fn` takes no extra step of one ulp
+to reach an event. `due_slack` is the fraction of a time that `loop_fn` adds to
+reach the next representable time. On a clamped step, `loop_fn` lands on the
+earliest due event and fires only the events at that time or the next
+representable one. On an unclamped step, it fires every due event.
 - `save_every`: when a step reaches `next_save`, `loop_fn` calls `save_state_fn`
   to write state, observables, and per-save counters to the next row, then sets
   `next_save` to the next row's time. It stamps the row with the later of the

@@ -19,6 +19,7 @@ from tests._utils import (
     SETTLED_OUTPUTS_LAST,
     SETTLED_STATE_LAST,
     TWO_CADENCES_LARGE_T0,
+    ULP_SPACED_SAVES,
     LARGE_T0_SMALL_STEPS_F32,
     LARGE_T0_SMALL_STEPS_F64,
     TINY_DT_ADAPTIVE_CN,
@@ -505,6 +506,23 @@ def test_saves_and_samples_keep_their_own_grids(
         rtol=tolerance.rel_loose,
         atol=tolerance.abs_loose,
     )
+
+
+@pytest.mark.parametrize(
+    "solver_settings_override",
+    [ULP_SPACED_SAVES],
+    indirect=True,
+)
+def test_saves_one_ulp_apart_stay_distinct(
+    device_loop_outputs, precision, solver_settings
+):
+    """Saves spaced by one ulp of time each land on their own time."""
+    t0 = float(solver_settings["t0"])
+    save_every = float(solver_settings["save_every"])
+    saved_times = device_loop_outputs.state[:, -1]
+    expected = (t0 + np.arange(5) * save_every).astype(precision)
+    assert device_loop_outputs.status == 0
+    np.testing.assert_array_equal(saved_times, expected)
 
 
 def test_finish_check_no_float32_stagnation():

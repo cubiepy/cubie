@@ -459,9 +459,10 @@ class IVPLoop(CUDAFactory):
         typed_one = precision(1.0)
         save_every = config.save_every
         sample_summaries_every = config.sample_summaries_every
-        # A step that ends within one unit of roundoff before an event
-        # counts as reaching it.
-        due_slack = precision(np_finfo(config.precision).eps)
+        # A step that ends on the representable time just before an
+        # event counts as reaching it. Adding this fraction of a time
+        # rounds to the next representable time anywhere in a binade.
+        due_slack = precision(0.6 * np_finfo(config.precision).eps)
         samples_per_summary = int32(config.samples_per_summary)
 
         # Boolean control-flow constants
@@ -494,7 +495,7 @@ class IVPLoop(CUDAFactory):
             **self.jit_kwargs,
         )
         def event_time(
-            output_start, intervals, interval, end_time
+            output_start, intervals, interval, end_time, is_last
         ):  # pragma: no cover - CUDA fns not marked in coverage
             """Return the time of a scheduled event.
 
@@ -509,17 +510,22 @@ class IVPLoop(CUDAFactory):
                 Spacing between events.
             end_time
                 End time of the run.
+            is_last
+                Whether the event is the last one of its schedule.
 
             Returns
             -------
             float
-                ``output_start + intervals * interval``, or ``end_time``
-                when that time is within one unit of roundoff of it or
-                beyond it.
+                ``output_start + intervals * interval``, capped at
+                ``end_time``. The last event of a schedule also returns
+                ``end_time`` from the representable time just before it.
             """
             scheduled = output_start + intervals * interval
             reach = scheduled + abs(scheduled) * due_slack
-            return cuda.selp(reach >= end_time, end_time, scheduled)
+            at_end_time = is_last & bool_(reach >= end_time)
+            return cuda.selp(
+                at_end_time, end_time, fmin(scheduled, end_time)
+            )
 
         # no cover: end
 
@@ -739,7 +745,11 @@ class IVPLoop(CUDAFactory):
                 if save_regularly:
                     save_intervals = typed_one
                     next_save = event_time(
-                        output_start, save_intervals, save_every, t_end
+                        output_start,
+                        save_intervals,
+                        save_every,
+                        t_end,
+                        bool_(save_count <= int32(2)),
                     )
                     if fixed_mode:
                         next_save64 = float64(next_save)
@@ -750,6 +760,7 @@ class IVPLoop(CUDAFactory):
                         sample_intervals,
                         sample_summaries_every,
                         t_end,
+                        bool_(summary_count <= int32(1)),
                     )
                     if fixed_mode:
                         next_summary64 = float64(next_update_summary)
@@ -1124,6 +1135,7 @@ class IVPLoop(CUDAFactory):
                                 save_intervals,
                                 save_every,
                                 t_end,
+                                bool_(save_idx + int32(2) >= save_count),
                             )
                             # and refresh its f64 copy in fixed mode.
                             if fixed_mode:
@@ -1163,6 +1175,9 @@ class IVPLoop(CUDAFactory):
                                 sample_intervals,
                                 sample_summaries_every,
                                 t_end,
+                                bool_(
+                                    update_idx + int32(2) >= summary_count
+                                ),
                             )
                             if fixed_mode:
                                 next_summary64 = float64(

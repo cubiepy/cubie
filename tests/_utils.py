@@ -2841,6 +2841,18 @@ TWO_CADENCES_LARGE_T0 = {
     "output_types": ["state", "time", "mean"],
 }
 
+# Saves one float32 ulp apart, each on a representable time.
+ULP_SPACED_SAVES = {
+    "precision": np.float32,
+    "algorithm": "euler",
+    "step_controller": "fixed",
+    "dt": 1.0,
+    "t0": 1048576.0,
+    "duration": 0.5,
+    "save_every": 0.125,
+    "output_types": ["state", "time"],
+}
+
 # Sample schedule ends two steps short of t_end.
 MIXED_OUTPUTS_LAST_SHORT_SCHEDULE = {
     **MIXED_OUTPUTS_LAST,
