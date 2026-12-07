@@ -478,7 +478,7 @@ class SolveResult:
 
     @property
     def state(self) -> Optional[NDArray]:
-        """Saved state trajectories, or ``None`` when not saved."""
+        """Return the saved state trajectories, or ``None``."""
         if self._active_outputs.state:
             return self._state_less_time
         return None
@@ -524,12 +524,14 @@ class SolveResult:
 
     @property
     def time_domain_array(self) -> NDArray:
-        """Combined time-domain outputs: states, time, then observables.
+        """Return the saved states, times and observables in one array.
 
-        :attr:`time_domain_legend` names each column. Time appears only
-        when it is saved. A single active source is returned as a view
-        of the owned buffer, with no copy. Two active sources
-        concatenate into RAM on first access.
+        Cubie places the columns in that order, includes the time column
+        only when you save time, and labels each column in
+        :attr:`time_domain_legend`. When the result holds only one of the
+        state buffer and the observables, cubie returns a view of it
+        without copying. Otherwise cubie concatenates them into RAM on
+        first access.
         """
         if self._time_domain_cache is None:
             self._time_domain_cache = self._combine_active(
@@ -1003,7 +1005,7 @@ class DeviceSolveResult:
 
     @property
     def state(self) -> Optional[DeviceNDArrayBase]:
-        """Device view of the saved states, or ``None`` when not saved."""
+        """Return a device view of the saved states, or ``None``."""
         if not self._active_outputs.state:
             return None
         if not self._save_time:
@@ -1016,13 +1018,13 @@ class DeviceSolveResult:
 
     @property
     def time(self) -> Optional[DeviceNDArrayBase]:
-        """Device view of the saved times, or ``None`` when not saved.
+        """Return a device view of the saved times, or ``None``.
 
         Returns
         -------
         DeviceNDArrayBase or None
-            The time column of the state buffer, with the variable axis
-            removed.
+            The time column of the state buffer without its variable
+            axis, or ``None`` when you do not save time.
         """
         if not self._save_time or self._state is None:
             return None
