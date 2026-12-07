@@ -465,7 +465,7 @@ class IVPLoop(CUDAFactory):
         save_regularly = config.save_regularly
         summarise_last = config.summarise_last
         summarise_regularly = config.summarise_regularly
-        # Save-last runs schedule one save, the first output row.
+        # Schedule the first output row of a save-last run as a save.
         save_scheduled = save_regularly or save_last
 
         # Loop sizes from config (sizes also used for iteration bounds)
@@ -628,12 +628,12 @@ class IVPLoop(CUDAFactory):
             save_idx = int32(0)
             summary_idx = int32(0)
             update_idx = int32(0)
-            # Events sit at output_start plus a whole number of
-            # intervals, so rounding never accumulates along a schedule.
+            # Derive every event time from its index and interval,
+            # counted from the output start.
             output_start = float64(settling_time) + float64(t0)
             next_save = precision(settling_time + t0)
             next_update_summary = precision(settling_time + t0)
-            # Index of the first summary sample on its schedule.
+            # Count summary samples from this index of their schedule.
             first_sample = int32(0)
             if fixed_mode:
                 next_save64 = float64(next_save)
@@ -860,8 +860,8 @@ class IVPLoop(CUDAFactory):
                         gap = precision(next_event - t_prec)
                         dt_eff = fmin(gap, dt_raw)
                         truncated = bool_(dt_eff != dt_raw)
-                        # A clamped step lands on the earliest event,
-                        # so later events wait for their own step.
+                        # Fire only the events at the time a clamped
+                        # step lands on.
                         if truncated:
                             if save_scheduled:
                                 do_save &= bool_(next_save == next_event)
