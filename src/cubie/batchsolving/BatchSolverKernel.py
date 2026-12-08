@@ -1566,9 +1566,9 @@ class BatchSolverKernel(CUDAFactory):
         Returns
         -------
         dict[int, str]
-            Mapping from column index to label. The saved states come
-            first, then ``"time"`` when you save time, then the saved
-            observables.
+            Mapping from column index to label. Cubie places saved
+            states first, then ``"time"`` when you save time, and then
+            saved observables.
         """
         variables = self._variable_legend(
             self.saved_state_indices, self.saved_observable_indices

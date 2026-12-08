@@ -28,7 +28,7 @@ See `CUDAFactory` (root) for build/cache/`update`, config, and attrs conventions
 | `_compile_worker.py` | Entry point of a compile worker process, run as `python -m cubie.batchsolving._compile_worker`. `main` reads a pickled `(sys.path, system_bytes, cache_root, settings_list)` tuple from standard input, calls `compile_candidates`, and writes a pickled list of one error message per candidate to standard output, or `None` when it cannot unpickle the system. |
 | `calibration.py` | `Solver.calibrate` backend: `run_calibration` races `CandidateSpec`s (`algorithm` plus settings) in stages through a `ComparisonRunner` and returns a `CalibrationResult` (winner, ranking, per-candidate `CandidateResult`). Each stage's winner is the top of `rank_timings`; a configuration timed once is recalled by later stages. Sizes the batch at the given duration. |
 | `optimize.py` | `Solver.optimize` backend: `run_optimization` times the solver's `optimisation_candidates(force)` at `launch_candidates(kernel, runs=)` through a `ComparisonRunner` and applies the best `LaunchResult` through `apply_launch`. Ramps the duration toward `target_ms` before sizing the batch. |
-| `solveresult.py` | `SolveSpec` (attrs config snapshot); `SolveResult` — owns the solve's host buffers via `OutputArrays.loan_host_arrays` (zero copy), applies NaN-on-error masking in place, holds the solve's `stream`, and derives `time`/`time_domain_array`/`summaries_array` plus `as_numpy`/`as_numpy_per_summary`/`as_pandas` lazily; `DeviceSolveResult` — device-array handles to the solve's output buffers plus the kernel's stream, returned by `Solver.solve(on_device=True)` with no D2H copy. Both are pure data containers: no stream or memory operations happen in this module. |
+| `solveresult.py` | Configuration snapshot (`SolveSpec`) and result containers (`SolveResult`, `DeviceSolveResult`). In `SolveResult`, cubie loans the solve's host buffers via `OutputArrays.loan_host_arrays` without copying, masks failed runs with NaN in place (leaving the trailing time column in `_state` intact), exposes `state` without the trailing time column (`None` when states are inactive), slices `time` from `_state`, and builds `time_domain_array` (states, then `"time"` when saved, then observables), `summaries_array`, `as_numpy`, `as_numpy_per_summary`, and `as_pandas` lazily. In `DeviceSolveResult`, returned when you pass `on_device=True` to `Solver.solve`, cubie exposes device views of `state` (without the time column, or `None`), `time` (2-D `(time, run)` in default stride order, or `None`), the remaining device output buffers, and `stream` without a D2H copy. Cubie runs no stream or memory operations in this module. |
 | `writeback_watcher.py` | `WritebackWatcher` (daemon thread) + `WritebackTask` — polls CUDA events via `event.query()`, copies completed pinned-buffer data into host arrays (D2H writeback) or just releases H2D staging buffers. |
 | `_utils.py` | `name_and_compile_kernel(kernel_function, kernel_name, jit_kwargs)` (renames `__name__` and the last `__qualname__` segment before `@cuda.jit` so the profiler/disassembly symbol matches `kernel_name`) and `format_time_domain_label(label, unit)` (returns `"label [unit]"`, or bare `label` when dimensionless). |
 | `__init__.py` | Defines the `ArrayTypes` alias (`Optional[Union[NDArray, DeviceNDArrayBase, MappedNDArray]]`) and re-exports the public surface. |
@@ -161,13 +161,22 @@ settings dict; summarised defaults to saved when every summarise input is `None`
 Cubie hands the solve's host buffers to `SolveResult` without copying via
 `OutputArrays.loan_host_arrays`. On the next solve, cubie calls
 `reclaim_or_release_loan` to reuse buffers from a collected result or allocates fresh
-ones. When one time-domain source is active, cubie returns `time` and
-`time_domain_array` as views. When two sources are active, cubie concatenates them into
-RAM on first access. When you access `as_numpy`, `as_numpy_per_summary`, or `as_pandas`,
-cubie builds RAM copies on demand, returning an empty DataFrame in `as_pandas` for an
-inactive output and populating `"summary_legend"` in `as_numpy_per_summary` from
-`summarised_variable_legend` (cached on kernel build). Cubie NaN-masks runs with nonzero
-`status_codes` in place and decodes them in `status_messages` via
+ones. When you save time, cubie stores the time samples as the trailing column along the
+variable axis of `_state` (or as the sole column of `_state` when you save time without
+states). When you read `SolveResult.state`, cubie returns `_state_less_time` (a view
+without the trailing time column) if states are active, or `None` when states are not
+saved. When you read `SolveResult.time`, cubie slices that trailing column out of `_state`
+without the variable axis, or returns `None` when time is not saved. When you read
+`SolveResult.time_domain_array`, cubie places saved states first, then `"time"` when you
+save time, and then saved observables, matching `time_domain_legend` (built in
+`BatchSolverKernel._time_domain_legend`). When only one of `_state` or `_observables` is
+active, cubie returns a view of that buffer without copying. When both are active, cubie
+concatenates them into RAM on first access. When you access `as_numpy`,
+`as_numpy_per_summary`, or `as_pandas`, cubie builds RAM copies on demand, returning an
+empty DataFrame in `as_pandas` for an inactive output and populating `"summary_legend"` in
+`as_numpy_per_summary` from `summarised_variable_legend` (cached on kernel build). Cubie
+NaN-masks runs with nonzero `status_codes` in place—masking `_state_less_time` so cubie
+leaves the saved times intact—and decodes them in `status_messages` via
 `cubie.result_codes.decode_status_codes`. Cubie snapshots the solve configuration in
 `SolveSpec`.
 
@@ -178,10 +187,16 @@ synchronizes more than that stream (no `cuda.synchronize()`). `SolveResult.strea
 `DeviceSolveResult.stream` expose it for ordering follow-up work.
 
 ## Device-resident results and inputs
-`Solver.solve(on_device=True)` skips the D2H transfers, host output buffers and result
-loan, and returns a `DeviceSolveResult`: the kernel's device output buffers plus
-`kernel.stream`. The handles are views the next `solve()` overwrites. Single-chunk
-only; a chunked run raises `ValueError`. `solve_ivp` has no `on_device`.
+When you call `Solver.solve(on_device=True)`, cubie skips the D2H transfers, host output
+buffers, and result loan, and returns a `DeviceSolveResult` wrapping the kernel's device
+output buffers and `kernel.stream`. Cubie exposes `DeviceSolveResult.state` as a device
+view of `_state` without the trailing time column (or `None` when states are not saved)
+and `DeviceSolveResult.time` as a device view of that trailing time column with the
+variable axis removed (shape `(time, run)` in the default stride order, or `None` when
+time is not saved). Cubie overwrites these device buffers on the next `solve()` call on
+the same solver. When you pass `on_device=True`, cubie requires the batch to fit in a
+single chunk and raises `ValueError` otherwise. Cubie exposes `on_device` only on
+`Solver.solve`, not on `solve_ivp`.
 
 Device-array `initial_values`/`parameters` must be 2D with the exact variable count (for
 `parameters`, a row per swept parameter or per parameter) and dtype (`BatchInputHandler._process_device_inputs` raises otherwise) and attach directly
