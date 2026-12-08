@@ -1,7 +1,7 @@
 """Exceptions raised by structural simplification consistency checks.
 
-The exception types follow StateSelection.jl (commit 74df007e,
-``src/utils.jl``, ``InvalidSystemException``,
+Cubie models these exception types on StateSelection.jl (commit
+74df007e, ``src/utils.jl``, ``InvalidSystemException``,
 ``ExtraVariablesSystemException`` and
 ``ExtraEquationsSystemException``).
 """
@@ -10,22 +10,22 @@ from typing import Sequence
 
 
 class InvalidSystemError(ValueError):
-    """The system is structurally singular or otherwise invalid."""
+    """Raised when a system is structurally singular or invalid."""
 
 
 class ExtraVariablesSystemError(InvalidSystemError):
-    """The system has more unknowns than equations.
+    """Raised when a system has more unknowns than equations.
 
-    The reported variable list is a best-effort heuristic; the true
-    extra variables depend on the model.
+    Cubie reports a best-effort list of unmatched variables. Which
+    variables are truly underdetermined depends on your model.
     """
 
 
 class ExtraEquationsSystemError(InvalidSystemError):
-    """The system has more equations than unknowns.
+    """Raised when a system has more equations than unknowns.
 
-    The reported equation list is a best-effort heuristic; the true
-    extra equations depend on the model.
+    Cubie reports a best-effort list of unmatched equations. Which
+    equations are truly redundant depends on your model.
     """
 
 
@@ -34,19 +34,29 @@ def raise_unmatched(
     equations: Sequence[str],
     variables: Sequence[str],
 ) -> None:
-    """Raise for the equations and variables a matching leaves unmatched.
+    """Raise an error for equations and variables left unmatched.
 
-    The message is ``summary`` followed by the unmatched equations and
-    variables, one per line. Nothing is raised when both are empty.
+    Cubie formats ``summary`` followed by any unmatched equations and
+    variables, one per line. When both sequences are empty, cubie
+    returns without raising.
+
+    Parameters
+    ----------
+    summary
+        Opening sentence describing the mismatch.
+    equations
+        Formatted equation strings left unmatched.
+    variables
+        Formatted variable names left unmatched.
 
     Raises
     ------
     InvalidSystemError
-        When both equations and variables are unmatched.
+        When both ``equations`` and ``variables`` are non-empty.
     ExtraEquationsSystemError
-        When only equations are unmatched.
+        When only ``equations`` is non-empty.
     ExtraVariablesSystemError
-        When only variables are unmatched.
+        When only ``variables`` is non-empty.
     """
 
     message = summary

@@ -1,24 +1,25 @@
 """Pantelides algorithm for DAE index reduction.
 
-Finds a maximal matching on highest-differentiated variables,
-differentiating equations and introducing derivative variables until
-an augmenting path exists for every equation.
+In this module, cubie finds a maximal matching on
+highest-differentiated variables, differentiating equations and
+adding derivative variables until an augmenting path exists for
+every equation.
 
 Ported from StateSelection.jl (commit 74df007e, ``src/pantelides.jl``,
 ``computed_highest_diff_variables`` and ``pantelides!``), with the
-keyword forwarding to the equation derivative of ModelingToolkit.jl
-(commit c4177c335, ``src/structural_transformation/pantelides.jl``,
-``pantelides!``).
+keyword forwarding to equation differentiation from
+ModelingToolkit.jl (commit c4177c335,
+``src/structural_transformation/pantelides.jl``, ``pantelides!``).
 
 Published Functions
 -------------------
 :func:`pantelides`
-    Run the algorithm, mutating the state, and return the resulting
-    variable-equation matching.
+    Run Pantelides index reduction, mutating the state, and return
+    the variable-equation matching.
 
 :func:`computed_highest_diff_variables`
-    Boolean mask of the highest-differentiated variables that occur
-    in the system.
+    Return a boolean mask of the highest-differentiated variables
+    occurring in the system.
 """
 
 from typing import List
@@ -37,12 +38,12 @@ from cubie.odesystems.symbolic.structural.system_structure import (
 def computed_highest_diff_variables(
     state: StructuralState,
 ) -> List[bool]:
-    """Mask of highest-differentiated variables present in the system.
+    """Return a mask of highest-differentiated variables present.
 
-    A structurally highest-differentiated variable that occurs in no
-    equation is replaced by the highest differentiated form of its
-    chain that does occur. Variables with a whitelisted higher
-    derivative are excluded.
+    When a structurally highest-differentiated variable appears in
+    no equation, cubie falls back to the highest differentiated
+    member of its chain that does appear, excluding any variable
+    with a whitelisted higher derivative.
     """
 
     graph = state.graph
@@ -75,17 +76,20 @@ _MAXITERS = 8000
 
 
 def pantelides(state: StructuralState, **kwargs) -> Matching:
-    """Perform the Pantelides index-reduction algorithm.
+    """Run the Pantelides index-reduction algorithm on ``state``.
 
-    Repeatedly attempts to match each undifferentiated equation to a
-    highest-differentiated variable; on failure, every visited
-    variable and equation is differentiated and the search moves to
-    the differentiated equation. Raises
-    :class:`~cubie.odesystems.symbolic.structural.errors.InvalidSystemError`
-    for structurally singular systems.
+    Cubie tries to match each undifferentiated equation to a
+    highest-differentiated variable. On failure, cubie differentiates
+    every visited variable and equation and retries from the
+    differentiated equation. Return the variable-equation
+    :class:`Matching` with matches on non-highest-differentiated
+    variables cleared.
 
-    Returns the variable-equation :class:`Matching`, with matches on
-    non-highest-differentiated variables cleared.
+    Raises
+    ------
+    InvalidSystemError
+        When the system is structurally singular or exceeds the
+        differentiation iteration cap.
     """
 
     graph = state.graph

@@ -1,10 +1,10 @@
 """Structural state of a DAE system under simplification.
 
-The equations and variables of the system, its bipartite incidence
-graph, solvability analysis via linear expansion, the integer-linear
-subsystem matrix, and the symbolic differentiation hooks used by
-Pantelides. Equations are ``(lhs, rhs)`` pairs of engine IR
-expressions.
+In this module, cubie tracks the equations and variables of a system,
+its bipartite incidence graph, solvability analysis via linear
+expansion, the integer-linear subsystem matrix, and the symbolic
+differentiation hooks used during Pantelides index reduction. Cubie
+stores equations as ``(lhs, rhs)`` pairs of engine IR expressions.
 
 Ported from ModelingToolkit.jl (commit c4177c335):
 ``StructuralState`` construction (algebraic-equation canonicalisation
@@ -31,14 +31,14 @@ ModelingToolkit.jl c4177c335 (``utils.jl``) with the
 Published Classes
 -----------------
 :class:`StructuralState`
-    Full transformation state: the symbolic equations, variables,
+    Full transformation state storing symbolic equations, variables,
     derivative registry, incidence and solvability graphs, and the
-    bookkeeping updated by the passes.
+    bookkeeping updated during simplification.
 
 Published Functions
 -------------------
 :func:`variable_ranks`
-    Rank of each variable by base name, then derivative order.
+    Rank each variable by base name, then derivative order.
 """
 
 from typing import (
@@ -78,10 +78,10 @@ _VARIABLE_FIELDS = (
 
 
 def _old_to_new_indices(n: int, dels: List[int]) -> Tuple[List[int], int]:
-    """Map ``n`` old indices past the sorted ``dels``.
+    """Build an index remapping across ``n`` items excluding ``dels``.
 
-    Returns the new index of each old index (``-1`` for a deleted
-    one) and the number of indices kept.
+    Return ``(old_to_new, kept_count)``, where ``old_to_new[i]`` is
+    the new index of item ``i`` or ``-1`` when item ``i`` is deleted.
     """
 
     old_to_new = [0] * n
@@ -99,7 +99,7 @@ def _old_to_new_indices(n: int, dels: List[int]) -> Tuple[List[int], int]:
 
 
 def _rank_key(var: ir.Sym, registry: DerivativeRegistry) -> Tuple[str, int]:
-    """Base name and derivative order of ``var``."""
+    """Return ``(base_name, order)`` sort key for ``var``."""
 
     base, order = registry.base_and_order(var)
     return base.name, order
@@ -108,22 +108,23 @@ def _rank_key(var: ir.Sym, registry: DerivativeRegistry) -> Tuple[str, int]:
 def variable_ranks(
     variables: Sequence[ir.Sym], registry: DerivativeRegistry
 ) -> List[int]:
-    """Rank of each variable by base name, then derivative order.
+    """Rank each variable by base name, then derivative order.
 
     Not ported.
 
     Parameters
     ----------
     variables
-        The unknowns, base symbols and derivative symbols alike.
+        Unknowns, including base symbols and derivative symbols.
     registry
-        Registry resolving each derivative symbol's base and order.
+        Derivative registry used to look up each symbol's base and
+        derivative order.
 
     Returns
     -------
     list[int]
-        The position of each variable in ``variables`` sorted by
-        (base name, derivative order).
+        Position of each variable in ``variables`` when sorted by
+        ``(base_name, derivative_order)``.
     """
 
     ordered = sorted(
@@ -137,7 +138,7 @@ def variable_ranks(
 
 
 def _free_symbols(equation: Tuple[ir.Expr, ir.Expr]) -> frozenset:
-    """Free symbols of both sides of ``equation``."""
+    """Return all free symbols on either side of ``equation``."""
 
     lhs, rhs = equation
     return ir.free_atoms(lhs) | ir.free_atoms(rhs)
@@ -149,45 +150,50 @@ class StructuralState:
     Parameters
     ----------
     equations
-        The system equations as ``(lhs, rhs)`` pairs. Derivatives
-        must already appear as symbols registered in ``registry``.
+        System equations as ``(lhs, rhs)`` engine-IR pairs. Register
+        all derivative symbols appearing in ``equations`` in
+        ``registry`` beforehand.
     registry
         Derivative-symbol registry covering every derivative symbol
-        appearing in ``equations``; it records each variable's
-        derivative chain.
+        in ``equations`` and recording each variable's derivative
+        chain.
     known_symbols
         Symbols with externally supplied values (parameters,
-        drivers, and the time symbol). Every other symbol of
-        ``equations`` is an unknown.
+        drivers, and time). Cubie treats every other symbol in
+        ``equations`` as an unknown.
     time_symbol
-        The independent variable.
+        Independent time symbol.
     derivative_names
-        Maps the name of each user function, and of each derivative
-        helper, to the name of the helper for its next derivative.
+        Mapping from each user-function or helper name to the name
+        of the helper for its next derivative.
     drivers
-        The system's drivers. Differentiating a driver, or a derivative
-        of one, adds the next derivative as a known symbol.
+        Driver symbols of the system. When cubie differentiates a
+        driver or driver derivative, cubie adds the next derivative
+        as a known symbol.
     state_priorities
-        Optional per-symbol state-selection priorities.
+        Optional mapping of symbols to numeric state-selection
+        priorities.
     irreducibles
-        Symbols that may not be eliminated from the unknowns.
+        Symbols that cubie must keep among the unknowns rather than
+        eliminate.
 
     Attributes
     ----------
     graph
-        Bipartite incidence graph (equations x variables).
+        Bipartite incidence graph between equations and variables.
     solvable_graph
-        Subgraph of ``graph`` restricted to (equation, variable) pairs
-        the equation can be explicitly solved for, or ``None`` before
+        Subgraph of ``graph`` restricted to ``(equation, variable)``
+        pairs that cubie can solve explicitly, or ``None`` before
         solvability analysis.
     eq_to_diff
-        Maps equation indices to their differentiated equations.
+        Equation differentiation chain linking each differentiated
+        equation to its time derivative.
     state_priorities
-        Per-variable state-selection priority (higher is more likely
-        to stay a state).
+        Per-variable state-selection priority (cubie prefers higher
+        values to stay differential states).
     canonical_ranks
-        Per-variable rank (see :func:`variable_ranks`), breaking ties
-        between equal state priorities.
+        Per-variable rank from :func:`variable_ranks` used by cubie
+        to break ties between equal state priorities.
     """
 
     def __init__(
@@ -255,13 +261,13 @@ class StructuralState:
     def _ordered_variables(
         self, eqs: Sequence[Tuple[ir.Expr, ir.Expr]]
     ) -> List[ir.Sym]:
-        """Variables of ``eqs`` in index order.
+        """Return the unknowns of ``eqs`` in deterministic order.
 
-        Not ported. The derivative symbols occurring in ``eqs`` come
-        first, sorted by base name, then derivative order; then the other
-        members of their chains down to the base unknowns, sorted by base
-        name, then derivative order descending; then the remaining
-        occurring unknowns, sorted by base name.
+        Not ported. Cubie places occurring derivative symbols first
+        (sorted by base name and derivative order), then the lower
+        members of their chains down to each base unknown (sorted by
+        base name and descending derivative order), and finally the
+        remaining occurring unknowns (sorted by base name).
         """
 
         registry = self.registry
@@ -293,10 +299,10 @@ class StructuralState:
     def _build_state_priorities(
         self, priority_map: Dict[ir.Sym, float]
     ) -> List[float]:
-        """Give each variable the priority of its derivative chain.
+        """Assign each variable the priority of its derivative chain.
 
-        A chain's priority is the largest user priority of any of its
-        members, and never less than zero.
+        Cubie assigns every member of a derivative chain the maximum
+        priority given for any member of that chain, clamped at zero.
         """
 
         priorities = [0.0] * len(self.fullvars)
@@ -316,7 +322,7 @@ class StructuralState:
     # -- Derivative chains -------------------------------------------
 
     def derivative_of(self, var: int) -> Optional[int]:
-        """Index of the derivative of variable ``var``, if one exists."""
+        """Return the derivative index of ``var``, or ``None``."""
 
         derivative = self.registry.higher_order(self.fullvars[var])
         if derivative is None:
@@ -324,7 +330,7 @@ class StructuralState:
         return self.var2idx.get(derivative)
 
     def primal_of(self, var: int) -> Optional[int]:
-        """Index of the variable ``var`` is the derivative of, if any."""
+        """Return the index of the primal of ``var``, or ``None``."""
 
         lower = self.registry.lower_order(self.fullvars[var])
         if lower is None:
@@ -332,14 +338,14 @@ class StructuralState:
         return self.var2idx.get(lower)
 
     def is_algebraic(self, var: int) -> bool:
-        """Whether variable ``var`` has no derivative relations at all."""
+        """Return whether ``var`` has no primal or derivative."""
 
         return self.derivative_of(var) is None and self.primal_of(var) is None
 
     # -- Transformation-state interface ------------------------------
 
     def incidence(self, equation: Tuple[ir.Expr, ir.Expr]) -> List[int]:
-        """Sorted indices of the variables occurring in ``equation``."""
+        """Return sorted indices of unknowns in ``equation``."""
 
         return sorted(
             self.var2idx[symbol]
@@ -348,17 +354,18 @@ class StructuralState:
         )
 
     def is_unused_var(self, var: int) -> bool:
-        """Whether ``var`` occurs in no equation and is removable."""
+        """Return whether ``var`` is removable and unused."""
 
         return not self.always_present[var] and not (
             self.graph.d_neighbors(var)
         )
 
     def add_variable(self, symbol: ir.Sym, like: int) -> int:
-        """Append variable ``symbol``; return its index.
+        """Append ``symbol`` to the state and return its new index.
 
-        The new variable takes the state priority and rank of
-        variable ``like`` and occurs in no equation yet.
+        Cubie copies the state priority and canonical rank from
+        variable ``like`` and leaves the new variable with no
+        incident equations.
         """
 
         var = len(self.fullvars)
@@ -379,9 +386,10 @@ class StructuralState:
         equation: Tuple[ir.Expr, ir.Expr],
         incidence: Iterable[int],
     ) -> int:
-        """Append ``equation`` incident on ``incidence``; return its index.
+        """Append ``equation`` with ``incidence`` and return its index.
 
-        The new equation has no solvable edges and no derivative.
+        Cubie leaves the appended equation without solvable edges or
+        a recorded derivative equation.
         """
 
         ieq = len(self.eqs)
@@ -395,25 +403,25 @@ class StructuralState:
         return ieq
 
     def var_derivative(self, v: int) -> int:
-        """Introduce the derivative variable of ``v``; return its index."""
+        """Add the derivative variable of ``v`` and return its index."""
 
         return self.add_variable(
             self.registry.derivative(self.fullvars[v]), v
         )
 
     def driver_derivative(self, sym: ir.Sym) -> Optional[ir.Sym]:
-        """Return the derivative of driver term ``sym`` as a new known.
+        """Return the next derivative of driver ``sym`` as a known.
 
         Parameters
         ----------
         sym
-            A driver or a derivative of one.
+            Driver symbol or an existing driver derivative.
 
         Returns
         -------
         ir.Sym or None
-            The next derivative, now a known symbol; ``None`` when
-            ``sym`` is not a driver term.
+            Next derivative added to ``known_symbols``, or ``None``
+            when ``sym`` is not derived from a driver.
         """
 
         base, _ = self.registry.base_and_order(sym)
@@ -424,7 +432,7 @@ class StructuralState:
         return dsym
 
     def eq_derivative(self, ieq: int, **kwargs) -> int:
-        """Differentiate equation ``ieq``; return the new equation index."""
+        """Differentiate equation ``ieq`` and return its new index."""
 
         lhs, rhs = self.eqs[ieq]
         deriv_map = {}
@@ -473,7 +481,7 @@ class StructuralState:
         allow_symbolic: bool,
         allow_parameter: bool,
     ) -> bool:
-        """Whether dividing by ``denom`` is permitted."""
+        """Return whether cubie may divide by ``denom``."""
 
         if allow_symbolic:
             return True
@@ -492,30 +500,32 @@ class StructuralState:
     ) -> Tuple[bool, ir.Expr]:
         """Recompute the solvable edges of equation ``ieq``.
 
-        Incident variables whose coefficient is zero lose their
-        incidence edge.
+        When an incident variable simplifies to a zero coefficient,
+        cubie removes its incidence edge from ``graph``.
 
         Parameters
         ----------
         ieq
             Equation index.
         coeffs
-            Filled with the integer coefficients of the incident
-            variables, aligned with the equation's incidence after
-            zero-coefficient removal.
+            Optional list cubie fills with the integer coefficients
+            of incident variables, aligned with the equation's
+            incidence after removing zero-coefficient variables.
         allow_symbolic, allow_parameter
             Division policy for symbolic coefficients.
         conservative
-            Admit only coefficients of magnitude one, both into the
-            integer row and as solvable edges.
+            When ``True``, cubie admits only coefficients of
+            magnitude ``1`` into the integer row and the solvable
+            graph.
 
         Returns
         -------
-        tuple
-            ``(all_int_vars, remainder)``: whether every unknown
-            enters linearly with an integer coefficient of magnitude
-            at most 127, and the residual after peeling the terms
-            with numeric coefficients (zero for a homogeneous
+        tuple[bool, ir.Expr]
+            ``(all_int_vars, remainder)``, where ``all_int_vars`` is
+            ``True`` when every unknown enters linearly with an
+            integer coefficient of magnitude at most ``127``, and
+            ``remainder`` is the residual after peeling
+            numeric-coefficient terms (zero for a homogeneous
             integer-linear equation).
         """
 
@@ -572,9 +582,9 @@ class StructuralState:
     ) -> None:
         """Rewrite equation ``ieq`` as ``0 ~ sum(vals * variables)``.
 
-        The equation becomes incident on ``cols`` and its solvable
-        edges are recomputed under the solvability options
-        ``kwargs`` of :meth:`find_eq_solvables`.
+        Cubie updates the equation's incidence to ``cols`` and
+        recomputes its solvable edges with :meth:`find_eq_solvables`
+        using ``kwargs``.
         """
 
         rhs = ir.add(*[c * self.fullvars[v] for c, v in zip(vals, cols)])
@@ -583,10 +593,12 @@ class StructuralState:
         self.find_eq_solvables(ieq, **kwargs)
 
     def linear_subsys_adjmat(self, **kwargs) -> SparseMatrixCLIL:
-        """Identify integer-coefficient homogeneous linear equations.
+        """Build the integer-linear homogeneous equation matrix.
 
-        Returns the :class:`SparseMatrixCLIL` of rows of the form
-        ``sum(c_i * v_i) == 0`` with small integer ``c_i``.
+        Cubie populates ``solvable_graph`` and returns a
+        :class:`SparseMatrixCLIL` for equations of the form
+        ``sum(c_i * v_i) == 0`` with small integer coefficients
+        ``c_i``.
         """
 
         graph = self.graph
@@ -614,7 +626,7 @@ class StructuralState:
     def rm_eqs_vars(
         self, eqs_to_rm: List[int], vars_to_rm: List[int]
     ) -> Tuple[List[int], List[int]]:
-        """Delete equations and variables, renumbering the rest.
+        """Delete equations and variables and renumber the remainder.
 
         Parameters
         ----------
@@ -626,9 +638,10 @@ class StructuralState:
 
         Returns
         -------
-        tuple
-            ``(old_to_new_eq, old_to_new_var)``: the new index of
-            each old equation and variable, ``-1`` for a deleted one.
+        tuple[list[int], list[int]]
+            ``(old_to_new_eq, old_to_new_var)``, mapping each old
+            equation and variable index to its new index, or ``-1``
+            when deleted.
         """
 
         old_to_new_eq, n_new_eqs = _old_to_new_indices(
@@ -670,7 +683,7 @@ class StructuralState:
         return old_to_new_eq, old_to_new_var
 
     def n_concrete_eqs(self) -> int:
-        """Number of equations with at least one incident variable."""
+        """Return the count of equations with at least one variable."""
 
         graph = self.graph
         return sum(1 for e in range(graph.nsrcs()) if graph.s_neighbors(e))

@@ -1,20 +1,20 @@
 """Exact integer linear algebra for structural simplification.
 
-A row-dense, column-sparse integer matrix synced with the incidence
-graph, and the fraction-free Bareiss elimination used for
-integer-linear singularity removal, exact SCC matching and
-dummy-derivative rank checks.
+In this module, cubie defines a row-dense, column-sparse integer
+matrix synced with the incidence graph, along with the fraction-free
+Bareiss elimination cubie uses for integer-linear singularity
+removal, exact SCC matching, and dummy-derivative rank checks.
 
 Ported from StateSelection.jl (commit 74df007e): ``SparseMatrixCLIL``
 and ``bareiss_update_virtual_colswap_clil``
 (``bareiss_update_virtual_colswap_mtk!``) from
 ``src/math/sparsematrixclil.jl``; ``exactdiv`` from
 ``src/math/bareiss.jl``; ``find_first_linear_variable`` and
-``find_masked_pivot`` from ``src/singularity_removal.jl``. ``bareiss``
-combines the elimination loop of ``bareiss!`` (``src/math/bareiss.jl``)
-with the staged masked pivot search of ``do_bareiss!``
-(``src/singularity_removal.jl``). Arithmetic uses Python's
-arbitrary-precision integers without overflow checks.
+``find_masked_pivot`` from ``src/singularity_removal.jl``. For
+``bareiss``, cubie combines the elimination loop of ``bareiss!``
+(``src/math/bareiss.jl``) with the staged masked pivot search of
+``do_bareiss!`` (``src/singularity_removal.jl``). Cubie uses Python's
+arbitrary-precision integers so elimination cannot overflow.
 
 Published Classes
 -----------------
@@ -24,23 +24,25 @@ Published Classes
 Published Functions
 -------------------
 :func:`bareiss`
-    Fraction-free row reduction pivoting through staged column masks.
+    Run fraction-free row reduction pivoting through staged column
+    masks.
 
 :func:`bareiss_update_virtual_colswap_clil`
-    CLIL-specialised elimination step with virtual column swaps.
+    Run one CLIL-specialised elimination step with virtual column
+    swaps.
 
 :func:`find_masked_pivot`
-    Pivot search restricted to the columns of a mask.
+    Search for a pivot restricted to the columns allowed by a mask.
 
 :func:`exactdiv`
-    Integer division asserting a zero remainder.
+    Return the exact integer quotient of two integers.
 """
 
 from typing import Callable, List, Optional, Sequence, Tuple
 
 
 def exactdiv(a: int, b: int) -> int:
-    """Divide ``a`` by ``b``; Bareiss steps always divide exactly."""
+    """Return the exact integer quotient ``a // b``."""
 
     return a // b
 
@@ -48,19 +50,20 @@ def exactdiv(a: int, b: int) -> int:
 class SparseMatrixCLIL:
     """Sparse integer matrix stored as compressed lists of lists.
 
-    Represents the integer-linear equation subsystem: each stored row
-    is one equation, ``nzrows[i]`` records which (parent) equation it
-    is, ``row_cols[i]`` the sorted variable indices with nonzero
-    coefficients and ``row_vals[i]`` the matching coefficients.
+    Cubie uses this matrix to store the integer-linear equation
+    subsystem, with one stored row per equation. Cubie stores each
+    row's parent equation index in ``nzrows[i]``, its sorted variable
+    indices with nonzero coefficients in ``row_cols[i]``, and the
+    matching coefficients in ``row_vals[i]``.
 
     Parameters
     ----------
     nparentrows
-        Number of rows of the full (parent) system.
+        Number of rows in the parent system.
     ncols
         Number of columns (variables).
     nzrows
-        Parent row index of each stored row.
+        Parent row index for each stored row.
     row_cols
         Sorted column indices per stored row.
     row_vals
@@ -87,7 +90,7 @@ class SparseMatrixCLIL:
         return (len(self.nzrows), self.ncols)
 
     def swaprows(self, i: int, j: int) -> None:
-        """Swap stored rows ``i`` and ``j``."""
+        """Swap stored rows ``i`` and ``j`` in place."""
 
         if i == j:
             return
@@ -109,21 +112,19 @@ def bareiss_update_virtual_colswap_clil(
     pivot: int,
     last_pivot: int,
 ) -> None:
-    """One Bareiss elimination step on a CLIL matrix.
+    """Run one Bareiss elimination step on a CLIL matrix.
 
-    Eliminates column ``pivot_col`` from every stored row below ``k``
-    using row ``k`` as the pivot row, keeping the matrix fraction
-    free. Column swaps are virtual: the pivot column keeps its index.
+    Cubie eliminates column ``pivot_col`` from every stored row below
+    ``k`` using row ``k`` as the pivot row, keeping entries integral.
+    Cubie tracks column swaps virtually without renumbering columns.
 
     Notes
     -----
-    When ``|pivot| == |last_pivot|`` rows without an entry in the
-    pivot column are left untouched (they would only be scaled by
-    ``±1``), which is the MTK-specific micro-optimisation. For
-    ``pivot == -last_pivot`` the skipped scaling is a global sign
-    flip of the row — harmless because stored rows are homogeneous
-    equations (``row = 0``), so the solution set, rank, and sparsity
-    are unchanged.
+    When ``|pivot| == |last_pivot|``, cubie leaves rows with no entry
+    in ``pivot_col`` untouched (matching ModelingToolkit.jl). When
+    ``pivot == -last_pivot``, skipping the ``-1`` scaling flips only
+    the global sign of a homogeneous equation ``row = 0``, leaving
+    the solution set, rank, and sparsity unchanged.
     """
 
     eadj = matrix.row_cols
@@ -188,16 +189,16 @@ def find_first_linear_variable(
     mask: Optional[List[bool]],
     constraint: Callable[[int], bool],
 ) -> Optional[Tuple[Tuple[int, int], int]]:
-    """Find the first allowed entry in a row whose length passes.
+    """Find the first allowed pivot in a row passing ``constraint``.
 
     Parameters
     ----------
     matrix
-        The matrix searched.
+        Matrix to search.
     row_range
-        Stored rows searched, in order.
+        Stored row indices searched in order.
     mask
-        Per-variable flags of the columns a pivot may take, or
+        Per-variable boolean flags marking allowed pivot columns, or
         ``None`` to allow every column.
     constraint
         Predicate on a row's number of nonzeros.
@@ -205,9 +206,9 @@ def find_first_linear_variable(
     Returns
     -------
     tuple or None
-        ``((row, col), value)`` of the first row passing
-        ``constraint`` that holds an allowed column, taking that
-        row's first allowed column; ``None`` when there is none.
+        ``((row, col), value)`` for the first row passing
+        ``constraint`` with an allowed column, choosing that row's
+        first allowed column, or ``None`` when no row qualifies.
     """
 
     eadj = matrix.row_cols
@@ -223,22 +224,26 @@ def find_first_linear_variable(
 def find_masked_pivot(
     variables: Optional[List[bool]], matrix: SparseMatrixCLIL, k: int
 ) -> Optional[Tuple[Tuple[int, int], int]]:
-    """Pivot from rows ``k`` on: one nonzero, then two, then any.
+    """Search rows from ``k`` onward for a masked pivot.
+
+    Cubie searches rows with one nonzero first, then rows with two
+    nonzeros, and finally any remaining row.
 
     Parameters
     ----------
     variables
-        Per-variable flags of the columns a pivot may take, or
+        Per-variable boolean flags marking allowed pivot columns, or
         ``None`` to allow every column.
     matrix
-        The matrix being reduced.
+        Matrix being reduced.
     k
         First stored row searched.
 
     Returns
     -------
     tuple or None
-        ``((row, col), value)`` of the pivot, or ``None``.
+        ``((row, col), value)`` of the chosen pivot, or ``None`` when
+        no allowed pivot exists.
     """
 
     rows = range(k, matrix.size()[0])
@@ -261,27 +266,26 @@ def bareiss(
     matrix: SparseMatrixCLIL,
     pivot_masks: Sequence[Optional[List[bool]]],
 ) -> List[int]:
-    """Fraction-free Bareiss row reduction of ``matrix`` in place.
+    """Run fraction-free Bareiss row reduction on ``matrix`` in place.
 
-    Each step pivots, through :func:`find_masked_pivot`, on a column
-    of the first mask in ``pivot_masks`` that still offers one
-    (``None`` allows every column); a mask that offers none is not
-    tried again. Elimination stops when no mask offers a pivot. Row
-    ``k`` of the result holds its pivot column and no earlier pivot
-    column.
+    At each step, cubie searches ``pivot_masks`` in order with
+    :func:`find_masked_pivot` for an allowed pivot column (when a
+    mask is ``None``, cubie allows every column), skipping exhausted
+    masks and stopping when cubie finds no pivot in any mask. After
+    reduction, cubie leaves row ``k`` with its pivot column and none
+    of the earlier pivot columns.
 
     Parameters
     ----------
     matrix
-        The matrix reduced in place; its rows are swapped into pivot
-        order.
+        Matrix reduced in place, with rows swapped into pivot order.
     pivot_masks
-        Per-variable column flags, tried in order.
+        Per-variable column masks tried in sequence.
 
     Returns
     -------
     list[int]
-        The pivot column of each step; its length is the rank.
+        Pivot column chosen at each step. Its length equals the rank.
     """
 
     pivots = []

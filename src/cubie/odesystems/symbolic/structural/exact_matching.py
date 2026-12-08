@@ -1,9 +1,9 @@
 """Exact matching of integer-linear algebraic loops.
 
-Not ported. A strongly connected component of homogeneous
-integer-linear equations is reduced with fraction-free elimination
-into equations that solve their variables explicitly one after
-another, so tearing never has to iterate on it.
+Not ported. In this module, cubie reduces each square strongly
+connected component of homogeneous integer-linear equations with
+fraction-free elimination so cubie can solve its variables explicitly
+in sequence without tearing.
 
 Published Functions
 -------------------
@@ -36,30 +36,28 @@ def match_linear_sccs(
 ) -> None:
     """Reduce integer-linear SCCs to explicit solve sequences.
 
-    The SCCs are those of a maximal matching of the variables passing
-    ``varfilter``. An SCC qualifies when it has at least two
-    variables, every variable is matched, and every matched equation
-    is a row of ``state.mm`` whose columns equal the equation's
-    incidence. Its rows are reduced exactly over the SCC's variables.
-    When the reduction reaches full rank, each equation is replaced
-    by a reduced row that holds one SCC variable not held by any
-    later row; the equations, ``state.mm`` rows and incidence graph
-    are rewritten to the reduced rows, and the solvable edges of each
-    rewritten equation are recomputed with
-    :meth:`StructuralState.find_eq_solvables` under ``kwargs``. A
-    singular SCC warns and is left unchanged.
+    Cubie computes variable SCCs from a maximal matching of the
+    variables passing ``varfilter``. Cubie reduces each SCC of at
+    least two matched variables whose matched equations appear in
+    ``state.mm`` with matching incidence, using Bareiss elimination
+    over the SCC's variables. When cubie reaches full rank, cubie
+    replaces the equations, ``state.mm`` rows, and incidence edges
+    with the reduced rows and recomputes solvable edges with
+    :meth:`StructuralState.find_eq_solvables` using ``kwargs``. When
+    an SCC is singular, cubie emits a warning and leaves it
+    unchanged.
 
     Parameters
     ----------
     state
-        The structural state, mutated in place.
+        Structural state mutated in place.
     isder
-        Predicate marking differentiated variables, which are chosen
-        as pivots before other variables.
+        Predicate marking differentiated variables, which cubie
+        prefers as pivots before other variables.
     varfilter
-        Predicate selecting the variables that may be solved for.
+        Predicate selecting variables that cubie may solve for.
     **kwargs
-        Solvability options of
+        Solvability options forwarded to
         :meth:`StructuralState.find_eq_solvables`.
     """
 

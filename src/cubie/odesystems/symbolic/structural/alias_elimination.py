@@ -1,30 +1,31 @@
 """Alias elimination.
 
-Perfect-alias elimination via a sign-tracking union-find, trivial
-tearing of explicit equations, and the integer-linear alias pass built
-on singularity removal.
+In this module, cubie runs perfect-alias elimination via a
+sign-tracking union-find, trivial tearing of explicit equations, and
+integer-linear alias elimination built on singularity removal.
 
-``eliminate_perfect_aliases``, ``alias_elimination`` and their helpers
-are ported from ModelingToolkit.jl (commit a2b6dc56,
-``src/systems/alias_elimination.jl``: ``eliminate_perfect_aliases!``,
-``find_perfect_aliases!``, ``union_with_sign!``, ``pick_alias_target``,
-``alias_elimination!``).
-``trivial_tearing`` is ported from ModelingToolkit.jl (commit
-c4177c335, ``src/systems/systemstructure.jl``, ``trivial_tearing!``).
+``eliminate_perfect_aliases``, ``alias_elimination`` and their
+helpers are ported from ModelingToolkit.jl (commit a2b6dc56,
+``src/systems/alias_elimination.jl``:
+``eliminate_perfect_aliases!``, ``find_perfect_aliases!``,
+``union_with_sign!``, ``pick_alias_target``,
+``alias_elimination!``). ``trivial_tearing`` is ported from
+ModelingToolkit.jl (commit c4177c335,
+``src/systems/systemstructure.jl``, ``trivial_tearing!``).
 
 Published Functions
 -------------------
 :func:`eliminate_perfect_aliases`
-    Remove ``v ~ w`` / ``v ~ -w`` equations, substituting a chosen
-    target through the system.
+    Remove ``v ~ w`` and ``v ~ -w`` equations, substituting a chosen
+    target throughout the system.
 
 :func:`trivial_tearing`
-    Remove explicit equations whose solved variable occurs nowhere
+    Remove explicit equations whose solved variable appears nowhere
     else, recording them as observed.
 
 :func:`alias_elimination`
-    Integer-linear alias pass: singularity removal followed by
-    rewriting the reduced rows back into the symbolic equations.
+    Run integer-linear singularity removal and rewrite the reduced
+    rows back into the symbolic equations.
 """
 
 import warnings
@@ -47,10 +48,11 @@ from cubie.odesystems.symbolic.structural.system_structure import (
 def _alias_sign(
     rhs: ir.Expr, v1: ir.Sym, v2: ir.Sym
 ) -> Optional[int]:
-    """Sign ``s`` with ``0 ~ rhs`` meaning ``v1 ~ s * v2``.
+    """Return sign ``s`` when ``0 ~ rhs`` means ``v1 ~ s * v2``.
 
-    ``rhs`` must be a sum of numeric multiples of ``v1`` and ``v2``
-    alone, the multiples equal in magnitude; otherwise ``None``.
+    Cubie returns ``1`` or ``-1`` when ``rhs`` is a sum of numeric
+    multiples of ``v1`` and ``v2`` alone with equal magnitude, and
+    ``None`` otherwise.
     """
 
     if not isinstance(rhs, ir.Add):
@@ -78,10 +80,11 @@ def _union_with_sign(
 ) -> None:
     """Merge alias components under ``v1 ~ edge_sign * v2``.
 
-    Weighted union-find with sign tracking: ``parent[v]`` is always
-    the current root and ``parity[v]`` the sign of ``v`` relative to
-    it (0 marks a contradictory component whose members are forced to
-    zero). Merges are smaller-into-larger.
+    Cubie uses weighted union-find with sign tracking, merging the
+    smaller component into the larger component. Cubie stores the
+    component root in ``parent[v]`` and the sign of ``v`` relative to
+    that root in ``parity[v]`` (or ``0`` for a contradictory
+    component whose members cubie forces to zero).
     """
 
     for v in (v1, v2):
@@ -116,11 +119,11 @@ def _union_with_sign(
 def _pick_alias_target(
     state: StructuralState, group_vars: List[int]
 ) -> int:
-    """Choose the surviving variable of an alias group.
+    """Choose the surviving variable for an alias group.
 
-    Irreducible variables win outright; otherwise the highest
-    state-priority variable, tie-broken by incidence degree and
-    canonical rank.
+    Cubie picks any irreducible variable first, then the variable
+    with the highest state priority, breaking ties by incidence
+    degree and canonical rank.
     """
 
     graph = state.graph
@@ -159,11 +162,12 @@ def _find_perfect_aliases(
     vars_to_rm: List[int],
     **kwargs,
 ) -> None:
-    """Identify and rewrite perfect alias equations.
+    """Identify and rewrite perfect alias equations in ``state``.
 
-    Appends removable equations/variables to the given buffers.
-    Solvable edges of every rewritten equation are recomputed with
-    :meth:`StructuralState.find_eq_solvables` under ``kwargs``.
+    Cubie appends removable equations and variables to ``eqs_to_rm``
+    and ``vars_to_rm``, and recomputes solvable edges for every
+    rewritten equation with
+    :meth:`StructuralState.find_eq_solvables` using ``kwargs``.
     """
 
     graph = state.graph
@@ -325,10 +329,9 @@ def eliminate_perfect_aliases(
 ) -> Tuple[List[int], List[int]]:
     """Remove perfect alias equations from ``state``.
 
-    ``kwargs`` are the solvability options of
-    :meth:`StructuralState.find_eq_solvables`.
-
-    Returns ``(old_to_new_eq, old_to_new_var)``.
+    Pass solvability options for
+    :meth:`StructuralState.find_eq_solvables` in ``kwargs``. Return
+    ``(old_to_new_eq, old_to_new_var)``.
     """
 
     eqs_to_rm = []
@@ -340,18 +343,17 @@ def eliminate_perfect_aliases(
 def trivial_tearing(state: StructuralState) -> None:
     """Tear explicit observed equations before simplification.
 
-    An equation ``x ~ f(...)`` is torn when ``x`` is an unknown that
-    is neither irreducible nor part of a derivative chain, occurs in
-    no other equation that is not already torn, does not occur in
-    ``f``, and every other variable of the equation occurs in some
-    other equation that is not torn. Torn equations and their
-    variables are removed from ``state`` and the equations appended
-    to ``state.additional_observed``.
+    Cubie tears an equation ``x ~ f(...)`` when ``x`` is an
+    algebraic unknown that is not irreducible, appears in no other
+    untorn equation, does not appear in ``f``, and every other
+    variable in the equation appears in at least one other untorn
+    equation. Cubie removes torn equations and variables from
+    ``state`` and appends them to ``state.additional_observed``.
 
     Parameters
     ----------
     state
-        The structural state, mutated in place.
+        Structural state mutated in place.
     """
 
     trivial_idxs = set()
@@ -417,11 +419,11 @@ def trivial_tearing(state: StructuralState) -> None:
 def alias_elimination(
     state: StructuralState, **kwargs
 ) -> SparseMatrixCLIL:
-    """Integer-linear alias elimination pass.
+    """Run the integer-linear alias elimination pass.
 
-    Runs singularity removal, rewrites the reduced rows back into the
-    symbolic equations, removes equations that reduced to ``0 ~ 0``,
-    and returns the updated integer subsystem matrix.
+    Cubie runs singularity removal, rewrites the reduced rows back
+    into the symbolic equations, deletes equations reduced to
+    ``0 ~ 0``, and returns the rebased integer subsystem matrix.
     """
 
     eqs_to_rm = []

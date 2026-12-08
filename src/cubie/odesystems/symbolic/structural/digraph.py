@@ -1,9 +1,9 @@
 """Directed views of bipartite graphs and supporting digraph algorithms.
 
-Matching-oriented directed views of a bipartite graph, strongly
-connected components and their topological order, and the incremental
-cycle tracker that tearing uses to keep solved-equation dependency
-graphs acyclic.
+In this module, cubie defines matching-oriented directed views of a
+bipartite graph, strongly connected component ordering, and the
+incremental cycle tracker that cubie uses during tearing to keep
+solved-equation dependency graphs acyclic.
 
 ``DiCMOBiGraphT`` and ``DiCMOBiGraphF`` are ported from
 BipartiteGraphs.jl (commit 647b6a42, v0.1.14, ``src/dicmobigraph.jl``,
@@ -27,22 +27,21 @@ BSD-2-Clause.
 Published Classes
 -----------------
 :class:`DiCMOBiGraphT`
-    Transposed matching-oriented view: vertices are variables.
+    Transposed matching-oriented view with variable vertices.
 
 :class:`DiCMOBiGraphF`
-    Untransposed matching-oriented view: vertices are equations.
+    Untransposed matching-oriented view with equation vertices.
 
 :class:`IncrementalCycleTracker`
-    Incremental cycle detection with transactional level rollback.
+    Incremental cycle detector with transactional level rollback.
 
 Published Functions
 -------------------
 :func:`find_var_sccs`
-    Topologically sorted variable SCCs induced by a matching.
+    Compute topologically sorted variable SCCs induced by a matching.
 
 :func:`toposort_equations`
-    Evaluation order of a set of equations in a
-    :class:`DiCMOBiGraphF`.
+    Order equations for evaluation in a :class:`DiCMOBiGraphF`.
 """
 
 from typing import Callable, Dict, Hashable, Iterable, Iterator, List
@@ -56,20 +55,20 @@ from cubie.odesystems.symbolic.structural.bipartite import (
 
 
 class DiCMOBiGraphT:
-    """Directed, contracted, matching-oriented view (transposed).
+    """Directed, contracted, matching-oriented view over variables.
 
     Vertices are the destination (variable) vertices of ``graph``. An
-    edge ``u -> v`` exists when ``matching[v]`` is an equation that is
-    incident on ``u`` (with ``u != v``): solving the matched equation
-    for ``v`` requires ``u``.
+    edge ``u -> v`` is present when ``matching[v]`` is an equation
+    containing ``u`` (with ``u != v``), meaning you need ``u`` to
+    solve the matched equation for ``v``.
 
     Parameters
     ----------
     graph
         Complete bipartite incidence graph.
     matching
-        Destination-to-source matching orienting the graph. Must be
-        complete for :meth:`outneighbors`.
+        Destination-to-source matching orienting the graph. Populate
+        its inverse before calling :meth:`outneighbors`.
     """
 
     def __init__(
@@ -81,12 +80,12 @@ class DiCMOBiGraphT:
         self.matching = matching
 
     def nv(self) -> int:
-        """Number of vertices (variables) in the view."""
+        """Return the count of variable vertices in this view."""
 
         return self.graph.ndsts()
 
     def inneighbors(self, v: int) -> Iterator[int]:
-        """Variables the matched equation of ``v`` also touches."""
+        """Yield other variables in the matched equation of ``v``."""
 
         eq = self.matching[v]
         if not isinstance(eq, int):
@@ -96,7 +95,7 @@ class DiCMOBiGraphT:
                 yield w
 
     def outneighbors(self, v: int) -> Iterator[int]:
-        """Variables whose matched equation is incident on ``v``."""
+        """Yield variables whose matched equation contains ``v``."""
 
         inv = self.matching.inv_match
         for eq in self.graph.d_neighbors(v):
@@ -107,11 +106,11 @@ class DiCMOBiGraphT:
 
 
 class DiCMOBiGraphF:
-    """Directed, contracted, matching-oriented view (untransposed).
+    """Directed, contracted, matching-oriented view over equations.
 
     Vertices are the source (equation) vertices of ``graph``. An edge
-    ``e -> e2`` exists when ``e`` is incident on a variable matched to
-    ``e2``: evaluating ``e`` requires the variable solved by ``e2``.
+    ``e -> e2`` is present when ``e`` contains a variable matched to
+    ``e2``, meaning you must evaluate ``e2`` before ``e``.
     """
 
     def __init__(self, graph: BipartiteGraph, matching: Matching) -> None:
@@ -119,7 +118,7 @@ class DiCMOBiGraphF:
         self.matching = matching
 
     def outneighbors(self, e: int) -> Iterator[int]:
-        """Equations solving a variable that ``e`` is incident on."""
+        """Yield equations matched to variables in ``e``."""
 
         for v in self.graph.s_neighbors(e):
             e2 = self.matching[v]
@@ -130,7 +129,7 @@ class DiCMOBiGraphF:
 def tarjan_scc(
     n: int, outneighbors: Callable[[int], Iterable[int]]
 ) -> List[List[int]]:
-    """Strongly connected components via iterative Tarjan.
+    """Compute strongly connected components via iterative Tarjan.
 
     Parameters
     ----------
@@ -142,9 +141,9 @@ def tarjan_scc(
     Returns
     -------
     list[list[int]]
-        Components in reverse topological order (every edge points
-        from a later component to an earlier one or stays within a
-        component), matching Graphs.jl's output convention.
+        Components in reverse topological order (with every cross-
+        component edge directed from a later component to an earlier
+        component), matching Graphs.jl.
     """
 
     index = [-1] * n
@@ -198,10 +197,10 @@ def _dependencies_first(
     nodes: Sequence[Hashable],
     dependencies: Dict[Hashable, List[Hashable]],
 ) -> List[Hashable]:
-    """Order ``nodes`` with each after its ``dependencies``.
+    """Order ``nodes`` so each node follows its ``dependencies``.
 
-    The roots (nodes nothing depends on) are visited in ``nodes``
-    order by the engine's depth-first
+    Cubie visits roots (nodes with no consumers) in ``nodes`` order
+    using the engine's depth-first
     :func:`~cubie.odesystems.symbolic.engine.assignments.dfs_order`.
     """
 
@@ -215,21 +214,22 @@ def _dependencies_first(
 def find_var_sccs(
     graph: BipartiteGraph, assign: Optional[Matching] = None
 ) -> List[List[int]]:
-    """Variable SCCs of the matching-induced digraph, in BLT order.
+    """Return variable SCCs of the matching digraph in BLT order.
 
     Parameters
     ----------
     graph
         Complete bipartite incidence graph.
     assign
-        Matching orienting the graph. When ``None``, variable ``i`` is
-        assumed matched to equation ``i``.
+        Matching orienting the graph. When ``None``, cubie assumes
+        variable ``i`` is matched to equation ``i``.
 
     Returns
     -------
     list[list[int]]
-        SCCs sorted topologically (each SCC only depends on variables
-        in previous SCCs), each sorted ascending.
+        SCCs sorted in topological order so every dependency of a
+        component is solved in an earlier component, with each
+        component sorted ascending.
     """
 
     if assign is None:
@@ -262,11 +262,12 @@ def find_var_sccs(
 def toposort_equations(
     dig: DiCMOBiGraphF, eqs: List[int]
 ) -> List[int]:
-    """Order ``eqs`` for evaluation within the induced subgraph of ``dig``.
+    """Order ``eqs`` for evaluation in the subgraph of ``dig``.
 
-    An edge ``e -> e2`` in ``dig`` means ``e`` needs the variable
-    solved by ``e2``; the returned order places every equation after
-    the equations it needs. The induced subgraph must be acyclic.
+    When ``dig`` has an edge ``e -> e2``, you must evaluate ``e2``
+    before ``e``. Cubie returns ``eqs`` ordered so every equation
+    follows the equations it relies on. The induced subgraph must be
+    acyclic.
     """
 
     eq_set = set(eqs)
@@ -278,7 +279,7 @@ def toposort_equations(
 
 
 class _TransactionalList:
-    """List with a single revert checkpoint (Graphs.jl port)."""
+    """List with a single revert checkpoint (ported from Graphs.jl)."""
 
     def __init__(self, values: List[int]) -> None:
         self.values = values
@@ -301,26 +302,24 @@ class _TransactionalList:
 
 
 class IncrementalCycleTracker:
-    """Incremental cycle detection for a growing DAG (BFGT Algorithm N).
+    """Incremental cycle detector for a growing DAG (BFGT Alg. N).
 
-    Wraps a :class:`DiCMOBiGraphT` whose edges are induced by its
-    matching. :meth:`add_edge_checked` tests whether a batch of edges
-    sharing a destination can be added without creating a cycle; if
-    so, an update callback mutates the underlying graph (typically by
-    assigning the matching) and the tracker's topological levels are
-    committed, otherwise the levels are rolled back and the graph is
-    untouched.
+    Cubie wraps a :class:`DiCMOBiGraphT` whose edges are induced by
+    its matching. Through :meth:`add_edge_checked`, cubie tests
+    whether a batch of edges sharing a destination keeps the graph
+    acyclic, committing the updated levels and calling your update
+    callback if so, or rolling back the levels otherwise.
 
     Parameters
     ----------
     graph
-        The matching-oriented digraph being tracked.
+        Matching-oriented digraph to track.
 
     Notes
     -----
-    Only the ``dir = :in`` orientation used by the tearing algorithms
-    is implemented: batches share a common destination vertex and
-    cycle validation walks in-neighbors.
+    Cubie implements only the ``dir = :in`` orientation used during
+    tearing, where edge batches share a destination vertex and cycle
+    checks walk in-neighbors.
     """
 
     def __init__(self, graph: DiCMOBiGraphT) -> None:
@@ -333,11 +332,12 @@ class IncrementalCycleTracker:
         srcs: Iterable[int],
         dst: int,
     ) -> bool:
-        """Try to add edges ``src -> dst`` for every ``src`` in ``srcs``.
+        """Try to add ``src -> dst`` edges for every ``src``.
 
-        Returns ``True`` and calls ``apply_fn(graph)`` when no cycle
-        would be created; returns ``False`` leaving all state intact
-        otherwise.
+        When adding the edges keeps the graph acyclic, cubie commits
+        the updated levels, calls ``apply_fn(graph)``, and returns
+        ``True``. Otherwise cubie rolls back the levels, leaves the
+        graph unchanged, and returns ``False``.
         """
 
         g = self.graph

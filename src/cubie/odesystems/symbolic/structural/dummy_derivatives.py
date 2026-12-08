@@ -1,10 +1,11 @@
 """Dummy-derivative state selection.
 
-After Pantelides index reduction, choose which differentiated
+After Pantelides index reduction, cubie chooses which differentiated
 variables become algebraic ("dummy derivatives", Mattsson-Soederlind)
-so the remaining system is index 1, then tear. The per-SCC rank
-decisions use the exact integer Jacobian (Bareiss elimination) when
-available and an augmenting-path structural rank otherwise.
+so the reduced system has index 1, then runs tearing. Cubie computes
+each SCC's rank with Bareiss elimination on the exact integer
+Jacobian when available, falling back to an augmenting-path
+structural rank otherwise.
 
 Ported from ModelingToolkit.jl (commit c4177c335,
 ``src/structural_transformation/partial_state_selection.jl``):
@@ -15,7 +16,7 @@ Ported from ModelingToolkit.jl (commit c4177c335,
 Published Functions
 -------------------
 :func:`dummy_derivative_graph`
-    Run Pantelides, select dummy derivatives, and tear. Returns a
+    Run Pantelides, select dummy derivatives, and tear, returning a
     :class:`~cubie.odesystems.symbolic.structural.tearing.TearingResult`.
 """
 
@@ -47,7 +48,7 @@ from cubie.odesystems.symbolic.structural.tearing import (
 
 
 def is_present(state: StructuralState, v: int) -> bool:
-    """Whether ``v`` or any of its higher derivatives occurs."""
+    """Return whether ``v`` or any higher derivative occurs."""
 
     graph = state.graph
     while True:
@@ -61,7 +62,7 @@ def is_present(state: StructuralState, v: int) -> bool:
 def is_some_diff(
     state: StructuralState, dummy_derivatives: set, v: int
 ) -> bool:
-    """Whether ``v`` is a live (non-dummy, present) derivative."""
+    """Return whether ``v`` is a live non-dummy derivative."""
 
     return v not in dummy_derivatives and is_present(state, v)
 
@@ -69,10 +70,11 @@ def is_some_diff(
 def isdiffed(
     state: StructuralState, dummy_derivatives: set, v: int
 ) -> bool:
-    """Whether ``v`` is an actually differentiated variable.
+    """Return whether ``v`` is a live differentiated variable.
 
-    Tearing must not produce ``y_t ~ D(y)``, so equations solving for
-    real derivative variables are treated specially.
+    Because cubie must not tear an equation into ``y_t ~ D(y)``,
+    cubie handles equations solving live derivative variables
+    separately during tearing.
     """
 
     return state.primal_of(v) is not None and is_some_diff(
@@ -81,10 +83,10 @@ def isdiffed(
 
 
 def _independent_columns(matrix: List[List[int]]) -> List[int]:
-    """Columns of ``matrix`` independent of the columns before them.
+    """Return columns of ``matrix`` independent of earlier columns.
 
-    Bareiss elimination pivots on one column at a time, in column
-    order; the number of columns returned is the rank.
+    Cubie runs Bareiss elimination one column at a time in column
+    order, so the length of the returned list equals the rank.
     """
 
     ncols = len(matrix[0]) if matrix else 0
@@ -107,20 +109,25 @@ def dummy_derivative_graph(
     state_priority: Optional[Callable[[int], float]] = None,
     **kwargs,
 ) -> TearingResult:
-    """Pantelides + dummy-derivative selection + tearing.
+    """Run Pantelides, dummy-derivative selection, and tearing.
 
     Parameters
     ----------
     state
-        The structural state (mutated).
+        Structural state mutated in place.
     jac
-        ``jac(eqs, vars)`` returning the integer Jacobian of the
-        given equations with respect to the given variables, or
-        ``None`` when it is not all-integer.
+        Optional callback ``jac(eqs, vars)`` returning the integer
+        Jacobian of ``eqs`` with respect to ``vars``, or ``None``
+        when the Jacobian is not all-integer.
     state_priority
-        Priority of each variable's derivative chain, the same for
-        every member of a chain; higher-priority variables are more
-        likely to remain states.
+        Optional callback returning the priority of a variable's
+        derivative chain. Cubie prefers higher-priority variables to
+        remain differential states.
+
+    Returns
+    -------
+    TearingResult
+        Tearing decisions and variable SCCs for reassembly.
     """
 
     var_eq_matching = pantelides(state, **kwargs).complete(
@@ -268,11 +275,11 @@ def _tear_with_dummies(
     dummy_derivatives: set,
     **kwargs,
 ) -> TearingResult:
-    """Tear after dummy-derivative selection.
+    """Run exact linear matching and Modia tearing after selection.
 
-    Integer-linear SCCs are first reduced to explicit solve sequences
-    by :func:`match_linear_sccs` under the solvability options
-    ``kwargs``; Modia tearing then tears the rest.
+    Cubie first reduces integer-linear SCCs into explicit solve
+    sequences with :func:`match_linear_sccs` using the solvability
+    options in ``kwargs``, then runs Modia tearing on the remainder.
     """
 
     nvars = state.graph.ndsts()

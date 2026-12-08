@@ -12,6 +12,7 @@ Symbolic systems
    :titlesonly:
 
    symbolic/specialiser
+   symbolic/structural
    symbolic/odefile
    symbolic/helper_registry
    symbolic/sym_utils
@@ -46,6 +47,10 @@ System construction and specialisation
    * - :doc:`SystemSpecialiser <symbolic/specialiser>`
      - Child factory and configuration container cubie uses to fold
        fixed parameter values and simplify a parsed system.
+   * - :doc:`Structural simplification <symbolic/structural>`
+     - DAE simplification pipeline (:func:`~cubie.odesystems.symbolic.structural.structural_simplify`),
+       its state and result containers, and structural consistency
+       exceptions.
 
 Source caching and utilities
 ----------------------------
@@ -84,8 +89,8 @@ subpackages (see :doc:`/developer_guide/codegen`):
 
 - ``parsing``: where cubie parses equation strings, Python functions,
   SymPy expressions and CellML models into a ``ParsedSystem``.
-- ``structural``: where cubie runs structural simplification, index
-  reduction and tearing for DAE systems.
+- :doc:`structural <symbolic/structural>`: where cubie runs structural
+  simplification, index reduction and tearing for DAE systems.
 - ``engine``: where cubie stores expressions as an interned DAG IR and
   runs differentiation, substitution, CSE and CUDA printing.
 - ``codegen``: where cubie emits CUDA factory source for ``dxdt``,

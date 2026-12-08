@@ -50,12 +50,13 @@ It's the fastest parallel integrator I've found. Similar work has been done in p
 
 ### Bring your model
 
-- Define ODE and DAE systems as equation strings, Python functions, SymPy
-expressions, or CellML 1.0/1.1 models.
-- Force your system with functions of time in its equations, or with arbitrary sampled
-(measured) signals which Cubie interpolates on the GPU.
-- Structurally simplify DAEs with alias elimination, index reduction and
-tearing before Cubie generates solver code.
+- You can define ODE and DAE systems as equation strings, Python functions,
+  SymPy expressions, or CellML 1.0/1.1 models.
+- You can drive your system with functions of time in its equations, or with
+  sampled signals that Cubie interpolates on the GPU.
+- When you write implicit equations, higher-order derivatives, or algebraic
+  constraints, Cubie simplifies and reduces your DAE automatically before
+  generating solver code.
 
 ### Choose your solver
 

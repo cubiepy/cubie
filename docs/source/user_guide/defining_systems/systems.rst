@@ -71,8 +71,15 @@ equations directly as strings. When you write each derivative as
 
 In equation strings, you can also write implicit equations, which you
 cannot express in a Python function. You can put an expression on the
-left-hand side, such as ``C*dx = ...``, or write an algebraic constraint
-as ``0 = ...``, and solve the system with an implicit algorithm.
+left-hand side, such as ``C*dx = ...``, write higher-order derivatives
+such as ``d(d(x, t), t) = ...``, or add an algebraic constraint as
+``0 = ...``. Cubie simplifies the system automatically, eliminating
+algebraic variables it can solve symbolically and reducing higher-index
+constraints. When coupled algebraic constraints remain, solve the system
+with an implicit algorithm. If you want to record an eliminated
+variable, list it in ``observables``. If you want to control which
+variables cubie keeps as states, you can pass ``state_priority`` or
+``irreducible`` to :func:`~cubie.odesystems.create_ODE_system`.
 
 States, parameters, and observables
 -----------------------------------
