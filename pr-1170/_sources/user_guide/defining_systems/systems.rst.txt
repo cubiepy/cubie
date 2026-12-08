@@ -77,9 +77,9 @@ such as ``d(d(x, t), t) = ...``, or add an algebraic constraint as
 algebraic variables it can solve symbolically and reducing higher-index
 constraints. When coupled algebraic constraints remain, solve the system
 with an implicit algorithm. If you want to record an eliminated
-variable, list it in ``observables``. To steer which variables cubie
-keeps as states, pass ``state_priority``, ``irreducible`` or
-``simplify_options`` to :func:`~cubie.odesystems.create_ODE_system`.
+variable, list it in ``observables``. If you want to control which
+variables cubie keeps as states, you can pass ``state_priority`` or
+``irreducible`` to :func:`~cubie.odesystems.create_ODE_system`.
 
 States, parameters, and observables
 -----------------------------------
