@@ -28,8 +28,8 @@ Cubie runs much faster than SciPy's `solve_ivp` or MATLAB's `ode45/ode23s`, even
 These numbers were obtained running the same batch of parameters on the same ODE systems (Lorenz, POLLU air-pollution, and the [Linder et al. (2025)](https://doi.org/10.1113/JP287557) version of the Fabbri-Severi sino-atrial cell model). MATLAB ran its solves in a parfor loop, using `ode45` for the Lorenz system and `ode23s` for the two stiff systems. SciPy ran in a `multiprocessing` parallel setup, using the Fortran `dopri5` on Lorenz and `Radau` on the two stiff systems. Both MATLAB and SciPy were given a helping hand by using analytic Jacobians for the stiff systems, and SciPy's RHS was JIT compiled through numba, to give them a fighting chance.
 
 Under the hood, cubie uses [`numba-cuda-mlir`](https://github.com/NVIDIA/numba-cuda-mlir) to compile
-the integration algorithms and your ODE/DAE systems into GPU code
-and transfer your data between your computer and the GPU. It goes fast because it compiles non-varying parameters directly into the GPU code instead of loading them from memory.
+the integration algorithms and your provided ODE/DAE systems into GPU code
+and ferry your data in between your computer and GPU. It goes fast because it strips as much data from the GPUs memory as it can, instead of compiling it into the code that the GPU runs.
 
 ![Cubie against other GPU integrators: figures coming soon](https://raw.githubusercontent.com/cubiepy/cubie/main/docs/source/_static/readme/gpu_comparison_placeholder.png)
 
@@ -39,24 +39,23 @@ It's the fastest parallel integrator I've found. Similar work has been done in p
 
 ### Solve huge batches
 
-- When you pass the ranges you want to explore, Cubie builds and runs every combination of them. Cubie is most comfortable in the hundreds of thousands, or millions, of trajectories.
-- You can calculate summary metrics during integration (averages, statistics, derivatives, etc)
-  and discard the full trajectories, so you keep only what you need and fit more
-  runs into each solve.
-- You can save only the variables you need at the times you want them.
+- Give Cubie the ranges you want to explore, and it will build and run every combination of them. Cubie is most comfortable in the hundreds of thousands, or millions, of trajectories.
+- Calculate summary metrics during integration (averages, statistics, derivatives, etc)
+and discard the trajectories, so you keep only what you need and fit more
+runs into each solve.
+- Save only the variables you need at the times you want them.
 - If the results you want are still bigger than your computer's RAM or GPU's VRAM, Cubie chops it up into batches and gets it done without complaining.
-- You can rerun solvers cheaply - compiled kernels are cached for future use.
-- You can read results as NumPy arrays or pandas DataFrames.
+- Rerun solvers cheaply - compiled kernels are cached for future use.
+- Get results as NumPy arrays or pandas DataFrames.
 
 ### Bring your model
 
-- You can define ODE and DAE systems as equation strings, Python functions,
-  SymPy expressions, or CellML 1.0/1.1 models.
-- You can drive your system with functions of time in its equations, or with
-  sampled signals that Cubie interpolates on the GPU.
-- When you write implicit equations, higher-order derivatives, or algebraic
-  constraints, Cubie simplifies and reduces your DAE automatically before
-  generating solver code.
+- Define ODE and DAE systems as equation strings, Python functions, SymPy
+expressions, or CellML 1.0/1.1 models.
+- Force your system with functions of time in its equations, or with arbitrary sampled
+(measured) signals which Cubie interpolates on the GPU.
+- Structurally simplify DAEs with alias elimination, index reduction and
+tearing before Cubie generates solver code.
 
 ### Choose your solver
 
@@ -72,9 +71,9 @@ It's the fastest parallel integrator I've found. Similar work has been done in p
       `radau_iia_9`, `firk_gauss_legendre_2` and `firk_gauss_legendre_4`.
     - Rosenbrock and Rosenbrock-W: choose from 37 methods, including `rosenbrock23`,
       `ros3p`, `rodas4`, `rodas4p`, `rodas5p`, `rodas6p` and the
-      `ros34pw` methods.
-- You can pass MATLAB and SciPy names such as `ode45`, `ode23s` or `Radau`,
-  and Cubie picks the matching method. Read the
+      `ros34pw` family.
+- Pass MATLAB and SciPy names such as `ode45`, `ode23s` or `Radau` and
+  Cubie picks the matching method. Read the
   [algorithm guide](https://cubiepy.github.io/cubie/main/user_guide/algorithms_and_tuning/choosing_algorithms.html)
   for help choosing one.
 
