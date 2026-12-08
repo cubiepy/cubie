@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.19.4](https://github.com/cubiepy/cubie/compare/v0.19.3...v0.19.4) (2026-12-08)
+
+
+### Documentation
+
+* author voice restored in readme.md ([#1172](https://github.com/cubiepy/cubie/issues/1172)) ([4ed2f36](https://github.com/cubiepy/cubie/commit/4ed2f3610a1ac17ba9d062a04e313993a8358824))
+* ButcherTableau algorithm docs updated, Sphinx class links qualified, and solver and comparison docstrings cleaned up ([#1164](https://github.com/cubiepy/cubie/issues/1164)) ([c2f7a4a](https://github.com/cubiepy/cubie/commit/c2f7a4a8aab64ee0c560d99313fb3f1d7a242425))
+* **odesystems/symbolic/parsing:** cellml.rst and parsing AGENTS.md rewritten, load_cellml_model linked on symbolic.rst, and stale parsing docstrings fixed ([#1162](https://github.com/cubiepy/cubie/issues/1162)) ([5ad287a](https://github.com/cubiepy/cubie/commit/5ad287a8cfcd6f0d0eb5ee82a0369f7ce260569e))
+* **odesystems/symbolic/structural:** structural API page added, structural AGENTS.md and docstrings rewritten, and DAE guidance updated in codegen, systems and readme ([#1170](https://github.com/cubiepy/cubie/issues/1170)) ([4242aff](https://github.com/cubiepy/cubie/commit/4242affa6a5c7c898ff763ca76f5b97c63fa84ea))
+* parsing and integrator AGENTS.md voices unified, API index tables converted, and CellML and algorithm docstrings qualified ([#1171](https://github.com/cubiepy/cubie/issues/1171)) ([0780a63](https://github.com/cubiepy/cubie/commit/0780a63c95526ebc0a9823b98225a14db09161bf))
+
 ## [0.19.3](https://github.com/cubiepy/cubie/compare/v0.19.2...v0.19.3) (2026-12-07)
 
 
