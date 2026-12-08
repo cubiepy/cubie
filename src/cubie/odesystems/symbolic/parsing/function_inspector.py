@@ -632,8 +632,7 @@ def _resolve_func_name(name: str) -> Optional[str]:
 
 
 def _substitute_name(node: ast.AST, name: str, value: Any) -> ast.AST:
-    """Deep-copy *node*, replacing ``Name(id=name, ctx=Load)`` with
-    ``Constant(value=value)``."""
+    """Deep-copy ``node`` with loads of ``name`` replaced."""
 
     class _Substitutor(ast.NodeTransformer):
         def visit_Name(self, n: ast.Name) -> ast.AST:

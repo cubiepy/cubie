@@ -72,5 +72,5 @@ Limitations
 - Cubie supports CellML 1.0 and 1.1 models, and may not parse every
   CellML 2.0 feature.
 - The first time you load a large CellML model (hundreds of states),
-  cubie may take a few seconds to parse and differentiate it. After that,
+  cubie may take a few seconds to parse and simplify it. After that,
   cubie loads the same file and settings from an on-disk cache.

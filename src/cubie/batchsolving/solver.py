@@ -127,7 +127,7 @@ def _system_from_equations(
     drivers: Optional[DriverSamples],
     precision: Optional[PrecisionDType] = None,
 ) -> BaseODE:
-    """Build a :class:`SymbolicODE` from equations passed to solve_ivp.
+    """Build a :class:`~cubie.odesystems.SymbolicODE` from equations.
 
     Parameters
     ----------
@@ -557,7 +557,7 @@ class Solver(DerivedValues):
 
     @property
     def driver_interpolator(self) -> ArrayInterpolator:
-        """The kernel-owned driver interpolator."""
+        """Return the solver's driver interpolator."""
         return self.kernel.driver_interpolator
 
     def solve(
@@ -622,7 +622,8 @@ class Solver(DerivedValues):
             ``on_device=True``.
         on_device
             When ``True``, cubie skips the device-to-host copy of the
-            output arrays and returns a :class:`DeviceSolveResult`
+            output arrays and returns a
+            :class:`~cubie.batchsolving.solveresult.DeviceSolveResult`
             holding the solver's device output buffers plus the CUDA
             stream the solve ran on. See Notes. Default ``False``.
         fix_constant_parameters
@@ -654,7 +655,7 @@ class Solver(DerivedValues):
         Cubie handles inputs according to their type:
 
         - For dictionary inputs, cubie builds a grid via
-          :class:`BatchInputHandler`.
+          :class:`~cubie.batchsolving.BatchInputHandler.BatchInputHandler`.
         - For pre-built NumPy arrays with matching shapes, cubie skips
           grid construction.
         - For device arrays, cubie uses them in place without grid
@@ -734,8 +735,7 @@ class Solver(DerivedValues):
         return result
 
     def _check_duration(self, duration: float) -> None:
-        """Raise ``ValueError`` if the solver would save nothing in
-        ``duration``.
+        """Raise ``ValueError`` if nothing saves within ``duration``.
 
         Parameters
         ----------

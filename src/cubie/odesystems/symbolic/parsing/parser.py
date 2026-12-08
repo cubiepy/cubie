@@ -2,9 +2,9 @@
 
 Accept equation strings, SymPy equations, pre-converted engine IR pairs
 and Python callables, normalise them into engine IR, and return a
-:class:`~.parsed_system.ParsedSystem`. Calling
-:meth:`~ParsedSystem.assemble` runs structural simplification and builds
-:class:`~.parse_primitives.ParsedEquations`.
+:class:`~.parsed_system.ParsedSystem`. Call
+:meth:`~.parsed_system.ParsedSystem.assemble` to run structural
+simplification and build :class:`~.parse_primitives.ParsedEquations`.
 """
 
 from typing import (

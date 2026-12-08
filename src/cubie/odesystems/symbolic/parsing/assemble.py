@@ -231,10 +231,11 @@ def assemble_simplified(
 ) -> SpecialisedSystem:
     """Structurally simplify a normalised system and package it.
 
-    Expect fixed parameter values from ``parameters`` to be substituted
-    into ``normalised`` already. Return a :class:`SpecialisedSystem`
-    with states, observables and drivers sorted by name, and attach the
-    mass matrix as ``mass`` when tearing leaves algebraic residuals.
+    Substitute fixed parameter values from ``parameters`` into
+    ``normalised`` before calling this function. Return a
+    :class:`SpecialisedSystem` with states, observables and drivers
+    sorted by name, and attach the mass matrix as ``mass`` when tearing
+    leaves algebraic residuals.
     """
 
     priorities = {}

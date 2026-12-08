@@ -445,10 +445,10 @@ def _derivative_names_by_function(
     Parameters
     ----------
     function_aliases
-        Maps the name each function is called by to the user's name
-        for it.
+        Mapping from the name each function is called by to the user's
+        name for it.
     derivative_names
-        Maps the name of each user function, and of each helper, to the
+        Mapping from the name of each user function and helper to the
         name of the helper for its next derivative.
 
     Returns
@@ -602,8 +602,8 @@ def _build_sympy_user_functions(
     -----
     For device functions or user functions with derivative helpers,
     cubie wraps each function in a dynamic ``Function`` subclass whose
-    ``fdiff`` returns a symbolic derivative placeholder so downstream
-    code generation can emit calls to the derivative helper.
+    ``fdiff`` returns a symbolic derivative placeholder so cubie can
+    emit calls to the derivative helper during code generation.
     """
     parse_locals = {}
     alias_map = {}

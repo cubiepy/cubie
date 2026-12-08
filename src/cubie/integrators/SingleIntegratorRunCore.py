@@ -15,9 +15,9 @@ See Also
 :class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`
     Subclass adding read-only inspection properties.
 :class:`~cubie.integrators.loops.ode_loop.IVPLoop`
-    Loop factory owned by this class.
+    Loop factory built by this class.
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Output function factory owned by this class.
+    Output function factory built by this class.
 :class:`~cubie.integrators.IntegratorRunSettings.IntegratorRunSettings`
     Top-level compile settings container used by this class.
 """
