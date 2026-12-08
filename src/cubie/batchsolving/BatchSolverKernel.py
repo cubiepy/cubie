@@ -1510,9 +1510,7 @@ class BatchSolverKernel(CUDAFactory):
         return BatchSolverCache(
             solver_kernel=self.build_kernel(),
             output_array_heights=self.single_integrator.output_array_heights,
-            time_domain_legend=self._variable_legend(
-                self.saved_state_indices, self.saved_observable_indices
-            ),
+            time_domain_legend=self._time_domain_legend(),
             summaries_legend=self._summaries_legend(),
             summarised_variable_legend=self._variable_legend(
                 self.summarised_state_indices,
@@ -1561,6 +1559,26 @@ class BatchSolverKernel(CUDAFactory):
             unit = obs_units.get(label, "dimensionless")
             legend[offset + i] = format_time_domain_label(label, unit)
         return legend
+
+    def _time_domain_legend(self) -> Dict[int, str]:
+        """Return a label for each column of the time-domain output.
+
+        Returns
+        -------
+        dict[int, str]
+            Mapping from column index to label. The saved states come
+            first, then ``"time"`` when you save time, then the saved
+            observables.
+        """
+        variables = self._variable_legend(
+            self.saved_state_indices, self.saved_observable_indices
+        )
+        if not self.save_time:
+            return variables
+        n_states = len(self.saved_state_indices)
+        labels = list(variables.values())
+        labels.insert(n_states, "time")
+        return dict(enumerate(labels))
 
     def _summaries_legend(self) -> Dict[int, str]:
         """Map summary output rows to labels with units and metric."""

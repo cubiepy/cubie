@@ -233,7 +233,7 @@ def test_device_only_solves_share_the_host_solves_device_buffers(
     )
     expected = np.array(first.time_domain_array)
     codes = np.array(first.status_codes)
-    first_state = first.state
+    first_state = first._state
     first_state_copy = np.array(first_state)
     device_state = solver.kernel.device_state
     solver.solve(inits, params, on_device=True, **kwargs)
@@ -244,9 +244,9 @@ def test_device_only_solves_share_the_host_solves_device_buffers(
     assert solver.kernel.device_state is device_state
     second = solver.solve(inits, params, **kwargs)
     assert solver.kernel.device_state is device_state
-    assert second.state is not first_state
-    assert first.state is first_state
-    np.testing.assert_array_equal(first.state, first_state_copy)
+    assert second._state is not first_state
+    assert first._state is first_state
+    np.testing.assert_array_equal(first._state, first_state_copy)
     np.testing.assert_array_equal(second.time_domain_array, expected)
     np.testing.assert_array_equal(second.status_codes, codes)
 
@@ -270,7 +270,7 @@ def test_device_only_solve_keeps_a_dead_result_loan_for_the_next_host_solve(
     )
     outputs = solver.kernel.output_arrays
     dropped = solver.solve(inits, params, **kwargs)
-    loaned_state = dropped.state
+    loaned_state = dropped._state
     expected = np.array(dropped.time_domain_array)
     del dropped
     gc.collect()
@@ -279,7 +279,7 @@ def test_device_only_solve_keeps_a_dead_result_loan_for_the_next_host_solve(
     for _, slot in outputs.host.iter_managed_arrays():
         assert slot.array is None
     second = solver.solve(inits, params, **kwargs)
-    assert second.state is loaned_state
+    assert second._state is loaned_state
     np.testing.assert_array_equal(second.time_domain_array, expected)
 
 

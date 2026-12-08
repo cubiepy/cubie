@@ -3293,7 +3293,7 @@ def test_solve_value_that_restructures_runs_the_kept_states(
         warnings.simplefilter("ignore")
         system.set_default_parameters({"Cs": 2e-2})
     fresh = fresh_solver_factory(system).solve(duration=0.01)
-    assert live.time_domain_array.shape[1] == system.num_states
+    assert live.state.shape[1] == system.num_states
     assert np.array_equal(live.time_domain_array, fresh.time_domain_array)
 
 
@@ -3310,7 +3310,7 @@ def test_grid_after_a_restructuring_default_has_the_kept_states(
     assert system_restored.mass is None
     assert inits.shape[0] == system_restored.num_states
     result = solver_mutable.solve(inits, params, duration=0.01)
-    assert result.time_domain_array.shape[1] == system_restored.num_states
+    assert result.state.shape[1] == system_restored.num_states
 
 
 
