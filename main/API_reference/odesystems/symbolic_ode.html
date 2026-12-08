@@ -131,6 +131,7 @@
 <li class="toctree-l3"><a class="reference internal" href="solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/sym_utils.html">Symbolic utilities</a></li>
@@ -426,7 +427,7 @@ solver states).</p></li>
 <li><p><strong>irreducible</strong> – Names of variables cubie must keep rather than eliminate
 during structural simplification.</p></li>
 <li><p><strong>simplify_options</strong> – Extra keyword arguments cubie forwards to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">structural_simplify</span></code>
+<a class="reference internal" href="symbolic/structural.html#cubie.odesystems.symbolic.structural.structural_simplify" title="cubie.odesystems.symbolic.structural.structural_simplify"><code class="xref py py-func docutils literal notranslate"><span class="pre">structural_simplify</span></code></a>
 when simplifying a DAE.</p></li>
 <li><p><strong>operation_ordering</strong> – Operation-ordering policy for generated code:
 <code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;kahn&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;dfs&quot;</span></code>.

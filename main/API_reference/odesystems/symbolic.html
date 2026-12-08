@@ -131,6 +131,7 @@
 <li class="toctree-l3"><a class="reference internal" href="solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/sym_utils.html">Symbolic utilities</a></li>
@@ -338,6 +339,11 @@ function, equation strings or SymPy expressions.</p></td>
 <td><p>Child factory and configuration container cubie uses to fold
 fixed parameter values and simplify a parsed system.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="symbolic/structural.html"><span class="doc">Structural simplification</span></a></p></td>
+<td><p>DAE simplification pipeline (<a class="reference internal" href="symbolic/structural.html#cubie.odesystems.symbolic.structural.structural_simplify" title="cubie.odesystems.symbolic.structural.structural_simplify"><code class="xref py py-func docutils literal notranslate"><span class="pre">structural_simplify()</span></code></a>),
+its state and result containers, and structural consistency
+exceptions.</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -392,8 +398,8 @@ subpackages (see <a class="reference internal" href="../../developer_guide/codeg
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">parsing</span></code>: where cubie parses equation strings, Python functions,
 SymPy expressions and CellML models into a <code class="docutils literal notranslate"><span class="pre">ParsedSystem</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">structural</span></code>: where cubie runs structural simplification, index
-reduction and tearing for DAE systems.</p></li>
+<li><p><a class="reference internal" href="symbolic/structural.html"><span class="doc">structural</span></a>: where cubie runs structural
+simplification, index reduction and tearing for DAE systems.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">engine</span></code>: where cubie stores expressions as an interned DAG IR and
 runs differentiation, substitution, CSE and CUDA printing.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">codegen</span></code>: where cubie emits CUDA factory source for <code class="docutils literal notranslate"><span class="pre">dxdt</span></code>,

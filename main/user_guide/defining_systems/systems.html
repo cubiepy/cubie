@@ -131,6 +131,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
@@ -362,8 +363,15 @@ equations directly as strings. When you write each derivative as
 </div>
 <p>In equation strings, you can also write implicit equations, which you
 cannot express in a Python function. You can put an expression on the
-left-hand side, such as <code class="docutils literal notranslate"><span class="pre">C*dx</span> <span class="pre">=</span> <span class="pre">...</span></code>, or write an algebraic constraint
-as <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">=</span> <span class="pre">...</span></code>, and solve the system with an implicit algorithm.</p>
+left-hand side, such as <code class="docutils literal notranslate"><span class="pre">C*dx</span> <span class="pre">=</span> <span class="pre">...</span></code>, write higher-order derivatives
+such as <code class="docutils literal notranslate"><span class="pre">d(d(x,</span> <span class="pre">t),</span> <span class="pre">t)</span> <span class="pre">=</span> <span class="pre">...</span></code>, or add an algebraic constraint as
+<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">=</span> <span class="pre">...</span></code>. Cubie simplifies the system automatically, eliminating
+algebraic variables it can solve symbolically and reducing higher-index
+constraints. When coupled algebraic constraints remain, solve the system
+with an implicit algorithm. If you want to record an eliminated
+variable, list it in <code class="docutils literal notranslate"><span class="pre">observables</span></code>. If you want to control which
+variables cubie keeps as states, you can pass <code class="docutils literal notranslate"><span class="pre">state_priority</span></code> or
+<code class="docutils literal notranslate"><span class="pre">irreducible</span></code> to <a class="reference internal" href="../../API_reference/odesystems/create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a>.</p>
 </section>
 <section id="states-parameters-and-observables">
 <h2>States, parameters, and observables<a class="headerlink" href="#states-parameters-and-observables" title="Link to this heading"></a></h2>
