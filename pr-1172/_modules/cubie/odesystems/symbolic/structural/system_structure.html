@@ -1,0 +1,1069 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cubie.odesystems.symbolic.structural.system_structure &mdash; cubie</title>
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=19f373f8" />
+
+  
+    <link rel="shortcut icon" href="../../../../../_static/favicon.svg"/>
+      <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../../_static/documentation_options.js?v=fc03bb3a"></script>
+      <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../search.html" /> 
+<meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
+<script src="/cubie/pr-1172/_static/version_switcher.js" data-version="pr-1172" data-versions="/cubie/versions.json" defer></script>
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #141821" >
+
+          
+          
+          <a href="../../../../../index.html">
+            
+              <img src="../../../../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../getting_started/index.html">Getting Started with Cubie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../getting_started/coming_from_scipy.html">Coming from SciPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../getting_started/coming_from_matlab.html">Coming from MATLAB</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../user_guide/index.html">User Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../user_guide/defining_systems/index.html">Defining systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../user_guide/using_the_solver/index.html">Using the solver</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/using_the_solver/solving.html">Solving ODEs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/using_the_solver/inputs.html">Batch Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/using_the_solver/results.html">Working with Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/using_the_solver/timing.html">Timing Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/using_the_solver/configuration.html">Solver Options</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../user_guide/algorithms_and_tuning/index.html">Algorithms and tuning</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/algorithms_and_tuning/choosing_algorithms.html">Choosing an Algorithm</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../user_guide/advanced/index.html">Advanced</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/advanced/memory.html">GPU Memory Management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/advanced/caching.html">Caching and Recompilation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../developer_guide/index.html">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/architecture.html">Architecture Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/adding_algorithms.html">Adding Algorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/codegen.html">Code Generation Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/buffer_registry.html">Buffer Registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/adding_metrics.html">Adding Summary Metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/testing.html">Testing Guide</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../API_reference/index.html">Reference Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/batchsolving/index.html">Batch solving</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/solver.html">Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/calibration.html">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/arrays.html">Arrays</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/array_container.html">ArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/base_array_manager.html">BaseArrayManager</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/managed_array.html">ManagedArray</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/input_array_container.html">InputArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/input_arrays.html">InputArrays</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/output_array_container.html">OutputArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/active_outputs.html">ActiveOutputs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/output_arrays.html">OutputArrays</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/odesystems/index.html">ODE systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/load_cellml_model.html">load_cellml_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic_ode.html">SymbolicODE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/base_ode.html">BaseODE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/ode_data.html">ODEData</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/variables.html">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/layout.html">SystemLayout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/integrators/index.html">Integrators</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/crank_nicolson_step.html">CrankNicolsonStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_erk_step.html">ERKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_erk_tableaus.html">ERK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_dirk_step.html">DIRKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_dirk_tableaus.html">DIRK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_firk_step.html">FIRKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_firk_tableaus.html">FIRK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/loops.html">Loops</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/loops/ivp_loop.html">IVPLoop</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/loops/ode_loop_config.html">ODELoopConfig</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/step_control.html">Step control</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/get_controller.html">get_controller</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/controller_cache.html">ControllerCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/fixed_step_controller.html">FixedStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/adaptive_pi_controller.html">AdaptivePIController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/adaptive_pid_controller.html">AdaptivePIDController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/gustafsson_controller.html">GustafssonController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/i_step_control_config.html">IStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/outputhandling/index.html">Output handling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/memory.html">Memory</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/default_memmgr.html">default_memmgr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/memory_manager.html">MemoryManager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/gui/index.html">GUI Editors</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/pre_parse_editor.html">PreParseEditor</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../../../../index.html"><img src="../../../../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">cubie.odesystems.symbolic.structural.system_structure</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for cubie.odesystems.symbolic.structural.system_structure</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Structural state of a DAE system under simplification.</span>
+
+<span class="sd">In this module, cubie tracks the equations and variables of a system,</span>
+<span class="sd">its bipartite incidence graph, solvability analysis via linear</span>
+<span class="sd">expansion, the integer-linear subsystem matrix, and the symbolic</span>
+<span class="sd">differentiation hooks used during Pantelides index reduction. Cubie</span>
+<span class="sd">stores equations as ``(lhs, rhs)`` pairs of engine IR expressions.</span>
+
+<span class="sd">Ported from ModelingToolkit.jl (commit c4177c335):</span>
+<span class="sd">``StructuralState`` construction (algebraic-equation canonicalisation</span>
+<span class="sd">and the equation order) from ``TearingState`` in</span>
+<span class="sd">``src/systems/systemstructure.jl``, except the variable order;</span>
+<span class="sd">``StructuralState.var_derivative`` and ``StructuralState.eq_derivative``</span>
+<span class="sd">from ``src/structural_transformation/symbolics_tearing.jl``</span>
+<span class="sd">(``var_derivative!``, ``eq_derivative!``);</span>
+<span class="sd">``StructuralState._build_state_priorities`` from the</span>
+<span class="sd">``state_priority`` closure of ``dummy_derivative`` in the same file;</span>
+<span class="sd">``StructuralState.find_eq_solvables`` with</span>
+<span class="sd">``StructuralState.division_permitted``,</span>
+<span class="sd">``StructuralState.linear_subsys_adjmat`` and</span>
+<span class="sd">``StructuralState.n_concrete_eqs`` from</span>
+<span class="sd">``src/structural_transformation/utils.jl``;</span>
+<span class="sd">``StructuralState.rm_eqs_vars`` and ``_old_to_new_indices`` from the</span>
+<span class="sd">equation renumbering and graph rebuild in ``alias_elimination!``</span>
+<span class="sd">(``src/systems/alias_elimination.jl``).</span>
+<span class="sd">``StructuralState.is_unused_var`` combines the empty-incidence test of</span>
+<span class="sd">ModelingToolkit.jl c4177c335 (``utils.jl``) with the</span>
+<span class="sd">``always_present`` marking of ModelingToolkit.jl (commit a2b6dc56,</span>
+<span class="sd">``src/systems/alias_elimination.jl``).</span>
+
+<span class="sd">Published Classes</span>
+<span class="sd">-----------------</span>
+<span class="sd">:class:`StructuralState`</span>
+<span class="sd">    Full transformation state storing symbolic equations, variables,</span>
+<span class="sd">    derivative registry, incidence and solvability graphs, and the</span>
+<span class="sd">    bookkeeping updated during simplification.</span>
+
+<span class="sd">Published Functions</span>
+<span class="sd">-------------------</span>
+<span class="sd">:func:`variable_ranks`</span>
+<span class="sd">    Rank each variable by base name, then derivative order.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Dict</span><span class="p">,</span>
+    <span class="n">Iterable</span><span class="p">,</span>
+    <span class="n">List</span><span class="p">,</span>
+    <span class="n">Optional</span><span class="p">,</span>
+    <span class="n">Sequence</span><span class="p">,</span>
+    <span class="n">Tuple</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.odesystems.symbolic.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">expr</span> <span class="k">as</span> <span class="n">ir</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.odesystems.symbolic.structural.bipartite</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">BipartiteGraph</span><span class="p">,</span>
+    <span class="n">DST</span><span class="p">,</span>
+    <span class="n">SRC</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.odesystems.symbolic.structural.clil</span><span class="w"> </span><span class="kn">import</span> <span class="n">SparseMatrixCLIL</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.odesystems.symbolic.structural.diffgraph</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiffGraph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.odesystems.symbolic.structural.symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DerivativeRegistry</span><span class="p">,</span>
+    <span class="n">linear_expansion</span><span class="p">,</span>
+    <span class="n">total_derivative</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># Not ported: largest coefficient magnitude in the integer matrix.</span>
+<span class="n">MAX_INTEGER_COEFFICIENT</span> <span class="o">=</span> <span class="mi">127</span>
+
+<span class="c1"># Per-variable lists, aligned with ``StructuralState.fullvars``.</span>
+<span class="n">_VARIABLE_FIELDS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"fullvars"</span><span class="p">,</span>
+    <span class="s2">"state_priorities"</span><span class="p">,</span>
+    <span class="s2">"canonical_ranks"</span><span class="p">,</span>
+    <span class="s2">"always_present"</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_old_to_new_indices</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">dels</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Build an index remapping across ``n`` items excluding ``dels``.</span>
+
+<span class="sd">    Return ``(old_to_new, kept_count)``, where ``old_to_new[i]`` is</span>
+<span class="sd">    the new index of item ``i`` or ``-1`` when item ``i`` is deleted.</span>
+<span class="sd">    """</span>
+
+    <span class="n">old_to_new</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">cursor</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">ndels</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">dels</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">cursor</span> <span class="o">&lt;</span> <span class="n">ndels</span> <span class="ow">and</span> <span class="n">i</span> <span class="o">==</span> <span class="n">dels</span><span class="p">[</span><span class="n">cursor</span><span class="p">]:</span>
+            <span class="n">cursor</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">old_to_new</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+            <span class="k">continue</span>
+        <span class="n">old_to_new</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">idx</span>
+        <span class="n">idx</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">old_to_new</span><span class="p">,</span> <span class="n">idx</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rank_key</span><span class="p">(</span><span class="n">var</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">,</span> <span class="n">registry</span><span class="p">:</span> <span class="n">DerivativeRegistry</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return ``(base_name, order)`` sort key for ``var``."""</span>
+
+    <span class="n">base</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">base_and_order</span><span class="p">(</span><span class="n">var</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">base</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">order</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">variable_ranks</span><span class="p">(</span>
+    <span class="n">variables</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">],</span> <span class="n">registry</span><span class="p">:</span> <span class="n">DerivativeRegistry</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Rank each variable by base name, then derivative order.</span>
+
+<span class="sd">    Not ported.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    variables</span>
+<span class="sd">        Unknowns, including base symbols and derivative symbols.</span>
+<span class="sd">    registry</span>
+<span class="sd">        Derivative registry used to look up each symbol's base and</span>
+<span class="sd">        derivative order.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list[int]</span>
+<span class="sd">        Position of each variable in ``variables`` when sorted by</span>
+<span class="sd">        ``(base_name, derivative_order)``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">ordered</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+        <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">)),</span>
+        <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="n">_rank_key</span><span class="p">(</span><span class="n">variables</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">registry</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">ranks</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ordered</span><span class="p">):</span>
+        <span class="n">ranks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">rank</span>
+    <span class="k">return</span> <span class="n">ranks</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_free_symbols</span><span class="p">(</span><span class="n">equation</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">frozenset</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return all free symbols on either side of ``equation``."""</span>
+
+    <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="o">=</span> <span class="n">equation</span>
+    <span class="k">return</span> <span class="n">ir</span><span class="o">.</span><span class="n">free_atoms</span><span class="p">(</span><span class="n">lhs</span><span class="p">)</span> <span class="o">|</span> <span class="n">ir</span><span class="o">.</span><span class="n">free_atoms</span><span class="p">(</span><span class="n">rhs</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="StructuralState">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">StructuralState</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Symbolic and structural state of a system being simplified.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    equations</span>
+<span class="sd">        System equations as ``(lhs, rhs)`` engine-IR pairs. Register</span>
+<span class="sd">        all derivative symbols appearing in ``equations`` in</span>
+<span class="sd">        ``registry`` beforehand.</span>
+<span class="sd">    registry</span>
+<span class="sd">        Derivative-symbol registry covering every derivative symbol</span>
+<span class="sd">        in ``equations`` and recording each variable's derivative</span>
+<span class="sd">        chain.</span>
+<span class="sd">    known_symbols</span>
+<span class="sd">        Symbols with externally supplied values (parameters,</span>
+<span class="sd">        drivers, and time). Cubie treats every other symbol in</span>
+<span class="sd">        ``equations`` as an unknown.</span>
+<span class="sd">    time_symbol</span>
+<span class="sd">        Independent time symbol.</span>
+<span class="sd">    derivative_names</span>
+<span class="sd">        Mapping from each user-function or helper name to the name</span>
+<span class="sd">        of the helper for its next derivative.</span>
+<span class="sd">    drivers</span>
+<span class="sd">        Driver symbols of the system. When cubie differentiates a</span>
+<span class="sd">        driver or driver derivative, cubie adds the next derivative</span>
+<span class="sd">        as a known symbol.</span>
+<span class="sd">    state_priorities</span>
+<span class="sd">        Optional mapping of symbols to numeric state-selection</span>
+<span class="sd">        priorities.</span>
+<span class="sd">    irreducibles</span>
+<span class="sd">        Symbols that cubie must keep among the unknowns rather than</span>
+<span class="sd">        eliminate.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    graph</span>
+<span class="sd">        Bipartite incidence graph between equations and variables.</span>
+<span class="sd">    solvable_graph</span>
+<span class="sd">        Subgraph of ``graph`` restricted to ``(equation, variable)``</span>
+<span class="sd">        pairs that cubie can solve explicitly, or ``None`` before</span>
+<span class="sd">        solvability analysis.</span>
+<span class="sd">    eq_to_diff</span>
+<span class="sd">        Equation differentiation chain linking each differentiated</span>
+<span class="sd">        equation to its time derivative.</span>
+<span class="sd">    state_priorities</span>
+<span class="sd">        Per-variable state-selection priority (cubie prefers higher</span>
+<span class="sd">        values to stay differential states).</span>
+<span class="sd">    canonical_ranks</span>
+<span class="sd">        Per-variable rank from :func:`variable_ranks` used by cubie</span>
+<span class="sd">        to break ties between equal state priorities.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">equations</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">]],</span>
+        <span class="n">registry</span><span class="p">:</span> <span class="n">DerivativeRegistry</span><span class="p">,</span>
+        <span class="n">known_symbols</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">],</span>
+        <span class="n">time_symbol</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">,</span>
+        <span class="n">derivative_names</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">drivers</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+        <span class="n">state_priorities</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">irreducibles</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">registry</span> <span class="o">=</span> <span class="n">registry</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">time_symbol</span> <span class="o">=</span> <span class="n">time_symbol</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">derivative_names</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">derivative_names</span> <span class="ow">or</span> <span class="p">{})</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">drivers</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">drivers</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">known_symbols</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">known_symbols</span><span class="p">)</span> <span class="o">|</span> <span class="p">{</span><span class="n">time_symbol</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">irreducibles</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">irreducibles</span> <span class="ow">or</span> <span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mm</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">additional_observed</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">solvable_graph</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="n">eqs</span> <span class="o">=</span> <span class="p">[(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span><span class="p">)</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">equations</span><span class="p">]</span>
+        <span class="n">original_eqs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">eqs</span><span class="p">)</span>
+        <span class="c1"># Driver derivatives in the given equations are known.</span>
+        <span class="k">for</span> <span class="n">eq</span> <span class="ow">in</span> <span class="n">eqs</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">sym</span> <span class="ow">in</span> <span class="n">_free_symbols</span><span class="p">(</span><span class="n">eq</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">registry</span><span class="o">.</span><span class="n">base_and_order</span><span class="p">(</span><span class="n">sym</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">drivers</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">known_symbols</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">sym</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ordered_variables</span><span class="p">(</span><span class="n">eqs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">var2idx</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">)}</span>
+        <span class="n">nvars</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">canonical_ranks</span> <span class="o">=</span> <span class="n">variable_ranks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">,</span> <span class="n">registry</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">state_priorities</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_state_priorities</span><span class="p">(</span>
+            <span class="n">state_priorities</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">always_present</span> <span class="o">=</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="n">nvars</span>
+
+        <span class="c1"># Canonicalize algebraic equations to 0 ~ rhs - lhs. An</span>
+        <span class="c1"># equation is algebraic when it is incident on no derivative</span>
+        <span class="c1"># symbol.</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">eqs</span><span class="p">):</span>
+            <span class="n">isalgeq</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span>
+                <span class="ow">not</span> <span class="n">registry</span><span class="o">.</span><span class="n">is_derivative</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">_free_symbols</span><span class="p">((</span><span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">var2idx</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">isalgeq</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">ir</span><span class="o">.</span><span class="n">is_zero</span><span class="p">(</span><span class="n">lhs</span><span class="p">):</span>
+                <span class="n">eqs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">ir</span><span class="o">.</span><span class="n">ZERO</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">rhs</span><span class="p">,</span> <span class="n">lhs</span><span class="p">))</span>
+
+        <span class="c1"># Order equations by their printed form.</span>
+        <span class="n">sortidxs</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">eqs</span><span class="p">)),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">eqs</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> ~ </span><span class="si">{</span><span class="n">eqs</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eqs</span> <span class="o">=</span> <span class="p">[</span><span class="n">eqs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">sortidxs</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">original_eqs</span> <span class="o">=</span> <span class="p">[</span><span class="n">original_eqs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">sortidxs</span><span class="p">]</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span> <span class="o">=</span> <span class="n">BipartiteGraph</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">),</span> <span class="n">nvars</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">ie</span><span class="p">,</span> <span class="n">eq</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">set_neighbors</span><span class="p">(</span><span class="n">ie</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">incidence</span><span class="p">(</span><span class="n">eq</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eq_to_diff</span> <span class="o">=</span> <span class="n">DiffGraph</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">))</span>
+
+<div class="viewcode-block" id="StructuralState._ordered_variables">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState._ordered_variables">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ordered_variables</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">eqs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">]]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the unknowns of ``eqs`` in deterministic order.</span>
+
+<span class="sd">        Not ported. Cubie places occurring derivative symbols first</span>
+<span class="sd">        (sorted by base name and derivative order), then the lower</span>
+<span class="sd">        members of their chains down to each base unknown (sorted by</span>
+<span class="sd">        base name and descending derivative order), and finally the</span>
+<span class="sd">        remaining occurring unknowns (sorted by base name).</span>
+<span class="sd">        """</span>
+
+        <span class="n">registry</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span>
+        <span class="n">occurring</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">_free_symbols</span><span class="p">(</span><span class="n">eq</span><span class="p">)</span> <span class="k">for</span> <span class="n">eq</span> <span class="ow">in</span> <span class="n">eqs</span><span class="p">))</span>
+        <span class="n">occurring</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">known_symbols</span>
+
+        <span class="n">derivatives</span> <span class="o">=</span> <span class="p">{</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">occurring</span> <span class="k">if</span> <span class="n">registry</span><span class="o">.</span><span class="n">is_derivative</span><span class="p">(</span><span class="n">s</span><span class="p">)}</span>
+        <span class="n">lower_orders</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">sym</span> <span class="ow">in</span> <span class="n">derivatives</span><span class="p">:</span>
+            <span class="n">sym</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">lower_order</span><span class="p">(</span><span class="n">sym</span><span class="p">)</span>
+            <span class="k">while</span> <span class="n">sym</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">lower_orders</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">sym</span><span class="p">)</span>
+                <span class="n">sym</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">lower_order</span><span class="p">(</span><span class="n">sym</span><span class="p">)</span>
+        <span class="n">lower_orders</span> <span class="o">-=</span> <span class="n">derivatives</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">rank</span><span class="p">(</span><span class="n">sym</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="n">_rank_key</span><span class="p">(</span><span class="n">sym</span><span class="p">,</span> <span class="n">registry</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">rank_descending</span><span class="p">(</span><span class="n">sym</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+            <span class="n">name</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="n">_rank_key</span><span class="p">(</span><span class="n">sym</span><span class="p">,</span> <span class="n">registry</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">name</span><span class="p">,</span> <span class="o">-</span><span class="n">order</span>
+
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="nb">sorted</span><span class="p">(</span><span class="n">derivatives</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">rank</span><span class="p">)</span>
+            <span class="o">+</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">lower_orders</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">rank_descending</span><span class="p">)</span>
+            <span class="o">+</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">occurring</span> <span class="o">-</span> <span class="n">derivatives</span> <span class="o">-</span> <span class="n">lower_orders</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">rank</span><span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="StructuralState._build_state_priorities">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState._build_state_priorities">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_build_state_priorities</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">priority_map</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Assign each variable the priority of its derivative chain.</span>
+
+<span class="sd">        Cubie assigns every member of a derivative chain the maximum</span>
+<span class="sd">        priority given for any member of that chain, clamped at zero.</span>
+<span class="sd">        """</span>
+
+        <span class="n">priorities</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">primal_of</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">chain</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">derivative_of</span><span class="p">(</span><span class="n">chain</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">chain</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">derivative_of</span><span class="p">(</span><span class="n">chain</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">chain</span><span class="p">:</span>
+                <span class="n">p</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">priority_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">[</span><span class="n">var</span><span class="p">],</span> <span class="mi">0</span><span class="p">)))</span>
+            <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">chain</span><span class="p">:</span>
+                <span class="n">priorities</span><span class="p">[</span><span class="n">var</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span>
+        <span class="k">return</span> <span class="n">priorities</span></div>
+
+
+    <span class="c1"># -- Derivative chains -------------------------------------------</span>
+
+<div class="viewcode-block" id="StructuralState.derivative_of">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.derivative_of">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">derivative_of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">var</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the derivative index of ``var``, or ``None``."""</span>
+
+        <span class="n">derivative</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">higher_order</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">[</span><span class="n">var</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">derivative</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">var2idx</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">derivative</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.primal_of">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.primal_of">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">primal_of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">var</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the index of the primal of ``var``, or ``None``."""</span>
+
+        <span class="n">lower</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">lower_order</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">[</span><span class="n">var</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">lower</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">var2idx</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">lower</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.is_algebraic">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.is_algebraic">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_algebraic</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">var</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return whether ``var`` has no primal or derivative."""</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">derivative_of</span><span class="p">(</span><span class="n">var</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">primal_of</span><span class="p">(</span><span class="n">var</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span></div>
+
+
+    <span class="c1"># -- Transformation-state interface ------------------------------</span>
+
+<div class="viewcode-block" id="StructuralState.incidence">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.incidence">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">incidence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">equation</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return sorted indices of unknowns in ``equation``."""</span>
+
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">var2idx</span><span class="p">[</span><span class="n">symbol</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">symbol</span> <span class="ow">in</span> <span class="n">_free_symbols</span><span class="p">(</span><span class="n">equation</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">symbol</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">var2idx</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.is_unused_var">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.is_unused_var">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_unused_var</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">var</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return whether ``var`` is removable and unused."""</span>
+
+        <span class="k">return</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">always_present</span><span class="p">[</span><span class="n">var</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">d_neighbors</span><span class="p">(</span><span class="n">var</span><span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.add_variable">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.add_variable">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">symbol</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">,</span> <span class="n">like</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Append ``symbol`` to the state and return its new index.</span>
+
+<span class="sd">        Cubie copies the state priority and canonical rank from</span>
+<span class="sd">        variable ``like`` and leaves the new variable with no</span>
+<span class="sd">        incident equations.</span>
+<span class="sd">        """</span>
+
+        <span class="n">var</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">var2idx</span><span class="p">[</span><span class="n">symbol</span><span class="p">]</span> <span class="o">=</span> <span class="n">var</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">state_priorities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_priorities</span><span class="p">[</span><span class="n">like</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">canonical_ranks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">canonical_ranks</span><span class="p">[</span><span class="n">like</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">always_present</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">add_vertex</span><span class="p">(</span><span class="n">DST</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">solvable_graph</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">solvable_graph</span><span class="o">.</span><span class="n">add_vertex</span><span class="p">(</span><span class="n">DST</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mm</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mm</span><span class="o">.</span><span class="n">ncols</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="n">var</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.add_equation">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.add_equation">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_equation</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">equation</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">],</span>
+        <span class="n">incidence</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Append ``equation`` with ``incidence`` and return its index.</span>
+
+<span class="sd">        Cubie leaves the appended equation without solvable edges or</span>
+<span class="sd">        a recorded derivative equation.</span>
+<span class="sd">        """</span>
+
+        <span class="n">ieq</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">equation</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">original_eqs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">equation</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">add_vertex</span><span class="p">(</span><span class="n">SRC</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">set_neighbors</span><span class="p">(</span><span class="n">ieq</span><span class="p">,</span> <span class="n">incidence</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">solvable_graph</span><span class="o">.</span><span class="n">add_vertex</span><span class="p">(</span><span class="n">SRC</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eq_to_diff</span><span class="o">.</span><span class="n">add_vertex</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mm</span><span class="o">.</span><span class="n">nparentrows</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="n">ieq</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.var_derivative">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.var_derivative">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">var_derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add the derivative variable of ``v`` and return its index."""</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">derivative</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">[</span><span class="n">v</span><span class="p">]),</span> <span class="n">v</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.driver_derivative">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.driver_derivative">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">driver_derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sym</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the next derivative of driver ``sym`` as a known.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        sym</span>
+<span class="sd">            Driver symbol or an existing driver derivative.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        ir.Sym or None</span>
+<span class="sd">            Next derivative added to ``known_symbols``, or ``None``</span>
+<span class="sd">            when ``sym`` is not derived from a driver.</span>
+<span class="sd">        """</span>
+
+        <span class="n">base</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">base_and_order</span><span class="p">(</span><span class="n">sym</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">base</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">drivers</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">dsym</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">derivative</span><span class="p">(</span><span class="n">sym</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">known_symbols</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">dsym</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">dsym</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.eq_derivative">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.eq_derivative">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">eq_derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ieq</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Differentiate equation ``ieq`` and return its new index."""</span>
+
+        <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">[</span><span class="n">ieq</span><span class="p">]</span>
+        <span class="n">deriv_map</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">_free_symbols</span><span class="p">((</span><span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span><span class="p">)):</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">var2idx</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">j</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">dv</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">derivative_of</span><span class="p">(</span><span class="n">j</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">dv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">deriv_map</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">[</span><span class="n">dv</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">dv</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver_derivative</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">dv</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">deriv_map</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">dv</span>
+        <span class="n">new_rhs</span> <span class="o">=</span> <span class="n">total_derivative</span><span class="p">(</span>
+            <span class="n">ir</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">rhs</span><span class="p">,</span> <span class="n">lhs</span><span class="p">),</span>
+            <span class="n">deriv_map</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">time_symbol</span><span class="p">,</span>
+            <span class="n">derivative_names</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">derivative_names</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Superset incidence: previous incidence plus derivatives;</span>
+        <span class="c1"># find_eq_solvables prunes false entries.</span>
+        <span class="n">neighbors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">s_neighbors</span><span class="p">(</span><span class="n">ieq</span><span class="p">)</span>
+        <span class="n">eq_diff</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_equation</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">ir</span><span class="o">.</span><span class="n">ZERO</span><span class="p">,</span> <span class="n">new_rhs</span><span class="p">),</span>
+            <span class="nb">list</span><span class="p">(</span><span class="n">neighbors</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">derivative_of</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">neighbors</span><span class="p">],</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eq_to_diff</span><span class="p">[</span><span class="n">ieq</span><span class="p">]</span> <span class="o">=</span> <span class="n">eq_diff</span>
+
+        <span class="n">coeffs</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">solv_kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"allow_symbolic"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}</span>
+        <span class="n">solv_kwargs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">all_int_vars</span><span class="p">,</span> <span class="n">rem</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">find_eq_solvables</span><span class="p">(</span>
+            <span class="n">eq_diff</span><span class="p">,</span> <span class="n">coeffs</span><span class="o">=</span><span class="n">coeffs</span><span class="p">,</span> <span class="o">**</span><span class="n">solv_kwargs</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">all_int_vars</span> <span class="ow">and</span> <span class="n">ir</span><span class="o">.</span><span class="n">is_zero</span><span class="p">(</span><span class="n">rem</span><span class="p">):</span>
+            <span class="c1"># Not ported: an integer-linear derivative joins mm.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mm</span><span class="o">.</span><span class="n">nzrows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">eq_diff</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mm</span><span class="o">.</span><span class="n">row_cols</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">s_neighbors</span><span class="p">(</span><span class="n">eq_diff</span><span class="p">)))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mm</span><span class="o">.</span><span class="n">row_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">coeffs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">eq_diff</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.division_permitted">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.division_permitted">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">division_permitted</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">denom</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span>
+        <span class="n">allow_symbolic</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+        <span class="n">allow_parameter</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return whether cubie may divide by ``denom``."""</span>
+
+        <span class="k">if</span> <span class="n">allow_symbolic</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">allow_parameter</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">denom</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Num</span><span class="p">)</span>
+        <span class="k">return</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">var2idx</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ir</span><span class="o">.</span><span class="n">free_atoms</span><span class="p">(</span><span class="n">denom</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.find_eq_solvables">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.find_eq_solvables">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_eq_solvables</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">ieq</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">coeffs</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">allow_symbolic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">allow_parameter</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">conservative</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">_ignored</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Recompute the solvable edges of equation ``ieq``.</span>
+
+<span class="sd">        When an incident variable simplifies to a zero coefficient,</span>
+<span class="sd">        cubie removes its incidence edge from ``graph``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        ieq</span>
+<span class="sd">            Equation index.</span>
+<span class="sd">        coeffs</span>
+<span class="sd">            Optional list cubie fills with the integer coefficients</span>
+<span class="sd">            of incident variables, aligned with the equation's</span>
+<span class="sd">            incidence after removing zero-coefficient variables.</span>
+<span class="sd">        allow_symbolic, allow_parameter</span>
+<span class="sd">            Division policy for symbolic coefficients.</span>
+<span class="sd">        conservative</span>
+<span class="sd">            When ``True``, cubie admits only coefficients of</span>
+<span class="sd">            magnitude ``1`` into the integer row and the solvable</span>
+<span class="sd">            graph.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        tuple[bool, ir.Expr]</span>
+<span class="sd">            ``(all_int_vars, remainder)``, where ``all_int_vars`` is</span>
+<span class="sd">            ``True`` when every unknown enters linearly with an</span>
+<span class="sd">            integer coefficient of magnitude at most ``127``, and</span>
+<span class="sd">            ``remainder`` is the residual after peeling</span>
+<span class="sd">            numeric-coefficient terms (zero for a homogeneous</span>
+<span class="sd">            integer-linear equation).</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="n">coeffs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">coeffs</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="n">graph</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span>
+        <span class="n">solvable_graph</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solvable_graph</span>
+        <span class="n">solvable_graph</span><span class="o">.</span><span class="n">set_neighbors</span><span class="p">(</span><span class="n">ieq</span><span class="p">,</span> <span class="p">())</span>
+        <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">[</span><span class="n">ieq</span><span class="p">]</span>
+        <span class="n">term</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">rhs</span><span class="p">,</span> <span class="n">lhs</span><span class="p">)</span>
+        <span class="n">all_int_vars</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">to_rm</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">s_neighbors</span><span class="p">(</span><span class="n">ieq</span><span class="p">)):</span>
+            <span class="n">var</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">var</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">irreducibles</span><span class="p">:</span>
+                <span class="n">all_int_vars</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">continue</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">islinear</span> <span class="o">=</span> <span class="n">linear_expansion</span><span class="p">(</span><span class="n">term</span><span class="p">,</span> <span class="n">var</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">islinear</span><span class="p">:</span>
+                <span class="n">all_int_vars</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Num</span><span class="p">):</span>
+                <span class="n">all_int_vars</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">division_permitted</span><span class="p">(</span>
+                    <span class="n">a</span><span class="p">,</span> <span class="n">allow_symbolic</span><span class="p">,</span> <span class="n">allow_parameter</span>
+                <span class="p">):</span>
+                    <span class="k">continue</span>
+                <span class="n">solvable_graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">ieq</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="n">term</span> <span class="o">=</span> <span class="n">b</span>
+            <span class="c1"># The IR keeps cancelling terms apart, so a zero</span>
+            <span class="c1"># coefficient means the variable is absent.</span>
+            <span class="k">if</span> <span class="n">ir</span><span class="o">.</span><span class="n">is_zero</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+                <span class="n">to_rm</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">j</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="n">a_int</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">int_value</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">a_int</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a_int</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">MAX_INTEGER_COEFFICIENT</span><span class="p">:</span>
+                <span class="n">a_int</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">conservative</span> <span class="ow">and</span> <span class="n">a_int</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+                <span class="n">all_int_vars</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">a_int</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">all_int_vars</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">elif</span> <span class="n">coeffs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">coeffs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a_int</span><span class="p">)</span>
+            <span class="n">solvable_graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">ieq</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">to_rm</span><span class="p">:</span>
+            <span class="n">graph</span><span class="o">.</span><span class="n">rem_edge</span><span class="p">(</span><span class="n">ieq</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">all_int_vars</span><span class="p">,</span> <span class="n">term</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.rewrite_from_row">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.rewrite_from_row">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rewrite_from_row</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">ieq</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cols</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">vals</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="o">**</span><span class="n">kwargs</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Rewrite equation ``ieq`` as ``0 ~ sum(vals * variables)``.</span>
+
+<span class="sd">        Cubie updates the equation's incidence to ``cols`` and</span>
+<span class="sd">        recomputes its solvable edges with :meth:`find_eq_solvables`</span>
+<span class="sd">        using ``kwargs``.</span>
+<span class="sd">        """</span>
+
+        <span class="n">rhs</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">c</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">vals</span><span class="p">,</span> <span class="n">cols</span><span class="p">)])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">[</span><span class="n">ieq</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">ir</span><span class="o">.</span><span class="n">ZERO</span><span class="p">,</span> <span class="n">rhs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">set_neighbors</span><span class="p">(</span><span class="n">ieq</span><span class="p">,</span> <span class="n">cols</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">find_eq_solvables</span><span class="p">(</span><span class="n">ieq</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.linear_subsys_adjmat">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.linear_subsys_adjmat">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">linear_subsys_adjmat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SparseMatrixCLIL</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Build the integer-linear homogeneous equation matrix.</span>
+
+<span class="sd">        Cubie populates ``solvable_graph`` and returns a</span>
+<span class="sd">        :class:`SparseMatrixCLIL` for equations of the form</span>
+<span class="sd">        ``sum(c_i * v_i) == 0`` with small integer coefficients</span>
+<span class="sd">        ``c_i``.</span>
+<span class="sd">        """</span>
+
+        <span class="n">graph</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">solvable_graph</span> <span class="o">=</span> <span class="n">BipartiteGraph</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">nsrcs</span><span class="p">(),</span> <span class="n">graph</span><span class="o">.</span><span class="n">ndsts</span><span class="p">())</span>
+        <span class="n">linear_equations</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">eadj</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">cadj</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">)):</span>
+            <span class="n">coeffs</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="n">all_int_vars</span><span class="p">,</span> <span class="n">rem</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">find_eq_solvables</span><span class="p">(</span>
+                <span class="n">i</span><span class="p">,</span> <span class="n">coeffs</span><span class="o">=</span><span class="n">coeffs</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">all_int_vars</span> <span class="ow">and</span> <span class="n">ir</span><span class="o">.</span><span class="n">is_zero</span><span class="p">(</span><span class="n">rem</span><span class="p">):</span>
+                <span class="n">linear_equations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+                <span class="n">eadj</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">s_neighbors</span><span class="p">(</span><span class="n">i</span><span class="p">)))</span>
+                <span class="n">cadj</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">coeffs</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">SparseMatrixCLIL</span><span class="p">(</span>
+            <span class="n">graph</span><span class="o">.</span><span class="n">nsrcs</span><span class="p">(),</span>
+            <span class="n">graph</span><span class="o">.</span><span class="n">ndsts</span><span class="p">(),</span>
+            <span class="n">linear_equations</span><span class="p">,</span>
+            <span class="n">eadj</span><span class="p">,</span>
+            <span class="n">cadj</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.rm_eqs_vars">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.rm_eqs_vars">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rm_eqs_vars</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">eqs_to_rm</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">vars_to_rm</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Delete equations and variables and renumber the remainder.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        eqs_to_rm</span>
+<span class="sd">            Equation indices to delete, in any order.</span>
+<span class="sd">        vars_to_rm</span>
+<span class="sd">            Variable indices to delete, in any order, possibly</span>
+<span class="sd">            repeated.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        tuple[list[int], list[int]]</span>
+<span class="sd">            ``(old_to_new_eq, old_to_new_var)``, mapping each old</span>
+<span class="sd">            equation and variable index to its new index, or ``-1``</span>
+<span class="sd">            when deleted.</span>
+<span class="sd">        """</span>
+
+        <span class="n">old_to_new_eq</span><span class="p">,</span> <span class="n">n_new_eqs</span> <span class="o">=</span> <span class="n">_old_to_new_indices</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nsrcs</span><span class="p">(),</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">eqs_to_rm</span><span class="p">))</span>
+        <span class="p">)</span>
+        <span class="n">old_to_new_var</span><span class="p">,</span> <span class="n">n_new_vars</span> <span class="o">=</span> <span class="n">_old_to_new_indices</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">ndsts</span><span class="p">(),</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">vars_to_rm</span><span class="p">))</span>
+        <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">renumbered</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">BipartiteGraph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BipartiteGraph</span><span class="p">:</span>
+            <span class="n">new_graph</span> <span class="o">=</span> <span class="n">BipartiteGraph</span><span class="p">(</span><span class="n">n_new_eqs</span><span class="p">,</span> <span class="n">n_new_vars</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">e</span><span class="p">,</span> <span class="n">ne</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">old_to_new_eq</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">ne</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">new_graph</span><span class="o">.</span><span class="n">set_neighbors</span><span class="p">(</span>
+                    <span class="n">ne</span><span class="p">,</span>
+                    <span class="p">[</span>
+                        <span class="n">old_to_new_var</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
+                        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">s_neighbors</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="n">old_to_new_var</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+                    <span class="p">],</span>
+                <span class="p">)</span>
+            <span class="k">return</span> <span class="n">new_graph</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">graph</span> <span class="o">=</span> <span class="n">renumbered</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">solvable_graph</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">solvable_graph</span> <span class="o">=</span> <span class="n">renumbered</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solvable_graph</span><span class="p">)</span>
+
+        <span class="n">kept_eqs</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span><span class="p">,</span> <span class="n">ie</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">old_to_new_eq</span><span class="p">)</span> <span class="k">if</span> <span class="n">ie</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">kept_vars</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">iv</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">old_to_new_var</span><span class="p">)</span> <span class="k">if</span> <span class="n">iv</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">[</span><span class="n">e</span><span class="p">]</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">kept_eqs</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">original_eqs</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">original_eqs</span><span class="p">[</span><span class="n">e</span><span class="p">]</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">kept_eqs</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_VARIABLE_FIELDS</span><span class="p">:</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="n">values</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span><span class="n">values</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">kept_vars</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">var2idx</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">)}</span>
+        <span class="c1"># No equation is differentiated before index reduction.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eq_to_diff</span> <span class="o">=</span> <span class="n">DiffGraph</span><span class="p">(</span><span class="n">n_new_eqs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">old_to_new_eq</span><span class="p">,</span> <span class="n">old_to_new_var</span></div>
+
+
+<div class="viewcode-block" id="StructuralState.n_concrete_eqs">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.n_concrete_eqs">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">n_concrete_eqs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the count of equations with at least one variable."""</span>
+
+        <span class="n">graph</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">nsrcs</span><span class="p">())</span> <span class="k">if</span> <span class="n">graph</span><span class="o">.</span><span class="n">s_neighbors</span><span class="p">(</span><span class="n">e</span><span class="p">))</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Chris Cameron.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
