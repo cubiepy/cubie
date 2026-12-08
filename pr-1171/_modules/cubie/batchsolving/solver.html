@@ -1058,7 +1058,10 @@
 <div class="viewcode-block" id="Solver._check_duration">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver._check_duration">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_duration</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Raise ``ValueError`` if nothing saves within ``duration``.</span>
+<span class="w">        </span><span class="sd">"""Raise ``ValueError`` if cubie would save nothing.</span>
+
+<span class="sd">        Cubie raises ``ValueError`` if it would save nothing within</span>
+<span class="sd">        ``duration``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

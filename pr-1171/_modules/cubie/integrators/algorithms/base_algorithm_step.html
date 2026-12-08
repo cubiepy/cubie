@@ -492,69 +492,80 @@
 <span class="sd">     - Rosenbrock algorithms</span>
 <span class="sd">     - Device function evaluating driver time derivatives.</span>
 <span class="sd">   * - ``operator_beta``</span>
-<span class="sd">     - :class:`~.ode_implicitstep.ImplicitStepConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`</span>
 <span class="sd">     - Stage-operator coefficient on the mass-matrix term.</span>
 <span class="sd">   * - ``operator_gamma``</span>
-<span class="sd">     - :class:`~.ode_implicitstep.ImplicitStepConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`</span>
 <span class="sd">     - Stage-operator coefficient on the Jacobian term.</span>
 <span class="sd">   * - ``mass_flags``</span>
 <span class="sd">     - :class:`BaseStepConfig`</span>
 <span class="sd">     - Per-state mass-diagonal flags, ``True`` for a differential row.</span>
 <span class="sd">   * - ``preconditioner_order``</span>
-<span class="sd">     - :class:`~.ode_implicitstep.ImplicitStepConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`</span>
 <span class="sd">     - Number of terms in the preconditioner series.</span>
 <span class="sd">   * - ``preconditioner_type``</span>
-<span class="sd">     - :class:`~.ode_implicitstep.ImplicitStepConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`</span>
 <span class="sd">     - Preconditioner selection: ``"jacobi"``, ``"neumann"`` or</span>
 <span class="sd">       ``"none"``.</span>
 <span class="sd">   * - ``krylov_atol``</span>
 <span class="sd">     -</span>
-<span class="sd">       :class:`~..matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
+<span class="sd">       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
 <span class="sd">     - Absolute tolerance for the linear solver.</span>
 <span class="sd">   * - ``krylov_rtol``</span>
 <span class="sd">     -</span>
-<span class="sd">       :class:`~..matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
+<span class="sd">       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
 <span class="sd">     - Relative tolerance for the linear solver.</span>
 <span class="sd">   * - ``krylov_max_iters``</span>
 <span class="sd">     -</span>
-<span class="sd">       :class:`~..matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
+<span class="sd">       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
 <span class="sd">     - Maximum linear solver iterations.</span>
 <span class="sd">   * - ``krylov_residual_reduction``</span>
 <span class="sd">     -</span>
-<span class="sd">       :class:`~..matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
+<span class="sd">       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
 <span class="sd">     - Relative term of the linear stopping rule</span>
 <span class="sd">       ``||r|| &lt;= floor + reduction * ||b||``.</span>
 <span class="sd">   * - ``krylov_residual_floor``</span>
 <span class="sd">     -</span>
-<span class="sd">       :class:`~..matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
+<span class="sd">       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
 <span class="sd">     - Absolute term of the linear stopping rule, in weighted-norm</span>
 <span class="sd">       units.</span>
 <span class="sd">   * - ``linear_correction_type``</span>
 <span class="sd">     -</span>
-<span class="sd">       :class:`~..matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
+<span class="sd">       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`</span>
 <span class="sd">     - Linear solver choice: ``"lu"``, ``"minimal_residual"``,</span>
 <span class="sd">       ``"steepest_descent"`` or ``"bicgstab"``.</span>
 <span class="sd">   * - ``newton_atol``</span>
-<span class="sd">     - :class:`~..matrix_free_solvers.newton_krylov.NewtonKrylovConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig`</span>
 <span class="sd">     - Absolute tolerance for Newton iteration.</span>
 <span class="sd">   * - ``newton_rtol``</span>
-<span class="sd">     - :class:`~..matrix_free_solvers.newton_krylov.NewtonKrylovConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig`</span>
 <span class="sd">     - Relative tolerance for Newton iteration.</span>
 <span class="sd">   * - ``newton_max_iters``</span>
-<span class="sd">     - :class:`~..matrix_free_solvers.newton_krylov.NewtonKrylovConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig`</span>
 <span class="sd">     - Maximum Newton iterations.</span>
 <span class="sd">   * - ``use_smoothed_error``</span>
-<span class="sd">     - :class:`~.ode_implicitstep.ImplicitStepConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`</span>
 <span class="sd">     - Apply an extra linear solve to smooth the error estimate.</span>
 <span class="sd">   * - ``inexact_newton``</span>
-<span class="sd">     - :class:`~.ode_implicitstep.ImplicitStepConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`</span>
 <span class="sd">     - Freeze the Newton iteration matrix at the start of each step.</span>
 <span class="sd">   * - ``prefactored``</span>
-<span class="sd">     - :class:`~.ode_implicitstep.ImplicitStepConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`</span>
 <span class="sd">     - Reuse step-start LU factors per distinct tableau diagonal with</span>
 <span class="sd">       ``inexact_newton`` and ``linear_correction_type="lu"``.</span>
 <span class="sd">   * - ``dae_initialisation``</span>
-<span class="sd">     - :class:`~..SingleIntegratorRunCore.SingleIntegratorRunCore`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`</span>
 <span class="sd">     - Consistent-initialisation mode for DAEs: ``"brown"`` (default),</span>
 <span class="sd">       ``"shampine"`` or ``"none"``.</span>
 <span class="sd">   * - Buffer location parameters</span>
@@ -1116,9 +1127,9 @@
 <span class="sd">    or</span>
 <span class="sd">    :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`</span>
 <span class="sd">    and implement :meth:`build_step`, or override :meth:`compile_step`</span>
-<span class="sd">    directly. Subclasses set ``is_linear = True`` when cubie solves each</span>
-<span class="sd">    stage with a linear solver without Newton iteration, and set</span>
-<span class="sd">    ``default_tableau`` to the default tableau for a bare group name</span>
+<span class="sd">    directly. Set ``is_linear = True`` on your subclass when cubie</span>
+<span class="sd">    solves each stage with a linear solver without Newton iteration, and</span>
+<span class="sd">    set ``default_tableau`` to the default tableau for a bare group name</span>
 <span class="sd">    (or ``None`` for tableau-free steps).</span>
 <span class="sd">    """</span>
 
@@ -1390,8 +1401,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return whether shared buffers keep occupancy.</span>
 
-<span class="sd">        Check whether placing ``elements`` in shared memory keeps at</span>
-<span class="sd">        least ``1 / fraction`` of register-limited occupancy.</span>
+<span class="sd">        Cubie checks whether placing ``elements`` in shared memory keeps</span>
+<span class="sd">        at least ``1 / fraction`` of register-limited occupancy.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">hardware</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">hardware</span> <span class="o">=</span> <span class="n">device_hardware</span><span class="p">()</span>

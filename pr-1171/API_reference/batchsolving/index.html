@@ -341,12 +341,12 @@ status codes and metadata.</p></td>
 <td><p>Snapshot of the settings used for a solve.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="calibration.html"><span class="doc">Calibration</span></a></p></td>
-<td><p>Races algorithm and solver settings on a representative batch and
-picks the fastest (<code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.calibrate()</span></code>).</p></td>
+<td><p>Algorithm and solver-setting timing across a representative batch
+(<code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.calibrate()</span></code>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="optimize.html"><span class="doc">Optimisation</span></a></p></td>
-<td><p>Times buffer placement, loop unrolling and launch size for one
-algorithm and keeps the fastest (<code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.optimize()</span></code>).</p></td>
+<td><p>Buffer-placement, loop-unrolling and launch-size tuning for one
+algorithm (<code class="xref py py-meth docutils literal notranslate"><span class="pre">Solver.optimize()</span></code>).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="comparison.html"><span class="doc">Candidate comparison</span></a></p></td>
 <td><p>Shared timing runner used by calibration and optimisation.</p></td>
@@ -368,8 +368,8 @@ algorithm and keeps the fastest (<code class="xref py py-meth docutils literal n
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="batch_input_handler.html"><span class="doc">BatchInputHandler</span></a></p></td>
-<td><p>Builds aligned input grids from dicts or arrays and updates swept
-parameters.</p></td>
+<td><p>Input-grid builder and swept-parameter updater for dictionary and
+array batch inputs.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="solver_settings.html"><span class="doc">SolverSettings</span></a></p></td>
 <td><p>Frozen records of user-given and resolved solver settings.</p></td>
@@ -379,11 +379,11 @@ parameters.</p></td>
 batch kernel.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="batch_solver_kernel.html"><span class="doc">BatchSolverKernel</span></a></p></td>
-<td><p>Compiles and launches the CUDA batch integration kernel.</p></td>
+<td><p>CUDA batch integration kernel factory and launcher.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="system_interface.html"><span class="doc">SystemInterface</span></a></p></td>
-<td><p>Resolves state, observable and parameter labels to indices for a
-bound ODE system.</p></td>
+<td><p>Label-to-index lookup for a bound ODE system’s states,
+observables and parameters.</p></td>
 </tr>
 </tbody>
 </table>

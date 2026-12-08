@@ -360,7 +360,9 @@ observables)</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver._check_duration">
 <span class="sig-name descname"><span class="pre">_check_duration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/solver.html#Solver._check_duration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.solver.Solver._check_duration" title="Link to this definition"></a></dt>
-<dd><p>Raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if nothing saves within <code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
+<dd><p>Raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if cubie would save nothing.</p>
+<p>Cubie raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if it would save nothing within
+<code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>duration</strong> – Integration time of the solve.</p>
