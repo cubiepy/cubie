@@ -292,8 +292,9 @@
   <h1>Source code for cubie.odesystems.symbolic.parsing.cellml</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Load CellML 1.0 and 1.1 models into cubie's symbolic ODE framework.</span>
 
-<span class="sd">Wraps the vendored :mod:`cubie.vendored.cellmlmanip` package to parse</span>
-<span class="sd">CellML files and build :class:`~cubie.odesystems.SymbolicODE` instances.</span>
+<span class="sd">Cubie wraps the vendored :mod:`cubie.vendored.cellmlmanip` package to</span>
+<span class="sd">parse CellML files and build :class:`~cubie.odesystems.SymbolicODE`</span>
+<span class="sd">instances.</span>
 
 <span class="sd">Published Functions</span>
 <span class="sd">-------------------</span>
@@ -466,14 +467,16 @@
     <span class="n">show_gui</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">swept_parameters</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Load a CellML 1.0 or 1.1 model into a :class:`SymbolicODE`.</span>
+<span class="w">    </span><span class="sd">"""Load a CellML 1.0 or 1.1 model as a symbolic ODE system.</span>
 
-<span class="sd">    Cubie parses the CellML file, turns differential equations into</span>
-<span class="sd">    states (keeping the model's initial values), turns constant</span>
-<span class="sd">    algebraic variables into parameters, and evaluates expression-based</span>
-<span class="sd">    algebraic variables as intermediate values unless you list them in</span>
-<span class="sd">    ``observables``. Cubie converts CellML's ``component$variable``</span>
-<span class="sd">    names into ``component_variable`` identifiers.</span>
+<span class="sd">    Cubie parses the CellML file into a</span>
+<span class="sd">    :class:`~cubie.odesystems.SymbolicODE`, turns differential</span>
+<span class="sd">    equations into states (keeping the model's initial values), turns</span>
+<span class="sd">    constant algebraic variables into parameters, and evaluates</span>
+<span class="sd">    expression-based algebraic variables as intermediate values unless</span>
+<span class="sd">    you list them in ``observables``. Cubie converts CellML's</span>
+<span class="sd">    ``component$variable`` names into ``component_variable``</span>
+<span class="sd">    identifiers.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -507,9 +510,9 @@
 <span class="sd">    swept_parameters</span>
 <span class="sd">        Names of the parameters that vary across the runs of a batch.</span>
 <span class="sd">        Cubie compiles every other parameter into the GPU code at its</span>
-<span class="sd">        default value, or compiles all parameters in when you omit this.</span>
-<span class="sd">        Passing your swept parameters here avoids re-specialising the</span>
-<span class="sd">        system on the first solve.</span>
+<span class="sd">        default value, or compiles all parameters in when you omit</span>
+<span class="sd">        ``swept_parameters``. Passing your swept parameters here avoids</span>
+<span class="sd">        re-specialising the system on the first solve.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -643,7 +646,7 @@
         <span class="p">):</span>
             <span class="n">initial_values</span><span class="p">[</span><span class="n">clean_name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw_state</span><span class="o">.</span><span class="n">initial_value</span><span class="p">)</span>
 
-        <span class="c1"># cellmlmanip Variables always carry units</span>
+        <span class="c1"># cellmlmanip Variables always have units</span>
         <span class="n">state_units</span><span class="p">[</span><span class="n">clean_name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">raw_state</span><span class="o">.</span><span class="n">units</span><span class="p">)</span>
 
     <span class="c1"># Collect units for the remaining symbols.</span>
@@ -685,7 +688,7 @@
 
                 <span class="n">dummy_to_symbol</span><span class="p">[</span><span class="n">atom</span><span class="p">]</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="n">clean_name</span><span class="p">)</span>
 
-                <span class="c1"># cellmlmanip Variables and Quantities always carry</span>
+                <span class="c1"># cellmlmanip Variables and Quantities always have</span>
                 <span class="c1"># units</span>
                 <span class="n">all_symbol_units</span><span class="p">[</span><span class="n">clean_name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">units</span><span class="p">)</span>
     <span class="n">default_timelogger</span><span class="o">.</span><span class="n">stop_event</span><span class="p">(</span><span class="s2">"codegen_cellml_symbol_conversion"</span><span class="p">)</span>

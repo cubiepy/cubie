@@ -419,7 +419,7 @@
     <span class="n">drivers</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">DriverSamples</span><span class="p">],</span>
     <span class="n">precision</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">PrecisionDType</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseODE</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Build a :class:`SymbolicODE` from equations passed to solve_ivp.</span>
+<span class="w">    </span><span class="sd">"""Build a :class:`~cubie.odesystems.SymbolicODE` from equations.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -872,7 +872,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_interpolator</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayInterpolator</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The kernel-owned driver interpolator."""</span>
+<span class="w">        </span><span class="sd">"""Return the solver's driver interpolator."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">driver_interpolator</span>
 
 <div class="viewcode-block" id="Solver.solve">
@@ -939,7 +939,8 @@
 <span class="sd">            ``on_device=True``.</span>
 <span class="sd">        on_device</span>
 <span class="sd">            When ``True``, cubie skips the device-to-host copy of the</span>
-<span class="sd">            output arrays and returns a :class:`DeviceSolveResult`</span>
+<span class="sd">            output arrays and returns a</span>
+<span class="sd">            :class:`~cubie.batchsolving.solveresult.DeviceSolveResult`</span>
 <span class="sd">            holding the solver's device output buffers plus the CUDA</span>
 <span class="sd">            stream the solve ran on. See Notes. Default ``False``.</span>
 <span class="sd">        fix_constant_parameters</span>
@@ -971,7 +972,7 @@
 <span class="sd">        Cubie handles inputs according to their type:</span>
 
 <span class="sd">        - For dictionary inputs, cubie builds a grid via</span>
-<span class="sd">          :class:`BatchInputHandler`.</span>
+<span class="sd">          :class:`~cubie.batchsolving.BatchInputHandler.BatchInputHandler`.</span>
 <span class="sd">        - For pre-built NumPy arrays with matching shapes, cubie skips</span>
 <span class="sd">          grid construction.</span>
 <span class="sd">        - For device arrays, cubie uses them in place without grid</span>
@@ -1057,7 +1058,9 @@
 <div class="viewcode-block" id="Solver._check_duration">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver._check_duration">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_duration</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Raise ``ValueError`` if the solver would save nothing in</span>
+<span class="w">        </span><span class="sd">"""Raise ``ValueError`` if cubie would save nothing.</span>
+
+<span class="sd">        Cubie raises ``ValueError`` if it would save nothing within</span>
 <span class="sd">        ``duration``.</span>
 
 <span class="sd">        Parameters</span>

@@ -448,47 +448,140 @@ leaves both off when you set <code class="docutils literal notranslate"><span cl
 </section>
 <section id="base-infrastructure">
 <h2>Base infrastructure<a class="headerlink" href="#base-infrastructure" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="algorithms/butcher_tableau.html"><span class="doc">ButcherTableau</span></a> – base container for Butcher tableau coefficients.</p></li>
-<li><p><a class="reference internal" href="algorithms/algorithm_defaults.html"><span class="doc">AlgorithmDefaults</span></a> – container for algorithm default controller and solver settings.</p></li>
-<li><p><a class="reference internal" href="algorithms/base_step_config.html"><span class="doc">BaseStepConfig</span></a> – configuration shared by explicit and implicit steps.</p></li>
-<li><p><a class="reference internal" href="algorithms/base_algorithm_step.html"><span class="doc">BaseAlgorithmStep</span></a> – base class for algorithm step factories.</p></li>
-<li><p><a class="reference internal" href="algorithms/step_cache.html"><span class="doc">StepCache</span></a> – container for compiled step functions and metadata.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/butcher_tableau.html"><span class="doc">ButcherTableau</span></a></p></td>
+<td><p>Base container for Butcher tableau coefficients.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="algorithms/algorithm_defaults.html"><span class="doc">AlgorithmDefaults</span></a></p></td>
+<td><p>Container for algorithm default controller and solver settings.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/base_step_config.html"><span class="doc">BaseStepConfig</span></a></p></td>
+<td><p>Configuration shared by explicit and implicit steps.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="algorithms/base_algorithm_step.html"><span class="doc">BaseAlgorithmStep</span></a></p></td>
+<td><p>Base class for algorithm step factories.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/step_cache.html"><span class="doc">StepCache</span></a></p></td>
+<td><p>Container for compiled step functions and metadata.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="explicit-steps">
 <h2>Explicit steps<a class="headerlink" href="#explicit-steps" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="algorithms/ode_explicit_step.html"><span class="doc">ODEExplicitStep</span></a> – abstract base class for explicit steps.</p></li>
-<li><p><a class="reference internal" href="algorithms/explicit_step_config.html"><span class="doc">ExplicitStepConfig</span></a> – configuration for explicit step factories.</p></li>
-<li><p><a class="reference internal" href="algorithms/explicit_euler_step.html"><span class="doc">ExplicitEulerStep</span></a> – forward Euler explicit step.</p></li>
-<li><p><a class="reference internal" href="algorithms/generic_erk_step.html"><span class="doc">ERKStep</span></a> – explicit Runge–Kutta step.</p></li>
-<li><p><a class="reference internal" href="algorithms/generic_erk_tableaus.html"><span class="doc">ERK tableau registry</span></a> – named explicit Runge–Kutta tableaus and references.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/ode_explicit_step.html"><span class="doc">ODEExplicitStep</span></a></p></td>
+<td><p>Abstract base class for explicit steps.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="algorithms/explicit_step_config.html"><span class="doc">ExplicitStepConfig</span></a></p></td>
+<td><p>Configuration for explicit step factories.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/explicit_euler_step.html"><span class="doc">ExplicitEulerStep</span></a></p></td>
+<td><p>Forward Euler explicit step.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="algorithms/generic_erk_step.html"><span class="doc">ERKStep</span></a></p></td>
+<td><p>Explicit Runge–Kutta step.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/generic_erk_tableaus.html"><span class="doc">ERK tableau registry</span></a></p></td>
+<td><p>Named explicit Runge–Kutta tableaus and references.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="implicit-steps">
 <h2>Implicit steps<a class="headerlink" href="#implicit-steps" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="algorithms/ode_implicit_step.html"><span class="doc">ODEImplicitStep</span></a> – abstract base class for implicit steps.</p></li>
-<li><p><a class="reference internal" href="algorithms/implicit_step_config.html"><span class="doc">ImplicitStepConfig</span></a> – configuration for implicit step factories.</p></li>
-<li><p><a class="reference internal" href="algorithms/backwards_euler_step.html"><span class="doc">BackwardsEulerStep</span></a> – backward Euler implicit step.</p></li>
-<li><p><a class="reference internal" href="algorithms/backwards_euler_pc_step.html"><span class="doc">BackwardsEulerPCStep</span></a> – predictor-corrector backward Euler step.</p></li>
-<li><p><a class="reference internal" href="algorithms/crank_nicolson_step.html"><span class="doc">CrankNicolsonStep</span></a> – Crank–Nicolson implicit step.</p></li>
-<li><p><a class="reference internal" href="algorithms/generic_dirk_step.html"><span class="doc">DIRKStep</span></a> – diagonally implicit Runge–Kutta step.</p></li>
-<li><p><a class="reference internal" href="algorithms/generic_dirk_tableaus.html"><span class="doc">DIRK tableau registry</span></a> – named diagonally implicit Runge–Kutta tableaus and references.</p></li>
-<li><p><a class="reference internal" href="algorithms/generic_firk_step.html"><span class="doc">FIRKStep</span></a> – fully implicit Runge–Kutta step.</p></li>
-<li><p><a class="reference internal" href="algorithms/generic_firk_tableaus.html"><span class="doc">FIRK tableau registry</span></a> – named fully implicit Runge–Kutta tableaus and references.</p></li>
-<li><p><a class="reference internal" href="algorithms/generic_rosenbrock_step.html"><span class="doc">GenericRosenbrockWStep</span></a> – linearly implicit Rosenbrock-W step.</p></li>
-<li><p><a class="reference internal" href="algorithms/generic_rosenbrock_tableaus.html"><span class="doc">Rosenbrock tableau registry</span></a> – named Rosenbrock-W tableaus and references.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/ode_implicit_step.html"><span class="doc">ODEImplicitStep</span></a></p></td>
+<td><p>Abstract base class for implicit steps.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="algorithms/implicit_step_config.html"><span class="doc">ImplicitStepConfig</span></a></p></td>
+<td><p>Configuration for implicit step factories.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/backwards_euler_step.html"><span class="doc">BackwardsEulerStep</span></a></p></td>
+<td><p>Backward Euler implicit step.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="algorithms/backwards_euler_pc_step.html"><span class="doc">BackwardsEulerPCStep</span></a></p></td>
+<td><p>Predictor-corrector backward Euler step.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/crank_nicolson_step.html"><span class="doc">CrankNicolsonStep</span></a></p></td>
+<td><p>Crank–Nicolson implicit step.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="algorithms/generic_dirk_step.html"><span class="doc">DIRKStep</span></a></p></td>
+<td><p>Diagonally implicit Runge–Kutta step.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/generic_dirk_tableaus.html"><span class="doc">DIRK tableau registry</span></a></p></td>
+<td><p>Named diagonally implicit Runge–Kutta tableaus and references.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="algorithms/generic_firk_step.html"><span class="doc">FIRKStep</span></a></p></td>
+<td><p>Fully implicit Runge–Kutta step.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/generic_firk_tableaus.html"><span class="doc">FIRK tableau registry</span></a></p></td>
+<td><p>Named fully implicit Runge–Kutta tableaus and references.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="algorithms/generic_rosenbrock_step.html"><span class="doc">GenericRosenbrockWStep</span></a></p></td>
+<td><p>Linearly implicit Rosenbrock-W step.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/generic_rosenbrock_tableaus.html"><span class="doc">Rosenbrock tableau registry</span></a></p></td>
+<td><p>Named Rosenbrock-W tableaus and references.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="factory-helpers">
 <h2>Factory helpers<a class="headerlink" href="#factory-helpers" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="algorithms/get_algorithm_step.html"><span class="doc">get_algorithm_step</span></a> – step-factory resolver for an algorithm name or tableau.</p></li>
-<li><p><a class="reference internal" href="algorithms/algorithm_facts.html"><span class="doc">AlgorithmFacts and algorithm_facts</span></a> – algorithm default and capability inspection without building a step.</p></li>
-<li><p><a class="reference internal" href="algorithms/resolve_algorithm.html"><span class="doc">resolve_algorithm and algorithm_is_adaptive</span></a> – alias resolution and embedded error-estimate lookup.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/get_algorithm_step.html"><span class="doc">get_algorithm_step</span></a></p></td>
+<td><p>Step-factory resolver for an algorithm name or tableau.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="algorithms/algorithm_facts.html"><span class="doc">AlgorithmFacts and algorithm_facts</span></a></p></td>
+<td><p>Algorithm default and capability inspection without building a
+step.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="algorithms/resolve_algorithm.html"><span class="doc">resolve_algorithm and algorithm_is_adaptive</span></a></p></td>
+<td><p>Alias resolution and embedded error-estimate lookup.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 </section>
 

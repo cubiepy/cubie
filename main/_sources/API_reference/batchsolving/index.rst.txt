@@ -24,11 +24,12 @@ Batch solving
    batch_solver_kernel
    system_interface
 
-:class:`Solver` is the main entry point for running batches of ODE and
-DAE solves on the GPU, while :func:`solve_ivp` runs a single batch solve
-in one call without keeping a solver around. The supporting modules
-build input grids, compile and launch the GPU kernel, race solver
-configurations, and hold host or device results.
+In :mod:`cubie.batchsolving`, cubie provides :class:`Solver` for running
+batches of ODE and DAE solves on the GPU, and :func:`solve_ivp` for
+running a single batch solve in one call without keeping a solver
+around. Cubie uses the supporting modules here to build input grids,
+compile and launch the GPU kernel, race solver configurations, and hold
+host or device results.
 
 .. toctree::
    :maxdepth: 2
@@ -40,45 +41,64 @@ configurations, and hold host or device results.
 Core API
 --------
 
-* :doc:`Solver <solver>` – reusable solver for configuring, compiling
-  and launching batch integrations.
-* :doc:`solve_ivp <solve_ivp>` – one-shot convenience function that
-  builds a solver, runs a batch, and closes the solver before returning.
-* :doc:`SolveResult <solve_result>` – host and device result containers
-  for trajectories, summaries, status codes and metadata.
-* :doc:`SolveSpec <solve_spec>` – snapshot of the settings used for a
-  solve.
-* :doc:`Calibration <calibration>` – races algorithm and solver settings
-  on a representative batch and picks the fastest (:meth:`Solver.calibrate`).
-* :doc:`Optimisation <optimize>` – times buffer placement, loop
-  unrolling and launch size for one algorithm and keeps the fastest
-  (:meth:`Solver.optimize`).
-* :doc:`Candidate comparison <comparison>` – shared timing runner used
-  by calibration and optimisation.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`Solver <solver>`
+     - Reusable solver for configuring, compiling and launching batch
+       integrations.
+   * - :doc:`solve_ivp <solve_ivp>`
+     - One-shot convenience function that builds a solver, runs a batch,
+       and closes the solver before returning.
+   * - :doc:`SolveResult <solve_result>`
+     - Host and device result containers for trajectories, summaries,
+       status codes and metadata.
+   * - :doc:`SolveSpec <solve_spec>`
+     - Snapshot of the settings used for a solve.
+   * - :doc:`Calibration <calibration>`
+     - Algorithm and solver-setting timing across a representative batch
+       (:meth:`Solver.calibrate`).
+   * - :doc:`Optimisation <optimize>`
+     - Buffer-placement, loop-unrolling and launch-size tuning for one
+       algorithm (:meth:`Solver.optimize`).
+   * - :doc:`Candidate comparison <comparison>`
+     - Shared timing runner used by calibration and optimisation.
 
 Supporting infrastructure
 -------------------------
 
-* :doc:`BatchInputHandler <batch_input_handler>` – builds aligned input
-  grids from dicts or arrays and updates swept parameters.
-* :doc:`SolverSettings <solver_settings>` – frozen records of user-given
-  and resolved solver settings.
-* :doc:`BatchSolverConfig <batch_solver_config>` – compile-critical
-  settings and disk-cache configuration for the batch kernel.
-* :doc:`BatchSolverKernel <batch_solver_kernel>` – compiles and launches
-  the CUDA batch integration kernel.
-* :doc:`SystemInterface <system_interface>` – resolves state, observable
-  and parameter labels to indices for a bound ODE system.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`BatchInputHandler <batch_input_handler>`
+     - Input-grid builder and swept-parameter updater for dictionary and
+       array batch inputs.
+   * - :doc:`SolverSettings <solver_settings>`
+     - Frozen records of user-given and resolved solver settings.
+   * - :doc:`BatchSolverConfig <batch_solver_config>`
+     - Compile-critical settings and disk-cache configuration for the
+       batch kernel.
+   * - :doc:`BatchSolverKernel <batch_solver_kernel>`
+     - CUDA batch integration kernel factory and launcher.
+   * - :doc:`SystemInterface <system_interface>`
+     - Label-to-index lookup for a bound ODE system's states,
+       observables and parameters.
 
 Dependencies
 ------------
 
-- Batch kernel compilation extends :class:`cubie.CUDAFactory` and relies on
+- Cubie builds the batch kernel on :class:`cubie.CUDAFactory`, using
   :mod:`cubie.integrators.algorithms` and
-  :mod:`cubie.integrators.step_control` for loop callables, and
+  :mod:`cubie.integrators.step_control` for loop callables and
   :mod:`cubie.array_interpolator` for driver interpolation.
-- Array managers size buffers with
-  :mod:`cubie.outputhandling.output_sizes` and allocate memory through
+- Cubie sizes output buffers with
+  :mod:`cubie.outputhandling.output_sizes` and allocates memory through
   :mod:`cubie.memory` managers.
-- Solver results surface summary metrics registered via
-  :mod:`cubie.outputhandling.summarymetrics`.
+- Cubie exposes summary metrics registered in
+  :mod:`cubie.outputhandling.summarymetrics` on solver results.

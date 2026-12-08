@@ -360,7 +360,8 @@ observables)</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver._check_duration">
 <span class="sig-name descname"><span class="pre">_check_duration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/solver.html#Solver._check_duration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.solver.Solver._check_duration" title="Link to this definition"></a></dt>
-<dd><p>Raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if the solver would save nothing in
+<dd><p>Raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if cubie would save nothing.</p>
+<p>Cubie raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if it would save nothing within
 <code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -607,7 +608,7 @@ for <a class="reference internal" href="#cubie.batchsolving.solver.Solver.optimi
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.driver_interpolator">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">driver_interpolator</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ArrayInterpolator</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.driver_interpolator" title="Link to this definition"></a></dt>
-<dd><p>The kernel-owned driver interpolator.</p>
+<dd><p>Return the solver’s driver interpolator.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -1027,7 +1028,8 @@ status codes with NaN. When <code class="docutils literal notranslate"><span cla
 trajectories unchanged. Cubie ignores this option when
 <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>.</p></li>
 <li><p><strong>on_device</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie skips the device-to-host copy of the
-output arrays and returns a <code class="xref py py-class docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code>
+output arrays and returns a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code>
 holding the solver’s device output buffers plus the CUDA
 stream the solve ran on. See Notes. Default <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
 <li><p><strong>fix_constant_parameters</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie compiles parameters that

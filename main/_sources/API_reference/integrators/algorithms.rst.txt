@@ -161,39 +161,88 @@ and cubie ignores ``newton_*`` options.
 Base infrastructure
 -------------------
 
-* :doc:`ButcherTableau <algorithms/butcher_tableau>` -- base container for Butcher tableau coefficients.
-* :doc:`AlgorithmDefaults <algorithms/algorithm_defaults>` -- container for algorithm default controller and solver settings.
-* :doc:`BaseStepConfig <algorithms/base_step_config>` -- configuration shared by explicit and implicit steps.
-* :doc:`BaseAlgorithmStep <algorithms/base_algorithm_step>` -- base class for algorithm step factories.
-* :doc:`StepCache <algorithms/step_cache>` -- container for compiled step functions and metadata.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`ButcherTableau <algorithms/butcher_tableau>`
+     - Base container for Butcher tableau coefficients.
+   * - :doc:`AlgorithmDefaults <algorithms/algorithm_defaults>`
+     - Container for algorithm default controller and solver settings.
+   * - :doc:`BaseStepConfig <algorithms/base_step_config>`
+     - Configuration shared by explicit and implicit steps.
+   * - :doc:`BaseAlgorithmStep <algorithms/base_algorithm_step>`
+     - Base class for algorithm step factories.
+   * - :doc:`StepCache <algorithms/step_cache>`
+     - Container for compiled step functions and metadata.
 
 Explicit steps
 --------------
 
-* :doc:`ODEExplicitStep <algorithms/ode_explicit_step>` -- abstract base class for explicit steps.
-* :doc:`ExplicitStepConfig <algorithms/explicit_step_config>` -- configuration for explicit step factories.
-* :doc:`ExplicitEulerStep <algorithms/explicit_euler_step>` -- forward Euler explicit step.
-* :doc:`ERKStep <algorithms/generic_erk_step>` -- explicit Runge--Kutta step.
-* :doc:`ERK tableau registry <algorithms/generic_erk_tableaus>` -- named explicit Runge--Kutta tableaus and references.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`ODEExplicitStep <algorithms/ode_explicit_step>`
+     - Abstract base class for explicit steps.
+   * - :doc:`ExplicitStepConfig <algorithms/explicit_step_config>`
+     - Configuration for explicit step factories.
+   * - :doc:`ExplicitEulerStep <algorithms/explicit_euler_step>`
+     - Forward Euler explicit step.
+   * - :doc:`ERKStep <algorithms/generic_erk_step>`
+     - Explicit Runge--Kutta step.
+   * - :doc:`ERK tableau registry <algorithms/generic_erk_tableaus>`
+     - Named explicit Runge--Kutta tableaus and references.
 
 Implicit steps
 --------------
 
-* :doc:`ODEImplicitStep <algorithms/ode_implicit_step>` -- abstract base class for implicit steps.
-* :doc:`ImplicitStepConfig <algorithms/implicit_step_config>` -- configuration for implicit step factories.
-* :doc:`BackwardsEulerStep <algorithms/backwards_euler_step>` -- backward Euler implicit step.
-* :doc:`BackwardsEulerPCStep <algorithms/backwards_euler_pc_step>` -- predictor-corrector backward Euler step.
-* :doc:`CrankNicolsonStep <algorithms/crank_nicolson_step>` -- Crank--Nicolson implicit step.
-* :doc:`DIRKStep <algorithms/generic_dirk_step>` -- diagonally implicit Runge--Kutta step.
-* :doc:`DIRK tableau registry <algorithms/generic_dirk_tableaus>` -- named diagonally implicit Runge--Kutta tableaus and references.
-* :doc:`FIRKStep <algorithms/generic_firk_step>` -- fully implicit Runge--Kutta step.
-* :doc:`FIRK tableau registry <algorithms/generic_firk_tableaus>` -- named fully implicit Runge--Kutta tableaus and references.
-* :doc:`GenericRosenbrockWStep <algorithms/generic_rosenbrock_step>` -- linearly implicit Rosenbrock-W step.
-* :doc:`Rosenbrock tableau registry <algorithms/generic_rosenbrock_tableaus>` -- named Rosenbrock-W tableaus and references.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`ODEImplicitStep <algorithms/ode_implicit_step>`
+     - Abstract base class for implicit steps.
+   * - :doc:`ImplicitStepConfig <algorithms/implicit_step_config>`
+     - Configuration for implicit step factories.
+   * - :doc:`BackwardsEulerStep <algorithms/backwards_euler_step>`
+     - Backward Euler implicit step.
+   * - :doc:`BackwardsEulerPCStep <algorithms/backwards_euler_pc_step>`
+     - Predictor-corrector backward Euler step.
+   * - :doc:`CrankNicolsonStep <algorithms/crank_nicolson_step>`
+     - Crank--Nicolson implicit step.
+   * - :doc:`DIRKStep <algorithms/generic_dirk_step>`
+     - Diagonally implicit Runge--Kutta step.
+   * - :doc:`DIRK tableau registry <algorithms/generic_dirk_tableaus>`
+     - Named diagonally implicit Runge--Kutta tableaus and references.
+   * - :doc:`FIRKStep <algorithms/generic_firk_step>`
+     - Fully implicit Runge--Kutta step.
+   * - :doc:`FIRK tableau registry <algorithms/generic_firk_tableaus>`
+     - Named fully implicit Runge--Kutta tableaus and references.
+   * - :doc:`GenericRosenbrockWStep <algorithms/generic_rosenbrock_step>`
+     - Linearly implicit Rosenbrock-W step.
+   * - :doc:`Rosenbrock tableau registry <algorithms/generic_rosenbrock_tableaus>`
+     - Named Rosenbrock-W tableaus and references.
 
 Factory helpers
 ---------------
 
-* :doc:`get_algorithm_step <algorithms/get_algorithm_step>` -- step-factory resolver for an algorithm name or tableau.
-* :doc:`AlgorithmFacts and algorithm_facts <algorithms/algorithm_facts>` -- algorithm default and capability inspection without building a step.
-* :doc:`resolve_algorithm and algorithm_is_adaptive <algorithms/resolve_algorithm>` -- alias resolution and embedded error-estimate lookup.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`get_algorithm_step <algorithms/get_algorithm_step>`
+     - Step-factory resolver for an algorithm name or tableau.
+   * - :doc:`AlgorithmFacts and algorithm_facts <algorithms/algorithm_facts>`
+     - Algorithm default and capability inspection without building a
+       step.
+   * - :doc:`resolve_algorithm and algorithm_is_adaptive <algorithms/resolve_algorithm>`
+     - Alias resolution and embedded error-estimate lookup.

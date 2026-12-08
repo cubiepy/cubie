@@ -317,21 +317,65 @@ integrations directly, you can call
 </section>
 <section id="core-api">
 <h2>Core API<a class="headerlink" href="#core-api" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="single_integrator_run.html"><span class="doc">SingleIntegratorRun</span></a> – read-only interface to a compiled single-trajectory integrator.</p></li>
-<li><p><a class="reference internal" href="single_integrator_run_core.html"><span class="doc">SingleIntegratorRunCore</span></a> – factory that wires algorithm steps, controllers, output handlers, DAE initialisation, starting-step estimation, and the integration loop.</p></li>
-<li><p><a class="reference internal" href="integrator_run_settings.html"><span class="doc">IntegratorRunSettings</span></a> – top-level compile settings for a single integrator run.</p></li>
-<li><p><a class="reference internal" href="cubie_result_codes.html"><span class="doc">CUBIE_RESULT_CODES</span></a> – bit-flag status codes returned for each run and their host-side decoder.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="single_integrator_run.html"><span class="doc">SingleIntegratorRun</span></a></p></td>
+<td><p>Read-only interface to a compiled single-trajectory integrator.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="single_integrator_run_core.html"><span class="doc">SingleIntegratorRunCore</span></a></p></td>
+<td><p>Factory where cubie wires algorithm steps, controllers, output
+handlers, DAE initialisation, starting-step estimation, and the
+integration loop.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="integrator_run_settings.html"><span class="doc">IntegratorRunSettings</span></a></p></td>
+<td><p>Top-level compile settings for a single integrator run.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="cubie_result_codes.html"><span class="doc">CUBIE_RESULT_CODES</span></a></p></td>
+<td><p>Bit-flag status codes returned for each run and their host-side
+decoder.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="supporting-factories">
 <h2>Supporting factories<a class="headerlink" href="#supporting-factories" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="dae_initialiser.html"><span class="doc">DAEInitialiser</span></a> – CUDA factory for consistent DAE initialisation at <code class="docutils literal notranslate"><span class="pre">t0</span></code>.</p></li>
-<li><p><a class="reference internal" href="starting_step.html"><span class="doc">StartingStepEstimator</span></a> – CUDA factory for Hairer’s starting-step estimate when <code class="docutils literal notranslate"><span class="pre">dt</span></code> is unset.</p></li>
-<li><p><a class="reference internal" href="norms.html"><span class="doc">Scaled norms</span></a> – CUDA factories for scaled vector, stage-tiled, correction, and masked norms.</p></li>
-<li><p><a class="reference internal" href="stage_predictors.html"><span class="doc">Dense stage prediction</span></a> – CUDA factory for in-place stage extrapolation to warm-start implicit Newton solves.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="dae_initialiser.html"><span class="doc">DAEInitialiser</span></a></p></td>
+<td><p>CUDA factory for consistent DAE initialisation at <code class="docutils literal notranslate"><span class="pre">t0</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="starting_step.html"><span class="doc">StartingStepEstimator</span></a></p></td>
+<td><p>CUDA factory for Hairer’s starting-step estimate when <code class="docutils literal notranslate"><span class="pre">dt</span></code> is
+unset.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="norms.html"><span class="doc">Scaled norms</span></a></p></td>
+<td><p>CUDA factories for scaled vector, stage-tiled, correction, and
+masked norms.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="stage_predictors.html"><span class="doc">Dense stage prediction</span></a></p></td>
+<td><p>CUDA factory for in-place stage extrapolation to warm-start
+implicit Newton solves.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 </section>
 

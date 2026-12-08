@@ -389,8 +389,11 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">busy_launch</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Queue one busy launch on ``stream``: every SM at its block and</span>
-<span class="sd">    thread limits, :data:`BUSY_CHAIN` FMAs per thread."""</span>
+<span class="w">    </span><span class="sd">"""Queue one full-occupancy busy launch on ``stream``.</span>
+
+<span class="sd">    Cubie launches every SM at its block and thread limits with</span>
+<span class="sd">    :data:`BUSY_CHAIN` FMAs per thread.</span>
+<span class="sd">    """</span>
     <span class="n">hardware</span> <span class="o">=</span> <span class="n">device_hardware</span><span class="p">()</span>
     <span class="n">blocks_per_sm</span> <span class="o">=</span> <span class="n">hardware</span><span class="o">.</span><span class="n">max_blocks_per_multiprocessor</span>
     <span class="n">threads</span> <span class="o">=</span> <span class="n">hardware</span><span class="o">.</span><span class="n">max_threads_per_multiprocessor</span> <span class="o">//</span> <span class="n">blocks_per_sm</span>
@@ -400,8 +403,11 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">warm_clocks</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Busy-launch on ``stream`` until :data:`WARM_MS` of kernel time</span>
-<span class="sd">    has passed; return that time."""</span>
+<span class="w">    </span><span class="sd">"""Warm GPU clocks on ``stream`` and return the busy time.</span>
+
+<span class="sd">    Cubie queues busy launches until :data:`WARM_MS` of kernel time has</span>
+<span class="sd">    passed.</span>
+<span class="sd">    """</span>
     <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="k">while</span> <span class="n">total</span> <span class="o">&lt;</span> <span class="n">WARM_MS</span><span class="p">:</span>
         <span class="n">start</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">event</span><span class="p">()</span>
@@ -440,8 +446,11 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">unused_wave_share</span><span class="p">(</span><span class="n">runs</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">concurrent</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Largest empty share of a last wave, ``(ceil(w) - w) / ceil(w)``</span>
-<span class="sd">    with ``w = runs / count``, over the launches' concurrent counts."""</span>
+<span class="w">    </span><span class="sd">"""Return the largest empty share of a last occupancy wave.</span>
+
+<span class="sd">    Cubie computes ``(ceil(w) - w) / ceil(w)`` with</span>
+<span class="sd">    ``w = runs / count`` over each launch's concurrent run count.</span>
+<span class="sd">    """</span>
     <span class="n">worst</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="k">for</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="p">:</span>
         <span class="n">waves</span> <span class="o">=</span> <span class="n">runs</span> <span class="o">/</span> <span class="n">count</span>
@@ -674,8 +683,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ComparisonRunner</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Switch one solver between candidates and time each on one batch.</span>
 
-<span class="sd">    The batch stays on the device; candidates apply over the</span>
-<span class="sd">    configuration at :meth:`open`, which :meth:`close` restores.</span>
+<span class="sd">    Cubie keeps the batch on the device, applies each candidate over</span>
+<span class="sd">    the configuration saved by :meth:`open`, and restores that</span>
+<span class="sd">    configuration in :meth:`close`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1082,8 +1092,11 @@
 <div class="viewcode-block" id="ComparisonRunner.size_batch">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.size_batch">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">size_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Candidate</span><span class="p">],</span> <span class="n">waves</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Stage the tail-safe batch at ``waves`` of the most concurrent</span>
-<span class="sd">        candidate; keep the counts for :meth:`fit_batch`."""</span>
+<span class="w">        </span><span class="sd">"""Stage a tail-safe batch at ``waves`` of the widest launch.</span>
+
+<span class="sd">        Cubie records each candidate's concurrent run count for</span>
+<span class="sd">        :meth:`fit_batch`.</span>
+<span class="sd">        """</span>
         <span class="n">concurrent</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span>
@@ -1137,9 +1150,12 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">fit_batch</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">measured</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">target_ms</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">grow</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">shrink</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Move the batch once toward ``target_ms``, up within</span>
-<span class="sd">        :meth:`batch_cap` if ``grow``, down to the floor if ``shrink``;</span>
-<span class="sd">        return the kernel time at the staged batch."""</span>
+<span class="w">        </span><span class="sd">"""Adjust the staged batch once toward ``target_ms``.</span>
+
+<span class="sd">        Cubie grows the batch within :meth:`batch_cap` when ``grow`` is</span>
+<span class="sd">        ``True``, shrinks it down to the wave floor when ``shrink`` is</span>
+<span class="sd">        ``True``, and returns the kernel time at the staged batch.</span>
+<span class="sd">        """</span>
         <span class="n">concurrent</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_concurrent</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">concurrent</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">measured</span>
