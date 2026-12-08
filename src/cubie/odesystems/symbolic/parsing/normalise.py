@@ -314,8 +314,8 @@ def _bind_unassigned_derivative_tokens(
 ) -> List[Tuple[ir.Expr, ir.Expr]]:
     """Bind unassigned ``dX`` atoms to registry derivative symbols.
 
-    Apply to expression left-hand sides and every right-hand side when
-    ``X`` is an unknown.
+    Cubie binds unassigned ``dX`` tokens on expression left-hand sides
+    and on every right-hand side when ``X`` is an unknown.
     """
 
     assigned_names = {

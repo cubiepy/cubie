@@ -59,11 +59,11 @@ Core API
    * - :doc:`SolveSpec <solve_spec>`
      - Snapshot of the settings used for a solve.
    * - :doc:`Calibration <calibration>`
-     - Races algorithm and solver settings on a representative batch and
-       picks the fastest (:meth:`Solver.calibrate`).
+     - Algorithm and solver-setting timing across a representative batch
+       (:meth:`Solver.calibrate`).
    * - :doc:`Optimisation <optimize>`
-     - Times buffer placement, loop unrolling and launch size for one
-       algorithm and keeps the fastest (:meth:`Solver.optimize`).
+     - Buffer-placement, loop-unrolling and launch-size tuning for one
+       algorithm (:meth:`Solver.optimize`).
    * - :doc:`Candidate comparison <comparison>`
      - Shared timing runner used by calibration and optimisation.
 
@@ -77,18 +77,18 @@ Supporting infrastructure
    * - Page
      - Description
    * - :doc:`BatchInputHandler <batch_input_handler>`
-     - Builds aligned input grids from dicts or arrays and updates swept
-       parameters.
+     - Input-grid builder and swept-parameter updater for dictionary and
+       array batch inputs.
    * - :doc:`SolverSettings <solver_settings>`
      - Frozen records of user-given and resolved solver settings.
    * - :doc:`BatchSolverConfig <batch_solver_config>`
      - Compile-critical settings and disk-cache configuration for the
        batch kernel.
    * - :doc:`BatchSolverKernel <batch_solver_kernel>`
-     - Compiles and launches the CUDA batch integration kernel.
+     - CUDA batch integration kernel factory and launcher.
    * - :doc:`SystemInterface <system_interface>`
-     - Resolves state, observable and parameter labels to indices for a
-       bound ODE system.
+     - Label-to-index lookup for a bound ODE system's states,
+       observables and parameters.
 
 Dependencies
 ------------

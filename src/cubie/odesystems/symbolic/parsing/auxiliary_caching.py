@@ -25,7 +25,7 @@ Published Functions
 See Also
 --------
 :class:`~cubie.odesystems.symbolic.parsing.jvp_equations.JVPEquations`
-    Dependency metadata consumed by this module.
+    Dependency metadata that cubie consumes during cache planning.
 :mod:`cubie.odesystems.symbolic.codegen.linear_operators`
     Module where cubie generates cached linear operator code from the
     cache plan.

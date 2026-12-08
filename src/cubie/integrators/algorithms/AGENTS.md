@@ -49,13 +49,14 @@ algorithm name or `ButcherTableau` to the matching factory.
 - Cubie allocates `error` with length `n_states` only when `uses_error` is
   `True` (`has_error_estimate and is_adaptive`, where `is_adaptive` comes from
   the controller). Otherwise `error` has length zero, cubie compiles out the
-  error estimate, and `error_weights` returns zeros. In `CrankNicolsonStep`,
-  cubie overrides `uses_error` to `True`.
+  error estimate, and cubie returns zeros from `error_weights`. In
+  `CrankNicolsonStep`, cubie overrides `uses_error` to `True`.
 - Every step returns an `int32` status (`../AGENTS.md` lists the codes). In
-  implicit steps, cubie bitwise-ORs in each stage solve's status; in explicit
-  steps, cubie returns `SUCCESS`. In the loop, cubie zeroes `counters` before
-  every step and adds to it on each solve: `[0]` counts Newton iterations for
-  the step and `[1]` counts Krylov iterations across all linear solves.
+  implicit steps, cubie bitwise-ORs in each stage solve's status, and in
+  explicit steps cubie returns `SUCCESS`. In the loop, cubie zeroes `counters`
+  before every step and adds to it on each solve: `[0]` counts Newton
+  iterations for the step and `[1]` counts Krylov iterations across all linear
+  solves.
 - Keep the commented-out `@cuda.jit` signature block above each kernel
   commented and in sync with the parameter types.
 
@@ -74,9 +75,10 @@ algorithm name or `ButcherTableau` to the matching factory.
 - Cubie stores one flat settings dict per step class in `AlgorithmDefaults`
   (controller and solver keys together), choosing adaptive or fixed defaults
   from `tableau.has_error_estimate`. In `BaseAlgorithmStep.algorithm_defaults`,
-  cubie overlays a tableau's own `defaults` on top of the class defaults. Keys
-  in `ALL_ALGORITHM_STEP_PARAMETERS` go to `step_default_settings` and the rest
-  go to `controller_default_settings`. Call `family_defaults(tableau)` or
+  cubie overlays a tableau's own `defaults` on top of the class defaults. Cubie
+  puts keys in `ALL_ALGORITHM_STEP_PARAMETERS` into `step_default_settings` and
+  the remaining keys into `controller_default_settings`. Call
+  `family_defaults(tableau)` or
   `algorithm_facts(algorithm, tableau)` (`AlgorithmFacts`: step class,
   `family`, tableau, defaults, `has_error_estimate`, `is_implicit`,
   `is_linear`) when you need this metadata without building a step instance.
@@ -85,32 +87,35 @@ algorithm name or `ButcherTableau` to the matching factory.
   enforces fixed stepping (with a `UserWarning`) if you request an adaptive
   controller with an errorless algorithm.
 - When you add a new `update` keyword, add it to `ALL_ALGORITHM_STEP_PARAMETERS`
-  or `update` will reject it. In `BaseAlgorithmStep._update`, cubie runs
-  `_apply_updates` (settings and buffers), treats unapplied names from that set
-  as recognised, and warns unless `silent=True`. In `ODEImplicitStep`, cubie
-  extends `_apply_updates` to forward updates to the child solvers and
+  or cubie will reject it in `update()`. In `BaseAlgorithmStep._update`, cubie
+  runs `_apply_updates` (settings and buffers), treats unapplied names from
+  that set as recognised, and warns unless `silent=True`. In `ODEImplicitStep`,
+  cubie extends `_apply_updates` to forward updates to the child solvers and
   predictor.
 
 ## Tableaus
-- Add a new tableau to the matching `*_tableaus.py` registry so `__init__.py`
-  merges it into the valid `algorithm` names. In
+- Add a new tableau to the matching `*_tableaus.py` registry so cubie merges it
+  into the valid `algorithm` names in `__init__.py`. In
   `ButcherTableau.__attrs_post_init__`, cubie checks that `b_hat` and
   `embedded_order` are declared together and match `stage_count`. In
   `ERKTableau`, `DIRKTableau` and `FIRKTableau`, cubie calls
-  `_validate_weight_sums()` so `b` and `b_hat` sum to 1 (Rosenbrock tableaus
-  obey a different consistency condition).
+  `_validate_weight_sums()` so `b` and `b_hat` sum to 1 (cubie skips that sum
+  check for Rosenbrock tableaus).
 - Rely on tableau properties for compile-time shortcuts rather than
   hand-rolling them:
-  - `b_matches_a_row` lets cubie copy a stage state instead of accumulating.
-  - `error_row` and `accumulates_error` do the same for the error.
-  - `first_same_as_last` and `can_reuse_accepted_start` enable FSAL stage-0
-    reuse (gated on `all_sync(activemask(), accepted_flag != 0)`).
-  - `explicit_first_stage` and `DIRKTableau.last_implicit_stage` separate
-    stage 0, the Newton loop, and trailing explicit stages.
-- Cubie computes `algorithm_order` as `min(order, embedded_order)`. Tableaus
-  with `b_hat` must declare `embedded_order`. Cubie passes `algorithm_order` to
-  the controller while keeping `order` classical. When FIRK error smoothing is
-  active, cubie uses `RadauIIATableau.smoothed_embedded_order`.
+  - With `b_matches_a_row`, cubie copies a stage state instead of accumulating.
+  - With `error_row` and `accumulates_error`, cubie selects direct row lookup
+    or running accumulation for the error estimate.
+  - With `first_same_as_last` and `can_reuse_accepted_start`, cubie reuses the
+    previous step's final RHS at stage 0 (gated on
+    `all_sync(activemask(), accepted_flag != 0)`).
+  - With `explicit_first_stage` and `DIRKTableau.last_implicit_stage`, cubie
+    separates stage 0, the Newton loop, and trailing explicit stages.
+- Cubie computes `algorithm_order` as `min(order, embedded_order)`. Declare
+  `embedded_order` whenever you set `b_hat` on a tableau. Cubie passes
+  `algorithm_order` to the controller while keeping `order` classical. When
+  FIRK error smoothing is active, cubie uses
+  `RadauIIATableau.smoothed_embedded_order`.
 
 ## Explicit and implicit steps
 - Explicit (`ODEExplicitStep`, no solver): `ExplicitEulerStep`, `ERKStep`.
@@ -138,19 +143,19 @@ into the next step's Newton starting guesses. Cubie keeps a persistent
 `previous_step_size` and folds first-step, rejection, and the tableau's
 per-precision `dense_prediction_ratio_*` ceiling (from
 `benchmarks/dense_prediction_ratio_sweep.py`) into a flag that cubie commits
-per lane with `selp`. Tableau properties controlling prediction are
+per lane with `selp`. Cubie reads three tableau properties for prediction:
 `prediction_sample_stages` (one sample per distinct node),
-`explicit_first_stage` (never predicted, though its `dt * f` sample still
-enters DIRK's history), and DIRK's `prediction_source_stages` (so cubie starts
-a repeated stage time from the earlier stage's row). Cubie passes
-`predictor_fn` through compile settings, and `predictor_*_location` keys place
-its buffers.
+`explicit_first_stage` (which cubie skips during prediction while still
+recording its `dt * f` sample in DIRK's history), and DIRK's
+`prediction_source_stages` (so cubie starts a repeated stage time from the
+earlier stage's row). Cubie passes `predictor_fn` through compile settings, and
+you place its buffers with the `predictor_*_location` settings.
 
 ## Smoothed error estimate (DIRK, FIRK, Rosenbrock-W)
 - With `use_smoothed_error=True`, cubie filters the embedded error estimate
   through `(M - smoothing_gamma * h * J)^-1` in one extra linear solve per
-  step. Cubie activates smoothing only when you request it, the tableau sets
-  `supports_smoothed_error`, and the controller is adaptive. Otherwise cubie
+  step. Cubie activates smoothing only when you request it,
+  `tableau.supports_smoothed_error` is `True`, and the controller is adaptive. Otherwise cubie
   compiles it out and warns if the tableau does not support it. In
   `FIRKStep.family_defaults(tableau)`, cubie enables smoothing by default for
   Radau tableaus.
@@ -212,9 +217,9 @@ status) into `compile_settings.prepare_jacobian_fn`, resizes
 With LU, `ImplicitStepConfig.prefactored` (default `True`) controls whether
 cubie builds step-start LU factors per distinct tableau diagonal (`True`) or
 factorises the frozen entries on every call (`False`). For FIRK with LU, cubie
-runs the stacked prefactored eigenvalue block transform, and error smoothing
-shares its real block. For `GenericRosenbrockWStep`, cubie ignores both flags
-and always prefactors.
+runs the stacked prefactored eigenvalue block transform, and cubie reuses its
+real block for error smoothing. For `GenericRosenbrockWStep`, cubie ignores
+both flags and always prefactors.
 
 ## Dependencies
 ### Internal

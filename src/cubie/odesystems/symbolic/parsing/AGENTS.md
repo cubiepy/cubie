@@ -24,7 +24,7 @@ Jacobian-vector-product assignments (`JVPEquations`), and plans auxiliary cachin
 | `__init__.py` | Package entry point where cubie star-imports `auxiliary_caching`, `cellml`, `jvp_equations`, `parse_primitives` and `parser`, and declares `__all__ = ["load_cellml_model"]`. |
 | `parser.py` | Entry point (`parse_system`). Cubie detects whether `dxdt` is string, SymPy or callable input, routes callables through `function_parser`, normalises every path via `normalise_input`, and returns a `ParsedSystem`. |
 | `parse_primitives.py` | Leaf module below `normalise`, `assemble` and `function_parser`. Defines `ParsedEquations` (frozen attrs container where cubie partitions equations into state derivatives, observables and auxiliaries, plus `mass_matrix` and `driver_derivatives`), `EquationWarning`, `PARSE_TRANSFORMS`, `KNOWN_FUNCTIONS`, `TIME_SYMBOL`, and shared lexing and user-function helpers. |
-| `parsed_system.py` | Defines `ParsedSystem`, where cubie keeps every parameter symbolic until specialisation. Provides `declared_parameters`, `definition_hash`, `specialise(swept, values)` and `assemble(parameters)`, and cubie rejects state, observable, parameter or driver names under the reserved codegen prefix. |
+| `parsed_system.py` | Defines `ParsedSystem`, where cubie keeps every parameter symbolic until specialisation. Cubie exposes `declared_parameters`, `definition_hash`, `specialise(swept, values)` and `assemble(parameters)` on it, and rejects state, observable, parameter or driver names under the reserved codegen prefix. |
 | `normalise.py` | Single symbolic front end and the SymPy-to-IR boundary. In `normalise_input`, cubie parses string, SymPy or pre-converted IR equations into `(lhs, rhs)` engine-IR pairs with `DerivativeRegistry` symbols (`NormalisedSystem`), reserving every name in the input so derivative symbols (`x_t`, `x_tt`, ...) cannot collide with user symbols. |
 | `assemble.py` | Assembly backend on engine-IR pairs. In `assemble_simplified`, cubie runs `structural_simplify`, inlines observable definitions used by the dynamics with `fixpoint_sub`, builds the `SystemLayout` (sorted states, observables and drivers plus driver-derivative slots) and mass matrix, and returns a `SpecialisedSystem`. |
 | `cellml.py` | Defines `load_cellml_model`. Cubie sanitises CellML symbols, rewrites removable GHK singularities when enabled, converts equations to IR, classifies states, parameters and observables, and calls `parse_system`. |
@@ -48,7 +48,7 @@ In `_detect_input_type`, cubie classifies `dxdt` as `"string"`, `"sympy"` or
 `"function"`, and passes every path through `normalise_input` (in `_parse_function_path`,
 cubie omits `state_priority`, `irreducible` and `simplify_options` because callable
 inputs are explicit ODEs). With `strict=False` (default), cubie infers undeclared
-right-hand-side symbols as parameters; with `strict=True`, cubie requires you to
+right-hand-side symbols as parameters. With `strict=True`, cubie requires you to
 declare every right-hand-side symbol and rejects a stateless system. In both modes,
 cubie treats a left-hand-side assignment as defining its symbol.
 
@@ -66,26 +66,26 @@ parsing, derivative-notation replacement and non-device user-function inlining):
   derivative of unknown `X`.
 - Cubie treats an equation with a numeric or expression LHS as an implicit equation.
 - During assembly, cubie runs structural simplification after substituting fixed
-  parameter values, so an equation such as `Cs*dU = g(...)` becomes algebraic when
-  `Cs` is zero and differential otherwise.
+  parameter values, so cubie treats an equation such as `Cs*dU = g(...)` as
+  algebraic when `Cs` is zero and differential otherwise.
 - When you assign a declared state algebraically, cubie eliminates it and emits an
   `EquationWarning`.
-- Cubie inlines any observable definition that the dynamics depend on, so generated
-  `dxdt` code never reads the observables buffer.
+- Cubie inlines any observable definition used in the dynamics, so cubie never
+  reads the observables buffer inside `dxdt`.
 - Cubie creates SymPy symbols with `real=True` (`TIME_SYMBOL = sp.Symbol("t", real=True)`).
 
 ## Hash stability
 Cubie computes `fn_hash` over the IR pairs' reprs after folding in fixed parameter
-values, so identical systems with the same swept parameter names and fixed values
-produce the same hash across every input pathway, and different fixed values produce
-different hashes. Preserve this invariant when changing the normaliser, assembler or
-specialisation.
+values, so cubie produces the same hash across every input pathway when systems
+share the same equations, swept parameter names and fixed values, and a different
+hash when fixed values change. Preserve this invariant when changing the
+normaliser, assembler or specialisation.
 
 ## ParsedEquations and JVPEquations
-`ParsedEquations` is frozen; build an instance with `ParsedEquations.from_equations`.
-In `codegen.jacobian.generate_analytical_jvp`, cubie constructs `JVPEquations`, and in
-`JVPEquations.__attrs_post_init__`, cubie populates its private `_*` dependency and
-cost fields.
+`ParsedEquations` is frozen. Build an instance with
+`ParsedEquations.from_equations`. In `codegen.jacobian.generate_analytical_jvp`,
+cubie constructs `JVPEquations`, and in `JVPEquations.__attrs_post_init__`,
+cubie populates its private `_*` dependency and cost fields.
 
 ## Drivers
 When you pass a `drivers` dict to `parse_system`, cubie reads only the driver names
@@ -97,7 +97,7 @@ derivative slots after the drivers in the drivers buffer.
 ## CellML
 In `cellml.py`, cubie imports the vendored `cubie.vendored.cellmlmanip` directly. When
 `show_gui=False`, cubie checks `CellMLCache` in `load_cellml_model` before loading the
-XML file; when `show_gui=True`, cubie opens
+XML file. When `show_gui=True`, cubie opens
 `cubie.gui.parameters_editor.edit_pre_parse_dicts` and checks the cache with the edited
 values. During conversion, cubie maps the model's single independent derivative
 variable to `t` (raising `ValueError` if a model has more than one), converts numeric
@@ -107,7 +107,7 @@ parameters, and treats remaining algebraic equations as observables or auxiliari
 
 Through `CellMLCache`, cubie maintains an on-disk LRU cache (up to 5 configurations per
 model) under `<cache root>/<model>/`, keyed by the file's SHA-256 digest plus
-serialised arguments in `cellml_cache_manifest.json`; if you change any byte in the
+serialised arguments in `cellml_cache_manifest.json`. If you change any byte in the
 file (including whitespace), cubie invalidates the entry. Because cubie caches the
 unspecialised `ParsedSystem`, cubie reuses one cached entry across every choice of
 `swept_parameters` and every `precision`.
@@ -116,18 +116,18 @@ unspecialised `ParsedSystem`, cubie reuses one cached entry across every choice 
 On the string path, cubie renames user functions with a trailing underscore during
 parsing so they do not clash with SymPy built-ins. For CUDA device functions and
 functions with derivative helpers, cubie wraps each function in a dynamic `sp.Function`
-subclass whose `fdiff` returns `d_<name>` (or the supplied derivative helper's
+subclass where `fdiff` returns `d_<name>` (or the supplied derivative helper's
 `__name__`). You can pass a `user_function_derivatives` entry as a single callable or a
 list in increasing derivative order, and cubie records each function and helper mapped
 to its next helper's name in `derivative_names`. Give every derivative helper its own
 `__name__`, distinct from every user function and every other helper, because cubie
 looks helpers up by name in generated modules.
 
-In `check_derivative_orders`, cubie raises `ValueError` when an expression
+In `check_derivative_orders`, cubie raises `ValueError` when cubie
 differentiates a user function past its last supplied helper. Cubie inlines non-device
 Python callables symbolically when they accept SymPy arguments. In `function_parser`,
-cubie leaves `dxdt` local names out of the symbol map so `dx = expr; return [dx]`
-inlines `expr`.
+cubie leaves `dxdt` local names out of the symbol map so cubie inlines `expr` from
+`dx = expr; return [dx]`.
 
 ## function_inspector
 In `_OdeAstVisitor`, cubie unrolls `for` loops completely at parse time (including
@@ -150,10 +150,10 @@ undeclared scalar as a parameter with an `EquationWarning` when `strict=False`).
 In `plan_auxiliary_cache`, cubie selects `v`-independent nodes (including `_cse`
 locals) to cache in `cached_aux` slots while keeping consumers of a cached leaf in the
 runtime operator body so they read from that slot. Cubie models selection as a min-cut
-maximum-weight closure problem over the JVP graph: removing a node from runtime saves
-its device-weighted cost (`engine.count_device_ops`), each cached slot adds
-`read_price` per operator evaluation, and cubie leaves a removed node uncached only
-when it removes every consumer of that node as well. When a plan exceeds
+maximum-weight closure problem over the JVP graph: when cubie moves a node out of
+runtime it saves that node's device-weighted cost (`engine.count_device_ops`) and pays
+`read_price` per operator evaluation for the cached slot, leaving a removed node
+uncached only when it removes every consumer of that node as well. When a plan exceeds
 `cache_slot_limit`, cubie raises `read_price` by bisection and trims any remaining
 excess slots. Cubie records the final price used in `CacheSelection.read_price` and the
 work evaluated in both `prepare_jac` and the runtime body in `duplicate_cost`.

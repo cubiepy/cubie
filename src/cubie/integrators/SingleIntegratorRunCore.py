@@ -15,11 +15,11 @@ See Also
 :class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`
     Subclass adding read-only inspection properties.
 :class:`~cubie.integrators.loops.ode_loop.IVPLoop`
-    Loop factory built by this class.
+    Loop factory that cubie builds for each run.
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Output function factory built by this class.
+    Output-function factory that cubie builds for each run.
 :class:`~cubie.integrators.IntegratorRunSettings.IntegratorRunSettings`
-    Top-level compile settings container used by this class.
+    Top-level compile settings container for a single integrator run.
 """
 
 from typing import TYPE_CHECKING, Any, Callable, Dict, Optional, Tuple

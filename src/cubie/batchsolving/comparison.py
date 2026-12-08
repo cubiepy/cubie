@@ -99,7 +99,7 @@ def _busy_kernel(sink, iterations):  # pragma: no cover - device code
 def busy_launch(stream: Any) -> None:
     """Queue one full-occupancy busy launch on ``stream``.
 
-    Launch every SM at its block and thread limits with
+    Cubie launches every SM at its block and thread limits with
     :data:`BUSY_CHAIN` FMAs per thread.
     """
     hardware = device_hardware()
@@ -113,7 +113,7 @@ def busy_launch(stream: Any) -> None:
 def warm_clocks(stream: Any) -> float:
     """Warm GPU clocks on ``stream`` and return the busy time.
 
-    Queue busy launches until :data:`WARM_MS` of kernel time has
+    Cubie queues busy launches until :data:`WARM_MS` of kernel time has
     passed.
     """
     total = 0.0
@@ -156,8 +156,8 @@ def warn_low_waves(fewest: float, advice: str = "") -> None:
 def unused_wave_share(runs: int, concurrent: Sequence[int]) -> float:
     """Return the largest empty share of a last occupancy wave.
 
-    Compute ``(ceil(w) - w) / ceil(w)`` with ``w = runs / count`` over
-    each launch's concurrent run count.
+    Cubie computes ``(ceil(w) - w) / ceil(w)`` with
+    ``w = runs / count`` over each launch's concurrent run count.
     """
     worst = 0.0
     for count in concurrent:
@@ -741,7 +741,7 @@ class ComparisonRunner:
     def size_batch(self, candidates: Sequence[Candidate], waves: int) -> None:
         """Stage a tail-safe batch at ``waves`` of the widest launch.
 
-        Record each candidate's concurrent run count for
+        Cubie records each candidate's concurrent run count for
         :meth:`fit_batch`.
         """
         concurrent = []
@@ -793,9 +793,9 @@ class ComparisonRunner:
     ) -> float:
         """Adjust the staged batch once toward ``target_ms``.
 
-        Grow within :meth:`batch_cap` when ``grow`` is ``True``, shrink
-        down to the wave floor when ``shrink`` is ``True``, and return
-        the kernel time at the staged batch.
+        Cubie grows the batch within :meth:`batch_cap` when ``grow`` is
+        ``True``, shrinks it down to the wave floor when ``shrink`` is
+        ``True``, and returns the kernel time at the staged batch.
         """
         concurrent = self._concurrent
         if not concurrent:

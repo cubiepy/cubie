@@ -1,7 +1,8 @@
 """Load CellML 1.0 and 1.1 models into cubie's symbolic ODE framework.
 
-Wrap the vendored :mod:`cubie.vendored.cellmlmanip` package to parse
-CellML files and build :class:`~cubie.odesystems.SymbolicODE` instances.
+Cubie wraps the vendored :mod:`cubie.vendored.cellmlmanip` package to
+parse CellML files and build :class:`~cubie.odesystems.SymbolicODE`
+instances.
 
 Published Functions
 -------------------

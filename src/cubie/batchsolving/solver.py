@@ -735,7 +735,10 @@ class Solver(DerivedValues):
         return result
 
     def _check_duration(self, duration: float) -> None:
-        """Raise ``ValueError`` if nothing saves within ``duration``.
+        """Raise ``ValueError`` if cubie would save nothing.
+
+        Cubie raises ``ValueError`` if it would save nothing within
+        ``duration``.
 
         Parameters
         ----------
