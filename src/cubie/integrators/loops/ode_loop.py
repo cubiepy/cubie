@@ -469,9 +469,11 @@ class IVPLoop(CUDAFactory):
         save_every = config.save_every
         sample_summaries_every = config.sample_summaries_every
         # Count a step as reaching an event when it ends on the
-        # representable time just before the event. Adding this fraction
-        # of a time rounds to the next representable time anywhere in a
-        # binade.
+        # representable time just before the event. Adding a fraction
+        # of a time rounds to the next representable time when the
+        # fraction is above eps / 2, the half-spacing at the bottom of a
+        # binade, and below 3 * eps / 4, one and a half spacings at the
+        # top. 0.6 * eps sits between the two bounds.
         due_slack = precision(0.6 * np_finfo(config.precision).eps)
         samples_per_summary = int32(config.samples_per_summary)
 
