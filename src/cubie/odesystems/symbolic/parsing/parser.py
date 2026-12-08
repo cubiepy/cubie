@@ -1,10 +1,13 @@
 """Parse ODE and DAE definitions into a :class:`ParsedSystem`.
 
-Accept equation strings, SymPy equations, pre-converted engine IR pairs
-and Python callables, normalise them into engine IR, and return a
-:class:`~.parsed_system.ParsedSystem`. Calling
-:meth:`~ParsedSystem.assemble` runs structural simplification and builds
-:class:`~.parse_primitives.ParsedEquations`.
+Cubie accepts equation strings, SymPy equations, pre-converted engine
+IR pairs and Python callables, normalises them into engine IR, and
+returns a
+:class:`~cubie.odesystems.symbolic.parsing.parsed_system.ParsedSystem`.
+Call
+:meth:`~cubie.odesystems.symbolic.parsing.parsed_system.ParsedSystem.assemble`
+to run structural simplification and build
+:class:`~cubie.odesystems.symbolic.parsing.parse_primitives.ParsedEquations`.
 """
 
 from typing import (

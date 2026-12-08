@@ -172,7 +172,7 @@ to step factories.
      - Accepted By
      - Description
    * - ``algorithm``
-     - :func:`get_algorithm_step`
+     - :func:`~cubie.integrators.algorithms.get_algorithm_step`
      - Algorithm name or :class:`ButcherTableau` instance.
    * - ``precision``
      - :class:`BaseStepConfig`
@@ -199,63 +199,80 @@ to step factories.
      - Rosenbrock algorithms
      - Device function evaluating driver time derivatives.
    * - ``operator_beta``
-     - :class:`ImplicitStepConfig`
+     -
+       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`
      - Stage-operator coefficient on the mass-matrix term.
    * - ``operator_gamma``
-     - :class:`ImplicitStepConfig`
+     -
+       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`
      - Stage-operator coefficient on the Jacobian term.
    * - ``mass_flags``
      - :class:`BaseStepConfig`
      - Per-state mass-diagonal flags, ``True`` for a differential row.
    * - ``preconditioner_order``
-     - :class:`ImplicitStepConfig`
+     -
+       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`
      - Number of terms in the preconditioner series.
    * - ``preconditioner_type``
-     - :class:`ImplicitStepConfig`
+     -
+       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`
      - Preconditioner selection: ``"jacobi"``, ``"neumann"`` or
        ``"none"``.
    * - ``krylov_atol``
-     - :class:`LinearSolverBaseConfig`
+     -
+       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`
      - Absolute tolerance for the linear solver.
    * - ``krylov_rtol``
-     - :class:`LinearSolverBaseConfig`
+     -
+       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`
      - Relative tolerance for the linear solver.
    * - ``krylov_max_iters``
-     - :class:`LinearSolverBaseConfig`
+     -
+       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`
      - Maximum linear solver iterations.
    * - ``krylov_residual_reduction``
-     - :class:`LinearSolverBaseConfig`
+     -
+       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`
      - Relative term of the linear stopping rule
        ``||r|| <= floor + reduction * ||b||``.
    * - ``krylov_residual_floor``
-     - :class:`LinearSolverBaseConfig`
+     -
+       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`
      - Absolute term of the linear stopping rule, in weighted-norm
        units.
    * - ``linear_correction_type``
-     - :class:`LinearSolverBaseConfig`
+     -
+       :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBaseConfig`
      - Linear solver choice: ``"lu"``, ``"minimal_residual"``,
        ``"steepest_descent"`` or ``"bicgstab"``.
    * - ``newton_atol``
-     - :class:`NewtonKrylovConfig`
+     -
+       :class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig`
      - Absolute tolerance for Newton iteration.
    * - ``newton_rtol``
-     - :class:`NewtonKrylovConfig`
+     -
+       :class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig`
      - Relative tolerance for Newton iteration.
    * - ``newton_max_iters``
-     - :class:`NewtonKrylovConfig`
+     -
+       :class:`~cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig`
      - Maximum Newton iterations.
    * - ``use_smoothed_error``
-     - :class:`ImplicitStepConfig`
+     -
+       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`
      - Apply an extra linear solve to smooth the error estimate.
    * - ``inexact_newton``
-     - :class:`ImplicitStepConfig`
+     -
+       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`
      - Freeze the Newton iteration matrix at the start of each step.
    * - ``prefactored``
-     - :class:`ImplicitStepConfig`
+     -
+       :class:`~cubie.integrators.algorithms.ode_implicitstep.ImplicitStepConfig`
      - Reuse step-start LU factors per distinct tableau diagonal with
        ``inexact_newton`` and ``linear_correction_type="lu"``.
    * - ``dae_initialisation``
-     - ``SingleIntegratorRunCore``
+     -
+       :class:`~cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore`
      - Consistent-initialisation mode for DAEs: ``"brown"`` (default),
        ``"shampine"`` or ``"none"``.
    * - Buffer location parameters
@@ -763,11 +780,13 @@ class BaseAlgorithmStep(CUDAFactory):
     """Abstract base class for integration step factories.
 
     When you write a custom integration step, subclass
-    :class:`ODEExplicitStep` or :class:`ODEImplicitStep` and implement
-    :meth:`build_step`, or override :meth:`compile_step` directly.
-    Subclasses set ``is_linear = True`` when cubie solves each stage
-    with a linear solver without Newton iteration, and set
-    ``default_tableau`` to the default tableau for a bare group name
+    :class:`~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep`
+    or
+    :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`
+    and implement :meth:`build_step`, or override :meth:`compile_step`
+    directly. Set ``is_linear = True`` on your subclass when cubie
+    solves each stage with a linear solver without Newton iteration, and
+    set ``default_tableau`` to the default tableau for a bare group name
     (or ``None`` for tableau-free steps).
     """
 
@@ -1010,8 +1029,8 @@ class BaseAlgorithmStep(CUDAFactory):
     ) -> bool:
         """Return whether shared buffers keep occupancy.
 
-        Checks whether placing ``elements`` in shared memory keeps at
-        least ``1 / fraction`` of register-limited occupancy.
+        Cubie checks whether placing ``elements`` in shared memory keeps
+        at least ``1 / fraction`` of register-limited occupancy.
         """
         if hardware is None:
             hardware = device_hardware()

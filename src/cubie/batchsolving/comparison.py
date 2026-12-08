@@ -97,8 +97,11 @@ def _busy_kernel(sink, iterations):  # pragma: no cover - device code
 
 
 def busy_launch(stream: Any) -> None:
-    """Queue one busy launch on ``stream``: every SM at its block and
-    thread limits, :data:`BUSY_CHAIN` FMAs per thread."""
+    """Queue one full-occupancy busy launch on ``stream``.
+
+    Cubie launches every SM at its block and thread limits with
+    :data:`BUSY_CHAIN` FMAs per thread.
+    """
     hardware = device_hardware()
     blocks_per_sm = hardware.max_blocks_per_multiprocessor
     threads = hardware.max_threads_per_multiprocessor // blocks_per_sm
@@ -108,8 +111,11 @@ def busy_launch(stream: Any) -> None:
 
 
 def warm_clocks(stream: Any) -> float:
-    """Busy-launch on ``stream`` until :data:`WARM_MS` of kernel time
-    has passed; return that time."""
+    """Warm GPU clocks on ``stream`` and return the busy time.
+
+    Cubie queues busy launches until :data:`WARM_MS` of kernel time has
+    passed.
+    """
     total = 0.0
     while total < WARM_MS:
         start = cuda.event()
@@ -148,8 +154,11 @@ def warn_low_waves(fewest: float, advice: str = "") -> None:
 
 
 def unused_wave_share(runs: int, concurrent: Sequence[int]) -> float:
-    """Largest empty share of a last wave, ``(ceil(w) - w) / ceil(w)``
-    with ``w = runs / count``, over the launches' concurrent counts."""
+    """Return the largest empty share of a last occupancy wave.
+
+    Cubie computes ``(ceil(w) - w) / ceil(w)`` with
+    ``w = runs / count`` over each launch's concurrent run count.
+    """
     worst = 0.0
     for count in concurrent:
         waves = runs / count
@@ -371,8 +380,9 @@ def _compile_candidate(
 class ComparisonRunner:
     """Switch one solver between candidates and time each on one batch.
 
-    The batch stays on the device; candidates apply over the
-    configuration at :meth:`open`, which :meth:`close` restores.
+    Cubie keeps the batch on the device, applies each candidate over
+    the configuration saved by :meth:`open`, and restores that
+    configuration in :meth:`close`.
 
     Parameters
     ----------
@@ -729,8 +739,11 @@ class ComparisonRunner:
         return blocks, total_blocks / resident
 
     def size_batch(self, candidates: Sequence[Candidate], waves: int) -> None:
-        """Stage the tail-safe batch at ``waves`` of the most concurrent
-        candidate; keep the counts for :meth:`fit_batch`."""
+        """Stage a tail-safe batch at ``waves`` of the widest launch.
+
+        Cubie records each candidate's concurrent run count for
+        :meth:`fit_batch`.
+        """
         concurrent = []
         for candidate in candidates:
             self.select(candidate)
@@ -778,9 +791,12 @@ class ComparisonRunner:
     def fit_batch(
         self, measured: float, target_ms: float, grow: bool, shrink: bool
     ) -> float:
-        """Move the batch once toward ``target_ms``, up within
-        :meth:`batch_cap` if ``grow``, down to the floor if ``shrink``;
-        return the kernel time at the staged batch."""
+        """Adjust the staged batch once toward ``target_ms``.
+
+        Cubie grows the batch within :meth:`batch_cap` when ``grow`` is
+        ``True``, shrinks it down to the wave floor when ``shrink`` is
+        ``True``, and returns the kernel time at the staged batch.
+        """
         concurrent = self._concurrent
         if not concurrent:
             return measured

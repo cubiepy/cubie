@@ -1,7 +1,8 @@
 """Load CellML 1.0 and 1.1 models into cubie's symbolic ODE framework.
 
-Wraps the vendored :mod:`cubie.vendored.cellmlmanip` package to parse
-CellML files and build :class:`~cubie.odesystems.SymbolicODE` instances.
+Cubie wraps the vendored :mod:`cubie.vendored.cellmlmanip` package to
+parse CellML files and build :class:`~cubie.odesystems.SymbolicODE`
+instances.
 
 Published Functions
 -------------------
@@ -172,14 +173,16 @@ def load_cellml_model(
     show_gui: bool = False,
     swept_parameters: Optional[Iterable[str]] = None,
 ):
-    """Load a CellML 1.0 or 1.1 model into a :class:`SymbolicODE`.
+    """Load a CellML 1.0 or 1.1 model as a symbolic ODE system.
 
-    Cubie parses the CellML file, turns differential equations into
-    states (keeping the model's initial values), turns constant
-    algebraic variables into parameters, and evaluates expression-based
-    algebraic variables as intermediate values unless you list them in
-    ``observables``. Cubie converts CellML's ``component$variable``
-    names into ``component_variable`` identifiers.
+    Cubie parses the CellML file into a
+    :class:`~cubie.odesystems.SymbolicODE`, turns differential
+    equations into states (keeping the model's initial values), turns
+    constant algebraic variables into parameters, and evaluates
+    expression-based algebraic variables as intermediate values unless
+    you list them in ``observables``. Cubie converts CellML's
+    ``component$variable`` names into ``component_variable``
+    identifiers.
 
     Parameters
     ----------
@@ -213,9 +216,9 @@ def load_cellml_model(
     swept_parameters
         Names of the parameters that vary across the runs of a batch.
         Cubie compiles every other parameter into the GPU code at its
-        default value, or compiles all parameters in when you omit this.
-        Passing your swept parameters here avoids re-specialising the
-        system on the first solve.
+        default value, or compiles all parameters in when you omit
+        ``swept_parameters``. Passing your swept parameters here avoids
+        re-specialising the system on the first solve.
 
     Returns
     -------
@@ -348,7 +351,7 @@ def _parse_model(
         ):
             initial_values[clean_name] = float(raw_state.initial_value)
 
-        # cellmlmanip Variables always carry units
+        # cellmlmanip Variables always have units
         state_units[clean_name] = str(raw_state.units)
 
     # Collect units for the remaining symbols.
@@ -390,7 +393,7 @@ def _parse_model(
 
                 dummy_to_symbol[atom] = sp.Symbol(clean_name)
 
-                # cellmlmanip Variables and Quantities always carry
+                # cellmlmanip Variables and Quantities always have
                 # units
                 all_symbol_units[clean_name] = str(atom.units)
     default_timelogger.stop_event("codegen_cellml_symbol_conversion")
