@@ -29,7 +29,7 @@ These numbers were obtained running the same batch of parameters on the same ODE
 
 Under the hood, cubie uses [`numba-cuda-mlir`](https://github.com/NVIDIA/numba-cuda-mlir) to compile
 the integration algorithms and your provided ODE/DAE systems into GPU code
-and ferry your data in between your computer and GPU. It goes fast because it strips as much data from the GPUs memory as it can, instead of compiling it into the code that the GPU runs.
+and ferry your data in between your computer and GPU. It goes fast because it strips as much data from the GPUs memory as it can, instead compiling it into the code that the GPU runs.
 
 ![Cubie against other GPU integrators: figures coming soon](https://raw.githubusercontent.com/cubiepy/cubie/main/docs/source/_static/readme/gpu_comparison_placeholder.png)
 
