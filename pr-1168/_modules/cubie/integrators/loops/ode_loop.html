@@ -774,9 +774,11 @@
         <span class="n">save_every</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">save_every</span>
         <span class="n">sample_summaries_every</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">sample_summaries_every</span>
         <span class="c1"># Count a step as reaching an event when it ends on the</span>
-        <span class="c1"># representable time just before the event. Adding this fraction</span>
-        <span class="c1"># of a time rounds to the next representable time anywhere in a</span>
-        <span class="c1"># binade.</span>
+        <span class="c1"># representable time just before the event. Adding a fraction</span>
+        <span class="c1"># of a time rounds to the next representable time when the</span>
+        <span class="c1"># fraction is above eps / 2, the half-spacing at the bottom of a</span>
+        <span class="c1"># binade, and below 3 * eps / 4, one and a half spacings at the</span>
+        <span class="c1"># top. 0.6 * eps sits between the two bounds.</span>
         <span class="n">due_slack</span> <span class="o">=</span> <span class="n">precision</span><span class="p">(</span><span class="mf">0.6</span> <span class="o">*</span> <span class="n">np_finfo</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span>
         <span class="n">samples_per_summary</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">samples_per_summary</span><span class="p">)</span>
 
