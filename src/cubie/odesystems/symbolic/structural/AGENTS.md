@@ -90,10 +90,10 @@ candidates tie, cubie picks the lower index. Cubie orders equations by their pri
 
 For both `find_var_sccs` (BLT order of the condensation) and `toposort_equations`
 (evaluation order of an SCC's solved equations), cubie uses the engine's depth-first
-`dfs_order`. Cubie visits roots (nodes with no incoming dependencies) in index order for
-SCCs and in the given equation order within an SCC, follows dependencies in ascending index
-order, and emits each node before its dependents. Keep every order determined by indices
-and list order rather than hash order, and never iterate a Python `set` when the iteration
+`dfs_order`. Cubie visits roots (nodes with no consumers) in index order for SCCs and in
+the given equation order within an SCC, follows dependencies in ascending index order,
+and emits each node before its dependents. Keep every order determined by indices and
+list order rather than hash order, and never iterate a Python `set` when the iteration
 order affects the output.
 
 ## Mutation

@@ -199,8 +199,8 @@ def _dependencies_first(
 ) -> List[Hashable]:
     """Order ``nodes`` so each node follows its ``dependencies``.
 
-    Cubie visits roots (nodes with no incoming dependencies) in
-    ``nodes`` order using the engine's depth-first
+    Cubie visits roots (nodes with no consumers) in ``nodes`` order
+    using the engine's depth-first
     :func:`~cubie.odesystems.symbolic.engine.assignments.dfs_order`.
     """
 
