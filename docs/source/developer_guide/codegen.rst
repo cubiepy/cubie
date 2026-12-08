@@ -44,6 +44,18 @@ runs structural simplification and tearing for DAEs, and produces a
 ``SpecialisedSystem`` with the final ``SystemLayout``, equations, user
 callables, source hash and mass matrix.
 
+Structural simplification
+-------------------------
+
+In ``src/cubie/odesystems/symbolic/structural/``, cubie runs structural
+simplification, index reduction, dummy-derivative state selection and
+tearing on the engine IR. When cubie can tear all algebraic equations
+symbolically, it reassembles an explicit ODE with topologically sorted
+observed equations; when algebraic loops remain, cubie reassembles a
+semi-explicit index-1 DAE whose residual equations are paired with the
+remaining algebraic states so cubie can build the mass matrix in
+``parsing/assemble.py``.
+
 Array references
 ----------------
 

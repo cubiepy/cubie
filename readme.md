@@ -54,8 +54,7 @@ It's the fastest parallel integrator I've found. Similar work has been done in p
 expressions, or CellML 1.0/1.1 models.
 - Force your system with functions of time in its equations, or with arbitrary sampled
 (measured) signals which Cubie interpolates on the GPU.
-- Structurally simplify DAEs with alias elimination, index reduction and
-tearing before Cubie generates solver code.
+- Write implicit equations, higher-order derivatives, or algebraic constraints, and Cubie simplifies and reduces your DAE automatically before generating solver code.
 
 ### Choose your solver
 

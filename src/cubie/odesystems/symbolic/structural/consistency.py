@@ -1,8 +1,9 @@
 """System consistency checking.
 
-Verifies the system is balanced (as many equations as highest-order
-present variables) and structurally nonsingular, with best-effort
-identification of the offending equations or variables.
+In this module, cubie verifies that a system is balanced (with equal
+numbers of equations and highest-order present variables) and
+structurally nonsingular, reporting best-effort offending equations
+or variables when a check fails.
 
 ``singular_check`` and ``check_consistency`` with its error reporting
 are ported from ModelingToolkit.jl (commit c4177c335,
@@ -32,11 +33,11 @@ from cubie.odesystems.symbolic.structural.system_structure import (
 
 
 def singular_check(state: StructuralState) -> List:
-    """Return variables unmatched in the Pantelides-extended graph.
+    """Return used variables left unassigned in the extended graph.
 
-    Extends the incidence graph with the derivative edges (equation
-    (15) of the Pantelides paper) and reports used variables that a
-    maximal matching leaves unassigned.
+    Cubie extends the incidence graph with derivative edges
+    (equation (15) of the Pantelides paper) and returns used
+    variables left unassigned by a maximal matching.
     """
 
     graph = state.graph
@@ -68,12 +69,16 @@ def singular_check(state: StructuralState) -> List:
 
 
 def check_consistency(state: StructuralState) -> None:
-    """Check that ``state`` is balanced and structurally nonsingular.
+    """Verify that ``state`` is balanced and structurally nonsingular.
 
     Raises
     ------
-    ExtraEquationsSystemError, ExtraVariablesSystemError
-        When the system is unbalanced.
+    ExtraEquationsSystemError
+        When the system has more equations than highest-order
+        variables.
+    ExtraVariablesSystemError
+        When the system has more highest-order variables than
+        equations.
     InvalidSystemError
         When the system is structurally singular.
     """

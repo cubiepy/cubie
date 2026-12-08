@@ -1,25 +1,25 @@
 """Structural simplification pipeline driver.
 
-Singular derivative-block removal, perfect-alias elimination, trivial
-tearing, integer-linear alias elimination (singularity removal),
-consistency checking, Pantelides index reduction with
-dummy-derivative state selection, tearing, and reassembly into an
-explicit (or semi-explicit mass-matrix) system.
+In this module, cubie runs singular derivative-block removal,
+perfect-alias elimination, trivial tearing, integer-linear alias
+elimination (singularity removal), consistency checking, Pantelides
+index reduction with dummy-derivative state selection, tearing, and
+reassembly into an explicit ODE or semi-explicit mass-matrix DAE.
 
-``structural_simplify`` follows the continuous-system pipeline of
-ModelingToolkit.jl (commit a2b6dc56, ``src/systems/systemstructure.jl``,
-``_mtkcompile!`` and ``_mtkcompile_worker!``);
+Cubie follows the continuous-system pipeline of ModelingToolkit.jl
+(commit a2b6dc56, ``src/systems/systemstructure.jl``,
+``_mtkcompile!`` and ``_mtkcompile_worker!``).
 ``_pantelides_reassemble_state`` is ported from the same commit
 (``src/structural_transformation/pantelides.jl``,
-``pantelides_reassemble``) and ``_integer_jacobian`` from the integer
-Jacobian of ``dummy_derivative`` in the same commit
+``pantelides_reassemble``), and ``_integer_jacobian`` is ported from
+the integer Jacobian of ``dummy_derivative`` in the same commit
 (``src/structural_transformation/symbolics_tearing.jl``).
 
 Published Functions
 -------------------
 :func:`structural_simplify`
     Run the full pipeline on a
-    :class:`~cubie.odesystems.symbolic.structural.system_structure.StructuralState`.
+    :class:`~cubie.odesystems.symbolic.structural.StructuralState`.
 """
 
 import warnings
@@ -62,7 +62,7 @@ from cubie.odesystems.symbolic.structural.system_structure import (
 
 
 def _integer_jacobian(state: StructuralState):
-    """Integer Jacobian closure for dummy-derivative rank checks."""
+    """Build an integer Jacobian callback for rank checks."""
 
     def jac(
         eq_idxs: List[int], var_idxs: List[int]
@@ -90,11 +90,11 @@ def _integer_jacobian(state: StructuralState):
 def _pantelides_reassemble_state(
     state: StructuralState, var_eq_matching: Matching
 ) -> StructuralState:
-    """Rebuild a first-analysis state after bare index reduction.
+    """Rebuild a structural state after bare Pantelides index reduction.
 
-    Keeps, for each matched highest-differentiated variable, the
-    (differentiated) equation it is matched to, and rebuilds a fresh
-    structural state from those equations.
+    Cubie keeps the matched equation for each highest-differentiated
+    variable and builds a fresh :class:`StructuralState` from those
+    equations.
     """
 
     matched_eqs = sorted(
@@ -122,21 +122,22 @@ def _pantelides_reassemble_state(
 
 
 def _check_algebraic_block(result: SimplifiedSystem) -> None:
-    """Require a residual row determining each algebraic state.
+    """Verify that cubie can pair each algebraic state with a residual.
 
-    The solvers take one residual row per algebraic state under a
-    singular mass matrix, so the residuals must match the algebraic
-    states one to one through the states each residual reaches,
-    directly or through the observed assignments.
+    Because cubie's DAE solvers require one residual equation per
+    algebraic state under a singular mass matrix, cubie matches
+    residuals to algebraic states one to one through the states
+    referenced directly or via observed assignments.
 
     Raises
     ------
     ExtraEquationsSystemError
-        When residuals are left that determine no algebraic state.
+        When extra residual equations remain unpaired.
     ExtraVariablesSystemError
-        When algebraic states are left with no residual.
+        When algebraic states remain without a paired residual.
     InvalidSystemError
-        When both are left.
+        When both unpaired residuals and unpaired algebraic states
+        remain.
     """
 
     residuals = result.residuals
@@ -187,7 +188,7 @@ def _reached_states(
     state_index: Dict[ir.Sym, int],
     reached: Dict[ir.Sym, List[int]],
 ) -> List[int]:
-    """Algebraic-state indices ``expr`` reads, through ``reached``."""
+    """Return sorted algebraic-state indices referenced by ``expr``."""
 
     indices = set()
     for atom in ir.free_atoms(expr):
@@ -207,29 +208,67 @@ def structural_simplify(
     allow_symbolic: bool = False,
     allow_parameter: bool = True,
 ) -> SimplifiedSystem:
-    """Run the full structural simplification pipeline.
+    """Simplify and tear a symbolic ODE or DAE system.
+
+    Cubie eliminates singular derivative blocks, aliases, and trivial
+    equations, checks structural consistency, reduces higher-index
+    constraints, selects differential states, tears coupled algebraic
+    loops, and reassembles an explicit ODE or a semi-explicit index-1
+    DAE. You can pass keyword arguments for this function through the
+    ``simplify_options`` parameter of
+    :func:`~cubie.odesystems.create_ODE_system`.
 
     Parameters
     ----------
     state
-        The structural state to simplify (mutated).
+        Structural state to simplify. Cubie mutates ``state`` in
+        place.
     fully_determined
-        Whether the system must have matching equation and unknown
-        counts; disables the consistency check and index reduction
-        when false (tearing only). The simplified result must still
-        pair each algebraic state with a residual that determines
-        it; ``InvalidSystemError`` (or its extra-equations or
-        extra-variables subclass) names what is left unpaired.
+        When ``True`` (default), cubie requires matching equation and
+        unknown counts and runs consistency checks and index
+        reduction. When ``False``, cubie skips consistency checks and
+        index reduction and runs tearing only, while still checking
+        that any remaining algebraic states pair one to one with
+        residual equations.
     dummy_derivative
-        Use dummy-derivative state selection (the default MTK path).
-        When false, bare Pantelides index reduction runs first and
-        the resulting system is re-analysed.
+        When ``True`` (default), cubie uses dummy-derivative state
+        selection during index reduction. When ``False``, cubie runs
+        bare Pantelides index reduction and rebuilds the structural
+        state before tearing.
     consistency_check
-        Verify balance/nonsingularity before state selection.
+        When ``True`` (default) and ``fully_determined`` is ``True``,
+        cubie checks that the system is balanced and structurally
+        nonsingular before state selection.
     conservative
-        Restrict tearing to coefficients with absolute value one.
-    allow_symbolic, allow_parameter
-        Solvability limits on symbolic pivots (division safety).
+        When ``True``, cubie restricts tearing and integer-linear
+        elimination to terms whose numeric coefficient is ``1`` or
+        ``-1``. Defaults to ``False``.
+    allow_symbolic
+        When ``True``, cubie allows symbolic division by expressions
+        containing unknowns when solving equations explicitly.
+        Defaults to ``False``.
+    allow_parameter
+        When ``True`` (default), cubie allows symbolic division by
+        expressions containing only known parameters, drivers, and
+        time when solving equations explicitly.
+
+    Returns
+    -------
+    SimplifiedSystem
+        Simplified differential equations, algebraic residuals, and
+        topologically sorted observed assignments.
+
+    Raises
+    ------
+    InvalidSystemError
+        When the system is structurally singular or leaves both
+        unpaired residuals and unpaired algebraic states.
+    ExtraEquationsSystemError
+        When the system has more equations than unknowns, or leaves
+        unpaired residual equations.
+    ExtraVariablesSystemError
+        When the system has more unknowns than equations, or leaves
+        unpaired algebraic states.
     """
 
     solve_kwargs = {

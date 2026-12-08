@@ -1,8 +1,9 @@
 """Bipartite incidence graphs and matchings.
 
-The graph substrate of the structural simplification pipeline. Source
-vertices are equations and destination vertices are variables
-throughout the pipeline. All indices are 0-based.
+In this module, cubie defines the bipartite graph and matching types
+used throughout structural simplification. Cubie indexes equations as
+source vertices and variables as destination vertices using 0-based
+indices.
 
 Ported from BipartiteGraphs.jl (commit 647b6a42, v0.1.14):
 ``BipartiteGraph`` from ``src/bipartite_graph.jl``; ``Matching`` and
@@ -29,7 +30,7 @@ Published Functions
     Augmenting-path maximal matching over a bipartite graph.
 
 :func:`construct_augmenting_path`
-    Single-source augmenting path search that updates a matching.
+    Single-source augmenting-path search that updates a matching.
 """
 
 from bisect import bisect_left, insort
@@ -37,7 +38,7 @@ from typing import Callable, Iterable, Iterator, List, Optional, Union
 
 
 class Unassigned:
-    """Sentinel for an unmatched vertex in a :class:`Matching`."""
+    """Sentinel marking an unmatched vertex in a :class:`Matching`."""
 
     _instance = None
 
@@ -48,7 +49,7 @@ class Unassigned:
 
 
 class SelectedState:
-    """Sentinel marking a variable selected as a differential state."""
+    """Sentinel marking a variable chosen as a differential state."""
 
     _instance = None
 
@@ -79,9 +80,8 @@ class BipartiteGraph:
 
     Notes
     -----
-    Adjacency lists are kept sorted, so edge insertion is
-    logarithmic-search plus list insertion, mirroring the Julia
-    implementation.
+    Cubie keeps every adjacency list sorted so edge lookup uses
+    binary search, matching BipartiteGraphs.jl.
     """
 
     def __init__(self, nsrcs: int, ndsts: int) -> None:
@@ -100,20 +100,20 @@ class BipartiteGraph:
         return graph
 
     def nsrcs(self) -> int:
-        """Number of source (equation) vertices."""
+        """Return the count of source (equation) vertices."""
 
         return len(self.fadjlist)
 
     def ndsts(self) -> int:
-        """Number of destination (variable) vertices."""
+        """Return the count of destination (variable) vertices."""
 
         return len(self.badjlist)
 
     def invview(self) -> "BipartiteGraph":
         """Return a view with source and destination vertices swapped.
 
-        The returned graph aliases this graph's adjacency lists, so
-        mutations through either are shared.
+        Cubie shares the underlying adjacency lists between this
+        graph and the returned view, so mutating either updates both.
         """
 
         return BipartiteGraph._from_parts(self.badjlist, self.fadjlist)
@@ -138,7 +138,7 @@ class BipartiteGraph:
     def add_edge(self, i: int, j: int) -> bool:
         """Add the edge from source ``i`` to destination ``j``.
 
-        Returns ``False`` when the edge already exists.
+        Return ``False`` when the edge already exists.
         """
 
         lst = self.fadjlist[i]
@@ -198,9 +198,9 @@ class Matching:
 
     Notes
     -----
-    ``matching[i] = v`` maintains the invariant
-    ``inv_match[match[i]] == i`` when the inverse is stored, including
-    unassigning any destination previously matched to ``v``.
+    When you assign ``matching[i] = v`` and an inverse list is
+    stored, cubie updates ``inv_match[v] = i`` and unassigns any
+    destination previously matched to ``v``.
     """
 
     def __init__(
@@ -238,23 +238,23 @@ class Matching:
         self.match[i] = v
 
     def push(self, v: MatchEntry) -> None:
-        """Append a destination entry holding the non-index ``v``."""
+        """Append a destination entry holding sentinel ``v``."""
 
         self.match.append(v)
 
     def copy(self) -> "Matching":
-        """Return a copy sharing no mutable state."""
+        """Return an independent copy with unshared backing lists."""
 
         inv = None if self.inv_match is None else list(self.inv_match)
         return Matching(list(self.match), inv)
 
     def complete(self, n: Optional[int] = None) -> "Matching":
-        """Populate the inverse matching if absent.
+        """Return a matching with its inverse populated.
 
         Parameters
         ----------
         n
-            Size of the inverse vector. Defaults to one more than the
+            Length of the inverse list. Defaults to one more than the
             largest matched source index.
         """
 
@@ -274,7 +274,8 @@ class Matching:
     def invview(self) -> "Matching":
         """Return a view with forward and inverse entries swapped.
 
-        The view aliases this matching's storage.
+        Cubie shares the underlying lists between this matching and
+        the returned view.
         """
 
         return Matching(self.inv_match, self.match)
@@ -290,17 +291,17 @@ def construct_augmenting_path(
 ) -> bool:
     """Search for an augmenting path from source ``vsrc``.
 
-    If one is found the matching is updated along the path and ``True``
-    is returned. ``dcolor``/``scolor`` are visited flags for
-    destination and source vertices; ``scolor`` may be ``None`` when
-    the caller does not need equation coloring.
+    When cubie finds a path, cubie updates ``matching`` along that
+    path and returns ``True``. Pass ``dcolor`` and ``scolor`` to
+    track visited destination and source vertices, or leave
+    ``scolor`` as ``None`` when equation coloring is not needed.
 
     Notes
     -----
-    This is an explicit-stack rendition of the recursive Julia
-    implementation, preserving its two-phase visit order: each source
-    first scans for an unassigned destination, then explores colored
-    alternatives depth-first.
+    Cubie uses an explicit stack rather than recursion while
+    preserving the two-phase visit order of BipartiteGraphs.jl: for
+    each source, cubie checks for an unassigned destination first and
+    then explores colored alternatives depth-first.
     """
 
     if dcolor is None:
@@ -370,9 +371,9 @@ def maximal_matching(
 ) -> Matching:
     """Construct a maximal matching of destinations to sources.
 
-    Destinations rejected by ``dstfilter`` do not participate. The
-    matching has ``max(nsrcs, ndsts)`` entries, mirroring the Julia
-    implementation.
+    Cubie skips any destination rejected by ``dstfilter`` and sizes
+    the returned matching to ``max(nsrcs, ndsts)`` entries, matching
+    BipartiteGraphs.jl.
     """
 
     matching = Matching(max(graph.nsrcs(), graph.ndsts()))

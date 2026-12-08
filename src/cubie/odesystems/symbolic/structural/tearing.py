@@ -15,16 +15,16 @@ Modia.jl: Copyright (c) 2017-2018 ModiaSim developers; MIT.
 Published Classes
 -----------------
 :class:`TearingResult`
-    Torn matching, pre-tearing matching, variable SCCs and the
-    equations the pre-tearing matching leaves unmatched.
+    Container storing the torn matching, pre-tearing matching,
+    variable SCCs, and equations left unmatched before tearing.
 
 :class:`ModiaTearing`
-    Modia tearing of each variable SCC of an incidence graph.
+    Run Modia tearing over each variable SCC of an incidence graph.
 
 Published Functions
 -------------------
 :func:`free_equations`
-    Equations not matched to any filtered variable.
+    Return equations not matched to any filtered variable.
 """
 
 from typing import Callable, Iterable, List, Optional, Set, Tuple
@@ -49,7 +49,7 @@ def free_equations(
     var_eq_matching: Matching,
     varfilter: Callable[[int], bool],
 ) -> List[int]:
-    """Equations not matched to any variable that passes ``varfilter``.
+    """Return equations unmatched to any variable passing ``varfilter``.
 
     Parameters
     ----------
@@ -60,7 +60,7 @@ def free_equations(
     var_eq_matching
         Variable-to-equation matching.
     varfilter
-        Predicate selecting the variables whose matches count.
+        Predicate selecting variables whose matches count.
 
     Returns
     -------
@@ -80,21 +80,23 @@ def free_equations(
 
 
 class TearingResult:
-    """Result of tearing an incidence graph.
+    """Result container produced by tearing an incidence graph.
 
     Parameters
     ----------
     var_eq_matching
-        Torn matching: differential variables are matched to
-        ``SELECTED_STATE``, solved variables to the equation that
-        solves them and torn algebraic variables to ``UNASSIGNED``.
+        Torn matching: differential variables are marked with
+        ``SELECTED_STATE``, solved variables are matched to their
+        solving equation, and torn algebraic variables are marked
+        with ``UNASSIGNED``.
     full_var_eq_matching
         Maximal matching before tearing, used to compute
         ``var_sccs``.
     var_sccs
         Variable SCCs in dependency order.
     free_eqs
-        Equations ``full_var_eq_matching`` leaves unmatched, ascending.
+        Equation indices left unmatched by ``full_var_eq_matching``,
+        in ascending order.
     """
 
     def __init__(
@@ -138,10 +140,10 @@ def try_assign_eq_vars(
     eq: int,
     condition: Callable[[int], bool] = _always_true,
 ) -> bool:
-    """Match ``eq`` to the first eligible variable that stays acyclic.
+    """Match ``eq`` to the first acyclic eligible variable.
 
-    A variable is eligible when it is active, unmatched and passes
-    ``condition``.
+    Cubie treats a variable as eligible when it is in ``v_active``,
+    unmatched, and accepted by ``condition``.
 
     Returns
     -------
@@ -169,11 +171,12 @@ def tear_equations(
     v_active: Set[int],
     isder: Optional[Callable[[int], bool]],
 ) -> IncrementalCycleTracker:
-    """Greedily match equations to the variables they can solve for.
+    """Greedily match equations to solvable variables.
 
-    Equations with a single solvable variable are assigned first. When
-    ``isder`` is given, an equation with an eligible differentiated
-    variable is only matched to differentiated variables.
+    Cubie assigns equations with a single solvable variable first.
+    When ``isder`` is given and an equation has an eligible
+    differentiated variable, cubie matches that equation only to a
+    differentiated variable.
 
     Parameters
     ----------
@@ -184,14 +187,14 @@ def tear_equations(
     eqs
         Equations to assign.
     v_active
-        Variables that may be assigned.
+        Variables that cubie may assign.
     isder
         Predicate marking differentiated variables, or ``None``.
 
     Returns
     -------
     IncrementalCycleTracker
-        ``ict``, with its matching extended.
+        Updated ``ict`` with extended matching.
     """
 
     check_der = isder is not None
@@ -226,12 +229,12 @@ def tear_graph_block_modia(
     variables: Set[int],
     isder: Optional[Callable[[int], bool]],
 ) -> None:
-    """Tear one block and copy its variables' matches.
+    """Tear one block and copy its variable matches.
 
     Parameters
     ----------
     var_eq_matching
-        Matching receiving the torn assignment of ``variables``.
+        Matching updated with the torn assignment of ``variables``.
     ict
         Cycle tracker over the variable digraph being matched.
     solvable_graph
@@ -253,12 +256,12 @@ def build_var_eq_matching(
     graph: BipartiteGraph,
     varfilter: Callable[[int], bool],
 ) -> Tuple[Matching, int]:
-    """Maximal matching of filtered variables to equations.
+    """Build a completed maximal matching of filtered variables.
 
     Returns
     -------
     tuple[Matching, int]
-        The completed matching and its length.
+        Completed matching and its length.
     """
 
     var_eq_matching = maximal_matching(graph, varfilter)
@@ -273,16 +276,16 @@ def build_var_eq_matching(
 
 
 class ModiaTearing:
-    """Modia tearing of each variable SCC.
+    """Run Modia tearing over each variable SCC.
 
     Parameters
     ----------
     isder
-        Predicate marking differentiated variables, or ``None``. An
-        equation with a solvable differentiated variable is only
-        solved for differentiated variables.
+        Predicate marking differentiated variables, or ``None``. When
+        an equation has a solvable differentiated variable, cubie
+        matches it only to differentiated variables.
     varfilter
-        Predicate selecting the variables that may be solved for.
+        Predicate selecting variables that cubie may solve for.
     """
 
     def __init__(

@@ -1,10 +1,10 @@
 """Reassembly of the simplified system from tearing decisions.
 
-Cuts dummy derivatives from their base variables, lowers higher-order
-derivatives to first order, solves each matched equation for its
-variable (producing differential equations and observed equations),
-leaves torn equations as algebraic residuals, and collects the
-simplified system.
+In this module, cubie detaches dummy derivatives from their base
+variables, lowers higher-order derivatives to first order, solves
+matched equations into differential and observed equations, leaves
+torn equations as algebraic residuals, and returns a
+:class:`SimplifiedSystem`.
 
 Ported from ModelingToolkit.jl (commit c4177c335,
 ``src/structural_transformation/symbolics_tearing.jl``):
@@ -12,14 +12,14 @@ Ported from ModelingToolkit.jl (commit c4177c335,
 ``update_simplified_system!``), ``substitute_derivatives_algevars``,
 ``generate_derivative_variables``, ``find_duplicate_dd``,
 ``_insert_sccs``, ``get_sorted_scc``, ``EquationGenerator``,
-``get_extra_eqs_vars`` (``_extra_vars``) and
-``generate_system_equations``, each from the function of the same
-name less any leading underscore or trailing ``!``.
+``_extra_vars`` and ``generate_system_equations``, each from the
+function of the same name less any leading underscore or trailing
+``!``.
 
 Published Classes
 -----------------
 :class:`SimplifiedSystem`
-    The simplification result consumed by cubie's parser/codegen.
+    Simplification result consumed by cubie's parser and codegen.
 
 Published Functions
 -------------------
@@ -54,22 +54,21 @@ from cubie.odesystems.symbolic.structural.tearing import TearingResult
 
 
 class SimplifiedSystem:
-    """Result of structural simplification.
+    """Result container returned by :func:`structural_simplify`.
 
     Parameters
     ----------
     differential_states
-        States integrated through their solved derivatives, in BLT
-        order.
+        States integrated through solved derivatives, in BLT order.
     algebraic_states
-        The torn (iteration) variables constrained by ``residuals``,
-        in BLT order.
+        Torn iteration variables constrained by ``residuals``, in BLT
+        order.
     dxdt
-        Map from each differential state to its explicit derivative
-        expression.
+        Mapping of each differential state symbol to its explicit
+        derivative expression.
     residuals
-        Algebraic residual expressions (each constrained to zero).
-        Empty for fully torn systems.
+        Algebraic residual expressions constrained to zero. Empty for
+        fully torn systems.
     observed
         Topologically sorted ``(symbol, expression)`` assignments for
         eliminated variables.
@@ -93,12 +92,12 @@ class SimplifiedSystem:
 def substitute_derivatives_algevars(
     state: StructuralState, var_eq_matching: Matching
 ) -> None:
-    """Cut the derivatives of non-selected variables from their base.
+    """Detach derivatives of unselected variables from their base.
 
-    State selection may determine that some differential variables
-    are algebraic variables in disguise; their derivative variables
-    (``x_t``) become ordinary algebraic variables. After this pass,
-    ``SelectedState`` information is no longer needed.
+    When cubie marks a differentiated variable as algebraic rather
+    than a differential state, cubie cuts its derivative symbol
+    (such as ``x_t``) in the registry so that cubie treats it as an
+    ordinary algebraic variable.
     """
 
     for var in range(len(state.fullvars)):
@@ -113,7 +112,7 @@ def substitute_derivatives_algevars(
 def find_duplicate_dd(
     state: StructuralState, dv: int, linear_eqs: Dict[int, int]
 ) -> Optional[Tuple[int, int]]:
-    """Find a pre-existing ``0 ~ D(x) - y`` equation for ``dv``."""
+    """Find an existing ``0 ~ D(x) - y`` equation for ``dv``."""
 
     mm = state.mm
     for eq in state.solvable_graph.d_neighbors(dv):
@@ -137,7 +136,7 @@ def _insert_sccs(
     var_sccs: List[List[int]],
     sccs_to_insert: List[Tuple[int, List[int]]],
 ) -> List[List[int]]:
-    """Insert singleton SCCs at the requested indices."""
+    """Insert singleton SCCs at the requested positions."""
 
     old_idx = 0
     insert_idx = 0
@@ -162,16 +161,16 @@ def generate_derivative_variables(
     full_var_eq_matching: Matching,
     var_sccs: List[List[int]],
 ) -> List[List[int]]:
-    """Lower the system to first order.
+    """Lower unsolved higher-order derivatives to first order.
 
-    For every differentiated variable ``x`` whose derivative ``x_t``
-    is solved from no equation, ``x_t`` becomes a state of its own:
-    ``x`` takes a new derivative variable ``D(x)`` matched to the new
-    equation ``0 ~ D(x) - x_t``. When an equation ``0 ~ x_t - y``
-    already exists, ``x_t`` is matched to it instead and ``y`` takes
-    over the derivative of ``x_t``. Each equation solving ``D(x)``
-    forms a singleton SCC before the SCC of ``x_t``. Returns the new
-    SCC list.
+    For each differentiated variable ``x`` whose derivative ``x_t``
+    is not solved by any equation, cubie turns ``x_t`` into a state,
+    mints a fresh derivative ``D(x)``, and adds ``0 ~ D(x) - x_t``.
+    When an equation ``0 ~ x_t - y`` already exists, cubie matches
+    ``x_t`` to that equation and moves higher derivatives of ``x_t``
+    onto ``y`` instead. Cubie inserts a singleton SCC for each
+    lowered derivative before the SCC of ``x_t`` and returns the
+    updated SCC list.
     """
 
     graph = state.graph
@@ -244,7 +243,7 @@ def get_sorted_scc(
     var_eq_matching: Matching,
     scc: List[int],
 ) -> Tuple[List[int], List[int]]:
-    """Sort one SCC's variables and equations into solve order."""
+    """Sort the variables and equations of one SCC into solve order."""
 
     eq_var_matching = var_eq_matching.invview()
     scc_eqs = []
@@ -287,7 +286,7 @@ def _solve_for(
 
 
 class EquationGenerator:
-    """Accumulates generated equations and their orderings."""
+    """Store generated equations and orderings during reassembly."""
 
     def __init__(self, state: StructuralState) -> None:
         self.state = state
@@ -301,12 +300,13 @@ class EquationGenerator:
         self.solved_vars = []
 
     def codegen_equation(self, ieq: int, iv) -> None:
-        """Generate the output form of equation ``ieq``.
+        """Emit the output equation for equation ``ieq``.
 
-        Solvable equations of derivative variables become
-        differential equations of the variable they derive; solvable
-        equations of algebraic variables become observed equations;
-        everything else stays as an algebraic residual.
+        When ``ieq`` can be solved for ``iv`` and ``iv`` is a
+        derivative variable, cubie emits an explicit differential
+        equation for its base state. When ``ieq`` can be solved for
+        an algebraic variable ``iv``, cubie emits an observed
+        assignment. Otherwise cubie emits an algebraic residual.
         """
 
         state = self.state
@@ -350,7 +350,7 @@ def _extra_vars(
     var_eq_matching: Matching,
     full_var_eq_matching: Matching,
 ) -> List[int]:
-    """Variables neither matched before tearing nor selected or solved."""
+    """Return variables left unmatched before tearing and unsolved."""
 
     return [
         v
@@ -365,14 +365,12 @@ def torn_partner(
     var_eq_matching: Matching,
     full_eq_var_matching: Matching,
 ) -> Optional[int]:
-    """Torn variable reached from residual ``eq`` by alternating paths.
+    """Find the torn variable paired with residual equation ``eq``.
 
-    Follows the pre-tearing matching from ``eq`` to a variable and,
-    while that variable is solved by tearing, on through its solving
-    equation's pre-tearing partner. The torn variable reached enters
-    ``eq`` directly or through the solved variables passed on the
-    way, and distinct residuals reach distinct torn variables.
-    Returns ``None`` when the path ends without a torn variable.
+    Cubie alternates between the pre-tearing matching and the
+    tearing matching starting from ``eq`` until reaching an
+    unassigned torn variable. Return that variable index, or
+    ``None`` when the path ends without a torn variable.
     """
 
     def partner(e: int):
@@ -401,10 +399,10 @@ def generate_system_equations(
 ) -> Tuple[EquationGenerator, List[int]]:
     """Solve matched equations and order the system into BLT form.
 
-    Returns the generator holding the generated equations and the
-    variable ordering: the variable of each differential equation
-    and residual in generation order, then every other unsolved
-    variable by index.
+    Return the :class:`EquationGenerator` with the generated
+    equations and the variable ordering: the variable paired with
+    each differential equation or residual in generation order,
+    followed by every other unsolved variable by index.
     """
 
     graph = state.graph
@@ -509,7 +507,7 @@ def generate_system_equations(
 def _matched_closure(
     graph: BipartiteGraph, var_eq_matching: Matching, var: int
 ) -> Set[int]:
-    """``var`` and every variable its matched equations read, recursively."""
+    """Return ``var`` and variables reached via matched equations."""
 
     seen = {var}
     stack = [var]
@@ -530,13 +528,14 @@ def _unknowns(
     var_eq_matching: Matching,
     var_ordering: List[int],
 ) -> List[ir.Sym]:
-    """Unknowns of the reassembled system, in ``var_ordering`` order.
+    """Collect the unknowns of the reassembled system in order.
 
-    A variable is reached when a differential equation or residual
-    reads it, directly or through the matched equations of the solved
-    variables it reads. An unknown is an unsolved variable that is
-    reached or whose derivative is reached, and that is not the
-    derivative of another unsolved variable.
+    Cubie treats a variable as reached when it is referenced by a
+    differential equation or residual, either directly or through
+    solved observed equations. Cubie keeps each unsolved variable
+    that is reached (or whose derivative is reached), excluding
+    derivatives of other unsolved variables, in ``var_ordering``
+    order.
     """
 
     graph = state.graph
@@ -564,7 +563,7 @@ def default_reassemble(
     tearing_result: TearingResult,
     fully_determined: bool = True,
 ) -> SimplifiedSystem:
-    """Reassemble the simplified system from a tearing result."""
+    """Reassemble a simplified system from tearing results."""
 
     var_eq_matching = tearing_result.var_eq_matching
     full_var_eq_matching = tearing_result.full_var_eq_matching
