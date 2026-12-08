@@ -254,8 +254,9 @@ class Matching:
         Parameters
         ----------
         n
-            Length of the inverse list. Defaults to one more than the
-            largest matched source index.
+            Length of the inverse list. When ``None`` (default),
+            cubie sizes the list to one more than the largest matched
+            source index.
         """
 
         if self.inv_match is not None:

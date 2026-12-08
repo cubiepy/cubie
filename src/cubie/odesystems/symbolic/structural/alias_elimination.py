@@ -81,10 +81,10 @@ def _union_with_sign(
     """Merge alias components under ``v1 ~ edge_sign * v2``.
 
     Cubie uses weighted union-find with sign tracking, merging the
-    smaller component into the larger component. ``parent[v]`` holds
-    the component root and ``parity[v]`` holds the sign of ``v``
-    relative to that root (or ``0`` for a contradictory component
-    whose members cubie forces to zero).
+    smaller component into the larger component. Cubie stores the
+    component root in ``parent[v]`` and the sign of ``v`` relative to
+    that root in ``parity[v]`` (or ``0`` for a contradictory
+    component whose members cubie forces to zero).
     """
 
     for v in (v1, v2):

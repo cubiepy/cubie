@@ -37,16 +37,15 @@ def match_linear_sccs(
     """Reduce integer-linear SCCs to explicit solve sequences.
 
     Cubie computes variable SCCs from a maximal matching of the
-    variables passing ``varfilter``. An SCC qualifies when it has at
-    least two variables, every variable is matched, and every matched
-    equation is a row of ``state.mm`` whose columns match the
-    equation's incidence. Cubie reduces qualifying rows with Bareiss
-    elimination over the SCC's variables. When reduction achieves
-    full rank, cubie replaces the equations, ``state.mm`` rows, and
-    incidence edges with the reduced rows and recomputes solvable
-    edges with :meth:`StructuralState.find_eq_solvables` using
-    ``kwargs``. When an SCC is singular, cubie emits a warning and
-    leaves it unchanged.
+    variables passing ``varfilter``. Cubie reduces each SCC of at
+    least two matched variables whose matched equations appear in
+    ``state.mm`` with matching incidence, using Bareiss elimination
+    over the SCC's variables. When cubie reaches full rank, cubie
+    replaces the equations, ``state.mm`` rows, and incidence edges
+    with the reduced rows and recomputes solvable edges with
+    :meth:`StructuralState.find_eq_solvables` using ``kwargs``. When
+    an SCC is singular, cubie emits a warning and leaves it
+    unchanged.
 
     Parameters
     ----------

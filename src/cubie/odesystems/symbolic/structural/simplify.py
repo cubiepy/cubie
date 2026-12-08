@@ -240,13 +240,13 @@ def structural_simplify(
         cubie checks that the system is balanced and structurally
         nonsingular before state selection.
     conservative
-        When ``True``, cubie restricts tearing and integer-linear
-        elimination to terms whose numeric coefficient is ``1`` or
-        ``-1``. Defaults to ``False``.
+        When ``True`` (default ``False``), cubie restricts tearing
+        and integer-linear elimination to terms whose numeric
+        coefficient is ``1`` or ``-1``.
     allow_symbolic
-        When ``True``, cubie allows symbolic division by expressions
-        containing unknowns when solving equations explicitly.
-        Defaults to ``False``.
+        When ``True`` (default ``False``), cubie allows symbolic
+        division by expressions containing unknowns when solving
+        equations explicitly.
     allow_parameter
         When ``True`` (default), cubie allows symbolic division by
         expressions containing only known parameters, drivers, and

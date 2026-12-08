@@ -51,10 +51,10 @@ class SparseMatrixCLIL:
     """Sparse integer matrix stored as compressed lists of lists.
 
     Cubie uses this matrix to store the integer-linear equation
-    subsystem: each stored row corresponds to one equation,
-    ``nzrows[i]`` holds its parent equation index, ``row_cols[i]``
-    holds its sorted variable indices with nonzero coefficients, and
-    ``row_vals[i]`` holds the matching coefficients.
+    subsystem, with one stored row per equation. Cubie stores each
+    row's parent equation index in ``nzrows[i]``, its sorted variable
+    indices with nonzero coefficients in ``row_cols[i]``, and the
+    matching coefficients in ``row_vals[i]``.
 
     Parameters
     ----------
@@ -269,10 +269,11 @@ def bareiss(
     """Run fraction-free Bareiss row reduction on ``matrix`` in place.
 
     At each step, cubie searches ``pivot_masks`` in order with
-    :func:`find_masked_pivot` for an allowed pivot column (``None``
-    allows every column), skipping exhausted masks and stopping when
-    no mask yields a pivot. After reduction, row ``k`` contains its
-    pivot column and none of the earlier pivot columns.
+    :func:`find_masked_pivot` for an allowed pivot column (when a
+    mask is ``None``, cubie allows every column), skipping exhausted
+    masks and stopping when cubie finds no pivot in any mask. After
+    reduction, cubie leaves row ``k`` with its pivot column and none
+    of the earlier pivot columns.
 
     Parameters
     ----------
@@ -284,7 +285,7 @@ def bareiss(
     Returns
     -------
     list[int]
-        Pivot column chosen at each step; its length equals the rank.
+        Pivot column chosen at each step. Its length equals the rank.
     """
 
     pivots = []
