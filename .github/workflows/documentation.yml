@@ -76,7 +76,14 @@ jobs:
 
       - name: Check API reference exports
         working-directory: src
-        run: python docs/check_api_exports.py
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          if [ -n "$REF" ] && [ ! -f docs/check_api_exports.py ]; then
+            echo "Skipping export check for historical ref '$REF'"
+            exit 0
+          fi
+          python docs/check_api_exports.py
 
       - name: Install dependencies
         working-directory: src
@@ -88,9 +95,15 @@ jobs:
 
       - name: Sphinx build
         working-directory: src
+        env:
+          REF: ${{ inputs.ref }}
         run: |
           source .venv/bin/activate
-          sphinx-build -W --keep-going ./docs/source ./docs/build
+          if [ -n "$REF" ] && [ ! -f docs/check_api_exports.py ]; then
+            sphinx-build ./docs/source ./docs/build
+          else
+            sphinx-build -W --keep-going ./docs/source ./docs/build
+          fi
 
       - name: Add the version picker and verification tag
         run: >

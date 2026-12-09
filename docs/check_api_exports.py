@@ -1425,6 +1425,9 @@ def check_exports(
 ) -> CheckResult:
     """Compare public ``__all__`` exports against API reference docs.
 
+    Raise ``FileNotFoundError`` when ``src_root/cubie`` or
+    ``api_root`` does not exist as a directory.
+
     Parameters
     ----------
     src_root
@@ -1437,6 +1440,16 @@ def check_exports(
     CheckResult
         Collected export issues, broken targets, and counts.
     """
+    cubie_root = src_root / "cubie"
+    if not cubie_root.is_dir():
+        raise FileNotFoundError(
+            f"Source package directory not found: {cubie_root}"
+        )
+    if not api_root.is_dir():
+        raise FileNotFoundError(
+            f"API reference directory not found: {api_root}"
+        )
+
     index = ModuleIndex(src_root)
     (
         documented_direct,
@@ -1611,7 +1624,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    result = check_exports(args.src_root, args.api_root)
+    try:
+        result = check_exports(args.src_root, args.api_root)
+    except FileNotFoundError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
 
     if (
         result.unresolved_exports
