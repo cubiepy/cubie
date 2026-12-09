@@ -1,0 +1,460 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nonlinear Solvers &mdash; cubie</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=19f373f8" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=fc03bb3a"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+<meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
+<script src="/cubie/pr-1173/_static/version_switcher.js" data-version="pr-1173" data-versions="/cubie/versions.json" defer></script>
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #141821" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/index.html">Getting Started with Cubie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/coming_from_scipy.html">Coming from SciPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/coming_from_matlab.html">Coming from MATLAB</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/index.html">User Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/defining_systems/index.html">Defining systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/defining_systems/cellml.html">CellML Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/using_the_solver/index.html">Using the solver</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/using_the_solver/solving.html">Solving ODEs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/using_the_solver/inputs.html">Batch Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/using_the_solver/results.html">Working with Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/using_the_solver/timing.html">Timing Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/using_the_solver/configuration.html">Solver Options</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/algorithms_and_tuning/index.html">Algorithms and tuning</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/algorithms_and_tuning/choosing_algorithms.html">Choosing an Algorithm</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../user_guide/advanced/index.html">Advanced</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/advanced/memory.html">GPU Memory Management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../user_guide/advanced/caching.html">Caching and Recompilation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer_guide/index.html">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/architecture.html">Architecture Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/adding_algorithms.html">Adding Algorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/codegen.html">Code Generation Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/buffer_registry.html">Buffer Registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/adding_metrics.html">Adding Summary Metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer_guide/testing.html">Testing Guide</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../API_reference/index.html">Reference Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/batchsolving/index.html">Batch solving</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solver.html">Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/calibration.html">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/optimize.html">Optimisation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/batchsolving/arrays.html">Arrays</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/batchsolving/array_container.html">ArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/batchsolving/base_array_manager.html">BaseArrayManager</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/batchsolving/managed_array.html">ManagedArray</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/batchsolving/input_array_container.html">InputArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/batchsolving/input_arrays.html">InputArrays</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/batchsolving/output_array_container.html">OutputArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/batchsolving/active_outputs.html">ActiveOutputs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/batchsolving/output_arrays.html">OutputArrays</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/odesystems/index.html">ODE systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/load_cellml_model.html">load_cellml_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/symbolic_ode.html">SymbolicODE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/base_ode.html">BaseODE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/ode_data.html">ODEData</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/variables.html">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/layout.html">SystemLayout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/integrators/index.html">Integrators</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/crank_nicolson_step.html">CrankNicolsonStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_erk_step.html">ERKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_erk_tableaus.html">ERK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_dirk_step.html">DIRKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_dirk_tableaus.html">DIRK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_firk_step.html">FIRKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_firk_tableaus.html">FIRK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/loops.html">Loops</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/loops/ivp_loop.html">IVPLoop</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/loops/ode_loop_config.html">ODELoopConfig</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/integrators/step_control.html">Step control</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/get_controller.html">get_controller</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/controller_cache.html">ControllerCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/fixed_step_controller.html">FixedStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/adaptive_pi_controller.html">AdaptivePIController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/adaptive_pid_controller.html">AdaptivePIDController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/gustafsson_controller.html">GustafssonController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/i_step_control_config.html">IStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/integrators/step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/outputhandling/index.html">Output handling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/register_metric.html">register_metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/register_metric.html">register_metric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/memory.html">Memory</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/default_memmgr.html">default_memmgr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/memory_manager.html">MemoryManager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/array_request.html">ArrayRequest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/array_response.html">ArrayResponse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/pre_parse_editor.html">PreParseEditor</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../index.html"><img src="../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Nonlinear Solvers</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/theory/solvers.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="nonlinear-solvers">
+<h1>Nonlinear Solvers<a class="headerlink" href="#nonlinear-solvers" title="Link to this heading"></a></h1>
+<p>When you choose an implicit integration method (backward Euler,
+Crank–Nicolson, DIRK or FIRK), cubie solves a system of nonlinear
+equations on every time step. When you choose a Rosenbrock-W method,
+cubie solves linear systems directly without Newton iteration. This page
+explains how cubie solves those nonlinear and linear systems on the GPU.</p>
+<section id="why-implicit-methods-need-a-solver">
+<h2>Why Implicit Methods Need a Solver<a class="headerlink" href="#why-implicit-methods-need-a-solver" title="Link to this heading"></a></h2>
+<p>With an explicit method, you know the state at the start of a step, so
+cubie can evaluate the derivative directly and advance the solution.
+With an implicit method, the slope at a new point depends on the unknown
+state at that same point. For an implicit Runge–Kutta stage, the stage
+slope <span class="math notranslate nohighlight">\(k_i\)</span> appears on both sides of the equation:</p>
+<div class="math notranslate nohighlight">
+\[k_i = f\!\Bigl(t_n + c_i h,\; x_n + h \sum_j a_{ij}\, k_j\Bigr)\]</div>
+<p>Because you cannot evaluate <span class="math notranslate nohighlight">\(k_i\)</span> directly from known values,
+cubie rewrites the stage equations as a root-finding problem:</p>
+<div class="math notranslate nohighlight">
+\[G(K) = K - F(K) = 0\]</div>
+<p>where <span class="math notranslate nohighlight">\(K\)</span> is the combined vector of stage slopes and <span class="math notranslate nohighlight">\(F(K)\)</span>
+is the right-hand side evaluated at the corresponding intermediate
+states. Cubie then searches for the <span class="math notranslate nohighlight">\(K\)</span> that makes the residual
+<span class="math notranslate nohighlight">\(G(K)\)</span> close to zero.</p>
+</section>
+<section id="newton-iteration">
+<h2>Newton Iteration<a class="headerlink" href="#newton-iteration" title="Link to this heading"></a></h2>
+<p>With Newton’s method, cubie turns a nonlinear root-finding problem into
+a short sequence of linear equations. Starting from an initial guess
+<span class="math notranslate nohighlight">\(K^{(0)}\)</span> (which cubie extrapolates from the previous step when
+available), cubie linearises <span class="math notranslate nohighlight">\(G\)</span> around the current guess, solves
+for a correction <span class="math notranslate nohighlight">\(\Delta K\)</span>, and adds that correction to the
+guess:</p>
+<div class="math notranslate nohighlight">
+\[M\, \Delta K = -G(K^{(m)}), \qquad K^{(m+1)} = K^{(m)} + \Delta K\]</div>
+<p>Here <span class="math notranslate nohighlight">\(M \approx \partial G / \partial K\)</span> is built from the
+Jacobian of <span class="math notranslate nohighlight">\(f\)</span>, the step size, and the method’s tableau
+coefficients.</p>
+<p>On most DIRK and FIRK methods, cubie uses <em>inexact</em> (simplified) Newton
+by default (<code class="docutils literal notranslate"><span class="pre">inexact_newton=True</span></code>), evaluating the Jacobian once at
+the start of the step and reusing the same matrix across every Newton
+iteration. When your equations are strongly nonlinear and cubie
+converges slowly with a frozen Jacobian, you can set
+<code class="docutils literal notranslate"><span class="pre">inexact_newton=False</span></code> so cubie updates the Jacobian on every
+iteration.</p>
+<p>After each update, cubie checks how quickly the corrections are
+shrinking relative to your <code class="docutils literal notranslate"><span class="pre">newton_atol</span></code> and <code class="docutils literal notranslate"><span class="pre">newton_rtol</span></code>
+tolerances. If cubie sees the updates stop shrinking or diverge, or
+reaches <code class="docutils literal notranslate"><span class="pre">newton_max_iters</span></code> without converging, cubie rejects the step.
+Under an adaptive step controller, cubie retries the step with a smaller
+step size <span class="math notranslate nohighlight">\(h\)</span>.</p>
+</section>
+<section id="linear-solvers">
+<h2>Linear Solvers<a class="headerlink" href="#linear-solvers" title="Link to this heading"></a></h2>
+<p>On every Newton update—and on every stage of a Rosenbrock-W
+method—cubie solves a linear system <span class="math notranslate nohighlight">\(M \Delta K = r\)</span> of
+<span class="math notranslate nohighlight">\(s \times n\)</span> unknowns for an <span class="math notranslate nohighlight">\(s\)</span>-stage coupled method on an
+<span class="math notranslate nohighlight">\(n\)</span>-state system. If cubie stored a dense <span class="math notranslate nohighlight">\(M\)</span> per trajectory
+across thousands of parallel GPU runs, you would quickly run out of GPU
+memory.</p>
+<p>Cubie avoids dense matrices by giving you two kinds of linear solver,
+chosen with <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code> (see
+<a class="reference internal" href="../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a>):</p>
+<dl>
+<dt><strong>Direct sparse LU (``”lu”``)</strong></dt><dd><p>When cubie compiles your equations, it inspects their sparsity
+pattern and builds a sparse LU factorisation tailored to that
+pattern. Cubie solves each linear system directly without iterating.
+When you combine <code class="docutils literal notranslate"><span class="pre">&quot;lu&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">inexact_newton=True</span></code> and
+<code class="docutils literal notranslate"><span class="pre">prefactored=True</span></code>, cubie factorises the frozen matrix once per
+step and reuses those factors across every Newton update. Direct LU
+is cubie’s default for every DAE and for most DIRK, FIRK, and
+Rosenbrock-W methods (see
+<a class="reference internal" href="../user_guide/using_the_solver/configuration.html"><span class="doc">Solver Options</span></a> for per-method
+defaults), and is usually the most reliable choice for stiff
+systems.</p>
+</dd>
+<dt><strong>Matrix-free iterative solvers (``”minimal_residual”``, ``”steepest_descent”``, ``”bicgstab”``)</strong></dt><dd><p>Instead of storing <span class="math notranslate nohighlight">\(M\)</span>, cubie evaluates only the action of
+<span class="math notranslate nohighlight">\(M\)</span> on a vector <span class="math notranslate nohighlight">\(v\)</span>—applying the Jacobian <span class="math notranslate nohighlight">\(J\)</span> to
+each stage vector and combining the stages with the tableau weights
+<span class="math notranslate nohighlight">\(A\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[v \mapsto M\, v = v - h\, (A \otimes I)\, (I \otimes J)\, v\]</div>
+<p>Cubie generates the Jacobian–vector product <span class="math notranslate nohighlight">\(J\, v\)</span>
+symbolically from your equations (see <a class="reference internal" href="jacobians.html"><span class="doc">Jacobians and Symbolic Differentiation</span></a>), so cubie
+stores only a handful of vectors per trajectory. You can choose
+<code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;steepest_descent&quot;</span></code> for one operator
+application per iteration on mild problems, or <code class="docutils literal notranslate"><span class="pre">&quot;bicgstab&quot;</span></code> for two
+operator applications per iteration when you need a more robust
+iterative solver on non-symmetric or stiffer linear systems.</p>
+<p>Cubie stops an iterative linear solve once the scaled residual drops
+below <code class="docutils literal notranslate"><span class="pre">krylov_residual_floor</span> <span class="pre">+</span> <span class="pre">krylov_residual_reduction</span> <span class="pre">*</span> <span class="pre">||b||</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">||b||</span></code> is the scaled norm of the initial right-hand side.
+With that relative term, cubie avoids solving early Newton updates
+more tightly than cubie needs for the outer Newton iteration.</p>
+</dd>
+</dl>
+<section id="preconditioning">
+<h3>Preconditioning<a class="headerlink" href="#preconditioning" title="Link to this heading"></a></h3>
+<p>Cubie can take many linear iterations when a system is stiff or when its
+variables span wide scales. With a preconditioner, you ask cubie to
+solve an easier equivalent system <span class="math notranslate nohighlight">\(P^{-1} M x = P^{-1} b\)</span>, where
+<span class="math notranslate nohighlight">\(P\)</span> approximates <span class="math notranslate nohighlight">\(M\)</span> and cubie can apply <span class="math notranslate nohighlight">\(P^{-1}\)</span>
+cheaply.</p>
+<p>Cubie builds <span class="math notranslate nohighlight">\(P^{-1}\)</span> without factorising a matrix by splitting
+<span class="math notranslate nohighlight">\(M = D - N\)</span> and truncating a power series:</p>
+<div class="math notranslate nohighlight">
+\[P^{-1} \approx \left(I + G + G^2 + \cdots + G^k\right) D^{-1},
+\qquad G = D^{-1} N\]</div>
+<p>To apply each term in the series, cubie computes one matrix-free vector
+product. You select the splitting with <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> and the
+truncation order <span class="math notranslate nohighlight">\(k\)</span> with <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code>:</p>
+<ul class="simple">
+<li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> (the default), cubie sets <span class="math notranslate nohighlight">\(D\)</span> to the diagonal
+of <span class="math notranslate nohighlight">\(M\)</span>. At <code class="docutils literal notranslate"><span class="pre">preconditioner_order=0</span></code>, cubie performs a plain
+diagonal scaling. On single-stage linear systems, when you increase
+<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code>, cubie adds more series terms to capture
+off-diagonal coupling. On coupled FIRK methods, cubie supports only
+<code class="docutils literal notranslate"><span class="pre">preconditioner_order=0</span></code> with <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>. Because cubie keeps the
+mass matrix in <span class="math notranslate nohighlight">\(D\)</span>, you can use <code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code> on DAEs as well as
+ODEs.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>, cubie sets <span class="math notranslate nohighlight">\(D = I\)</span> and places the entire
+scaled Jacobian in <span class="math notranslate nohighlight">\(N\)</span>, so you need <code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> of
+at least <code class="docutils literal notranslate"><span class="pre">1</span></code>. Cubie rejects <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code> on DAEs.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>, cubie skips preconditioning altogether, which is
+often fastest on non-stiff or weakly coupled problems.</p></li>
+</ul>
+<p>Because <span class="math notranslate nohighlight">\(P^{-1} M = I - G^{k+1}\)</span>, you gain accuracy from a higher
+<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> only when powers of <span class="math notranslate nohighlight">\(G\)</span> shrink
+(<span class="math notranslate nohighlight">\(\rho(G) &lt; 1\)</span>)—meaning weak off-diagonal coupling for
+<code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code>, or a small scaled Jacobian overall for <code class="docutils literal notranslate"><span class="pre">&quot;neumann&quot;</span></code>. If
+your system is strongly coupled or very stiff, keep
+<code class="docutils literal notranslate"><span class="pre">preconditioner_order</span></code> low or switch to
+<code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code>.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Chris Cameron.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
