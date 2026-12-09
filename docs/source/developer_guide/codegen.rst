@@ -4,7 +4,7 @@ Code Generation Pipeline
 Cubie turns symbolic ODE and DAE definitions into compiled CUDA device
 functions. When you pass equation strings or SymPy expressions, cubie
 uses SymPy only at the parse boundary and converts every expression into
-its own interned expression IR (in ``cubie.odesystems.symbolic.engine``).
+its own interned expression IR (in :mod:`cubie.odesystems.symbolic.engine`).
 From there, cubie runs classification, structural simplification,
 differentiation, common-subexpression elimination, hashing and CUDA
 printing on the IR.
@@ -76,21 +76,32 @@ operators.
 Expression engine and printer
 -----------------------------
 
-In ``src/cubie/odesystems/symbolic/engine/``, cubie stores expressions
-as interned DAG nodes (structurally identical expressions share one
-object), so cubie can run substitution, differentiation and
-common-subexpression elimination in single passes. When cubie prints IR
-nodes as Numba-CUDA source, it:
+In ``src/cubie/odesystems/symbolic/engine/`` (see
+:doc:`/API_reference/odesystems/symbolic/engine`), cubie represents
+every symbolic expression as an interned DAG node so that identical
+subexpressions resolve to one object. That lets cubie run substitution,
+differentiation, common-subexpression elimination, dependency ordering
+and dead-assignment pruning in single passes over the graph.
 
-- Maps function calls to their ``math.*`` or builtin equivalents.
-- Wraps numeric literals in ``precision(...)`` casts.
-- Rewrites small integer powers to multiplication chains and half powers
-  to ``math.sqrt``.
-- Emits ``Piecewise`` selections as nested ternaries.
+When cubie renders IR assignments as Numba-CUDA source with
+:func:`~cubie.odesystems.symbolic.engine.print_cuda_multiple`, cubie:
 
-Cubie extracts shared subexpressions on the IR first and then calls
-``print_cuda_multiple`` to render the ordered assignments as source
-lines.
+- Maps function calls to their ``math.*`` or builtin equivalents (with
+  ``sign`` lowered to ``cuda.selp`` and ``math.copysign``, and ``Mod``
+  to ``%``).
+- Wraps numeric literals—and user-function calls unless listed in
+  ``nonfloat_functions``—in ``precision(...)`` casts.
+- Rewrites small integer powers to multiplication chains, negative
+  integer powers to parenthesised reciprocals, and half powers to
+  ``math.sqrt``.
+- Emits ``Piecewise`` selections as branchless ``cuda.selp`` calls with
+  bitwise ``&`` and ``|`` predicates.
+
+Before printing, cubie extracts shared subexpressions and orders the
+assignments with
+:func:`~cubie.odesystems.symbolic.engine.cse_and_stack`, then prunes
+assignments that do not feed requested outputs with
+:func:`~cubie.odesystems.symbolic.engine.prune_unused`.
 
 Solver Helpers
 --------------
