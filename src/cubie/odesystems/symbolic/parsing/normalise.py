@@ -233,8 +233,8 @@ def _replace_derivative_calls(
     Cubie resolves nested calls innermost-first to produce higher-order
     derivative symbols, and raises ``ValueError`` when the
     differentiated quantity is not an unknown symbol. Cubie embeds a
-    same-named SymPy symbol for each registry IR symbol so IR conversion
-    recovers the identical interned node.
+    same-named SymPy symbol for each registry IR symbol so it recovers
+    the identical interned node during IR conversion.
     """
 
     def repl(call: sp.Expr) -> sp.Expr:

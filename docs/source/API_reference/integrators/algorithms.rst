@@ -151,12 +151,12 @@ linear-solver and preconditioner settings apply and cubie ignores
        ``radau_iia_9``, ``"lu"`` for other ``dirk``, ``firk`` and
        ``rosenbrock`` methods, and ``"minimal_residual"`` otherwise
    * - ``inexact_newton`` / ``prefactored``
-     - ``inexact_newton`` defaults to ``True`` for most ``dirk`` and
-       ``firk`` methods (for a few methods, cubie uses exact Newton
-       instead) and falls back to ``False`` when you choose a different
-       ``linear_correction_type``. ``prefactored`` defaults to ``True``
-       and applies whenever both ``inexact_newton`` and
-       ``linear_correction_type="lu"`` are active
+     - both ``True`` by default for most ``dirk`` and ``firk`` methods
+       (for a few methods, cubie uses exact Newton instead). When you
+       choose a different ``linear_correction_type``, cubie sets
+       ``inexact_newton`` to ``False`` unless you enable it yourself.
+       Cubie uses ``prefactored`` (default ``True``) whenever both
+       ``inexact_newton`` and ``linear_correction_type="lu"`` are active
    * - ``preconditioner_type``
      - ``"jacobi"``
    * - ``preconditioner_order``
