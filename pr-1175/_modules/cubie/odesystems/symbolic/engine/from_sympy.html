@@ -586,9 +586,9 @@
 <span class="sd">    Use this helper mainly for verification tests that compare engine</span>
 <span class="sd">    results against SymPy ground-truth expressions. Cubie turns each</span>
 <span class="sd">    :class:`~cubie.odesystems.symbolic.engine.Arr` node into a</span>
-<span class="sd">    bracket-named symbol (such as ``out[0]``), which</span>
-<span class="sd">    :func:`~cubie.odesystems.symbolic.engine.from_sympy` maps back to</span>
-<span class="sd">    an :class:`~cubie.odesystems.symbolic.engine.Arr`.</span>
+<span class="sd">    bracket-named symbol (such as ``out[0]``), which cubie maps back to</span>
+<span class="sd">    an :class:`~cubie.odesystems.symbolic.engine.Arr` in</span>
+<span class="sd">    :func:`~cubie.odesystems.symbolic.engine.from_sympy`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -662,11 +662,10 @@
 
 <span class="sd">    During parsing, cubie wraps user device functions (and user</span>
 <span class="sd">    functions with derivative helpers) in dynamic ``sp.Function``</span>
-<span class="sd">    subclasses whose ``fdiff`` returns a placeholder call. Here cubie</span>
+<span class="sd">    subclasses where ``fdiff`` returns a placeholder call. Here cubie</span>
 <span class="sd">    inspects each applied user function once and records that</span>
-<span class="sd">    placeholder's name so</span>
-<span class="sd">    :func:`~cubie.odesystems.symbolic.engine.diff` reproduces the same</span>
-<span class="sd">    call name.</span>
+<span class="sd">    placeholder's name so cubie reproduces the same call name in</span>
+<span class="sd">    :func:`~cubie.odesystems.symbolic.engine.diff`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

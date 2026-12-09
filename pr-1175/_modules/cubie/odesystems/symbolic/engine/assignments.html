@@ -363,7 +363,7 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If a dependency cycle prevents ordering.</span>
+<span class="sd">        If a dependency cycle is present.</span>
 <span class="sd">    """</span>
     <span class="n">incoming</span> <span class="o">=</span> <span class="p">{</span><span class="n">lhs</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">dep_map</span><span class="p">[</span><span class="n">lhs</span><span class="p">])</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">}</span>
     <span class="n">ready</span> <span class="o">=</span> <span class="p">[</span><span class="n">lhs</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span> <span class="k">if</span> <span class="n">incoming</span><span class="p">[</span><span class="n">lhs</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
@@ -573,9 +573,9 @@
 <span class="sd">        :class:`~cubie.odesystems.symbolic.engine.Arr` nodes.</span>
 <span class="sd">    operation_ordering</span>
 <span class="sd">        Dependency ordering policy: ``"liveness_auto"``, ``"kahn"``,</span>
-<span class="sd">        ``"greedy"`` or ``"dfs"``. Defaults to the</span>
-<span class="sd">        ``CUBIE_OPERATION_ORDERING`` environment variable (or</span>
-<span class="sd">        ``"liveness_auto"`` when unset).</span>
+<span class="sd">        ``"greedy"`` or ``"dfs"``. Cubie defaults to the</span>
+<span class="sd">        ``CUBIE_OPERATION_ORDERING`` environment variable, or</span>
+<span class="sd">        ``"liveness_auto"`` when unset.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -587,7 +587,7 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If ``operation_ordering`` is invalid, a target appears more</span>
-<span class="sd">        than once, or a dependency cycle prevents ordering.</span>
+<span class="sd">        than once, or a dependency cycle is present.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">operation_ordering</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_OPERATION_ORDERINGS</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -657,7 +657,7 @@
     <span class="n">output_name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">output_symbols</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">Expr</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Drop assignments that do not feed the requested outputs.</span>
+<span class="w">    </span><span class="sd">"""Drop assignments unused by the requested outputs.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -962,11 +962,10 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="o">...</span><span class="p">]]]:</span>
 <span class="w">    </span><span class="sd">"""Match shared argument subsets across n-ary Add and Mul nodes.</span>
 
-<span class="sd">    N-ary flattening can hide nested sharing: ``2*e*a`` interns as</span>
-<span class="sd">    ``Mul(2, e, a)``, which has no ``Mul(e, a)`` child. Here cubie</span>
-<span class="sd">    finds non-numeric argument subsets of size two or more that appear</span>
-<span class="sd">    in at least two nodes and assigns each node its largest shared</span>
-<span class="sd">    subset.</span>
+<span class="sd">    When cubie flattens n-ary operators, it interns ``2*e*a`` as</span>
+<span class="sd">    ``Mul(2, e, a)`` with no ``Mul(e, a)`` child. Here cubie finds</span>
+<span class="sd">    non-numeric argument subsets of size two or more that appear in at</span>
+<span class="sd">    least two nodes and assigns each node its largest shared subset.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1074,7 +1073,7 @@
 <span class="sd">    assignments</span>
 <span class="sd">        ``(lhs, rhs)`` IR pairs defining the computation.</span>
 <span class="sd">    symbol</span>
-<span class="sd">        Prefix for generated locals. Defaults to ``"_cse"``. Cubie</span>
+<span class="sd">        Prefix for generated locals (default ``"_cse"``). Cubie</span>
 <span class="sd">        continues numbering after any existing ``&lt;symbol&gt;&lt;n&gt;`` names</span>
 <span class="sd">        already present in ``assignments``.</span>
 <span class="sd">    operation_ordering</span>

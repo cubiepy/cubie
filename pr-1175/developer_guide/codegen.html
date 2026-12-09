@@ -367,12 +367,12 @@ operators.</p>
 <h2>Expression engine and printer<a class="headerlink" href="#expression-engine-and-printer" title="Link to this heading"></a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/engine/</span></code> (see
 <a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html"><span class="doc">Expression engine</span></a>), cubie represents
-every symbolic expression as an interned DAG node so that identical
-subexpressions resolve to one object. That lets cubie run substitution,
+every symbolic expression as an interned DAG node, storing identical
+subexpressions as one object so it can run substitution,
 differentiation, common-subexpression elimination, dependency ordering
 and dead-assignment pruning in single passes over the graph.</p>
 <p>When cubie renders IR assignments as Numba-CUDA source with
-<a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.print_cuda_multiple" title="cubie.odesystems.symbolic.engine.print_cuda_multiple"><code class="xref py py-func docutils literal notranslate"><span class="pre">print_cuda_multiple()</span></code></a>, cubie:</p>
+<a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.print_cuda_multiple" title="cubie.odesystems.symbolic.engine.print_cuda_multiple"><code class="xref py py-func docutils literal notranslate"><span class="pre">print_cuda_multiple()</span></code></a>, it:</p>
 <ul class="simple">
 <li><p>Maps function calls to their <code class="docutils literal notranslate"><span class="pre">math.*</span></code> or builtin equivalents (with
 <code class="docutils literal notranslate"><span class="pre">sign</span></code> lowered to <code class="docutils literal notranslate"><span class="pre">cuda.selp</span></code> and <code class="docutils literal notranslate"><span class="pre">math.copysign</span></code>, and <code class="docutils literal notranslate"><span class="pre">Mod</span></code>
@@ -388,7 +388,7 @@ bitwise <code class="docutils literal notranslate"><span class="pre">&amp;</span
 <p>Before printing, cubie extracts shared subexpressions and orders the
 assignments with
 <a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.cse_and_stack" title="cubie.odesystems.symbolic.engine.cse_and_stack"><code class="xref py py-func docutils literal notranslate"><span class="pre">cse_and_stack()</span></code></a>, then prunes
-assignments that do not feed requested outputs with
+assignments unused by the requested outputs with
 <a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.prune_unused" title="cubie.odesystems.symbolic.engine.prune_unused"><code class="xref py py-func docutils literal notranslate"><span class="pre">prune_unused()</span></code></a>.</p>
 </section>
 <section id="solver-helpers">

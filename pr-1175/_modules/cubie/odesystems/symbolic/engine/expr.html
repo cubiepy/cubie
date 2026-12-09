@@ -774,8 +774,8 @@
 <span class="w">    </span><span class="sd">"""Normalise a numeric payload to a builtin numeric type.</span>
 
 <span class="sd">    Cubie coerces numeric subclasses (such as ``numpy.float64``) to</span>
-<span class="sd">    builtin ``int``, ``Fraction`` or ``float`` so ``repr`` in the</span>
-<span class="sd">    printer emits plain literals.</span>
+<span class="sd">    builtin ``int``, ``Fraction`` or ``float`` so cubie emits plain</span>
+<span class="sd">    literals from ``repr`` in the printer.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"bool is not a numeric literal"</span><span class="p">)</span>
@@ -1134,7 +1134,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_sign_value</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">NumberLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumberLike</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Evaluate ``sign`` exactly as the printed selection does."""</span>
+<span class="w">    </span><span class="sd">"""Evaluate ``sign`` by the same rules as the printed selection."""</span>
     <span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="mi">0</span>
     <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">copysign</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
