@@ -47,24 +47,55 @@ when configuration changes.
 Configuration
 -------------
 
-* :doc:`OutputConfig <output_config>` – attrs container describing requested outputs and summaries.
-* :doc:`OutputCompileFlags <output_compile_flags>` – compile-time flags for CUDA output kernels.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`OutputConfig <output_config>`
+     - ``attrs`` container for requested outputs and summaries.
+   * - :doc:`OutputCompileFlags <output_compile_flags>`
+     - Compile-time flags for CUDA output kernels.
 
 Sizing utilities
 ----------------
 
-* :doc:`OutputArrayHeights <output_array_heights>` – calculates height metadata for output arrays.
-* :doc:`SingleRunOutputSizes <single_run_output_sizes>` – shapes for single-run solver outputs.
-* :doc:`BatchInputSizes <batch_input_sizes>` – input buffer sizes for batch runs.
-* :doc:`BatchOutputSizes <batch_output_sizes>` – output buffer sizes for batch runs.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`OutputArrayHeights <output_array_heights>`
+     - Height metadata calculator for output arrays.
+   * - :doc:`SingleRunOutputSizes <single_run_output_sizes>`
+     - Shapes for single-run solver outputs.
+   * - :doc:`BatchInputSizes <batch_input_sizes>`
+     - Input buffer sizes for batch runs.
+   * - :doc:`BatchOutputSizes <batch_output_sizes>`
+     - Output buffer sizes for batch runs.
 
 Runtime factories and registries
 --------------------------------
 
-* :doc:`OutputFunctions <output_functions>` – compiles CUDA callbacks for saving state and summaries.
-* :doc:`OutputFunctionCache <output_function_cache>` – caches compiled device callables keyed by configuration.
-* :doc:`summary_metrics <summary_metrics>` – shared registry of registered summary metrics.
-* :doc:`register_metric <register_metric>` – decorator used by metric implementations to register with the shared registry.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`OutputFunctions <output_functions>`
+     - Factory cubie uses to compile CUDA callbacks for saving state and
+       summaries.
+   * - :doc:`OutputFunctionCache <output_function_cache>`
+     - Cache container for compiled device callables keyed by
+       configuration.
+   * - :doc:`summary_metrics <summary_metrics>`
+     - Shared registry of registered summary metrics.
+   * - :doc:`register_metric <register_metric>`
+     - Decorator for registering a metric implementation with the shared
+       registry.
 
 Dependencies
 ------------
