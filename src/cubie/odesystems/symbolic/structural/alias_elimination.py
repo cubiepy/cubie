@@ -329,9 +329,9 @@ def eliminate_perfect_aliases(
 ) -> Tuple[List[int], List[int]]:
     """Remove perfect alias equations from ``state``.
 
-    Pass solvability options for
-    :meth:`StructuralState.find_eq_solvables` in ``kwargs``. Return
-    ``(old_to_new_eq, old_to_new_var)``.
+    You can pass solvability options for
+    :meth:`StructuralState.find_eq_solvables` in ``kwargs``. Cubie
+    returns ``(old_to_new_eq, old_to_new_var)``.
     """
 
     eqs_to_rm = []

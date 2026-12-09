@@ -124,12 +124,13 @@ parameter list.
 Implicit solver defaults
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-For implicit algorithms (``backwards_euler``, ``backwards_euler_pc``,
-``crank_nicolson``, ``dirk`` and ``firk``), cubie solves the stage
-equations with Newton iterations and a linear solver. For
-``rosenbrock``, cubie solves one linear system per stage without Newton
-iteration, so only the linear-solver and preconditioner settings apply
-and cubie ignores ``newton_*`` options.
+For nonlinear implicit algorithms (``backwards_euler``,
+``backwards_euler_pc``, ``crank_nicolson``, ``dirk`` and ``firk``),
+cubie solves the stage equations with Newton iterations and a linear
+solver. For ``rosenbrock``, which is linearly implicit, cubie solves one
+linear system per stage without Newton iteration, so only the
+linear-solver and preconditioner settings apply and cubie ignores
+``newton_*`` options.
 
 .. list-table::
    :header-rows: 1
@@ -150,9 +151,12 @@ and cubie ignores ``newton_*`` options.
        ``radau_iia_9``, ``"lu"`` for other ``dirk``, ``firk`` and
        ``rosenbrock`` methods, and ``"minimal_residual"`` otherwise
    * - ``inexact_newton`` / ``prefactored``
-     - both ``True`` by default for most ``dirk`` and ``firk`` methods
-       (for a few methods, cubie uses exact Newton instead). Cubie
-       leaves both off when you set ``linear_correction_type`` yourself
+     - ``inexact_newton`` defaults to ``True`` for most ``dirk`` and
+       ``firk`` methods (for a few methods, cubie uses exact Newton
+       instead) and falls back to ``False`` when you choose a different
+       ``linear_correction_type``. ``prefactored`` defaults to ``True``
+       and applies whenever both ``inexact_newton`` and
+       ``linear_correction_type="lu"`` are active
    * - ``preconditioner_type``
      - ``"jacobi"``
    * - ``preconditioner_order``

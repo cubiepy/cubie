@@ -49,7 +49,9 @@ class ParsedSystem:
     Parameters
     ----------
     normalised
-        The :class:`~.normalise.NormalisedSystem`, parameters symbolic.
+        The
+        :class:`~cubie.odesystems.symbolic.parsing.normalise.NormalisedSystem`
+        with every parameter kept symbolic.
     states
         Declared plus inferred states mapped to initial values.
     observables
@@ -64,7 +66,7 @@ class ParsedSystem:
         Equation callables and their analytic derivative helpers.
     state_priority, irreducible, simplify_options
         Options forwarded to
-        :func:`~..structural.simplify.structural_simplify`.
+        :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.
     state_units, parameter_units, observable_units, driver_units
         Unit strings keyed by name.
     """
@@ -105,9 +107,9 @@ class ParsedSystem:
     def definition_hash(self) -> str:
         """Return a hash of the equations and variable names.
 
-        Hash the equations with every parameter left as a symbol and
-        omit which parameters are swept and their values, so cubie gives
-        an unnamed system the same default name regardless of which
+        Cubie hashes the equations with every parameter left as a symbol
+        and omits which parameters are swept and their values, so an
+        unnamed system gets the same default name regardless of which
         parameters you sweep.
         """
         return hash_system_definition(

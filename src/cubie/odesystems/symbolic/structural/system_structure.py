@@ -9,17 +9,17 @@ stores equations as ``(lhs, rhs)`` pairs of engine IR expressions.
 Ported from ModelingToolkit.jl (commit c4177c335):
 ``StructuralState`` construction (algebraic-equation canonicalisation
 and the equation order) from ``TearingState`` in
-``src/systems/systemstructure.jl``, except the variable order;
+``src/systems/systemstructure.jl`` (except the variable order),
 ``StructuralState.var_derivative`` and ``StructuralState.eq_derivative``
 from ``src/structural_transformation/symbolics_tearing.jl``
-(``var_derivative!``, ``eq_derivative!``);
+(``var_derivative!``, ``eq_derivative!``),
 ``StructuralState._build_state_priorities`` from the
-``state_priority`` closure of ``dummy_derivative`` in the same file;
+``state_priority`` closure of ``dummy_derivative`` in the same file,
 ``StructuralState.find_eq_solvables`` with
 ``StructuralState.division_permitted``,
 ``StructuralState.linear_subsys_adjmat`` and
 ``StructuralState.n_concrete_eqs`` from
-``src/structural_transformation/utils.jl``;
+``src/structural_transformation/utils.jl``, and
 ``StructuralState.rm_eqs_vars`` and ``_old_to_new_indices`` from the
 equation renumbering and graph rebuild in ``alias_elimination!``
 (``src/systems/alias_elimination.jl``).
@@ -80,8 +80,9 @@ _VARIABLE_FIELDS = (
 def _old_to_new_indices(n: int, dels: List[int]) -> Tuple[List[int], int]:
     """Build an index remapping across ``n`` items excluding ``dels``.
 
-    Return ``(old_to_new, kept_count)``, where ``old_to_new[i]`` is
-    the new index of item ``i`` or ``-1`` when item ``i`` is deleted.
+    Cubie returns ``(old_to_new, kept_count)``, where ``old_to_new[i]``
+    is the new index of item ``i`` or ``-1`` when item ``i`` is
+    deleted.
     """
 
     old_to_new = [0] * n
@@ -150,8 +151,8 @@ class StructuralState:
     Parameters
     ----------
     equations
-        System equations as ``(lhs, rhs)`` engine-IR pairs. Register
-        all derivative symbols appearing in ``equations`` in
+        System equations as ``(lhs, rhs)`` engine-IR pairs. You must
+        register all derivative symbols appearing in ``equations`` in
         ``registry`` beforehand.
     registry
         Derivative-symbol registry covering every derivative symbol

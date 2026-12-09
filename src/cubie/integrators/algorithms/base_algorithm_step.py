@@ -349,9 +349,9 @@ class ButcherTableau:
     def _validate_weight_sums(self) -> None:
         """Validate that solution and embedded weights sum to one.
 
-        Runge--Kutta subclasses call this check from
-        ``__attrs_post_init__``. Rosenbrock-W tableaus obey a different
-        consistency condition and skip it.
+        Cubie calls this check from ``__attrs_post_init__`` on
+        Runge--Kutta tableaus, and skips it on Rosenbrock-W tableaus
+        because they satisfy a different consistency condition.
         """
         if self.b_hat is not None and abs(1.0 - np_sum(self.b_hat)) > 1e-8:
             raise ValueError("b_hat must sum to one")
@@ -361,10 +361,10 @@ class ButcherTableau:
     def _validate_stage_node_consistency(self) -> None:
         """Validate that every stage node matches its ``a`` row sum.
 
-        DIRK subclasses call this check from ``__attrs_post_init__`` so
-        each stage time ``c[i]`` agrees with its stage state sum
-        ``sum(a[i])``. Rosenbrock-W tableaus obey a different
-        consistency condition and skip it.
+        Cubie calls this check from ``__attrs_post_init__`` on DIRK
+        tableaus so each stage time ``c[i]`` agrees with its stage state
+        sum ``sum(a[i])``, and skips it on Rosenbrock-W tableaus because
+        they satisfy a different consistency condition.
         """
         for stage_index in range(self.stage_count):
             row = self.a[stage_index]
@@ -449,7 +449,7 @@ class ButcherTableau:
     ) -> np_ndarray:
         """Return ``rows`` as a zero-padded square array.
 
-        Cast every entry to ``precision``.
+        Cubie casts every entry to ``precision``.
         """
 
         typed = np_zeros((len(rows), self.stage_count), dtype=precision)
@@ -464,7 +464,7 @@ class ButcherTableau:
     ) -> np_ndarray:
         """Return ``rows`` transposed in ``precision``.
 
-        Index the returned array as ``[column][row]``.
+        You can index the returned array as ``[column][row]``.
         """
         return np_ascontiguousarray(self.typed_rows(rows, precision).T)
 
@@ -475,7 +475,7 @@ class ButcherTableau:
     def explicit_terms(self, precision) -> np_ndarray:
         """Return ``a`` transposed with its strictly lower entries.
 
-        Zero the diagonal and all entries above it.
+        Cubie zeroes the diagonal and all entries above it.
         """
         strictly_lower = np_tril(self.typed_rows(self.a, precision), -1)
         return np_ascontiguousarray(strictly_lower.T)
@@ -495,7 +495,8 @@ class ButcherTableau:
     ) -> Optional[np_ndarray]:
         """Return the embedded error weights in ``precision``.
 
-        Return ``None`` when the tableau has no embedded error estimate.
+        Cubie returns ``None`` when the tableau has no embedded error
+        estimate.
         """
 
         if not self.has_error_estimate:
@@ -542,8 +543,9 @@ class ButcherTableau:
     def first_same_as_last(self) -> bool:
         """Return ``True`` when the first and last stages align.
 
-        Returns ``True`` when stage 0 is explicit at ``c[0] == 0.0``,
-        the final node is ``c[-1] == 1.0``, and ``a[-1] == b``.
+        Cubie returns ``True`` when stage 0 is explicit at
+        ``c[0] == 0.0``, the final node is ``c[-1] == 1.0``, and
+        ``a[-1] == b``.
         """
 
         return bool(

@@ -49,7 +49,7 @@ def linear_expansion(
 ) -> Tuple[ir.Expr, ir.Expr, bool]:
     """Decompose ``expr`` into ``a * var + b`` when possible.
 
-    Return ``(a, b, islinear)``. When ``islinear`` is ``True``,
+    Cubie returns ``(a, b, islinear)``. When ``islinear`` is ``True``,
     neither ``a`` nor ``b`` contains ``var`` and ``a * var + b``
     matches ``expr`` structurally. Following
     ``Symbolics.linear_expansion``, cubie returns
@@ -97,9 +97,11 @@ def fixpoint_sub(
 ) -> ir.Expr:
     """Apply structural substitution until ``expr`` stops changing.
 
-    Cubie repeats :func:`~.expr.xreplace` on ``expr`` with
-    ``sub_map`` until no symbol key remains reachable. Pass a shared
-    ``memo`` dict to reuse single-pass replacements across calls.
+    Cubie repeats
+    :func:`~cubie.odesystems.symbolic.engine.expr.xreplace` on
+    ``expr`` with ``sub_map`` until no symbol key remains reachable.
+    You can pass a shared ``memo`` dict to reuse single-pass
+    replacements across calls.
 
     Raises
     ------
@@ -136,7 +138,7 @@ def total_derivative(
         zero time derivative, matching ModelingToolkit.jl's default.
     time_symbol
         Independent time variable differentiated through
-        :func:`~.expr.diff`.
+        :func:`~cubie.odesystems.symbolic.engine.expr.diff`.
     derivative_names
         Mapping from each user-function or helper name to the name
         of the helper for its next derivative.
@@ -199,8 +201,9 @@ def linear_dependencies(
 
     Cubie runs fraction-free elimination over sparse symbolic
     ``rows``, preferring numeric pivots and gating symbolic pivots
-    with ``pivot_ok``. Return ``(row_index, {source_row: weight})``
-    for each eliminated dependent row.
+    with ``pivot_ok``. Cubie returns
+    ``(row_index, {source_row: weight})`` for each eliminated
+    dependent row.
     """
 
     reduced = []

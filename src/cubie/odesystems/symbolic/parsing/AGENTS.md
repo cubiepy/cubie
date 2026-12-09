@@ -23,16 +23,16 @@ Jacobian-vector-product assignments (`JVPEquations`), and plans auxiliary cachin
 |------|-------------|
 | `__init__.py` | Package entry point where cubie star-imports `auxiliary_caching`, `cellml`, `jvp_equations`, `parse_primitives` and `parser`, and declares `__all__ = ["load_cellml_model"]`. |
 | `parser.py` | Entry point (`parse_system`). Cubie detects whether `dxdt` is string, SymPy or callable input, routes callables through `function_parser`, normalises every path via `normalise_input`, and returns a `ParsedSystem`. |
-| `parse_primitives.py` | Leaf module below `normalise`, `assemble` and `function_parser`. Defines `ParsedEquations` (frozen attrs container where cubie partitions equations into state derivatives, observables and auxiliaries, plus `mass_matrix` and `driver_derivatives`), `EquationWarning`, `PARSE_TRANSFORMS`, `KNOWN_FUNCTIONS`, `TIME_SYMBOL`, and shared lexing and user-function helpers. |
-| `parsed_system.py` | Defines `ParsedSystem`, where cubie keeps every parameter symbolic until specialisation. Cubie exposes `declared_parameters`, `definition_hash`, `specialise(swept, values)` and `assemble(parameters)` on it, and rejects state, observable, parameter or driver names under the reserved codegen prefix. |
+| `parse_primitives.py` | Leaf module below `normalise`, `assemble` and `function_parser`, where cubie defines `ParsedEquations` (frozen attrs container partitioning equations into state derivatives, observables and auxiliaries, plus `mass_matrix` and `driver_derivatives`), `EquationWarning`, `PARSE_TRANSFORMS`, `KNOWN_FUNCTIONS`, `TIME_SYMBOL`, and shared lexing and user-function helpers. |
+| `parsed_system.py` | Where cubie defines `ParsedSystem`, keeping every parameter symbolic until specialisation. Cubie exposes `declared_parameters`, `definition_hash`, `specialise(swept, values)` and `assemble(parameters)` on it, and rejects state, observable, parameter or driver names under the reserved codegen prefix. |
 | `normalise.py` | Single symbolic front end and the SymPy-to-IR boundary. In `normalise_input`, cubie parses string, SymPy or pre-converted IR equations into `(lhs, rhs)` engine-IR pairs with `DerivativeRegistry` symbols (`NormalisedSystem`), reserving every name in the input so derivative symbols (`x_t`, `x_tt`, ...) cannot collide with user symbols. |
 | `assemble.py` | Assembly backend on engine-IR pairs. In `assemble_simplified`, cubie runs `structural_simplify`, inlines observable definitions used by the dynamics with `fixpoint_sub`, builds the `SystemLayout` (sorted states, observables and drivers plus driver-derivative slots) and mass matrix, and returns a `SpecialisedSystem`. |
-| `cellml.py` | Defines `load_cellml_model`. Cubie sanitises CellML symbols, rewrites removable GHK singularities when enabled, converts equations to IR, classifies states, parameters and observables, and calls `parse_system`. |
-| `cellml_cache.py` | Defines `CellMLCache`, where cubie maintains an on-disk LRU cache of `ParsedSystem` objects keyed by file-content SHA-256, loader arguments and GUI-edited values. |
-| `jvp_equations.py` | Defines `JVPEquations` (mutable attrs) for ordered engine-IR JVP and auxiliary assignments (with JVP outputs as `Arr("jvp", i)`). Cubie computes dependency graphs, device-weighted op costs (`engine.count_device_ops`), JVP usage, `v`-dependence and slot limits, caches a `CacheSelection`, and exposes consumer views (`jacobian_entry`, `cached_slot_order`, `cached_partition`, `cached_runtime_assignments`, `prepare_fill_assignments`). |
-| `auxiliary_caching.py` | Defines `CacheSelection` (frozen attrs) and `plan_auxiliary_cache`, where cubie solves a min-cut maximum-weight closure problem over the JVP graph to choose which `v`-independent leaves to cache in `cached_aux` slots during `prepare_jac`. |
-| `function_inspector.py` | AST analyser for callable ODEs. Defines `inspect_ode_function`, `FunctionInspection`, `_OdeAstVisitor` and `AstToSympyConverter`, where cubie handles container accesses, scalar `args=` parameters, `if`/`elif`/`else` synthesis to `IfExp`, constant `for`-loop unrolling, and user-function resolution. |
-| `function_parser.py` | Defines `parse_function_input` and `infer_function_states`. Cubie translates a `FunctionInspection` into `(equation_map, funcs, new_params)` from declared state, parameter, driver and observable names, and infers state names when `states` is omitted. |
+| `cellml.py` | Where cubie defines `load_cellml_model`. Cubie sanitises CellML symbols, rewrites removable GHK singularities when enabled, converts equations to IR, classifies states, parameters and observables, and calls `parse_system`. |
+| `cellml_cache.py` | Where cubie defines `CellMLCache`, maintaining an on-disk LRU cache of `ParsedSystem` objects keyed by file-content SHA-256, loader arguments and GUI-edited values. |
+| `jvp_equations.py` | Where cubie defines `JVPEquations` (mutable attrs) for ordered engine-IR JVP and auxiliary assignments (with JVP outputs as `Arr("jvp", i)`). Cubie computes dependency graphs, device-weighted op costs (`engine.count_device_ops`), JVP usage, `v`-dependence and slot limits, caches a `CacheSelection`, and exposes consumer views (`jacobian_entry`, `cached_slot_order`, `cached_partition`, `cached_runtime_assignments`, `prepare_fill_assignments`). |
+| `auxiliary_caching.py` | Where cubie defines `CacheSelection` (frozen attrs) and `plan_auxiliary_cache`, solving a min-cut maximum-weight closure problem over the JVP graph to choose which `v`-independent leaves to cache in `cached_aux` slots during `prepare_jac`. |
+| `function_inspector.py` | AST analyser for callable ODEs, where cubie defines `inspect_ode_function`, `FunctionInspection`, `_OdeAstVisitor` and `AstToSympyConverter`, handling container accesses, scalar `args=` parameters, `if`/`elif`/`else` synthesis to `IfExp`, constant `for`-loop unrolling, and user-function resolution. |
+| `function_parser.py` | Where cubie defines `parse_function_input` and `infer_function_states`. Cubie translates a `FunctionInspection` into `(equation_map, funcs, new_params)` from declared state, parameter, driver and observable names, and infers state names when `states` is omitted. |
 
 ## parse_system and assemble
 In `parse_system`, cubie returns a `ParsedSystem` with every parameter left as a symbol
@@ -160,22 +160,29 @@ work evaluated in both `prepare_jac` and the runtime body in `duplicate_cost`.
 
 ## Dependencies
 ### Internal
-- `cubie.CUDAFactory` (`CUDADispatcherCache`); `cubie.odesystems.layout`
-  (`SystemLayout`); `cubie.odesystems.ODEData` (`SystemSizes`);
-  `cubie.odesystems.variables` (`Parameter`, `ParameterSet`, `ValuedSet`, `Variable`,
-  `VariableSet`); `cubie.odesystems.symbolic.sym_utils` (`RESERVED_CODEGEN_PREFIX`,
-  `hash_system_definition`); `cubie.odesystems.symbolic.engine` (`expr`, `from_sympy`,
-  `adapter.buffer_maps`); `cubie.odesystems.symbolic.structural` (`simplify`,
-  `reassemble`, `symbolics`, `system_structure`);
-  `cubie.odesystems.symbolic.symbolicODE` (`SymbolicODE`, lazy in `cellml.py`);
-  `cubie.odesystems.symbolic.codegen.jacobian` (where cubie builds `JVPEquations`;
-  imported by callers, not here); `cubie.vendored.cellmlmanip` (vendored);
-  `cubie.cache_root` (`get_cache_root`); `cubie._utils` (`is_devfunc`,
-  `devfunc_returns_nonfloat`, `mass_equal`, `mass_matrix_converter`, `PrecisionDType`);
-  `cubie.time_logger.default_timelogger`; `cubie.gui.parameters_editor` (lazy).
+- `cubie.CUDAFactory` (`CUDADispatcherCache`)
+- `cubie.odesystems.layout` (`SystemLayout`)
+- `cubie.odesystems.ODEData` (`SystemSizes`)
+- `cubie.odesystems.variables` (`Parameter`, `ParameterSet`, `ValuedSet`, `Variable`,
+  `VariableSet`)
+- `cubie.odesystems.symbolic.sym_utils` (`RESERVED_CODEGEN_PREFIX`,
+  `hash_system_definition`)
+- `cubie.odesystems.symbolic.engine` (`expr`, `from_sympy`, `adapter.buffer_maps`)
+- `cubie.odesystems.symbolic.structural` (`simplify`, `reassemble`, `symbolics`,
+  `system_structure`)
+- `cubie.odesystems.symbolic.symbolicODE` (`SymbolicODE`, lazy in `cellml.py`)
+- `cubie.odesystems.symbolic.codegen.jacobian` (where cubie builds `JVPEquations`,
+  imported by callers rather than here)
+- `cubie.vendored.cellmlmanip` (vendored)
+- `cubie.cache_root` (`get_cache_root`)
+- `cubie._utils` (`is_devfunc`, `devfunc_returns_nonfloat`, `mass_equal`,
+  `mass_matrix_converter`, `PrecisionDType`)
+- `cubie.time_logger.default_timelogger`
+- `cubie.gui.parameters_editor` (lazy)
 ### External
-- `sympy` (symbols, parsing, `Function`, `Piecewise`); `attrs` (`ParsedEquations`,
-  `ParsedSystem`, `SpecialisedSystem`, `JVPEquations`, `CacheSelection`); `numpy`
-  (precision dtype in the CellML loader). Stdlib `ast`, `copy`, `inspect`, `textwrap`,
-  `pickle`, `json`, `hashlib`, `logging`, `pathlib`, `re`, `time`, `warnings`,
-  `collections`.
+- `sympy` (symbols, parsing, `Function`, `Piecewise`)
+- `attrs` (`ParsedEquations`, `ParsedSystem`, `SpecialisedSystem`, `JVPEquations`,
+  `CacheSelection`)
+- `numpy` (precision dtype in the CellML loader)
+- Stdlib `ast`, `copy`, `inspect`, `textwrap`, `pickle`, `json`, `hashlib`, `logging`,
+  `pathlib`, `re`, `time`, `warnings`, `collections`.
