@@ -1548,9 +1548,11 @@ def diff(
     Raises
     ------
     DifferentiationError
-        If ``node`` contains a boolean expression or a known math
-        function with no analytic derivative rule (such as ``gamma`` or
-        ``loggamma``).
+        If cubie attempts to differentiate a boolean expression
+        (``Rel`` or ``BoolOp``), or a known math function with no
+        analytic derivative rule (such as ``gamma`` or ``loggamma``).
+        Cubie keeps ``Piecewise`` conditions intact and differentiates
+        only their branch values.
     """
     if memo is None:
         memo = {}
