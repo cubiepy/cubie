@@ -22,6 +22,7 @@ from typing import Any, Callable, Dict
 
 from numba_cuda_mlir import ast_transforms as _ast_transforms
 from numba_cuda_mlir import descriptor as _descriptor
+from numba_cuda_mlir import lowering_utilities
 from numba_cuda_mlir import mlir_compiler as _mlir_compiler
 from numba_cuda_mlir import mlir_lowering as _ml
 from numba_cuda_mlir import models as _models
@@ -30,6 +31,7 @@ from numba_cuda_mlir.ast_transforms import consteval as _ast_consteval
 from numba_cuda_mlir.extending import register_typed_planner
 from numba_cuda_mlir.lowering import builtins as _lbuiltins
 from numba_cuda_mlir.lowering import math as _lmath
+from numba_cuda_mlir.lowering import numpy as _lnumpy
 from numba_cuda_mlir.numba_cuda import types
 from numba_cuda_mlir.numba_cuda import utils as _nb_utils
 from numba_cuda_mlir.numba_cuda.core import (
@@ -2103,6 +2105,274 @@ def apply_float_rounding_parity_lowering() -> None:
 
 
 apply_float_rounding_parity_lowering()
+
+
+# ------------------------------------------------------------------ #
+# python-slices-in-tuple-indices                                     #
+# ------------------------------------------------------------------ #
+
+
+# numba-cuda-mlir resolves a slice inside a tuple index without Python's
+# clamping and negative-bound semantics. cubie resolves it as Python does.
+
+
+def _resolve_slice(builder, slc, mr, dim_index=0):
+    """Return the start, length and step of ``slc`` along dimension
+    ``dim_index`` of ``mr``, resolved with Python slice semantics."""
+    np_ = _lnumpy
+    start, stop, step = slc.start, slc.stop, slc.step
+    c_step = 1 if step is None else np_.try_extract_constant(step)
+    if c_step == 0:
+        raise ValueError("slice step cannot be zero")
+    step = np_.index_of(1) if step is None else step
+    extent = mr.type.shape[dim_index]
+    dynamic = np_.ir.ShapedType.get_dynamic_size()
+    ext = (
+        np_.index_of(extent)
+        if extent != dynamic
+        else np_.memref.dim(mr, np_.index_of(dim_index))
+    )
+    zero = np_.index_of(0)
+    one = np_.index_of(1)
+    neg1 = np_.index_of(-1)
+
+    if c_step is None:
+        is_zero = np_.arith.cmpi(np_.arith.CmpIPredicate.eq, step, zero)
+        error_memref = builder._get_or_create_error_global()
+        if error_memref is not None:
+            with np_.scf.if_ctx_manager(is_zero):
+                np_.set_error_code_if_zero(
+                    error_memref, np_.KERNEL_ERROR_CODES[ValueError]
+                )
+                np_.scf.yield_([])
+        # The flagged zero step still reaches the length division;
+        # substitute one.
+        step = np_.arith.select(is_zero, one, step)
+
+    is_negative_step = np_.arith.cmpi(np_.arith.CmpIPredicate.slt, step, zero)
+    extent_minus_one = np_.arith.subi(ext, one)
+    lower = np_.arith.select(is_negative_step, neg1, zero)
+    upper = np_.arith.select(is_negative_step, extent_minus_one, ext)
+
+    def fix_bound(bound, default):
+        if bound is None:
+            return default
+        is_negative = np_.arith.cmpi(np_.arith.CmpIPredicate.slt, bound, zero)
+        wrapped = np_.arith.select(
+            is_negative, np_.arith.addi(bound, ext), bound
+        )
+        return np_.arith.minsi(np_.arith.maxsi(wrapped, lower), upper)
+
+    resolved_start = fix_bound(
+        start, np_.arith.select(is_negative_step, extent_minus_one, zero)
+    )
+    resolved_stop = fix_bound(
+        stop, np_.arith.select(is_negative_step, neg1, ext)
+    )
+
+    delta = np_.arith.subi(resolved_stop, resolved_start)
+    dividend = np_.arith.select(
+        is_negative_step,
+        np_.arith.addi(delta, one),
+        np_.arith.subi(delta, one),
+    )
+    nominal_length = np_.arith.addi(one, np_.arith.divsi(dividend, step))
+    is_empty = np_.arith.select(
+        is_negative_step,
+        np_.arith.cmpi(np_.arith.CmpIPredicate.sge, delta, zero),
+        np_.arith.cmpi(np_.arith.CmpIPredicate.sle, delta, zero),
+    )
+    length = np_.arith.select(is_empty, zero, nominal_length)
+    return resolved_start, length, step
+
+
+def _strided_view(array, offsets, sizes, strides, dims_to_drop=None):
+    """Return a strided view of ``array`` without the dimensions that
+    ``dims_to_drop`` marks."""
+    np_ = _lnumpy
+    rank = array.type.rank
+    metadata = np_.memref_dialect.extract_strided_metadata(array)
+    source_strides = list(metadata[2 + rank : 2 + 2 * rank])
+    result_offset = metadata[1]
+    result_strides = []
+    result_sizes = []
+    if dims_to_drop is None:
+        dims_to_drop = [False] * rank
+
+    for offset, size, stride, source_stride, drop in zip(
+        offsets, sizes, strides, source_strides, dims_to_drop
+    ):
+        result_offset = np_.arith.addi(
+            result_offset,
+            np_.arith.muli(np_.index_of(offset), np_.index_of(source_stride)),
+        )
+        if not drop:
+            result_sizes.append(np_.index_of(size))
+            result_strides.append(
+                np_.arith.muli(
+                    np_.index_of(source_stride), np_.index_of(stride)
+                )
+            )
+
+    dynamic_size = np_.ir.ShapedType.get_dynamic_size()
+    dynamic_stride = np_.ir.ShapedType.get_dynamic_stride_or_offset()
+    result_type = np_.ir.MemRefType.get(
+        [dynamic_size] * len(result_sizes),
+        array.type.element_type,
+        layout=np_.ir.StridedLayoutAttr.get(
+            dynamic_stride, [dynamic_stride] * len(result_sizes)
+        ),
+        memory_space=array.type.memory_space,
+    )
+    return np_.memref_dialect.reinterpret_cast(
+        result_type,
+        array,
+        offsets=[result_offset],
+        sizes=result_sizes,
+        strides=result_strides,
+        static_offsets=[dynamic_stride],
+        static_sizes=[dynamic_size] * len(result_sizes),
+        static_strides=[dynamic_stride] * len(result_sizes),
+    )
+
+
+def lower_array_tuple_getitem(builder, target, args, kwargs):
+    np_ = _lnumpy
+    if len(args) != 2:
+        raise np_.InternalCompilerError(
+            f"Tuple getitem takes exactly two arguments, got {len(args)}"
+        )
+
+    # Check if this is a nested array (embedded in a record)
+    from numba_cuda_mlir.types import NestedArray
+
+    array_numba_type = builder.get_numba_type(args[0].name)
+    if isinstance(array_numba_type, NestedArray):
+        from numba_cuda_mlir.lowering.record import (
+            lower_nested_array_getitem_tuple,
+        )
+
+        return lower_nested_array_getitem_tuple(builder, target, args, kwargs)
+
+    array = builder.load_var(args[0])
+    tuple_indices = builder.load_var(args[1])
+
+    array_type = array.type
+    if (
+        not isinstance(
+            array_type, (np_.ir.MemRefType, np_.ir.RankedTensorType)
+        )
+        or not array_type.has_rank
+    ):
+        raise np_.InternalCompilerError(
+            "Array must be a statically-ranked memref or tensor, "
+            f"got {array_type}"
+        )
+
+    if not isinstance(tuple_indices, tuple):
+        raise np_.InternalCompilerError(
+            f"Tuple indices must be a tuple, got {type(tuple_indices)}"
+        )
+
+    target_type = builder.get_numba_type(target.name)
+    source_rank = array_type.rank
+    n_indexed = len(tuple_indices)
+    n_trailing = source_rank - n_indexed
+
+    dims = [np_.memref.dim(array, np_.index_of(i)) for i in range(source_rank)]
+
+    tuple_numba_type = builder.get_numba_type(args[1].name)
+    offsets, sizes, strides, is_scalar = [], [], [], []
+    for dim, index in enumerate(tuple_indices):
+        if isinstance(index, slice) and index == slice(None, None, -1):
+            offsets.append(np_.arith.subi(dims[dim], np_.index_of(1)))
+            sizes.append(dims[dim])
+            strides.append(np_.index_of(-1))
+            is_scalar.append(False)
+            continue
+        match index:
+            case np_.Slice() as slc:
+                if not isinstance(target_type, types.Array):
+                    raise TypeError(
+                        f"Target type {target_type} is not an array, but "
+                        "a slice was used to index it"
+                    )
+                s_start, s_length, s_step = _resolve_slice(
+                    builder, slc, array, dim
+                )
+                offsets.append(s_start)
+                sizes.append(s_length)
+                strides.append(s_step)
+                is_scalar.append(False)
+            case int() | np_.ir.Value() as value:
+                index_type = tuple_numba_type.types[dim]
+                offsets.append(
+                    np_._normalize_negative_index(
+                        array, value, dim, index_type
+                    )
+                )
+                sizes.append(1)
+                strides.append(1)
+                is_scalar.append(True)
+            case _:
+                raise np_.InternalCompilerError(
+                    f"Tuple indices must be a slice or int, got {type(index)}"
+                )
+
+    # Extend with full-extent entries for unindexed trailing dimensions
+    trailing_dims = [
+        np_.memref.dim(array, np_.index_of(n_indexed + i))
+        for i in range(n_trailing)
+    ]
+    full_offsets = list(offsets) + [np_.index_of(0)] * n_trailing
+    full_sizes = list(sizes) + trailing_dims
+    full_strides = list(strides) + [np_.index_of(1)] * n_trailing
+    full_is_scalar = list(is_scalar) + [False] * n_trailing
+
+    match target_type:
+        case types.Array():
+            n_kept = sum(1 for sc in full_is_scalar if not sc)
+            if n_kept != target_type.ndim:
+                raise np_.InternalCompilerError(
+                    f"Result rank {n_kept} does not match target type ndim "
+                    f"{target_type.ndim}"
+                )
+            value = _strided_view(
+                array, full_offsets, full_sizes, full_strides, full_is_scalar
+            )
+            builder.store_var(target, value)
+        case (
+            types.Number()
+            | types.Boolean()
+            | types.NPDatetime()
+            | types.NPTimedelta()
+        ):
+            value = lowering_utilities.array_element_value_load(
+                array_numba_type,
+                array,
+                full_offsets,
+                dynamic_shared_memory=builder._is_dynamic_shared_memory(array),
+            )
+            builder.store_var(target, value)
+        case _:
+            raise np_.InternalCompilerError(
+                f"Target type {target_type} is not an array or number, but "
+                "a tuple was used to index it"
+            )
+
+
+def apply_python_slices_in_tuple_indices() -> None:
+    """Resolve slices inside tuple indices with Python semantics."""
+    np_lower = _lnumpy.registry.lower
+    np_lower(operator.getitem, types.Array, types.UniTuple)(
+        lower_array_tuple_getitem
+    )
+    np_lower(operator.getitem, types.Array, types.Tuple)(
+        lower_array_tuple_getitem
+    )
+
+
+apply_python_slices_in_tuple_indices()
 
 
 # ------------------------------------------------------------------ #
