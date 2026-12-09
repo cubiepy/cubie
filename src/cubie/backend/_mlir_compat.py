@@ -1205,16 +1205,16 @@ def _inline_worker_init(
 
 # perf-inline-callee-ir-cache and inlined-callee-ast-transforms-pr merged.
 def _merged_fresh_callee_ir(self, function, enable_ssa=False, arg_typs=None):
-    """Return callee IR that is safe for ``inline_ir`` to mutate.
+    """Return callee IR that ``inline_ir`` may mutate.
 
-    The canonical IR produced by the untyped pipeline for a given
-    function, flags configuration and argument types is cached for the
-    current compiler pipeline, and each call site receives a structural
-    clone of it.
+    Cache the canonical IR of each function, flags configuration and
+    argument types on the current compiler pipeline, and return a
+    structural clone of it for each call site.
     """
-    # enable_ssa gets modified internally, set here so hit/miss keys match
+    # Pin enable_ssa before building the key, because run_untyped_passes
+    # rewrites it.
     self.flags.enable_ssa = enable_ssa
-    # InlineWorker permits a None pipeline
+    # Store the cache on the worker when it has no pipeline.
     holder = self.pipeline if self.pipeline is not None else self
     cache = getattr(holder, _nb_icc._PIPELINE_CALLEE_IR_CACHE_ATTR, None)
     if cache is None:
@@ -1237,9 +1237,9 @@ def _inline_worker_inline_function(
 ):
     """Inline ``function`` into ``caller_ir`` at statement ``i`` of ``block``.
 
-    We run the function's untyped passes with ``arg_typs`` as its argument
+    Run the function's untyped passes with ``arg_typs`` as its argument
     types, or reuse their cached result. If this worker has a typemap and
-    calltypes, we also update them for the inlined function.
+    calltypes, update them for the inlined function.
     """
     callee_ir = self._fresh_callee_ir(function, arg_typs=arg_typs)
     freevars = function.__code__.co_freevars
