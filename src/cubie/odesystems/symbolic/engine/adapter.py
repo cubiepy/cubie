@@ -1,4 +1,4 @@
-"""Build the IR data used by source generators."""
+"""Build the IR data that cubie uses in source generators."""
 
 from types import MappingProxyType
 from typing import Dict, List, Mapping, Tuple
@@ -23,17 +23,18 @@ DXDT_BUFFER = "out"
 
 @attrs.frozen(eq=False)
 class BufferMaps:
-    """Hold the buffer position and array element of each variable.
+    """Read-only buffer positions and array elements for a system.
 
     Parameters
     ----------
     state_order, dxdt_order, driver_order
-        Position of each state, derivative and driver symbol in its
-        buffer.
+        Mapping from each state, derivative or driver symbol to its
+        position in the corresponding device buffer.
     observable_symbols
-        Observable symbols, in buffer order.
+        Observable symbols in buffer order.
     arrayrefs
-        The array element of each variable, by name.
+        Mapping from each scalar variable name to its
+        :class:`~cubie.odesystems.symbolic.engine.Arr` element.
     """
 
     state_order: Mapping[ir.Sym, int]
@@ -44,24 +45,24 @@ class BufferMaps:
 
 
 def _order(names: Tuple[str, ...]) -> Mapping[ir.Sym, int]:
-    """Map each name's IR symbol to its position."""
+    """Return a read-only map from each IR symbol to its index."""
     return MappingProxyType(
         {ir.sym(name): index for index, name in enumerate(names)}
     )
 
 
 def buffer_maps(layout: SystemLayout) -> BufferMaps:
-    """Return the positions and array elements of ``layout``.
+    """Return the buffer positions and array elements of ``layout``.
 
     Parameters
     ----------
     layout
-        The buffer layout.
+        Buffer layout for a specialised system.
 
     Returns
     -------
     BufferMaps
-        The read-only maps.
+        Read-only position and array-element maps for ``layout``.
     """
     refs = {}
     for buffer, names in (
@@ -86,33 +87,39 @@ def buffer_maps(layout: SystemLayout) -> BufferMaps:
 
 @attrs.frozen(eq=False)
 class SystemIR:
-    """IR view of a parsed system.
+    """IR representation of a parsed system for source generation.
 
     Parameters
     ----------
     equations
-        All equations in evaluation order as IR pairs.
+        All system equations in evaluation order as ``(lhs, rhs)`` IR
+        pairs.
     state_symbols
-        State symbols ordered by state index.
+        State symbols ordered by state buffer index.
     dxdt_symbols
-        Derivative-output symbols ordered by output index.
+        Derivative-output symbols ordered by output buffer index.
     observable_symbols
-        Observable symbols ordered by observable index.
+        Observable symbols ordered by observable buffer index.
     driver_symbols
-        Drivers-buffer symbols in order: drivers, then their
-        derivatives.
+        Driver-buffer symbols, with drivers first and driver
+        derivatives after them.
     state_index, dxdt_index, driver_index
         Symbol-to-position lookups for the ordered collections.
     arrayrefs
-        Printer symbol map: scalar name to :class:`~.expr.Arr`.
+        Mapping from each scalar variable name to its
+        :class:`~cubie.odesystems.symbolic.engine.Arr` element for
+        printing.
     function_aliases
-        Renamed user-function name to printable original name.
+        Mapping from each renamed user-function name to its printable
+        original name.
     nonfloat_functions
-        IR call names printed without a precision cast.
+        User-function call names that cubie prints without a precision
+        cast.
     derivative_names
-        User-function name to derivative placeholder print name.
+        Mapping from each user-function name to its derivative
+        placeholder print name.
     time_symbol
-        The IR time symbol (``t``).
+        IR symbol for the integration time variable (``t``).
     """
 
     equations: Tuple[Tuple[ir.Expr, ir.Expr], ...]
@@ -147,25 +154,26 @@ class SystemIR:
 
 
 def system_ir(equations, layout: SystemLayout) -> SystemIR:
-    """Return the current IR view of a parsed system.
+    """Return the IR representation of a parsed system.
 
     Parameters
     ----------
     equations
-        ``ParsedEquations`` from the parser.
+        ``ParsedEquations`` container produced by the parser.
     layout
-        The buffer layout of the same system.
+        Buffer layout of the same system.
 
     Returns
     -------
     SystemIR
-        Converted equations and symbol tables.
+        Equations, ordered symbol tables, array-reference maps and
+        function metadata for source generation.
     """
     memo: Dict = {}
     eq_list = equations.to_equation_list()
     if eq_list and isinstance(eq_list[0][0], ir.Expr):
-        # Parser output is already IR; the pairs pass through and
-        # derivative placeholder names ride on the container.
+        # Parser output is already IR, so pass the pairs through and
+        # read derivative placeholder names from the container.
         eq_pairs = tuple(eq_list)
         derivative_names = dict(
             getattr(equations, "derivative_names", None) or {}

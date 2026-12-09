@@ -13,6 +13,7 @@ Symbolic systems
 
    symbolic/specialiser
    symbolic/structural
+   symbolic/engine
    symbolic/odefile
    symbolic/helper_registry
    symbolic/sym_utils
@@ -52,8 +53,8 @@ System construction and specialisation
        its state and result containers, and structural consistency
        exceptions.
 
-Source caching and utilities
-----------------------------
+Expression engine, caching and utilities
+----------------------------------------
 
 .. list-table::
    :header-rows: 1
@@ -61,6 +62,9 @@ Source caching and utilities
 
    * - Page
      - Description
+   * - :doc:`Expression engine <symbolic/engine>`
+     - Interned expression IR, SymPy conversion, assignment ordering
+       and CSE passes, system-IR adapters and the CUDA printer.
    * - :doc:`ODEFile <symbolic/odefile>`
      - Disk-backed cache for generated CUDA factory source modules and
        their standard import header.
@@ -91,7 +95,8 @@ subpackages (see :doc:`/developer_guide/codegen`):
   SymPy expressions and CellML models into a ``ParsedSystem``.
 - :doc:`structural <symbolic/structural>`: where cubie runs structural
   simplification, index reduction and tearing for DAE systems.
-- ``engine``: where cubie stores expressions as an interned DAG IR and
-  runs differentiation, substitution, CSE and CUDA printing.
+- :doc:`engine <symbolic/engine>`: where cubie stores expressions as an
+  interned DAG IR and runs differentiation, substitution, CSE and CUDA
+  printing.
 - ``codegen``: where cubie emits CUDA factory source for ``dxdt``,
   ``observables`` and implicit solver helpers.
