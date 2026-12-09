@@ -441,8 +441,8 @@ def _norm_number(value: NumberLike) -> NumberLike:
     """Normalise a numeric payload to a builtin numeric type.
 
     Cubie coerces numeric subclasses (such as ``numpy.float64``) to
-    builtin ``int``, ``Fraction`` or ``float`` so ``repr`` in the
-    printer emits plain literals.
+    builtin ``int``, ``Fraction`` or ``float`` so cubie emits plain
+    literals from ``repr`` in the printer.
     """
     if isinstance(value, bool):
         raise TypeError("bool is not a numeric literal")
@@ -762,7 +762,7 @@ def _fold_numeric_pow(
 
 
 def _sign_value(value: NumberLike) -> NumberLike:
-    """Evaluate ``sign`` exactly as the printed selection does."""
+    """Evaluate ``sign`` by the same rules as the printed selection."""
     if value == 0:
         return 0
     return math.copysign(1.0, value)

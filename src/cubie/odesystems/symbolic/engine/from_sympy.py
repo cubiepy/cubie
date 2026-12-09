@@ -281,9 +281,9 @@ def to_sympy(node: ir.Expr) -> sp.Basic:
     Use this helper mainly for verification tests that compare engine
     results against SymPy ground-truth expressions. Cubie turns each
     :class:`~cubie.odesystems.symbolic.engine.Arr` node into a
-    bracket-named symbol (such as ``out[0]``), which
-    :func:`~cubie.odesystems.symbolic.engine.from_sympy` maps back to
-    an :class:`~cubie.odesystems.symbolic.engine.Arr`.
+    bracket-named symbol (such as ``out[0]``), which cubie maps back to
+    an :class:`~cubie.odesystems.symbolic.engine.Arr` in
+    :func:`~cubie.odesystems.symbolic.engine.from_sympy`.
 
     Parameters
     ----------
@@ -354,11 +354,10 @@ def derivative_name_map(
 
     During parsing, cubie wraps user device functions (and user
     functions with derivative helpers) in dynamic ``sp.Function``
-    subclasses whose ``fdiff`` returns a placeholder call. Here cubie
+    subclasses where ``fdiff`` returns a placeholder call. Here cubie
     inspects each applied user function once and records that
-    placeholder's name so
-    :func:`~cubie.odesystems.symbolic.engine.diff` reproduces the same
-    call name.
+    placeholder's name so cubie reproduces the same call name in
+    :func:`~cubie.odesystems.symbolic.engine.diff`.
 
     Parameters
     ----------

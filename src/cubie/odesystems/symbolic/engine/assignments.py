@@ -69,7 +69,7 @@ def _kahn_order(
     Raises
     ------
     ValueError
-        If a dependency cycle prevents ordering.
+        If a dependency cycle is present.
     """
     incoming = {lhs: len(dep_map[lhs]) for lhs, _ in pairs}
     ready = [lhs for lhs, _ in pairs if incoming[lhs] == 0]
@@ -274,9 +274,9 @@ def topological_sort(
         :class:`~cubie.odesystems.symbolic.engine.Arr` nodes.
     operation_ordering
         Dependency ordering policy: ``"liveness_auto"``, ``"kahn"``,
-        ``"greedy"`` or ``"dfs"``. Defaults to the
-        ``CUBIE_OPERATION_ORDERING`` environment variable (or
-        ``"liveness_auto"`` when unset).
+        ``"greedy"`` or ``"dfs"``. Cubie defaults to the
+        ``CUBIE_OPERATION_ORDERING`` environment variable, or
+        ``"liveness_auto"`` when unset.
 
     Returns
     -------
@@ -288,7 +288,7 @@ def topological_sort(
     ------
     ValueError
         If ``operation_ordering`` is invalid, a target appears more
-        than once, or a dependency cycle prevents ordering.
+        than once, or a dependency cycle is present.
     """
     if operation_ordering not in _OPERATION_ORDERINGS:
         raise ValueError(
@@ -355,7 +355,7 @@ def prune_unused(
     output_name: Optional[str] = None,
     output_symbols: Optional[Iterable[Expr]] = None,
 ) -> List[Assignment]:
-    """Drop assignments that do not feed the requested outputs.
+    """Drop assignments unused by the requested outputs.
 
     Parameters
     ----------
@@ -659,11 +659,10 @@ def _find_partial_subsets(
 ) -> Dict[Expr, Tuple[Expr, Tuple[Expr, ...]]]:
     """Match shared argument subsets across n-ary Add and Mul nodes.
 
-    N-ary flattening can hide nested sharing: ``2*e*a`` interns as
-    ``Mul(2, e, a)``, which has no ``Mul(e, a)`` child. Here cubie
-    finds non-numeric argument subsets of size two or more that appear
-    in at least two nodes and assigns each node its largest shared
-    subset.
+    When cubie flattens n-ary operators, it interns ``2*e*a`` as
+    ``Mul(2, e, a)`` with no ``Mul(e, a)`` child. Here cubie finds
+    non-numeric argument subsets of size two or more that appear in at
+    least two nodes and assigns each node its largest shared subset.
 
     Parameters
     ----------
@@ -769,7 +768,7 @@ def cse_and_stack(
     assignments
         ``(lhs, rhs)`` IR pairs defining the computation.
     symbol
-        Prefix for generated locals. Defaults to ``"_cse"``. Cubie
+        Prefix for generated locals (default ``"_cse"``). Cubie
         continues numbering after any existing ``<symbol><n>`` names
         already present in ``assignments``.
     operation_ordering

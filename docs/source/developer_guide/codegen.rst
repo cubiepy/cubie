@@ -78,13 +78,13 @@ Expression engine and printer
 
 In ``src/cubie/odesystems/symbolic/engine/`` (see
 :doc:`/API_reference/odesystems/symbolic/engine`), cubie represents
-every symbolic expression as an interned DAG node so that identical
-subexpressions resolve to one object. That lets cubie run substitution,
+every symbolic expression as an interned DAG node, storing identical
+subexpressions as one object so it can run substitution,
 differentiation, common-subexpression elimination, dependency ordering
 and dead-assignment pruning in single passes over the graph.
 
 When cubie renders IR assignments as Numba-CUDA source with
-:func:`~cubie.odesystems.symbolic.engine.print_cuda_multiple`, cubie:
+:func:`~cubie.odesystems.symbolic.engine.print_cuda_multiple`, it:
 
 - Maps function calls to their ``math.*`` or builtin equivalents (with
   ``sign`` lowered to ``cuda.selp`` and ``math.copysign``, and ``Mod``
@@ -100,7 +100,7 @@ When cubie renders IR assignments as Numba-CUDA source with
 Before printing, cubie extracts shared subexpressions and orders the
 assignments with
 :func:`~cubie.odesystems.symbolic.engine.cse_and_stack`, then prunes
-assignments that do not feed requested outputs with
+assignments unused by the requested outputs with
 :func:`~cubie.odesystems.symbolic.engine.prune_unused`.
 
 Solver Helpers
