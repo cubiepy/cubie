@@ -312,8 +312,8 @@ instance. Defaults to <code class="docutils literal notranslate"><span class="pr
 <li><p><strong>lineinfo</strong> – Compile all kernels and device functions with source-line
 correlation data for profilers such as Nsight Compute. When
 <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie reads the <code class="docutils literal notranslate"><span class="pre">CUBIE_LINEINFO</span></code> environment
-variable (default off). Changing it later via <a class="reference internal" href="#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>
-triggers a rebuild.</p></li>
+variable (default off). When you change it later via
+<a class="reference internal" href="#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>, cubie rebuilds the solver.</p></li>
 <li><p><strong>step_control_settings</strong> – Explicit controller configuration overriding solver defaults.</p></li>
 <li><p><strong>algorithm_settings</strong> – Explicit algorithm configuration overriding solver defaults.</p></li>
 <li><p><strong>system_settings</strong> – Explicit system configuration. You can also pass any key as a
@@ -432,9 +432,10 @@ observables)</p></li>
 <p>Cubie compares a range of integration algorithms and settings
 (preconditioners, solver types, smoothed error and prediction),
 returning a winner and a ranked list based on solve time and
-solver-failure count. Calibration can take up to an hour on
-large systems, saving manual trial and error. Every candidate
-inherits this solver’s tolerances and output configuration.</p>
+solver-failure count. On large systems, cubie can spend up to an
+hour calibrating, saving you manual trial and error. Cubie
+applies this solver’s tolerances and output configuration to
+every candidate.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1220,9 +1221,10 @@ override and restores its default.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>updates_dict</strong> – Mapping of setting names to new values. A dict value updates
-a settings group.</p></li>
-<li><p><strong>silent</strong> – Ignore unknown names instead of raising.</p></li>
+<li><p><strong>updates_dict</strong> – Mapping of setting names to new values, or to nested dicts
+for settings groups.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie ignores unknown setting names instead
+of raising an error.</p></li>
 <li><p><strong>**kwargs</strong> – Further updates.</p></li>
 </ul>
 </dd>
@@ -1245,9 +1247,11 @@ a settings group.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>updates_dict</strong> – Mapping of memory setting names to new values. Passing
-<code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code> selects the automatic limit.</p></li>
-<li><p><strong>silent</strong> – Ignore unknown names instead of raising.</p></li>
+<li><p><strong>updates_dict</strong> – Mapping of memory setting names to new values. When you pass
+<code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code>, cubie chooses the memory limit
+automatically.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie ignores unknown setting names instead
+of raising an error.</p></li>
 <li><p><strong>**kwargs</strong> – Further updates.</p></li>
 </ul>
 </dd>

@@ -436,7 +436,8 @@
 <span class="sd">        names and default values (the first value of each entry) from</span>
 <span class="sd">        it. Cubie rejects arrays because they have no names to declare.</span>
 <span class="sd">    drivers</span>
-<span class="sd">        Sampled drivers whose names declare the system's drivers.</span>
+<span class="sd">        Sampled drivers from whose keys cubie declares the system's</span>
+<span class="sd">        drivers.</span>
 <span class="sd">    precision</span>
 <span class="sd">        Optional precision override for the created system.</span>
 
@@ -578,8 +579,8 @@
 <span class="sd">        constant value changes frequently between batches.</span>
 <span class="sd">    **kwargs</span>
 <span class="sd">        Additional keyword arguments passed to :class:`Solver`. If you</span>
-<span class="sd">        pass a system parameter as a keyword argument, cubie raises</span>
-<span class="sd">        ``KeyError``. Pass system parameters in ``parameters`` instead.</span>
+<span class="sd">        pass a system parameter as a keyword argument instead of in</span>
+<span class="sd">        ``parameters``, cubie raises ``KeyError``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -657,8 +658,8 @@
 <span class="sd">        Compile all kernels and device functions with source-line</span>
 <span class="sd">        correlation data for profilers such as Nsight Compute. When</span>
 <span class="sd">        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment</span>
-<span class="sd">        variable (default off). Changing it later via :meth:`update`</span>
-<span class="sd">        triggers a rebuild.</span>
+<span class="sd">        variable (default off). When you change it later via</span>
+<span class="sd">        :meth:`update`, cubie rebuilds the solver.</span>
 <span class="sd">    step_control_settings</span>
 <span class="sd">        Explicit controller configuration overriding solver defaults.</span>
 <span class="sd">    algorithm_settings</span>
@@ -1240,9 +1241,10 @@
 <span class="sd">        Cubie compares a range of integration algorithms and settings</span>
 <span class="sd">        (preconditioners, solver types, smoothed error and prediction),</span>
 <span class="sd">        returning a winner and a ranked list based on solve time and</span>
-<span class="sd">        solver-failure count. Calibration can take up to an hour on</span>
-<span class="sd">        large systems, saving manual trial and error. Every candidate</span>
-<span class="sd">        inherits this solver's tolerances and output configuration.</span>
+<span class="sd">        solver-failure count. On large systems, cubie can spend up to an</span>
+<span class="sd">        hour calibrating, saving you manual trial and error. Cubie</span>
+<span class="sd">        applies this solver's tolerances and output configuration to</span>
+<span class="sd">        every candidate.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1441,10 +1443,11 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        updates_dict</span>
-<span class="sd">            Mapping of setting names to new values. A dict value updates</span>
-<span class="sd">            a settings group.</span>
+<span class="sd">            Mapping of setting names to new values, or to nested dicts</span>
+<span class="sd">            for settings groups.</span>
 <span class="sd">        silent</span>
-<span class="sd">            Ignore unknown names instead of raising.</span>
+<span class="sd">            When ``True``, cubie ignores unknown setting names instead</span>
+<span class="sd">            of raising an error.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Further updates.</span>
 
@@ -1519,10 +1522,12 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        updates_dict</span>
-<span class="sd">            Mapping of memory setting names to new values. Passing</span>
-<span class="sd">            ``mem_proportion=None`` selects the automatic limit.</span>
+<span class="sd">            Mapping of memory setting names to new values. When you pass</span>
+<span class="sd">            ``mem_proportion=None``, cubie chooses the memory limit</span>
+<span class="sd">            automatically.</span>
 <span class="sd">        silent</span>
-<span class="sd">            Ignore unknown names instead of raising.</span>
+<span class="sd">            When ``True``, cubie ignores unknown setting names instead</span>
+<span class="sd">            of raising an error.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Further updates.</span>
 

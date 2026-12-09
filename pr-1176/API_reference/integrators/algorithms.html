@@ -434,12 +434,12 @@ linear-solver and preconditioner settings apply and cubie ignores
 <code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code> methods, and <code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> otherwise</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> / <code class="docutils literal notranslate"><span class="pre">prefactored</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code> for most <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and
-<code class="docutils literal notranslate"><span class="pre">firk</span></code> methods (for a few methods, cubie uses exact Newton
-instead) and falls back to <code class="docutils literal notranslate"><span class="pre">False</span></code> when you choose a different
-<code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code>. <code class="docutils literal notranslate"><span class="pre">prefactored</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>
-and applies whenever both <code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> and
-<code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code> are active</p></td>
+<td><p>both <code class="docutils literal notranslate"><span class="pre">True</span></code> by default for most <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and <code class="docutils literal notranslate"><span class="pre">firk</span></code> methods
+(for a few methods, cubie uses exact Newton instead). When you
+choose a different <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code>, cubie sets
+<code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> to <code class="docutils literal notranslate"><span class="pre">False</span></code> unless you enable it yourself.
+Cubie uses <code class="docutils literal notranslate"><span class="pre">prefactored</span></code> (default <code class="docutils literal notranslate"><span class="pre">True</span></code>) whenever both
+<code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> and <code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code> are active</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code></p></td>
