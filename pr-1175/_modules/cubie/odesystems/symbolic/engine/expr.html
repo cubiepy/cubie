@@ -1955,9 +1955,11 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    DifferentiationError</span>
-<span class="sd">        If ``node`` contains a boolean expression or a known math</span>
-<span class="sd">        function with no analytic derivative rule (such as ``gamma`` or</span>
-<span class="sd">        ``loggamma``).</span>
+<span class="sd">        If cubie attempts to differentiate a boolean expression</span>
+<span class="sd">        (``Rel`` or ``BoolOp``), or a known math function with no</span>
+<span class="sd">        analytic derivative rule (such as ``gamma`` or ``loggamma``).</span>
+<span class="sd">        Cubie keeps ``Piecewise`` conditions intact and differentiates</span>
+<span class="sd">        only their branch values.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">memo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">memo</span> <span class="o">=</span> <span class="p">{}</span>
