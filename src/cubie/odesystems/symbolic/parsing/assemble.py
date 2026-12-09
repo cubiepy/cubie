@@ -5,7 +5,7 @@ a normalised system and packages the result as a
 :class:`SpecialisedSystem` holding the buffer layout, surviving states
 and observables,
 :class:`~cubie.odesystems.symbolic.parsing.parse_primitives.ParsedEquations`,
-source hash and mass matrix. Equations stay as engine IR pairs
+source hash and mass matrix. Cubie keeps equations as engine IR pairs
 throughout.
 """
 

@@ -143,7 +143,8 @@ def _system_from_equations(
         names and default values (the first value of each entry) from
         it. Cubie rejects arrays because they have no names to declare.
     drivers
-        Sampled drivers whose names declare the system's drivers.
+        Sampled drivers from whose keys cubie declares the system's
+        drivers.
     precision
         Optional precision override for the created system.
 
@@ -283,8 +284,8 @@ def solve_ivp(
         constant value changes frequently between batches.
     **kwargs
         Additional keyword arguments passed to :class:`Solver`. If you
-        pass a system parameter as a keyword argument, cubie raises
-        ``KeyError``. Pass system parameters in ``parameters`` instead.
+        pass a system parameter as a keyword argument instead of in
+        ``parameters``, cubie raises ``KeyError``.
 
     Returns
     -------
@@ -359,8 +360,8 @@ class Solver(DerivedValues):
         Compile all kernels and device functions with source-line
         correlation data for profilers such as Nsight Compute. When
         ``None``, cubie reads the ``CUBIE_LINEINFO`` environment
-        variable (default off). Changing it later via :meth:`update`
-        triggers a rebuild.
+        variable (default off). When you change it later via
+        :meth:`update`, cubie rebuilds the solver.
     step_control_settings
         Explicit controller configuration overriding solver defaults.
     algorithm_settings
@@ -904,9 +905,10 @@ class Solver(DerivedValues):
         Cubie compares a range of integration algorithms and settings
         (preconditioners, solver types, smoothed error and prediction),
         returning a winner and a ranked list based on solve time and
-        solver-failure count. Calibration can take up to an hour on
-        large systems, saving manual trial and error. Every candidate
-        inherits this solver's tolerances and output configuration.
+        solver-failure count. On large systems, cubie can spend up to an
+        hour calibrating, saving you manual trial and error. Cubie
+        applies this solver's tolerances and output configuration to
+        every candidate.
 
         Parameters
         ----------
@@ -1099,10 +1101,11 @@ class Solver(DerivedValues):
         Parameters
         ----------
         updates_dict
-            Mapping of setting names to new values. A dict value updates
-            a settings group.
+            Mapping of setting names to new values, or to nested dicts
+            for settings groups.
         silent
-            Ignore unknown names instead of raising.
+            When ``True``, cubie ignores unknown setting names instead
+            of raising an error.
         **kwargs
             Further updates.
 
@@ -1174,10 +1177,12 @@ class Solver(DerivedValues):
         Parameters
         ----------
         updates_dict
-            Mapping of memory setting names to new values. Passing
-            ``mem_proportion=None`` selects the automatic limit.
+            Mapping of memory setting names to new values. When you pass
+            ``mem_proportion=None``, cubie chooses the memory limit
+            automatically.
         silent
-            Ignore unknown names instead of raising.
+            When ``True``, cubie ignores unknown setting names instead
+            of raising an error.
         **kwargs
             Further updates.
 

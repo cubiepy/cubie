@@ -222,9 +222,9 @@ class _OdeAstVisitor(ast.NodeVisitor):
     def visit_If(self, node: ast.If) -> None:
         """Convert ``if``/``elif``/``else`` blocks to ``ast.IfExp``.
 
-        Cubie intercepts the ``If`` node so ``generic_visit`` does not
-        recurse into both branches and overwrite assignments, then
-        collects assignments from each branch and merges them into
+        Cubie intercepts the ``If`` node so it does not recurse into
+        both branches via ``generic_visit`` and overwrite assignments,
+        then collects assignments from each branch and merges them into
         ``IfExp`` ternary nodes for downstream conversion to
         ``sp.Piecewise``.
         """

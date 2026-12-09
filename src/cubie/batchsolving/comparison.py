@@ -51,7 +51,7 @@ from cubie.time_logger import default_timelogger
 logger = logging.getLogger(__name__)
 
 ROUNDS = 2
-"""Number of timing rounds (second round reverses candidate order)."""
+"""Timing rounds (cubie reverses candidate order in round two)."""
 
 SOLVES_PER_ROUND = 3
 """Timed solves per candidate per round."""

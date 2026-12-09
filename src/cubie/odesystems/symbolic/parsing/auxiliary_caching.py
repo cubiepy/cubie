@@ -4,12 +4,12 @@ In this module, cubie selects ``v``-independent assignments in the JVP
 graph (named auxiliaries, Jacobian entries and ``_cse`` locals) to cache
 once per step in ``prepare_jac`` and read from ``cached_aux`` slots in
 the runtime operator body. Cubie models selection as a min-cut
-maximum-weight closure problem: removing a node from runtime saves its
-device-weighted cost, each cached slot adds ``read_price`` per operator
-evaluation, and cubie leaves a removed node uncached only when every
-consumer is also removed. When a plan exceeds ``cache_slot_limit``,
-cubie re-solves at bisected higher prices and trims any remaining excess
-slots.
+maximum-weight closure problem, saving a node's device-weighted cost
+when removing it from runtime, charging ``read_price`` per operator
+evaluation for each cached slot, and leaving a removed node uncached
+only when every consumer is also removed. When a plan exceeds
+``cache_slot_limit``, cubie re-solves at bisected higher prices and
+trims any remaining excess slots.
 
 Published Classes
 -----------------
