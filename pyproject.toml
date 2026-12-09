@@ -31,7 +31,7 @@ dependencies = [
     # supports numpy 2 and provides the pint.facets.plain API the
     # vendored units.py imports.
     # Pin lxml to a release with wheels for every platform and Python.
-    "lxml==6.2.0",
+    "lxml==6.2.1",
     "networkx",
     "Pint>=0.24",
     "rdflib",
