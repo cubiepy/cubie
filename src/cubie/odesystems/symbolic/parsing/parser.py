@@ -38,8 +38,8 @@ from cubie.odesystems.symbolic.parsing.parsed_system import ParsedSystem
 def _detect_input_type(dxdt: Union[str, Iterable, Callable]) -> str:
     """Detect whether ``dxdt`` is strings, SymPy/IR or a callable.
 
-    Inspect ``dxdt`` and, for an iterable, its first element to classify
-    the input as ``"string"``, ``"sympy"`` or ``"function"``.
+    Cubie inspects ``dxdt`` and, for an iterable, its first element to
+    classify the input as ``"string"``, ``"sympy"`` or ``"function"``.
 
     Parameters
     ----------
@@ -203,13 +203,13 @@ def parse_system(
         Mapping of callable names used in equations to their
         implementations.
     user_function_derivatives
-        Mapping of callable names to derivative helper functions. Pass
-        one callable for the first derivative, or a list of callables
-        for the first, second, ... derivatives.
+        Mapping of callable names to derivative helper functions. You
+        can pass one callable for the first derivative, or a list of
+        callables for the first, second, ... derivatives.
     strict
-        When ``False`` (default), infer undeclared right-hand-side
-        symbols as parameters (with default ``0.0``). When ``True``,
-        require every symbol to be declared.
+        When ``False`` (default), cubie infers undeclared
+        right-hand-side symbols as parameters (with default ``0.0``).
+        When ``True``, cubie requires every symbol to be declared.
     state_units
         Optional unit strings for states (defaults to
         ``"dimensionless"``).
@@ -223,7 +223,7 @@ def parse_system(
         Optional unit strings for drivers (defaults to
         ``"dimensionless"``).
     state_priority
-        Per-unknown state-selection priorities; cubie prefers unknowns
+        Per-unknown state-selection priorities. Cubie prefers unknowns
         with higher priorities as solver states during DAE
         simplification.
     irreducible

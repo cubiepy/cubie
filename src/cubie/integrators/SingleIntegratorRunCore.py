@@ -6,9 +6,9 @@ Published Classes
     Cache container holding the compiled integrator loop function.
 
 :class:`SingleIntegratorRunCore`
-    CUDAFactory that wires the algorithm step, step controller, output
-    functions, DAE initialiser, starting-step estimator, and IVP loop
-    into one compilable unit.
+    CUDAFactory through which cubie wires the algorithm step, step
+    controller, output functions, DAE initialiser, starting-step
+    estimator, and IVP loop into one compilable unit.
 
 See Also
 --------
@@ -85,9 +85,10 @@ class SingleIntegratorRunCore(CUDAFactory):
     Parameters
     ----------
     system
-        ODE or DAE system whose device functions drive the integration.
+        ODE or DAE system supplying the device functions for
+        integration.
     drivers_fn
-        Device function that interpolates time-dependent drivers, or
+        Device function for interpolating time-dependent drivers, or
         ``None`` when the system has no drivers.
     driver_derivative_fn
         Device function giving the drivers' time derivative, or
@@ -155,7 +156,7 @@ class SingleIntegratorRunCore(CUDAFactory):
 
         Notes
         -----
-        This factory rebuilds the algorithm step when ``algorithm``,
+        Cubie rebuilds the algorithm step when ``algorithm``,
         ``tableau``, or the state count changes, and replaces the step
         controller when ``step_controller`` changes.
         """

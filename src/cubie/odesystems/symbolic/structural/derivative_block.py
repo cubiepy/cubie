@@ -28,8 +28,8 @@ def _derivative_rows(
 ) -> List[Tuple[int, Dict[int, ir.Expr], ir.Expr]]:
     """Collect equations linear in derivatives with known coefficients.
 
-    Return ``(equation_index, {derivative: coeff}, remainder)`` for
-    each qualifying equation, sorted so cubie chooses pivots that
+    Cubie returns ``(equation_index, {derivative: coeff}, remainder)``
+    for each qualifying equation, sorted so cubie chooses pivots that
     reference the fewest algebraic variables first.
     """
 

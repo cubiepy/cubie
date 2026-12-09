@@ -1,14 +1,15 @@
 """Auxiliary caching planner for JVP solver helpers.
 
-Select ``v``-independent assignments in the JVP graph (named
-auxiliaries, Jacobian entries and ``_cse`` locals) to cache once per
-step in ``prepare_jac`` and read from ``cached_aux`` slots in the
-runtime operator body. Model selection as a min-cut maximum-weight
-closure problem: removing a node from runtime saves its device-weighted
-cost, each cached slot adds ``read_price`` per operator evaluation, and
-cubie leaves a removed node uncached only when every consumer is also
-removed. Re-solve over-cap plans at bisected higher prices and trim to
-``cache_slot_limit``.
+In this module, cubie selects ``v``-independent assignments in the JVP
+graph (named auxiliaries, Jacobian entries and ``_cse`` locals) to cache
+once per step in ``prepare_jac`` and read from ``cached_aux`` slots in
+the runtime operator body. Cubie models selection as a min-cut
+maximum-weight closure problem, saving a node's device-weighted cost
+when removing it from runtime, charging ``read_price`` per operator
+evaluation for each cached slot, and leaving a removed node uncached
+only when every consumer is also removed. When a plan exceeds
+``cache_slot_limit``, cubie re-solves at bisected higher prices and
+trims any remaining excess slots.
 
 Published Classes
 -----------------
@@ -19,8 +20,9 @@ Published Classes
 Published Functions
 -------------------
 :func:`plan_auxiliary_cache`
-    Analyse a :class:`~.jvp_equations.JVPEquations` instance and store
-    the computed cache plan on it.
+    Analyse a
+    :class:`~cubie.odesystems.symbolic.parsing.jvp_equations.JVPEquations`
+    instance and store the computed cache plan on it.
 
 See Also
 --------
@@ -46,7 +48,7 @@ class CacheSelection:
     Parameters
     ----------
     cached_leaf_order
-        Cached leaves in evaluation order; cubie assigns ``cached_aux``
+        Cached leaves in evaluation order. Cubie assigns ``cached_aux``
         slot indices positionally in this order across cached helpers.
     removal_nodes
         Symbols removed from runtime evaluation.
@@ -78,7 +80,7 @@ class CacheSelection:
 
 
 class _Network:
-    """Dinic max-flow network; paired edges share ``index ^ 1``."""
+    """Dinic max-flow network where paired edges share ``index ^ 1``."""
 
     def __init__(self, size: int) -> None:
         self.size = size
@@ -167,8 +169,8 @@ class _Network:
 def _candidate_symbols(equations: JVPEquations) -> list:
     """Return cacheable ``v``-independent symbols in evaluation order.
 
-    Include every ``v``-independent auxiliary that feeds at least one
-    JVP output.
+    Cubie includes every ``v``-independent auxiliary that feeds at least
+    one JVP output.
     """
     v_dependent = equations.v_dependent_nodes
     return [
@@ -346,9 +348,9 @@ def _empty_selection(equations: JVPEquations) -> CacheSelection:
 def plan_auxiliary_cache(equations: JVPEquations) -> CacheSelection:
     """Compute and store the auxiliary cache plan for ``equations``.
 
-    Solve for the removed region and cached frontier that maximise
-    device-weighted runtime savings net of ``read_price`` per slot,
-    within ``cache_slot_limit`` slots.
+    Cubie solves for the removed region and cached frontier that
+    maximise device-weighted runtime savings net of ``read_price`` per
+    slot, within ``cache_slot_limit`` slots.
 
     Parameters
     ----------

@@ -51,7 +51,7 @@ from cubie.time_logger import default_timelogger
 logger = logging.getLogger(__name__)
 
 ROUNDS = 2
-"""Timing rounds; the second visits the candidates in reverse order."""
+"""Timing rounds (cubie reverses candidate order in round two)."""
 
 SOLVES_PER_ROUND = 3
 """Timed solves per candidate per round."""
@@ -183,14 +183,15 @@ def tail_safe_runs(
     floor
         Fewest runs allowed.
     cap
-        Most runs allowed; ``None`` for no cap.
+        Most runs allowed, or ``None`` for no cap.
 
     Returns
     -------
     int
         The wave boundary or interval end with the least
         :func:`unused_wave_share` in the one-wave interval above
-        ``wanted``, clipped to ``[floor, cap]``; the smallest on a tie.
+        ``wanted``, clipped to ``[floor, cap]`` (taking the smallest on
+        a tie).
     """
     most = max(concurrent)
     low = max(int(wanted), int(floor))
@@ -249,10 +250,10 @@ class Candidate:
     settings
         Solver settings applied through ``Solver.update``.
     blocksize
-        Threads per block for the launch; ``None`` uses the solver's
-        block size.
+        Threads per block for the launch, or ``None`` to use the
+        solver's block size.
     resident_blocks
-        Blocks per SM held resident; ``None`` uses the solver's
+        Blocks per SM held resident, or ``None`` to use the solver's
         residency.
     """
 
@@ -338,14 +339,14 @@ def worth_parallelising(
     Parameters
     ----------
     compile_seconds
-        Measured seconds of one compile; ``None`` when unmeasured.
+        Measured seconds of one compile, or ``None`` when unmeasured.
     misses
         Candidates left to compile.
     max_parallel
         Maximum number of worker processes to run at once.
     startup_seconds
-        Seconds a worker spends importing cubie; the module's
-        :data:`WORKER_STARTUP_SECONDS` when not given.
+        Seconds a worker spends importing cubie, defaulting to
+        :data:`WORKER_STARTUP_SECONDS`.
     """
     if compile_seconds is None or misses < 2 or max_parallel < 2:
         return False
@@ -389,7 +390,8 @@ class ComparisonRunner:
     solver
         The solver whose settings the candidates vary.
     inits, params
-        The ``(variable, run)`` grid to time on; ``None`` compiles only.
+        The ``(variable, run)`` grid to time on, or ``None`` to compile
+        only.
     duration, settling_time, t0
         Integration window of the timed solves.
     verbose
@@ -441,7 +443,7 @@ class ComparisonRunner:
         self.close()
 
     def emit(self, message: str) -> None:
-        """Log ``message``; print it when verbose."""
+        """Log ``message``, and print it when verbose."""
         logger.debug(message)
         if self._verbose:
             print(message, flush=True)
@@ -503,8 +505,8 @@ class ComparisonRunner:
     def set_batch(self, runs: Optional[int] = None) -> None:
         """Stage ``runs`` grid columns on the device.
 
-        Repeat columns from the start when the grid has fewer than
-        ``runs`` columns.
+        Cubie repeats columns from the start when the grid has fewer
+        than ``runs`` columns.
         """
         inits, params = self._grid
         runs = inits.shape[1] if runs is None else int(runs)
@@ -536,8 +538,8 @@ class ComparisonRunner:
     def compile(self, candidates: Sequence[Candidate]) -> List[Candidate]:
         """Compile ``candidates`` in workers when faster than serially.
 
-        Record the error message for each rejected candidate and return
-        the accepted candidates.
+        Cubie records the error message for each rejected candidate and
+        returns the accepted candidates.
         """
         solver = self._solver
         missing = []
@@ -665,7 +667,7 @@ class ComparisonRunner:
     def solve_ms(self, blocksize: Optional[int] = None) -> float:
         """Solve the staged batch once.
 
-        Return the kernel time in milliseconds.
+        Cubie returns the kernel time in milliseconds.
         """
         solver = self._solver
         check_duration(solver.effective, self.duration, solver.precision)
@@ -695,7 +697,7 @@ class ComparisonRunner:
     def warm(self) -> float:
         """Warm the GPU clocks with the busy kernel.
 
-        Return the elapsed kernel time in milliseconds.
+        Cubie returns the elapsed kernel time in milliseconds.
         """
         measured = warm_clocks(self._solver.kernel.stream)
         self.emit(f"warm: {measured:.1f} ms busy")
@@ -832,9 +834,10 @@ class ComparisonRunner:
     def time(self, candidates: Sequence[Candidate]) -> List[CandidateTiming]:
         """Time every candidate on the staged batch, forward then back.
 
-        Every candidate solves :data:`SOLVES_PER_ROUND` times in each of
-        :data:`ROUNDS` rounds; the second round reverses the order. A
-        rejected or failing candidate records its error and no times.
+        Cubie solves each candidate :data:`SOLVES_PER_ROUND` times in
+        each of :data:`ROUNDS` rounds, reversing the order in the second
+        round. For any rejected or failing candidate, cubie records its
+        error and no times.
         """
         timings = [
             CandidateTiming(

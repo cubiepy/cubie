@@ -1,7 +1,9 @@
 """Bridge function inspection output to the parser's equation format.
 
-Convert AST metadata from :func:`inspect_ode_function` into
-``(equation_map, funcs, new_params)`` for :func:`~.parser.parse_system`.
+In this module, cubie converts AST metadata from
+:func:`inspect_ode_function` into
+``(equation_map, funcs, new_params)`` for
+:func:`~cubie.odesystems.symbolic.parsing.parser.parse_system`.
 
 Published Functions
 -------------------
@@ -91,14 +93,15 @@ def parse_function_input(
     user_function_derivatives
         Mapping of callable names to derivative helper functions.
     strict
-        When ``True``, raise ``ValueError`` on undeclared container or
-        scalar accesses instead of inferring new parameters.
+        When ``True``, cubie raises ``ValueError`` on undeclared
+        container or scalar accesses instead of inferring new
+        parameters.
 
     Returns
     -------
     tuple
         ``(equation_map, funcs, new_params)`` for
-        :func:`~.parser.parse_system`.
+        :func:`~cubie.odesystems.symbolic.parsing.parser.parse_system`.
     """
     if observables is None:
         observables = []
@@ -241,8 +244,8 @@ def _resolve_called_functions(
     -------
     dict
         Resolved callables keyed by the names used in the function body.
-        Omit unknown names (cubie raises on reachable unknown calls
-        during expression conversion).
+        Cubie omits unknown names and raises ``NotImplementedError`` on
+        reachable unknown calls during expression conversion.
     """
     resolved: Dict[str, Callable] = {}
     ufuncs = user_functions or {}
@@ -416,8 +419,9 @@ def _build_symbol_map(
     observables
         Declared observable names.
     strict
-        When ``True``, raise ``ValueError`` on undeclared container or
-        scalar accesses instead of inferring new parameters.
+        When ``True``, cubie raises ``ValueError`` on undeclared
+        container or scalar accesses instead of inferring new
+        parameters.
     state_order
         State names in written order, used for positional access.
 
@@ -677,8 +681,8 @@ def _unpack_return(
         AST-to-SymPy converter with populated symbol map.
     assignments
         Local assignments from the function body. When a return element
-        is a bare ``ast.Name`` in ``assignments``, convert its assigned
-        expression in place.
+        is a bare ``ast.Name`` in ``assignments``, cubie converts its
+        assigned expression in place.
 
     Returns
     -------

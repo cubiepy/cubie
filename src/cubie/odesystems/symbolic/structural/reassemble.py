@@ -369,7 +369,7 @@ def torn_partner(
 
     Cubie alternates between the pre-tearing matching and the
     tearing matching starting from ``eq`` until reaching an
-    unassigned torn variable. Return that variable index, or
+    unassigned torn variable. Cubie returns that variable index, or
     ``None`` when the path ends without a torn variable.
     """
 
@@ -399,7 +399,7 @@ def generate_system_equations(
 ) -> Tuple[EquationGenerator, List[int]]:
     """Solve matched equations and order the system into BLT form.
 
-    Return the :class:`EquationGenerator` with the generated
+    Cubie returns the :class:`EquationGenerator` with the generated
     equations and the variable ordering: the variable paired with
     each differential equation or residual in generation order,
     followed by every other unsolved variable by index.
