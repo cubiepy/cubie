@@ -13,8 +13,8 @@ converts every expression to IR with `from_sympy` before any downstream pass,
 and reserves `to_sympy` for verification tests.
 
 When Python pickles an IR node, cubie serialises it through its constructor
-function so unpickling re-interns the expression (which cubie relies on for the
-CellML disk cache).
+function so Python re-interns the expression on unpickling (which cubie relies
+on for the CellML disk cache).
 
 ## Key Files
 | File | Description |
@@ -27,20 +27,20 @@ CellML disk cache).
 | `printer.py` | Where cubie defines `IRPrinter`, `CUDA_FUNCTIONS`, `indent_lines`, `print_cuda` and `print_cuda_multiple` to render IR as Numba-CUDA source: `precision(...)` casts on numeric literals and user functions (unless listed in `nonfloat_functions`), multiplication chains for small integer and integral-float powers up to `_POW_CHAIN_LIMIT`, `math.sqrt` for half powers, parenthesised reciprocals for negative integer powers, `cuda.selp` and `math.copysign` for `sign`, `%` for `Mod`, branchless `cuda.selp` selections for `Piecewise` with bitwise `&`/`|` predicates, `CUDA_FUNCTIONS` call mapping and scalar-to-array remapping. Cubie also accepts SymPy input at the printer boundary by converting it on entry. |
 
 ## Interning
-Cubie interns every live expression in a weak pool so structurally identical
-expressions share one Python object, equality checks use `is`, hashing uses
-`id`, and garbage collection reclaims unused graphs. Inside the constructor
+Cubie interns every live expression in a weak pool so cubie stores structurally
+identical expressions as one Python object (with `is` equality and `id`
+hashing) and lets Python reclaim unused graphs. Inside the constructor
 functions, cubie folds algebra as it builds each node: flattening sums and
 products, collecting like terms and powers, folding numeric literals and
 dropping zero/one identities. In `call`, cubie evaluates known math functions of
 numeric literals whenever the result is finite. In `rel`, cubie folds numeric
 comparisons to `TRUE` or `FALSE`. In `bool_op`, cubie folds boolean literals. In
 `piecewise`, cubie drops false branches, stops at the first `TRUE` branch and
-merges branches that match the default value into the default.
+merges trailing branches matching the default value into the default.
 
 Always build IR nodes through the constructor functions (`num`, `sym`, `add`,
-and so on). Instantiating a node class directly bypasses interning, which
-breaks `xreplace` and CSE matching.
+and so on). If you instantiate a node class directly, you bypass interning and
+break `xreplace` and CSE matching.
 
 ## Determinism
 Cubie computes a structural `sort_key` on each node at construction and orders
@@ -82,14 +82,15 @@ with `topological_sort`. Before and after extraction, cubie inlines literal-,
 symbol- and local-valued assignments into later right-hand sides
 (`_inline_atomic_assignments`) and reduces related non-integer powers of the
 same base (`x**p` with `x**(p±1)`, `x**(2p)`, `x**(2p±1)`) to one named primal
-power (`_reduce_pow_families`). Both passes leave the original assignments in
-place so the caller's `prune_unused` call can drop any unreferenced targets.
+power (`_reduce_pow_families`). In both passes, cubie leaves the original
+assignments in place for a later `prune_unused` call to drop.
 
 ## Dependencies
 ### Internal
-- Imports `cubie.odesystems.layout.SystemLayout` (in `adapter.py`) and
+- Cubie imports `cubie.odesystems.layout.SystemLayout` (in `adapter.py`) and
   `cubie._env.operation_ordering_default` (in `assignments.py`).
-- Consumed by `codegen/`, `structural/`, `parsing/` and `symbolicODE.py`.
+- Cubie uses this package across `codegen/`, `structural/`, `parsing/` and
+  `symbolicODE.py`.
 ### External
 - `sympy` (only in `from_sympy.py`), `attrs` (`SystemIR`) and stdlib
   `fractions`.
