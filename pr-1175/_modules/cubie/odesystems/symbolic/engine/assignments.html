@@ -1,0 +1,1315 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cubie.odesystems.symbolic.engine.assignments &mdash; cubie</title>
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=19f373f8" />
+
+  
+    <link rel="shortcut icon" href="../../../../../_static/favicon.svg"/>
+      <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../../_static/documentation_options.js?v=fc03bb3a"></script>
+      <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../search.html" /> 
+<meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
+<script src="/cubie/pr-1175/_static/version_switcher.js" data-version="pr-1175" data-versions="/cubie/versions.json" defer></script>
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #141821" >
+
+          
+          
+          <a href="../../../../../index.html">
+            
+              <img src="../../../../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../getting_started/index.html">Getting Started with Cubie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../getting_started/coming_from_scipy.html">Coming from SciPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../getting_started/coming_from_matlab.html">Coming from MATLAB</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../user_guide/index.html">User Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../user_guide/defining_systems/index.html">Defining systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../user_guide/using_the_solver/index.html">Using the solver</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/using_the_solver/solving.html">Solving ODEs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/using_the_solver/inputs.html">Batch Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/using_the_solver/results.html">Working with Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/using_the_solver/timing.html">Timing Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/using_the_solver/configuration.html">Solver Options</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../user_guide/algorithms_and_tuning/index.html">Algorithms and tuning</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/algorithms_and_tuning/choosing_algorithms.html">Choosing an Algorithm</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../user_guide/advanced/index.html">Advanced</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/advanced/memory.html">GPU Memory Management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../user_guide/advanced/caching.html">Caching and Recompilation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../developer_guide/index.html">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/architecture.html">Architecture Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/adding_algorithms.html">Adding Algorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/codegen.html">Code Generation Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/buffer_registry.html">Buffer Registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/adding_metrics.html">Adding Summary Metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../developer_guide/testing.html">Testing Guide</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../API_reference/index.html">Reference Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/batchsolving/index.html">Batch solving</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/solver.html">Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/calibration.html">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/batchsolving/arrays.html">Arrays</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/array_container.html">ArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/base_array_manager.html">BaseArrayManager</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/managed_array.html">ManagedArray</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/input_array_container.html">InputArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/input_arrays.html">InputArrays</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/output_array_container.html">OutputArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/active_outputs.html">ActiveOutputs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/batchsolving/output_arrays.html">OutputArrays</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/odesystems/index.html">ODE systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/load_cellml_model.html">load_cellml_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic_ode.html">SymbolicODE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/base_ode.html">BaseODE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/ode_data.html">ODEData</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/variables.html">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/layout.html">SystemLayout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/integrators/index.html">Integrators</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/crank_nicolson_step.html">CrankNicolsonStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_erk_step.html">ERKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_erk_tableaus.html">ERK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_dirk_step.html">DIRKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_dirk_tableaus.html">DIRK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_firk_step.html">FIRKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_firk_tableaus.html">FIRK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/loops.html">Loops</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/loops/ivp_loop.html">IVPLoop</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/loops/ode_loop_config.html">ODELoopConfig</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/integrators/step_control.html">Step control</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/get_controller.html">get_controller</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/controller_cache.html">ControllerCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/fixed_step_controller.html">FixedStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/adaptive_pi_controller.html">AdaptivePIController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/adaptive_pid_controller.html">AdaptivePIDController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/gustafsson_controller.html">GustafssonController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/i_step_control_config.html">IStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/integrators/step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/outputhandling/index.html">Output handling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/memory.html">Memory</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/default_memmgr.html">default_memmgr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/memory_manager.html">MemoryManager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/gui/index.html">GUI Editors</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/pre_parse_editor.html">PreParseEditor</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../../../../index.html"><img src="../../../../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">cubie.odesystems.symbolic.engine.assignments</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for cubie.odesystems.symbolic.engine.assignments</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Order, prune, and deduplicate IR assignments."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">heapq</span><span class="w"> </span><span class="kn">import</span> <span class="n">heapify</span><span class="p">,</span> <span class="n">heappop</span><span class="p">,</span> <span class="n">heappush</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Dict</span><span class="p">,</span>
+    <span class="n">Hashable</span><span class="p">,</span>
+    <span class="n">Iterable</span><span class="p">,</span>
+    <span class="n">List</span><span class="p">,</span>
+    <span class="n">Mapping</span><span class="p">,</span>
+    <span class="n">Optional</span><span class="p">,</span>
+    <span class="n">Sequence</span><span class="p">,</span>
+    <span class="n">Set</span><span class="p">,</span>
+    <span class="n">Tuple</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie._env</span><span class="w"> </span><span class="kn">import</span> <span class="n">operation_ordering_default</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie.odesystems.symbolic.engine.expr</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DEVICE_WEIGHT_DIVIDE</span><span class="p">,</span>
+    <span class="n">DEVICE_WEIGHT_TRANSCENDENTAL</span><span class="p">,</span>
+    <span class="n">NEG_ONE</span><span class="p">,</span>
+    <span class="n">Add</span> <span class="k">as</span> <span class="n">AddNode</span><span class="p">,</span>
+    <span class="n">Arr</span><span class="p">,</span>
+    <span class="n">BoolConst</span><span class="p">,</span>
+    <span class="n">Call</span><span class="p">,</span>
+    <span class="n">Expr</span><span class="p">,</span>
+    <span class="n">Local</span><span class="p">,</span>
+    <span class="n">Mul</span> <span class="k">as</span> <span class="n">MulNode</span><span class="p">,</span>
+    <span class="n">Num</span><span class="p">,</span>
+    <span class="n">Pow</span> <span class="k">as</span> <span class="n">PowNode</span><span class="p">,</span>
+    <span class="n">Sym</span><span class="p">,</span>
+    <span class="n">_children</span><span class="p">,</span>
+    <span class="n">_rebuild</span><span class="p">,</span>
+    <span class="n">add</span><span class="p">,</span>
+    <span class="n">free_atoms</span><span class="p">,</span>
+    <span class="n">local</span><span class="p">,</span>
+    <span class="n">mul</span><span class="p">,</span>
+    <span class="n">num</span><span class="p">,</span>
+    <span class="n">pow_</span><span class="p">,</span>
+    <span class="n">xreplace</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"dfs_order"</span><span class="p">,</span>
+    <span class="s2">"topological_sort"</span><span class="p">,</span>
+    <span class="s2">"prune_unused"</span><span class="p">,</span>
+    <span class="s2">"cse_and_stack"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="n">Assignment</span> <span class="o">=</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span>
+
+<span class="c1"># Minimum breadth-first liveness peak before rescheduling engages.</span>
+<span class="n">_RESCHEDULE_PEAK_THRESHOLD</span> <span class="o">=</span> <span class="mi">64</span>
+<span class="n">_OPERATION_ORDERINGS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"kahn"</span><span class="p">,</span>
+    <span class="s2">"greedy"</span><span class="p">,</span>
+    <span class="s2">"dfs"</span><span class="p">,</span>
+    <span class="s2">"liveness_auto"</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_kahn_order</span><span class="p">(</span>
+    <span class="n">pairs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">],</span>
+    <span class="n">dep_map</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]],</span>
+    <span class="n">consumers</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]],</span>
+    <span class="n">order_index</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the stable breadth-first emission order.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If a dependency cycle prevents ordering.</span>
+<span class="sd">    """</span>
+    <span class="n">incoming</span> <span class="o">=</span> <span class="p">{</span><span class="n">lhs</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">dep_map</span><span class="p">[</span><span class="n">lhs</span><span class="p">])</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">}</span>
+    <span class="n">ready</span> <span class="o">=</span> <span class="p">[</span><span class="n">lhs</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span> <span class="k">if</span> <span class="n">incoming</span><span class="p">[</span><span class="n">lhs</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="n">order</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">cursor</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">cursor</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">ready</span><span class="p">):</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">ready</span><span class="p">[</span><span class="n">cursor</span><span class="p">]</span>
+        <span class="n">cursor</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
+        <span class="n">released</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">waiter</span> <span class="ow">in</span> <span class="n">consumers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="p">()):</span>
+            <span class="n">incoming</span><span class="p">[</span><span class="n">waiter</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">incoming</span><span class="p">[</span><span class="n">waiter</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">released</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">waiter</span><span class="p">)</span>
+        <span class="n">released</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">order_index</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">)</span>
+        <span class="n">ready</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">released</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">):</span>
+        <span class="n">remaining</span> <span class="o">=</span> <span class="p">{</span><span class="n">lhs</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">}</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">remaining</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Circular dependency detected. Remaining symbols: </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">order</span>
+
+
+<div class="viewcode-block" id="dfs_order">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.dfs_order">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">dfs_order</span><span class="p">(</span>
+    <span class="n">nodes</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Hashable</span><span class="p">],</span>
+    <span class="n">dep_map</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Hashable</span><span class="p">]],</span>
+    <span class="n">consumers</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Hashable</span><span class="p">]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Hashable</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the roots-first depth-first emission order.</span>
+
+<span class="sd">    Cubie starts from the nodes with no consumers, visited in ``nodes``</span>
+<span class="sd">    order, and emits each node's unemitted dependencies (in ``dep_map``</span>
+<span class="sd">    order, depth first) before emitting the node itself. When the graph</span>
+<span class="sd">    is acyclic, cubie places every node after its dependencies.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    nodes</span>
+<span class="sd">        All graph nodes, in root-visiting order.</span>
+<span class="sd">    dep_map</span>
+<span class="sd">        Mapping from each node to its dependencies.</span>
+<span class="sd">    consumers</span>
+<span class="sd">        Mapping from each node to the nodes that depend on it. Omit</span>
+<span class="sd">        keys that have no consumers.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list</span>
+<span class="sd">        All nodes of an acyclic graph, with dependencies before their</span>
+<span class="sd">        consumers.</span>
+<span class="sd">    """</span>
+    <span class="n">roots</span> <span class="o">=</span> <span class="p">[</span><span class="n">node</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">nodes</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">consumers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">)]</span>
+    <span class="n">order</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Hashable</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">emitted</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">Hashable</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">root</span> <span class="ow">in</span> <span class="n">roots</span><span class="p">:</span>
+        <span class="n">stack</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[(</span><span class="n">root</span><span class="p">,</span> <span class="kc">False</span><span class="p">)]</span>
+        <span class="k">while</span> <span class="n">stack</span><span class="p">:</span>
+            <span class="n">node</span><span class="p">,</span> <span class="n">expanded</span> <span class="o">=</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">expanded</span><span class="p">:</span>
+                <span class="n">emitted</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+                <span class="n">order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">emitted</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">node</span><span class="p">,</span> <span class="kc">True</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">dep</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">dep_map</span><span class="p">[</span><span class="n">node</span><span class="p">]):</span>
+                <span class="k">if</span> <span class="n">dep</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">emitted</span><span class="p">:</span>
+                    <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">dep</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">order</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_greedy_order</span><span class="p">(</span>
+    <span class="n">pairs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">],</span>
+    <span class="n">dep_map</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]],</span>
+    <span class="n">consumers</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]],</span>
+    <span class="n">order_index</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return an emission order that greedily minimises live values.</span>
+
+<span class="sd">    Among the ready assignments, cubie selects the one that leaves the</span>
+<span class="sd">    fewest scalar temporaries live. Cubie breaks ties toward retiring</span>
+<span class="sd">    more temporaries first and then by input order.</span>
+<span class="sd">    """</span>
+    <span class="n">scalar</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">lhs</span><span class="p">:</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">Arr</span><span class="p">)</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span>
+    <span class="p">}</span>
+    <span class="n">opens</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">lhs</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">scalar</span><span class="p">[</span><span class="n">lhs</span><span class="p">]</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">consumers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">lhs</span><span class="p">)))</span>
+        <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span>
+    <span class="p">}</span>
+    <span class="n">remaining_uses</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">lhs</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">consumers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="p">()))</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span>
+    <span class="p">}</span>
+    <span class="n">closes</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">lhs</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span>
+            <span class="mi">1</span>
+            <span class="k">for</span> <span class="n">dep</span> <span class="ow">in</span> <span class="n">dep_map</span><span class="p">[</span><span class="n">lhs</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">scalar</span><span class="p">[</span><span class="n">dep</span><span class="p">]</span> <span class="ow">and</span> <span class="n">remaining_uses</span><span class="p">[</span><span class="n">dep</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span>
+    <span class="p">}</span>
+    <span class="n">unmet</span> <span class="o">=</span> <span class="p">{</span><span class="n">lhs</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">dep_map</span><span class="p">[</span><span class="n">lhs</span><span class="p">])</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+        <span class="c1"># Net change in live count if emitted next.</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="n">opens</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">-</span> <span class="n">closes</span><span class="p">[</span><span class="n">node</span><span class="p">],</span>
+            <span class="o">-</span><span class="n">closes</span><span class="p">[</span><span class="n">node</span><span class="p">],</span>
+            <span class="n">order_index</span><span class="p">[</span><span class="n">node</span><span class="p">],</span>
+        <span class="p">)</span>
+
+    <span class="n">heap</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">Expr</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">key</span><span class="p">(</span><span class="n">lhs</span><span class="p">),</span> <span class="n">lhs</span><span class="p">)</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span> <span class="k">if</span> <span class="n">unmet</span><span class="p">[</span><span class="n">lhs</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span>
+    <span class="p">]</span>
+    <span class="n">heapify</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span>
+    <span class="n">emitted</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">order</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">while</span> <span class="n">heap</span><span class="p">:</span>
+        <span class="n">entry_key</span><span class="p">,</span> <span class="n">node</span> <span class="o">=</span> <span class="n">heappop</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span>
+        <span class="c1"># Skip stale heap entries.</span>
+        <span class="k">if</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">emitted</span> <span class="ow">or</span> <span class="n">entry_key</span> <span class="o">!=</span> <span class="n">key</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="n">emitted</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="n">order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">dep</span> <span class="ow">in</span> <span class="n">dep_map</span><span class="p">[</span><span class="n">node</span><span class="p">]:</span>
+            <span class="n">remaining_uses</span><span class="p">[</span><span class="n">dep</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">remaining_uses</span><span class="p">[</span><span class="n">dep</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">scalar</span><span class="p">[</span><span class="n">dep</span><span class="p">]:</span>
+                <span class="k">for</span> <span class="n">waiter</span> <span class="ow">in</span> <span class="n">consumers</span><span class="p">[</span><span class="n">dep</span><span class="p">]:</span>
+                    <span class="k">if</span> <span class="n">waiter</span> <span class="ow">in</span> <span class="n">emitted</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">closes</span><span class="p">[</span><span class="n">waiter</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                    <span class="k">if</span> <span class="n">unmet</span><span class="p">[</span><span class="n">waiter</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="n">heappush</span><span class="p">(</span><span class="n">heap</span><span class="p">,</span> <span class="p">(</span><span class="n">key</span><span class="p">(</span><span class="n">waiter</span><span class="p">),</span> <span class="n">waiter</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">waiter</span> <span class="ow">in</span> <span class="n">consumers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="p">()):</span>
+            <span class="n">unmet</span><span class="p">[</span><span class="n">waiter</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">unmet</span><span class="p">[</span><span class="n">waiter</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">heappush</span><span class="p">(</span><span class="n">heap</span><span class="p">,</span> <span class="p">(</span><span class="n">key</span><span class="p">(</span><span class="n">waiter</span><span class="p">),</span> <span class="n">waiter</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">order</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_liveness_cost</span><span class="p">(</span>
+    <span class="n">order</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">],</span>
+    <span class="n">dep_map</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]],</span>
+    <span class="n">consumers</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Score an emission order by scalar temporary liveness.</span>
+
+<span class="sd">    Cubie counts each consumed non-array left-hand side as live from</span>
+<span class="sd">    its definition through its final consumer.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple of int</span>
+<span class="sd">        Peak simultaneous live count and total live-range area.</span>
+<span class="sd">    """</span>
+    <span class="n">position</span> <span class="o">=</span> <span class="p">{</span><span class="n">node</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">node</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">order</span><span class="p">)}</span>
+    <span class="n">last_use</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">Arr</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">consumers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="n">final</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">position</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">consumers</span><span class="p">[</span><span class="n">node</span><span class="p">])</span>
+        <span class="n">last_use</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">final</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="n">live</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">area</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">node</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">order</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">Arr</span><span class="p">)</span> <span class="ow">and</span> <span class="n">consumers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="n">live</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">live</span> <span class="o">&gt;</span> <span class="n">peak</span><span class="p">:</span>
+            <span class="n">peak</span> <span class="o">=</span> <span class="n">live</span>
+        <span class="n">live</span> <span class="o">-=</span> <span class="nb">len</span><span class="p">(</span><span class="n">last_use</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="p">()))</span>
+        <span class="n">area</span> <span class="o">+=</span> <span class="n">live</span>
+    <span class="k">return</span> <span class="n">peak</span><span class="p">,</span> <span class="n">area</span>
+
+
+<div class="viewcode-block" id="topological_sort">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.topological_sort">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">topological_sort</span><span class="p">(</span>
+    <span class="n">assignments</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Assignment</span><span class="p">],</span>
+    <span class="n">operation_ordering</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">operation_ordering_default</span><span class="p">(),</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Order assignments according to the requested dependency policy.</span>
+
+<span class="sd">    With ``"kahn"``, cubie preserves the stable breadth-first order.</span>
+<span class="sd">    With ``"greedy"``, cubie uses remaining-use greedy ordering, and</span>
+<span class="sd">    with ``"dfs"``, cubie uses roots-first depth-first ordering. With</span>
+<span class="sd">    ``"liveness_auto"``, cubie starts from breadth-first order and,</span>
+<span class="sd">    when the live temporary count is high enough to matter, compares</span>
+<span class="sd">    the greedy and depth-first orders by peak live count and live-range</span>
+<span class="sd">    area and switches only if the best alternative lowers the peak.</span>
+<span class="sd">    Cubie moves only whole assignments and leaves expression trees</span>
+<span class="sd">    unchanged.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    assignments</span>
+<span class="sd">        ``(lhs, rhs)`` IR pairs whose left-hand sides are</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.engine.Sym`,</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.engine.Local` or</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.engine.Arr` nodes.</span>
+<span class="sd">    operation_ordering</span>
+<span class="sd">        Dependency ordering policy: ``"liveness_auto"``, ``"kahn"``,</span>
+<span class="sd">        ``"greedy"`` or ``"dfs"``. Defaults to the</span>
+<span class="sd">        ``CUBIE_OPERATION_ORDERING`` environment variable (or</span>
+<span class="sd">        ``"liveness_auto"`` when unset).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of tuple</span>
+<span class="sd">        Dependency-ordered assignments. Cubie breaks ties by input</span>
+<span class="sd">        order rather than hash order.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``operation_ordering`` is invalid, a target appears more</span>
+<span class="sd">        than once, or a dependency cycle prevents ordering.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">operation_ordering</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_OPERATION_ORDERINGS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"operation_ordering must be one of "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_OPERATION_ORDERINGS</span><span class="si">}</span><span class="s2">; got </span><span class="si">{</span><span class="n">operation_ordering</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">assignments</span><span class="p">)</span>
+    <span class="n">sym_map</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">lhs</span><span class="p">:</span> <span class="n">rhs</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">}</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sym_map</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">):</span>
+        <span class="n">seen</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+            <span class="n">seen</span><span class="p">[</span><span class="n">lhs</span><span class="p">]</span> <span class="o">=</span> <span class="n">seen</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">duplicates</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">lhs</span><span class="p">)</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">seen</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">1</span>
+        <span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Duplicate assignment targets: </span><span class="si">{</span><span class="n">duplicates</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="n">order_index</span> <span class="o">=</span> <span class="p">{</span><span class="n">lhs</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pairs</span><span class="p">)}</span>
+
+    <span class="n">dep_map</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">consumers</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="n">deps</span> <span class="o">=</span> <span class="n">free_atoms</span><span class="p">(</span><span class="n">rhs</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">sym_map</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
+        <span class="n">dep_map</span><span class="p">[</span><span class="n">lhs</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">deps</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">order_index</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">dep</span> <span class="ow">in</span> <span class="n">dep_map</span><span class="p">[</span><span class="n">lhs</span><span class="p">]:</span>
+            <span class="n">consumers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">dep</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">lhs</span><span class="p">)</span>
+
+    <span class="c1"># The breadth-first pass runs first and owns cycle detection.</span>
+    <span class="n">kahn</span> <span class="o">=</span> <span class="n">_kahn_order</span><span class="p">(</span><span class="n">pairs</span><span class="p">,</span> <span class="n">dep_map</span><span class="p">,</span> <span class="n">consumers</span><span class="p">,</span> <span class="n">order_index</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">operation_ordering</span> <span class="o">==</span> <span class="s2">"greedy"</span><span class="p">:</span>
+        <span class="n">chosen</span> <span class="o">=</span> <span class="n">_greedy_order</span><span class="p">(</span>
+            <span class="n">pairs</span><span class="p">,</span> <span class="n">dep_map</span><span class="p">,</span> <span class="n">consumers</span><span class="p">,</span> <span class="n">order_index</span>
+        <span class="p">)</span>
+    <span class="k">elif</span> <span class="n">operation_ordering</span> <span class="o">==</span> <span class="s2">"dfs"</span><span class="p">:</span>
+        <span class="n">chosen</span> <span class="o">=</span> <span class="n">dfs_order</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">lhs</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">],</span> <span class="n">dep_map</span><span class="p">,</span> <span class="n">consumers</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">chosen</span> <span class="o">=</span> <span class="n">kahn</span>
+    <span class="k">if</span> <span class="n">operation_ordering</span> <span class="o">==</span> <span class="n">operation_ordering_default</span><span class="p">():</span>
+        <span class="n">kahn_peak</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_liveness_cost</span><span class="p">(</span><span class="n">kahn</span><span class="p">,</span> <span class="n">dep_map</span><span class="p">,</span> <span class="n">consumers</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">kahn_peak</span> <span class="o">&gt;</span> <span class="n">_RESCHEDULE_PEAK_THRESHOLD</span><span class="p">:</span>
+            <span class="n">alternatives</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">_greedy_order</span><span class="p">(</span><span class="n">pairs</span><span class="p">,</span> <span class="n">dep_map</span><span class="p">,</span> <span class="n">consumers</span><span class="p">,</span> <span class="n">order_index</span><span class="p">),</span>
+                <span class="n">dfs_order</span><span class="p">(</span>
+                    <span class="p">[</span><span class="n">lhs</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">],</span> <span class="n">dep_map</span><span class="p">,</span> <span class="n">consumers</span>
+                <span class="p">),</span>
+            <span class="p">]</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+                <span class="n">alternatives</span><span class="p">,</span>
+                <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">order</span><span class="p">:</span> <span class="n">_liveness_cost</span><span class="p">(</span>
+                    <span class="n">order</span><span class="p">,</span> <span class="n">dep_map</span><span class="p">,</span> <span class="n">consumers</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+            <span class="n">best_peak</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_liveness_cost</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">dep_map</span><span class="p">,</span> <span class="n">consumers</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">best_peak</span> <span class="o">&lt;</span> <span class="n">kahn_peak</span><span class="p">:</span>
+                <span class="n">chosen</span> <span class="o">=</span> <span class="n">best</span>
+    <span class="k">return</span> <span class="p">[(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">sym_map</span><span class="p">[</span><span class="n">lhs</span><span class="p">])</span> <span class="k">for</span> <span class="n">lhs</span> <span class="ow">in</span> <span class="n">chosen</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="prune_unused">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.prune_unused">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">prune_unused</span><span class="p">(</span>
+    <span class="n">assignments</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Assignment</span><span class="p">],</span>
+    <span class="n">output_name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">output_symbols</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">Expr</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Drop assignments that do not feed the requested outputs.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    assignments</span>
+<span class="sd">        Topologically ordered ``(lhs, rhs)`` IR pairs.</span>
+<span class="sd">    output_name</span>
+<span class="sd">        Array name identifying outputs. Cubie treats every</span>
+<span class="sd">        ``Arr(output_name, i)`` left-hand side as an output unless you</span>
+<span class="sd">        pass ``output_symbols``.</span>
+<span class="sd">    output_symbols</span>
+<span class="sd">        Explicit output left-hand sides to retain.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of tuple</span>
+<span class="sd">        Assignments transitively required by the outputs, kept in their</span>
+<span class="sd">        original relative order. If no output matches, cubie returns</span>
+<span class="sd">        ``assignments`` unchanged.</span>
+<span class="sd">    """</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">assignments</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">pairs</span>
+    <span class="n">all_lhs</span> <span class="o">=</span> <span class="p">{</span><span class="n">lhs</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">output_symbols</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">outputs</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">output_symbols</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">all_lhs</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">outputs</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">lhs</span>
+            <span class="k">for</span> <span class="n">lhs</span> <span class="ow">in</span> <span class="n">all_lhs</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">Arr</span><span class="p">)</span> <span class="ow">and</span> <span class="n">lhs</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">output_name</span>
+        <span class="p">}</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">outputs</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">pairs</span>
+
+    <span class="n">used</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">outputs</span><span class="p">)</span>
+    <span class="n">kept</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">pairs</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">lhs</span> <span class="ow">in</span> <span class="n">used</span><span class="p">:</span>
+            <span class="n">kept</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span><span class="p">))</span>
+            <span class="n">used</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">free_atoms</span><span class="p">(</span><span class="n">rhs</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">all_lhs</span><span class="p">)</span>
+    <span class="n">kept</span><span class="o">.</span><span class="n">reverse</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">kept</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_inline_atomic_assignments</span><span class="p">(</span>
+    <span class="n">pairs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Substitute literal- and alias-valued targets into later RHS.</span>
+
+<span class="sd">    Pass ``pairs`` in evaluation order. Cubie leaves every assignment</span>
+<span class="sd">    in place so :func:`~cubie.odesystems.symbolic.engine.prune_unused`</span>
+<span class="sd">    can drop any left unreferenced.</span>
+<span class="sd">    """</span>
+    <span class="n">mapping</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">memo</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">out</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="n">rhs</span> <span class="o">=</span> <span class="n">xreplace</span><span class="p">(</span><span class="n">rhs</span><span class="p">,</span> <span class="n">mapping</span><span class="p">,</span> <span class="n">memo</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="p">(</span><span class="n">Sym</span><span class="p">,</span> <span class="n">Local</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span>
+            <span class="n">rhs</span><span class="p">,</span> <span class="p">(</span><span class="n">Num</span><span class="p">,</span> <span class="n">Sym</span><span class="p">,</span> <span class="n">Local</span><span class="p">,</span> <span class="n">BoolConst</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="n">mapping</span><span class="p">[</span><span class="n">lhs</span><span class="p">]</span> <span class="o">=</span> <span class="n">rhs</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="c1"># Device-weight cost of each derived-power form.</span>
+<span class="n">_POW_RELATION_COSTS</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"mul"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s2">"div"</span><span class="p">:</span> <span class="n">DEVICE_WEIGHT_DIVIDE</span><span class="p">,</span>
+    <span class="s2">"square"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s2">"square_mul"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="s2">"square_div"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">DEVICE_WEIGHT_DIVIDE</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_match_pow_relation</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return how ``base**q`` derives from ``base**p``, if it does.</span>
+
+<span class="sd">    Cubie checks exact float equality against each candidate</span>
+<span class="sd">    derivation's possible roundings.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="n">p</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"mul"</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="n">p</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"div"</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">p</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"square"</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">p</span> <span class="o">+</span> <span class="mf">1.0</span> <span class="ow">or</span> <span class="n">q</span> <span class="o">==</span> <span class="n">p</span> <span class="o">+</span> <span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"square_mul"</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">p</span> <span class="o">-</span> <span class="mf">1.0</span> <span class="ow">or</span> <span class="n">q</span> <span class="o">==</span> <span class="n">p</span> <span class="o">+</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"square_div"</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_pow_replacement</span><span class="p">(</span>
+    <span class="n">tag</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">primal</span><span class="p">:</span> <span class="n">Expr</span><span class="p">,</span> <span class="n">base</span><span class="p">:</span> <span class="n">Expr</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Build the derived-power expression for ``tag``."""</span>
+    <span class="k">if</span> <span class="n">tag</span> <span class="o">==</span> <span class="s2">"mul"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">mul</span><span class="p">(</span><span class="n">primal</span><span class="p">,</span> <span class="n">base</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">tag</span> <span class="o">==</span> <span class="s2">"div"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">mul</span><span class="p">(</span><span class="n">primal</span><span class="p">,</span> <span class="n">pow_</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">NEG_ONE</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">tag</span> <span class="o">==</span> <span class="s2">"square"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">pow_</span><span class="p">(</span><span class="n">primal</span><span class="p">,</span> <span class="n">num</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">tag</span> <span class="o">==</span> <span class="s2">"square_mul"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">mul</span><span class="p">(</span><span class="n">pow_</span><span class="p">(</span><span class="n">primal</span><span class="p">,</span> <span class="n">num</span><span class="p">(</span><span class="mi">2</span><span class="p">)),</span> <span class="n">base</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">mul</span><span class="p">(</span><span class="n">pow_</span><span class="p">(</span><span class="n">primal</span><span class="p">,</span> <span class="n">num</span><span class="p">(</span><span class="mi">2</span><span class="p">)),</span> <span class="n">pow_</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">NEG_ONE</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_costly_pow</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return whether ``node`` prints as a transcendental power."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">PowNode</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">exp</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">exp</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exp</span><span class="p">,</span> <span class="n">Num</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">exp</span><span class="o">.</span><span class="n">value</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">is_integer</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="kc">True</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_collect_pow_families</span><span class="p">(</span>
+    <span class="n">pairs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]],</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Group costly power nodes by base in first-appearance order.</span>
+
+<span class="sd">    Cubie skips bases that are themselves ``Pow`` nodes.</span>
+<span class="sd">    """</span>
+    <span class="n">families</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">base_order</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">seen</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">walk</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">_is_costly_pow</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span>
+            <span class="n">node</span><span class="o">.</span><span class="n">base</span><span class="p">,</span> <span class="n">PowNode</span>
+        <span class="p">):</span>
+            <span class="n">members</span> <span class="o">=</span> <span class="n">families</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">base</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">members</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">members</span> <span class="o">=</span> <span class="p">{}</span>
+                <span class="n">families</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">base</span><span class="p">]</span> <span class="o">=</span> <span class="n">members</span>
+                <span class="n">base_order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">base</span><span class="p">)</span>
+            <span class="n">members</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">exp</span><span class="o">.</span><span class="n">value</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">_children</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="n">walk</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="n">walk</span><span class="p">(</span><span class="n">rhs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">families</span><span class="p">,</span> <span class="n">base_order</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_reduce_pow_families</span><span class="p">(</span>
+    <span class="n">pairs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">],</span>
+    <span class="n">allocate_name</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Derive related non-integer powers from one named primal.</span>
+
+<span class="sd">    For each group of related powers on the same base (``x**p`` with</span>
+<span class="sd">    ``x**(p±1)``, ``x**(2p)`` and ``x**(2p±1)``), cubie keeps one</span>
+<span class="sd">    transcendental power and rewrites the derived powers as products</span>
+<span class="sd">    and quotients of that primal local. In each round, cubie selects</span>
+<span class="sd">    the primal that gives the largest device-weight saving.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    pairs</span>
+<span class="sd">        Assignment pairs to rewrite.</span>
+<span class="sd">    allocate_name</span>
+<span class="sd">        Zero-argument callable returning a fresh local name.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of tuple</span>
+<span class="sd">        Rewritten pairs with new primal-power assignments appended.</span>
+<span class="sd">        Cubie orders them before their uses in</span>
+<span class="sd">        :func:`~cubie.odesystems.symbolic.engine.topological_sort`.</span>
+<span class="sd">    """</span>
+    <span class="n">families</span><span class="p">,</span> <span class="n">base_order</span> <span class="o">=</span> <span class="n">_collect_pow_families</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span>
+    <span class="c1"># A primal that is already some assignment's whole RHS reuses</span>
+    <span class="c1"># that assignment's target.</span>
+    <span class="n">owners</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pairs</span><span class="p">):</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="n">rhs</span><span class="p">,</span> <span class="n">PowNode</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="p">(</span><span class="n">Sym</span><span class="p">,</span> <span class="n">Local</span><span class="p">))</span>
+            <span class="ow">and</span> <span class="n">rhs</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">owners</span>
+        <span class="p">):</span>
+            <span class="n">owners</span><span class="p">[</span><span class="n">rhs</span><span class="p">]</span> <span class="o">=</span> <span class="n">index</span>
+    <span class="n">replacements</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">primal_pairs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">preserved</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">base</span> <span class="ow">in</span> <span class="n">base_order</span><span class="p">:</span>
+        <span class="n">available</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">families</span><span class="p">[</span><span class="n">base</span><span class="p">])</span>
+        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">available</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">available</span><span class="p">):</span>
+                <span class="n">saving</span> <span class="o">=</span> <span class="mi">0</span>
+                <span class="n">derived</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">available</span><span class="p">):</span>
+                    <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="n">p</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">tag</span> <span class="o">=</span> <span class="n">_match_pow_relation</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">tag</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">saving</span> <span class="o">+=</span> <span class="p">(</span>
+                        <span class="n">DEVICE_WEIGHT_TRANSCENDENTAL</span>
+                        <span class="o">-</span> <span class="n">_POW_RELATION_COSTS</span><span class="p">[</span><span class="n">tag</span><span class="p">]</span>
+                    <span class="p">)</span>
+                    <span class="n">derived</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">q</span><span class="p">,</span> <span class="n">tag</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">derived</span> <span class="ow">and</span> <span class="p">(</span><span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">saving</span> <span class="o">&gt;</span> <span class="n">best</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+                    <span class="n">best</span> <span class="o">=</span> <span class="p">(</span><span class="n">saving</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">derived</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">derived</span> <span class="o">=</span> <span class="n">best</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">available</span><span class="p">[</span><span class="n">p</span><span class="p">]</span>
+            <span class="n">owner</span> <span class="o">=</span> <span class="n">owners</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">owner</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">primal</span> <span class="o">=</span> <span class="n">local</span><span class="p">(</span><span class="n">allocate_name</span><span class="p">())</span>
+                <span class="n">primal_pairs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">primal</span><span class="p">,</span> <span class="n">node</span><span class="p">))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">primal</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[</span><span class="n">owner</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">preserved</span><span class="p">[</span><span class="n">owner</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span>
+            <span class="n">replacements</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="n">primal</span>
+            <span class="k">del</span> <span class="n">available</span><span class="p">[</span><span class="n">p</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">derived</span><span class="p">:</span>
+                <span class="n">replacements</span><span class="p">[</span><span class="n">available</span><span class="p">[</span><span class="n">q</span><span class="p">]]</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="n">_build_pow_replacement</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="n">primal</span><span class="p">,</span> <span class="n">base</span><span class="p">)</span>
+                <span class="p">)</span>
+                <span class="k">del</span> <span class="n">available</span><span class="p">[</span><span class="n">q</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">replacements</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">pairs</span>
+    <span class="c1"># Rebuild primal bases through the replacement map without</span>
+    <span class="c1"># walking the primal node itself.</span>
+    <span class="n">memo</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">resolve_primal</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">pow_</span><span class="p">(</span>
+            <span class="n">xreplace</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">base</span><span class="p">,</span> <span class="n">replacements</span><span class="p">,</span> <span class="n">memo</span><span class="p">),</span> <span class="n">node</span><span class="o">.</span><span class="n">exp</span>
+        <span class="p">)</span>
+
+    <span class="n">rewritten</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pairs</span><span class="p">):</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">preserved</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">rewritten</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">lhs</span><span class="p">,</span> <span class="n">resolve_primal</span><span class="p">(</span><span class="n">node</span><span class="p">)))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">rewritten</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">xreplace</span><span class="p">(</span><span class="n">rhs</span><span class="p">,</span> <span class="n">replacements</span><span class="p">,</span> <span class="n">memo</span><span class="p">))</span>
+            <span class="p">)</span>
+    <span class="n">resolved_primals</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">resolve_primal</span><span class="p">(</span><span class="n">rhs</span><span class="p">))</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">primal_pairs</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">rewritten</span> <span class="o">+</span> <span class="n">resolved_primals</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_restore_input_order</span><span class="p">(</span>
+    <span class="n">pairs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">],</span>
+    <span class="n">input_order</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Reorder pairs to input order, placing new targets at the end."""</span>
+    <span class="n">fallback</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">input_order</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
+        <span class="n">pairs</span><span class="p">,</span>
+        <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">pair</span><span class="p">:</span> <span class="n">input_order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">pair</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">fallback</span><span class="p">),</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_extractable</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return whether a shared node is worth naming as a CSE local."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="p">(</span><span class="n">Sym</span><span class="p">,</span> <span class="n">Local</span><span class="p">,</span> <span class="n">Arr</span><span class="p">,</span> <span class="n">Num</span><span class="p">,</span> <span class="n">BoolConst</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">Call</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">node</span><span class="o">.</span><span class="n">args</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">MulNode</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">args</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+        <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">Num</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="n">node</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">(</span><span class="n">Sym</span><span class="p">,</span> <span class="n">Local</span><span class="p">,</span> <span class="n">Arr</span><span class="p">))</span>
+    <span class="p">):</span>
+        <span class="c1"># Bare negation of a leaf; consumers absorb the sign.</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="kc">True</span>
+
+
+<span class="c1"># Args appearing in more than this many products/sums are too generic</span>
+<span class="c1"># to seed subset matching (think ``h`` multiplying every JVP term);</span>
+<span class="c1"># pairing them would cost O(n^2) for near-zero sharing value.</span>
+<span class="n">_SUBSET_PAIR_CAP</span> <span class="o">=</span> <span class="mi">100</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_find_partial_subsets</span><span class="p">(</span>
+    <span class="n">nodes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">],</span>
+    <span class="n">raw_build</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="o">...</span><span class="p">]]]:</span>
+<span class="w">    </span><span class="sd">"""Match shared argument subsets across n-ary Add and Mul nodes.</span>
+
+<span class="sd">    N-ary flattening can hide nested sharing: ``2*e*a`` interns as</span>
+<span class="sd">    ``Mul(2, e, a)``, which has no ``Mul(e, a)`` child. Here cubie</span>
+<span class="sd">    finds non-numeric argument subsets of size two or more that appear</span>
+<span class="sd">    in at least two nodes and assigns each node its largest shared</span>
+<span class="sd">    subset.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    nodes</span>
+<span class="sd">        Distinct ``Add`` or ``Mul`` nodes in first-appearance order.</span>
+<span class="sd">    raw_build</span>
+<span class="sd">        Constructor that builds the interned subset node from a tuple</span>
+<span class="sd">        of two or more arguments.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        Mapping from each matched node to</span>
+<span class="sd">        ``(subset_node, remaining_args)``.</span>
+<span class="sd">    """</span>
+    <span class="n">arg_sets</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">by_arg</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="n">node</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nodes</span><span class="p">):</span>
+        <span class="n">significant</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+            <span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">args</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">Num</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">arg_sets</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="n">significant</span>
+        <span class="k">for</span> <span class="n">argument</span> <span class="ow">in</span> <span class="n">significant</span><span class="p">:</span>
+            <span class="n">by_arg</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">argument</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">position</span><span class="p">)</span>
+
+    <span class="c1"># Candidate subsets from pairwise intersections, discovered via</span>
+    <span class="c1"># the shared-argument index so unrelated nodes never pair up.</span>
+    <span class="n">best</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">seen_pairs</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">argument</span><span class="p">,</span> <span class="n">positions</span> <span class="ow">in</span> <span class="n">by_arg</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">_SUBSET_PAIR_CAP</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">pos_a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">positions</span><span class="p">):</span>
+            <span class="n">set_a</span> <span class="o">=</span> <span class="n">arg_sets</span><span class="p">[</span><span class="n">nodes</span><span class="p">[</span><span class="n">pos_a</span><span class="p">]]</span>
+            <span class="k">for</span> <span class="n">pos_b</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:]:</span>
+                <span class="n">pair</span> <span class="o">=</span> <span class="p">(</span><span class="n">pos_a</span><span class="p">,</span> <span class="n">pos_b</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">pair</span> <span class="ow">in</span> <span class="n">seen_pairs</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">seen_pairs</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">pair</span><span class="p">)</span>
+                <span class="n">common</span> <span class="o">=</span> <span class="n">set_a</span> <span class="o">&amp;</span> <span class="n">arg_sets</span><span class="p">[</span><span class="n">nodes</span><span class="p">[</span><span class="n">pos_b</span><span class="p">]]</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">common</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="k">for</span> <span class="n">position</span> <span class="ow">in</span> <span class="n">pair</span><span class="p">:</span>
+                    <span class="n">node_args</span> <span class="o">=</span> <span class="n">arg_sets</span><span class="p">[</span><span class="n">nodes</span><span class="p">[</span><span class="n">position</span><span class="p">]]</span>
+                    <span class="k">if</span> <span class="n">common</span> <span class="o">==</span> <span class="n">node_args</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span>
+                        <span class="n">nodes</span><span class="p">[</span><span class="n">position</span><span class="p">]</span><span class="o">.</span><span class="n">args</span>
+                    <span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">common</span><span class="p">):</span>
+                        <span class="c1"># The node IS the subset; plain counting</span>
+                        <span class="c1"># already handles whole-node sharing.</span>
+                        <span class="k">continue</span>
+                    <span class="n">current</span> <span class="o">=</span> <span class="n">best</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">position</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">current</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">common</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">current</span><span class="p">):</span>
+                        <span class="n">best</span><span class="p">[</span><span class="n">position</span><span class="p">]</span> <span class="o">=</span> <span class="n">common</span>
+                    <span class="k">elif</span> <span class="n">current</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">common</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span>
+                        <span class="n">current</span>
+                    <span class="p">)</span> <span class="ow">and</span> <span class="n">common</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">current</span><span class="p">:</span>
+                        <span class="c1"># Deterministic tie-break by sort key.</span>
+                        <span class="n">chosen</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+                            <span class="p">(</span>
+                                <span class="nb">tuple</span><span class="p">(</span>
+                                    <span class="nb">sorted</span><span class="p">(</span>
+                                        <span class="n">a</span><span class="o">.</span><span class="n">sort_key</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">common</span>
+                                    <span class="p">)</span>
+                                <span class="p">),</span>
+                                <span class="n">common</span><span class="p">,</span>
+                            <span class="p">),</span>
+                            <span class="p">(</span>
+                                <span class="nb">tuple</span><span class="p">(</span>
+                                    <span class="nb">sorted</span><span class="p">(</span>
+                                        <span class="n">a</span><span class="o">.</span><span class="n">sort_key</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">current</span>
+                                    <span class="p">)</span>
+                                <span class="p">),</span>
+                                <span class="n">current</span><span class="p">,</span>
+                            <span class="p">),</span>
+                        <span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+                        <span class="n">best</span><span class="p">[</span><span class="n">position</span><span class="p">]</span> <span class="o">=</span> <span class="n">chosen</span>
+
+    <span class="n">adopted</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="o">...</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="n">subset</span> <span class="ow">in</span> <span class="n">best</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">nodes</span><span class="p">[</span><span class="n">position</span><span class="p">]</span>
+        <span class="n">subset_args</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="nb">sorted</span><span class="p">(</span><span class="n">subset</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">a</span><span class="o">.</span><span class="n">sort_key</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">subset_node</span> <span class="o">=</span> <span class="n">raw_build</span><span class="p">(</span><span class="n">subset_args</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">subset_node</span> <span class="ow">is</span> <span class="n">node</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">remaining</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">args</span> <span class="k">if</span> <span class="n">a</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">subset</span>
+        <span class="p">)</span>
+        <span class="n">adopted</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">subset_node</span><span class="p">,</span> <span class="n">remaining</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">adopted</span>
+
+
+<div class="viewcode-block" id="cse_and_stack">
+<a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.cse_and_stack">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">cse_and_stack</span><span class="p">(</span>
+    <span class="n">assignments</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Assignment</span><span class="p">],</span>
+    <span class="n">symbol</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">operation_ordering</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">operation_ordering_default</span><span class="p">(),</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Extract shared subexpressions and return ordered assignments.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    assignments</span>
+<span class="sd">        ``(lhs, rhs)`` IR pairs defining the computation.</span>
+<span class="sd">    symbol</span>
+<span class="sd">        Prefix for generated locals. Defaults to ``"_cse"``. Cubie</span>
+<span class="sd">        continues numbering after any existing ``&lt;symbol&gt;&lt;n&gt;`` names</span>
+<span class="sd">        already present in ``assignments``.</span>
+<span class="sd">    operation_ordering</span>
+<span class="sd">        Dependency ordering policy forwarded to</span>
+<span class="sd">        :func:`~cubie.odesystems.symbolic.engine.topological_sort`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of tuple</span>
+<span class="sd">        Dependency-ordered assignments in which cubie binds every</span>
+<span class="sd">        worthwhile repeated IR subexpression to a ``&lt;symbol&gt;&lt;n&gt;`` local</span>
+<span class="sd">        and reuses it by name.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Cubie extracts shared ``Piecewise`` conditions like any other</span>
+<span class="sd">    repeated node because boolean locals are valid in generated source.</span>
+<span class="sd">    Before and after extraction, cubie inlines literal- and</span>
+<span class="sd">    alias-valued targets into later right-hand sides and reduces</span>
+<span class="sd">    related non-integer powers of the same base to one named primal</span>
+<span class="sd">    power. Call :func:`~cubie.odesystems.symbolic.engine.prune_unused`</span>
+<span class="sd">    afterwards to drop any assignments left unreferenced.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">symbol</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">symbol</span> <span class="o">=</span> <span class="s2">"_cse"</span>
+    <span class="n">incoming</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">assignments</span><span class="p">)</span>
+    <span class="n">input_order</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">lhs</span><span class="p">:</span> <span class="n">index</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">incoming</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="c1"># Inline passes need evaluation order.</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="n">topological_sort</span><span class="p">(</span><span class="n">incoming</span><span class="p">,</span> <span class="s2">"kahn"</span><span class="p">)</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="n">_inline_atomic_assignments</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span>
+
+    <span class="n">used_names</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">visited_names</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">record_names</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">visited_names</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">visited_names</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="p">(</span><span class="n">Sym</span><span class="p">,</span> <span class="n">Local</span><span class="p">,</span> <span class="n">Arr</span><span class="p">,</span> <span class="n">Call</span><span class="p">)):</span>
+            <span class="n">used_names</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">_children</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="n">record_names</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="n">record_names</span><span class="p">(</span><span class="n">lhs</span><span class="p">)</span>
+        <span class="n">record_names</span><span class="p">(</span><span class="n">rhs</span><span class="p">)</span>
+
+    <span class="n">suffixes</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="nb">int</span><span class="p">(</span><span class="n">name</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">symbol</span><span class="p">):])</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">used_names</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span> <span class="ow">and</span> <span class="n">name</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">symbol</span><span class="p">):]</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span>
+    <span class="p">]</span>
+    <span class="n">next_index</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">suffixes</span><span class="p">,</span> <span class="n">default</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">allocate_name</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">nonlocal</span> <span class="n">next_index</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">symbol</span><span class="si">}{</span><span class="n">next_index</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">while</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">used_names</span><span class="p">:</span>
+            <span class="n">next_index</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">symbol</span><span class="si">}{</span><span class="n">next_index</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">used_names</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="n">next_index</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="n">name</span>
+
+    <span class="c1"># Count references of every composite node across all RHS roots,</span>
+    <span class="c1"># and record distinct Add/Mul nodes for subset matching.</span>
+    <span class="n">counts</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">visited_roots</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">add_nodes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">mul_nodes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="n">current</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">current</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="ow">is</span> <span class="n">AddNode</span><span class="p">:</span>
+                <span class="n">add_nodes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="nb">type</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="ow">is</span> <span class="n">MulNode</span><span class="p">:</span>
+                <span class="n">mul_nodes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">_children</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+                <span class="n">count</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="c1"># Each root counts once per assignment that uses it, so a</span>
+        <span class="c1"># full RHS repeated across assignments is extracted too.</span>
+        <span class="k">if</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">visited_roots</span><span class="p">:</span>
+            <span class="n">counts</span><span class="p">[</span><span class="n">rhs</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">continue</span>
+        <span class="n">visited_roots</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">rhs</span><span class="p">)</span>
+        <span class="n">count</span><span class="p">(</span><span class="n">rhs</span><span class="p">)</span>
+
+    <span class="c1"># Partial sharing: n-ary flattening hides subset reuse (e.g.</span>
+    <span class="c1"># ``2*e*a`` vs ``e*a``); match subsets and count them as virtual</span>
+    <span class="c1"># occurrences so they qualify for extraction.</span>
+    <span class="n">adopted</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="o">...</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">adopted</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+        <span class="n">_find_partial_subsets</span><span class="p">(</span><span class="n">mul_nodes</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">args</span><span class="p">:</span> <span class="n">mul</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">))</span>
+    <span class="p">)</span>
+    <span class="n">adopted</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+        <span class="n">_find_partial_subsets</span><span class="p">(</span><span class="n">add_nodes</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">args</span><span class="p">:</span> <span class="n">add</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">))</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="p">(</span><span class="n">subset_node</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="n">adopted</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">subset_node</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">subset_node</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="n">shared</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">node</span>
+        <span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">n_refs</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">n_refs</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">_is_extractable</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">shared</span><span class="p">:</span>
+        <span class="n">combined</span> <span class="o">=</span> <span class="n">_reduce_pow_families</span><span class="p">(</span><span class="n">pairs</span><span class="p">,</span> <span class="n">allocate_name</span><span class="p">)</span>
+        <span class="n">combined</span> <span class="o">=</span> <span class="n">_restore_input_order</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">input_order</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">topological_sort</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">operation_ordering</span><span class="p">)</span>
+    <span class="n">shared_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">shared</span><span class="p">)</span>
+
+    <span class="c1"># Drop adoptions whose subset did not end up shared, so the</span>
+    <span class="c1"># rewrite phase does not restructure products for nothing.</span>
+    <span class="n">adopted</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">node</span><span class="p">:</span> <span class="p">(</span><span class="n">subset_node</span><span class="p">,</span> <span class="n">remaining</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="p">(</span><span class="n">subset_node</span><span class="p">,</span> <span class="n">remaining</span><span class="p">)</span> <span class="ow">in</span> <span class="n">adopted</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">subset_node</span> <span class="ow">in</span> <span class="n">shared_set</span>
+    <span class="p">}</span>
+
+    <span class="c1"># Assign names in first-appearance order for deterministic and</span>
+    <span class="c1"># readable output: walk the RHS roots in order, depth-first.</span>
+    <span class="n">name_order</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">seen</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">_children</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="n">collect</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+        <span class="n">adoption</span> <span class="o">=</span> <span class="n">adopted</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">adoption</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">adoption</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="n">collect</span><span class="p">(</span><span class="n">adoption</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">shared_set</span><span class="p">:</span>
+            <span class="n">name_order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="n">collect</span><span class="p">(</span><span class="n">rhs</span><span class="p">)</span>
+
+    <span class="n">replacements</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">cse_assignments</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">name_order</span><span class="p">:</span>
+        <span class="n">temporary</span> <span class="o">=</span> <span class="n">local</span><span class="p">(</span><span class="n">allocate_name</span><span class="p">())</span>
+        <span class="n">replacements</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="n">temporary</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">rewrite</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">,</span> <span class="n">memo</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
+        <span class="n">cached</span> <span class="o">=</span> <span class="n">memo</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">cached</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">cached</span>
+        <span class="n">adoption</span> <span class="o">=</span> <span class="n">adopted</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">adoption</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">subset_node</span><span class="p">,</span> <span class="n">remaining</span> <span class="o">=</span> <span class="n">adoption</span>
+            <span class="n">local</span> <span class="o">=</span> <span class="n">replacements</span><span class="p">[</span><span class="n">subset_node</span><span class="p">]</span>
+            <span class="n">rebuilt_rest</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+                <span class="n">_lookup</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">memo</span><span class="p">)</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">remaining</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="ow">is</span> <span class="n">MulNode</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">mul</span><span class="p">(</span><span class="n">local</span><span class="p">,</span> <span class="o">*</span><span class="n">rebuilt_rest</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">add</span><span class="p">(</span><span class="n">local</span><span class="p">,</span> <span class="o">*</span><span class="n">rebuilt_rest</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">children</span> <span class="o">=</span> <span class="n">_children</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">children</span><span class="p">:</span>
+                <span class="n">new_children</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+                    <span class="n">_lookup</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">memo</span><span class="p">)</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">children</span>
+                <span class="p">)</span>
+                <span class="k">if</span> <span class="n">new_children</span> <span class="o">!=</span> <span class="n">children</span><span class="p">:</span>
+                    <span class="n">result</span> <span class="o">=</span> <span class="n">_rebuild</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">new_children</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">result</span> <span class="o">=</span> <span class="n">node</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">node</span>
+        <span class="n">memo</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_lookup</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">,</span> <span class="n">memo</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
+        <span class="n">replacement</span> <span class="o">=</span> <span class="n">replacements</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">replacement</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">replacement</span>
+        <span class="k">return</span> <span class="n">rewrite</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">memo</span><span class="p">)</span>
+
+    <span class="n">memo</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">name_order</span><span class="p">:</span>
+        <span class="c1"># Rewrite each extracted node's body in terms of previously</span>
+        <span class="c1"># extracted locals (children first, so bodies nest properly).</span>
+        <span class="n">body</span> <span class="o">=</span> <span class="n">rewrite</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">memo</span><span class="p">)</span>
+        <span class="n">cse_assignments</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">replacements</span><span class="p">[</span><span class="n">node</span><span class="p">],</span> <span class="n">body</span><span class="p">))</span>
+
+    <span class="n">rewritten_pairs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">_lookup</span><span class="p">(</span><span class="n">rhs</span><span class="p">,</span> <span class="n">memo</span><span class="p">))</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">pairs</span>
+    <span class="p">]</span>
+
+    <span class="n">combined</span> <span class="o">=</span> <span class="n">topological_sort</span><span class="p">(</span>
+        <span class="n">rewritten_pairs</span> <span class="o">+</span> <span class="n">cse_assignments</span><span class="p">,</span> <span class="s2">"kahn"</span>
+    <span class="p">)</span>
+    <span class="n">combined</span> <span class="o">=</span> <span class="n">_inline_atomic_assignments</span><span class="p">(</span><span class="n">combined</span><span class="p">)</span>
+    <span class="n">combined</span> <span class="o">=</span> <span class="n">_reduce_pow_families</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">allocate_name</span><span class="p">)</span>
+    <span class="n">combined</span> <span class="o">=</span> <span class="n">_restore_input_order</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">input_order</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">topological_sort</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">operation_ordering</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Chris Cameron.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
