@@ -22,11 +22,11 @@ attrs-config mechanics. Subsystems (`algorithms`, `loops`,
 ## Key Files
 | File | Description |
 |------|-------------|
-| `SingleIntegratorRun.py` | `SingleIntegratorRun(SingleIntegratorRunCore)`: read-only properties exposing compiled loop products, memory sizing, controller bounds, and output metadata for `BatchSolverKernel`. Also defines `regular_event_count`. No `build()` override. |
-| `SingleIntegratorRunCore.py` | `SingleIntegratorRunCore(CUDAFactory)`, where cubie builds `_output_functions`, `_algo_step`, `_step_controller`, `_dae_initialiser`, `_starting_step`, and `_loop`. In `update()`, cubie forwards the flat settings and child inputs to each child factory and recaptures `loop_fn`. Through `optimisation_candidates`, cubie forwards the algorithm step's candidates. Also defines `SingleIntegratorRunCache` (holding `loop_fn`). |
+| `SingleIntegratorRun.py` | `SingleIntegratorRun(SingleIntegratorRunCore)`: read-only properties exposing compiled loop products, memory sizing, controller bounds, and output metadata for `BatchSolverKernel`. Cubie also defines `regular_event_count` here. No `build()` override. |
+| `SingleIntegratorRunCore.py` | `SingleIntegratorRunCore(CUDAFactory)`, where cubie builds `_output_functions`, `_algo_step`, `_step_controller`, `_dae_initialiser`, `_starting_step`, and `_loop`. In `update()`, cubie forwards the flat settings and child inputs to each child factory and recaptures `loop_fn`. Through `optimisation_candidates`, cubie forwards the algorithm step's candidates. Cubie also defines `SingleIntegratorRunCache` here for `loop_fn`. |
 | `IntegratorRunSettings.py` | `IntegratorRunSettings(CUDAFactoryConfig)`: `algorithm`, `tableau`, `step_controller`, `precision`, `drivers_fn`, `driver_derivative_fn`, and the captured `loop_fn`. |
 | `norms.py` | CUDA factories for mean-squared scaled vector norms (`ScaledNorm`, `TiledScaledNorm`, `CorrectionNorm`, `DIRKCorrectionNorm`, `FIRKCorrectionNorm`, `TwoRefMaskedScaledNorm`). In every config, cubie floors `atol` at `ATOL_FLOOR` (`1e-16`) per entry on the host with a `UserWarning`, and in `CorrectionNormConfig`, cubie floors nonzero `rtol` entries at 4 ULPs. |
-| `stage_predictors.py` | `DenseStagePredictor(CUDAFactory)`, where cubie compiles an in-place read-ahead of a stage-major increment vector to warm-start the next step's Newton solves and precomputes step-size-ratio polynomials from the tableau on the host. Defines `dense_predictor_matrix`, `dense_predictor_ratio_coefficients`, `tableau_supports_dense_prediction`, and `MAX_NODE_AMPLIFICATION_RATIO`. Cubie attaches one as a buffer-registry child of FIRK and DIRK steps. |
+| `stage_predictors.py` | `DenseStagePredictor(CUDAFactory)`, where cubie compiles an in-place read-ahead of a stage-major increment vector to warm-start the next step's Newton solves and precomputes step-size-ratio polynomials from the tableau on the host. Cubie also defines `dense_predictor_matrix`, `dense_predictor_ratio_coefficients`, `tableau_supports_dense_prediction`, and `MAX_NODE_AMPLIFICATION_RATIO` here, and attaches one as a buffer-registry child of FIRK and DIRK steps. |
 | `dae_initialiser.py` | `DAEInitialiser(CUDAFactory)`, where cubie compiles a one-shot consistent-initialisation solve at loop entry before the `t0` save, running a damped Newton solver (fixed cap `INIT_NEWTON_MAX_ITERS=50`, up to `INIT_MAX_BACKTRACKS=12` halvings) over a direct LU linear solver. In `SingleIntegratorRunCore`, cubie always builds it from the algorithm step's `settings_dict`, and compiles a no-op with zero-size buffers for non-DAE systems or when `dae_initialisation="none"`. Modes (`DAE_INITIALISATION_MODES`): `"brown"` (default, correcting only the algebraic components), `"shampine"` (one backward-Euler solve of `initial_step`), and `"none"`. When initialisation fails, cubie leaves the state unchanged, sets `DAE_INITIALISATION_FAILED` in the status bits, and ends the run at the `t0` save. |
 | `starting_step.py` | `StartingStepEstimator(CUDAFactory)`, where cubie compiles `starting_step_fn` (Hairer's starting-step estimate) for an adaptive controller given no `dt` (`estimates_dt`), or leaves `starting_step_fn` as `None`. Cubie accepts the solver settings listed in `ALL_STARTING_STEP_PARAMETERS`. |
 | `__init__.py` | Package API re-exports (`SingleIntegratorRun`, `CUBIE_RESULT_CODES`, `IVPLoop`, `get_algorithm_step`, `get_controller`, and explicit/implicit step, matrix-free solver, and step-controller classes). |
@@ -45,8 +45,8 @@ re-exported here and from `cubie`). Cubie captures its values as closure
 constants in device functions and ORs them into the status:
 `SUCCESS=0`, `MAX_NEWTON_ITERATIONS_EXCEEDED=2`, `MAX_LINEAR_ITERATIONS_EXCEEDED=4`,
 `STEP_TOO_SMALL=8` (controller reject at minimum step), `DT_EFF_EFFECTIVELY_ZERO=16` and
-`MAX_LOOP_ITERS_EXCEEDED=32` (reserved, never set), `STAGNATION=64` (loop made no
-progress), `BICGSTAB_BREAKDOWN=128`, `NEWTON_DIVERGENCE=256`,
+`MAX_LOOP_ITERS_EXCEEDED=32` (reserved, never set), `STAGNATION=64` (cubie made no
+progress in the integration loop), `BICGSTAB_BREAKDOWN=128`, `NEWTON_DIVERGENCE=256`,
 `DAE_INITIALISATION_FAILED=1024` (when the `t0` consistent-initialisation solve
 fails, cubie ends the run at the `t0` save with the solver bits also set). Cubie
 writes iteration counts to the `counters` array, never the status word. On the
@@ -62,8 +62,8 @@ Construction order:
    functions, compile flags).
 2. `OutputFunctions` from the output keys and its system inputs.
 3. The step named by `algorithm`, from the settings, its system inputs, the
-   driver evaluators and `is_adaptive`. Cubie raises if you pair an explicit
-   step with a mass-matrix system.
+   driver evaluators and `is_adaptive`. Cubie raises `ValueError` if you pair an
+   explicit step with a mass-matrix system.
 4. The controller named by `step_controller`, given the step's order.
 5. `DAEInitialiser` from the step's `settings_dict`. For a no-op initialiser,
    cubie registers zero-size buffers.
@@ -86,10 +86,16 @@ child factory.
 
 ## Dependencies
 ### Internal
-- `cubie.CUDAFactory`; `cubie.buffer_registry`; `cubie._utils` (`PrecisionDType`,
-  `unpack_dict_values`, `build_config`, tolerance validators, `tol_converter`);
-  `cubie._cudasim_extensions`; `cubie.backend`; `cubie.odesystems.ODEData` (`SystemSizes`), `baseODE`
-  (TYPE_CHECKING); `cubie.outputhandling` (`OutputFunctions`, `OutputCompileFlags`); the
-  four integrators subpackages.
+- `cubie.CUDAFactory`
+- `cubie.buffer_registry`
+- `cubie._utils` (`PrecisionDType`, `unpack_dict_values`, `build_config`,
+  tolerance validators, `tol_converter`)
+- `cubie._cudasim_extensions`
+- `cubie.backend`
+- `cubie.odesystems.ODEData` (`SystemSizes`) and `baseODE` (`TYPE_CHECKING`)
+- `cubie.outputhandling` (`OutputFunctions`, `OutputCompileFlags`)
+- The four integrators subpackages
 ### External
-- `numba` (`cuda.jit`, `int32`, `from_dtype`); `numpy`; `attrs`.
+- `numba` (`cuda.jit`, `int32`, `from_dtype`)
+- `numpy`
+- `attrs`

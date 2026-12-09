@@ -9,7 +9,7 @@ solved-equation dependency graphs acyclic.
 BipartiteGraphs.jl (commit 647b6a42, v0.1.14, ``src/dicmobigraph.jl``,
 ``DiCMOBiGraph``). Ported from Graphs.jl (commit dffc7a64, v1.15.0):
 ``tarjan_scc`` from ``src/connectivity.jl``
-(``strongly_connected_components_tarjan``);
+(``strongly_connected_components_tarjan``), and
 ``IncrementalCycleTracker`` and ``_TransactionalList`` from
 ``src/cycles/incremental.jl`` (``DenseGraphICT_BFGT_N``,
 ``TransactionalVector``). ``find_var_sccs`` and
@@ -20,8 +20,8 @@ c4177c335, ``src/structural_transformation/utils.jl``,
 ``get_sorted_scc``), ordered with the engine's depth-first
 :func:`~cubie.odesystems.symbolic.engine.assignments.dfs_order`.
 
-BipartiteGraphs.jl: Copyright (c) 2022 Aayush Sabharwal; MIT.
-Graphs.jl: Copyright (c) 2015 Seth Bromberger and other contributors;
+BipartiteGraphs.jl: Copyright (c) 2022 Aayush Sabharwal, MIT.
+Graphs.jl: Copyright (c) 2015 Seth Bromberger and other contributors,
 BSD-2-Clause.
 
 Published Classes
@@ -67,8 +67,8 @@ class DiCMOBiGraphT:
     graph
         Complete bipartite incidence graph.
     matching
-        Destination-to-source matching orienting the graph. Populate
-        its inverse before calling :meth:`outneighbors`.
+        Destination-to-source matching orienting the graph. You must
+        populate its inverse before calling :meth:`outneighbors`.
     """
 
     def __init__(

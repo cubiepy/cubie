@@ -62,8 +62,9 @@ default_timelogger.register_event(
 def _sanitize_symbol_name(name: str) -> str:
     """Convert a CellML symbol name into a valid Python identifier.
 
-    Replace ``$`` and ``.`` separators with ``_`` and prefix names that
-    would start with a digit or an underscore followed by a digit.
+    Cubie replaces ``$`` and ``.`` separators with ``_`` and prefixes
+    names that would start with a digit or an underscore followed by a
+    digit.
     """
     # Replace $ with _
     name = name.replace('$', '_')
@@ -89,10 +90,10 @@ def _sanitize_symbol_name(name: str) -> str:
 def _find_membrane_voltage(model) -> Optional[sp.Symbol]:
     """Return the state variable identified as membrane voltage.
 
-    Match the first membrane-component state whose lowercased name ends
-    with ``$v`` or contains ``$voltage`` (such as ``membrane$V``), so
-    other membrane states such as ``membrane$reversal_potential`` are
-    not matched.
+    Cubie matches the first membrane-component state whose lowercased
+    name ends with ``$v`` or contains ``$voltage`` (such as
+    ``membrane$V``), so other membrane states such as
+    ``membrane$reversal_potential`` are not matched.
 
     Parameters
     ----------
@@ -117,12 +118,12 @@ def _find_membrane_voltage(model) -> Optional[sp.Symbol]:
 def _remove_fixable_singularities(model, voltage_variable) -> None:
     """Rewrite removable GHK singularities in a CellML model in place.
 
-    Replace Goldman-Hodgkin-Katz terms of the form ``U / (exp(U) - 1)``
-    with ``cellmlmanip``'s piecewise bridge across ``U == 0`` so single-
-    precision implicit solves avoid ``0 / 0`` errors. When
-    ``voltage_variable`` is ``None``, detect the membrane-voltage state
-    from its name, log it at ``INFO`` level, or emit a
-    :class:`UserWarning` and skip the rewrite if none matches.
+    Cubie replaces Goldman-Hodgkin-Katz terms of the form
+    ``U / (exp(U) - 1)`` with ``cellmlmanip``'s piecewise bridge across
+    ``U == 0`` so single-precision implicit solves avoid ``0 / 0``
+    errors. When ``voltage_variable`` is ``None``, cubie detects the
+    membrane-voltage state from its name, logs it at ``INFO`` level, or
+    emits a :class:`UserWarning` and skips the rewrite if none matches.
 
     Parameters
     ----------
@@ -198,9 +199,10 @@ def load_cellml_model(
         Sanitised variable names (``component_variable``) whose
         trajectories you want to record.
     fix_singularities
-        When ``True`` (default), rewrite removable Goldman-Hodgkin-Katz
-        singularities of the form ``U / (exp(U) - 1)`` before building
-        the system so implicit solves avoid ``0 / 0`` errors.
+        When ``True`` (default), cubie rewrites removable
+        Goldman-Hodgkin-Katz singularities of the form
+        ``U / (exp(U) - 1)`` before building the system so implicit
+        solves avoid ``0 / 0`` errors.
     voltage_variable
         CellML name (for example ``"membrane$V"``) of the
         membrane-voltage variable used when rewriting singularities. If
@@ -209,10 +211,10 @@ def load_cellml_model(
         rewrite with a warning if none matches. Ignored when
         ``fix_singularities`` is ``False``.
     show_gui
-        When ``True``, open an interactive editor so you can inspect and
-        adjust parameter values and initial states before building the
-        system. You need ``qtpy`` and a Qt binding installed to use the
-        editor. Default is ``False``.
+        When ``True``, cubie opens an interactive editor so you can
+        inspect and adjust parameter values and initial states before
+        building the system. You need ``qtpy`` and a Qt binding
+        installed to use the editor. Default is ``False``.
     swept_parameters
         Names of the parameters that vary across the runs of a batch.
         Cubie compiles every other parameter into the GPU code at its
@@ -307,8 +309,8 @@ def _parse_model(
 ) -> ParsedSystem:
     """Parse a CellML file into a parsed system and cache it.
 
-    When the values edited in the GUI match a cached entry, return the
-    cached parsed system without parsing.
+    When the values edited in the GUI match a cached entry, cubie
+    returns the cached parsed system without parsing.
 
     Parameters
     ----------

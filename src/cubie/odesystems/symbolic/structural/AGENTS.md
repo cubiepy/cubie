@@ -34,7 +34,7 @@ calls `structural_simplify`, and consumes the resulting `SimplifiedSystem`.
 | `pantelides.py` | Where cubie runs Pantelides index reduction and `computed_highest_diff_variables`. |
 | `dummy_derivatives.py` | Where cubie selects dummy-derivative states (`dummy_derivative_graph`), computing integer-Jacobian rank via Bareiss elimination one column at a time with a structural-rank fallback. |
 | `exact_matching.py` | Where cubie defines `match_linear_sccs`. Before Modia tearing, cubie reduces each square SCC of homogeneous integer-linear equations with Bareiss elimination over its own variables (choosing derivative pivots first) so the variables can be solved explicitly in sequence, then rewrites the equations, `mm` rows, incidence graph, and solvable graph. For a singular SCC, cubie emits a warning and hands it to tearing. |
-| `tearing.py` | Where cubie defines `ModiaTearing` (per-SCC greedy tearing of an incidence graph along its solvable graph, kept acyclic with `IncrementalCycleTracker`, followed by a final tear of free equations on overdetermined systems), `TearingResult` (which holds the free equations), and `free_equations`. |
+| `tearing.py` | Where cubie defines `ModiaTearing` (per-SCC greedy tearing of an incidence graph along its solvable graph, kept acyclic with `IncrementalCycleTracker`, followed by a final tear of free equations on overdetermined systems), `TearingResult` (the container for the free equations), and `free_equations`. |
 | `reassemble.py` | Where cubie defines `default_reassemble`, producing a `SimplifiedSystem`. Cubie cuts dummy derivatives from their base variables, lowers unsolved higher-order derivatives to first order (turning an unsolved derivative `x_t` into a state and adding `0 ~ D(x) - x_t`), builds differential, observed, and residual equations per SCC in BLT order, and reads the unknowns from the unsolved equations. |
 | `consistency.py` | Where cubie checks system balance and structural singularity with best-effort offender reporting. |
 | `errors.py` | Where cubie defines `InvalidSystemError`, `ExtraVariablesSystemError`, `ExtraEquationsSystemError`, and `raise_unmatched`, the shared reporter for unmatched equations and variables. |
@@ -107,8 +107,8 @@ returned `old_to_new` maps to update external indices, and rebuild `mm` with `ge
 
 ## Output contract
 Cubie returns `SimplifiedSystem.differential_states` and `algebraic_states` in BLT order,
-with `dxdt` storing an explicit right-hand side for each differential state and observed
-assignments sorted topologically. Cubie pairs each `residuals[i]` with
+with an explicit right-hand side in `dxdt` for each differential state and topologically
+sorted observed assignments. Cubie pairs each `residuals[i]` with
 `algebraic_states[i]` by walking alternating pre-tearing and tearing matches
 (`torn_partner`) from the residual's equation to its torn variable, so each paired
 algebraic state is referenced by its residual. When residuals exist, cubie builds the mass
@@ -127,7 +127,7 @@ or through observed assignments). If unpaired residuals or states remain, cubie 
 - `cubie.odesystems.symbolic.engine` (for IR nodes, `xreplace`, `diff`, `free_atoms`,
   `dfs_order` for BLT and equation ordering, and `topological_sort` for observed
   sorting). Cubie calls this subpackage from `parsing/normalise.py`, `parsing/assemble.py`,
-  and `codegen/lu_pivoting.py` (which uses `bipartite`). Keep modules in `structural/`
+  and `codegen/lu_pivoting.py` (where cubie uses `bipartite`). Keep modules in `structural/`
   free of upward imports and SymPy imports, because cubie converts every expression to
   engine IR at the parse boundary.
 ### External

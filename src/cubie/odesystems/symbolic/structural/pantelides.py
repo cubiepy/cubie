@@ -81,7 +81,7 @@ def pantelides(state: StructuralState, **kwargs) -> Matching:
     Cubie tries to match each undifferentiated equation to a
     highest-differentiated variable. On failure, cubie differentiates
     every visited variable and equation and retries from the
-    differentiated equation. Return the variable-equation
+    differentiated equation. Cubie returns the variable-equation
     :class:`Matching` with matches on non-highest-differentiated
     variables cleared.
 

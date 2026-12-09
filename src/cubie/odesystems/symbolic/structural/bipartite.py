@@ -6,14 +6,14 @@ source vertices and variables as destination vertices using 0-based
 indices.
 
 Ported from BipartiteGraphs.jl (commit 647b6a42, v0.1.14):
-``BipartiteGraph`` from ``src/bipartite_graph.jl``; ``Matching`` and
-the ``Unassigned`` sentinel from ``src/matching.jl``;
+``BipartiteGraph`` from ``src/bipartite_graph.jl``, ``Matching`` and
+the ``Unassigned`` sentinel from ``src/matching.jl``, and
 ``construct_augmenting_path`` and ``maximal_matching`` from
 ``src/maximal_matching.jl``. The ``SelectedState`` sentinel is ported
 from ModelingToolkit.jl (commit c4177c335,
 ``src/structural_transformation/tearing.jl``).
 
-BipartiteGraphs.jl: Copyright (c) 2022 Aayush Sabharwal; MIT.
+BipartiteGraphs.jl: Copyright (c) 2022 Aayush Sabharwal, MIT.
 
 Published Classes
 -----------------
@@ -138,7 +138,7 @@ class BipartiteGraph:
     def add_edge(self, i: int, j: int) -> bool:
         """Add the edge from source ``i`` to destination ``j``.
 
-        Return ``False`` when the edge already exists.
+        Cubie returns ``False`` when the edge already exists.
         """
 
         lst = self.fadjlist[i]
@@ -293,9 +293,9 @@ def construct_augmenting_path(
     """Search for an augmenting path from source ``vsrc``.
 
     When cubie finds a path, cubie updates ``matching`` along that
-    path and returns ``True``. Pass ``dcolor`` and ``scolor`` to
-    track visited destination and source vertices, or leave
-    ``scolor`` as ``None`` when equation coloring is not needed.
+    path and returns ``True``. You can pass ``dcolor`` and ``scolor``
+    to track visited destination and source vertices, or leave
+    ``scolor`` as ``None`` when you do not need equation coloring.
 
     Notes
     -----
