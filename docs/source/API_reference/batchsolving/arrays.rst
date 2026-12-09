@@ -53,32 +53,54 @@ How cubie handles your arrays
 Input arrays
 ------------
 
-* :doc:`InputArrays <input_arrays>` – holds host and device input arrays
-  for a solver and transfers them to the GPU before each solve.
-* :doc:`InputArrayContainer <input_array_container>` – groups the
-  initial-value, parameter, and driver-coefficient array slots for host
-  or device storage.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`InputArrays <input_arrays>`
+     - Host and device input array manager cubie uses to hold solver
+       inputs and transfer them to the GPU before each solve.
+   * - :doc:`InputArrayContainer <input_array_container>`
+     - Container for the initial-value, parameter, and
+       driver-coefficient array slots on host or device.
 
 Output arrays
 -------------
 
-* :doc:`OutputArrays <output_arrays>` – holds host and device output
-  arrays for a solver, transfers requested results back to the host, and
-  hands ownership of host arrays to each
-  :class:`~cubie.batchsolving.solveresult.SolveResult`.
-* :doc:`OutputArrayContainer <output_array_container>` – groups the
-  state, observable, summary, status-code, and iteration-counter array
-  slots for host or device storage.
-* :doc:`ActiveOutputs <active_outputs>` – flags indicating which outputs
-  and summaries the solver records.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`OutputArrays <output_arrays>`
+     - Host and device output array manager cubie uses to hold solver
+       outputs, transfer requested results back to the host, and hand
+       host arrays to each
+       :class:`~cubie.batchsolving.solveresult.SolveResult`.
+   * - :doc:`OutputArrayContainer <output_array_container>`
+     - Container for the state, observable, summary, status-code, and
+       iteration-counter array slots on host or device.
+   * - :doc:`ActiveOutputs <active_outputs>`
+     - Flags indicating which outputs and summaries cubie records for a
+       solver.
 
 Base utilities
 --------------
 
-* :doc:`BaseArrayManager <base_array_manager>` – abstract base class
-  shared by :class:`~BatchInputArrays.InputArrays` and
-  :class:`~BatchOutputArrays.OutputArrays`.
-* :doc:`ArrayContainer <array_container>` – base container shared by
-  input and output array containers.
-* :doc:`ManagedArray <managed_array>` – stores one array reference
-  alongside its shape, dtype, axis order, and chunk metadata.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`BaseArrayManager <base_array_manager>`
+     - Abstract base class shared by :class:`~BatchInputArrays.InputArrays`
+       and :class:`~BatchOutputArrays.OutputArrays`.
+   * - :doc:`ArrayContainer <array_container>`
+     - Base container shared by input and output array containers.
+   * - :doc:`ManagedArray <managed_array>`
+     - Container for one array reference alongside its shape, dtype,
+       axis order, and chunk metadata.
