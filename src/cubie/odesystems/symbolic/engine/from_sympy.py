@@ -47,7 +47,7 @@ _PARSER_MODULE = "cubie.odesystems.symbolic.parsing.parser"
 
 
 class ConversionError(TypeError):
-    """Raised when a SymPy construct has no IR equivalent."""
+    """Error raised when a SymPy construct has no IR equivalent."""
 
 
 def _convert_number(node: sp.Expr) -> ir.Expr:
@@ -73,28 +73,30 @@ def from_sympy(
     memo: Optional[Dict[sp.Basic, ir.Expr]] = None,
     allowed_functions: Optional[Iterable[str]] = None,
 ) -> ir.Expr:
-    """Convert a SymPy expression to an IR expression.
+    """Convert a SymPy expression to an interned IR expression.
 
     Parameters
     ----------
     node
         SymPy expression to convert.
     memo
-        Optional memo dictionary; pass one dictionary across calls to
-        share conversion work between expressions of one system.
+        Optional memo dictionary. When you pass one dictionary across
+        multiple calls, cubie reuses already-converted subexpressions
+        between equations of the same system.
     allowed_functions
-        Registered function names that may remain as calls.
+        Registered user-function names that cubie leaves as call nodes.
 
     Returns
     -------
-    ir.Expr
+    cubie.odesystems.symbolic.engine.Expr
         Equivalent interned IR expression.
 
     Raises
     ------
     ConversionError
-        When ``node`` contains a construct outside the supported
-        vocabulary (e.g. ``Derivative``, infinities, complex units).
+        If ``node`` contains an unsupported construct such as an
+        unresolved ``Derivative``, an infinity, ``NaN``, a complex
+        unit or an unregistered function.
     """
     if memo is None:
         memo = {}
@@ -230,12 +232,13 @@ def convert_assignments(
     Parameters
     ----------
     assignments
-        Assignment pairs whose left-hand sides are SymPy symbols
-        (bracket-named symbols convert to :class:`~.expr.Arr`).
+        Assignment pairs whose left-hand sides are SymPy symbols.
+        Cubie converts bracket-named symbols (such as ``out[0]``) to
+        :class:`~cubie.odesystems.symbolic.engine.Arr` nodes.
     memo
-        Optional shared conversion memo.
+        Optional shared conversion memo dictionary.
     allowed_functions
-        Registered function names that may remain as calls.
+        Registered user-function names that cubie leaves as call nodes.
 
     Returns
     -------
@@ -275,10 +278,12 @@ _TO_SYMPY_FUNCS = {
 def to_sympy(node: ir.Expr) -> sp.Basic:
     """Convert an IR expression back to SymPy.
 
-    Primarily a verification utility: tests convert engine results to
-    SymPy to compare against ground-truth expressions. Array
-    references become bracket-named symbols (``out[0]``), the naming
-    :func:`from_sympy` maps back to :class:`~.expr.Arr`.
+    Use this helper mainly for verification tests that compare engine
+    results against SymPy ground-truth expressions. Cubie turns each
+    :class:`~cubie.odesystems.symbolic.engine.Arr` node into a
+    bracket-named symbol (such as ``out[0]``), which
+    :func:`~cubie.odesystems.symbolic.engine.from_sympy` maps back to
+    an :class:`~cubie.odesystems.symbolic.engine.Arr`.
 
     Parameters
     ----------
@@ -289,6 +294,11 @@ def to_sympy(node: ir.Expr) -> sp.Basic:
     -------
     sympy.Basic
         Equivalent SymPy expression.
+
+    Raises
+    ------
+    ConversionError
+        If ``node`` is not a recognised engine IR node.
     """
     if isinstance(node, ir.Num):
         value = node.value
@@ -342,11 +352,13 @@ def derivative_name_map(
 ) -> Dict[str, str]:
     """Recover derivative placeholder names for user functions.
 
-    The parser wraps device functions (and user functions with
-    derivative helpers) in dynamic ``sp.Function`` subclasses whose
-    ``fdiff`` emits a placeholder call. This inspects each applied
-    user function once and records the placeholder's printed name so
-    IR differentiation reproduces it exactly.
+    During parsing, cubie wraps user device functions (and user
+    functions with derivative helpers) in dynamic ``sp.Function``
+    subclasses whose ``fdiff`` returns a placeholder call. Here cubie
+    inspects each applied user function once and records that
+    placeholder's name so
+    :func:`~cubie.odesystems.symbolic.engine.diff` reproduces the same
+    call name.
 
     Parameters
     ----------
@@ -356,8 +368,8 @@ def derivative_name_map(
     Returns
     -------
     dict
-        Mapping from applied-function name to derivative placeholder
-        name.
+        Mapping from each applied-function name to its derivative
+        placeholder name.
     """
     names: Dict[str, str] = {}
     for _, rhs in equations:

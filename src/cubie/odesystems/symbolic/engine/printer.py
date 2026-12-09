@@ -1,4 +1,4 @@
-"""Render engine IR as Numba-CUDA source."""
+"""Render engine IR expressions as Numba-CUDA source."""
 
 from fractions import Fraction
 from typing import Dict, Iterable, List, Optional, Tuple
@@ -25,7 +25,20 @@ __all__ = ["CUDA_FUNCTIONS", "IRPrinter", "indent_lines",
 
 
 def indent_lines(lines: Iterable[str], spaces: int) -> str:
-    """Return generated lines joined at one indentation level."""
+    """Return generated source lines joined at one indentation level.
+
+    Parameters
+    ----------
+    lines
+        Source lines to indent.
+    spaces
+        Number of leading spaces to prepend to each line.
+
+    Returns
+    -------
+    str
+        Indented lines joined with newlines.
+    """
     pad = " " * spaces
     return "\n".join(pad + line for line in lines)
 
@@ -104,13 +117,15 @@ class IRPrinter:
     Parameters
     ----------
     symbol_map
-        Mapping from symbol *name* to replacement expression (an
-        :class:`Arr` or :class:`Sym`) for scalar-to-array remapping.
+        Mapping from scalar symbol name to replacement expression (an
+        :class:`~cubie.odesystems.symbolic.engine.Arr` or
+        :class:`~cubie.odesystems.symbolic.engine.Sym`) for
+        scalar-to-array remapping.
     function_aliases
-        Mapping from renamed user-function name to its original
-        (printable) name.
+        Mapping from each renamed user-function name to its printable
+        original name.
     nonfloat_functions
-        Aliased call names printed without a precision cast.
+        Aliased call names that cubie prints without a precision cast.
     """
 
     def __init__(
@@ -411,7 +426,7 @@ def _coerce_symbol_map(
         if not isinstance(value, Expr) and not hasattr(
             value, "free_symbols"
         ):
-            # Symbol tables can carry device callables and function
+            # Symbol tables can hold device callables and function
             # classes; only expression-valued entries remap symbols.
             continue
         coerced[str(key)] = _coerce_node(value)
@@ -424,7 +439,27 @@ def print_cuda(
     function_aliases: Optional[Dict[str, str]] = None,
     nonfloat_functions: Optional[Iterable[str]] = None,
 ) -> str:
-    """Render one IR (or SymPy) expression as CUDA source text."""
+    """Render one IR or SymPy expression as Numba-CUDA source text.
+
+    Parameters
+    ----------
+    node
+        IR expression (or SymPy expression, which cubie converts on
+        entry) to render.
+    symbol_map
+        Optional mapping from scalar symbol name to replacement node.
+    function_aliases
+        Optional mapping from renamed user-function name to printable
+        name.
+    nonfloat_functions
+        Optional aliased call names that cubie prints without a
+        precision cast.
+
+    Returns
+    -------
+    str
+        Numba-CUDA source text for ``node``.
+    """
     printer = IRPrinter(
         symbol_map=_coerce_symbol_map(symbol_map),
         function_aliases=function_aliases,
@@ -439,23 +474,26 @@ def print_cuda_multiple(
     function_aliases: Optional[Dict[str, str]] = None,
     nonfloat_functions: Optional[Iterable[str]] = None,
 ) -> List[str]:
-    """Render assignment pairs as CUDA-compatible source lines.
+    """Render assignment pairs as Numba-CUDA source lines.
 
     Parameters
     ----------
     assignments
-        ``(lhs, rhs)`` IR pairs in emission order.
+        ``(lhs, rhs)`` IR (or SymPy) pairs in emission order.
     symbol_map
-        Mapping from symbol name to replacement node (array refs).
+        Optional mapping from scalar symbol name to replacement node
+        (such as array references).
     function_aliases
-        Renamed-user-function to printable-name mapping.
+        Optional mapping from renamed user-function name to printable
+        name.
     nonfloat_functions
-        Aliased call names printed without a precision cast.
+        Optional aliased call names that cubie prints without a
+        precision cast.
 
     Returns
     -------
     list of str
-        One source line per assignment.
+        One Numba-CUDA assignment source line per pair.
     """
     if function_aliases is None and isinstance(symbol_map, dict):
         aliases = symbol_map.get("__function_aliases__")
