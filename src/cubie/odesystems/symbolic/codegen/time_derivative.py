@@ -3,19 +3,22 @@
 Published Functions
 -------------------
 :func:`generate_time_derivative_fac_code`
-    Return a string containing the ``time_derivative_rhs`` factory
-    function definition, which computes the partial derivative of the
-    RHS with respect to time.
+    Return Python source defining the ``time_derivative_rhs`` CUDA
+    factory function, which computes the explicit partial derivative of
+    the right-hand side with respect to time.
+
+:func:`generate_time_derivative_lines`
+    Return the CUDA assignment lines for the explicit time derivative.
 
 See Also
 --------
-:class:`~cubie.odesystems.symbolic.symbolicODE.SymbolicODE`
-    Serves this helper for a ``SolverHelperRequest`` of kind
-    ``time_derivative_rhs`` through ``get_solver_helper``.
+:class:`~cubie.odesystems.SymbolicODE`
+    System class through which cubie builds this helper via
+    :meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`.
 :mod:`cubie.odesystems.symbolic.codegen.dxdt`
-    Companion module generating the primary ``dxdt`` factory.
+    Companion module where cubie generates the primary ``dxdt`` factory.
 :mod:`cubie.odesystems.symbolic.engine`
-    Expression engine used for differentiation and printing.
+    Expression engine used for differentiation and CUDA printing.
 """
 
 from typing import Dict, List, Tuple
@@ -177,21 +180,25 @@ def generate_time_derivative_lines(
     cse: bool = True,
     operation_ordering: str = operation_ordering_default(),
 ) -> List[str]:
-    """Generate CUDA source lines for time-derivative computation.
+    """Generate CUDA source lines for explicit time derivatives.
 
     Parameters
     ----------
     equations
         Parsed equations describing the ODE system.
     layout
-        The buffer layout that gives each symbol's array reference.
+        Buffer layout mapping each symbol to its device array slot.
     cse
-        Whether to apply common subexpression elimination.
+        Whether cubie applies common-subexpression elimination before
+        printing.
+    operation_ordering
+        Statement-ordering policy passed to the assignment scheduler.
 
     Returns
     -------
-    list[str]
-        CUDA source lines computing the explicit time derivative.
+    list of str
+        CUDA source lines computing the explicit time derivative of the
+        right-hand side.
     """
     sysir = system_ir(equations, layout)
     assignments = _build_time_derivative_assignments(
@@ -231,21 +238,29 @@ def generate_time_derivative_fac_code(
 ) -> str:
     """Emit Python source for a time-derivative CUDA factory.
 
+    Cubie computes the partial derivative of the right-hand side with
+    respect to time by combining the direct time derivative, the driver
+    chain rule through ``driver_dt``, and the chain rule through
+    intermediate assignments.
+
     Parameters
     ----------
     equations
         Parsed equations describing the ODE system.
     layout
-        The buffer layout that gives each symbol's array reference.
+        Buffer layout mapping each symbol to its device array slot.
     func_name
         Name of the generated factory function.
     cse
-        Whether to apply common subexpression elimination.
+        Whether cubie applies common-subexpression elimination before
+        printing.
+    operation_ordering
+        Statement-ordering policy passed to the assignment scheduler.
 
     Returns
     -------
     str
-        Python source code implementing the factory function.
+        Python source code defining the requested factory function.
     """
     default_timelogger.start_event("codegen_generate_time_derivative_fac_code")
 

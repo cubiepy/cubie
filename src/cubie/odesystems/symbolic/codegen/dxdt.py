@@ -1,26 +1,32 @@
-"""Emit CUDA ``dxdt`` and observables factory code from parsed equations.
+"""Emit CUDA ``dxdt`` and observables factory code from equations.
 
 Published Functions
 -------------------
 :func:`generate_dxdt_fac_code`
-    Return a string containing the ``dxdt_factory`` function definition
-    ready for disk caching and import.
+    Return Python source defining the ``dxdt`` CUDA factory function.
 
 :func:`generate_observables_fac_code`
-    Return a string containing the ``observables_factory`` function
-    definition.
+    Return Python source defining the observables CUDA factory function.
 
 :func:`generate_evaluate_inv_mass_f_code`
-    Return a factory computing ``out = M**-1 @ f(state, t)``.
+    Return Python source defining a factory that computes
+    ``out = M**-1 @ f(state, t)``.
+
+:func:`generate_dxdt_lines`
+    Return the CUDA assignment lines for ``dx/dt``.
+
+:func:`generate_observables_lines`
+    Return the CUDA assignment lines for observables.
 
 See Also
 --------
-:class:`~cubie.odesystems.symbolic.symbolicODE.SymbolicODE`
-    Calls these generators inside :meth:`SymbolicODE.build`.
+:class:`~cubie.odesystems.SymbolicODE`
+    System class through which cubie calls these generators in
+    :meth:`~cubie.odesystems.SymbolicODE.build`.
 :mod:`cubie.odesystems.symbolic.engine`
-    Expression engine used for manipulation and printing.
+    Expression engine used for IR transforms and CUDA printing.
 :class:`~cubie.odesystems.symbolic.odefile.ODEFile`
-    Disk cache that stores and imports the generated code.
+    Disk cache where cubie stores and imports generated factory modules.
 """
 
 from cubie.odesystems.symbolic.engine import expr as ir
@@ -109,11 +115,14 @@ def generate_dxdt_lines(
     Parameters
     ----------
     equations
-        Parsed equations describing ``dx/dt`` assignments.
+        Parsed equations describing the system's ``dx/dt`` assignments.
     layout
-        The buffer layout that gives each symbol's array reference.
+        Buffer layout mapping each symbol to its device array slot.
     cse
-        Whether to apply common subexpression elimination before emission.
+        Whether cubie applies common-subexpression elimination before
+        printing.
+    operation_ordering
+        Statement-ordering policy passed to the assignment scheduler.
 
     Returns
     -------
@@ -161,21 +170,25 @@ def generate_observables_lines(
     cse: bool = True,
     operation_ordering: str = operation_ordering_default(),
 ) -> list[str]:
-    """Generate CUDA source for observable calculations.
+    """Generate CUDA assignment statements for observable calculations.
 
     Parameters
     ----------
     equations
-        Parsed equations describing observable assignments.
+        Parsed equations describing the system's observable assignments.
     layout
-        The buffer layout that gives each symbol's array reference.
+        Buffer layout mapping each symbol to its device array slot.
     cse
-        Whether to apply common subexpression elimination before emission.
+        Whether cubie applies common-subexpression elimination before
+        printing.
+    operation_ordering
+        Statement-ordering policy passed to the assignment scheduler.
 
     Returns
     -------
     list of str
-        CUDA source lines that compute the observables.
+        CUDA source lines that compute the observables, or ``["pass"]``
+        when the system defines no observables.
     """
     # Early return if no observables
     if not layout.observable_names:
@@ -238,26 +251,28 @@ def generate_dxdt_fac_code(
 ) -> str:
     """Emit Python source for a ``dx/dt`` CUDA factory.
 
+    When you call the generated factory with a precision dtype and
+    optional ``lineinfo``, cubie returns a compiled CUDA device function
+    computing ``dx/dt``.
+
     Parameters
     ----------
     equations
-        Parsed equations describing ``dx/dt`` assignments.
+        Parsed equations describing the system's ``dx/dt`` assignments.
     layout
-        The buffer layout that gives each symbol's array reference.
+        Buffer layout mapping each symbol to its device array slot.
     func_name
         Name of the generated factory function.
     cse
-        Whether to apply common subexpression elimination before emission.
+        Whether cubie applies common-subexpression elimination before
+        printing.
+    operation_ordering
+        Statement-ordering policy passed to the assignment scheduler.
 
     Returns
     -------
     str
-        Python source code implementing the requested factory.
-
-    Notes
-    -----
-    The generated factory expects ``func(precision)`` and returns a
-    CUDA device function compiled with :func:`numba_cuda_mlir.cuda.jit`.
+        Python source code defining the requested factory function.
     """
     default_timelogger.start_event("codegen_generate_dxdt_fac_code")
     dxdt_lines = generate_dxdt_lines(
@@ -312,13 +327,40 @@ def generate_evaluate_inv_mass_f_code(
     cse: bool = True,
     operation_ordering: str = operation_ordering_default(),
 ) -> str:
-    """Emit ``out = M**-1 @ f``; identity mass emits the dx/dt body.
+    """Emit Python source for an ``out = M**-1 @ f`` CUDA factory.
+
+    Because the identity is the only invertible mass matrix that
+    structural simplification produces, cubie emits the plain ``dx/dt``
+    body when ``M`` is ``None`` or an identity matrix, and raises
+    ``ValueError`` otherwise.
+
+    Parameters
+    ----------
+    equations
+        Parsed equations describing the system's ``dx/dt`` assignments.
+    layout
+        Buffer layout mapping each symbol to its device array slot.
+    M
+        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
+        treats the mass matrix as the identity.
+    func_name
+        Name of the generated factory function.
+    cse
+        Whether cubie applies common-subexpression elimination before
+        printing.
+    operation_ordering
+        Statement-ordering policy passed to the assignment scheduler.
+
+    Returns
+    -------
+    str
+        Python source code defining the requested factory function.
 
     Raises
     ------
     ValueError
-        If the mass matrix carries a zero (algebraic residual) row,
-        making ``M**-1`` undefined.
+        If ``M`` has a zero (algebraic residual) row, making ``M**-1``
+        undefined.
     """
     default_timelogger.start_event(
         "codegen_generate_evaluate_inv_mass_f_code"
@@ -362,18 +404,21 @@ def generate_observables_fac_code(
     Parameters
     ----------
     equations
-        Parsed equations describing observable assignments.
+        Parsed equations describing the system's observable assignments.
     layout
-        The buffer layout that gives each symbol's array reference.
+        Buffer layout mapping each symbol to its device array slot.
     func_name
         Name of the generated factory function.
     cse
-        Whether to apply common subexpression elimination before emission.
+        Whether cubie applies common-subexpression elimination before
+        printing.
+    operation_ordering
+        Statement-ordering policy passed to the assignment scheduler.
 
     Returns
     -------
     str
-        Python source code implementing the requested factory.
+        Python source code defining the requested factory function.
     """
     default_timelogger.start_event("codegen_generate_observables_fac_code")
 

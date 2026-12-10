@@ -1,20 +1,21 @@
-"""Mass-matrix row-flag conversion shared by the codegen builders.
+"""Mass-matrix row-flag conversion shared by codegen builders.
 
-Structural simplification is the only source of mass matrices: a
-system's mass is either ``None`` (identity) or a 0/1 diagonal with
-identity rows for differential states and zero rows for torn
-algebraic residuals. The builders consume that structure as per-row
-flags; no matrix values enter generated source.
+Cubie derives mass matrices only during structural simplification,
+producing either ``None`` (the identity) or a 0/1 diagonal with ones
+for differential states and zeros for torn algebraic residuals. During
+code generation, cubie converts that diagonal into per-row boolean
+flags rather than emitting matrix entries into generated source.
 
 Published Functions
 -------------------
 :func:`mass_diagonal_flags`
-    Re-export of
-    :func:`cubie.odesystems._mass_utils.mass_diagonal_flags`.
+    Normalise a mass matrix to per-row boolean flags (re-exported from
+    ``cubie.odesystems._mass_utils``).
 :func:`mass_matrix_is_identity`
     Return whether the mass matrix is ``None`` or a literal identity.
 :func:`block_eigenstructure`
-    Real block eigenstructure of ``inv(A)`` for the FIRK transform.
+    Return the real block eigenstructure of ``inv(A)`` for transformed
+    FIRK solves.
 """
 
 from typing import List, Tuple
@@ -32,7 +33,7 @@ __all__ = [
 
 
 def mass_matrix_is_identity(M) -> bool:
-    """Return whether the mass matrix is ``None`` or a literal identity."""
+    """Return whether ``M`` is ``None`` or a literal identity matrix."""
     if M is None:
         return True
     matrix = np.asarray(M, dtype=np.float64)
@@ -51,11 +52,11 @@ def block_eigenstructure(
 ]:
     """Return the real block eigenstructure of ``inv(A)``.
 
-    Decomposes ``inv(A) = T @ L @ inv(T)`` with ``L`` real block
-    diagonal: one 1x1 block per real eigenvalue, one 2x2 block
-    ``[[alpha, beta], [-beta, alpha]]`` per conjugate pair.
-    Eigenvalues sort by (real part, |imag|); eigenvectors normalise
-    on their largest-magnitude entry.
+    Cubie decomposes ``inv(A) = T @ L @ inv(T)`` with ``L`` in real
+    block-diagonal form: one 1x1 block per real eigenvalue and one 2x2
+    block ``[[alpha, beta], [-beta, alpha]]`` per conjugate pair.
+    Cubie sorts eigenvalues by ``(real part, abs(imag))`` and
+    normalises each eigenvector by its largest-magnitude entry.
 
     Parameters
     ----------
@@ -65,14 +66,16 @@ def block_eigenstructure(
     Returns
     -------
     tuple
-        ``(real_eigenvalues, complex_pairs, transform,
-        inverse_transform)``; pairs are ``(alpha, beta)`` with
-        ``beta > 0``, matrices row-major tuples.
+        Four-tuple ``(real_eigenvalues, complex_pairs, transform,
+        inverse_transform)``, where each complex pair is
+        ``(alpha, beta)`` with ``beta > 0`` and both transform matrices
+        are row-major tuples of floats.
 
     Raises
     ------
     ValueError
-        If ``A`` is singular or ``inv(A)`` does not reassemble.
+        If ``A`` is singular, eigenvalues do not pair into conjugates,
+        or the factorisation fails to reassemble ``inv(A)``.
     """
     stage_count = len(a_rows)
     # mpmath arithmetic keeps the decomposition machine-independent.
