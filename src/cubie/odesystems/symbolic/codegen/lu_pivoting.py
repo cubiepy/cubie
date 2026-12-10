@@ -71,7 +71,8 @@ class _Elimination:
     When you call :meth:`pivot`, cubie removes the pivot's row and
     column, adds any new fill entries, and appends each updated row's
     new columns to ``fill_log`` if a list is attached. Once every row
-    has been pivoted, :meth:`result` returns the ordering output.
+    has been pivoted, cubie returns the ordering output from
+    :meth:`result`.
     """
 
     __slots__ = (
@@ -165,8 +166,8 @@ def _tier(
 
     Cubie assigns tier 0 to a strong entry inside a diagonal block,
     tier 1 to a strong entry coupling two blocks, and tiers 2 and 3 to
-    the same two cases for any other entry. Supply the row's strong
-    columns and the block index returned by :func:`_row_block`.
+    the same two cases for any other entry. You must supply the row's
+    strong columns and the block index returned by :func:`_row_block`.
     """
     tier = 0 if j in strong_row else 2
     if row_block >= 0 and j // block_size != row_block:

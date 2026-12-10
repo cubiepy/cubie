@@ -907,7 +907,7 @@ def _prefactored_slot_plan(
     Cubie runs each block's elimination on folded IR values and assigns
     compact slot indices: structurally zero entries read as literal
     zero, duplicate entries alias the first slot storing their value,
-    and remaining entries receive distinct slots. Supply the
+    and remaining entries receive distinct slots. You must supply the
     permutations and ``L + U`` pattern returned by
     :func:`_system_pattern_structure` for the same system.
 

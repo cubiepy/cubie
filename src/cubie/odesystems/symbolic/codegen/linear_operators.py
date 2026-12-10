@@ -944,8 +944,8 @@ def generate_apply_mass_code(
     """Generate a CUDA factory applying the mass matrix to a vector.
 
     Cubie emits a device function ``apply_mass(v, out)`` that computes
-    ``out = M @ v`` for a 0/1 diagonal mass matrix. Pass non-aliasing
-    buffers for ``v`` and ``out``.
+    ``out = M @ v`` for a 0/1 diagonal mass matrix. You must pass
+    non-aliasing buffers for ``v`` and ``out``.
 
     Parameters
     ----------
