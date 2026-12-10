@@ -1255,8 +1255,8 @@
 <span class="w">    </span><span class="sd">"""Generate a CUDA factory applying the mass matrix to a vector.</span>
 
 <span class="sd">    Cubie emits a device function ``apply_mass(v, out)`` that computes</span>
-<span class="sd">    ``out = M @ v`` for a 0/1 diagonal mass matrix. Pass non-aliasing</span>
-<span class="sd">    buffers for ``v`` and ``out``.</span>
+<span class="sd">    ``out = M @ v`` for a 0/1 diagonal mass matrix. You must pass</span>
+<span class="sd">    non-aliasing buffers for ``v`` and ``out``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

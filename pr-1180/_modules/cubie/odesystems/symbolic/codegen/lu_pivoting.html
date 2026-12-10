@@ -365,7 +365,8 @@
 <span class="sd">    When you call :meth:`pivot`, cubie removes the pivot's row and</span>
 <span class="sd">    column, adds any new fill entries, and appends each updated row's</span>
 <span class="sd">    new columns to ``fill_log`` if a list is attached. Once every row</span>
-<span class="sd">    has been pivoted, :meth:`result` returns the ordering output.</span>
+<span class="sd">    has been pivoted, cubie returns the ordering output from</span>
+<span class="sd">    :meth:`result`.</span>
 <span class="sd">    """</span>
 
     <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span>
@@ -459,8 +460,8 @@
 
 <span class="sd">    Cubie assigns tier 0 to a strong entry inside a diagonal block,</span>
 <span class="sd">    tier 1 to a strong entry coupling two blocks, and tiers 2 and 3 to</span>
-<span class="sd">    the same two cases for any other entry. Supply the row's strong</span>
-<span class="sd">    columns and the block index returned by :func:`_row_block`.</span>
+<span class="sd">    the same two cases for any other entry. You must supply the row's</span>
+<span class="sd">    strong columns and the block index returned by :func:`_row_block`.</span>
 <span class="sd">    """</span>
     <span class="n">tier</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">strong_row</span> <span class="k">else</span> <span class="mi">2</span>
     <span class="k">if</span> <span class="n">row_block</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">j</span> <span class="o">//</span> <span class="n">block_size</span> <span class="o">!=</span> <span class="n">row_block</span><span class="p">:</span>
