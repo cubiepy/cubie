@@ -3,148 +3,191 @@
 # codegen
 
 ## Purpose
-IR-to-CUDA **source generators**. Each public `generate_*` function takes parsed equations
-(`ParsedEquations`/`JVPEquations`) plus a buffer layout (`SystemLayout`), converts them once to
-the `engine/` IR through `engine.adapter.system_ir`, and returns a
-**Python source string** defining a `*_factory(precision, ...)` function. Nothing here
-compiles CUDA: `symbolicODE.get_solver_helper()` writes the string to disk via `ODEFile`, imports
-it, and calls the factory to JIT a Numba CUDA device function. This module is the source of the
-explicit `dxdt`/observables RHS, the analytic Jacobian and Jacobian-vector products (JVP), and the
-three matrix-free device callbacks the implicit solvers need:
+In `cubie.odesystems.symbolic.codegen`, cubie generates Python source strings for
+Numba-CUDA device factories from parsed symbolic equations. When you call any
+`generate_*` function with `ParsedEquations` (or `JVPEquations`) and a
+`SystemLayout`, cubie converts the equations to the `engine/` IR through
+`engine.adapter.system_ir` and returns a source string defining a
+`*_factory(precision, ...)` function. Cubie does not compile CUDA in this
+subpackage. Instead, `SymbolicODE.get_solver_helper()` writes the generated
+source to disk through `ODEFile`, imports the module, and calls the factory to
+JIT-compile a Numba CUDA device function.
 
-- **Linear operator** — `out = β·M·v − γ·a_ij·h·(J·v)`
-- **Nonlinear residual** — `out = β·M·u − γ·h·f(base_state + a_ij·u)`
-- **Neumann preconditioner** — truncated series approximating `(β·I − γ·a_ij·h·J)⁻¹·v` (Horner form)
+In this subpackage, cubie generates the explicit `dxdt` and observables
+right-hand sides, explicit time derivatives, the analytic Jacobian and
+Jacobian-vector products (JVP), direct sparse LU solves, and the three
+matrix-free callbacks that implicit solvers use:
 
-These three are algebraically locked together: the operator is the exact Jacobian of the residual
-with respect to the stage increment `u`. The `a_ij` placement differs between them *by design*
-(see the sign-convention note below) and must not be "symmetrised".
+- **Linear operator** (`out = β·M·v − γ·a_ij·h·(J·v)`)
+- **Nonlinear residual** (`out = β·M·u − γ·h·f(base_state + a_ij·u)`)
+- **Neumann preconditioner** (truncated Horner series approximating
+  `(β·I − γ·a_ij·h·J)⁻¹·v`)
+
+Because the linear operator is the exact Jacobian of the nonlinear residual with
+respect to the stage increment `u`, cubie places `a_ij` differently in the
+operator and the residual by design. Keep all three forms aligned whenever you
+change sign or scaling conventions.
 
 ## Key Files
 | File | Description |
 |------|-------------|
-| `__init__.py` | Star-imports `linear_operators`, `nonlinear_residuals`, `preconditioners` and re-exports the engine printer (`print_cuda`, `print_cuda_multiple`, `CUDA_FUNCTIONS`). `dxdt`, `time_derivative`, `jacobian`, `_stage_utils` are imported by full path, not star-imported. |
-| `_matrix_utils.py` | `mass_diagonal_flags` — normalises a mass matrix (`None` or a 0/1 diagonal) to per-row boolean flags, raising on anything else; `mass_matrix_is_identity` detects `None` or a literal identity. |
-| `dxdt.py` | `generate_dxdt_fac_code` (emits `dxdt(state, parameters, drivers, observables, out, t)`), `generate_observables_fac_code` (emits `get_observables(...)`), and `generate_evaluate_inv_mass_f_code` (emits `evaluate_inv_mass_f(...)` = `M**-1 @ f`, same ABI as `dxdt`; the identity is the only invertible derived mass, so it emits the plain `dxdt` body and raises on any zero mass row). The explicit RHS used by all algorithms. |
-| `time_derivative.py` | `generate_time_derivative_fac_code`: emits `time_derivative_rhs(state, parameters, drivers, driver_dt, observables, out, t)` computing ∂RHS/∂t = direct ∂t + driver chain (via `driver_dt`) + chain rule through intermediates. Used by Rosenbrock-W. |
-| `jacobian.py` | Pure-symbolic (emits no CUDA): `generate_jacobian` (full analytic Jacobian via chain rule over auxiliary assignments; returns row-major lists of IR expressions) and `generate_analytical_jvp` (returns `JVPEquations` with pinned `j_ij` entry symbols and `Arr("jvp", i)` product terms). Each call differentiates the equations again; `helper_registry.system_jacobian` and `system_jvp_equations` generate the system's Jacobian and JVP once per build and keep them in the build's `SolverHelperCache`, and the solver-helper roles pass them to the generators, whose `jacobian` and `jvp_equations` arguments build their own only when omitted. |
-| `linear_operators.py` | Emits the matrix-free linear operator and JVP cache helpers: `generate_linear_operator_code(..., variant)` (one entry covering the plain, cached, at-state, and flattened-FIRK forms), `generate_prepare_jac_code` (populates `cached_aux`, returns `(code, aux_count)`), `generate_apply_mass_code` (`apply_mass(v, out)` = `M @ v`). All take an optional prebuilt `JVPEquations`. |
-| `preconditioners.py` | Emits the Neumann-series and diagonal-Jacobi preconditioners: `generate_neumann_preconditioner_code(..., variant)` and `generate_jacobi_preconditioner_code(..., variant)`, each covering all four variants through one template. Emitted signature ends `..., v, out, jvp`. Both run a truncated series of `order` terms (a factory binding, not a source input); Jacobi order 0 is the plain diagonal solve. |
-| `lu_pivoting.py` | Holds the static LU pivot orderings `markowitz_ordering`, `min_fill_ordering`, `natural_ordering` and `amd_ordering`, which share one signature. `best_ordering` runs all four and keeps the sparsest factor. |
-| `lu_solver.py` | Emits the direct sparse LU solves for `LUSolver`: `generate_lu_solve_code(..., variant)` returning `(code, lu_nnz)`: symbolic factorisation in `lu_pivoting.best_ordering` order of `W = beta*M - gamma*a_ij*h*J` emitted as straight-line elimination and substitution with literal indices. `beta`/`gamma` (and `a_ij` when the step's diagonals are uniform) fold in as numeric literals; pivots are static row/column choices over structural nonzeros (mass-carrying diagonals preferred; on stacked FIRK matrices, same-stage-block entries preferred over cross-stage ones); generation raises on a structurally singular pattern and the solve always returns `int32(0)`. Factor slots hold inverse pivots, and prefactored `cached_aux` layouts are compacted (details in the module docstring). |
-| `nonlinear_residuals.py` | Emits the Newton residual: `generate_residual_code(..., variant)` (single stage for SDIRK/ESDIRK, flattened FIRK under `STACKED_STAGES`). |
-| `_stage_utils.py` | Shared FIRK helpers: `prepare_stage_data` (Butcher `A`/`c` → IR rows, nodes, stage count) and `build_stage_metadata` (emit `_cubie_codegen_c_<i>`, `_cubie_codegen_a_<i>_<j>` symbol assignments). Used by every `STACKED_STAGES` body builder. |
+| `__init__.py` | Re-exports `linear_operators`, `lu_solver`, `nonlinear_residuals` and `preconditioners`, plus the engine printer exports (`print_cuda`, `print_cuda_multiple`, `CUDA_FUNCTIONS`). Import `dxdt`, `time_derivative`, `jacobian`, `lu_pivoting`, `_matrix_utils` and `_stage_utils` by full module path. |
+| `_matrix_utils.py` | Normalises a mass matrix (`None` or a 0/1 diagonal) into per-row boolean flags via `mass_diagonal_flags`, checks for identity mass via `mass_matrix_is_identity`, and computes the real block eigenstructure of `inv(A)` via `block_eigenstructure` for transformed FIRK solves. |
+| `dxdt.py` | Generates factories and source lines for `dxdt(state, parameters, drivers, observables, out, t)` (`generate_dxdt_fac_code`, `generate_dxdt_lines`), `get_observables(...)` (`generate_observables_fac_code`, `generate_observables_lines`) and `evaluate_inv_mass_f(...)` (`generate_evaluate_inv_mass_f_code`). Because the identity is the only invertible derived mass matrix, cubie emits the plain `dxdt` body for `evaluate_inv_mass_f` and raises `ValueError` if any mass row is zero. |
+| `time_derivative.py` | Generates `time_derivative_rhs(state, parameters, drivers, driver_dt, observables, out, t)` via `generate_time_derivative_fac_code` (and body lines via `generate_time_derivative_lines`) to compute ∂RHS/∂t (direct time derivative, driver chain rule via `driver_dt`, and chain rule through intermediates) for Rosenbrock-W methods. |
+| `jacobian.py` | Pure-symbolic differentiation on the engine IR (emits no CUDA): `generate_jacobian` builds the full analytic Jacobian as row-major IR expression lists via chain rule over auxiliaries, and `generate_analytical_jvp` builds a `JVPEquations` container with pinned `j_ij` symbols and `Arr("jvp", i)` product terms. Because each call differentiates the equations from scratch, `SymbolicODE` builds both once per compile through `helper_registry.system_jacobian` and `system_jvp_equations`, caches them in `ODECache.helpers`, and passes them into the generators (cubie differentiates on demand only when you omit them). |
+| `linear_operators.py` | Generates matrix-free linear operators (`generate_linear_operator_code`), auxiliary-cache preparation (`generate_prepare_jac_code`, returning `(code, aux_count)`), mass-matrix application (`generate_apply_mass_code`), and shared FIRK JVP stage helpers (`build_stage_jvp_assignments`, `build_stage_cached_jvp_assignments`, `cached_shared_assignments`). |
+| `preconditioners.py` | Generates Neumann-series (`generate_neumann_preconditioner_code`), diagonal-Jacobi (`generate_jacobi_preconditioner_code`) and identity (`generate_no_preconditioner_code`) preconditioners. For Neumann and Jacobi, cubie emits a single factory template per variant whose device signature ends with `..., v, out, jvp` and binds `order` at factory call time (for Jacobi, `order=0` selects the plain diagonal solve). |
+| `lu_pivoting.py` | Implements four static sparse LU pivot orderings with a shared signature (`markowitz_ordering`, `min_fill_ordering`, `natural_ordering`, `amd_ordering`), plus `best_ordering`, where cubie runs all four and returns the ordering with the fewest `L + U` nonzeros. |
+| `lu_solver.py` | Generates direct sparse LU solves (`generate_lu_solve_code`, `generate_init_lu_solve_code`, `generate_lu_prepare_blocks_code`, `generate_lu_smoothing_solve_code`) for `LUSolver`, returning `(code, lu_nnz)`. Cubie runs symbolic factorisation in `lu_pivoting.best_ordering` order on `W = beta*M - gamma*a_ij*h*J` and emits straight-line elimination and substitution with literal indices. Cubie folds `beta` and `gamma` (and `a_ij` when uniform) in as literals, prefers nonzero-mass diagonals and same-stage-block pivots on stacked FIRK matrices, raises `ValueError` on a structurally singular pattern, stores inverse pivots on the diagonal, compacts prefactored `cached_aux` layouts, and always returns `int32(0)` from the generated device solve. |
+| `nonlinear_residuals.py` | Generates Newton residual factories (`generate_residual_code` for single-stage and flattened FIRK systems, `generate_init_residual_code` for DAE consistent initialisation) plus `build_stage_substitutions` for multi-stage renaming. |
+| `_stage_utils.py` | Prepares FIRK Butcher tableau metadata for multi-stage builders: `prepare_stage_data` converts `A` and `c` into IR values and a stage count, and `build_stage_metadata` emits `_cubie_codegen_c_<i>` and `_cubie_codegen_a_<i>_<j>` symbol assignments. |
 
 ## Generator variants
-Each Jacobian-facing generator takes a `HelperVariant`, the internal product of the request axes `jacobian_at`/`prefactored`/`stacked`:
+When you call a Jacobian-facing generator, you pass a `HelperVariant`, which
+combines the request axes `jacobian_at`, `prefactored` and `stacked`:
 
-- **`PLAIN`** (single-stage Newton): the `state` argument is the stage increment; the
-  generator substitutes `state_sym → base_state[i] + a_ij*state[i]` inline.
-- **`AT_STATE`** (error smoothing): same signature but no increment
-  substitution — J is evaluated at the `state` argument, `base_state` is unused, and
-  `a_ij` scales the matrix only.
-- **`STACKED_STAGES`** (FIRK): one flattened system of `s·n` unknowns; stage coupling (`A⊗J`) and
-  per-stage time nodes are baked in via `_stage_utils`.
-- **`CACHED_STACKED`** (FIRK simplified Newton): the flattened form on a Jacobian
-  frozen at the step-start state — one shared v-independent auxiliary chain
-  (`cached_shared_assignments`, cached slots bound) serves every stage, and only
-  v-dependent assignments are stage-instantiated
-  (`build_stage_cached_jvp_assignments`).
-- **`PREFACTORED`** (`lu_solve`/`lu_prepare_blocks` only): substitution against
-  step-start per-diagonal LU factors read from `cached_aux`. When every diagonal entry
-  is zero, as in a Rosenbrock-W tableau, `lu_prepare_blocks` factorises a single block
-  with `a_ij = 1`.
-- **`PREFACTORED_STACKED`** (lu family): the eigenvalue block-transform substitution against step-start block factors.
-- **`CACHED` / `prepare_jac`** (Rosenbrock-W): `state` is the actual state (no substitution);
-  selected auxiliaries are precomputed once per step into `cached_aux` by `prepare_jac` and read
-  back by the operator/preconditioner. With an iterative linear solver,
-  `GenericRosenbrockWStep` requests the cached operator and preconditioner, takes the
-  `prepare_jac` companion and `cached_auxiliary_count` from each `HelperResult`, and runs
-  `prepare_jacobian` once per step. *Which* auxiliaries get cached is chosen by the planner
-  (`parsing/auxiliary_caching.plan_auxiliary_cache`): every v-independent assignment in the
-  JVP graph (named auxiliaries, Jacobian entries, `_cse` locals) is a candidate. Selection is
-  a maximum-weight closure solved by min-cut over device-weighted costs
-  (`engine.count_device_ops`); each cached slot charges `JVPEquations.read_price` (default 8)
-  per operator call, capped at `cache_slot_limit` slots (default `2*len(jvp_terms)`,
-  overridable via `max_cached_terms`). Consumers of a cached value stay in the runtime body
-  and read the buffer slot; removed nodes whose consumers are all removed move into the
-  prepare fill uncached.
+- **`PLAIN`** (single-stage Newton): cubie treats `state` as the stage increment
+  and substitutes `state_sym -> base_state[i] + a_ij * state[i]` inline.
+- **`AT_STATE`** (error smoothing): cubie keeps the same signature without
+  increment substitution, evaluates `J` at `state`, leaves `base_state` unused,
+  and uses `a_ij` only to scale the matrix.
+- **`STACKED_STAGES`** (FIRK): cubie flattens all stages into one `s·n` system
+  and bakes stage coupling (`A ⊗ J`) and per-stage time nodes into the body
+  using `_stage_utils`.
+- **`CACHED_STACKED`** (FIRK simplified Newton): cubie evaluates the flattened
+  operator against a Jacobian frozen at the step-start state, emitting one
+  shared `v`-independent auxiliary chain (`cached_shared_assignments`) with
+  cached slots bound and instantiating only the `v`-dependent assignments per
+  stage (`build_stage_cached_jvp_assignments`).
+- **`PREFACTORED`** (`lu_solve` and `lu_prepare_blocks` only): cubie emits
+  substitution against step-start per-diagonal LU factors stored in
+  `cached_aux`. When every diagonal entry of the tableau is zero (as in a
+  Rosenbrock-W tableau), cubie factorises a single block with `a_ij = 1`.
+- **`PREFACTORED_STACKED`** (direct sparse LU): cubie emits the eigenvalue
+  block-transform substitution against step-start real and complex block
+  factors stored in `cached_aux`.
+- **`CACHED` / `prepare_jac`** (step-start Jacobian caching, such as in
+  Rosenbrock-W): cubie treats `state` as the evaluation state with no increment
+  substitution. Once per step, cubie fills `cached_aux` using the `prepare_jac`
+  companion function and reads those slots back in the operator and
+  preconditioner. Cubie chooses which `v`-independent JVP assignments (named
+  auxiliaries, Jacobian entries and `_cse` locals) to cache in
+  `parsing/auxiliary_caching.plan_auxiliary_cache` by solving a maximum-weight
+  closure min-cut over device-weighted operation counts
+  (`engine.count_device_ops`). Cubie charges `JVPEquations.read_price` (default
+  `8`) per operator call for each cached slot, up to `cache_slot_limit` slots
+  (default `2 * len(jvp_terms)`, overridable via `max_cached_terms`). Cubie
+  keeps assignments that read cached values in the runtime body and moves
+  removed nodes whose consumers are all removed into the prepare body without
+  allocating a cache slot for them.
 
-**Consumers:** dispatch and identities are owned by `../AGENTS.md`
-(get_solver_helper section) and `../helper_registry.py`. Treat the
-device-function signatures in each template docstring as the contract;
-factory-binding signatures are declared in the registry.
+For request dispatch and helper identities, see `../AGENTS.md` (the
+`get_solver_helper` section) and `../helper_registry.py`. Treat the
+device-function signatures in each template docstring as the contract, and
+declare factory-binding signatures in the registry.
 
 ## Generators emit strings
-Every `generate_*` builds Python source from a module-level `*_TEMPLATE`; wiring one in
-takes a `SolverHelperRole` subclass in `../helper_registry.py`. Templates are
-indentation-sensitive: bodies from `print_cuda_multiple(...)` are joined with explicit
-leading spaces (8 inside a factory body, 12 inside the preconditioner's
-`for _ in unroll_if(...)` loop). Emitted loops take their `unroll_if` flag from the
-factory's `unroll_solver_element`/`unroll_other_small` arguments.
+In each `generate_*` function, cubie formats Python source from a module-level
+`*_TEMPLATE`. To wire a new generator into `SymbolicODE`, add a matching
+`SolverHelperRole` subclass in `../helper_registry.py`. Templates are
+indentation-sensitive: when you join printed bodies from
+`print_cuda_multiple(...)`, keep the exact leading spaces (8 inside a factory
+body and 12 inside the preconditioner's `for _ in unroll_if(...)` loop). Pass
+the factory's `unroll_solver_element` or `unroll_other_small` flag into any
+emitted `unroll_if` loop.
 
 ## Sign and coefficient convention
-Operator `β·M·v − γ·a_ij·h·(J·v)` (explicit `a_ij`); residual `β·M·u − γ·h·f(base +
-a_ij·u)` (`a_ij` only inside the evaluation point); the preconditioner approximates
-`(β·I − γ·a_ij·h·J)⁻¹` with `h_eff = (γ·a_ij/β)·h`. The operator is `∂residual/∂u`, which
-is where the operator's explicit `a_ij` comes from; change all three forms together.
-Non-cached paths substitute `state → base_state + a_ij*state`; cached paths read
-`cached_aux` with no substitution (`_build_operator_body`'s `use_cached_aux`).
+Cubie generates the linear operator as `β·M·v − γ·a_ij·h·(J·v)` (with an
+explicit `a_ij`), the nonlinear residual as `β·M·u − γ·h·f(base + a_ij·u)`
+(with `a_ij` only inside the evaluation point), and the preconditioner as an
+approximation to `(β·I − γ·a_ij·h·J)⁻¹` with `h_eff = (γ·a_ij / β)·h`. Because
+the operator is `∂residual/∂u`, cubie pulls `a_ij` out of the chain rule in the
+operator. Update all three generators together if you ever change these
+conventions. For non-cached plain variants, cubie substitutes
+`state -> base_state + a_ij * state`, whereas for cached and at-state variants
+cubie reads `state` directly without increment substitution.
 
 ## The `_cubie_codegen_` namespace
-Fixed parameters fold into the equations as literals and add no name (the LU family also
-folds `operator_beta`/`operator_gamma`, keyed through `folded_args`). Every name the
-generators bind lives under `_cubie_codegen_`: scalings (`_cubie_codegen_beta`,
-`_cubie_codegen_gamma`), scalar device arguments (`_cubie_codegen_h`,
-`_cubie_codegen_a_ij`), factory locals (`_cubie_codegen_n`, `_cubie_codegen_order`,
-`_cubie_codegen_total_n`, ...), tableau metadata (`_cubie_codegen_c_<i>`,
-`_cubie_codegen_a_<i>_<j>`) and IR locals (`_cubie_codegen_dx_*`,
-`_cubie_codegen_aux_*`, `_cubie_codegen_j_*`, `_cubie_codegen_diag_*`, stage renames
-`_cubie_codegen_s<i>_*`). `ParsedSystem` rejects user names with that
-prefix. A new generator binds nothing outside the namespace except the template's
-positional argument names (`t` stays bare). Factory signatures expose `precision` (plus
-`order` for preconditioners).
+Cubie folds fixed parameters into equations as numeric literals rather than
+naming them, and folds `beta` and `gamma` (and `a_ij` when supplied as a
+constant) into linear operators, nonlinear residuals, preconditioners and direct
+sparse LU factories as numeric literals (keyed through `folded_args` in
+`helper_registry.py`). Cubie places every generated name under the
+`_cubie_codegen_` prefix, including scalar device arguments
+(`_cubie_codegen_h`, `_cubie_codegen_a_ij`), factory locals (`_cubie_codegen_n`,
+`_cubie_codegen_order`, `_cubie_codegen_beta_inv`, `_cubie_codegen_h_eff_factor`,
+`_cubie_codegen_unroll_element`, `_cubie_codegen_unroll_small`), tableau
+metadata (`_cubie_codegen_c_<i>`, `_cubie_codegen_a_<i>_<j>`) and IR locals
+(`_cubie_codegen_dx_*`, `_cubie_codegen_dxout_*`, `_cubie_codegen_aux_*`,
+`_cubie_codegen_j_*`, `_cubie_codegen_jvp_*`, `_cubie_codegen_inv_diag_*`,
+`_cubie_codegen_lu_*`, `_cubie_codegen_time_*`, and stage renames
+`_cubie_codegen_s<i>_*`). When you parse a system, cubie rejects any user
+variable name starting with `_cubie_codegen_`. In any new generator, bind
+nothing outside that prefix except the template's positional argument names (`t`
+stays bare). Expose `(precision, lineinfo=None)` on generated factory
+signatures, plus `order`, `unroll_solver_element` and `unroll_other_small` on
+preconditioner factories.
 
 ## Mass matrix and order
-`M` is `None` (identity) or the 0/1 diagonal structural simplification derives for torn
-systems, consumed as per-row flags: an identity row emits the plain form, a zero row the
-residual form. `order` is in every factory signature; only the preconditioner uses it
-(Neumann truncation degree, default `1`).
+Cubie accepts `M` as `None` (identity) or as the 0/1 diagonal matrix that
+structural simplification produces for torn DAE systems, and converts it into
+per-row boolean flags. For rows with mass 1, cubie emits the plain form, and
+for rows with mass 0, cubie emits the algebraic residual form. You can pass
+`order` to preconditioner factories to set the series truncation degree
+(default `1` for Neumann, `0` for Jacobi and identity).
 
 ## Helper pipeline
-Parsed equations → JVP graph → cache selection → per-helper emission.
-`generate_analytical_jvp` is the expensive step; operator, preconditioner and cached-JVP
-generators take a prebuilt `JVPEquations` via `jvp_equations=`. Cached bodies read the
-graph's views (`cached_runtime_assignments()`, `jacobian_entry(i, j)`,
-`prepare_fill_assignments()`, `cached_slot_order`); stacked consumers reach them through
-`build_stage_jvp_assignments` renames. Only cached variants may depend on the cache
-selection.
+Cubie runs helper generation in four stages: parsed equations, JVP graph, cache
+selection, and per-helper source emission. Because `generate_analytical_jvp` is
+the most expensive stage, pass a prebuilt `JVPEquations` through
+`jvp_equations=` to the operator, preconditioner and cached-JVP generators
+whenever you have one. When generating cached bodies, cubie reads the graph
+views (`cached_runtime_assignments()`, `jacobian_entry(i, j)`,
+`prepare_fill_assignments()`, `cached_slot_order`), and for stacked cached
+operators cubie renames them per stage through `build_stage_jvp_assignments` or
+`build_stage_cached_jvp_assignments`. Keep non-cached variants independent of
+the cache selection.
 
 ## Printing
-The printer is `engine/printer.py`: numeric literals wrapped in `precision(...)` (array
-indices stay plain integers), integer powers as multiplication chains up to
-`_POW_CHAIN_LIMIT`, `CUDA_FUNCTIONS`, user-function aliases, Piecewise as branchless
-`cuda.selp`, and scalar-to-array remapping through a name-keyed symbol map (generators pass
-`sysir.arrayrefs`).
+Cubie prints IR assignments with `engine/printer.py`, passing `sysir.arrayrefs`
+as the scalar-to-array symbol map. During printing, cubie wraps numeric
+literals in `precision(...)` while keeping array indices as plain integers,
+expands small integer powers into multiplication chains up to
+`_POW_CHAIN_LIMIT`, maps functions through `CUDA_FUNCTIONS` and user-function
+aliases, and emits `Piecewise` expressions as branchless `cuda.selp` calls.
 
 ## Codegen hygiene
-- `engine.prune_unused(..., output_name=...)` runs last in every `_build_*`, dropping
-  intermediates that don't feed the named output (`'out'`, `'jvp'`, `'cached_aux'`, …).
-- Stage builders apply one combined substitution map per stage in a single
-  `engine.xreplace`; `build_stage_substitutions` renames every non-dx LHS per stage.
-- `cse` selects `cse_and_stack` or `topological_sort`.
-- Each generator module registers `default_timelogger` events at import and brackets
-  its work with `start_event`/`stop_event`.
-- Validate emitted operators against finite-difference Jacobians and the
-  operator/residual/preconditioner consistency, not just that the source imports.
+- Run `engine.prune_unused(..., output_name=...)` last in every `_build_*`
+  helper so cubie drops intermediates that do not contribute to the named
+  output (`'out'`, `'jvp'`, `'cached_aux'`, `'x'`).
+- In multi-stage builders, apply one combined substitution map per stage in a
+  single `engine.xreplace` call, using `build_stage_substitutions` to rename
+  every non-`dx` LHS per stage.
+- Respect the `cse` flag by calling `cse_and_stack` when `True` and
+  `topological_sort` when `False`.
+- Register `default_timelogger` events at module import time and bracket each
+  generator's work with `start_event` and `stop_event`.
+- When testing a new or changed generator, verify emitted operators against
+  finite-difference Jacobians and check consistency across the operator,
+  residual and preconditioner rather than checking only that the source imports.
 
 ## Dependencies
 ### Internal
-- `cubie.odesystems.layout` (`SystemLayout`); `cubie.odesystems.symbolic.engine.adapter` (`buffer_maps`); `cubie.odesystems.symbolic.parsing` (`ParsedEquations`, `JVPEquations`,
-  `TIME_SYMBOL`); `cubie.time_logger`
-  (`default_timelogger` codegen timing); `cubie.odesystems.symbolic.structural.bipartite`
-  (`BipartiteGraph`, `maximal_matching` for the LU structural-rank check). Consumed by `symbolicODE` and, downstream,
+- `cubie.odesystems.layout` (`SystemLayout`)
+- `cubie.odesystems.symbolic.engine.adapter` (`buffer_maps`, `system_ir`)
+- `cubie.odesystems.symbolic.parsing` (`ParsedEquations`, `JVPEquations`,
+  `TIME_SYMBOL`)
+- `cubie.time_logger` (`default_timelogger`)
+- `cubie.odesystems.symbolic.structural.bipartite` (`BipartiteGraph`,
+  `maximal_matching` for the LU structural-rank check)
+- Consumed by `SymbolicODE` (via `helper_registry`) and, downstream, by
   `cubie.integrators.matrix_free_solvers` and the implicit algorithms.
+
 ### External
-- `sympy` only at the conversion boundary (via `engine.from_sympy`). `numba` (CUDA) is the
-  target of the emitted source, invoked downstream, not here.
+- `sympy` at the conversion boundary (via `engine.from_sympy`) and for converting
+  tableau coefficients to floats in `lu_solver.py`.
+- `mpmath` and `numpy` in `_matrix_utils.py` (`block_eigenstructure` and
+  `mass_matrix_is_identity`).
+- `numba` (CUDA) is the target of the emitted source and is invoked downstream,
+  not in this subpackage.

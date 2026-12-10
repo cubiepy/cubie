@@ -7,19 +7,29 @@ Published Functions
     :class:`~cubie.odesystems.solver_helpers.HelperVariant`.
 
 :func:`generate_prepare_jac_code`
-    Emit the factory filling the auxiliary cache buffer.
+    Emit the factory that fills the cached Jacobian auxiliary buffer.
 
 :func:`generate_apply_mass_code`
-    Emit the 0/1 diagonal mass-matrix product.
+    Emit the 0/1 diagonal mass-matrix product factory.
+
+:func:`build_stage_jvp_assignments`
+    Instantiate stage-suffixed JVP auxiliaries and terms for one FIRK
+    stage.
+
+:func:`build_stage_cached_jvp_assignments`
+    Instantiate one FIRK stage's JVP terms against a shared frozen
+    Jacobian chain.
+
+:func:`cached_shared_assignments`
+    Return the direction-independent canonical chain with cached buffer
+    slots bound.
 
 See Also
 --------
 :mod:`cubie.odesystems.symbolic.codegen.jacobian`
-    Produces the JVP expressions consumed by this module.
+    Module where cubie builds the JVP expressions for these operators.
 :mod:`cubie.odesystems.symbolic.codegen.preconditioners`
     Companion preconditioner code generators.
-:mod:`cubie.odesystems.symbolic.codegen._stage_utils`
-    Shared FIRK stage metadata helpers.
 """
 
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
@@ -130,13 +140,12 @@ PREPARE_JAC_TEMPLATE = (
 def _inline_aux_assignments(
     equations: JVPEquations,
 ) -> List[Tuple[ir.Expr, ir.Expr]]:
-    """Return auxiliary expressions in order for inline (non-cached) code
-    generation.
+    """Return auxiliary expressions in order for inline code generation.
 
     Returns
     -------
     list
-        All auxiliary assignments, in order.
+        All auxiliary assignments, in evaluation order.
     """
 
     return [
@@ -150,11 +159,11 @@ def hoisted_scale(
 ) -> Tuple[List[Tuple[ir.Expr, ir.Expr]], ir.Expr]:
     """Name the product of ``factors`` so callers can reuse it.
 
-    Returns ``(assignments, scale)``: one assignment binding the
-    product to ``name``, and the named symbol to use in its place.
-    When the product simplifies to a single number, symbol, or
-    array element there is nothing to reuse, so no assignment is
-    made and that value is returned directly as ``scale``.
+    Cubie returns ``(assignments, scale)`` with one assignment binding
+    the product to ``name`` and the named symbol to use in its place.
+    When the product simplifies to a single number, symbol, or array
+    element, cubie creates no assignment and returns that expression
+    directly as ``scale``.
     """
     value = ir.mul(*factors)
     if isinstance(value, (ir.Num, ir.Sym, ir.Local, ir.Arr)):
@@ -169,8 +178,9 @@ def _state_increment_subs(
 ) -> Dict[ir.Expr, ir.Expr]:
     """Map state symbols to ``base_state + a_ij * state`` eval points.
 
-    Plain-variant only: there ``state`` is the stage increment;
-    cached and at-state bodies read the eval state from ``state``.
+    Cubie uses this mapping only for the ``PLAIN`` variant, where
+    ``state`` is the stage increment. In cached and at-state variants,
+    cubie reads the evaluation state directly from ``state``.
     """
     if a_ij_expr is None:
         a_ij_expr = ir.sym("_cubie_codegen_a_ij")
@@ -195,9 +205,10 @@ def _build_operator_body(
     operation_ordering: str = operation_ordering_default(),
     a_ij: Optional[float] = None,
 ) -> str:
-    """Build the CUDA body computing ``β·M·v − γ·h·J·v``.
+    """Build the CUDA body computing ``beta*M*v - gamma*h*J*v``.
 
-    A zero mass-diagonal row drops the ``beta * v[i]`` term.
+    When a mass-diagonal entry is zero, cubie omits the ``beta * v[i]``
+    term for that row.
     """
 
     n_out = len(sysir.dxdt_symbols)
@@ -262,7 +273,7 @@ def _build_prepare_body(
     jvp_equations: JVPEquations,
     sysir: SystemIR,
 ) -> str:
-    """Build the CUDA body populating the cached Jacobian auxiliaries."""
+    """Build the CUDA body filling the cached Jacobian auxiliaries."""
 
     exprs = jvp_equations.prepare_fill_assignments()
     exprs = prune_unused(exprs, output_name="cached_aux")
@@ -333,40 +344,48 @@ def generate_linear_operator_code(
     gamma: float = 1.0,
     a_ij: Optional[float] = None,
 ) -> str:
-    """Generate the linear operator factory for one variant.
+    """Generate the linear operator CUDA factory for one variant.
 
     Parameters
     ----------
     equations
         Parsed ODE equations.
     layout
-        The buffer layout that gives each symbol's array reference.
+        Buffer layout mapping each symbol to its device array slot.
     variant
-        Helper variant selecting the evaluation-point and auxiliary
-        conventions.
+        Helper variant selecting the evaluation point, caching mode,
+        and single-stage or stacked-stage layout.
     M
-        0/1 diagonal mass matrix; identity when omitted.
+        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
+        treats the mass matrix as the identity.
     stage_coefficients
-        Butcher tableau A matrix; ``STACKED_STAGES`` only.
+        Butcher tableau ``A`` matrix for ``STACKED_STAGES`` and
+        ``CACHED_STACKED`` variants.
     stage_nodes
-        Butcher tableau c vector; ``STACKED_STAGES`` only.
+        Butcher tableau ``c`` vector for ``STACKED_STAGES`` and
+        ``CACHED_STACKED`` variants.
     func_name
-        Name for the generated factory function.
+        Name of the generated factory function.
     cse
-        Whether to apply common-subexpression elimination.
+        Whether cubie applies common-subexpression elimination before
+        printing.
     jvp_equations
-        Precomputed JVP expressions; generated when omitted.
+        Optional prebuilt JVP expressions. When you omit this argument,
+        cubie differentiates ``equations`` on demand.
+    operation_ordering
+        Statement-ordering policy passed to the assignment scheduler.
     beta
         Mass-matrix shift scaling, folded in as a numeric literal.
     gamma
         Jacobian-term weight, folded in as a numeric literal.
     a_ij
-        Stage diagonal baked as a literal; ``None`` keeps it runtime.
+        Optional stage diagonal folded in as a numeric literal. When
+        ``None``, cubie reads ``a_ij`` as a runtime device argument.
 
     Returns
     -------
     str
-        Generated Python/CUDA factory function code.
+        Python source code defining the linear operator CUDA factory.
     """
     event = f"codegen_linear_operator_{variant.value}"
     default_timelogger.start_event(event)
@@ -452,7 +471,33 @@ def generate_prepare_jac_code(
     jvp_equations: Optional[JVPEquations] = None,
     operation_ordering: str = operation_ordering_default(),
 ) -> Tuple[str, int]:
-    """Generate the cached auxiliary preparation factory."""
+    """Generate the cached Jacobian auxiliary preparation factory.
+
+    Parameters
+    ----------
+    equations
+        Parsed ODE equations.
+    layout
+        Buffer layout mapping each symbol to its device array slot.
+    func_name
+        Name of the generated factory function.
+    cse
+        Whether cubie applies common-subexpression elimination if it
+        builds ``jvp_equations`` on demand.
+    jvp_equations
+        Optional prebuilt JVP expressions with a cache plan. When you
+        omit this argument, cubie differentiates ``equations`` on
+        demand.
+    operation_ordering
+        Statement-ordering policy used if cubie builds ``jvp_equations``
+        on demand.
+
+    Returns
+    -------
+    tuple of (str, int)
+        Python source code defining the preparation factory and the
+        number of cached auxiliary buffer slots required.
+    """
     default_timelogger.start_event("codegen_prepare_jac")
 
     sysir = system_ir(equations, layout)
@@ -482,14 +527,31 @@ def build_stage_cached_jvp_assignments(
 ) -> Tuple[List[Tuple[ir.Expr, ir.Expr]], Dict[int, ir.Sym]]:
     """Instantiate one stage's JVP terms on the shared frozen chain.
 
-    Stage-renames only the v-dependent assignments, with ``v``
-    replaced by ``sum_j a[stage][j] * <direction_name>[j*n + i]``.
+    Cubie renames only the direction-dependent assignments for
+    ``stage_idx`` and replaces each direction entry ``v[i]`` with
+    ``sum_j a[stage][j] * <direction_name>[j*n + i]``.
+
+    Parameters
+    ----------
+    sysir
+        Engine-IR system bundle built from the equations and layout.
+    jvp_equations
+        Prebuilt JVP equations for the system.
+    stage_idx
+        Zero-based stage index to instantiate.
+    coeff_symbols
+        Stage coefficient symbols from ``build_stage_metadata``.
+    stage_coefficients
+        IR Butcher tableau ``A`` matrix rows used to skip zero entries.
+    direction_name
+        Device array name holding the flattened direction vector
+        (``"v"`` for operators or ``"out"`` for preconditioner loops).
 
     Returns
     -------
     tuple
-        Stage-suffixed assignments plus JVP terms, and a mapping
-        from output index to the stage JVP symbol.
+        Stage-suffixed assignments plus JVP terms, and a mapping from
+        each output index to its stage JVP symbol.
     """
     state_count = len(sysir.state_symbols)
     stage_count = len(stage_coefficients)
@@ -547,12 +609,25 @@ def build_stage_cached_jvp_assignments(
 def cached_shared_assignments(
     jvp_equations: JVPEquations,
 ) -> List[Tuple[ir.Expr, ir.Expr]]:
-    """Return the v-independent canonical chain with slots bound.
+    """Return the direction-independent chain with cached slots bound.
+
+    Parameters
+    ----------
+    jvp_equations
+        Prebuilt JVP equations containing a cache plan.
+
+    Returns
+    -------
+    list of tuple
+        Ordered ``(lhs, rhs)`` IR assignments independent of the
+        direction vector ``v``, reading cached values from
+        ``cached_aux``.
 
     Raises
     ------
     ValueError
-        If the cache plan selected a v-dependent leaf.
+        If the cache plan selected an assignment that depends on the
+        direction vector ``v``.
     """
     v_dependent = jvp_equations.v_dependent_nodes
     for lhs in jvp_equations.cached_slot_order:
@@ -580,16 +655,33 @@ def build_stage_jvp_assignments(
 ) -> Tuple[List[Tuple[ir.Expr, ir.Expr]], Dict[int, ir.Sym]]:
     """Instantiate the JVP auxiliary chain and terms for one stage.
 
-    The direction vector ``v`` is replaced by the stage coupling
-    ``sum_j a[stage][j] * <direction_name>[j*n + i]`` and every
-    auxiliary is renamed with a stage suffix so stages coexist in one
-    body.
+    Cubie replaces the direction vector ``v`` with the stage coupling
+    ``sum_j a[stage][j] * <direction_name>[j*n + i]`` and renames every
+    auxiliary with a stage suffix so all stages coexist in one body.
+
+    Parameters
+    ----------
+    sysir
+        Engine-IR system bundle built from the equations and layout.
+    jvp_equations
+        Prebuilt JVP equations for the system.
+    stage_idx
+        Zero-based stage index to instantiate.
+    coeff_symbols
+        Stage coefficient symbols from ``build_stage_metadata``.
+    node_symbols
+        Stage node symbols from ``build_stage_metadata``.
+    stage_coefficients
+        IR Butcher tableau ``A`` matrix rows used to skip zero entries.
+    direction_name
+        Device array name holding the flattened direction vector
+        (``"v"`` for operators or ``"out"`` for preconditioner loops).
 
     Returns
     -------
     tuple
         Stage-suffixed assignments (auxiliaries then JVP terms) and a
-        mapping from output index to the stage JVP symbol.
+        mapping from each output index to its stage JVP symbol.
     """
     state_count = len(sysir.state_symbols)
     stage_count = len(stage_coefficients)
@@ -740,7 +832,7 @@ def _build_n_stage_operator_lines(
     cse: bool = True,
     operation_ordering: str = operation_ordering_default(),
 ) -> str:
-    """Construct CUDA statements for the FIRK n-stage linear operator."""
+    """Construct CUDA lines for the FIRK n-stage linear operator."""
 
     metadata_exprs, coeff_symbols, node_symbols = build_stage_metadata(
         stage_coefficients, stage_nodes
@@ -849,7 +941,29 @@ def generate_apply_mass_code(
     M: Optional[Union[Iterable, object]] = None,
     func_name: str = "apply_mass_factory",
 ) -> str:
-    """Generate a factory applying the mass matrix to a vector."""
+    """Generate a CUDA factory applying the mass matrix to a vector.
+
+    Cubie emits a device function ``apply_mass(v, out)`` that computes
+    ``out = M @ v`` for a 0/1 diagonal mass matrix. Pass non-aliasing
+    buffers for ``v`` and ``out``.
+
+    Parameters
+    ----------
+    equations
+        Parsed ODE equations.
+    layout
+        Buffer layout mapping each symbol to its device array slot.
+    M
+        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
+        treats the mass matrix as the identity.
+    func_name
+        Name of the generated factory function.
+
+    Returns
+    -------
+    str
+        Python source code defining the mass-matrix application factory.
+    """
     default_timelogger.start_event("codegen_apply_mass")
 
     sysir = system_ir(equations, layout)
