@@ -51,7 +51,7 @@ from cubie.time_logger import default_timelogger
 logger = logging.getLogger(__name__)
 
 ROUNDS = 2
-"""Timing rounds (cubie reverses candidate order in round two)."""
+"""Timing rounds, reversing candidate order in the second round."""
 
 SOLVES_PER_ROUND = 3
 """Timed solves per candidate per round."""
@@ -505,8 +505,8 @@ class ComparisonRunner:
     def set_batch(self, runs: Optional[int] = None) -> None:
         """Stage ``runs`` grid columns on the device.
 
-        Cubie repeats columns from the start when the grid has fewer
-        than ``runs`` columns.
+        Repeat columns from the start when the grid has fewer than
+        ``runs`` columns.
         """
         inits, params = self._grid
         runs = inits.shape[1] if runs is None else int(runs)
@@ -538,8 +538,8 @@ class ComparisonRunner:
     def compile(self, candidates: Sequence[Candidate]) -> List[Candidate]:
         """Compile ``candidates`` in workers when faster than serially.
 
-        Cubie records the error message for each rejected candidate and
-        returns the accepted candidates.
+        Record the error message for each rejected candidate and return
+        the accepted candidates.
         """
         solver = self._solver
         missing = []
@@ -667,7 +667,7 @@ class ComparisonRunner:
     def solve_ms(self, blocksize: Optional[int] = None) -> float:
         """Solve the staged batch once.
 
-        Cubie returns the kernel time in milliseconds.
+        Return the kernel time in milliseconds.
         """
         solver = self._solver
         check_duration(solver.effective, self.duration, solver.precision)
@@ -697,7 +697,7 @@ class ComparisonRunner:
     def warm(self) -> float:
         """Warm the GPU clocks with the busy kernel.
 
-        Cubie returns the elapsed kernel time in milliseconds.
+        Return the elapsed kernel time in milliseconds.
         """
         measured = warm_clocks(self._solver.kernel.stream)
         self.emit(f"warm: {measured:.1f} ms busy")
@@ -834,10 +834,10 @@ class ComparisonRunner:
     def time(self, candidates: Sequence[Candidate]) -> List[CandidateTiming]:
         """Time every candidate on the staged batch, forward then back.
 
-        Cubie solves each candidate :data:`SOLVES_PER_ROUND` times in
-        each of :data:`ROUNDS` rounds, reversing the order in the second
-        round. For any rejected or failing candidate, cubie records its
-        error and no times.
+        Solve each candidate :data:`SOLVES_PER_ROUND` times in each of
+        :data:`ROUNDS` rounds, reversing the order in the second round.
+        Record the error and no times for any rejected or failing
+        candidate.
         """
         timings = [
             CandidateTiming(

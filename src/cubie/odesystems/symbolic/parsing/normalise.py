@@ -162,10 +162,10 @@ def _derivative_print_names(
 ) -> Dict[str, str]:
     """Map each user function and helper to its next derivative's name.
 
-    Because cubie looks up every helper in generated modules by its
-    ``__name__``, cubie rejects two distinct helpers sharing a name, a
-    helper sharing a user function's name, or a helper mapped to two
-    different next derivatives.
+    Reject two distinct helpers sharing a name, a helper sharing a user
+    function's name, or a helper mapped to two different next
+    derivatives, because every helper is resolved in generated modules
+    by its ``__name__``.
 
     Parameters
     ----------
@@ -230,11 +230,11 @@ def _replace_derivative_calls(
 ) -> sp.Expr:
     """Replace ``d(x, t)`` calls with registry derivative symbols.
 
-    Cubie resolves nested calls innermost-first to produce higher-order
-    derivative symbols, and raises ``ValueError`` when the
-    differentiated quantity is not an unknown symbol. Cubie embeds a
-    same-named SymPy symbol for each registry IR symbol so it recovers
-    the identical interned node during IR conversion.
+    Resolve nested calls innermost-first to produce higher-order
+    derivative symbols, and raise ``ValueError`` when the differentiated
+    quantity is not an unknown symbol. Embed a same-named SymPy symbol
+    for each registry IR symbol so IR conversion recovers the identical
+    interned node.
     """
 
     def repl(call: sp.Expr) -> sp.Expr:
@@ -362,7 +362,7 @@ def _infer_parameters(
 ) -> List[str]:
     """Collect undeclared free symbols as parameter names.
 
-    Cubie iterates atoms in structural sort-key order so the inferred
+    Iterate atoms in structural sort-key order so the inferred
     parameter order is deterministic across processes.
     """
 
@@ -402,7 +402,7 @@ def _parse_string_equations(
 ):
     """Parse ``lhs = rhs`` lines into ``(lhs, rhs)`` IR pairs.
 
-    Cubie returns ``(equations, funcs, new_params, aux_names,
+    Returns ``(equations, funcs, new_params, aux_names,
     inferred_states, rename)``.
     """
 
@@ -646,13 +646,12 @@ def _parse_sympy_equations(
 ):
     """Normalise SymPy or IR equation input into ``(lhs, rhs)`` pairs.
 
-    Cubie converts SymPy sides to engine IR after replacing derivatives
-    and resolving user functions, keeps pre-converted IR pairs
-    untouched, resolves :class:`~sympy.core.function.AppliedUndef` calls
-    against ``user_functions`` (inlining non-device callables and
-    keeping device callables as symbolic calls), and returns
-    ``(equations, funcs, new_params, aux_names, inferred_states,
-    rename)``.
+    Return ``(equations, funcs, new_params, aux_names, inferred_states,
+    rename)``. Convert SymPy sides to engine IR after replacing
+    derivatives and resolving user functions, and keep pre-converted IR
+    pairs untouched. Resolve :class:`~sympy.core.function.AppliedUndef`
+    calls against ``user_functions``, inlining non-device callables and
+    keeping device callables as symbolic calls.
     """
 
     if isinstance(dxdt, (list, tuple)):

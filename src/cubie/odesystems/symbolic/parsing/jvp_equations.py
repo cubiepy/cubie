@@ -343,9 +343,8 @@ class JVPEquations:
     def cached_runtime_assignments(self) -> List[Tuple[ir.Expr, ir.Expr]]:
         """Return every non-JVP assignment with cached slots bound.
 
-        Cubie binds each cached symbol to its ``cached_aux`` slot and
-        keeps the defining expression for every other symbol, in
-        canonical order.
+        Bind each cached symbol to its ``cached_aux`` slot and keep the
+        defining expression for every other symbol, in canonical order.
         """
         slots = {
             lhs: idx for idx, lhs in enumerate(self.cached_slot_order)

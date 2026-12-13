@@ -1,9 +1,9 @@
 """Inspect Python callables to extract ODE structure via AST analysis.
 
-In this module, cubie walks the abstract syntax tree of a user-provided
-function to identify state accesses, parameter accesses, local
-assignments, return expressions and function calls, and converts AST
-expression nodes to SymPy expressions.
+Walk the abstract syntax tree of a user-provided function to identify
+state accesses, parameter accesses, local assignments, return
+expressions and function calls, and convert AST expression nodes to
+SymPy expressions.
 
 Published Functions
 -------------------
@@ -59,7 +59,7 @@ class FunctionInspection:
         Names of parameter arguments (third+ positional args).
     scalar_params
         Subset of ``parameter_args`` never accessed as containers
-        (no subscript or attribute access). Cubie treats each as a
+        (no subscript or attribute access). Each is treated as a
         scalar bound to the like-named declared symbol, matching
         SciPy's ``args=`` convention.
     state_accesses
@@ -222,11 +222,10 @@ class _OdeAstVisitor(ast.NodeVisitor):
     def visit_If(self, node: ast.If) -> None:
         """Convert ``if``/``elif``/``else`` blocks to ``ast.IfExp``.
 
-        Cubie intercepts the ``If`` node so it does not recurse into
-        both branches via ``generic_visit`` and overwrite assignments,
-        then collects assignments from each branch and merges them into
-        ``IfExp`` ternary nodes for downstream conversion to
-        ``sp.Piecewise``.
+        Intercept the ``If`` node so ``generic_visit`` does not recurse
+        into both branches and overwrite assignments. Collect
+        assignments from each branch and merge them into ``IfExp``
+        ternary nodes for downstream conversion to ``sp.Piecewise``.
         """
         if_assigns = self._collect_branch_assignments(node.body)
         else_assigns = self._collect_branch_assignments(node.orelse)
@@ -273,9 +272,9 @@ class _OdeAstVisitor(ast.NodeVisitor):
     def _visit_exprs_in_stmts(self, stmts: list) -> None:
         """Visit expression sub-trees for accesses and calls only.
 
-        Cubie unrolls ``for`` loops first so it records accesses with
-        their substituted constant subscripts (``y[0]`` rather than
-        ``y[i]``), matching :meth:`_collect_branch_assignments`.
+        Unroll ``for`` loops first so cubie records accesses with their
+        substituted constant subscripts (``y[0]`` rather than ``y[i]``),
+        matching :meth:`_collect_branch_assignments`.
         """
         for stmt in self._flatten_for_loops(stmts):
             if isinstance(stmt, ast.If):
@@ -313,11 +312,11 @@ class _OdeAstVisitor(ast.NodeVisitor):
     ) -> Dict[str, ast.expr]:
         """Extract assignments from a branch body without side effects.
 
-        Cubie handles ``Assign``, ``AnnAssign``, ``AugAssign``, nested
-        ``If`` (for ``elif`` chains) and ``For`` (unrolled first),
-        raises ``NotImplementedError`` on statements with no
-        branch-expression equivalent (such as ``return``, ``while`` or
-        ``with``), and returns ``{name: ast_expression_node}``.
+        Handle ``Assign``, ``AnnAssign``, ``AugAssign``, nested ``If``
+        (for ``elif`` chains) and ``For`` (unrolled first). Raise
+        ``NotImplementedError`` on statements with no branch-expression
+        equivalent (such as ``return``, ``while`` or ``with``). Return
+        ``{name: ast_expression_node}``.
         """
         branch: Dict[str, ast.expr] = {}
         for stmt in self._flatten_for_loops(stmts):
@@ -448,9 +447,9 @@ class _OdeAstVisitor(ast.NodeVisitor):
     def visit_For(self, node: ast.For) -> None:
         """Unroll ``for`` loops with constant iterables.
 
-        Cubie substitutes the loop variable with each concrete value
-        and visits the body repeatedly, turning ``y[i]`` into ``y[0]``,
-        ``y[1]`` and so on.
+        Substitute the loop variable with each concrete value and visit
+        the body repeatedly, turning ``y[i]`` into ``y[0]``, ``y[1]``
+        and so on.
         """
         for stmt in self._unroll_for(node):
             self.visit(stmt)
@@ -649,7 +648,7 @@ def _substitute_name(node: ast.AST, name: str, value: Any) -> ast.AST:
 def _extract_for_iterable(node: ast.expr) -> list:
     """Extract concrete values from a ``for``-loop iterable.
 
-    Cubie accepts ``range(stop)``, ``range(start, stop)``,
+    Accept ``range(stop)``, ``range(start, stop)``,
     ``range(start, stop, step)``, literal lists and literal tuples.
     """
     if isinstance(node, ast.Call):
@@ -728,8 +727,8 @@ class AstToSympyConverter:
         Local assignment names whose AST expression cubie converts in
         place of the bare name (such as derivative locals like ``dx``).
     strict_names
-        When ``True``, cubie raises ``ValueError`` on an unknown bare
-        name instead of creating a new SymPy symbol.
+        When ``True``, raise ``ValueError`` on an unknown bare name
+        instead of creating a new SymPy symbol.
     name_hints
         Mapping from declared names to the container spelling to suggest
         in unknown-name errors (for example ``{"mu": "p.mu"}``).

@@ -64,8 +64,8 @@ class CellMLCache:
     def get_cellml_hash(self) -> str:
         """Return the SHA-256 hex digest of the CellML file content.
 
-        Cubie reads the file in binary mode so it produces a different
-        digest on any byte change (including whitespace).
+        Read the file in binary mode so any byte change (including
+        whitespace) produces a different digest.
 
         Returns
         -------
@@ -132,7 +132,7 @@ class CellMLCache:
     ) -> str:
         """Return the 16-character cache key for the file and arguments.
 
-        Cubie omits precision from the key because it caches the
+        Omit precision from the key because cubie caches the
         unspecialised parsed system, which is identical across
         precisions.
         """
@@ -160,7 +160,7 @@ class CellMLCache:
     def _save_manifest(self, manifest: dict) -> None:
         """Save ``manifest`` to disk, creating its directory first.
 
-        Cubie logs write failures instead of raising so caching stays
+        Log write failures instead of raising so caching stays
         opportunistic.
         """
         try:
@@ -256,8 +256,8 @@ class CellMLCache:
     ) -> None:
         """Save ``parsed_system`` under ``args_hash`` with LRU eviction.
 
-        Cubie caches the unspecialised parsed system so it can reuse one
-        entry across every choice of swept parameters and precision.
+        Cache the unspecialised parsed system so one entry serves every
+        choice of swept parameters and precision.
 
         Parameters
         ----------

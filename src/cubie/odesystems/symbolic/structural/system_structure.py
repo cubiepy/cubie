@@ -80,9 +80,8 @@ _VARIABLE_FIELDS = (
 def _old_to_new_indices(n: int, dels: List[int]) -> Tuple[List[int], int]:
     """Build an index remapping across ``n`` items excluding ``dels``.
 
-    Cubie returns ``(old_to_new, kept_count)``, where ``old_to_new[i]``
-    is the new index of item ``i`` or ``-1`` when item ``i`` is
-    deleted.
+    Return ``(old_to_new, kept_count)``, where ``old_to_new[i]`` is
+    the new index of item ``i`` or ``-1`` when item ``i`` is deleted.
     """
 
     old_to_new = [0] * n

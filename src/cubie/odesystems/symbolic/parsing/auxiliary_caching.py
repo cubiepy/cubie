@@ -1,15 +1,14 @@
 """Auxiliary caching planner for JVP solver helpers.
 
-In this module, cubie selects ``v``-independent assignments in the JVP
-graph (named auxiliaries, Jacobian entries and ``_cse`` locals) to cache
-once per step in ``prepare_jac`` and read from ``cached_aux`` slots in
-the runtime operator body. Cubie models selection as a min-cut
-maximum-weight closure problem, saving a node's device-weighted cost
-when removing it from runtime, charging ``read_price`` per operator
-evaluation for each cached slot, and leaving a removed node uncached
-only when every consumer is also removed. When a plan exceeds
-``cache_slot_limit``, cubie re-solves at bisected higher prices and
-trims any remaining excess slots.
+Select ``v``-independent assignments in the JVP graph (named
+auxiliaries, Jacobian entries and ``_cse`` locals) to cache once per
+step in ``prepare_jac`` and read from ``cached_aux`` slots in the
+runtime operator body. Model selection as a min-cut maximum-weight
+closure problem: removing a node from runtime saves its device-weighted
+cost, each cached slot adds ``read_price`` per operator evaluation, and
+cubie leaves a removed node uncached only when every consumer is also
+removed. Re-solve over-cap plans at bisected higher prices and trim to
+``cache_slot_limit``.
 
 Published Classes
 -----------------
@@ -169,8 +168,8 @@ class _Network:
 def _candidate_symbols(equations: JVPEquations) -> list:
     """Return cacheable ``v``-independent symbols in evaluation order.
 
-    Cubie includes every ``v``-independent auxiliary that feeds at least
-    one JVP output.
+    Include every ``v``-independent auxiliary that feeds at least one
+    JVP output.
     """
     v_dependent = equations.v_dependent_nodes
     return [
@@ -348,9 +347,9 @@ def _empty_selection(equations: JVPEquations) -> CacheSelection:
 def plan_auxiliary_cache(equations: JVPEquations) -> CacheSelection:
     """Compute and store the auxiliary cache plan for ``equations``.
 
-    Cubie solves for the removed region and cached frontier that
-    maximise device-weighted runtime savings net of ``read_price`` per
-    slot, within ``cache_slot_limit`` slots.
+    Solve for the removed region and cached frontier that maximise
+    device-weighted runtime savings net of ``read_price`` per slot,
+    within ``cache_slot_limit`` slots.
 
     Parameters
     ----------

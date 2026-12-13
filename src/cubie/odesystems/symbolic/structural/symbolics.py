@@ -49,7 +49,7 @@ def linear_expansion(
 ) -> Tuple[ir.Expr, ir.Expr, bool]:
     """Decompose ``expr`` into ``a * var + b`` when possible.
 
-    Cubie returns ``(a, b, islinear)``. When ``islinear`` is ``True``,
+    Return ``(a, b, islinear)``. When ``islinear`` is ``True``,
     neither ``a`` nor ``b`` contains ``var`` and ``a * var + b``
     matches ``expr`` structurally. Following
     ``Symbolics.linear_expansion``, cubie returns
@@ -201,9 +201,8 @@ def linear_dependencies(
 
     Cubie runs fraction-free elimination over sparse symbolic
     ``rows``, preferring numeric pivots and gating symbolic pivots
-    with ``pivot_ok``. Cubie returns
-    ``(row_index, {source_row: weight})`` for each eliminated
-    dependent row.
+    with ``pivot_ok``. Return ``(row_index, {source_row: weight})``
+    for each eliminated dependent row.
     """
 
     reduced = []

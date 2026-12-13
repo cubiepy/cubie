@@ -138,7 +138,7 @@ class BipartiteGraph:
     def add_edge(self, i: int, j: int) -> bool:
         """Add the edge from source ``i`` to destination ``j``.
 
-        Cubie returns ``False`` when the edge already exists.
+        Return ``False`` when the edge already exists.
         """
 
         lst = self.fadjlist[i]
@@ -293,9 +293,9 @@ def construct_augmenting_path(
     """Search for an augmenting path from source ``vsrc``.
 
     When cubie finds a path, cubie updates ``matching`` along that
-    path and returns ``True``. You can pass ``dcolor`` and ``scolor``
-    to track visited destination and source vertices, or leave
-    ``scolor`` as ``None`` when you do not need equation coloring.
+    path and returns ``True``. Pass ``dcolor`` and ``scolor`` to
+    track visited destination and source vertices, or leave
+    ``scolor`` as ``None`` when equation coloring is not needed.
 
     Notes
     -----

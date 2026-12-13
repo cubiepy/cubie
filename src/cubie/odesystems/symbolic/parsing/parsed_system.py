@@ -107,9 +107,9 @@ class ParsedSystem:
     def definition_hash(self) -> str:
         """Return a hash of the equations and variable names.
 
-        Cubie hashes the equations with every parameter left as a symbol
-        and omits which parameters are swept and their values, so an
-        unnamed system gets the same default name regardless of which
+        Hash the equations with every parameter left as a symbol and
+        omit which parameters are swept and their values, so cubie gives
+        an unnamed system the same default name regardless of which
         parameters you sweep.
         """
         return hash_system_definition(
