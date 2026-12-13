@@ -132,6 +132,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gui/states_editor.html">StatesEditor</a></li>
@@ -328,7 +339,7 @@ and output layout.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dt">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.dt" title="Link to this definition"></a></dt>
-<dd><p>Return the step size, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie estimates it.</p>
+<dd><p>Return the step size, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when estimated.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -430,13 +441,13 @@ and the final point when <code class="docutils literal notranslate"><span class=
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_last">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_last</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_last" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie saves the end-of-run state.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when the end-of-run state is saved.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_regularly">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_regularly</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.save_regularly" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if cubie saves every <code class="docutils literal notranslate"><span class="pre">save_every</span></code> units.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when saving every <code class="docutils literal notranslate"><span class="pre">save_every</span></code> units.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -523,13 +534,13 @@ complete window of <code class="docutils literal notranslate"><span class="pre">
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarise_last">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_last</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarise_last" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie writes one summary for the run.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when one summary is written for the run.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarise_regularly">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_regularly</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun.summarise_regularly" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie writes a summary each window.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when a summary is written each window.</p>
 </dd></dl>
 
 <dl class="py property">

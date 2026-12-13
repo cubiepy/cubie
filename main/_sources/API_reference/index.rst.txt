@@ -11,6 +11,9 @@ Reference Manual
    integrators/index
    outputhandling/index
    memory
+   backend/index
+   array_interpolator
+   time_logger
    gui/index
 
 The :mod:`cubie` API is organized into subpackages. The main entry point is
@@ -45,6 +48,16 @@ Modules
    * - :doc:`Memory <memory>`
      - GPU memory management, stream-ordered array allocation, and CUDA
        stream groups.
+   * - :doc:`Backend <backend/index>`
+     - CUDA JIT keyword defaults, device hardware queries, and compiled
+       kernel resource inspection.
+   * - :doc:`Driver interpolation <array_interpolator>`
+     - Sampled time-varying driver container
+       (:class:`~cubie.array_interpolator.DriverSamples`).
+   * - :doc:`Time logging <time_logger>`
+     - Compilation and runtime timing logger
+       (:class:`~cubie.time_logger.TimeLogger`,
+       :data:`~cubie.time_logger.default_timelogger`).
    * - :doc:`GUI Editors <gui/index>`
      - Optional Qt-based editors for ODE system parameters, states, and
        pre-parse dictionaries.

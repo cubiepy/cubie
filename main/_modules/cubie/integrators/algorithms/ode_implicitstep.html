@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -414,10 +425,9 @@
 <span class="sd">    operator_gamma</span>
 <span class="sd">        Stage-operator coefficient on the Jacobian term.</span>
 <span class="sd">    preconditioner_order</span>
-<span class="sd">        Number of terms in the preconditioner series. With ``"jacobi"``</span>
-<span class="sd">        at order zero, cubie performs a diagonal solve. When unset,</span>
-<span class="sd">        cubie uses the preconditioner type's default: ``2`` for</span>
-<span class="sd">        ``"neumann"`` and ``0`` for ``"jacobi"``.</span>
+<span class="sd">        Number of terms in the preconditioner series. Order zero with</span>
+<span class="sd">        ``"jacobi"`` performs a diagonal solve. When unset, defaults to</span>
+<span class="sd">        ``2`` for ``"neumann"`` and ``0`` for ``"jacobi"``.</span>
 <span class="sd">    preconditioner_type</span>
 <span class="sd">        Preconditioner choice: ``"jacobi"``, ``"neumann"`` or</span>
 <span class="sd">        ``"none"``.</span>
@@ -608,11 +618,11 @@
 <span class="sd">        **kwargs</span>
 <span class="sd">            Optional solver parameters (such as ``krylov_atol``,</span>
 <span class="sd">            ``krylov_max_iters``, ``newton_rtol``, ``error_atol``).</span>
-<span class="sd">            ``None`` values are ignored and cubie falls back to the</span>
-<span class="sd">            solver config defaults. You can pass ``newton_norm`` to</span>
-<span class="sd">            supply a :class:`CorrectionNorm` and ``krylov_norm`` to</span>
-<span class="sd">            supply a :class:`ScaledNorm`. Otherwise cubie builds a</span>
-<span class="sd">            default norm for each solver.</span>
+<span class="sd">            ``None`` values are ignored in favour of solver config</span>
+<span class="sd">            defaults. Pass ``newton_norm`` to supply a</span>
+<span class="sd">            :class:`CorrectionNorm` and ``krylov_norm`` to supply a</span>
+<span class="sd">            :class:`ScaledNorm`. Otherwise default norms are built for</span>
+<span class="sd">            each solver.</span>
 <span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">_defaults</span><span class="p">)</span>
 
@@ -718,9 +728,9 @@
 <span class="w">        </span><span class="sd">"""Swap the linear-solver class when ``new_type`` changes it.</span>
 
 <span class="sd">        When ``new_type`` selects a different linear-solver class,</span>
-<span class="sd">        cubie rebuilds the linear solver from the outgoing solver's</span>
-<span class="sd">        ``settings_dict`` and shared norm. Cubie re-injects the</span>
-<span class="sd">        operator and preconditioner device functions on the next</span>
+<span class="sd">        rebuild the linear solver from the outgoing solver's</span>
+<span class="sd">        ``settings_dict`` and shared norm. Re-inject the operator and</span>
+<span class="sd">        preconditioner device functions on the next</span>
 <span class="sd">        :meth:`build_implicit_helpers` call. Within-class changes are</span>
 <span class="sd">        handled by the existing solver's ``update``.</span>
 
@@ -760,8 +770,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">LinearSolverBase</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return a rebuilt solver when ``new_type`` changes class.</span>
 
-<span class="sd">        Returns ``None`` for a within-class change so cubie can update</span>
-<span class="sd">        the existing solver in place.</span>
+<span class="sd">        Return ``None`` for a within-class change so the existing</span>
+<span class="sd">        solver can be updated in place.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">new_type</span> <span class="o">==</span> <span class="n">current</span><span class="o">.</span><span class="n">linear_correction_type</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
@@ -797,8 +807,8 @@
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        When ``linear_correction_type`` selects a different linear</span>
-<span class="sd">        solver class, cubie swaps the linear solver before forwarding</span>
-<span class="sd">        the remaining updates.</span>
+<span class="sd">        solver class, swap the linear solver before forwarding the</span>
+<span class="sd">        remaining updates.</span>
 <span class="sd">        """</span>
         <span class="n">recognized</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_apply_updates</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span>
 
@@ -1208,9 +1218,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        float or None</span>
-<span class="sd">            Relative residual reduction factor when cubie uses an</span>
-<span class="sd">            iterative linear solver, or ``None`` when cubie uses a</span>
-<span class="sd">            direct linear solver.</span>
+<span class="sd">            Relative residual reduction factor for an iterative linear</span>
+<span class="sd">            solver, or ``None`` for a direct linear solver.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">krylov_residual_reduction</span>
 
@@ -1221,9 +1230,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        float or None</span>
-<span class="sd">            Weighted-residual stopping floor when cubie uses an</span>
-<span class="sd">            iterative linear solver, or ``None`` when cubie uses a</span>
-<span class="sd">            direct linear solver.</span>
+<span class="sd">            Weighted-residual stopping floor for an iterative linear</span>
+<span class="sd">            solver, or ``None`` for a direct linear solver.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">krylov_residual_floor</span>
 

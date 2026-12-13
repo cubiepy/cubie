@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -367,9 +378,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">DeviceNDArrayBase</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Yield contiguous ``(device_block, host_block)`` slice pairs.</span>
 
-<span class="sd">    Cubie cuts along the leading axis over the extent shared by both</span>
-<span class="sd">    arrays so each block fits within ``budget_bytes``, descending into</span>
-<span class="sd">    individual rows when a single row exceeds ``budget_bytes``.</span>
+<span class="sd">    Cut along the leading axis over the extent shared by both arrays so</span>
+<span class="sd">    each block fits within ``budget_bytes``, descending into individual</span>
+<span class="sd">    rows when a single row exceeds ``budget_bytes``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -408,10 +419,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ManagedArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Store an array reference alongside its shape and chunk metadata.</span>
 
-<span class="sd">    Cubie uses ``ManagedArray`` slots inside :class:`ArrayContainer`</span>
-<span class="sd">    subclasses to track each host and device array's dtype, axis order,</span>
-<span class="sd">    memory backing, and run-axis chunking. You do not instantiate this</span>
-<span class="sd">    class directly.</span>
+<span class="sd">    Used inside :class:`ArrayContainer` subclasses to track each host</span>
+<span class="sd">    and device array's dtype, axis order, memory backing, and run-axis</span>
+<span class="sd">    chunking. Not instantiated directly by users.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -426,10 +436,10 @@
 <span class="sd">        Backing memory label: ``"device"``, ``"pinned"``, ``"host"``,</span>
 <span class="sd">        or ``"memmap"``.</span>
 <span class="sd">    is_chunked</span>
-<span class="sd">        Whether cubie may split this array along the ``"run"`` axis.</span>
+<span class="sd">        Whether this array may be split along the ``"run"`` axis.</span>
 <span class="sd">    array</span>
-<span class="sd">        Array slot attribute (defaults to ``None``); cubie attaches</span>
-<span class="sd">        backing arrays through the :attr:`array` property.</span>
+<span class="sd">        Array slot attribute (defaults to ``None``). Attach backing</span>
+<span class="sd">        arrays through the :attr:`array` property.</span>
 <span class="sd">    chunked_shape</span>
 <span class="sd">        Per-chunk array shape assigned after GPU allocation, or</span>
 <span class="sd">        ``None``.</span>
@@ -600,9 +610,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ArrayContainer</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Base container grouping :class:`ManagedArray` slots by name.</span>
 
-<span class="sd">    Cubie uses ``InputArrayContainer`` and ``OutputArrayContainer`` to</span>
-<span class="sd">    hold the host and device slots for a solver. You do not instantiate</span>
-<span class="sd">    this class directly.</span>
+<span class="sd">    Subclassed by ``InputArrayContainer`` and ``OutputArrayContainer``</span>
+<span class="sd">    to hold the host and device slots for a solver. Not instantiated</span>
+<span class="sd">    directly by users.</span>
 <span class="sd">    """</span>
 
     <span class="n">_managed_map_cache</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ManagedArray</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -788,11 +798,12 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseArrayManager</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Abstract base class for solver host and device array managers.</span>
 
-<span class="sd">    You do not construct ``BaseArrayManager`` directly. Cubie creates</span>
-<span class="sd">    :class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays` and</span>
+<span class="sd">    Not constructed directly. Solvers create</span>
+<span class="sd">    :class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`</span>
+<span class="sd">    and</span>
 <span class="sd">    :class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`</span>
-<span class="sd">    instances for each solver to manage input attachment, GPU memory</span>
-<span class="sd">    allocation, run-axis chunking, and host output lifetime.</span>
+<span class="sd">    instances to manage input attachment, GPU memory allocation,</span>
+<span class="sd">    run-axis chunking, and host output lifetime.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -878,7 +889,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_chunked</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``True`` when cubie splits the batch into chunks."""</span>
+<span class="w">        </span><span class="sd">"""Whether the batch is split into multiple chunks."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_chunks</span> <span class="o">&gt;</span> <span class="mi">1</span>
 
 <div class="viewcode-block" id="BaseArrayManager.set_array_runs">
@@ -1060,8 +1071,8 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie queues each request under this manager's stream group so</span>
-<span class="sd">        the memory manager can size and chunk all arrays in that group</span>
+<span class="sd">        Queue each request under this manager's stream group so the</span>
+<span class="sd">        memory manager can size and chunk all arrays in that group</span>
 <span class="sd">        together.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">queue_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">)</span></div>
@@ -1154,9 +1165,9 @@
 <span class="sd">        -------</span>
 <span class="sd">        Dict[str, bool]</span>
 <span class="sd">            Mapping indicating whether each array exists on the target</span>
-<span class="sd">            container and matches its expected shape. Cubie accepts any</span>
-<span class="sd">            length for ``None`` dimensions and accepts zero-size arrays</span>
-<span class="sd">            when their rank matches.</span>
+<span class="sd">            container and matches its expected shape. Any length is</span>
+<span class="sd">            accepted for ``None`` dimensions, and zero-size arrays are</span>
+<span class="sd">            accepted when their rank matches.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1278,12 +1289,11 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        When ``new_array`` matches the slot dtype, cubie attaches it</span>
-<span class="sd">        directly without copying and records its backing type. When its</span>
-<span class="sd">        dtype differs, cubie casts it once into a new array. Because</span>
-<span class="sd">        cubie reads attached input arrays when you run a solve, if you</span>
-<span class="sd">        modify a submitted array between solves, cubie uses the updated</span>
-<span class="sd">        values on the next solve.</span>
+<span class="sd">        When ``new_array`` matches the slot dtype, attach it directly</span>
+<span class="sd">        without copying and record its backing type. When its dtype</span>
+<span class="sd">        differs, cast it once into a new array. Because attached input</span>
+<span class="sd">        arrays are read when a solve runs, modifying a submitted array</span>
+<span class="sd">        between solves uses the updated values on the next solve.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">new_array</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"New array is None"</span><span class="p">)</span>
@@ -1325,13 +1335,12 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">loan_host_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Hand every host buffer to ``owner`` and clear the host slots.</span>
 
-<span class="sd">        Cubie tracks ``owner`` (typically a</span>
+<span class="sd">        Track ``owner`` (typically a</span>
 <span class="sd">        :class:`~cubie.batchsolving.solveresult.SolveResult`) with a</span>
-<span class="sd">        weak reference so its arrays stay intact for as long as you</span>
-<span class="sd">        keep ``owner``. If ``owner`` has been garbage collected before</span>
-<span class="sd">        the next solve, cubie reclaims and reuses those buffers;</span>
-<span class="sd">        otherwise cubie allocates fresh host buffers for the next</span>
-<span class="sd">        solve.</span>
+<span class="sd">        weak reference so its arrays stay intact for as long as</span>
+<span class="sd">        ``owner`` is kept. Reclaim and reuse those buffers if ``owner``</span>
+<span class="sd">        is garbage collected before the next solve. Otherwise allocate</span>
+<span class="sd">        fresh host buffers for the next solve.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1353,11 +1362,11 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">reclaim_or_release_loan</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Reclaim loaned host buffers if ``owner`` was collected.</span>
 
-<span class="sd">        When the loan owner is still alive, cubie drops the loan record</span>
-<span class="sd">        so the owner keeps its arrays exclusively, and cubie allocates</span>
-<span class="sd">        fresh host buffers on the next transfer. When the owner has</span>
-<span class="sd">        been garbage collected, cubie returns the buffers to their host</span>
-<span class="sd">        slots for reuse, except a memmap buffer the owner closed.</span>
+<span class="sd">        When the loan owner is still alive, drop the loan record so the</span>
+<span class="sd">        owner keeps its arrays exclusively, and allocate fresh host</span>
+<span class="sd">        buffers on the next transfer. When the owner has been garbage</span>
+<span class="sd">        collected, return the buffers to their host slots for reuse,</span>
+<span class="sd">        except any memmap buffer the owner closed.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loan</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -1454,9 +1463,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie builds an ``ArrayRequest`` for every slot queued for</span>
-<span class="sd">        reallocation, drops each slot's previous device reference, and</span>
-<span class="sd">        submits the requests to the memory manager.</span>
+<span class="sd">        Build an ``ArrayRequest`` for every slot queued for</span>
+<span class="sd">        reallocation, drop each slot's previous device reference, and</span>
+<span class="sd">        submit the requests to the memory manager.</span>
 <span class="sd">        """</span>
         <span class="n">requests</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">array_label</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_needs_reallocation</span><span class="p">)):</span>

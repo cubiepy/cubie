@@ -22,7 +22,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="Solver-helper roles" href="helper_registry.html" />
-    <link rel="prev" title="Structural simplification" href="structural.html" /> 
+    <link rel="prev" title="Expression engine" href="engine.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/version_switcher.js" data-version="main" data-versions="/cubie/versions.json" defer></script>
 </head>
@@ -132,6 +132,7 @@
 <li class="toctree-l3 current"><a class="reference internal" href="../symbolic.html">Symbolic systems</a><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="engine.html">Expression engine</a></li>
 <li class="toctree-l4 current"><a class="current reference internal" href="#">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../gui/states_editor.html">StatesEditor</a></li>
@@ -304,8 +315,8 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.odefile.</span></span><span class="sig-name descname"><span class="pre">ODEFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">fn_hash</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/odefile.html#ODEFile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.odefile.ODEFile" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Cache generated CUDA factory source on disk for one system.</p>
-<p>Cubie writes one Python module per specialised system identity under
-the cache root from <code class="xref py py-func docutils literal notranslate"><span class="pre">cubie.cache_root.get_cache_root()</span></code>, appends
+<p>Writes one Python module per specialised system identity under the
+cache root from <code class="xref py py-func docutils literal notranslate"><span class="pre">cubie.cache_root.get_cache_root()</span></code>, appends
 each requested factory function to that module, and reloads cached
 factories through <code class="docutils literal notranslate"><span class="pre">importlib</span></code>.</p>
 <dl class="py method">
@@ -330,8 +341,8 @@ factories through <code class="docutils literal notranslate"><span class="pre">i
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>func_name</strong> – Name of the generated factory function to import.</p></li>
-<li><p><strong>injections</strong> – Callables cubie attaches as attributes on the imported
-module so cubie can resolve user device functions by name.</p></li>
+<li><p><strong>injections</strong> – Callables attached as attributes on the imported module to
+resolve user device functions by name.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -352,7 +363,7 @@ module so cubie can resolve user device functions by name.</p></li>
 <dd class="field-odd"><p><strong>fn_hash</strong> – Source identity hash for the specialised system.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie created or rewrote the file.</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if the file was created or rewritten.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
@@ -393,7 +404,7 @@ module so cubie can resolve user device functions by name.</p></li>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.odefile.ODEFile.function_is_cached">
 <span class="sig-name descname"><span class="pre">function_is_cached</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/odefile.html#ODEFile.function_is_cached"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.odefile.ODEFile.function_is_cached" title="Link to this definition"></a></dt>
 <dd><p>Return whether a complete factory exists in the cache file.</p>
-<p>Cubie scans the file textually for a top-level <code class="docutils literal notranslate"><span class="pre">def</span></code> of
+<p>Scan the file textually for a top-level <code class="docutils literal notranslate"><span class="pre">def</span></code> of
 <code class="docutils literal notranslate"><span class="pre">func_name</span></code> with a <code class="docutils literal notranslate"><span class="pre">return</span></code> statement indented one level
 inside it.</p>
 <dl class="field-list simple">
@@ -418,16 +429,16 @@ cache file.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>func_name</strong> – Name of the factory function to import.</p></li>
-<li><p><strong>code_lines</strong> – Generated Python source cubie appends to the file when
+<li><p><strong>code_lines</strong> – Generated Python source appended to the file when
 <code class="docutils literal notranslate"><span class="pre">func_name</span></code> is not already cached.</p></li>
-<li><p><strong>injections</strong> – Callables cubie attaches as attributes on the imported
-module so cubie can resolve user device functions by name.</p></li>
+<li><p><strong>injections</strong> – Callables attached as attributes on the imported module to
+resolve user device functions by name.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Pair <code class="docutils literal notranslate"><span class="pre">(factory,</span> <span class="pre">was_cached)</span></code>, where <code class="docutils literal notranslate"><span class="pre">was_cached</span></code> is
-<code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie loaded the function from the cache file
-and <code class="docutils literal notranslate"><span class="pre">False</span></code> when cubie wrote it fresh.</p>
+<code class="docutils literal notranslate"><span class="pre">True</span></code> if loaded from the cache file and <code class="docutils literal notranslate"><span class="pre">False</span></code> if
+written fresh.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[Callable, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a>]</p>
@@ -454,7 +465,7 @@ generated CUDA factory module.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="structural.html" class="btn btn-neutral float-left" title="Structural simplification" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="engine.html" class="btn btn-neutral float-left" title="Expression engine" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="helper_registry.html" class="btn btn-neutral float-right" title="Solver-helper roles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

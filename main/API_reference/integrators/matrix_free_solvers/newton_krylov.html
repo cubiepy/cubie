@@ -132,6 +132,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../gui/states_editor.html">StatesEditor</a></li>
@@ -304,7 +315,7 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.matrix_free_solvers.newton_krylov.</span></span><span class="sig-name descname"><span class="pre">NewtonKrylov</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">linear_solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase" title="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase"><span class="pre">LinearSolverBase</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../norms.html#cubie.integrators.norms.CorrectionNorm" title="cubie.integrators.norms.CorrectionNorm"><span class="pre">CorrectionNorm</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/matrix_free_solvers/newton_krylov.html#NewtonKrylov"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="base_solver.html#cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver" title="cubie.integrators.matrix_free_solvers.base_solver.MatrixFreeSolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">MatrixFreeSolver</span></code></a></p>
 <p>Factory for Newton–Krylov nonlinear solver device functions.</p>
-<p>Cubie wraps an inner linear solver from
+<p>Wrap an inner linear solver from
 <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.integrators.matrix_free_solvers.linear_solver_base</span></code> to
 compute each Newton update.</p>
 <dl class="field-list simple">
@@ -313,8 +324,9 @@ compute each Newton update.</p>
 <li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the nonlinear solver vector.</p></li>
 <li><p><strong>linear_solver</strong> (<a class="reference internal" href="linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase" title="cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase"><em>LinearSolverBase</em></a>) – Inner linear solver built with <code class="docutils literal notranslate"><span class="pre">zero_initial_guess=True</span></code>.</p></li>
-<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.CorrectionNorm" title="cubie.integrators.norms.CorrectionNorm"><em>CorrectionNorm</em></a><em>, </em><em>optional</em>) – Correction norm factory. If you omit it, cubie creates a
-<a class="reference internal" href="../norms.html#cubie.integrators.norms.DIRKCorrectionNorm" title="cubie.integrators.norms.DIRKCorrectionNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">DIRKCorrectionNorm</span></code></a>.</p></li>
+<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.CorrectionNorm" title="cubie.integrators.norms.CorrectionNorm"><em>CorrectionNorm</em></a><em>, </em><em>optional</em>) – Correction norm factory. Defaults to a new
+<a class="reference internal" href="../norms.html#cubie.integrators.norms.DIRKCorrectionNorm" title="cubie.integrators.norms.DIRKCorrectionNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">DIRKCorrectionNorm</span></code></a> when
+omitted.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to <a class="reference internal" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig" title="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylovConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">NewtonKrylovConfig</span></code></a> and the norm
 factory, including <code class="docutils literal notranslate"><span class="pre">newton_atol</span></code>, <code class="docutils literal notranslate"><span class="pre">newton_rtol</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">newton_max_iters</span></code>.</p></li>
@@ -349,7 +361,7 @@ norm factory.</p></li>
 <dt class="sig sig-object py" id="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov._update">
 <span class="sig-name descname"><span class="pre">_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">updates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">silent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Set" title="(in Python v3.15)"><span class="pre">Set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/cubie/integrators/matrix_free_solvers/newton_krylov.html#NewtonKrylov._update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov._update" title="Link to this definition"></a></dt>
 <dd><p>Update the child linear solver, Newton settings, and buffers.</p>
-<p>Cubie inserts the recompiled <code class="docutils literal notranslate"><span class="pre">krylov_linear_solver_fn</span></code> into
+<p>Insert the recompiled <code class="docutils literal notranslate"><span class="pre">krylov_linear_solver_fn</span></code> into
 <code class="docutils literal notranslate"><span class="pre">updates</span></code> before updating Newton compile settings.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -407,9 +419,8 @@ function.</p>
 <dd><p>Return the weighted-residual floor, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Weighted-residual stopping floor when cubie uses an
-iterative linear solver, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie uses a
-direct linear solver.</p>
+<dd class="field-odd"><p>Weighted-residual stopping floor for an iterative linear
+solver, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a direct linear solver.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or None</p>
@@ -423,9 +434,8 @@ direct linear solver.</p>
 <dd><p>Return the relative stopping factor, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Relative residual reduction factor when cubie uses an
-iterative linear solver, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie uses a
-direct linear solver.</p>
+<dd class="field-odd"><p>Relative residual reduction factor for an iterative linear
+solver, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a direct linear solver.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or None</p>
@@ -482,8 +492,8 @@ direct linear solver.</p>
 <li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the nonlinear solver vector (must be at least <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
 <li><p><strong>max_iters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=8</em>) – Maximum Newton iterations per nonlinear solve.</p></li>
-<li><p><strong>use_cached_auxiliaries</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Whether cubie evaluates the linear solver at <code class="docutils literal notranslate"><span class="pre">step_start</span></code>
-using cached Jacobian auxiliaries (inexact Newton).</p></li>
+<li><p><strong>use_cached_auxiliaries</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Whether the linear solver evaluates at <code class="docutils literal notranslate"><span class="pre">step_start</span></code> using
+cached Jacobian auxiliaries (inexact Newton).</p></li>
 <li><p><strong>norm_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Compiled correction norm device function for convergence
 checks.</p></li>
 <li><p><strong>residual_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Device function evaluating the nonlinear stage residual.</p></li>
@@ -497,9 +507,9 @@ buffer.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Cubie stores <code class="docutils literal notranslate"><span class="pre">newton_atol</span></code> and <code class="docutils literal notranslate"><span class="pre">newton_rtol</span></code> on the solver’s
-<a class="reference internal" href="../norms.html#cubie.integrators.norms.CorrectionNorm" title="cubie.integrators.norms.CorrectionNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">CorrectionNorm</span></code></a>, which you can
-read through <a class="reference internal" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.newton_atol" title="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.newton_atol"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NewtonKrylov.newton_atol</span></code></a> and
+<p><code class="docutils literal notranslate"><span class="pre">newton_atol</span></code> and <code class="docutils literal notranslate"><span class="pre">newton_rtol</span></code> are stored on the solver’s
+<a class="reference internal" href="../norms.html#cubie.integrators.norms.CorrectionNorm" title="cubie.integrators.norms.CorrectionNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">CorrectionNorm</span></code></a> and exposed via
+<a class="reference internal" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.newton_atol" title="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.newton_atol"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NewtonKrylov.newton_atol</span></code></a> and
 <a class="reference internal" href="#cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.newton_rtol" title="cubie.integrators.matrix_free_solvers.newton_krylov.NewtonKrylov.newton_rtol"><code class="xref py py-attr docutils literal notranslate"><span class="pre">NewtonKrylov.newton_rtol</span></code></a>.</p>
 </dd></dl>
 

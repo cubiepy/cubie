@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -345,7 +356,7 @@
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 <span class="n">ROUNDS</span> <span class="o">=</span> <span class="mi">2</span>
-<span class="sd">"""Timing rounds; the second visits the candidates in reverse order."""</span>
+<span class="sd">"""Timing rounds, reversing candidate order in the second round."""</span>
 
 <span class="n">SOLVES_PER_ROUND</span> <span class="o">=</span> <span class="mi">3</span>
 <span class="sd">"""Timed solves per candidate per round."""</span>
@@ -393,7 +404,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">busy_launch</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Queue one full-occupancy busy launch on ``stream``.</span>
 
-<span class="sd">    Cubie launches every SM at its block and thread limits with</span>
+<span class="sd">    Launch every SM at its block and thread limits with</span>
 <span class="sd">    :data:`BUSY_CHAIN` FMAs per thread.</span>
 <span class="sd">    """</span>
     <span class="n">hardware</span> <span class="o">=</span> <span class="n">device_hardware</span><span class="p">()</span>
@@ -407,7 +418,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">warm_clocks</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Warm GPU clocks on ``stream`` and return the busy time.</span>
 
-<span class="sd">    Cubie queues busy launches until :data:`WARM_MS` of kernel time has</span>
+<span class="sd">    Queue busy launches until :data:`WARM_MS` of kernel time has</span>
 <span class="sd">    passed.</span>
 <span class="sd">    """</span>
     <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
@@ -450,8 +461,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">unused_wave_share</span><span class="p">(</span><span class="n">runs</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">concurrent</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the largest empty share of a last occupancy wave.</span>
 
-<span class="sd">    Cubie computes ``(ceil(w) - w) / ceil(w)`` with</span>
-<span class="sd">    ``w = runs / count`` over each launch's concurrent run count.</span>
+<span class="sd">    Compute ``(ceil(w) - w) / ceil(w)`` with ``w = runs / count`` over</span>
+<span class="sd">    each launch's concurrent run count.</span>
 <span class="sd">    """</span>
     <span class="n">worst</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="k">for</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="p">:</span>
@@ -477,14 +488,15 @@
 <span class="sd">    floor</span>
 <span class="sd">        Fewest runs allowed.</span>
 <span class="sd">    cap</span>
-<span class="sd">        Most runs allowed; ``None`` for no cap.</span>
+<span class="sd">        Most runs allowed, or ``None`` for no cap.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    int</span>
 <span class="sd">        The wave boundary or interval end with the least</span>
 <span class="sd">        :func:`unused_wave_share` in the one-wave interval above</span>
-<span class="sd">        ``wanted``, clipped to ``[floor, cap]``; the smallest on a tie.</span>
+<span class="sd">        ``wanted``, clipped to ``[floor, cap]`` (taking the smallest on</span>
+<span class="sd">        a tie).</span>
 <span class="sd">    """</span>
     <span class="n">most</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">concurrent</span><span class="p">)</span>
     <span class="n">low</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">wanted</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">floor</span><span class="p">))</span>
@@ -545,10 +557,10 @@
 <span class="sd">    settings</span>
 <span class="sd">        Solver settings applied through ``Solver.update``.</span>
 <span class="sd">    blocksize</span>
-<span class="sd">        Threads per block for the launch; ``None`` uses the solver's</span>
-<span class="sd">        block size.</span>
+<span class="sd">        Threads per block for the launch, or ``None`` to use the</span>
+<span class="sd">        solver's block size.</span>
 <span class="sd">    resident_blocks</span>
-<span class="sd">        Blocks per SM held resident; ``None`` uses the solver's</span>
+<span class="sd">        Blocks per SM held resident, or ``None`` to use the solver's</span>
 <span class="sd">        residency.</span>
 <span class="sd">    """</span>
 
@@ -641,14 +653,14 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    compile_seconds</span>
-<span class="sd">        Measured seconds of one compile; ``None`` when unmeasured.</span>
+<span class="sd">        Measured seconds of one compile, or ``None`` when unmeasured.</span>
 <span class="sd">    misses</span>
 <span class="sd">        Candidates left to compile.</span>
 <span class="sd">    max_parallel</span>
 <span class="sd">        Maximum number of worker processes to run at once.</span>
 <span class="sd">    startup_seconds</span>
-<span class="sd">        Seconds a worker spends importing cubie; the module's</span>
-<span class="sd">        :data:`WORKER_STARTUP_SECONDS` when not given.</span>
+<span class="sd">        Seconds a worker spends importing cubie, defaulting to</span>
+<span class="sd">        :data:`WORKER_STARTUP_SECONDS`.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">compile_seconds</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">misses</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">max_parallel</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
@@ -685,16 +697,17 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ComparisonRunner</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Switch one solver between candidates and time each on one batch.</span>
 
-<span class="sd">    Cubie keeps the batch on the device, applies each candidate over</span>
-<span class="sd">    the configuration saved by :meth:`open`, and restores that</span>
-<span class="sd">    configuration in :meth:`close`.</span>
+<span class="sd">    Keep the batch on the device, apply each candidate over the</span>
+<span class="sd">    configuration saved by :meth:`open`, and restore that configuration</span>
+<span class="sd">    in :meth:`close`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    solver</span>
 <span class="sd">        The solver whose settings the candidates vary.</span>
 <span class="sd">    inits, params</span>
-<span class="sd">        The ``(variable, run)`` grid to time on; ``None`` compiles only.</span>
+<span class="sd">        The ``(variable, run)`` grid to time on, or ``None`` to compile</span>
+<span class="sd">        only.</span>
 <span class="sd">    duration, settling_time, t0</span>
 <span class="sd">        Integration window of the timed solves.</span>
 <span class="sd">    verbose</span>
@@ -748,7 +761,7 @@
 <div class="viewcode-block" id="ComparisonRunner.emit">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.emit">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Log ``message``; print it when verbose."""</span>
+<span class="w">        </span><span class="sd">"""Log ``message``, and print it when verbose."""</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_verbose</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
@@ -1096,7 +1109,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">size_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Candidate</span><span class="p">],</span> <span class="n">waves</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Stage a tail-safe batch at ``waves`` of the widest launch.</span>
 
-<span class="sd">        Cubie records each candidate's concurrent run count for</span>
+<span class="sd">        Record each candidate's concurrent run count for</span>
 <span class="sd">        :meth:`fit_batch`.</span>
 <span class="sd">        """</span>
         <span class="n">concurrent</span> <span class="o">=</span> <span class="p">[]</span>
@@ -1154,9 +1167,9 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Adjust the staged batch once toward ``target_ms``.</span>
 
-<span class="sd">        Cubie grows the batch within :meth:`batch_cap` when ``grow`` is</span>
-<span class="sd">        ``True``, shrinks it down to the wave floor when ``shrink`` is</span>
-<span class="sd">        ``True``, and returns the kernel time at the staged batch.</span>
+<span class="sd">        Grow the batch within :meth:`batch_cap` when ``grow`` is</span>
+<span class="sd">        ``True``, shrink it down to the wave floor when ``shrink`` is</span>
+<span class="sd">        ``True``, and return the kernel time at the staged batch.</span>
 <span class="sd">        """</span>
         <span class="n">concurrent</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_concurrent</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">concurrent</span><span class="p">:</span>
@@ -1196,9 +1209,10 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">time</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Candidate</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">CandidateTiming</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Time every candidate on the staged batch, forward then back.</span>
 
-<span class="sd">        Every candidate solves :data:`SOLVES_PER_ROUND` times in each of</span>
-<span class="sd">        :data:`ROUNDS` rounds; the second round reverses the order. A</span>
-<span class="sd">        rejected or failing candidate records its error and no times.</span>
+<span class="sd">        Solve each candidate :data:`SOLVES_PER_ROUND` times in each of</span>
+<span class="sd">        :data:`ROUNDS` rounds, reversing the order in the second round.</span>
+<span class="sd">        Record the error and no times for any rejected or failing</span>
+<span class="sd">        candidate.</span>
 <span class="sd">        """</span>
         <span class="n">timings</span> <span class="o">=</span> <span class="p">[</span>
             <span class="n">CandidateTiming</span><span class="p">(</span>

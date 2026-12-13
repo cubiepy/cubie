@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -294,15 +305,13 @@
   <h1>Source code for cubie.odesystems.symbolic.helper_registry</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Concrete solver-helper roles for symbolic CUDA code generation.</span>
 
-<span class="sd">In this module, cubie defines one</span>
-<span class="sd">:class:`~cubie.odesystems.solver_helpers.SolverHelperRole` subclass per</span>
-<span class="sd">role to declare its capabilities, binding contract and code generator.</span>
-<span class="sd">When you call :meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`,</span>
-<span class="sd">cubie computes two digests per request: cubie uses</span>
-<span class="sd">:func:`helper_source_hash` to name the generated factory function on</span>
-<span class="sd">disk, and uses :func:`helper_member_hash` to key the bound device</span>
-<span class="sd">function in memory so cubie reuses one generated factory across</span>
-<span class="sd">bindings that share source.</span>
+<span class="sd">Defines one :class:`~cubie.odesystems.solver_helpers.SolverHelperRole`</span>
+<span class="sd">subclass per role to declare its capabilities, binding contract and</span>
+<span class="sd">code generator. :meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`</span>
+<span class="sd">computes two digests per request: :func:`helper_source_hash` names the</span>
+<span class="sd">generated factory function on disk, and :func:`helper_member_hash`</span>
+<span class="sd">keys the bound device function in memory so bindings that share source</span>
+<span class="sd">reuse one generated factory.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -378,8 +387,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">system_jacobian</span><span class="p">(</span><span class="n">system</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Any</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Return the symbolic Jacobian of ``system`` as IR rows.</span>
 
-<span class="sd">    Cubie generates the Jacobian rows once per build of ``system`` and</span>
-<span class="sd">    caches them in the build's helper cache.</span>
+<span class="sd">    Generate the Jacobian rows once per build of ``system`` and cache</span>
+<span class="sd">    them in the build's helper cache.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -411,8 +420,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">system_jvp_equations</span><span class="p">(</span><span class="n">system</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">JVPEquations</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the Jacobian-vector product assignments for ``system``.</span>
 
-<span class="sd">    Cubie generates the assignments once per build of ``system`` and</span>
-<span class="sd">    caches them in the build's helper cache.</span>
+<span class="sd">    Generate the assignments once per build of ``system`` and cache</span>
+<span class="sd">    them in the build's helper cache.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -673,8 +682,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        frozenset[HelperVariant]</span>
-<span class="sd">            All helper variants. Cubie sizes the identity copy width</span>
-<span class="sd">            from the request's stacked and stage settings.</span>
+<span class="sd">            All helper variants. The identity copy width is sized from</span>
+<span class="sd">            the request's stacked and stage settings.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">HelperVariant</span><span class="p">)</span></div>
 
@@ -746,7 +755,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">prepare_request_kwargs</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Return request kwargs for the companion prepare helper.</span>
 
-<span class="sd">        Cubie requests ``prepare_jac`` for cached LU solves and</span>
+<span class="sd">        Request ``prepare_jac`` for cached LU solves and</span>
 <span class="sd">        ``lu_prepare_blocks`` for prefactored LU solves.</span>
 
 <span class="sd">        Parameters</span>
@@ -819,7 +828,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LuPrepareBlocks</span><span class="p">(</span><span class="n">SolverHelperRole</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Role for step-start LU factorisation paired with ``lu_solve``.</span>
 
-<span class="sd">    Cubie writes the LU factors into ``cached_aux`` and records the flat</span>
+<span class="sd">    Writes the LU factors into ``cached_aux`` and records the flat</span>
 <span class="sd">    factor length in reals on ``aux_count``.</span>
 <span class="sd">    """</span>
 
@@ -933,7 +942,7 @@
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic/helper_registry.html#cubie.odesystems.symbolic.helper_registry.LuSmoothingSolve.uses_cache_selection">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">uses_cache_selection</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">variant</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return ``False`` because cubie reads prefactored LU blocks.</span>
+<span class="w">        </span><span class="sd">"""Return ``False`` because prefactored LU blocks are used.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1065,7 +1074,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">InitResidual</span><span class="p">(</span><span class="n">SolverHelperRole</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Role for the consistent-initialisation residual.</span>
 
-<span class="sd">    Cubie emits ``u[i]`` on identity-mass rows and</span>
+<span class="sd">    Emits ``u[i]`` on identity-mass rows and</span>
 <span class="sd">    ``-f_i(t, base_state + u)`` on algebraic zero rows.</span>
 <span class="sd">    """</span>
 
@@ -1308,8 +1317,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">PrepareJac</span><span class="p">(</span><span class="n">SolverHelperRole</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Role for the cache-preparation companion of cached helpers.</span>
 
-<span class="sd">    Cubie attaches this helper as ``HelperResult.prepare_jac`` on every</span>
-<span class="sd">    cached Jacobian-based member and accepts only</span>
+<span class="sd">    Attached as ``HelperResult.prepare_jac`` on every cached</span>
+<span class="sd">    Jacobian-based member and accepts only</span>
 <span class="sd">    :attr:`HelperVariant.CACHED`.</span>
 <span class="sd">    """</span>
 
@@ -1369,10 +1378,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">helper_source_hash</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">SolverHelperRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the generated-source digest for one helper request.</span>
 
-<span class="sd">    Cubie folds fixed parameter values through ``system.fn_hash``,</span>
-<span class="sd">    includes ``operation_ordering``, stage settings, any JVP cache</span>
-<span class="sd">    selection and the role's ``folded_args``, and leaves runtime</span>
-<span class="sd">    factory binding arguments for :func:`helper_member_hash`.</span>
+<span class="sd">    Fold fixed parameter values through ``system.fn_hash``, include</span>
+<span class="sd">    ``operation_ordering``, stage settings, any JVP cache selection and</span>
+<span class="sd">    the role's ``folded_args``, and leave runtime factory binding</span>
+<span class="sd">    arguments for :func:`helper_member_hash`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1384,8 +1393,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    str</span>
-<span class="sd">        Canonical hex digest that cubie uses to name the generated</span>
-<span class="sd">        factory on disk.</span>
+<span class="sd">        Canonical hex digest used to name the generated factory on</span>
+<span class="sd">        disk.</span>
 <span class="sd">    """</span>
     <span class="n">selection</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">role</span><span class="o">.</span><span class="n">uses_cache_selection</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">variant</span><span class="p">):</span>
@@ -1429,8 +1438,7 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    str</span>
-<span class="sd">        Canonical hex digest that cubie uses to key</span>
-<span class="sd">        ``ODECache.helpers.members``.</span>
+<span class="sd">        Canonical hex digest used to key ``ODECache.helpers.members``.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">canonical_digest</span><span class="p">(</span>
         <span class="p">(</span><span class="s2">"cubie-helper-member"</span><span class="p">,</span> <span class="n">source_hash</span><span class="p">,</span> <span class="n">canonical_args</span><span class="p">)</span>

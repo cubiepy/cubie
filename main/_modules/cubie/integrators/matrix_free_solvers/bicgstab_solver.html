@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -294,7 +305,7 @@
   <h1>Source code for cubie.integrators.matrix_free_solvers.bicgstab_solver</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Matrix-free preconditioned BiCGSTAB linear solver factory.</span>
 
-<span class="sd">Cubie builds CUDA device functions that run the Bi-Conjugate Gradient</span>
+<span class="sd">Build CUDA device functions that run the Bi-Conjugate Gradient</span>
 <span class="sd">Stabilized (BiCGSTAB) algorithm without forming a Jacobian matrix.</span>
 
 <span class="sd">Published Classes</span>
@@ -353,8 +364,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">BiCGSTABSolver</span><span class="p">(</span><span class="n">IterativeLinearSolverBase</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Factory for BiCGSTAB linear solver device functions.</span>
 
-<span class="sd">    Cubie compiles preconditioned Bi-Conjugate Gradient Stabilized</span>
-<span class="sd">    iterations to solve linear systems using five scratch work vectors</span>
+<span class="sd">    Compile preconditioned Bi-Conjugate Gradient Stabilized iterations</span>
+<span class="sd">    to solve linear systems using five scratch work vectors</span>
 <span class="sd">    (``r0_hat``, ``p``, ``v``, ``tmp``, and ``s_hat``) and two operator</span>
 <span class="sd">    applications per iteration.</span>
 
@@ -526,8 +537,8 @@
         <span class="p">):</span>
 <span class="w">            </span><span class="sd">"""Run one preconditioned BiCGSTAB solve.</span>
 
-<span class="sd">            Cubie overwrites ``rhs`` with the final residual and ``x``</span>
-<span class="sd">            with the solution.</span>
+<span class="sd">            Overwrite ``rhs`` with the final residual and ``x`` with</span>
+<span class="sd">            the solution.</span>
 
 <span class="sd">            Parameters</span>
 <span class="sd">            ----------</span>
@@ -566,8 +577,8 @@
 <span class="sd">            Returns</span>
 <span class="sd">            -------</span>
 <span class="sd">            int32</span>
-<span class="sd">                ``0`` on convergence, ``4`` when cubie reaches</span>
-<span class="sd">                ``max_iters``, or ``128`` on BiCGSTAB breakdown.</span>
+<span class="sd">                ``0`` on convergence, ``4`` on reaching ``max_iters``,</span>
+<span class="sd">                or ``128`` on BiCGSTAB breakdown.</span>
 <span class="sd">            """</span>
 
             <span class="c1"># Allocate scratch vectors from the buffer registry.</span>

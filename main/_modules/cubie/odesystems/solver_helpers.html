@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -294,21 +305,20 @@
   <h1>Source code for cubie.odesystems.solver_helpers</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Solver-helper roles, requests, results and cache containers.</span>
 
-<span class="sd">When an integrator needs a compiled solver helper, cubie describes the</span>
-<span class="sd">lookup in a :class:`SolverHelperRequest` naming the *role* and the</span>
-<span class="sd">``jacobian_at``, ``prefactored`` and ``stacked`` axes that select a</span>
-<span class="sd">:class:`HelperVariant`. Looking up a helper never mutates the ODE</span>
-<span class="sd">system's configuration.</span>
+<span class="sd">Describe a solver-helper lookup with a :class:`SolverHelperRequest`</span>
+<span class="sd">naming the *role* and the ``jacobian_at``, ``prefactored`` and</span>
+<span class="sd">``stacked`` axes that select a :class:`HelperVariant`. Looking up a</span>
+<span class="sd">helper never mutates the ODE system's configuration.</span>
 
-<span class="sd">When you define a :class:`SolverHelperRole` subclass, cubie registers</span>
-<span class="sd">it automatically in :data:`ROLE_REGISTRY` (and in</span>
-<span class="sd">:data:`PRECONDITIONER_ROLES` when you set</span>
-<span class="sd">``preconditioner_type_name``). Cubie derives valid variants from the</span>
-<span class="sd">role's declared capabilities via :meth:`SolverHelperRole.legal_variants`</span>
-<span class="sd">and normalises ``jacobian_at="step"`` to ``"stage"`` for roles that do</span>
-<span class="sd">not evaluate a Jacobian. Concrete roles and code generation live in</span>
-<span class="sd">:mod:`cubie.odesystems.symbolic.helper_registry`. Cubie keeps this</span>
-<span class="sd">module independent of the symbolic pipeline.</span>
+<span class="sd">Subclassing :class:`SolverHelperRole` registers the role automatically</span>
+<span class="sd">in :data:`ROLE_REGISTRY` (and in :data:`PRECONDITIONER_ROLES` when</span>
+<span class="sd">``preconditioner_type_name`` is set). Valid variants are derived from</span>
+<span class="sd">the role's declared capabilities via</span>
+<span class="sd">:meth:`SolverHelperRole.legal_variants`, and ``jacobian_at="step"``</span>
+<span class="sd">normalises to ``"stage"`` for roles that do not evaluate a Jacobian.</span>
+<span class="sd">Concrete roles and code generation live in</span>
+<span class="sd">:mod:`cubie.odesystems.symbolic.helper_registry`, keeping this module</span>
+<span class="sd">independent of the symbolic pipeline.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -586,7 +596,7 @@
 <span class="sd">        Helper role, given as a registered role name or</span>
 <span class="sd">        ``preconditioner_type`` name.</span>
 <span class="sd">    jacobian_at</span>
-<span class="sd">        Where cubie evaluates the Jacobian: ``"stage"`` evaluates at</span>
+<span class="sd">        Evaluation point for the Jacobian: ``"stage"`` evaluates at</span>
 <span class="sd">        ``base_state + a_ij * state``, ``"state"`` evaluates at the</span>
 <span class="sd">        state argument directly, and ``"step"`` evaluates once at the</span>
 <span class="sd">        start of the step and reuses cached auxiliaries. For roles that</span>
@@ -637,7 +647,7 @@
 <span class="sd">    -----</span>
 <span class="sd">    Requests with ``stacked=True`` or ``prefactored=True`` require</span>
 <span class="sd">    ``stage_coefficients`` and ``stage_nodes`` at construction. For</span>
-<span class="sd">    other variants, cubie clears both fields to ``None``.</span>
+<span class="sd">    other variants, both fields are cleared to ``None``.</span>
 <span class="sd">    """</span>
 
     <span class="n">role</span><span class="p">:</span> <span class="n">Type</span><span class="p">[</span><span class="n">SolverHelperRole</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">converter</span><span class="o">=</span><span class="n">_role_converter</span><span class="p">)</span>
@@ -865,11 +875,10 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SolverHelperCache</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Memoize generated helper factories and results for one ODE build.</span>
 
-<span class="sd">    The dictionaries are mutable so cubie can cache helpers generated</span>
-<span class="sd">    on demand for immutable requests against one ODE build. When an ODE</span>
-<span class="sd">    compile setting changes, cubie creates a fresh</span>
-<span class="sd">    :class:`~cubie.odesystems.ODECache` with a new</span>
-<span class="sd">    :class:`SolverHelperCache`.</span>
+<span class="sd">    Uses mutable dictionaries to cache helpers generated on demand for</span>
+<span class="sd">    immutable requests against one ODE build. Replaced by a fresh</span>
+<span class="sd">    :class:`~cubie.odesystems.ODECache` and new</span>
+<span class="sd">    :class:`SolverHelperCache` whenever an ODE compile setting changes.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

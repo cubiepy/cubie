@@ -132,6 +132,7 @@
 <li class="toctree-l3"><a class="reference internal" href="symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gui/states_editor.html">StatesEditor</a></li>
@@ -452,7 +463,7 @@ role handles, or <code class="docutils literal notranslate"><span class="pre">No
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>role</strong> (<em>Type</em><em>[</em><a class="reference internal" href="#cubie.odesystems.solver_helpers.SolverHelperRole" title="cubie.odesystems.solver_helpers.SolverHelperRole"><em>cubie.odesystems.solver_helpers.SolverHelperRole</em></a><em>]</em>) – Helper role, given as a registered role name or
 <code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code> name.</p></li>
-<li><p><strong>jacobian_at</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Where cubie evaluates the Jacobian: <code class="docutils literal notranslate"><span class="pre">&quot;stage&quot;</span></code> evaluates at
+<li><p><strong>jacobian_at</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Evaluation point for the Jacobian: <code class="docutils literal notranslate"><span class="pre">&quot;stage&quot;</span></code> evaluates at
 <code class="docutils literal notranslate"><span class="pre">base_state</span> <span class="pre">+</span> <span class="pre">a_ij</span> <span class="pre">*</span> <span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code> evaluates at the
 state argument directly, and <code class="docutils literal notranslate"><span class="pre">&quot;step&quot;</span></code> evaluates once at the
 start of the step and reuses cached auxiliaries. For roles that
@@ -490,7 +501,7 @@ when <code class="docutils literal notranslate"><span class="pre">stacked=True</
 <p class="rubric">Notes</p>
 <p>Requests with <code class="docutils literal notranslate"><span class="pre">stacked=True</span></code> or <code class="docutils literal notranslate"><span class="pre">prefactored=True</span></code> require
 <code class="docutils literal notranslate"><span class="pre">stage_coefficients</span></code> and <code class="docutils literal notranslate"><span class="pre">stage_nodes</span></code> at construction. For
-other variants, cubie clears both fields to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+other variants, both fields are cleared to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.SolverHelperRequest._cubie_canonical_">
 <span class="sig-name descname"><span class="pre">_cubie_canonical_</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span></span><a class="reference internal" href="../../_modules/cubie/odesystems/solver_helpers.html#SolverHelperRequest._cubie_canonical_"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperRequest._cubie_canonical_" title="Link to this definition"></a></dt>
@@ -588,11 +599,10 @@ substitution-only prefactored helpers), or <code class="docutils literal notrans
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.solver_helpers.</span></span><span class="sig-name descname"><span class="pre">SolverHelperCache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">factories</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">members</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jacobian</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jvp_equations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/odesystems/solver_helpers.html#SolverHelperCache"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.solver_helpers.SolverHelperCache" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Memoize generated helper factories and results for one ODE build.</p>
-<p>The dictionaries are mutable so cubie can cache helpers generated
-on demand for immutable requests against one ODE build. When an ODE
-compile setting changes, cubie creates a fresh
-<a class="reference internal" href="ode_cache.html#cubie.odesystems.ODECache" title="cubie.odesystems.ODECache"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODECache</span></code></a> with a new
-<a class="reference internal" href="#cubie.odesystems.solver_helpers.SolverHelperCache" title="cubie.odesystems.solver_helpers.SolverHelperCache"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperCache</span></code></a>.</p>
+<p>Uses mutable dictionaries to cache helpers generated on demand for
+immutable requests against one ODE build. Replaced by a fresh
+<a class="reference internal" href="ode_cache.html#cubie.odesystems.ODECache" title="cubie.odesystems.ODECache"><code class="xref py py-class docutils literal notranslate"><span class="pre">ODECache</span></code></a> and new
+<a class="reference internal" href="#cubie.odesystems.solver_helpers.SolverHelperCache" title="cubie.odesystems.solver_helpers.SolverHelperCache"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperCache</span></code></a> whenever an ODE compile setting changes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

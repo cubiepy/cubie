@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -406,8 +417,8 @@
 <span class="sd">            State names, indices, or a mix of both. ``None`` returns all state</span>
 <span class="sd">            indices.</span>
 <span class="sd">        silent</span>
-<span class="sd">            When ``True``, cubie suppresses warnings for unrecognized</span>
-<span class="sd">            keys or indices.</span>
+<span class="sd">            When ``True``, suppress warnings for unrecognized keys or</span>
+<span class="sd">            indices.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -437,8 +448,8 @@
 <span class="sd">            Observable names, indices, or a mix of both. ``None``</span>
 <span class="sd">            returns all observable indices.</span>
 <span class="sd">        silent</span>
-<span class="sd">            When ``True``, cubie suppresses warnings for unrecognized</span>
-<span class="sd">            keys or indices.</span>
+<span class="sd">            When ``True``, suppress warnings for unrecognized keys or</span>
+<span class="sd">            indices.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -465,8 +476,8 @@
 <span class="sd">        keys_or_indices</span>
 <span class="sd">            Parameter names, indices, or a mix of both.</span>
 <span class="sd">        silent</span>
-<span class="sd">            When ``True``, cubie suppresses warnings for unrecognized</span>
-<span class="sd">            keys or indices.</span>
+<span class="sd">            When ``True``, suppress warnings for unrecognized keys or</span>
+<span class="sd">            indices.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -506,8 +517,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        indices</span>
-<span class="sd">            A 1D array of state indices. When ``None``, cubie returns</span>
-<span class="sd">            all state labels.</span>
+<span class="sd">            A 1D array of state indices. ``None`` returns all state</span>
+<span class="sd">            labels.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -529,8 +540,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        indices</span>
-<span class="sd">            A 1D array of observable indices. When ``None``, cubie</span>
-<span class="sd">            returns all observable labels.</span>
+<span class="sd">            A 1D array of observable indices. ``None`` returns all</span>
+<span class="sd">            observable labels.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -550,8 +561,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        indices</span>
-<span class="sd">            A 1D array of parameter indices. When ``None``, cubie</span>
-<span class="sd">            returns all parameter labels.</span>
+<span class="sd">            A 1D array of parameter indices. ``None`` returns all</span>
+<span class="sd">            parameter labels.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -575,13 +586,11 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        labels</span>
-<span class="sd">            Variable names that may be states or observables. When</span>
-<span class="sd">            ``None``, cubie returns ``(None, None)`` to signal "use</span>
-<span class="sd">            defaults". With an empty list, cubie returns empty arrays</span>
-<span class="sd">            for both.</span>
+<span class="sd">            Variable names that may be states or observables. ``None``</span>
+<span class="sd">            returns ``(None, None)`` to signal "use defaults". An empty</span>
+<span class="sd">            list returns empty arrays for both.</span>
 <span class="sd">        silent</span>
-<span class="sd">            When ``True``, cubie suppresses errors for unrecognized</span>
-<span class="sd">            labels.</span>
+<span class="sd">            When ``True``, suppress errors for unrecognized labels.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

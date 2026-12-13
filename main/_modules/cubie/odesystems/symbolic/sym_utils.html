@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -328,8 +339,7 @@
 <span class="sd">    &gt;&gt;&gt; result = cse_and_stack([(a, sp.sin(b)), (b, sp.Integer(1))])</span>
 
 <span class="sd">:func:`prune_unused_assignments`</span>
-<span class="sd">    Remove SymPy assignments cubie does not need to compute the output</span>
-<span class="sd">    symbols.</span>
+<span class="sd">    Remove SymPy assignments not needed to compute the output symbols.</span>
 
 <span class="sd">    &gt;&gt;&gt; import sympy as sp</span>
 <span class="sd">    &gt;&gt;&gt; a, b, c = sp.symbols("a b c")</span>
@@ -388,12 +398,12 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If cubie detects a circular dependency in ``assignments``.</span>
+<span class="sd">        If a circular dependency is detected in ``assignments``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Cubie uses Kahn's algorithm and breaks ties by sorting dependent</span>
-<span class="sd">    symbol names alphabetically so output order is reproducible across</span>
+<span class="sd">    Uses Kahn's algorithm and breaks ties by sorting dependent symbol</span>
+<span class="sd">    names alphabetically so output order is reproducible across</span>
 <span class="sd">    processes.</span>
 <span class="sd">    """</span>
     <span class="c1"># Build symbol-to-expression lookup.</span>
@@ -519,9 +529,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return a deterministic SHA-256 hash for a symbolic system.</span>
 
-<span class="sd">    Cubie sorts equations by left-hand-side name before hashing so</span>
-<span class="sd">    cubie produces the same digest whether you define an equivalent</span>
-<span class="sd">    system from strings or SymPy expressions.</span>
+<span class="sd">    Sort equations by left-hand-side name before hashing so equivalent</span>
+<span class="sd">    systems produce the same digest whether defined from strings or</span>
+<span class="sd">    SymPy expressions.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -543,8 +553,7 @@
 <span class="sd">    function_aliases</span>
 <span class="sd">        Dict of internal IR call names to generated-source names.</span>
 <span class="sd">    nonfloat_functions</span>
-<span class="sd">        IR call names cubie prints without wrapping in a precision</span>
-<span class="sd">        cast.</span>
+<span class="sd">        IR call names printed without wrapping in a precision cast.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -631,19 +640,19 @@
     <span class="n">outputsym_str</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"jvp"</span><span class="p">,</span>
     <span class="n">output_symbols</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">sp</span><span class="o">.</span><span class="n">Symbol</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">sp</span><span class="o">.</span><span class="n">Symbol</span><span class="p">,</span> <span class="n">sp</span><span class="o">.</span><span class="n">Expr</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">"""Remove assignments cubie does not need for the output symbols.</span>
+<span class="w">    </span><span class="sd">"""Remove assignments not needed to compute the output symbols.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    expressions</span>
 <span class="sd">        Topologically sorted ``(lhs, rhs)`` assignments.</span>
 <span class="sd">    outputsym_str</span>
-<span class="sd">        Prefix cubie matches as ``f"{outputsym_str}["`` to locate</span>
-<span class="sd">        output symbols when ``output_symbols`` is omitted. Defaults to</span>
+<span class="sd">        Prefix matched as ``f"{outputsym_str}["`` to locate output</span>
+<span class="sd">        symbols when ``output_symbols`` is omitted. Defaults to</span>
 <span class="sd">        ``"jvp"``.</span>
 <span class="sd">    output_symbols</span>
-<span class="sd">        Explicit collection of output symbols to keep. When you pass</span>
-<span class="sd">        this, cubie ignores ``outputsym_str``.</span>
+<span class="sd">        Explicit collection of output symbols to keep. Overrides</span>
+<span class="sd">        ``outputsym_str`` when provided.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -653,9 +662,8 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    When you call ``prune_unused_assignments``, pass ``expressions`` in</span>
-<span class="sd">    topological order. If cubie finds no matching output symbols, cubie</span>
-<span class="sd">    returns ``expressions`` unchanged.</span>
+<span class="sd">    Pass ``expressions`` in topological order. If no matching output</span>
+<span class="sd">    symbols are found, returns ``expressions`` unchanged.</span>
 <span class="sd">    """</span>
     <span class="n">exprs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">expressions</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">exprs</span><span class="p">:</span>

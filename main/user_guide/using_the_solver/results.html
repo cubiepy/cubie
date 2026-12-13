@@ -132,6 +132,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -298,8 +309,8 @@
              
   <section id="working-with-results">
 <h1>Working with Results<a class="headerlink" href="#working-with-results" title="Link to this heading"></a></h1>
-<p>Every call to <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> or
-<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> returns a
+<p>When you call <code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code> or
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>, cubie returns a
 <a class="reference internal" href="../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>.</p>
 <p>When integrating large batches, you end up with large data. Unless you’re
 checking the method against a known reference as a sanity check, you probably
@@ -308,8 +319,8 @@ cut down the output data and speed up the solver, you can save only certain
 variables at only certain times, or skip time-domain trajectories altogether
 and calculate summary metrics (such as averages or peaks) on the GPU while
 cubie integrates.</p>
-<p>Every example on this page uses this Lotka–Volterra system with one
-observable:</p>
+<p>You can run every example on this page with this Lotka–Volterra system
+and one observable:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
 
@@ -359,8 +370,8 @@ cubie saves a time-domain point with <code class="docutils literal notranslate">
 <span class="n">rejected_steps</span> <span class="o">=</span> <span class="n">counters</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">,</span> <span class="p">:]</span>
 </pre></div>
 </div>
-<p>You can inspect the iteration counters to spot runs where an implicit
-algorithm is struggling.</p>
+<p>You can inspect the iteration counters to spot runs where cubie
+struggles to converge with an implicit algorithm.</p>
 </section>
 <section id="summary-metrics">
 <h2>Summary metrics<a class="headerlink" href="#summary-metrics" title="Link to this heading"></a></h2>
@@ -391,12 +402,12 @@ how the two intervals fit together.</p>
 <code class="docutils literal notranslate"><span class="pre">&quot;rms&quot;</span></code> from the values sampled every <code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code> time
 units, and estimates first and second derivatives by finite differences
 between consecutive samples.</p>
-<p>Some summary metrics can hold multiple values, such as the sample indices
-of peaks inside a window. When you request these, enter the number of
-results per window in square brackets after the name, like <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>,
-and cubie will create result rows for each one with a numerical suffix
-like <code class="docutils literal notranslate"><span class="pre">peaks_1</span></code> through <code class="docutils literal notranslate"><span class="pre">peaks_5</span></code> (or the bare name when you ask for
-a single peak). Unused slots hold <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
+<p>For some summary metrics, such as peak locations inside a window, cubie
+records multiple values per window. When you request one of these metrics,
+you put the number of results per window in square brackets after the
+name, like <code class="docutils literal notranslate"><span class="pre">&quot;peaks[5]&quot;</span></code>, and cubie creates result rows with a numerical
+suffix from <code class="docutils literal notranslate"><span class="pre">peaks_1</span></code> through <code class="docutils literal notranslate"><span class="pre">peaks_5</span></code> (or the bare name when you ask
+for a single peak). Cubie fills unused slots with <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 25.0%" />
@@ -520,7 +531,7 @@ that output) and a Series for <code class="docutils literal notranslate"><span c
 <p>In a normal solve, cubie copies the outputs from the GPU to the host
 before it returns. If you feed the outputs straight into more GPU work, pass
 <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code> to <code class="docutils literal notranslate"><span class="pre">Solver.solve</span></code> to skip that copy. You get a
-<code class="xref py py-class docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code> of device
+<a class="reference internal" href="../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.DeviceSolveResult" title="cubie.batchsolving.solveresult.DeviceSolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code></a> of device
 arrays instead:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">Solver</span>
 

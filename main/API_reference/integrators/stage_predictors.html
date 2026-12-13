@@ -132,6 +132,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gui/states_editor.html">StatesEditor</a></li>
@@ -311,12 +322,12 @@
 <p>The calling step supplies the previous step’s converged stage
 increments in stage-major layout as <code class="docutils literal notranslate"><span class="pre">stage_increment</span></code> and
 <code class="docutils literal notranslate"><span class="pre">next</span> <span class="pre">dt</span> <span class="pre">/</span> <span class="pre">previous</span> <span class="pre">dt</span></code> as <code class="docutils literal notranslate"><span class="pre">step_ratio</span></code>. When <code class="docutils literal notranslate"><span class="pre">apply_flag</span></code> is
-<code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie replaces the implicit stage entries in place with
-the extrapolated Newton guess; otherwise cubie leaves
-<code class="docutils literal notranslate"><span class="pre">stage_increment</span></code> unchanged. Because cubie commits via predicated
-selection, <code class="docutils literal notranslate"><span class="pre">apply_flag</span></code> may vary across warp lanes. Cubie leaves
-an explicit first stage untouched while still using its value to
-extrapolate the remaining stages.</p>
+<code class="docutils literal notranslate"><span class="pre">True</span></code>, replace the implicit stage entries in place with the
+extrapolated Newton guess. Otherwise leave <code class="docutils literal notranslate"><span class="pre">stage_increment</span></code>
+unchanged. Because updates commit via predicated selection,
+<code class="docutils literal notranslate"><span class="pre">apply_flag</span></code> may vary across warp lanes. An explicit first stage
+is left untouched while its value still contributes to extrapolating
+the remaining stages.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.stage_predictors.DenseStagePredictor.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_states</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">tableau</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><span class="pre">ButcherTableau</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/stage_predictors.html#DenseStagePredictor.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.stage_predictors.DenseStagePredictor.__init__" title="Link to this definition"></a></dt>
@@ -383,8 +394,7 @@ values are ignored.</p></li>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>n_states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of state variables per stage.</p></li>
-<li><p><strong>tableau</strong> (<a class="reference internal" href="algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><em>cubie.integrators.algorithms.base_algorithm_step.ButcherTableau</em></a>) – Runge–Kutta tableau from which cubie derives the prediction
-matrix.</p></li>
+<li><p><strong>tableau</strong> (<a class="reference internal" href="algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><em>cubie.integrators.algorithms.base_algorithm_step.ButcherTableau</em></a>) – Runge–Kutta tableau used to derive the prediction matrix.</p></li>
 <li><p><strong>predictor_transform_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location (<code class="docutils literal notranslate"><span class="pre">'local'</span></code> or <code class="docutils literal notranslate"><span class="pre">'shared'</span></code>) for the transform
 matrix buffer.</p></li>
 <li><p><strong>predictor_previous_values_location</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Memory location (<code class="docutils literal notranslate"><span class="pre">'local'</span></code> or <code class="docutils literal notranslate"><span class="pre">'shared'</span></code>) for the stage
@@ -395,7 +405,7 @@ sample buffer.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.stage_predictors.DenseStagePredictorConfig.first_predicted_row">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">first_predicted_row</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.stage_predictors.DenseStagePredictorConfig.first_predicted_row" title="Link to this definition"></a></dt>
-<dd><p>Return the index of the first stage row cubie predicts.</p>
+<dd><p>Return the index of the first predicted stage row.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -407,15 +417,15 @@ sample buffer.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.stage_predictors.DenseStagePredictorConfig.predict_first_stage">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">predict_first_stage</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.integrators.stage_predictors.DenseStagePredictorConfig.predict_first_stage" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when cubie predicts the first stage.</p>
-<p>Cubie skips predicting an explicit first stage and keeps its
-stored sample unchanged.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> when the first stage is predicted.</p>
+<p>An explicit first stage is skipped and its stored sample is
+kept unchanged.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.integrators.stage_predictors.DenseStagePredictorConfig.predicted_count">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">predicted_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.integrators.stage_predictors.DenseStagePredictorConfig.predicted_count" title="Link to this definition"></a></dt>
-<dd><p>Return the number of stage rows cubie predicts.</p>
+<dd><p>Return the number of predicted stage rows.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -455,13 +465,13 @@ increments in place.</p>
 <dt class="sig sig-object py" id="cubie.integrators.stage_predictors.dense_predictor_matrix">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.stage_predictors.</span></span><span class="sig-name descname"><span class="pre">dense_predictor_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tableau</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><span class="pre">ButcherTableau</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_ratio</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/stage_predictors.html#dense_predictor_matrix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.stage_predictors.dense_predictor_matrix" title="Link to this definition"></a></dt>
 <dd><p>Return the dense extrapolation matrix for <code class="docutils literal notranslate"><span class="pre">tableau</span></code>.</p>
-<p>Cubie builds a matrix that maps the previous step’s converged stage
+<p>Build a matrix that maps the previous step’s converged stage
 increments to a starting guess for the next step’s stage increments
 by extrapolating the derivative curve through the tableau’s stage
 nodes and rescaling by <code class="docutils literal notranslate"><span class="pre">step_ratio</span></code>. For collocation tableaus
 this matches extrapolating the collocation polynomial. When stages
-share a node, cubie samples only the last stage at that node and
-assigns the same predicted value to every stage sharing it.</p>
+share a node, sample only the last stage at that node and assign
+the same predicted value to every stage sharing it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -488,7 +498,7 @@ assigns the same predicted value to every stage sharing it.</p>
 <dd><p>Return the per-power coefficient matrices of the transform.</p>
 <p>Each entry of the predictor matrix is a polynomial in the
 step-size ratio with no constant term and degree equal to the
-number of distinct stage nodes. Cubie computes those polynomial
+number of distinct stage nodes. Compute those polynomial
 coefficients directly by expanding each stage-value weight about
 the end of the previous step.</p>
 <dl class="field-list simple">
@@ -514,9 +524,9 @@ number of distinct stage nodes.</p>
 <dt class="sig sig-object py" id="cubie.integrators.stage_predictors.tableau_supports_dense_prediction">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.stage_predictors.</span></span><span class="sig-name descname"><span class="pre">tableau_supports_dense_prediction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tableau</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><span class="pre">ButcherTableau</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/cubie/integrators/stage_predictors.html#tableau_supports_dense_prediction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.stage_predictors.tableau_supports_dense_prediction" title="Link to this definition"></a></dt>
 <dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if <code class="docutils literal notranslate"><span class="pre">tableau</span></code> supports dense stage prediction.</p>
-<p>Cubie verifies that extrapolating through the tableau’s distinct
-stage nodes does not exceed <a class="reference internal" href="#cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO" title="cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO"><code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_NODE_AMPLIFICATION_RATIO</span></code></a>
-times the amplification of Gauss–Legendre nodes of the same count.</p>
+<p>Verify that extrapolating through the tableau’s distinct stage
+nodes does not exceed <a class="reference internal" href="#cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO" title="cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO"><code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_NODE_AMPLIFICATION_RATIO</span></code></a> times
+the amplification of Gauss–Legendre nodes of the same count.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>tableau</strong> – Runge–Kutta tableau to check.</p>
@@ -535,12 +545,12 @@ otherwise.</p>
 <dt class="sig sig-object py" id="cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO">
 <span class="sig-prename descclassname"><span class="pre">cubie.integrators.stage_predictors.</span></span><span class="sig-name descname"><span class="pre">MAX_NODE_AMPLIFICATION_RATIO</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.0</span></span><a class="headerlink" href="#cubie.integrators.stage_predictors.MAX_NODE_AMPLIFICATION_RATIO" title="Link to this definition"></a></dt>
 <dd><p>Maximum error amplification relative to Gauss–Legendre nodes.</p>
-<p>Cubie bounds how much extrapolation amplifies solver tolerance errors
-by comparing the worst row sum of absolute weights for a tableau’s
-nodes against ideally spread Gauss–Legendre nodes of the same stage
-count. If a tableau has clustered nodes that exceed this ratio,
-<a class="reference internal" href="#cubie.integrators.stage_predictors.tableau_supports_dense_prediction" title="cubie.integrators.stage_predictors.tableau_supports_dense_prediction"><code class="xref py py-func docutils literal notranslate"><span class="pre">tableau_supports_dense_prediction()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">False</span></code> and cubie
-reuses the previous increments unchanged.</p>
+<p>Bound how much extrapolation amplifies solver tolerance errors by
+comparing the worst row sum of absolute weights for a tableau’s nodes
+against ideally spread Gauss–Legendre nodes of the same stage count.
+If a tableau has clustered nodes that exceed this ratio,
+<a class="reference internal" href="#cubie.integrators.stage_predictors.tableau_supports_dense_prediction" title="cubie.integrators.stage_predictors.tableau_supports_dense_prediction"><code class="xref py py-func docutils literal notranslate"><span class="pre">tableau_supports_dense_prediction()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">False</span></code> and the
+previous increments are reused unchanged.</p>
 </dd></dl>
 
 </section>

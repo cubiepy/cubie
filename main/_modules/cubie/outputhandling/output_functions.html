@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -292,12 +303,13 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.outputhandling.output_functions</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Factories that compile and cache CUDA output management routines.</span>
+<span></span><span class="sd">"""Factories for compiling and caching CUDA output routines.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`OutputFunctionCache`</span>
-<span class="sd">    Cache container for compiled output functions.</span>
+<span class="sd">    Cache container for compiled output device functions and derived</span>
+<span class="sd">    buffer dimensions.</span>
 
 <span class="sd">:class:`OutputFunctions`</span>
 <span class="sd">    Factory that compiles and caches save-state, update-summary, and</span>
@@ -305,7 +317,10 @@
 
 <span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
 <span class="sd">    &gt;&gt;&gt; of = OutputFunctions(</span>
-<span class="sd">    ...     n_states=3, n_observables=2, precision=float32,</span>
+<span class="sd">    ...     n_states=3,</span>
+<span class="sd">    ...     n_observables=2,</span>
+<span class="sd">    ...     precision=float32,</span>
+<span class="sd">    ...     saved_state_indices=[0, 1, 2],</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; of.n_saved_states</span>
 <span class="sd">    3</span>
@@ -318,9 +333,9 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.outputhandling.output_config.OutputConfig`</span>
-<span class="sd">    Validated configuration consumed by this factory.</span>
+<span class="sd">    Validated configuration for output selection and sizing.</span>
 <span class="sd">:class:`~cubie.CUDAFactory.CUDAFactory`</span>
-<span class="sd">    Base factory providing compilation and cache management.</span>
+<span class="sd">    Base factory for CUDA compilation and cache management.</span>
 <span class="sd">:mod:`~cubie.outputhandling.save_state`</span>
 <span class="sd">    State-saving device function factory.</span>
 <span class="sd">:mod:`~cubie.outputhandling.save_summaries`</span>
@@ -361,9 +376,10 @@
 <span class="p">}</span> <span class="o">|</span> <span class="n">ALL_UNROLL_PARAMETERS</span> <span class="o">|</span> <span class="n">ALL_JIT_PARAMETERS</span>
 <span class="sd">"""Keyword arguments accepted by :class:`OutputFunctions`.</span>
 
-<span class="sd">These parameters can be passed to :class:`OutputFunctions` or to</span>
-<span class="sd">:meth:`OutputFunctions.update`. Parent components use this set to</span>
-<span class="sd">filter ``**kwargs`` before forwarding them.</span>
+<span class="sd">Pass these keyword arguments to :class:`OutputFunctions` or</span>
+<span class="sd">:meth:`OutputFunctions.update`. Includes the unroll and JIT parameter</span>
+<span class="sd">names from :mod:`cubie.CUDAFactory` and filters forwarded ``**kwargs``</span>
+<span class="sd">from parent components.</span>
 
 <span class="sd">.. list-table:: Parameter Summary</span>
 <span class="sd">   :header-rows: 1</span>
@@ -373,8 +389,8 @@
 <span class="sd">     - Description</span>
 <span class="sd">   * - ``output_types``</span>
 <span class="sd">     - :class:`~cubie.outputhandling.output_config.OutputConfig`</span>
-<span class="sd">     - List of output type names (``"state"``, ``"observables"``,</span>
-<span class="sd">       ``"time"``, metric names).</span>
+<span class="sd">     - Output type names (``"state"``, ``"observables"``, ``"time"``,</span>
+<span class="sd">       ``"iteration_counters"``, and summary metric names).</span>
 <span class="sd">   * - ``saved_state_indices``</span>
 <span class="sd">     - :class:`~cubie.outputhandling.output_config.OutputConfig`</span>
 <span class="sd">     - Indices of state variables to save.</span>
@@ -383,10 +399,10 @@
 <span class="sd">     - Indices of observable variables to save.</span>
 <span class="sd">   * - ``summarised_state_indices``</span>
 <span class="sd">     - :class:`~cubie.outputhandling.output_config.OutputConfig`</span>
-<span class="sd">     - Indices of state variables for summary calculations.</span>
+<span class="sd">     - Indices of state variables to summarise.</span>
 <span class="sd">   * - ``summarised_observable_indices``</span>
 <span class="sd">     - :class:`~cubie.outputhandling.output_config.OutputConfig`</span>
-<span class="sd">     - Indices of observable variables for summary calculations.</span>
+<span class="sd">     - Indices of observable variables to summarise.</span>
 <span class="sd">   * - ``sample_summaries_every``</span>
 <span class="sd">     - :class:`~cubie.outputhandling.output_config.OutputConfig`</span>
 <span class="sd">     - Time interval between summary metric samples.</span>
@@ -400,16 +416,27 @@
 <a class="viewcode-back" href="../../../API_reference/outputhandling/output_function_cache.html#cubie.outputhandling.OutputFunctionCache">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">OutputFunctionCache</span><span class="p">(</span><span class="n">CUDADispatcherCache</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Cache container for compiled output functions.</span>
+<span class="w">    </span><span class="sd">"""Cache container for compiled output device functions and sizes.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    save_state_fn</span>
-<span class="sd">        Compiled CUDA function for saving state values.</span>
+<span class="sd">        Compiled CUDA device function for saving state, observables,</span>
+<span class="sd">        timestamps, and counters.</span>
 <span class="sd">    update_summaries_fn</span>
-<span class="sd">        Compiled CUDA function for updating summary metrics.</span>
+<span class="sd">        Compiled CUDA device function for updating summary metrics.</span>
 <span class="sd">    save_summaries_fn</span>
-<span class="sd">        Compiled CUDA function for saving summary results.</span>
+<span class="sd">        Compiled CUDA device function for writing summary results.</span>
+<span class="sd">    compile_flags</span>
+<span class="sd">        Compile-time output flags for the cached build, or ``None``.</span>
+<span class="sd">    n_counters</span>
+<span class="sd">        Width of the per-save iteration-counter row (``4`` or ``0``).</span>
+<span class="sd">    state_summaries_buffer_height</span>
+<span class="sd">        Total working buffer slots for state summaries.</span>
+<span class="sd">    observable_summaries_buffer_height</span>
+<span class="sd">        Total working buffer slots for observable summaries.</span>
+<span class="sd">    output_array_heights</span>
+<span class="sd">        Per-sample row counts for the output arrays, or ``None``.</span>
 <span class="sd">    """</span>
 
     <span class="n">save_state_fn</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -432,36 +459,47 @@
 <div class="viewcode-block" id="OutputFunctions">
 <a class="viewcode-back" href="../../../API_reference/outputhandling/output_functions.html#cubie.outputhandling.OutputFunctions">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">OutputFunctions</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Factory that compiles and caches output management functions.</span>
+<span class="w">    </span><span class="sd">"""Compile and cache CUDA output device functions.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    n_states</span>
-<span class="sd">        Maximum number of state variables in the system.</span>
+<span class="sd">        Total number of state variables in the system.</span>
 <span class="sd">    n_observables</span>
-<span class="sd">        Maximum number of observable variables in the system.</span>
+<span class="sd">        Total number of observable variables in the system.</span>
+<span class="sd">    precision</span>
+<span class="sd">        Floating-point precision for output calculations.</span>
 <span class="sd">    output_types</span>
-<span class="sd">        Types of output to generate. Defaults to ["state"].</span>
+<span class="sd">        Output type names to enable. Defaults to ``["state"]`` when</span>
+<span class="sd">        ``None``.</span>
 <span class="sd">    saved_state_indices</span>
 <span class="sd">        Indices of state variables to save in time-domain output.</span>
+<span class="sd">        Defaults to an empty ``int32`` array when ``None``.</span>
 <span class="sd">    saved_observable_indices</span>
 <span class="sd">        Indices of observable variables to save in time-domain output.</span>
+<span class="sd">        Defaults to an empty ``int32`` array when ``None``.</span>
 <span class="sd">    summarised_state_indices</span>
 <span class="sd">        Indices of state variables to include in summary calculations.</span>
+<span class="sd">        Defaults to an empty ``int32`` array when ``None``.</span>
 <span class="sd">    summarised_observable_indices</span>
-<span class="sd">        Indices of observable variables to include in summary calculations.</span>
+<span class="sd">        Indices of observable variables to include in summary</span>
+<span class="sd">        calculations. Defaults to an empty ``int32`` array when</span>
+<span class="sd">        ``None``.</span>
 <span class="sd">    sample_summaries_every</span>
-<span class="sd">        Time interval between summary metric samples. Used by derivative</span>
-<span class="sd">        metrics to scale finite differences. Defaults to None.</span>
-<span class="sd">    precision</span>
-<span class="sd">        Numerical precision for output calculations. Defaults to np.float32.</span>
+<span class="sd">        Time interval between summary metric samples in simulation time</span>
+<span class="sd">        units, used to scale finite-difference derivative metrics. The</span>
+<span class="sd">        default is ``None``.</span>
+<span class="sd">    **compile_flags</span>
+<span class="sd">        Unroll and JIT flag overrides forwarded to</span>
+<span class="sd">        :class:`~cubie.outputhandling.output_config.OutputConfig`.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The constructor converts the provided options into an</span>
-<span class="sd">    :class:`~cubie.outputhandling.output_config.OutputConfig` instance and</span>
-<span class="sd">    installs it as the compile settings. CUDA callables are only built once</span>
-<span class="sd">    per configuration and cached by :class:`cubie.CUDAFactory`.</span>
+<span class="sd">    Stores a frozen</span>
+<span class="sd">    :class:`~cubie.outputhandling.output_config.OutputConfig` as its</span>
+<span class="sd">    compile settings. Each device callback is compiled once per</span>
+<span class="sd">    configuration and cached through</span>
+<span class="sd">    :class:`~cubie.CUDAFactory.CUDAFactory`.</span>
 <span class="sd">    """</span>
 
     <span class="n">settings_keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ALL_OUTPUT_FUNCTION_PARAMETERS</span><span class="p">)</span>
@@ -514,24 +552,28 @@
 <div class="viewcode-block" id="OutputFunctions._update">
 <a class="viewcode-back" href="../../../API_reference/outputhandling/output_functions.html#cubie.outputhandling.OutputFunctions._update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">updates</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">silent</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Trim stored indices to new maxima, then apply the settings.</span>
+<span class="w">        </span><span class="sd">"""Trim stored indices to new dimensions and apply updates.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        updates</span>
-<span class="sd">            Setting names to new values; gains trimmed index arrays</span>
-<span class="sd">            when ``n_states`` or ``n_observables`` changes.</span>
+<span class="sd">            Mapping of setting names to new values. When ``n_states``</span>
+<span class="sd">            or ``n_observables`` changes, trimmed index arrays are</span>
+<span class="sd">            inserted into this mapping for any stored selection that</span>
+<span class="sd">            exceeds the new bounds.</span>
 <span class="sd">        silent</span>
-<span class="sd">            Whether :meth:`update` ignores unrecognised names.</span>
+<span class="sd">            Whether unrecognised setting names are ignored in</span>
+<span class="sd">            :meth:`update`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        set[str]</span>
-<span class="sd">            Names the output settings recognised.</span>
+<span class="sd">            Recognised setting names for the output configuration.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Explicit indices in the same update win over trimmed ones.</span>
+<span class="sd">        Explicit index arrays supplied in the same update take</span>
+<span class="sd">        precedence over trimmed previous indices.</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="n">new_n_states</span> <span class="o">=</span> <span class="n">updates</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_states"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">n_states</span><span class="p">)</span>
@@ -554,19 +596,19 @@
 <div class="viewcode-block" id="OutputFunctions.build">
 <a class="viewcode-back" href="../../../API_reference/outputhandling/output_functions.html#cubie.outputhandling.OutputFunctions.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OutputFunctionCache</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compile output functions and calculate memory requirements.</span>
+<span class="w">        </span><span class="sd">"""Compile output device functions and cache derived sizes.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        OutputFunctionCache</span>
-<span class="sd">            Container with compiled functions that target the current</span>
-<span class="sd">            configuration.</span>
+<span class="sd">            Cache container holding the compiled device callbacks and</span>
+<span class="sd">            buffer dimensions for the current configuration.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        This method is invoked lazily by :class:`cubie.CUDAFactory` the first</span>
-<span class="sd">        time a compiled function is requested. The resulting cache is reused</span>
-<span class="sd">        until configuration settings change.</span>
+<span class="sd">        Called lazily by :class:`~cubie.CUDAFactory.CUDAFactory` on</span>
+<span class="sd">        first access to a compiled device function, with results cached</span>
+<span class="sd">        until the configuration changes.</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
 
@@ -624,32 +666,32 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_state_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compiled state saving function."""</span>
+<span class="w">        </span><span class="sd">"""Compiled CUDA device function for saving state outputs."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"save_state_fn"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">update_summaries_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compiled summary update function."""</span>
+<span class="w">        </span><span class="sd">"""Compiled CUDA device function for updating summaries."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"update_summaries_fn"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">output_types</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Configured output types."""</span>
+<span class="w">        </span><span class="sd">"""Configured output type names in declaration order."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">output_types</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_summaries_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compiled summary saving function."""</span>
+<span class="w">        </span><span class="sd">"""Compiled CUDA device function for saving summary outputs."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"save_summaries_fn"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile_flags</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OutputCompileFlags</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compile flags for the active configuration."""</span>
+<span class="w">        </span><span class="sd">"""Compile-time output flags for the active configuration."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">compile_flags</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_time</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether time samples are saved alongside states."""</span>
+<span class="w">        </span><span class="sd">"""Whether timestamp saving is enabled alongside states."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">save_time</span>
 
     <span class="nd">@property</span>
@@ -659,7 +701,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_time_domain_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether any time-domain output is enabled."""</span>
+<span class="w">        </span><span class="sd">"""Whether state, observable, or timestamp saving is enabled."""</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="n">save_time</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">save_time</span>
         <span class="n">save_state</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">save_state</span>
@@ -668,7 +710,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_summary_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether any summary output is enabled."""</span>
+<span class="w">        </span><span class="sd">"""Whether any state or observable is summarised."""</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">summarise_state</span> <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">summarise_observables</span>
 
@@ -684,12 +726,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_state_indices</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">int_</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Indices of states tracked by summary metrics."""</span>
+<span class="w">        </span><span class="sd">"""Indices of states included in summary calculations."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summarised_state_indices</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_observable_indices</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">int_</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Indices of observables tracked by summary metrics."""</span>
+<span class="w">        </span><span class="sd">"""Indices of observables included in summary calculations."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summarised_observable_indices</span>
 
     <span class="nd">@property</span>
@@ -699,57 +741,57 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_saved_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Number of observable variables saved in time-domain output."""</span>
+<span class="w">        </span><span class="sd">"""Number of observables saved in time-domain output."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">n_saved_observables</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state_summaries_output_height</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Height of the state summary output array."""</span>
+<span class="w">        </span><span class="sd">"""Total output row count for state summaries."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">state_summaries_output_height</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observable_summaries_output_height</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Height of the observable summary output array."""</span>
+<span class="w">        </span><span class="sd">"""Total output row count for observable summaries."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">observable_summaries_output_height</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summaries_buffer_height_per_var</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Height of the summary buffer required per variable."""</span>
+<span class="w">        </span><span class="sd">"""Summary working-buffer height per summarised variable."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summaries_buffer_height_per_var</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state_summaries_buffer_height</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Total height of the buffer for state summary calculations."""</span>
+<span class="w">        </span><span class="sd">"""Total working-buffer height for state summaries."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">state_summaries_buffer_height</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observable_summaries_buffer_height</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Total height of the buffer for observable summary calculations."""</span>
+<span class="w">        </span><span class="sd">"""Total working-buffer height for observable summaries."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">observable_summaries_buffer_height</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summaries_output_height_per_var</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Height of the summary output array per variable."""</span>
+<span class="w">        </span><span class="sd">"""Summary output row count per summarised variable."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summaries_output_height_per_var</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">output_array_heights</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OutputArrayHeights</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Output array height helper built from the active configuration."""</span>
+<span class="w">        </span><span class="sd">"""Array heights for the active output configuration."""</span>
         <span class="k">return</span> <span class="n">OutputArrayHeights</span><span class="o">.</span><span class="n">from_output_fns</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_legend_per_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Mapping of summary metric names to their per-variable heights."""</span>
+<span class="w">        </span><span class="sd">"""Mapping from summary slot index to metric label."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summary_legend_per_variable</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_unit_modifications</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Mapping of summary indices to unit modification strings."""</span>
+<span class="w">        </span><span class="sd">"""Mapping from summary slot index to unit template string."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summary_unit_modifications</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">buffer_sizes_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">OutputCompileFlags</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Dictionary of buffer sizes for each output type."""</span>
+<span class="w">        </span><span class="sd">"""Dictionary of output buffer sizes and compile flags."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">buffer_sizes_dict</span></div>
 
 </pre></div>

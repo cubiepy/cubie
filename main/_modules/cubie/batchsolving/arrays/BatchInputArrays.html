@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -353,9 +364,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">InputArrayContainer</span><span class="p">(</span><span class="n">ArrayContainer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Group host or device input array slots for a solver.</span>
 
-<span class="sd">    Cubie creates one host container and one device container inside</span>
-<span class="sd">    each :class:`InputArrays` manager. You do not instantiate this</span>
-<span class="sd">    container directly.</span>
+<span class="sd">    Each :class:`InputArrays` manager creates one host container and</span>
+<span class="sd">    one device container. Not instantiated directly by users.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -437,22 +447,20 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">InputArrays</span><span class="p">(</span><span class="n">BaseArrayManager</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Hold host and device input arrays for a batch solver.</span>
 
-<span class="sd">    You do not construct ``InputArrays`` directly; cubie creates one</span>
-<span class="sd">    for each solver via :meth:`from_solver` to hold your initial</span>
-<span class="sd">    values, parameters, and driver coefficients.</span>
+<span class="sd">    Not constructed directly. Solvers create one via :meth:`from_solver`</span>
+<span class="sd">    to hold initial values, parameters, and driver coefficients.</span>
 
-<span class="sd">    When you pass a C-contiguous NumPy array in the solver's expected</span>
-<span class="sd">    shape and precision, cubie reads from it directly without making a</span>
-<span class="sd">    copy. If the dtype, memory layout, or shape does not match, cubie</span>
-<span class="sd">    copies or casts the array before solving. Because cubie reads from</span>
-<span class="sd">    your attached input arrays when you run a solve, if you modify an</span>
-<span class="sd">    array you already passed, cubie uses the updated values on the next</span>
-<span class="sd">    solve.</span>
+<span class="sd">    C-contiguous NumPy arrays matching the solver's expected shape and</span>
+<span class="sd">    precision are read directly without copying. Arrays with a</span>
+<span class="sd">    mismatched dtype, memory layout, or shape are copied or cast before</span>
+<span class="sd">    solving. Because attached input arrays are read when a solve runs,</span>
+<span class="sd">    modifying an already-passed array supplies the updated values on</span>
+<span class="sd">    the next solve.</span>
 
-<span class="sd">    When you pass a CUDA device array whose shape and dtype match the</span>
-<span class="sd">    solver's expectations, cubie runs on it directly on the GPU without</span>
-<span class="sd">    copying from the host. You can use device inputs only when your</span>
-<span class="sd">    batch fits on the GPU in a single chunk.</span>
+<span class="sd">    CUDA device arrays matching the solver's expected shape and dtype</span>
+<span class="sd">    are used directly on the GPU without copying from the host. Device</span>
+<span class="sd">    inputs are supported only when the batch fits on the GPU in a</span>
+<span class="sd">    single chunk.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -549,16 +557,14 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        When you pass a host array whose dtype matches the solver's</span>
-<span class="sd">        precision, cubie attaches it directly without copying. When you</span>
-<span class="sd">        pass a host array with a different dtype, cubie casts it once</span>
-<span class="sd">        into a new array.</span>
+<span class="sd">        Attach a host array whose dtype matches the solver's precision</span>
+<span class="sd">        directly without copying. Cast a host array with a different</span>
+<span class="sd">        dtype once into a new array.</span>
 
-<span class="sd">        When you pass a CUDA device array, cubie attaches it directly</span>
-<span class="sd">        as the kernel input without allocating a managed device buffer</span>
-<span class="sd">        or copying from the host. If you pass a slot's own managed</span>
-<span class="sd">        device buffer back, cubie leaves it in place without</span>
-<span class="sd">        re-uploading it.</span>
+<span class="sd">        Attach a CUDA device array directly as the kernel input without</span>
+<span class="sd">        allocating a managed device buffer or copying from the host.</span>
+<span class="sd">        When a slot's own managed device buffer is passed back, leave</span>
+<span class="sd">        it in place without re-uploading it.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">update_from_solver</span><span class="p">(</span><span class="n">solver_instance</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fast_path_update</span><span class="p">(</span>
@@ -691,9 +697,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the initial-value array used in the last run.</span>
 
-<span class="sd">        When you pass initial values as a CUDA device array, cubie</span>
-<span class="sd">        returns that device array; otherwise cubie returns the host</span>
-<span class="sd">        array.</span>
+<span class="sd">        Returns the CUDA device array when initial values were passed</span>
+<span class="sd">        on the device, or the host array otherwise.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="s2">"initial_values"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">initial_values</span><span class="o">.</span><span class="n">array</span>
@@ -703,8 +708,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayTypes</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the parameter array used in the last run.</span>
 
-<span class="sd">        When you pass parameters as a CUDA device array, cubie returns</span>
-<span class="sd">        that device array; otherwise cubie returns the host array.</span>
+<span class="sd">        Returns the CUDA device array when parameters were passed on</span>
+<span class="sd">        the device, or the host array otherwise.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="s2">"parameters"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">array</span>
@@ -740,9 +745,9 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"InputArrays"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create an ``InputArrays`` manager configured from a solver.</span>
 
-<span class="sd">        Cubie reads the expected shapes for initial values, parameters,</span>
-<span class="sd">        and driver coefficients from ``solver_instance`` without</span>
-<span class="sd">        allocating GPU buffers.</span>
+<span class="sd">        Read the expected shapes for initial values, parameters, and</span>
+<span class="sd">        driver coefficients from ``solver_instance`` without allocating</span>
+<span class="sd">        GPU buffers.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -827,9 +832,8 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie skips empty host arrays. When cubie splits a batch into</span>
-<span class="sd">        chunks, cubie copies only the slice for ``chunk_index`` along</span>
-<span class="sd">        the run axis.</span>
+<span class="sd">        Skip empty host arrays. When the batch is split into chunks,</span>
+<span class="sd">        copy only the slice for ``chunk_index`` along the run axis.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">stream</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">stream</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span><span class="o">.</span><span class="n">get_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
@@ -881,10 +885,10 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Stage one non-pinned input through pooled pinned buffers.</span>
 
-<span class="sd">        Because a chunk slice or memmap view can have fewer runs than</span>
-<span class="sd">        the device array on the final chunk, cubie copies each block</span>
-<span class="sd">        from ``staging_blocks`` with shape-aware indexing rather than</span>
-<span class="sd">        flattening. Cubie submits each block and its CUDA event to the</span>
+<span class="sd">        Copy each block from ``staging_blocks`` with shape-aware</span>
+<span class="sd">        indexing rather than flattening, because a chunk slice or</span>
+<span class="sd">        memmap view can have fewer runs than the device array on the</span>
+<span class="sd">        final chunk. Submit each block and its CUDA event to the</span>
 <span class="sd">        transfer watcher, which releases the buffer back to the pool</span>
 <span class="sd">        once the copy finishes.</span>
 <span class="sd">        """</span>
@@ -934,9 +938,8 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie waits only for background copies here. If you also want</span>
-<span class="sd">        to wait for direct GPU stream copies, you should synchronise</span>
-<span class="sd">        the CUDA stream separately.</span>
+<span class="sd">        Wait only for background copies here. Synchronise the CUDA</span>
+<span class="sd">        stream separately to wait for direct GPU stream copies.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_transfer_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 

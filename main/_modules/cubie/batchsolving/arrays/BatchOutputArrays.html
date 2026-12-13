@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -353,9 +364,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">OutputArrayContainer</span><span class="p">(</span><span class="n">ArrayContainer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Group host or device output array slots for a solver.</span>
 
-<span class="sd">    Cubie creates one host container and one device container inside</span>
-<span class="sd">    each :class:`OutputArrays` manager. You do not instantiate this</span>
-<span class="sd">    container directly.</span>
+<span class="sd">    Each :class:`OutputArrays` manager creates one host container and</span>
+<span class="sd">    one device container. Not instantiated directly by users.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -464,19 +474,17 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">OutputArrays</span><span class="p">(</span><span class="n">BaseArrayManager</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Hold host and device output arrays for a batch solver.</span>
 
-<span class="sd">    You do not construct ``OutputArrays`` directly; cubie creates one</span>
-<span class="sd">    for each solver via :meth:`from_solver` to hold state trajectories,</span>
-<span class="sd">    observables, summary statistics, per-run status codes, and</span>
-<span class="sd">    iteration counters.</span>
+<span class="sd">    Not constructed directly. Solvers create one via :meth:`from_solver`</span>
+<span class="sd">    to hold state trajectories, observables, summary statistics,</span>
+<span class="sd">    per-run status codes, and iteration counters.</span>
 
-<span class="sd">    After a host solve completes, cubie hands the host output arrays to</span>
-<span class="sd">    the returned :class:`~cubie.batchsolving.solveresult.SolveResult`.</span>
-<span class="sd">    Those arrays remain intact for as long as you keep that result, so</span>
-<span class="sd">    cubie will not overwrite data you are still using on a later solve.</span>
+<span class="sd">    After a host solve completes, loan the host output arrays to the</span>
+<span class="sd">    returned :class:`~cubie.batchsolving.solveresult.SolveResult` so</span>
+<span class="sd">    those arrays remain intact for as long as the result is kept and</span>
+<span class="sd">    are not overwritten by a later solve.</span>
 
-<span class="sd">    When you run a solve with ``on_device=True``</span>
-<span class="sd">    (``transfer_outputs=False``), cubie keeps the outputs on the GPU</span>
-<span class="sd">    and skips allocating host output buffers.</span>
+<span class="sd">    When ``on_device=True`` (``transfer_outputs=False``), keep outputs</span>
+<span class="sd">    on the GPU and skip allocating host output buffers.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -553,9 +561,9 @@
 <span class="sd">            Solver kernel providing compile flags, sizes, precision,</span>
 <span class="sd">            and run count.</span>
 <span class="sd">        transfer_outputs</span>
-<span class="sd">            When ``True``, cubie prepares host buffers and copies</span>
-<span class="sd">            active outputs back after the solve. When ``False``, cubie</span>
-<span class="sd">            leaves outputs on the GPU without allocating host buffers.</span>
+<span class="sd">            When ``True``, prepare host buffers and copy active outputs</span>
+<span class="sd">            back after the solve. When ``False``, leave outputs on the</span>
+<span class="sd">            GPU without allocating host buffers.</span>
 <span class="sd">        """</span>
         <span class="n">cf</span> <span class="o">=</span> <span class="n">solver_instance</span><span class="o">.</span><span class="n">compile_flags</span>
         <span class="n">active</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"status_codes"</span><span class="p">}</span>  <span class="c1"># always written by the kernel</span>
@@ -643,8 +651,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"OutputArrays"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create an ``OutputArrays`` manager configured from a solver.</span>
 
-<span class="sd">        Cubie reads the expected output array shapes from</span>
-<span class="sd">        ``solver_instance`` without allocating GPU buffers.</span>
+<span class="sd">        Read the expected output array shapes from ``solver_instance``</span>
+<span class="sd">        without allocating GPU buffers.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -682,8 +690,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        bool or None</span>
-<span class="sd">            ``True`` when sizes changed and cubie queued every device</span>
-<span class="sd">            output for reallocation, or ``None`` when sizes were</span>
+<span class="sd">            ``True`` when sizes changed and every device output was</span>
+<span class="sd">            queued for reallocation, or ``None`` when sizes were</span>
 <span class="sd">            unchanged.</span>
 <span class="sd">        """</span>
         <span class="c1"># Only a transferring run takes a dead result's buffers back.</span>
@@ -761,11 +769,10 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_host_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Ensure every output slot has a host buffer for transfers.</span>
 
-<span class="sd">        Cubie keeps an existing buffer when its shape, dtype, and</span>
-<span class="sd">        backing fit the run partition (pinned only when unchunked,</span>
-<span class="sd">        pageable only when the policy does not pin it, memmap always).</span>
-<span class="sd">        Cubie zeroes a new pinned buffer only for outputs that the</span>
-<span class="sd">        kernel does not write.</span>
+<span class="sd">        Keep an existing buffer when its shape, dtype, and backing fit</span>
+<span class="sd">        the run partition (pinned only when unchunked, pageable only</span>
+<span class="sd">        when the policy does not pin it, memmap always). Zero a new</span>
+<span class="sd">        pinned buffer only for outputs that the kernel does not write.</span>
 <span class="sd">        """</span>
         <span class="n">allow_pinned</span> <span class="o">=</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_chunked</span>
         <span class="n">manager</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span>
@@ -814,10 +821,10 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        On chunk 0, cubie ensures host output buffers exist before</span>
-<span class="sd">        copying. Cubie transfers only the outputs active for the</span>
-<span class="sd">        current solve; when cubie splits a batch into chunks, cubie</span>
-<span class="sd">        writes the slice for ``chunk_index`` along the run axis.</span>
+<span class="sd">        Ensure host output buffers exist on chunk 0 before copying.</span>
+<span class="sd">        Transfer only the outputs active for the current solve. When</span>
+<span class="sd">        the batch is split into chunks, write the slice for</span>
+<span class="sd">        ``chunk_index`` along the run axis.</span>
 <span class="sd">        """</span>
         <span class="n">from_</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">to_</span> <span class="o">=</span> <span class="p">[]</span>
@@ -862,13 +869,13 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Stage one device output through pooled pinned buffers.</span>
 
-<span class="sd">        Because the host target may be a strided view (a chunk slice or</span>
-<span class="sd">        a memmap), cubie writes completed blocks through strided</span>
-<span class="sd">        assignment rather than flattening. Cubie iterates over block</span>
-<span class="sd">        pairs from ``staging_blocks`` and submits each block with its</span>
-<span class="sd">        CUDA event to the writeback watcher, which trims any extra</span>
-<span class="sd">        run-axis padding, copies the data to the host target, and</span>
-<span class="sd">        releases the buffer once the transfer completes.</span>
+<span class="sd">        Write completed blocks through strided assignment rather than</span>
+<span class="sd">        flattening, because the host target may be a strided view (a</span>
+<span class="sd">        chunk slice or a memmap). Iterate over block pairs from</span>
+<span class="sd">        ``staging_blocks`` and submit each block with its CUDA event to</span>
+<span class="sd">        the writeback watcher, which trims any extra run-axis padding,</span>
+<span class="sd">        copies the data to the host target, and releases the buffer</span>
+<span class="sd">        once the transfer completes.</span>
 <span class="sd">        """</span>
         <span class="n">dtype</span> <span class="o">=</span> <span class="n">host_array</span><span class="o">.</span><span class="n">dtype</span>
         <span class="k">for</span> <span class="n">device_block</span><span class="p">,</span> <span class="n">host_block</span> <span class="ow">in</span> <span class="n">staging_blocks</span><span class="p">(</span>
@@ -914,9 +921,8 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie waits only for background host copies here. If you also</span>
-<span class="sd">        want to wait for direct GPU stream copies, you should</span>
-<span class="sd">        synchronise the CUDA stream separately.</span>
+<span class="sd">        Wait only for background host copies here. Synchronise the CUDA</span>
+<span class="sd">        stream separately to wait for direct GPU stream copies.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_watcher</span><span class="o">.</span><span class="n">wait_all</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 

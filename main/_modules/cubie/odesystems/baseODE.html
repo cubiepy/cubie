@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -363,8 +374,8 @@
 <span class="sd">        Compiled observables device function, or ``None``.</span>
 <span class="sd">    helpers</span>
 <span class="sd">        Memoized solver-helper factories and compiled helper members</span>
-<span class="sd">        for this build. When a compile setting changes, cubie builds a</span>
-<span class="sd">        fresh :class:`ODECache` with an empty helper map.</span>
+<span class="sd">        for this build. Replaced by a fresh :class:`ODECache` with an</span>
+<span class="sd">        empty helper map whenever a compile setting changes.</span>
 <span class="sd">    operation_counts</span>
 <span class="sd">        Binary-operator counts for the compiled ``dxdt`` and</span>
 <span class="sd">        observables functions.</span>
@@ -385,14 +396,13 @@
 <span class="sd">    Create ODE and DAE systems with</span>
 <span class="sd">    :func:`~cubie.odesystems.create_ODE_system` or</span>
 <span class="sd">    :func:`~cubie.odesystems.load_cellml_model` rather than</span>
-<span class="sd">    instantiating :class:`BaseODE` directly. Through :class:`BaseODE`,</span>
-<span class="sd">    cubie manages declared parameter and initial-value defaults, swept</span>
-<span class="sd">    and fixed parameters, compile settings and the :class:`ODECache`</span>
-<span class="sd">    build cache.</span>
+<span class="sd">    instantiating :class:`BaseODE` directly. Manages declared parameter</span>
+<span class="sd">    and initial-value defaults, swept and fixed parameters, compile</span>
+<span class="sd">    settings and the :class:`ODECache` build cache.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Cubie keeps declared parameter defaults and default initial values</span>
+<span class="sd">    Declared parameter defaults and default initial values are stored</span>
 <span class="sd">    outside the compile settings, so changing an initial value does not</span>
 <span class="sd">    trigger a rebuild.</span>
 <span class="sd">    """</span>
@@ -418,8 +428,8 @@
 <span class="sd">        parameters</span>
 <span class="sd">            Declared parameters with their default values.</span>
 <span class="sd">        specialiser</span>
-<span class="sd">            Child factory in which cubie stores ``compiled_parameters``</span>
-<span class="sd">            and builds the system's ``layout``, ``mass`` and equations.</span>
+<span class="sd">            Child factory storing ``compiled_parameters`` and building</span>
+<span class="sd">            the system's ``layout``, ``mass`` and equations.</span>
 <span class="sd">        initial_values</span>
 <span class="sd">            Default initial values keyed by state name. Any state left</span>
 <span class="sd">            out starts from ``0.0``.</span>
@@ -454,7 +464,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">mass</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the system's mass matrix, or ``None`` for identity.</span>
 
-<span class="sd">        For a DAE, cubie produces a diagonal 0/1 mass matrix during</span>
+<span class="sd">        For a DAE, holds the diagonal 0/1 mass matrix produced during</span>
 <span class="sd">        structural simplification.</span>
 <span class="sd">        """</span>
 
@@ -718,8 +728,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_derivatives</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return ``(driver_index, order)`` driver-derivative pairs.</span>
 
-<span class="sd">        Cubie places these derivatives after the driver values in the</span>
-<span class="sd">        drivers buffer, in this order.</span>
+<span class="sd">        Derivatives are stored in this order after the driver values in</span>
+<span class="sd">        the drivers buffer.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">driver_derivatives</span>
 
@@ -776,8 +786,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HelperResult</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the compiled solver helper for a role and variant.</span>
 
-<span class="sd">        For helpers that depend on the mass matrix, cubie uses the</span>
-<span class="sd">        system's :attr:`mass`.</span>
+<span class="sd">        Uses the system's :attr:`mass` for helpers that depend on the</span>
+<span class="sd">        mass matrix.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

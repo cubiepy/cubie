@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -294,9 +305,8 @@
   <h1>Source code for cubie.integrators.norms</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""CUDA factories for scaled vector and error norms.</span>
 
-<span class="sd">Cubie uses these factories to compile mean-squared scaled norms for</span>
-<span class="sd">step-error estimation, iterative linear solvers, and implicit Newton</span>
-<span class="sd">updates:</span>
+<span class="sd">Compile mean-squared scaled norms for step-error estimation, iterative</span>
+<span class="sd">linear solvers, and implicit Newton updates:</span>
 
 <span class="sd">- :class:`ScaledNorm`: whole-vector scaled norm using</span>
 <span class="sd">  ``atol + rtol * |reference|``.</span>
@@ -424,12 +434,12 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    When you update this configuration, cubie re-runs</span>
+<span class="sd">    Updating this configuration re-runs</span>
 <span class="sd">    :func:`cubie._utils.tol_converter` to broadcast scalar or</span>
-<span class="sd">    uniform-array tolerances to shape ``(n_states,)``. If you pass a</span>
-<span class="sd">    non-uniform array whose length differs from ``n_states``, cubie</span>
-<span class="sd">    raises ``ValueError``, so you should update ``n_states`` and the</span>
-<span class="sd">    tolerance arrays in the same call.</span>
+<span class="sd">    uniform-array tolerances to shape ``(n_states,)``. Passing a</span>
+<span class="sd">    non-uniform array whose length differs from ``n_states`` raises</span>
+<span class="sd">    ``ValueError``, so update ``n_states`` and the tolerance arrays in</span>
+<span class="sd">    the same call.</span>
 <span class="sd">    """</span>
 
     <span class="n">solver_width</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -486,7 +496,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">CorrectionNormConfig</span><span class="p">(</span><span class="n">ScaledNormConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Configure a Newton correction norm with nonzero ``rtol`` floored.</span>
 
-<span class="sd">    Cubie raises nonzero ``rtol`` entries to at least four ULPs of the</span>
+<span class="sd">    Raise nonzero ``rtol`` entries to at least four ULPs of the</span>
 <span class="sd">    configured precision so Newton convergence checks remain attainable</span>
 <span class="sd">    in floating-point arithmetic.</span>
 <span class="sd">    """</span>
@@ -509,8 +519,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    n_states</span>
-<span class="sd">        Number of physical states per stage. Cubie reuses one tolerance</span>
-<span class="sd">        entry per physical state across every stage block.</span>
+<span class="sd">        Number of physical states per stage. One tolerance entry per</span>
+<span class="sd">        physical state is reused across every stage block.</span>
 <span class="sd">    tableau</span>
 <span class="sd">        Runge--Kutta tableau providing the stage weights ``a``.</span>
 <span class="sd">    """</span>
@@ -673,8 +683,9 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    n_states</span>
-<span class="sd">        Number of physical states per stage. Cubie reuses one reference</span>
-<span class="sd">        and tolerance entry per physical state for every stage block.</span>
+<span class="sd">        Number of physical states per stage. One reference and</span>
+<span class="sd">        tolerance entry per physical state is reused for every stage</span>
+<span class="sd">        block.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="TiledScaledNormConfig._check_widths">
@@ -695,9 +706,9 @@
 <span class="w">    </span><span class="sd">"""Compile a scaled norm that tiles its reference across stages.</span>
 
 <span class="sd">    For coupled FIRK solves with ``solver_width = stage_count *</span>
-<span class="sd">    n_states`` stacked stage entries, cubie indexes the reference and</span>
-<span class="sd">    tolerance arrays by ``i mod n_states``, so you can pass a</span>
-<span class="sd">    single-stage reference vector and per-state tolerances directly.</span>
+<span class="sd">    n_states`` stacked stage entries, index the reference and tolerance</span>
+<span class="sd">    arrays by ``i mod n_states`` so a single-stage reference vector and</span>
+<span class="sd">    per-state tolerances can be passed directly.</span>
 <span class="sd">    """</span>
 
     <span class="n">config_type</span> <span class="o">=</span> <span class="n">TiledScaledNormConfig</span>
@@ -749,8 +760,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">CorrectionNorm</span><span class="p">(</span><span class="n">ScaledNorm</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Base factory for Newton correction norms.</span>
 
-<span class="sd">    Cubie scales each Newton update against both the physical stage</span>
-<span class="sd">    state and the step-start state using</span>
+<span class="sd">    Scale each Newton update against both the physical stage state and</span>
+<span class="sd">    the step-start state using</span>
 <span class="sd">    ``atol + rtol * max(|stage_value|, |step_start|)``. The compiled</span>
 <span class="sd">    device function takes</span>
 <span class="sd">    ``(values, stage_increment, stage_base, step_start, a_ij)`` instead</span>
@@ -924,8 +935,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">TwoRefMaskedScaledNorm</span><span class="p">(</span><span class="n">ScaledNorm</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Compile a two-reference scaled norm over flagged state rows.</span>
 
-<span class="sd">    Cubie scales each included component by</span>
-<span class="sd">    ``atol + rtol * max(|reference_a|, |reference_b|)`` and averages</span>
+<span class="sd">    Scale each included component by</span>
+<span class="sd">    ``atol + rtol * max(|reference_a|, |reference_b|)`` and average</span>
 <span class="sd">    only over rows where ``mass_flags`` is ``True`` (differential</span>
 <span class="sd">    states on DAE systems).</span>
 <span class="sd">    """</span>

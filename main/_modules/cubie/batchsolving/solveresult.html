@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -523,14 +534,13 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SolveResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Hold the output arrays of one solve and derive views on demand.</span>
 
-<span class="sd">    In a :class:`SolveResult`, cubie stores ``state`` (with its time</span>
-<span class="sd">    column when time is saved), ``observables``, the summary arrays,</span>
-<span class="sd">    ``status_codes``, and ``iteration_counters``. Cubie builds combined</span>
-<span class="sd">    representations (:attr:`time_domain_array`,</span>
-<span class="sd">    :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,</span>
-<span class="sd">    :attr:`as_pandas`, :attr:`as_numpy_per_summary`) lazily on first</span>
-<span class="sd">    access. When outputs are too large for RAM, cubie stores them in</span>
-<span class="sd">    disk files and deletes those files when you call :meth:`close` or</span>
+<span class="sd">    Store ``state`` (with its time column when time is saved),</span>
+<span class="sd">    ``observables``, the summary arrays, ``status_codes``, and</span>
+<span class="sd">    ``iteration_counters``. Build combined representations</span>
+<span class="sd">    (:attr:`time_domain_array`, :attr:`summaries_array`) and RAM copies</span>
+<span class="sd">    (:attr:`as_numpy`, :attr:`as_pandas`, :attr:`as_numpy_per_summary`)</span>
+<span class="sd">    lazily on first access. When outputs are too large for RAM, store</span>
+<span class="sd">    them in disk files that are deleted when you call :meth:`close` or</span>
 <span class="sd">    exit a ``with`` block.</span>
 
 <span class="sd">    Parameters</span>
@@ -673,10 +683,10 @@
 <span class="sd">        solver</span>
 <span class="sd">            Object providing access to output arrays and metadata.</span>
 <span class="sd">        nan_error_trajectories</span>
-<span class="sd">            When ``True`` (default), cubie overwrites trajectories with</span>
-<span class="sd">            nonzero status codes with NaN in place and warns with the</span>
-<span class="sd">            failure summary. When ``False``, cubie returns all</span>
-<span class="sd">            trajectories unchanged.</span>
+<span class="sd">            When ``True`` (default), overwrite trajectories with</span>
+<span class="sd">            nonzero status codes with NaN in place and warn with the</span>
+<span class="sd">            failure summary. When ``False``, return all trajectories</span>
+<span class="sd">            unchanged.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

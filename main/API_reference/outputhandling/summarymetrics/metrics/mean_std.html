@@ -132,6 +132,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../register_metric.html">register_metric</a></li>
 <li class="toctree-l3 current"><a class="reference internal" href="../../summarymetrics.html">Summary metrics</a><ul class="current">
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../gui/states_editor.html">StatesEditor</a></li>
@@ -302,11 +313,11 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.mean_std.MeanStd">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.summarymetrics.mean_std.</span></span><span class="sig-name descname"><span class="pre">MeanStd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/mean_std.html#MeanStd"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.mean_std.MeanStd" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></p>
+<dd><p>Bases: <a class="reference internal" href="summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric" title="cubie.outputhandling.summarymetrics.metrics.SummaryMetric"><code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></a></p>
 <p>Internal combined implementation for <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;std&quot;</span></code>.</p>
-<p>Cubie substitutes this class automatically when you request both
-<code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;std&quot;</span></code> together, sharing the shifted-data buffer
-and writing <code class="docutils literal notranslate"><span class="pre">[mean,</span> <span class="pre">std]</span></code> under those headings.</p>
+<p>Substituted automatically when <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;std&quot;</span></code> are
+requested together, sharing the shifted-data buffer and writing
+<code class="docutils literal notranslate"><span class="pre">[mean,</span> <span class="pre">std]</span></code> under those headings.</p>
 <p class="rubric">Notes</p>
 <p>Uses three buffer slots per variable: <code class="docutils literal notranslate"><span class="pre">[shift,</span> <span class="pre">sum_shifted,</span>
 <span class="pre">sum_sq_shifted]</span></code>.</p>
@@ -323,14 +334,14 @@ and writing <code class="docutils literal notranslate"><span class="pre">[mean,<
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.outputhandling.summarymetrics.mean_std.MeanStd.build">
-<span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MetricFuncCache</span></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/mean_std.html#MeanStd.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.mean_std.MeanStd.build" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="metric_func_cache.html#cubie.outputhandling.summarymetrics.metrics.MetricFuncCache" title="cubie.outputhandling.summarymetrics.metrics.MetricFuncCache"><span class="pre">MetricFuncCache</span></a></span></span><a class="reference internal" href="../../../../_modules/cubie/outputhandling/summarymetrics/mean_std.html#MeanStd.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.summarymetrics.mean_std.MeanStd.build" title="Link to this definition"></a></dt>
 <dd><p>Compile CUDA device functions for combined mean and std.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Container with compiled <code class="docutils literal notranslate"><span class="pre">update_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">save_fn</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>MetricFuncCache</p>
+<dd class="field-even"><p><a class="reference internal" href="metric_func_cache.html#cubie.outputhandling.summarymetrics.metrics.MetricFuncCache" title="cubie.outputhandling.summarymetrics.metrics.MetricFuncCache">MetricFuncCache</a></p>
 </dd>
 </dl>
 </dd></dl>

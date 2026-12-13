@@ -16,6 +16,7 @@ Memory
    memory/array_request
    memory/array_response
    memory/stream_groups
+   memory/driver_memory
 
 The memory package coordinates GPU allocations across cubie. It exposes the
 package-level :class:`~cubie.memory.mem_manager.MemoryManager` through
@@ -78,6 +79,19 @@ Stream coordination
    * - :doc:`StreamGroups <memory/stream_groups>`
      - Manager for assigning host instances to CUDA streams and
        synchronisation policies.
+
+Driver memory
+-------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`Driver memory <memory/driver_memory>`
+     - Low-level CUDA driver helpers cubie uses for stream-ordered
+       buffers, page-locked memory, and stream or pool queries.
 
 Dependencies
 ------------

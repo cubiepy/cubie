@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -321,7 +332,7 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:mod:`cubie.odesystems.symbolic.codegen.jacobian`</span>
-<span class="sd">    Module where cubie builds the JVP expressions for these operators.</span>
+<span class="sd">    JVP expression builders used by these operators.</span>
 <span class="sd">:mod:`cubie.odesystems.symbolic.codegen.preconditioners`</span>
 <span class="sd">    Companion preconditioner code generators.</span>
 <span class="sd">"""</span>
@@ -453,11 +464,11 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">]],</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Name the product of ``factors`` so callers can reuse it.</span>
 
-<span class="sd">    Cubie returns ``(assignments, scale)`` with one assignment binding</span>
-<span class="sd">    the product to ``name`` and the named symbol to use in its place.</span>
-<span class="sd">    When the product simplifies to a single number, symbol, or array</span>
-<span class="sd">    element, cubie creates no assignment and returns that expression</span>
-<span class="sd">    directly as ``scale``.</span>
+<span class="sd">    Return ``(assignments, scale)`` with one assignment binding the</span>
+<span class="sd">    product to ``name`` and the named symbol to use in its place. When</span>
+<span class="sd">    the product simplifies to a single number, symbol, or array</span>
+<span class="sd">    element, create no assignment and return that expression directly</span>
+<span class="sd">    as ``scale``.</span>
 <span class="sd">    """</span>
     <span class="n">value</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">mul</span><span class="p">(</span><span class="o">*</span><span class="n">factors</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="n">ir</span><span class="o">.</span><span class="n">Num</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Local</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Arr</span><span class="p">)):</span>
@@ -472,9 +483,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Map state symbols to ``base_state + a_ij * state`` eval points.</span>
 
-<span class="sd">    Cubie uses this mapping only for the ``PLAIN`` variant, where</span>
-<span class="sd">    ``state`` is the stage increment. In cached and at-state variants,</span>
-<span class="sd">    cubie reads the evaluation state directly from ``state``.</span>
+<span class="sd">    Apply this mapping only for the ``PLAIN`` variant, where ``state``</span>
+<span class="sd">    is the stage increment. In cached and at-state variants, read the</span>
+<span class="sd">    evaluation state directly from ``state``.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">a_ij_expr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">a_ij_expr</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">sym</span><span class="p">(</span><span class="s2">"_cubie_codegen_a_ij"</span><span class="p">)</span>
@@ -501,8 +512,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build the CUDA body computing ``beta*M*v - gamma*h*J*v``.</span>
 
-<span class="sd">    When a mass-diagonal entry is zero, cubie omits the ``beta * v[i]``</span>
-<span class="sd">    term for that row.</span>
+<span class="sd">    When a mass-diagonal entry is zero, omit the ``beta * v[i]`` term</span>
+<span class="sd">    for that row.</span>
 <span class="sd">    """</span>
 
     <span class="n">n_out</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sysir</span><span class="o">.</span><span class="n">dxdt_symbols</span><span class="p">)</span>
@@ -652,8 +663,8 @@
 <span class="sd">        Helper variant selecting the evaluation point, caching mode,</span>
 <span class="sd">        and single-stage or stacked-stage layout.</span>
 <span class="sd">    M</span>
-<span class="sd">        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie</span>
-<span class="sd">        treats the mass matrix as the identity.</span>
+<span class="sd">        Optional 0/1 diagonal mass matrix. When ``None``, treat the</span>
+<span class="sd">        mass matrix as the identity.</span>
 <span class="sd">    stage_coefficients</span>
 <span class="sd">        Butcher tableau ``A`` matrix for ``STACKED_STAGES`` and</span>
 <span class="sd">        ``CACHED_STACKED`` variants.</span>
@@ -663,11 +674,11 @@
 <span class="sd">    func_name</span>
 <span class="sd">        Name of the generated factory function.</span>
 <span class="sd">    cse</span>
-<span class="sd">        Whether cubie applies common-subexpression elimination before</span>
+<span class="sd">        Whether to apply common-subexpression elimination before</span>
 <span class="sd">        printing.</span>
 <span class="sd">    jvp_equations</span>
-<span class="sd">        Optional prebuilt JVP expressions. When you omit this argument,</span>
-<span class="sd">        cubie differentiates ``equations`` on demand.</span>
+<span class="sd">        Optional prebuilt JVP expressions. When ``None``, differentiate</span>
+<span class="sd">        ``equations`` on demand.</span>
 <span class="sd">    operation_ordering</span>
 <span class="sd">        Statement-ordering policy passed to the assignment scheduler.</span>
 <span class="sd">    beta</span>
@@ -676,7 +687,7 @@
 <span class="sd">        Jacobian-term weight, folded in as a numeric literal.</span>
 <span class="sd">    a_ij</span>
 <span class="sd">        Optional stage diagonal folded in as a numeric literal. When</span>
-<span class="sd">        ``None``, cubie reads ``a_ij`` as a runtime device argument.</span>
+<span class="sd">        ``None``, read ``a_ij`` as a runtime device argument.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -781,14 +792,13 @@
 <span class="sd">    func_name</span>
 <span class="sd">        Name of the generated factory function.</span>
 <span class="sd">    cse</span>
-<span class="sd">        Whether cubie applies common-subexpression elimination if it</span>
-<span class="sd">        builds ``jvp_equations`` on demand.</span>
+<span class="sd">        Whether to apply common-subexpression elimination when building</span>
+<span class="sd">        ``jvp_equations`` on demand.</span>
 <span class="sd">    jvp_equations</span>
-<span class="sd">        Optional prebuilt JVP expressions with a cache plan. When you</span>
-<span class="sd">        omit this argument, cubie differentiates ``equations`` on</span>
-<span class="sd">        demand.</span>
+<span class="sd">        Optional prebuilt JVP expressions with a cache plan. When</span>
+<span class="sd">        ``None``, differentiate ``equations`` on demand.</span>
 <span class="sd">    operation_ordering</span>
-<span class="sd">        Statement-ordering policy used if cubie builds ``jvp_equations``</span>
+<span class="sd">        Statement-ordering policy used when building ``jvp_equations``</span>
 <span class="sd">        on demand.</span>
 
 <span class="sd">    Returns</span>
@@ -829,8 +839,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">]],</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Instantiate one stage's JVP terms on the shared frozen chain.</span>
 
-<span class="sd">    Cubie renames only the direction-dependent assignments for</span>
-<span class="sd">    ``stage_idx`` and replaces each direction entry ``v[i]`` with</span>
+<span class="sd">    Rename only the direction-dependent assignments for ``stage_idx``</span>
+<span class="sd">    and replace each direction entry ``v[i]`` with</span>
 <span class="sd">    ``sum_j a[stage][j] * &lt;direction_name&gt;[j*n + i]``.</span>
 
 <span class="sd">    Parameters</span>
@@ -963,8 +973,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">]],</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Instantiate the JVP auxiliary chain and terms for one stage.</span>
 
-<span class="sd">    Cubie replaces the direction vector ``v`` with the stage coupling</span>
-<span class="sd">    ``sum_j a[stage][j] * &lt;direction_name&gt;[j*n + i]`` and renames every</span>
+<span class="sd">    Replace the direction vector ``v`` with the stage coupling</span>
+<span class="sd">    ``sum_j a[stage][j] * &lt;direction_name&gt;[j*n + i]`` and rename every</span>
 <span class="sd">    auxiliary with a stage suffix so all stages coexist in one body.</span>
 
 <span class="sd">    Parameters</span>
@@ -1254,9 +1264,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Generate a CUDA factory applying the mass matrix to a vector.</span>
 
-<span class="sd">    Cubie emits a device function ``apply_mass(v, out)`` that computes</span>
-<span class="sd">    ``out = M @ v`` for a 0/1 diagonal mass matrix. You must pass</span>
-<span class="sd">    non-aliasing buffers for ``v`` and ``out``.</span>
+<span class="sd">    Emit a device function ``apply_mass(v, out)`` that computes</span>
+<span class="sd">    ``out = M @ v`` for a 0/1 diagonal mass matrix. Pass non-aliasing</span>
+<span class="sd">    buffers for ``v`` and ``out``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1265,8 +1275,8 @@
 <span class="sd">    layout</span>
 <span class="sd">        Buffer layout mapping each symbol to its device array slot.</span>
 <span class="sd">    M</span>
-<span class="sd">        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie</span>
-<span class="sd">        treats the mass matrix as the identity.</span>
+<span class="sd">        Optional 0/1 diagonal mass matrix. When ``None``, treat the</span>
+<span class="sd">        mass matrix as the identity.</span>
 <span class="sd">    func_name</span>
 <span class="sd">        Name of the generated factory function.</span>
 

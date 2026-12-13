@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -297,13 +308,13 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ODEFile`</span>
-<span class="sd">    Disk-backed cache where cubie writes generated factory functions</span>
-<span class="sd">    for one specialised system and reloads them through ``importlib``.</span>
+<span class="sd">    Disk-backed cache that writes generated factory functions for one</span>
+<span class="sd">    specialised system and reloads them through ``importlib``.</span>
 
 <span class="sd">Published Constants</span>
 <span class="sd">-------------------</span>
 <span class="sd">:data:`HEADER`</span>
-<span class="sd">    Import header cubie writes at the top of each generated module.</span>
+<span class="sd">    Import header written at the top of each generated module.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">util</span>
@@ -319,9 +330,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_salted_hash</span><span class="p">(</span><span class="n">fn_hash</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Combine a system hash with the package source hash.</span>
 
-<span class="sd">    Cubie writes both hashes into the generated file header so cubie</span>
-<span class="sd">    regenerates cached modules when the codegen source changes as well</span>
-<span class="sd">    as when your equations change.</span>
+<span class="sd">    Combine both hashes for the generated file header so cached modules</span>
+<span class="sd">    regenerate when the codegen source changes as well as when the</span>
+<span class="sd">    equations change.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -350,8 +361,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ODEFile</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Cache generated CUDA factory source on disk for one system.</span>
 
-<span class="sd">    Cubie writes one Python module per specialised system identity under</span>
-<span class="sd">    the cache root from :func:`cubie.cache_root.get_cache_root`, appends</span>
+<span class="sd">    Writes one Python module per specialised system identity under the</span>
+<span class="sd">    cache root from :func:`cubie.cache_root.get_cache_root`, appends</span>
 <span class="sd">    each requested factory function to that module, and reloads cached</span>
 <span class="sd">    factories through ``importlib``.</span>
 <span class="sd">    """</span>
@@ -382,7 +393,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_lock_path</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Path of the lock file cubie uses to guard module writes."""</span>
+<span class="w">        </span><span class="sd">"""Path of the lock file guarding module writes."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".lock"</span><span class="p">)</span>
 
 <div class="viewcode-block" id="ODEFile._init_file">
@@ -398,7 +409,7 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        bool</span>
-<span class="sd">            ``True`` when cubie created or rewrote the file.</span>
+<span class="sd">            ``True`` if the file was created or rewritten.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">cached_file_valid</span><span class="p">(</span><span class="n">fn_hash</span><span class="p">):</span>
             <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
@@ -438,7 +449,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">function_is_cached</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">func_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return whether a complete factory exists in the cache file.</span>
 
-<span class="sd">        Cubie scans the file textually for a top-level ``def`` of</span>
+<span class="sd">        Scan the file textually for a top-level ``def`` of</span>
 <span class="sd">        ``func_name`` with a ``return`` statement indented one level</span>
 <span class="sd">        inside it.</span>
 
@@ -501,8 +512,8 @@
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the generated factory function to import.</span>
 <span class="sd">        injections</span>
-<span class="sd">            Callables cubie attaches as attributes on the imported</span>
-<span class="sd">            module so cubie can resolve user device functions by name.</span>
+<span class="sd">            Callables attached as attributes on the imported module to</span>
+<span class="sd">            resolve user device functions by name.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -532,18 +543,18 @@
 <span class="sd">        func_name</span>
 <span class="sd">            Name of the factory function to import.</span>
 <span class="sd">        code_lines</span>
-<span class="sd">            Generated Python source cubie appends to the file when</span>
+<span class="sd">            Generated Python source appended to the file when</span>
 <span class="sd">            ``func_name`` is not already cached.</span>
 <span class="sd">        injections</span>
-<span class="sd">            Callables cubie attaches as attributes on the imported</span>
-<span class="sd">            module so cubie can resolve user device functions by name.</span>
+<span class="sd">            Callables attached as attributes on the imported module to</span>
+<span class="sd">            resolve user device functions by name.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        tuple[Callable, bool]</span>
 <span class="sd">            Pair ``(factory, was_cached)``, where ``was_cached`` is</span>
-<span class="sd">            ``True`` when cubie loaded the function from the cache file</span>
-<span class="sd">            and ``False`` when cubie wrote it fresh.</span>
+<span class="sd">            ``True`` if loaded from the cache file and ``False`` if</span>
+<span class="sd">            written fresh.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>

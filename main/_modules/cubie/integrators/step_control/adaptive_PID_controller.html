@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -355,9 +366,9 @@
 <span class="sd">    ----------</span>
 <span class="sd">    derivative_gain</span>
 <span class="sd">        Gain damping rapid changes in the error ratio across two</span>
-<span class="sd">        previous steps. You can pass a float or a callable of algorithm</span>
-<span class="sd">        order. Cubie divides this gain by ``algorithm_order + 1`` at</span>
-<span class="sd">        build time. Defaults to ``0.0``.</span>
+<span class="sd">        previous steps. Accepts a float or a callable of algorithm</span>
+<span class="sd">        order, divided by ``algorithm_order + 1`` at build time.</span>
+<span class="sd">        Defaults to ``0.0``.</span>
 <span class="sd">    """</span>
 
     <span class="n">_derivative_gain</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">converter</span><span class="o">=</span><span class="n">gain_converter</span><span class="p">)</span>
@@ -366,8 +377,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">derivative_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the unscaled derivative gain.</span>
 
-<span class="sd">        Cubie divides this gain by ``algorithm_order + 1`` at build</span>
-<span class="sd">        time.</span>
+<span class="sd">        Divided by ``algorithm_order + 1`` at build time.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_gain</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_derivative_gain</span><span class="p">)</span></div>
 
@@ -378,9 +388,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">AdaptivePIDController</span><span class="p">(</span><span class="n">BaseAdaptiveStepController</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Proportional--integral--derivative adaptive step-size controller.</span>
 
-<span class="sd">    Cubie uses the current and two previous accepted error ratios to</span>
-<span class="sd">    damp sharp step-size oscillations. You can select this controller</span>
-<span class="sd">    with ``step_controller="pid"``.</span>
+<span class="sd">    Use the current and two previous accepted error ratios to damp</span>
+<span class="sd">    sharp step-size oscillations. Select with ``step_controller="pid"``.</span>
 <span class="sd">    """</span>
 
     <span class="n">_config_class</span> <span class="o">=</span> <span class="n">PIDStepControlConfig</span>
@@ -426,11 +435,10 @@
 <span class="sd">            Device helper clamping a value between lower and upper</span>
 <span class="sd">            bounds.</span>
 <span class="sd">        min_step_shrink</span>
-<span class="sd">            Smallest factor by which cubie may shrink ``dt`` on one</span>
+<span class="sd">            Smallest factor by which ``dt`` may shrink on one</span>
 <span class="sd">            adjustment.</span>
 <span class="sd">        max_step_growth</span>
-<span class="sd">            Largest factor by which cubie may grow ``dt`` on one</span>
-<span class="sd">            adjustment.</span>
+<span class="sd">            Largest factor by which ``dt`` may grow on one adjustment.</span>
 <span class="sd">        dt_min</span>
 <span class="sd">            Minimum allowed step size.</span>
 <span class="sd">        dt_max</span>

@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -294,8 +305,8 @@
   <h1>Source code for cubie.odesystems.symbolic.parsing.cellml</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Load CellML 1.0 and 1.1 models into cubie's symbolic ODE framework.</span>
 
-<span class="sd">Cubie wraps the vendored :mod:`cubie.vendored.cellmlmanip` package to</span>
-<span class="sd">parse CellML files and build :class:`~cubie.odesystems.SymbolicODE`</span>
+<span class="sd">Wraps the vendored :mod:`cubie.vendored.cellmlmanip` package to parse</span>
+<span class="sd">CellML files and build :class:`~cubie.odesystems.SymbolicODE`</span>
 <span class="sd">instances.</span>
 
 <span class="sd">Published Functions</span>
@@ -471,14 +482,13 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Load a CellML 1.0 or 1.1 model as a symbolic ODE system.</span>
 
-<span class="sd">    Cubie parses the CellML file into a</span>
-<span class="sd">    :class:`~cubie.odesystems.SymbolicODE`, turns differential</span>
-<span class="sd">    equations into states (keeping the model's initial values), turns</span>
-<span class="sd">    constant algebraic variables into parameters, and evaluates</span>
-<span class="sd">    expression-based algebraic variables as intermediate values unless</span>
-<span class="sd">    you list them in ``observables``. Cubie converts CellML's</span>
-<span class="sd">    ``component$variable`` names into ``component_variable``</span>
-<span class="sd">    identifiers.</span>
+<span class="sd">    Parse the CellML file into a</span>
+<span class="sd">    :class:`~cubie.odesystems.SymbolicODE`, turn differential equations</span>
+<span class="sd">    into states (keeping the model's initial values), turn constant</span>
+<span class="sd">    algebraic variables into parameters, and evaluate expression-based</span>
+<span class="sd">    algebraic variables as intermediate values unless listed in</span>
+<span class="sd">    ``observables``. Convert CellML's ``component$variable`` names into</span>
+<span class="sd">    ``component_variable`` identifiers.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -488,8 +498,8 @@
 <span class="sd">        Floating-point precision for compiled kernels: ``np.float32``</span>
 <span class="sd">        (default) or ``np.float64``.</span>
 <span class="sd">    name</span>
-<span class="sd">        Name for the system. If you omit it, cubie uses the filename</span>
-<span class="sd">        without its ``.cellml`` extension.</span>
+<span class="sd">        Name for the system. Defaults to the filename without its</span>
+<span class="sd">        ``.cellml`` extension.</span>
 <span class="sd">    observables</span>
 <span class="sd">        Sanitised variable names (``component_variable``) whose</span>
 <span class="sd">        trajectories you want to record.</span>
@@ -499,10 +509,10 @@
 <span class="sd">        the system so implicit solves avoid ``0 / 0`` errors.</span>
 <span class="sd">    voltage_variable</span>
 <span class="sd">        CellML name (for example ``"membrane$V"``) of the</span>
-<span class="sd">        membrane-voltage variable used when rewriting singularities. If</span>
-<span class="sd">        you omit it while ``fix_singularities`` is ``True``, cubie</span>
-<span class="sd">        detects the voltage state from the model's names and skips the</span>
-<span class="sd">        rewrite with a warning if none matches. Ignored when</span>
+<span class="sd">        membrane-voltage variable used when rewriting singularities.</span>
+<span class="sd">        When omitted while ``fix_singularities`` is ``True``, detects</span>
+<span class="sd">        the voltage state from the model's names and skips the rewrite</span>
+<span class="sd">        with a warning if none matches. Ignored when</span>
 <span class="sd">        ``fix_singularities`` is ``False``.</span>
 <span class="sd">    show_gui</span>
 <span class="sd">        When ``True``, open an interactive editor so you can inspect and</span>
@@ -511,10 +521,10 @@
 <span class="sd">        editor. Default is ``False``.</span>
 <span class="sd">    swept_parameters</span>
 <span class="sd">        Names of the parameters that vary across the runs of a batch.</span>
-<span class="sd">        Cubie compiles every other parameter into the GPU code at its</span>
-<span class="sd">        default value, or compiles all parameters in when you omit</span>
-<span class="sd">        ``swept_parameters``. Passing your swept parameters here avoids</span>
-<span class="sd">        re-specialising the system on the first solve.</span>
+<span class="sd">        Every other parameter is compiled into the GPU code at its</span>
+<span class="sd">        default value, or all parameters are compiled in when</span>
+<span class="sd">        ``swept_parameters`` is omitted. Passing swept parameters here</span>
+<span class="sd">        avoids re-specialising the system on the first solve.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

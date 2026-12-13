@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -292,42 +303,43 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.outputhandling.output_sizes</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Sizing helpers for output arrays.</span>
+<span></span><span class="sd">"""Sizing containers for solver input and output arrays.</span>
 
-<span class="sd">The classes in this module compute output array shapes needed for CUDA</span>
-<span class="sd">batch solving host-visible output layouts. Each class inherits from</span>
-<span class="sd">:class:`ArraySizingClass`, which offers a utility for coercing zero-sized</span>
-<span class="sd">buffers to a minimum of one element for safe allocation.</span>
+<span class="sd">Define host and device array shapes for single-run and batched CUDA</span>
+<span class="sd">solves. Every sizing container inherits</span>
+<span class="sd">:attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero`</span>
+<span class="sd">from :class:`ArraySizingClass` to replace zero-sized shapes with</span>
+<span class="sd">minimal one-element placeholders before allocating memory.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ArraySizingClass`</span>
-<span class="sd">    Abstract base providing a :pyattr:`nonzero` property for safe</span>
-<span class="sd">    allocation.</span>
+<span class="sd">    Base container providing</span>
+<span class="sd">    :attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero`</span>
+<span class="sd">    for safe buffer allocation.</span>
 
 <span class="sd">:class:`OutputArrayHeights`</span>
-<span class="sd">    Heights of time-series and summary outputs.</span>
+<span class="sd">    Per-sample row counts for time-series and summary outputs.</span>
 
 <span class="sd">    &gt;&gt;&gt; heights = OutputArrayHeights(state=10, observables=5)</span>
 <span class="sd">    &gt;&gt;&gt; heights.state</span>
 <span class="sd">    10</span>
 
 <span class="sd">:class:`SingleRunOutputSizes`</span>
-<span class="sd">    Output array sizes for a single integration run.</span>
+<span class="sd">    Output array shapes for a single integration run.</span>
 
 <span class="sd">:class:`BatchInputSizes`</span>
-<span class="sd">    Input array sizes for batch integration runs.</span>
+<span class="sd">    Input array shapes for a batch integration run.</span>
 
 <span class="sd">:class:`BatchOutputSizes`</span>
-<span class="sd">    Output array sizes for batch integration runs.</span>
+<span class="sd">    Output array shapes for a batch integration run.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.outputhandling.output_functions.OutputFunctions`</span>
-<span class="sd">    Factory that produces :class:`OutputArrayHeights` from its</span>
-<span class="sd">    configuration.</span>
+<span class="sd">    Factory that builds :class:`OutputArrayHeights`.</span>
 <span class="sd">:class:`~cubie.integrators.loops.ode_loop.IVPLoop`</span>
-<span class="sd">    Internal loop buffer sizing.</span>
+<span class="sd">    Integration loop factory that consumes these output dimensions.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Tuple</span>
@@ -343,60 +355,63 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_nonzero_size</span>
 
 
+<div class="viewcode-block" id="ArraySizingClass">
+<a class="viewcode-back" href="../../../API_reference/outputhandling/array_sizing_class.html#cubie.outputhandling.output_sizes.ArraySizingClass">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ArraySizingClass</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Base class for output sizing helpers.</span>
+<span class="w">    </span><span class="sd">"""Base class for solver input and output sizing containers.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    All subclasses inherit the :pyattr:`nonzero` property, which ensures that</span>
-<span class="sd">    every integer or tuple size has a minimum length of one so host-side</span>
-<span class="sd">    allocation code can safely request buffers.</span>
+<span class="sd">    Read :attr:`nonzero` on any subclass to replace zero-sized integer</span>
+<span class="sd">    or tuple fields with minimal one-element placeholders before host</span>
+<span class="sd">    or device memory allocation.</span>
 <span class="sd">    """</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">nonzero</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ArraySizingClass"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a copy with all sizes expanded to at least one element.</span>
+<span class="w">        </span><span class="sd">"""Copy with zero-sized shapes replaced by ones.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ArraySizingClass</span>
-<span class="sd">            A new object with every integer and tuple size coerced to a</span>
-<span class="sd">            minimum of one.</span>
+<span class="sd">            Copy with integer sizes raised to at least ``1`` and any</span>
+<span class="sd">            tuple containing ``0`` or ``None`` replaced by an all-ones</span>
+<span class="sd">            tuple of the same length.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        CUDA allocators cannot handle zero-length buffers, so callers should</span>
-<span class="sd">        use this property before preallocating device or host memory from</span>
-<span class="sd">        sizing data.</span>
+<span class="sd">        CUDA buffers cannot have zero length, so read this property</span>
+<span class="sd">        before preallocating host or device arrays.</span>
 <span class="sd">        """</span>
         <span class="n">new_obj</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">evolve</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">attrs</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="p">):</span>
             <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">new_obj</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
                 <span class="nb">setattr</span><span class="p">(</span><span class="n">new_obj</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">ensure_nonzero_size</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">new_obj</span>
+        <span class="k">return</span> <span class="n">new_obj</span></div>
+
 
 
 <div class="viewcode-block" id="OutputArrayHeights">
 <a class="viewcode-back" href="../../../API_reference/outputhandling/output_array_heights.html#cubie.outputhandling.output_sizes.OutputArrayHeights">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">OutputArrayHeights</span><span class="p">(</span><span class="n">ArraySizingClass</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Heights of time-series and summary outputs.</span>
+<span class="w">    </span><span class="sd">"""Store per-sample row counts for time-series and summary outputs.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    state : int, default 1</span>
-<span class="sd">        Height of state output arrays, including a slot for time stamps when</span>
-<span class="sd">        requested.</span>
+<span class="sd">        Row count of the state output array, including one extra slot</span>
+<span class="sd">        for timestamps when time saving is enabled.</span>
 <span class="sd">    observables : int, default 1</span>
-<span class="sd">        Height of observable output arrays.</span>
+<span class="sd">        Row count of the observable output array.</span>
 <span class="sd">    state_summaries : int, default 1</span>
-<span class="sd">        Height of state summary outputs.</span>
+<span class="sd">        Row count of the state summary output array.</span>
 <span class="sd">    observable_summaries : int, default 1</span>
-<span class="sd">        Height of observable summary outputs.</span>
+<span class="sd">        Row count of the observable summary output array.</span>
 <span class="sd">    per_variable : int, default 1</span>
-<span class="sd">        Height reserved per tracked variable for summary outputs.</span>
+<span class="sd">        Summary output row count reserved per summarised variable.</span>
 <span class="sd">    """</span>
 
     <span class="n">state</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -421,23 +436,23 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">from_output_fns</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">output_fns</span><span class="p">:</span> <span class="s2">"OutputFunctions"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"OutputArrayHeights"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute array heights from configured output functions.</span>
+<span class="w">        </span><span class="sd">"""Compute array heights from an output-function factory.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        output_fns</span>
-<span class="sd">            Output function factory describing which values are saved and how</span>
-<span class="sd">            summaries are aggregated.</span>
+<span class="sd">            Output-function factory configured with the requested</span>
+<span class="sd">            outputs and summary metrics.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        OutputArrayHeights</span>
-<span class="sd">            Array heights derived from the output configuration.</span>
+<span class="sd">            Array heights derived from ``output_fns``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        The state output height reserves an extra row when time saving is</span>
-<span class="sd">        enabled so that timestamps align with the saved states.</span>
+<span class="sd">        When time saving is enabled, adds one extra row to ``state``</span>
+<span class="sd">        for the saved timestamps.</span>
 <span class="sd">        """</span>
         <span class="n">state</span> <span class="o">=</span> <span class="n">output_fns</span><span class="o">.</span><span class="n">n_saved_states</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">*</span> <span class="n">output_fns</span><span class="o">.</span><span class="n">save_time</span>
         <span class="n">observables</span> <span class="o">=</span> <span class="n">output_fns</span><span class="o">.</span><span class="n">n_saved_observables</span>
@@ -460,21 +475,25 @@
 <a class="viewcode-back" href="../../../API_reference/outputhandling/single_run_output_sizes.html#cubie.outputhandling.output_sizes.SingleRunOutputSizes">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SingleRunOutputSizes</span><span class="p">(</span><span class="n">ArraySizingClass</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Output array sizes for a single integration run.</span>
+<span class="w">    </span><span class="sd">"""Store 2D output array shapes for a single integration run.</span>
 
-<span class="sd">    This class provides 2D array sizes (time × variable) for output arrays</span>
-<span class="sd">    from a single integration run.</span>
+<span class="sd">    Each shape is ``(time_samples, n_variables)`` for time-domain</span>
+<span class="sd">    outputs or ``(summary_windows, n_summaries)`` for summary outputs.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    state : tuple[int, int], default (1, 1)</span>
-<span class="sd">        Shape of state output array as (time_samples, n_variables).</span>
+<span class="sd">        Shape of the state output array as</span>
+<span class="sd">        ``(time_samples, n_variables)``.</span>
 <span class="sd">    observables : tuple[int, int], default (1, 1)</span>
-<span class="sd">        Shape of observable output array as (time_samples, n_variables).</span>
+<span class="sd">        Shape of the observable output array as</span>
+<span class="sd">        ``(time_samples, n_variables)``.</span>
 <span class="sd">    state_summaries : tuple[int, int], default (1, 1)</span>
-<span class="sd">        Shape of state summary array as (summary_samples, n_summaries).</span>
+<span class="sd">        Shape of the state summary array as</span>
+<span class="sd">        ``(summary_windows, n_summaries)``.</span>
 <span class="sd">    observable_summaries : tuple[int, int], default (1, 1)</span>
-<span class="sd">        Shape of observable summary array as (summary_samples, n_summaries).</span>
+<span class="sd">        Shape of the observable summary array as</span>
+<span class="sd">        ``(summary_windows, n_summaries)``.</span>
 <span class="sd">    """</span>
 
     <span class="n">state</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -496,18 +515,18 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">from_solver</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">solver_instance</span><span class="p">:</span> <span class="s2">"BatchSolverKernel"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SingleRunOutputSizes"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Transform solver metadata into single-run output shapes.</span>
+<span class="w">        </span><span class="sd">"""Compute single-run output shapes from a solver kernel.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            Batch solver kernel exposing ``output_array_heights``,</span>
-<span class="sd">            ``output_length``, and ``summaries_length`` attributes.</span>
+<span class="sd">            Batch solver kernel providing ``output_array_heights``,</span>
+<span class="sd">            ``output_length``, and ``summaries_length``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SingleRunOutputSizes</span>
-<span class="sd">            Array shapes for one simulation run.</span>
+<span class="sd">            Array shapes for one integration run.</span>
 <span class="sd">        """</span>
         <span class="n">heights</span> <span class="o">=</span> <span class="n">solver_instance</span><span class="o">.</span><span class="n">output_array_heights</span>
         <span class="n">output_samples</span> <span class="o">=</span> <span class="n">solver_instance</span><span class="o">.</span><span class="n">output_length</span>
@@ -536,21 +555,19 @@
 <a class="viewcode-back" href="../../../API_reference/outputhandling/batch_input_sizes.html#cubie.outputhandling.output_sizes.BatchInputSizes">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">BatchInputSizes</span><span class="p">(</span><span class="n">ArraySizingClass</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Input array sizes for batch integration runs.</span>
-
-<span class="sd">    This class specifies the sizes of input arrays needed for batch</span>
-<span class="sd">    processing, including initial conditions, parameters, and forcing terms.</span>
+<span class="w">    </span><span class="sd">"""Store input array shapes for a batch integration run.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    initial_values : tuple[int, int], default (1, 1)</span>
-<span class="sd">        Shape of initial values array as (n_states, n_runs).</span>
+<span class="sd">        Shape of the initial-values array as ``(n_states, n_runs)``.</span>
 <span class="sd">    parameters : tuple[int, int], default (1, 1)</span>
-<span class="sd">        Shape of parameters array as (n_parameters, n_runs).</span>
+<span class="sd">        Shape of the swept-parameters array as</span>
+<span class="sd">        ``(n_parameters, n_runs)``.</span>
 <span class="sd">    driver_coefficients : tuple[int, int, int], default (1, 1, 1)</span>
 <span class="sd">        Shape of the driver coefficient array as</span>
-<span class="sd">        (num_segments, num_drivers, order + 1), pinned from the</span>
-<span class="sd">        driver interpolator's compiled layout.</span>
+<span class="sd">        ``(num_segments, num_drivers, order + 1)``, matching the</span>
+<span class="sd">        compiled driver interpolator layout.</span>
 <span class="sd">    """</span>
 
     <span class="n">initial_values</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -569,12 +586,13 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">from_solver</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">solver_instance</span><span class="p">:</span> <span class="s2">"BatchSolverKernel"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"BatchInputSizes"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create batch input shapes based on solver metadata.</span>
+<span class="w">        </span><span class="sd">"""Compute batch input shapes from a solver kernel.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            Batch solver kernel exposing ``num_runs`` and system sizes.</span>
+<span class="sd">            Batch solver kernel providing ``num_runs``,</span>
+<span class="sd">            ``system_sizes``, and ``coefficients_shape``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -596,31 +614,29 @@
 <a class="viewcode-back" href="../../../API_reference/outputhandling/batch_output_sizes.html#cubie.outputhandling.output_sizes.BatchOutputSizes">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">BatchOutputSizes</span><span class="p">(</span><span class="n">ArraySizingClass</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Output array sizes for batch integration runs.</span>
-
-<span class="sd">    This class provides 3D array sizes (time × variable × run) for output</span>
-<span class="sd">    arrays from batch integration runs.</span>
+<span class="w">    </span><span class="sd">"""Store 3D output array shapes for a batch integration run.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    state : tuple[int, int, int], default (1, 1, 1)</span>
-<span class="sd">        Shape of state output array as (time_samples, n_variables, n_runs).</span>
+<span class="sd">        Shape of the state output array as</span>
+<span class="sd">        ``(time_samples, n_variables, n_runs)``.</span>
 <span class="sd">    observables : tuple[int, int, int], default (1, 1, 1)</span>
-<span class="sd">        Shape of observable output array as (time_samples, n_variables,</span>
-<span class="sd">        n_runs).</span>
+<span class="sd">        Shape of the observable output array as</span>
+<span class="sd">        ``(time_samples, n_variables, n_runs)``.</span>
 <span class="sd">    state_summaries : tuple[int, int, int], default (1, 1, 1)</span>
-<span class="sd">        Shape of state summary array as (summary_samples, n_summaries,</span>
-<span class="sd">        n_runs).</span>
+<span class="sd">        Shape of the state summary array as</span>
+<span class="sd">        ``(summary_windows, n_summaries, n_runs)``.</span>
 <span class="sd">    observable_summaries : tuple[int, int, int], default (1, 1, 1)</span>
-<span class="sd">        Shape of observable summary array as (summary_samples, n_summaries,</span>
-<span class="sd">        n_runs).</span>
+<span class="sd">        Shape of the observable summary array as</span>
+<span class="sd">        ``(summary_windows, n_summaries, n_runs)``.</span>
 <span class="sd">    status_codes : tuple[int], default (1,)</span>
-<span class="sd">        Shape of the status code output array indexed by run.</span>
+<span class="sd">        Shape of the per-run status code array as ``(n_runs,)``.</span>
 <span class="sd">    iteration_counters : tuple[int, int, int], default (1, 4, 1)</span>
 <span class="sd">        Shape of the iteration counter array as</span>
-<span class="sd">        (time_samples, counter_channels, n_runs). The four channels</span>
-<span class="sd">        are Newton iterations, Krylov iterations, accepted steps,</span>
-<span class="sd">        and rejected steps.</span>
+<span class="sd">        ``(time_samples, 4, n_runs)``, with four channels for Newton</span>
+<span class="sd">        iterations, Krylov iterations, accepted steps, and rejected</span>
+<span class="sd">        steps.</span>
 <span class="sd">    """</span>
 
     <span class="n">state</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -648,13 +664,13 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">from_solver</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">solver_instance</span><span class="p">:</span> <span class="s2">"BatchSolverKernel"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"BatchOutputSizes"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Lift single-run shapes to batched output arrays.</span>
+<span class="w">        </span><span class="sd">"""Compute batched 3D output shapes from a solver kernel.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            Batch solver kernel exposing ``num_runs`` and single-run sizing</span>
-<span class="sd">            helpers.</span>
+<span class="sd">            Batch solver kernel providing ``num_runs``,</span>
+<span class="sd">            ``save_counters``, and single-run output shapes.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -663,8 +679,10 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Builds 3D arrays by pairing the number of runs with single-run heights</span>
-<span class="sd">        for each data category.</span>
+<span class="sd">        Combines ``num_runs`` with the single-run shapes from</span>
+<span class="sd">        :meth:`SingleRunOutputSizes.from_solver`, and sets</span>
+<span class="sd">        ``iteration_counters`` to ``(0, 0, 0)`` when iteration counters</span>
+<span class="sd">        are disabled.</span>
 <span class="sd">        """</span>
         <span class="n">single_run_sizes</span> <span class="o">=</span> <span class="n">SingleRunOutputSizes</span><span class="o">.</span><span class="n">from_solver</span><span class="p">(</span><span class="n">solver_instance</span><span class="p">)</span>
         <span class="n">num_runs</span> <span class="o">=</span> <span class="n">solver_instance</span><span class="o">.</span><span class="n">num_runs</span>

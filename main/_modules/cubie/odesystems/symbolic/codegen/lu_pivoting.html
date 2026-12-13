@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -311,15 +322,15 @@
 <span class="sd">:func:`best_ordering`</span>
 <span class="sd">    Run all four orderings and keep the sparsest factor.</span>
 
-<span class="sd">When you pass the structural sparsity pattern of a square matrix to</span>
-<span class="sd">any ordering function here, cubie returns the row and column</span>
-<span class="sd">permutations, the ``L + U`` pattern in permuted coordinates, and the</span>
-<span class="sd">predicted flop count. At each step, cubie chooses a pivot from the</span>
-<span class="sd">structural nonzeros of the active submatrix (including fill), taking</span>
-<span class="sd">``strong`` entries first and preferring entries inside a</span>
-<span class="sd">``block_size``-wide diagonal block ahead of entries that couple two</span>
-<span class="sd">blocks before applying the ordering's own tie-break rule. Cubie raises</span>
-<span class="sd">``ValueError`` if the pattern is structurally singular.</span>
+<span class="sd">Each ordering function accepts the structural sparsity pattern of a</span>
+<span class="sd">square matrix and returns the row and column permutations, the</span>
+<span class="sd">``L + U`` pattern in permuted coordinates, and the predicted flop</span>
+<span class="sd">count. At each step, pick a pivot from the structural nonzeros of the</span>
+<span class="sd">active submatrix (including fill), taking ``strong`` entries first and</span>
+<span class="sd">preferring entries inside a ``block_size``-wide diagonal block ahead of</span>
+<span class="sd">entries that couple two blocks before applying the ordering's own</span>
+<span class="sd">tie-break rule. Raise ``ValueError`` if the pattern is structurally</span>
+<span class="sd">singular.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">heapq</span><span class="w"> </span><span class="kn">import</span> <span class="n">heapify</span><span class="p">,</span> <span class="n">heappop</span><span class="p">,</span> <span class="n">heappush</span>
@@ -360,13 +371,12 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">_Elimination</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Track the active submatrix of a symbolic elimination.</span>
 
-<span class="sd">    Cubie stores the active columns of each active row in ``rows`` and</span>
-<span class="sd">    the active rows of each active column in ``cols``, including fill.</span>
-<span class="sd">    When you call :meth:`pivot`, cubie removes the pivot's row and</span>
-<span class="sd">    column, adds any new fill entries, and appends each updated row's</span>
-<span class="sd">    new columns to ``fill_log`` if a list is attached. Once every row</span>
-<span class="sd">    has been pivoted, cubie returns the ordering output from</span>
-<span class="sd">    :meth:`result`.</span>
+<span class="sd">    Store the active columns of each active row in ``rows`` and the</span>
+<span class="sd">    active rows of each active column in ``cols``, including fill.</span>
+<span class="sd">    :meth:`pivot` removes the pivot's row and column, adds any new fill</span>
+<span class="sd">    entries, and appends each updated row's new columns to ``fill_log``</span>
+<span class="sd">    if a list is attached. Once every row has been pivoted,</span>
+<span class="sd">    :meth:`result` returns the ordering output.</span>
 <span class="sd">    """</span>
 
     <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span>
@@ -458,10 +468,10 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the pivot tier of column ``j`` in one row, lowest first.</span>
 
-<span class="sd">    Cubie assigns tier 0 to a strong entry inside a diagonal block,</span>
-<span class="sd">    tier 1 to a strong entry coupling two blocks, and tiers 2 and 3 to</span>
-<span class="sd">    the same two cases for any other entry. You must supply the row's</span>
-<span class="sd">    strong columns and the block index returned by :func:`_row_block`.</span>
+<span class="sd">    Assign tier 0 to a strong entry inside a diagonal block, tier 1 to</span>
+<span class="sd">    a strong entry coupling two blocks, and tiers 2 and 3 to the same</span>
+<span class="sd">    two cases for any other entry. Supply the row's strong columns and</span>
+<span class="sd">    the block index returned by :func:`_row_block`.</span>
 <span class="sd">    """</span>
     <span class="n">tier</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">strong_row</span> <span class="k">else</span> <span class="mi">2</span>
     <span class="k">if</span> <span class="n">row_block</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">j</span> <span class="o">//</span> <span class="n">block_size</span> <span class="o">!=</span> <span class="n">row_block</span><span class="p">:</span>
@@ -479,7 +489,7 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OrderingResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Order pivots by the Markowitz count.</span>
 
-<span class="sd">    Within the best remaining pivot tier, cubie picks each pivot by the</span>
+<span class="sd">    Within the best remaining pivot tier, pick each pivot by the</span>
 <span class="sd">    smallest ``(row_count - 1) * (col_count - 1)`` over the active</span>
 <span class="sd">    submatrix, breaking ties by row index and then column index.</span>
 
@@ -492,7 +502,7 @@
 <span class="sd">    strong</span>
 <span class="sd">        Matrix entries preferred as pivots ahead of all other entries.</span>
 <span class="sd">    block_size</span>
-<span class="sd">        Width of the diagonal blocks whose entries cubie prefers over</span>
+<span class="sd">        Width of the diagonal blocks whose entries are preferred over</span>
 <span class="sd">        entries coupling two blocks, or ``None`` for a single block.</span>
 
 <span class="sd">    Returns</span>
@@ -546,9 +556,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OrderingResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Order pivots by the exact fill each creates.</span>
 
-<span class="sd">    Within the best remaining pivot tier, cubie picks each pivot by the</span>
-<span class="sd">    fewest new structural nonzeros its update adds, breaking ties by</span>
-<span class="sd">    Markowitz count, then row index, then column index.</span>
+<span class="sd">    Within the best remaining pivot tier, pick each pivot by the fewest</span>
+<span class="sd">    new structural nonzeros its update adds, breaking ties by Markowitz</span>
+<span class="sd">    count, then row index, then column index.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -559,7 +569,7 @@
 <span class="sd">    strong</span>
 <span class="sd">        Matrix entries preferred as pivots ahead of all other entries.</span>
 <span class="sd">    block_size</span>
-<span class="sd">        Width of the diagonal blocks whose entries cubie prefers over</span>
+<span class="sd">        Width of the diagonal blocks whose entries are preferred over</span>
 <span class="sd">        entries coupling two blocks, or ``None`` for a single block.</span>
 
 <span class="sd">    Returns</span>
@@ -680,9 +690,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OrderingResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Order pivots by column index.</span>
 
-<span class="sd">    Within the best remaining pivot tier, cubie picks each pivot from</span>
-<span class="sd">    the lowest-index active column and takes its lowest-index active</span>
-<span class="sd">    row.</span>
+<span class="sd">    Within the best remaining pivot tier, pick each pivot from the</span>
+<span class="sd">    lowest-index active column and take its lowest-index active row.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -693,7 +702,7 @@
 <span class="sd">    strong</span>
 <span class="sd">        Matrix entries preferred as pivots ahead of all other entries.</span>
 <span class="sd">    block_size</span>
-<span class="sd">        Width of the diagonal blocks whose entries cubie prefers over</span>
+<span class="sd">        Width of the diagonal blocks whose entries are preferred over</span>
 <span class="sd">        entries coupling two blocks, or ``None`` for a single block.</span>
 
 <span class="sd">    Returns</span>
@@ -718,12 +727,12 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">_AssemblyTree</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Record the elements of one minimum-degree elimination.</span>
 
-<span class="sd">    Cubie stores the elements in elimination order in ``sequence``. For</span>
-<span class="sd">    each element, cubie stores in ``fronts`` the pivoted variables (its</span>
-<span class="sd">    own supervariable first, followed by variables eliminated together</span>
-<span class="sd">    with it), in ``front_size`` that pivot count plus the element's</span>
-<span class="sd">    external degree, and in ``parent`` the absorbing element of each</span>
-<span class="sd">    absorbed element.</span>
+<span class="sd">    Store the elements in elimination order in ``sequence``. For each</span>
+<span class="sd">    element, store the pivoted variables (its own supervariable first,</span>
+<span class="sd">    followed by variables eliminated together with it) in ``fronts``,</span>
+<span class="sd">    that pivot count plus the element's external degree in</span>
+<span class="sd">    ``front_size``, and the absorbing element of each absorbed element</span>
+<span class="sd">    in ``parent``.</span>
 <span class="sd">    """</span>
 
     <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"sequence"</span><span class="p">,</span> <span class="s2">"fronts"</span><span class="p">,</span> <span class="s2">"parent"</span><span class="p">,</span> <span class="s2">"front_size"</span><span class="p">)</span>
@@ -737,8 +746,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">elimination_order</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the variables in elimination order.</span>
 
-<span class="sd">        Cubie lists each element's supervariable by index, followed by</span>
-<span class="sd">        each variable group eliminated with it by index.</span>
+<span class="sd">        List each element's supervariable by index, followed by each</span>
+<span class="sd">        variable group eliminated with it by index.</span>
 <span class="sd">        """</span>
         <span class="n">order</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">sequence</span><span class="p">:</span>
@@ -748,9 +757,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">postorder</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the variables in a postorder of the assembly tree.</span>
 
-<span class="sd">        Cubie visits child elements before their parent (ordered by</span>
-<span class="sd">        index with the largest front last) and lists each element's</span>
-<span class="sd">        variables by index with the element's own variable last.</span>
+<span class="sd">        Visit child elements before their parent (ordered by index with</span>
+<span class="sd">        the largest front last) and list each element's variables by</span>
+<span class="sd">        index with the element's own variable last.</span>
 <span class="sd">        """</span>
         <span class="n">children</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="n">e</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">sequence</span><span class="p">}</span>
         <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="p">):</span>
@@ -788,11 +797,11 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_AssemblyTree</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Eliminate a symmetric pattern by approximate minimum degree.</span>
 
-<span class="sd">    Cubie eliminates the variable of least approximate external degree</span>
-<span class="sd">    on the quotient graph, absorbs every element covered by the newest</span>
-<span class="sd">    element, eliminates with each pivot any variables adjacent only to</span>
-<span class="sd">    its element, and merges variables with identical adjacency into one</span>
-<span class="sd">    supervariable. Cubie modifies ``adjacency`` in place.</span>
+<span class="sd">    Eliminate the variable of least approximate external degree on the</span>
+<span class="sd">    quotient graph, absorb every element covered by the newest element,</span>
+<span class="sd">    eliminate with each pivot any variables adjacent only to its</span>
+<span class="sd">    element, and merge variables with identical adjacency into one</span>
+<span class="sd">    supervariable. Modify ``adjacency`` in place.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -800,13 +809,13 @@
 <span class="sd">        Off-diagonal neighbours of every variable in a symmetric</span>
 <span class="sd">        sparsity pattern.</span>
 <span class="sd">    recent_ties</span>
-<span class="sd">        When ``True``, cubie breaks degree ties towards the variable</span>
-<span class="sd">        whose degree changed most recently (and towards the highest</span>
-<span class="sd">        index among variables first given a degree together). When</span>
-<span class="sd">        ``False``, cubie breaks ties towards the lowest index.</span>
+<span class="sd">        When ``True``, break degree ties towards the variable whose</span>
+<span class="sd">        degree changed most recently (and towards the highest index</span>
+<span class="sd">        among variables first given a degree together). When ``False``,</span>
+<span class="sd">        break ties towards the lowest index.</span>
 <span class="sd">    highest_principal</span>
-<span class="sd">        When ``True``, cubie names each new supervariable after its</span>
-<span class="sd">        highest-index member. When ``False``, cubie names it after its</span>
+<span class="sd">        When ``True``, name each new supervariable after its</span>
+<span class="sd">        highest-index member. When ``False``, name it after its</span>
 <span class="sd">        lowest-index member.</span>
 
 <span class="sd">    Returns</span>
@@ -948,14 +957,14 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OrderingResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Order pivots by approximate minimum degree.</span>
 
-<span class="sd">    Cubie matches every column to a structurally nonzero row and orders</span>
-<span class="sd">    the columns by approximate minimum degree on the symmetrised</span>
-<span class="sd">    pattern of the matched matrix. Cubie runs each combination of</span>
-<span class="sd">    tie-break and supervariable naming, reads each run in elimination</span>
-<span class="sd">    order and in assembly-tree postorder, and keeps the ordering with</span>
-<span class="sd">    the fewest factor nonzeros (breaking ties by fewest flops). Within</span>
-<span class="sd">    each pivot tier, cubie chooses the earliest-ordered active column</span>
-<span class="sd">    and its earliest-matched active row.</span>
+<span class="sd">    Match every column to a structurally nonzero row and order the</span>
+<span class="sd">    columns by approximate minimum degree on the symmetrised pattern of</span>
+<span class="sd">    the matched matrix. Run each combination of tie-break and</span>
+<span class="sd">    supervariable naming, read each run in elimination order and in</span>
+<span class="sd">    assembly-tree postorder, and keep the ordering with the fewest</span>
+<span class="sd">    factor nonzeros (breaking ties by fewest flops). Within each pivot</span>
+<span class="sd">    tier, choose the earliest-ordered active column and its</span>
+<span class="sd">    earliest-matched active row.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -966,7 +975,7 @@
 <span class="sd">    strong</span>
 <span class="sd">        Matrix entries preferred as pivots ahead of all other entries.</span>
 <span class="sd">    block_size</span>
-<span class="sd">        Width of the diagonal blocks whose entries cubie prefers over</span>
+<span class="sd">        Width of the diagonal blocks whose entries are preferred over</span>
 <span class="sd">        entries coupling two blocks, or ``None`` for a single block.</span>
 
 <span class="sd">    Returns</span>
@@ -1027,8 +1036,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OrderingResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the ordering whose factor has the fewest nonzeros.</span>
 
-<span class="sd">    Cubie runs :func:`markowitz_ordering`, :func:`min_fill_ordering`,</span>
-<span class="sd">    :func:`natural_ordering`, and :func:`amd_ordering`, and keeps the</span>
+<span class="sd">    Run :func:`markowitz_ordering`, :func:`min_fill_ordering`,</span>
+<span class="sd">    :func:`natural_ordering`, and :func:`amd_ordering`, and keep the</span>
 <span class="sd">    result with the fewest ``L + U`` nonzeros, breaking ties by fewest</span>
 <span class="sd">    flops and then by position in that list.</span>
 
@@ -1041,7 +1050,7 @@
 <span class="sd">    strong</span>
 <span class="sd">        Matrix entries preferred as pivots ahead of all other entries.</span>
 <span class="sd">    block_size</span>
-<span class="sd">        Width of the diagonal blocks whose entries cubie prefers over</span>
+<span class="sd">        Width of the diagonal blocks whose entries are preferred over</span>
 <span class="sd">        entries coupling two blocks, or ``None`` for a single block.</span>
 
 <span class="sd">    Returns</span>

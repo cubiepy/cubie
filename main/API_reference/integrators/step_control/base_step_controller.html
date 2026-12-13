@@ -132,6 +132,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../gui/states_editor.html">StatesEditor</a></li>
@@ -304,13 +315,12 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.integrators.step_control.base_step_controller.</span></span><span class="sig-name descname"><span class="pre">BaseStepController</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float16</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float32</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_states</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/integrators/step_control/base_step_controller.html#BaseStepController"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.integrators.step_control.base_step_controller.BaseStepController" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code></p>
 <p>Abstract base class for step-size controller factories.</p>
-<p>When you write a custom step controller, subclass
-<a class="reference internal" href="#cubie.integrators.step_control.base_step_controller.BaseStepController" title="cubie.integrators.step_control.base_step_controller.BaseStepController"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseStepController</span></code></a> (or
+<p>Subclass <a class="reference internal" href="#cubie.integrators.step_control.base_step_controller.BaseStepController" title="cubie.integrators.step_control.base_step_controller.BaseStepController"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseStepController</span></code></a> (or
 <a class="reference internal" href="base_adaptive_step_controller.html#cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController" title="cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseAdaptiveStepController</span></code></a>
 for an adaptive controller), set <code class="docutils literal notranslate"><span class="pre">_config_class</span></code>, and implement
 <a class="reference internal" href="#cubie.integrators.step_control.base_step_controller.BaseStepController.compile_controller" title="cubie.integrators.step_control.base_step_controller.BaseStepController.compile_controller"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compile_controller()</span></code></a>.</p>
-<p>Cubie reads <code class="docutils literal notranslate"><span class="pre">settings_keys</span></code> (the frozenset of names in
-<a class="reference internal" href="#cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS" title="cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_STEP_CONTROLLER_PARAMETERS</span></code></a>) to filter keyword arguments
+<p><code class="docutils literal notranslate"><span class="pre">settings_keys</span></code> (the frozenset of names in
+<a class="reference internal" href="#cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS" title="cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_STEP_CONTROLLER_PARAMETERS</span></code></a>) lists the keyword arguments
 recognised across all step-controller types.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.step_control.base_step_controller.BaseStepController.__init__">
@@ -321,9 +331,8 @@ recognised across all step-controller types.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>precision</strong> – Floating-point dtype used for controller calculations.</p></li>
 <li><p><strong>dt</strong> – Fixed step size, or initial step size for an adaptive
-controller. When you leave <code class="docutils literal notranslate"><span class="pre">dt</span></code> as <code class="docutils literal notranslate"><span class="pre">None</span></code> on an
-adaptive controller, cubie estimates a starting step for
-each run.</p></li>
+controller. When <code class="docutils literal notranslate"><span class="pre">None</span></code> on an adaptive controller, a
+starting step is estimated for each run.</p></li>
 <li><p><strong>n_states</strong> – Number of state variables controlled per step.</p></li>
 <li><p><strong>**kwargs</strong> – Additional keyword arguments forwarded to the controller’s
 configuration class.</p></li>
@@ -375,9 +384,9 @@ controller types.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Cubie translates <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code> into gains before
-updating compile settings. Cubie treats any remaining key in
-<a class="reference internal" href="#cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS" title="cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_STEP_CONTROLLER_PARAMETERS</span></code></a> as recognised and issues
+<p>Translate <code class="docutils literal notranslate"><span class="pre">filter_coefficients</span></code> into gains before updating
+compile settings. Treat any remaining key in
+<a class="reference internal" href="#cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS" title="cubie.integrators.step_control.base_step_controller.ALL_STEP_CONTROLLER_PARAMETERS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ALL_STEP_CONTROLLER_PARAMETERS</span></code></a> as recognised and issue
 a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code> unless <code class="docutils literal notranslate"><span class="pre">silent</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
 </dd></dl>
 
@@ -574,13 +583,11 @@ adaptive control.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">min_step_shrink</span></code></p></td>
 <td><p><a class="reference internal" href="adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdaptiveStepControlConfig</span></code></a></p></td>
-<td><p>Smallest factor by which cubie may shrink the step on one
-adjustment.</p></td>
+<td><p>Smallest factor by which the step may shrink on one adjustment.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_step_growth</span></code></p></td>
 <td><p><a class="reference internal" href="adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdaptiveStepControlConfig</span></code></a></p></td>
-<td><p>Largest factor by which cubie may grow the step on one
-adjustment.</p></td>
+<td><p>Largest factor by which the step may grow on one adjustment.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">safety</span></code></p></td>
 <td><p><a class="reference internal" href="adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdaptiveStepControlConfig</span></code></a></p></td>
@@ -605,11 +612,11 @@ converted to gains with <a class="reference internal" href="filter_and_gain_help
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">deadband_min</span></code></p></td>
 <td><p><a class="reference internal" href="adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdaptiveStepControlConfig</span></code></a></p></td>
-<td><p>Lower bound of the step-size ratio band cubie ignores.</p></td>
+<td><p>Lower bound of the ignored step-size ratio deadband.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deadband_max</span></code></p></td>
 <td><p><a class="reference internal" href="adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdaptiveStepControlConfig</span></code></a></p></td>
-<td><p>Upper bound of the step-size ratio band cubie ignores.</p></td>
+<td><p>Upper bound of the ignored step-size ratio deadband.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">newton_target_iters</span></code></p></td>
 <td><p><a class="reference internal" href="gustafsson_step_control_config.html#cubie.integrators.step_control.gustafsson_controller.GustafssonStepControlConfig" title="cubie.integrators.step_control.gustafsson_controller.GustafssonStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">GustafssonStepControlConfig</span></code></a></p></td>
@@ -622,8 +629,8 @@ converted to gains with <a class="reference internal" href="filter_and_gain_help
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mass_flags</span></code></p></td>
 <td><p><a class="reference internal" href="base_step_controller_config.html#cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig" title="cubie.integrators.step_control.base_step_controller.BaseStepControllerConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseStepControllerConfig</span></code></a></p></td>
-<td><p>Per-state mass-matrix flags. Cubie excludes algebraic
-(<code class="docutils literal notranslate"><span class="pre">False</span></code>) states from the adaptive error norm.</p></td>
+<td><p>Per-state mass-matrix flags. Algebraic (<code class="docutils literal notranslate"><span class="pre">False</span></code>) states are
+excluded from the adaptive error norm.</p></td>
 </tr>
 </tbody>
 </table>

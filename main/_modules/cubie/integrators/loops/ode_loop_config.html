@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -318,7 +329,7 @@
 <span class="sd">:class:`~cubie.CUDAFactory.CUDAFactoryConfig`</span>
 <span class="sd">    Base configuration class providing precision and hashing.</span>
 <span class="sd">:class:`~cubie.outputhandling.output_config.OutputCompileFlags`</span>
-<span class="sd">    Compile flags selecting which outputs cubie records.</span>
+<span class="sd">    Compile flags selecting which outputs are recorded.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span>
@@ -341,10 +352,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ODELoopConfig</span><span class="p">(</span><span class="n">CUDAFactoryConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Compile-critical settings for a CUDA integration loop.</span>
 
-<span class="sd">    Cubie stores the system dimensions, per-buffer memory locations,</span>
-<span class="sd">    output flags, save and summary intervals, and compiled device</span>
-<span class="sd">    callbacks here for</span>
-<span class="sd">    :class:`~cubie.integrators.loops.ode_loop.IVPLoop` to build a</span>
+<span class="sd">    Store the system dimensions, per-buffer memory locations, output</span>
+<span class="sd">    flags, save and summary intervals, and compiled device callbacks</span>
+<span class="sd">    for :class:`~cubie.integrators.loops.ode_loop.IVPLoop` to build a</span>
 <span class="sd">    trajectory loop.</span>
 
 <span class="sd">    Parameters</span>
@@ -368,25 +378,24 @@
 <span class="sd">        Number of elements in the per-thread observable summary buffer.</span>
 <span class="sd">    compile_flags</span>
 <span class="sd">        Output flags selecting which time-domain and summary arrays</span>
-<span class="sd">        cubie writes.</span>
+<span class="sd">        are written.</span>
 <span class="sd">    save_every</span>
 <span class="sd">        Simulation-time interval between regular snapshot saves, or</span>
 <span class="sd">        ``None`` when regular saving is disabled.</span>
 <span class="sd">    summarise_every</span>
 <span class="sd">        Length of each regular summary window in simulation time units,</span>
-<span class="sd">        or ``None`` when cubie writes one summary at the end of the run.</span>
+<span class="sd">        or ``None`` when one summary is written at the end of the run.</span>
 <span class="sd">    sample_summaries_every</span>
 <span class="sd">        Simulation-time interval between summary samples.</span>
 <span class="sd">    save_last</span>
-<span class="sd">        When ``True``, cubie saves the final state at the end of the</span>
-<span class="sd">        run regardless of ``save_every`` alignment.</span>
+<span class="sd">        When ``True``, save the final state at the end of the run</span>
+<span class="sd">        regardless of ``save_every`` alignment.</span>
 <span class="sd">    save_regularly</span>
-<span class="sd">        When ``True``, cubie saves snapshots at ``save_every``</span>
-<span class="sd">        intervals.</span>
+<span class="sd">        When ``True``, save snapshots at ``save_every`` intervals.</span>
 <span class="sd">    summarise_last</span>
-<span class="sd">        When ``True``, cubie writes one summary at the end of the run.</span>
+<span class="sd">        When ``True``, write one summary at the end of the run.</span>
 <span class="sd">    summarise_regularly</span>
-<span class="sd">        When ``True``, cubie writes a summary at the end of each</span>
+<span class="sd">        When ``True``, write a summary at the end of each</span>
 <span class="sd">        ``summarise_every`` window.</span>
 <span class="sd">    save_state_fn</span>
 <span class="sd">        Device function that writes state, observable, and counter</span>
@@ -417,8 +426,8 @@
 <span class="sd">        Initial step size before controller updates, or ``None`` when</span>
 <span class="sd">        ``starting_step_fn`` estimates it.</span>
 <span class="sd">    is_adaptive</span>
-<span class="sd">        Whether cubie runs the loop with an adaptive step controller</span>
-<span class="sd">        instead of stepping at a fixed size.</span>
+<span class="sd">        Whether the loop runs with an adaptive step controller instead</span>
+<span class="sd">        of stepping at a fixed size.</span>
 <span class="sd">    state_location, proposed_state_location, parameters_location, \</span>
 <span class="sd">    drivers_location, proposed_drivers_location, observables_location, \</span>
 <span class="sd">    proposed_observables_location, error_location, counters_location, \</span>
@@ -544,9 +553,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">samples_per_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Return the number of samples in each regular summary window.</span>
 
-<span class="sd">        When ``summarise_regularly`` is ``True``, cubie divides</span>
-<span class="sd">        ``summarise_every`` by ``sample_summaries_every``, adjusts tiny</span>
-<span class="sd">        floating-point rounding differences with a warning, and raises</span>
+<span class="sd">        When ``summarise_regularly`` is ``True``, divide</span>
+<span class="sd">        ``summarise_every`` by ``sample_summaries_every``, adjust tiny</span>
+<span class="sd">        floating-point rounding differences with a warning, and raise</span>
 <span class="sd">        ``ValueError`` if ``summarise_every`` is not an integer multiple</span>
 <span class="sd">        of ``sample_summaries_every``.</span>
 

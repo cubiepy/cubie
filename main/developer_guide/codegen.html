@@ -133,6 +133,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -217,11 +218,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -259,8 +262,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -301,7 +312,7 @@
 <p>Cubie turns symbolic ODE and DAE definitions into compiled CUDA device
 functions. When you pass equation strings or SymPy expressions, cubie
 uses SymPy only at the parse boundary and converts every expression into
-its own interned expression IR (in <code class="docutils literal notranslate"><span class="pre">cubie.odesystems.symbolic.engine</span></code>).
+its own interned expression IR (in <a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html#module-cubie.odesystems.symbolic.engine" title="cubie.odesystems.symbolic.engine"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.odesystems.symbolic.engine</span></code></a>).
 From there, cubie runs classification, structural simplification,
 differentiation, common-subexpression elimination, hashing and CUDA
 printing on the IR.</p>
@@ -365,21 +376,31 @@ operators.</p>
 </section>
 <section id="expression-engine-and-printer">
 <h2>Expression engine and printer<a class="headerlink" href="#expression-engine-and-printer" title="Link to this heading"></a></h2>
-<p>In <code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/engine/</span></code>, cubie stores expressions
-as interned DAG nodes (structurally identical expressions share one
-object), so cubie can run substitution, differentiation and
-common-subexpression elimination in single passes. When cubie prints IR
-nodes as Numba-CUDA source, it:</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/engine/</span></code> (see
+<a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html"><span class="doc">Expression engine</span></a>), cubie represents
+every symbolic expression as an interned DAG node, storing identical
+subexpressions as one object so it can run substitution,
+differentiation, common-subexpression elimination, dependency ordering
+and dead-assignment pruning in single passes over the graph.</p>
+<p>When cubie renders IR assignments as Numba-CUDA source with
+<a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.print_cuda_multiple" title="cubie.odesystems.symbolic.engine.print_cuda_multiple"><code class="xref py py-func docutils literal notranslate"><span class="pre">print_cuda_multiple()</span></code></a>, it:</p>
 <ul class="simple">
-<li><p>Maps function calls to their <code class="docutils literal notranslate"><span class="pre">math.*</span></code> or builtin equivalents.</p></li>
-<li><p>Wraps numeric literals in <code class="docutils literal notranslate"><span class="pre">precision(...)</span></code> casts.</p></li>
-<li><p>Rewrites small integer powers to multiplication chains and half powers
-to <code class="docutils literal notranslate"><span class="pre">math.sqrt</span></code>.</p></li>
-<li><p>Emits <code class="docutils literal notranslate"><span class="pre">Piecewise</span></code> selections as nested ternaries.</p></li>
+<li><p>Maps function calls to their <code class="docutils literal notranslate"><span class="pre">math.*</span></code> or builtin equivalents (with
+<code class="docutils literal notranslate"><span class="pre">sign</span></code> lowered to <code class="docutils literal notranslate"><span class="pre">cuda.selp</span></code> and <code class="docutils literal notranslate"><span class="pre">math.copysign</span></code>, and <code class="docutils literal notranslate"><span class="pre">Mod</span></code>
+to <code class="docutils literal notranslate"><span class="pre">%</span></code>).</p></li>
+<li><p>Wraps numeric literals—and user-function calls unless listed in
+<code class="docutils literal notranslate"><span class="pre">nonfloat_functions</span></code>—in <code class="docutils literal notranslate"><span class="pre">precision(...)</span></code> casts.</p></li>
+<li><p>Rewrites small integer powers to multiplication chains, negative
+integer powers to parenthesised reciprocals, and half powers to
+<code class="docutils literal notranslate"><span class="pre">math.sqrt</span></code>.</p></li>
+<li><p>Emits <code class="docutils literal notranslate"><span class="pre">Piecewise</span></code> selections as branchless <code class="docutils literal notranslate"><span class="pre">cuda.selp</span></code> calls with
+bitwise <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> and <code class="docutils literal notranslate"><span class="pre">|</span></code> predicates.</p></li>
 </ul>
-<p>Cubie extracts shared subexpressions on the IR first and then calls
-<code class="docutils literal notranslate"><span class="pre">print_cuda_multiple</span></code> to render the ordered assignments as source
-lines.</p>
+<p>Before printing, cubie extracts shared subexpressions and orders the
+assignments with
+<a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.cse_and_stack" title="cubie.odesystems.symbolic.engine.cse_and_stack"><code class="xref py py-func docutils literal notranslate"><span class="pre">cse_and_stack()</span></code></a>, then prunes
+assignments unused by the requested outputs with
+<a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.prune_unused" title="cubie.odesystems.symbolic.engine.prune_unused"><code class="xref py py-func docutils literal notranslate"><span class="pre">prune_unused()</span></code></a>.</p>
 </section>
 <section id="solver-helpers">
 <h2>Solver Helpers<a class="headerlink" href="#solver-helpers" title="Link to this heading"></a></h2>

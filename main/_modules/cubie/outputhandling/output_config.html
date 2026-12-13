@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -306,10 +317,13 @@
 <span class="sd">:class:`OutputConfig`</span>
 <span class="sd">    Validated configuration for solver outputs and summaries.</span>
 
-<span class="sd">    &gt;&gt;&gt; from numpy import float32, array, int_</span>
+<span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
 <span class="sd">    &gt;&gt;&gt; config = OutputConfig(</span>
-<span class="sd">    ...     n_states=3, n_observables=2,</span>
-<span class="sd">    ...     output_types=["state"], precision=float32,</span>
+<span class="sd">    ...     n_states=3,</span>
+<span class="sd">    ...     n_observables=2,</span>
+<span class="sd">    ...     saved_state_indices=[0, 1, 2],</span>
+<span class="sd">    ...     output_types=["state"],</span>
+<span class="sd">    ...     precision=float32,</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; config.save_state</span>
 <span class="sd">    True</span>
@@ -317,14 +331,14 @@
 <span class="sd">Module-Level Functions</span>
 <span class="sd">----------------------</span>
 <span class="sd">:func:`_indices_validator`</span>
-<span class="sd">    Validate index arrays for bounds and duplication (internal).</span>
+<span class="sd">    Validate index arrays for bounds and uniqueness (internal).</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.outputhandling.output_functions.OutputFunctions`</span>
-<span class="sd">    Factory that compiles CUDA callables from this configuration.</span>
+<span class="sd">    Factory that compiles CUDA callbacks from this configuration.</span>
 <span class="sd">:class:`~cubie.CUDAFactory.CUDAFactoryConfig`</span>
-<span class="sd">    Parent class providing precision and hashing.</span>
+<span class="sd">    Parent configuration class for precision and config hashing.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
@@ -360,21 +374,22 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_indices_validator</span><span class="p">(</span>
     <span class="n">array</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np_int32</span><span class="p">]],</span> <span class="n">max_index</span><span class="p">:</span> <span class="nb">int</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Validate index arrays and enforce bounds.</span>
+<span class="w">    </span><span class="sd">"""Validate an index array for dtype, bounds, and uniqueness.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    array</span>
-<span class="sd">        Array of indices to validate.</span>
+<span class="sd">        Array of indices to validate, or ``None``.</span>
 <span class="sd">    max_index</span>
-<span class="sd">        Maximum allowed index value (exclusive).</span>
+<span class="sd">        Exclusive upper bound for valid indices.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    TypeError</span>
-<span class="sd">        Raised when *array* is not an integer numpy array.</span>
+<span class="sd">        If ``array`` is not an ``int32`` NumPy array.</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        Raised when indices are out of bounds or duplicated.</span>
+<span class="sd">        If any index is negative, at least ``max_index``, or</span>
+<span class="sd">        duplicated.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">array</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="n">ndarray</span><span class="p">)</span> <span class="ow">or</span> <span class="n">array</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="n">np_int32</span><span class="p">:</span>
@@ -425,9 +440,10 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    tuple[dict[str, bool], tuple[str, ...]]</span>
-<span class="sd">        Flags for the four direct output paths, and the summary metric</span>
-<span class="sd">        identifiers in declaration order. Unknown entries trigger</span>
-<span class="sd">        warnings but do not raise.</span>
+<span class="sd">        Flags for ``"state"``, ``"observables"``, ``"time"``, and</span>
+<span class="sd">        ``"iteration_counters"``, paired with the summary metric</span>
+<span class="sd">        identifiers in declaration order. Unrecognised names emit a</span>
+<span class="sd">        warning and are ignored.</span>
 <span class="sd">    """</span>
     <span class="n">direct_types</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">"observables"</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">,</span> <span class="s2">"iteration_counters"</span><span class="p">)</span>
     <span class="n">flags</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">output_types</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">direct_types</span><span class="p">}</span>
@@ -455,18 +471,20 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    save_state</span>
-<span class="sd">        Whether to save state variables. Defaults to ``False``.</span>
+<span class="sd">        Whether state saving is enabled. The default is ``False``.</span>
 <span class="sd">    save_observables</span>
-<span class="sd">        Whether to save observable variables. Defaults to ``False``.</span>
+<span class="sd">        Whether observable saving is enabled. The default is ``False``.</span>
 <span class="sd">    summarise</span>
-<span class="sd">        Whether to compute any summary statistics. Defaults to ``False``.</span>
-<span class="sd">    summarise_observables</span>
-<span class="sd">        Whether to compute summaries for observables. Defaults to ``False``.</span>
-<span class="sd">    summarise_state</span>
-<span class="sd">        Whether to compute summaries for state variables. Defaults to</span>
+<span class="sd">        Whether any summary metric is enabled. The default is</span>
 <span class="sd">        ``False``.</span>
+<span class="sd">    summarise_observables</span>
+<span class="sd">        Whether observable summaries are enabled. The default is</span>
+<span class="sd">        ``False``.</span>
+<span class="sd">    summarise_state</span>
+<span class="sd">        Whether state summaries are enabled. The default is ``False``.</span>
 <span class="sd">    save_counters</span>
-<span class="sd">        Whether to save iteration counters. Defaults to ``False``.</span>
+<span class="sd">        Whether iteration counter saving is enabled. The default is</span>
+<span class="sd">        ``False``.</span>
 <span class="sd">    """</span>
 
     <span class="n">save_state</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -501,36 +519,40 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    n_states</span>
-<span class="sd">        Maximum number of state variables.</span>
-<span class="sd">    n_observables</span>
-<span class="sd">        Maximum number of observable variables.</span>
-<span class="sd">    saved_state_indices</span>
-<span class="sd">        Indices of state variables to save. Defaults to an empty collection</span>
-<span class="sd">        that resolves to all states.</span>
-<span class="sd">    saved_observable_indices</span>
-<span class="sd">        Indices of observable variables to save. Defaults to an empty</span>
-<span class="sd">        collection that resolves to all observables.</span>
-<span class="sd">    summarised_state_indices</span>
-<span class="sd">        Indices of state variables to summarise. Defaults to</span>
-<span class="sd">        *saved_state_indices*.</span>
-<span class="sd">    summarised_observable_indices</span>
-<span class="sd">        Indices of observable variables to summarise. Defaults to</span>
-<span class="sd">        *saved_observable_indices*.</span>
-<span class="sd">    output_types</span>
-<span class="sd">        Requested output type names, including summary metric identifiers.</span>
-<span class="sd">    sample_summaries_every</span>
-<span class="sd">        Time interval between summary metric samples. Used by derivative</span>
-<span class="sd">        metrics to scale finite differences. Defaults to 0.01 seconds.</span>
 <span class="sd">    precision</span>
-<span class="sd">        Numerical precision for output calculations. Defaults to np.float32.</span>
+<span class="sd">        Floating-point precision for output calculations.</span>
+<span class="sd">    n_states</span>
+<span class="sd">        Total number of state variables in the system.</span>
+<span class="sd">    n_observables</span>
+<span class="sd">        Total number of observable variables in the system.</span>
+<span class="sd">    saved_state_indices</span>
+<span class="sd">        Indices of state variables to save in time-domain output.</span>
+<span class="sd">        Defaults to an empty ``int32`` array when omitted or ``None``.</span>
+<span class="sd">    saved_observable_indices</span>
+<span class="sd">        Indices of observable variables to save in time-domain output.</span>
+<span class="sd">        Defaults to an empty ``int32`` array when omitted or ``None``.</span>
+<span class="sd">    summarised_state_indices</span>
+<span class="sd">        Indices of state variables to summarise. Defaults to an empty</span>
+<span class="sd">        ``int32`` array when omitted or ``None``.</span>
+<span class="sd">    summarised_observable_indices</span>
+<span class="sd">        Indices of observable variables to summarise. Defaults to an</span>
+<span class="sd">        empty ``int32`` array when omitted or ``None``.</span>
+<span class="sd">    output_types</span>
+<span class="sd">        Requested output type names, including ``"state"``,</span>
+<span class="sd">        ``"observables"``, ``"time"``, ``"iteration_counters"``, and</span>
+<span class="sd">        summary metric identifiers. Defaults to an empty tuple when</span>
+<span class="sd">        omitted or ``None``.</span>
+<span class="sd">    sample_summaries_every</span>
+<span class="sd">        Time interval between summary metric samples in simulation time</span>
+<span class="sd">        units, used to scale finite-difference derivative metrics. The</span>
+<span class="sd">        default is ``None``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Private attributes store numpy arrays so that properties can manage</span>
-<span class="sd">    circular dependencies between index validation and flag updates. The</span>
-<span class="sd">    post-initialisation hook applies default indices, validates bounds, and</span>
-<span class="sd">    ensures at least one output path is active.</span>
+<span class="sd">    During ``__attrs_post_init__``, output flags and the summary metric</span>
+<span class="sd">    tuple are derived from ``output_types``, every index array is</span>
+<span class="sd">    validated against ``n_states`` and ``n_observables``, and</span>
+<span class="sd">    ``ValueError`` is raised if no output path is enabled.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># System dimensions, used to validate indices</span>
@@ -594,12 +616,11 @@
     <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Derive output flags and validate the snapshot.</span>
+<span class="w">        </span><span class="sd">"""Derive output flags and validate the frozen snapshot.</span>
 
-<span class="sd">        Every snapshot — construction or update-derived replacement —</span>
-<span class="sd">        recomputes the derived flags from ``output_types``, validates</span>
-<span class="sd">        index bounds, and confirms at least one output path is active,</span>
-<span class="sd">        so derived state can never go stale.</span>
+<span class="sd">        Recompute the derived flags from ``output_types``, validate</span>
+<span class="sd">        index bounds, and confirm that at least one output path is</span>
+<span class="sd">        enabled on every constructed or updated snapshot.</span>
 <span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__attrs_post_init__</span><span class="p">()</span>
         <span class="n">flags</span><span class="p">,</span> <span class="n">summary_types</span> <span class="o">=</span> <span class="n">_parse_output_types</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_output_types</span><span class="p">)</span>
@@ -620,13 +641,7 @@
 <div class="viewcode-block" id="OutputConfig._validate_index_arrays">
 <a class="viewcode-back" href="../../../API_reference/outputhandling/output_config.html#cubie.outputhandling.OutputConfig._validate_index_arrays">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_validate_index_arrays</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Validate all index arrays for bounds and duplication.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Called post-initialisation so that ``None`` values can be replaced by</span>
-<span class="sd">        defaults before validation.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Validate every index array for bounds and uniqueness."""</span>
         <span class="n">index_arrays</span> <span class="o">=</span> <span class="p">[</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_saved_state_indices</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_saved_observable_indices</span><span class="p">,</span>
@@ -646,12 +661,12 @@
 <div class="viewcode-block" id="OutputConfig._check_for_no_outputs">
 <a class="viewcode-back" href="../../../API_reference/outputhandling/output_config.html#cubie.outputhandling.OutputConfig._check_for_no_outputs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_for_no_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Ensure that at least one output type is requested.</span>
+<span class="w">        </span><span class="sd">"""Verify that at least one output type is enabled.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            Raised when no output types are enabled.</span>
+<span class="sd">            If no output path is enabled.</span>
 <span class="sd">        """</span>
         <span class="n">any_output</span> <span class="o">=</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_save_state</span>
@@ -672,9 +687,21 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">trimmed_index_updates</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">n_states</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">n_observables</span><span class="p">:</span> <span class="nb">int</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return stored index arrays trimmed to new maxima.</span>
+<span class="w">        </span><span class="sd">"""Return stored index arrays trimmed to new system dimensions.</span>
 
-<span class="sd">        Selections that already fit are not returned.</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        n_states</span>
+<span class="sd">            New total number of state variables.</span>
+<span class="sd">        n_observables</span>
+<span class="sd">            New total number of observable variables.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict</span>
+<span class="sd">            Mapping of index field names to trimmed ``int32`` arrays.</span>
+<span class="sd">            Fields whose indices already fit within the new bounds are</span>
+<span class="sd">            omitted.</span>
 <span class="sd">        """</span>
         <span class="n">stored</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"saved_state_indices"</span><span class="p">:</span> <span class="p">(</span>
@@ -701,34 +728,34 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_states</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Maximum number of states."""</span>
+<span class="w">        </span><span class="sd">"""Total number of state variables in the system."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_states</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Maximum number of observables."""</span>
+<span class="w">        </span><span class="sd">"""Total number of observable variables in the system."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_n_observables</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether state saving is enabled with valid indices."""</span>
+<span class="w">        </span><span class="sd">"""Whether states are saved with non-empty indices."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_state</span> <span class="ow">and</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_saved_state_indices</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether observable saving is enabled with valid indices."""</span>
+<span class="w">        </span><span class="sd">"""Whether observables are saved with non-empty indices."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_observables</span> <span class="ow">and</span> <span class="p">(</span>
             <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_saved_observable_indices</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
         <span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_time</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether solver time samples should be saved."""</span>
+<span class="w">        </span><span class="sd">"""Whether timestamp saving is enabled alongside states."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_time</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_counters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether iteration counters should be saved."""</span>
+<span class="w">        </span><span class="sd">"""Whether iteration counters are saved at each save point."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_counters</span>
 
     <span class="nd">@property</span>
@@ -738,23 +765,22 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether state variables contribute to summaries."""</span>
+<span class="w">        </span><span class="sd">"""Whether at least one state variable is summarised."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_summaries</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_summarised_states</span> <span class="o">&gt;</span> <span class="mi">0</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether observable variables contribute to summaries."""</span>
+<span class="w">        </span><span class="sd">"""Whether at least one observable variable is summarised."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_summaries</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_summarised_observables</span> <span class="o">&gt;</span> <span class="mi">0</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">compile_flags</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OutputCompileFlags</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get compile flags for this configuration.</span>
+<span class="w">        </span><span class="sd">"""Compile-time output flags for this configuration.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        OutputCompileFlags</span>
-<span class="sd">            Flags indicating which output features should be compiled.</span>
+<span class="sd">            Boolean flags for the enabled output paths.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">OutputCompileFlags</span><span class="p">(</span>
             <span class="n">save_state</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">save_state</span><span class="p">,</span>
@@ -774,52 +800,46 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">saved_observable_indices</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np_int32</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Observable indices to save, or an empty array when disabled."""</span>
+<span class="w">        </span><span class="sd">"""Observable indices to save, or empty when disabled."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_observables</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">np_asarray</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np_int32</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_saved_observable_indices</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_state_indices</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np_int32</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""State indices for summaries, or an empty array when disabled."""</span>
+<span class="w">        </span><span class="sd">"""State indices to summarise, or empty when disabled."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_summaries</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">np_asarray</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np_int32</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_summarised_state_indices</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_observable_indices</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np_int32</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Observable indices for summaries, or an empty array when disabled.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Observable indices to summarise, or empty when disabled."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_summaries</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">np_asarray</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np_int32</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_summarised_observable_indices</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_saved_states</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get number of states that will be saved.</span>
+<span class="w">        </span><span class="sd">"""Number of state variables saved in time-domain output.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Number of state variables to save in time-domain output.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Returns the length of saved_state_indices when save_state is True,</span>
-<span class="sd">        otherwise 0.</span>
+<span class="sd">            Length of ``saved_state_indices`` when state saving is</span>
+<span class="sd">            enabled, or ``0`` otherwise.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_saved_state_indices</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_state</span> <span class="k">else</span> <span class="mi">0</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_saved_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get number of observables that will be saved.</span>
+<span class="w">        </span><span class="sd">"""Number of observables saved in time-domain output.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Number of observable variables to save in time-domain output.</span>
+<span class="sd">            Length of ``saved_observable_indices`` when observable</span>
+<span class="sd">            saving is enabled, or ``0`` otherwise.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_saved_observable_indices</span><span class="p">)</span>
@@ -829,18 +849,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_summarised_states</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get number of states that will be summarised.</span>
+<span class="w">        </span><span class="sd">"""Number of state variables included in summary calculations.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Number of state variables for summary calculations.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Returns the length of summarised_state_indices when save_summaries</span>
-<span class="sd">        is active, otherwise 0.</span>
+<span class="sd">            Length of ``summarised_state_indices`` when summaries are</span>
+<span class="sd">            enabled, or ``0`` otherwise.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_summarised_state_indices</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">save_summaries</span> <span class="k">else</span> <span class="mi">0</span>
@@ -848,13 +863,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_summarised_observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get number of observables that will be summarised.</span>
+<span class="w">        </span><span class="sd">"""Number of observables included in summary calculations.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Number of observable variables for summary calculations.</span>
+<span class="sd">            Length of ``summarised_observable_indices`` when summaries</span>
+<span class="sd">            are enabled, or ``0`` otherwise.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_summarised_observable_indices</span><span class="p">)</span>
@@ -864,18 +879,18 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_types</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Configured summary metric identifiers."""</span>
+<span class="w">        </span><span class="sd">"""Summary metric identifiers in declaration order."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_summary_types</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_legend_per_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Map per-variable summary indices to metric names.</span>
+<span class="w">        </span><span class="sd">"""Mapping from summary slot index to metric label.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict[int, str]</span>
-<span class="sd">            Dictionary that assigns each per-variable summary slot to its</span>
-<span class="sd">            metric identifier.</span>
+<span class="sd">            Per-variable summary slot indices mapped to their metric</span>
+<span class="sd">            names, or an empty dictionary when summaries are disabled.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_summary_types</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">{}</span>
@@ -885,13 +900,14 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary_unit_modifications</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Map per-variable summary indices to unit modifications.</span>
+<span class="w">        </span><span class="sd">"""Mapping from summary slot index to unit template.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict[int, str]</span>
-<span class="sd">            Dictionary that assigns each per-variable summary slot to its</span>
-<span class="sd">            unit modification string.</span>
+<span class="sd">            Per-variable summary slot indices mapped to their unit</span>
+<span class="sd">            modification strings, or an empty dictionary when summaries</span>
+<span class="sd">            are disabled.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_summary_types</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">{}</span>
@@ -908,13 +924,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summaries_buffer_height_per_var</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculate buffer size per variable for summary calculations.</span>
+<span class="w">        </span><span class="sd">"""Summary working-buffer height per summarised variable.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Buffer height required per variable for summary metrics.</span>
+<span class="sd">            Number of working buffer slots reserved per summarised</span>
+<span class="sd">            variable.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">summary_types</span><span class="p">:</span>
             <span class="k">return</span> <span class="mi">0</span>
@@ -927,13 +943,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summaries_output_height_per_var</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculate output array height per variable for summaries.</span>
+<span class="w">        </span><span class="sd">"""Summary output height per summarised variable.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Output height required per variable for summary results.</span>
+<span class="sd">            Number of summary output rows reserved per summarised</span>
+<span class="sd">            variable.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_summary_types</span><span class="p">:</span>
             <span class="k">return</span> <span class="mi">0</span>
@@ -946,25 +962,24 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state_summaries_buffer_height</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculate total buffer height for state summaries.</span>
+<span class="w">        </span><span class="sd">"""Total working-buffer height for state summaries.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Total buffer height for all state summary calculations.</span>
+<span class="sd">            Total working buffer slots across all summarised states.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">summaries_buffer_height_per_var</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_summarised_states</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observable_summaries_buffer_height</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculate total buffer height for observable summaries.</span>
+<span class="w">        </span><span class="sd">"""Total working-buffer height for observable summaries.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Total buffer height for all observable summary calculations.</span>
+<span class="sd">            Total working buffer slots across all summarised</span>
+<span class="sd">            observables.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">summaries_buffer_height_per_var</span>
@@ -973,13 +988,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">total_summary_buffer_size</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculate total size of all summary buffers.</span>
+<span class="w">        </span><span class="sd">"""Combined state and observable summary working-buffer size.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Combined size of state and observable summary buffers.</span>
+<span class="sd">            Total working buffer slots for all state and observable</span>
+<span class="sd">            summaries.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">state_summaries_buffer_height</span>
@@ -988,25 +1003,23 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">state_summaries_output_height</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculate total output height for state summaries.</span>
+<span class="w">        </span><span class="sd">"""Total output height for state summaries.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Total output height for all state summary results.</span>
+<span class="sd">            Total output rows across all summarised states.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">summaries_output_height_per_var</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_summarised_states</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observable_summaries_output_height</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculate total output height for observable summaries.</span>
+<span class="w">        </span><span class="sd">"""Total output height for observable summaries.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int</span>
-<span class="sd">            Total output height for all observable summary results.</span>
+<span class="sd">            Total output rows across all summarised observables.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">summaries_output_height_per_var</span>
@@ -1015,12 +1028,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_counters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Width of the per-save iteration-counter row, 0 when disabled."""</span>
+<span class="w">        </span><span class="sd">"""Width of the per-save iteration-counter row (4 or 0)."""</span>
         <span class="k">return</span> <span class="mi">4</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_counters</span> <span class="k">else</span> <span class="mi">0</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">buffer_sizes_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">OutputCompileFlags</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Returns a dict of buffer sizes to update other objects' settings"""</span>
+<span class="w">        </span><span class="sd">"""Dictionary of output buffer sizes and compile flags."""</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"n_saved_states"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_saved_states</span><span class="p">,</span>
             <span class="s2">"n_saved_observables"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_saved_observables</span><span class="p">,</span>
@@ -1072,53 +1085,57 @@
         <span class="n">sample_summaries_every</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span>
         <span class="o">**</span><span class="n">compile_flags</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"OutputConfig"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Create configuration from integrator-compatible specifications.</span>
+<span class="w">        </span><span class="sd">"""Build an output configuration from integrator settings.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        output_types</span>
-<span class="sd">            Output types including ``"state"``, ``"observables"``, ``"time"``,</span>
-<span class="sd">            and summary metric names such as ``"max"`` or ``"rms"``.</span>
+<span class="sd">            Output type names including ``"state"``, ``"observables"``,</span>
+<span class="sd">            ``"time"``, ``"iteration_counters"``, and summary metric</span>
+<span class="sd">            identifiers such as ``"max"`` or ``"rms"``.</span>
+<span class="sd">        precision</span>
+<span class="sd">            Floating-point precision for output calculations.</span>
 <span class="sd">        saved_state_indices</span>
-<span class="sd">            Indices of states to save in time-domain output.</span>
+<span class="sd">            Indices of states to save in time-domain output. Defaults</span>
+<span class="sd">            to an empty ``int32`` array when ``None``.</span>
 <span class="sd">        saved_observable_indices</span>
 <span class="sd">            Indices of observables to save in time-domain output.</span>
+<span class="sd">            Defaults to an empty ``int32`` array when ``None``.</span>
 <span class="sd">        summarised_state_indices</span>
-<span class="sd">            Indices of states for summary calculations. Defaults to</span>
-<span class="sd">            *saved_state_indices*.</span>
+<span class="sd">            Indices of states for summary calculations. Defaults to an</span>
+<span class="sd">            empty ``int32`` array when ``None``.</span>
 <span class="sd">        summarised_observable_indices</span>
-<span class="sd">            Indices of observables for summary calculations. Defaults to</span>
-<span class="sd">            *saved_observable_indices*.</span>
+<span class="sd">            Indices of observables for summary calculations. Defaults</span>
+<span class="sd">            to an empty ``int32`` array when ``None``.</span>
 <span class="sd">        n_states</span>
-<span class="sd">            Total number of state variables in the system.</span>
+<span class="sd">            Total number of state variables in the system. The default</span>
+<span class="sd">            is ``0``.</span>
 <span class="sd">        n_observables</span>
-<span class="sd">            Total number of observable variables in the system.</span>
+<span class="sd">            Total number of observable variables in the system. The</span>
+<span class="sd">            default is ``0``.</span>
 <span class="sd">        sample_summaries_every</span>
-<span class="sd">            Time interval between summary metric samples. Used by derivative</span>
-<span class="sd">            metrics to scale finite differences. Defaults to ``0.01``.</span>
-<span class="sd">        precision</span>
-<span class="sd">            Numerical precision for output calculations.</span>
+<span class="sd">            Time interval between summary metric samples in simulation</span>
+<span class="sd">            time units, used to scale finite-difference derivative</span>
+<span class="sd">            metrics. The default is ``0.01``.</span>
 <span class="sd">        **compile_flags</span>
-<span class="sd">            ``unroll`` and ``jit_flags`` for the compiled functions.</span>
+<span class="sd">            Unroll and JIT flag overrides forwarded to</span>
+<span class="sd">            :class:`OutputConfig`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        OutputConfig</span>
-<span class="sd">            Configured output configuration object.</span>
+<span class="sd">            Validated frozen output configuration.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        This class method provides a convenient interface for creating</span>
-<span class="sd">        OutputConfig objects from the parameter format used by integrator</span>
-<span class="sd">        classes. It handles None values appropriately by converting them</span>
-<span class="sd">        to empty arrays.</span>
+<span class="sd">        Converts any ``None`` index sequence into an empty ``int32``</span>
+<span class="sd">        array before constructing the frozen :class:`OutputConfig`.</span>
 <span class="sd">        """</span>
         <span class="c1"># Set boolean compile flags for output types</span>
         <span class="n">output_types</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">output_types</span><span class="p">)</span>
 
-        <span class="c1"># OutputConfig doesn't play as nicely with Nones as the rest of python</span>
-        <span class="c1"># does</span>
+        <span class="c1"># Convert None index inputs into empty arrays before building</span>
+        <span class="c1"># the frozen OutputConfig.</span>
         <span class="k">if</span> <span class="n">saved_state_indices</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">saved_state_indices</span> <span class="o">=</span> <span class="n">np_asarray</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np_int32</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">saved_observable_indices</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>

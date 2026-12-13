@@ -132,6 +132,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -298,7 +309,7 @@
   <section id="adding-summary-metrics">
 <h1>Adding Summary Metrics<a class="headerlink" href="#adding-summary-metrics" title="Link to this heading"></a></h1>
 <p>You can add a custom summary metric to cubie by subclassing
-<code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code> and
+<a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric" title="cubie.outputhandling.summarymetrics.metrics.SummaryMetric"><code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryMetric</span></code></a> and
 decorating your class with
 <a class="reference internal" href="../API_reference/outputhandling/register_metric.html#cubie.outputhandling.summarymetrics.register_metric" title="cubie.outputhandling.summarymetrics.register_metric"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_metric()</span></code></a>.  You can
 register a metric in your own script before creating a solver, or add
@@ -361,7 +372,7 @@ replaces <code class="docutils literal notranslate"><span class="pre">&quot;unit
 <code class="docutils literal notranslate"><span class="pre">&quot;[unit]*s^-1&quot;</span></code>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">sample_summaries_every</span></code></dt><dd><p>Optional default sampling interval stored on the metric’s
-<code class="xref py py-class docutils literal notranslate"><span class="pre">MetricConfig</span></code>
+<a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/metric_config.html#cubie.outputhandling.summarymetrics.metrics.MetricConfig" title="cubie.outputhandling.summarymetrics.metrics.MetricConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">MetricConfig</span></code></a>
 (defaults to <code class="docutils literal notranslate"><span class="pre">0.01</span></code>).  If your metric scales results by the
 sampling interval, you can read
 <code class="docutils literal notranslate"><span class="pre">self.compile_settings.sample_summaries_every</span></code> inside <code class="docutils literal notranslate"><span class="pre">build()</span></code>.</p>
@@ -378,7 +389,7 @@ metrics.</p>
 <section id="implementing-build">
 <h2>Implementing <code class="docutils literal notranslate"><span class="pre">build()</span></code><a class="headerlink" href="#implementing-build" title="Link to this heading"></a></h2>
 <p>Your <code class="docutils literal notranslate"><span class="pre">build()</span></code> method should compile and return a
-<code class="xref py py-class docutils literal notranslate"><span class="pre">MetricFuncCache</span></code>
+<a class="reference internal" href="../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html#cubie.outputhandling.summarymetrics.metrics.MetricFuncCache" title="cubie.outputhandling.summarymetrics.metrics.MetricFuncCache"><code class="xref py py-class docutils literal notranslate"><span class="pre">MetricFuncCache</span></code></a>
 with two CUDA device functions, <code class="docutils literal notranslate"><span class="pre">update_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">save_fn</span></code>, each
 decorated with <code class="docutils literal notranslate"><span class="pre">&#64;cuda.jit(device=True,</span> <span class="pre">inline=True,</span> <span class="pre">**self.jit_kwargs)</span></code>.
 If you import <code class="docutils literal notranslate"><span class="pre">cuda</span></code> from <code class="docutils literal notranslate"><span class="pre">cubie._cudasim_extensions</span></code>, your metric

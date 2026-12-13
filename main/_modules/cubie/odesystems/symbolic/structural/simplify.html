@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -294,13 +305,13 @@
   <h1>Source code for cubie.odesystems.symbolic.structural.simplify</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Structural simplification pipeline driver.</span>
 
-<span class="sd">In this module, cubie runs singular derivative-block removal,</span>
-<span class="sd">perfect-alias elimination, trivial tearing, integer-linear alias</span>
-<span class="sd">elimination (singularity removal), consistency checking, Pantelides</span>
-<span class="sd">index reduction with dummy-derivative state selection, tearing, and</span>
-<span class="sd">reassembly into an explicit ODE or semi-explicit mass-matrix DAE.</span>
+<span class="sd">Run singular derivative-block removal, perfect-alias elimination,</span>
+<span class="sd">trivial tearing, integer-linear alias elimination (singularity</span>
+<span class="sd">removal), consistency checking, Pantelides index reduction with</span>
+<span class="sd">dummy-derivative state selection, tearing, and reassembly into an</span>
+<span class="sd">explicit ODE or semi-explicit mass-matrix DAE.</span>
 
-<span class="sd">Cubie follows the continuous-system pipeline of ModelingToolkit.jl</span>
+<span class="sd">Follows the continuous-system pipeline of ModelingToolkit.jl</span>
 <span class="sd">(commit a2b6dc56, ``src/systems/systemstructure.jl``,</span>
 <span class="sd">``_mtkcompile!`` and ``_mtkcompile_worker!``).</span>
 <span class="sd">``_pantelides_reassemble_state`` is ported from the same commit</span>
@@ -386,9 +397,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StructuralState</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Rebuild a structural state after bare Pantelides index reduction.</span>
 
-<span class="sd">    Cubie keeps the matched equation for each highest-differentiated</span>
-<span class="sd">    variable and builds a fresh :class:`StructuralState` from those</span>
-<span class="sd">    equations.</span>
+<span class="sd">    Keep the matched equation for each highest-differentiated variable</span>
+<span class="sd">    and build a fresh :class:`StructuralState` from those equations.</span>
 <span class="sd">    """</span>
 
     <span class="n">matched_eqs</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
@@ -416,12 +426,12 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_check_algebraic_block</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">SimplifiedSystem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Verify that cubie can pair each algebraic state with a residual.</span>
+<span class="w">    </span><span class="sd">"""Verify that each algebraic state pairs with a residual.</span>
 
 <span class="sd">    Because cubie's DAE solvers require one residual equation per</span>
-<span class="sd">    algebraic state under a singular mass matrix, cubie matches</span>
-<span class="sd">    residuals to algebraic states one to one through the states</span>
-<span class="sd">    referenced directly or via observed assignments.</span>
+<span class="sd">    algebraic state under a singular mass matrix, match residuals to</span>
+<span class="sd">    algebraic states one to one through the states referenced directly</span>
+<span class="sd">    or via observed assignments.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -506,47 +516,45 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimplifiedSystem</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Simplify and tear a symbolic ODE or DAE system.</span>
 
-<span class="sd">    Cubie eliminates singular derivative blocks, aliases, and trivial</span>
-<span class="sd">    equations, checks structural consistency, reduces higher-index</span>
-<span class="sd">    constraints, selects differential states, tears coupled algebraic</span>
-<span class="sd">    loops, and reassembles an explicit ODE or a semi-explicit index-1</span>
-<span class="sd">    DAE. You can pass keyword arguments for this function through the</span>
+<span class="sd">    Eliminate singular derivative blocks, aliases, and trivial</span>
+<span class="sd">    equations, check structural consistency, reduce higher-index</span>
+<span class="sd">    constraints, select differential states, tear coupled algebraic</span>
+<span class="sd">    loops, and reassemble an explicit ODE or a semi-explicit index-1</span>
+<span class="sd">    DAE. Pass keyword arguments for this function through the</span>
 <span class="sd">    ``simplify_options`` parameter of</span>
 <span class="sd">    :func:`~cubie.odesystems.create_ODE_system`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    state</span>
-<span class="sd">        Structural state to simplify. Cubie mutates ``state`` in</span>
-<span class="sd">        place.</span>
+<span class="sd">        Structural state to simplify, mutated in place.</span>
 <span class="sd">    fully_determined</span>
-<span class="sd">        When ``True`` (default), cubie requires matching equation and</span>
-<span class="sd">        unknown counts and runs consistency checks and index</span>
-<span class="sd">        reduction. When ``False``, cubie skips consistency checks and</span>
-<span class="sd">        index reduction and runs tearing only, while still checking</span>
-<span class="sd">        that any remaining algebraic states pair one to one with</span>
-<span class="sd">        residual equations.</span>
+<span class="sd">        When ``True`` (default), require matching equation and unknown</span>
+<span class="sd">        counts and run consistency checks and index reduction. When</span>
+<span class="sd">        ``False``, skip consistency checks and index reduction and run</span>
+<span class="sd">        tearing only, while still checking that any remaining algebraic</span>
+<span class="sd">        states pair one to one with residual equations.</span>
 <span class="sd">    dummy_derivative</span>
-<span class="sd">        When ``True`` (default), cubie uses dummy-derivative state</span>
-<span class="sd">        selection during index reduction. When ``False``, cubie runs</span>
-<span class="sd">        bare Pantelides index reduction and rebuilds the structural</span>
-<span class="sd">        state before tearing.</span>
+<span class="sd">        When ``True`` (default), use dummy-derivative state selection</span>
+<span class="sd">        during index reduction. When ``False``, run bare Pantelides</span>
+<span class="sd">        index reduction and rebuild the structural state before</span>
+<span class="sd">        tearing.</span>
 <span class="sd">    consistency_check</span>
 <span class="sd">        When ``True`` (default) and ``fully_determined`` is ``True``,</span>
-<span class="sd">        cubie checks that the system is balanced and structurally</span>
-<span class="sd">        nonsingular before state selection.</span>
+<span class="sd">        check that the system is balanced and structurally nonsingular</span>
+<span class="sd">        before state selection.</span>
 <span class="sd">    conservative</span>
-<span class="sd">        When ``True`` (default ``False``), cubie restricts tearing</span>
-<span class="sd">        and integer-linear elimination to terms whose numeric</span>
-<span class="sd">        coefficient is ``1`` or ``-1``.</span>
+<span class="sd">        When ``True`` (default ``False``), restrict tearing and</span>
+<span class="sd">        integer-linear elimination to terms whose numeric coefficient</span>
+<span class="sd">        is ``1`` or ``-1``.</span>
 <span class="sd">    allow_symbolic</span>
-<span class="sd">        When ``True`` (default ``False``), cubie allows symbolic</span>
-<span class="sd">        division by expressions containing unknowns when solving</span>
-<span class="sd">        equations explicitly.</span>
+<span class="sd">        When ``True`` (default ``False``), allow symbolic division by</span>
+<span class="sd">        expressions containing unknowns when solving equations</span>
+<span class="sd">        explicitly.</span>
 <span class="sd">    allow_parameter</span>
-<span class="sd">        When ``True`` (default), cubie allows symbolic division by</span>
-<span class="sd">        expressions containing only known parameters, drivers, and</span>
-<span class="sd">        time when solving equations explicitly.</span>
+<span class="sd">        When ``True`` (default), allow symbolic division by expressions</span>
+<span class="sd">        containing only known parameters, drivers, and time when</span>
+<span class="sd">        solving equations explicitly.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

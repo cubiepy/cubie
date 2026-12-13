@@ -132,6 +132,7 @@
 <li class="toctree-l3 current"><a class="reference internal" href="../symbolic.html">Symbolic systems</a><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="odefile.html">ODEFile</a></li>
 <li class="toctree-l4 current"><a class="current reference internal" href="#">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../gui/states_editor.html">StatesEditor</a></li>
@@ -456,8 +467,8 @@ compiles implicit integrators.</p>
 <dd><p>Return every <code class="xref py py-class docutils literal notranslate"><span class="pre">HelperVariant</span></code> as accepted by this role.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>All helper variants. Cubie sizes the identity copy width
-from the request’s stacked and stage settings.</p>
+<dd class="field-odd"><p>All helper variants. The identity copy width is sized from
+the request’s stacked and stage settings.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" title="(in Python v3.15)">frozenset</a>[<a class="reference internal" href="../solver_helpers.html#cubie.odesystems.solver_helpers.HelperVariant" title="cubie.odesystems.solver_helpers.HelperVariant">HelperVariant</a>]</p>
@@ -500,7 +511,7 @@ from the request’s stacked and stage settings.</p>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.helper_registry.LuSolve.prepare_request_kwargs">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prepare_request_kwargs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/helper_registry.html#LuSolve.prepare_request_kwargs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.helper_registry.LuSolve.prepare_request_kwargs" title="Link to this definition"></a></dt>
 <dd><p>Return request kwargs for the companion prepare helper.</p>
-<p>Cubie requests <code class="docutils literal notranslate"><span class="pre">prepare_jac</span></code> for cached LU solves and
+<p>Request <code class="docutils literal notranslate"><span class="pre">prepare_jac</span></code> for cached LU solves and
 <code class="docutils literal notranslate"><span class="pre">lu_prepare_blocks</span></code> for prefactored LU solves.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -540,7 +551,7 @@ from the request’s stacked and stage settings.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.helper_registry.</span></span><span class="sig-name descname"><span class="pre">LuPrepareBlocks</span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/helper_registry.html#LuPrepareBlocks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.helper_registry.LuPrepareBlocks" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="../solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole" title="cubie.odesystems.solver_helpers.SolverHelperRole"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRole</span></code></a></p>
 <p>Role for step-start LU factorisation paired with <code class="docutils literal notranslate"><span class="pre">lu_solve</span></code>.</p>
-<p>Cubie writes the LU factors into <code class="docutils literal notranslate"><span class="pre">cached_aux</span></code> and records the flat
+<p>Writes the LU factors into <code class="docutils literal notranslate"><span class="pre">cached_aux</span></code> and records the flat
 factor length in reals on <code class="docutils literal notranslate"><span class="pre">aux_count</span></code>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.helper_registry.LuPrepareBlocks.generate">
@@ -657,7 +668,7 @@ factor length in reals on <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.helper_registry.LuSmoothingSolve.uses_cache_selection">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">uses_cache_selection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variant</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/helper_registry.html#LuSmoothingSolve.uses_cache_selection"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.helper_registry.LuSmoothingSolve.uses_cache_selection" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">False</span></code> because cubie reads prefactored LU blocks.</p>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">False</span></code> because prefactored LU blocks are used.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>variant</strong> – Requested <code class="xref py py-class docutils literal notranslate"><span class="pre">HelperVariant</span></code>.</p>
@@ -709,7 +720,7 @@ factor length in reals on <code class="docutils literal notranslate"><span class
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.helper_registry.</span></span><span class="sig-name descname"><span class="pre">InitResidual</span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/helper_registry.html#InitResidual"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.helper_registry.InitResidual" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="../solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole" title="cubie.odesystems.solver_helpers.SolverHelperRole"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRole</span></code></a></p>
 <p>Role for the consistent-initialisation residual.</p>
-<p>Cubie emits <code class="docutils literal notranslate"><span class="pre">u[i]</span></code> on identity-mass rows and
+<p>Emits <code class="docutils literal notranslate"><span class="pre">u[i]</span></code> on identity-mass rows and
 <code class="docutils literal notranslate"><span class="pre">-f_i(t,</span> <span class="pre">base_state</span> <span class="pre">+</span> <span class="pre">u)</span></code> on algebraic zero rows.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.helper_registry.InitResidual.generate">
@@ -885,8 +896,8 @@ factor length in reals on <code class="docutils literal notranslate"><span class
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.helper_registry.</span></span><span class="sig-name descname"><span class="pre">PrepareJac</span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/helper_registry.html#PrepareJac"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.helper_registry.PrepareJac" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="../solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole" title="cubie.odesystems.solver_helpers.SolverHelperRole"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRole</span></code></a></p>
 <p>Role for the cache-preparation companion of cached helpers.</p>
-<p>Cubie attaches this helper as <code class="docutils literal notranslate"><span class="pre">HelperResult.prepare_jac</span></code> on every
-cached Jacobian-based member and accepts only
+<p>Attached as <code class="docutils literal notranslate"><span class="pre">HelperResult.prepare_jac</span></code> on every cached
+Jacobian-based member and accepts only
 <code class="xref py py-attr docutils literal notranslate"><span class="pre">HelperVariant.CACHED</span></code>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.helper_registry.PrepareJac.generate">
@@ -932,10 +943,10 @@ cached Jacobian-based member and accepts only
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.helper_registry.helper_source_hash">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.helper_registry.</span></span><span class="sig-name descname"><span class="pre">helper_source_hash</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRequest" title="cubie.odesystems.solver_helpers.SolverHelperRequest"><span class="pre">SolverHelperRequest</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/helper_registry.html#helper_source_hash"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.helper_registry.helper_source_hash" title="Link to this definition"></a></dt>
 <dd><p>Return the generated-source digest for one helper request.</p>
-<p>Cubie folds fixed parameter values through <code class="docutils literal notranslate"><span class="pre">system.fn_hash</span></code>,
-includes <code class="docutils literal notranslate"><span class="pre">operation_ordering</span></code>, stage settings, any JVP cache
-selection and the role’s <code class="docutils literal notranslate"><span class="pre">folded_args</span></code>, and leaves runtime
-factory binding arguments for <a class="reference internal" href="#cubie.odesystems.symbolic.helper_registry.helper_member_hash" title="cubie.odesystems.symbolic.helper_registry.helper_member_hash"><code class="xref py py-func docutils literal notranslate"><span class="pre">helper_member_hash()</span></code></a>.</p>
+<p>Fold fixed parameter values through <code class="docutils literal notranslate"><span class="pre">system.fn_hash</span></code>, include
+<code class="docutils literal notranslate"><span class="pre">operation_ordering</span></code>, stage settings, any JVP cache selection and
+the role’s <code class="docutils literal notranslate"><span class="pre">folded_args</span></code>, and leave runtime factory binding
+arguments for <a class="reference internal" href="#cubie.odesystems.symbolic.helper_registry.helper_member_hash" title="cubie.odesystems.symbolic.helper_registry.helper_member_hash"><code class="xref py py-func docutils literal notranslate"><span class="pre">helper_member_hash()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -944,8 +955,8 @@ factory binding arguments for <a class="reference internal" href="#cubie.odesyst
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Canonical hex digest that cubie uses to name the generated
-factory on disk.</p>
+<dd class="field-even"><p>Canonical hex digest used to name the generated factory on
+disk.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
@@ -965,8 +976,7 @@ factory on disk.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Canonical hex digest that cubie uses to key
-<code class="docutils literal notranslate"><span class="pre">ODECache.helpers.members</span></code>.</p>
+<dd class="field-even"><p>Canonical hex digest used to key <code class="docutils literal notranslate"><span class="pre">ODECache.helpers.members</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
@@ -978,8 +988,8 @@ factory on disk.</p>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.helper_registry.system_jacobian">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.helper_registry.</span></span><span class="sig-name descname"><span class="pre">system_jacobian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/helper_registry.html#system_jacobian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.helper_registry.system_jacobian" title="Link to this definition"></a></dt>
 <dd><p>Return the symbolic Jacobian of <code class="docutils literal notranslate"><span class="pre">system</span></code> as IR rows.</p>
-<p>Cubie generates the Jacobian rows once per build of <code class="docutils literal notranslate"><span class="pre">system</span></code> and
-caches them in the build’s helper cache.</p>
+<p>Generate the Jacobian rows once per build of <code class="docutils literal notranslate"><span class="pre">system</span></code> and cache
+them in the build’s helper cache.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>system</strong> – <a class="reference internal" href="../symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> instance to
@@ -999,8 +1009,8 @@ buffer order.</p>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.helper_registry.system_jvp_equations">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.helper_registry.</span></span><span class="sig-name descname"><span class="pre">system_jvp_equations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">JVPEquations</span></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/helper_registry.html#system_jvp_equations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.helper_registry.system_jvp_equations" title="Link to this definition"></a></dt>
 <dd><p>Return the Jacobian-vector product assignments for <code class="docutils literal notranslate"><span class="pre">system</span></code>.</p>
-<p>Cubie generates the assignments once per build of <code class="docutils literal notranslate"><span class="pre">system</span></code> and
-caches them in the build’s helper cache.</p>
+<p>Generate the assignments once per build of <code class="docutils literal notranslate"><span class="pre">system</span></code> and cache
+them in the build’s helper cache.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>system</strong> – <a class="reference internal" href="../symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> instance to

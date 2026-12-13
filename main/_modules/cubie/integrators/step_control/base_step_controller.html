@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -404,10 +415,12 @@
 <span class="sd">     - Constant step size for fixed control, or initial step size for</span>
 <span class="sd">       adaptive control.</span>
 <span class="sd">   * - ``dt_min``</span>
-<span class="sd">     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`</span>
 <span class="sd">     - Minimum allowed step size.</span>
 <span class="sd">   * - ``dt_max``</span>
-<span class="sd">     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`</span>
 <span class="sd">     - Maximum allowed step size.</span>
 <span class="sd">   * - ``atol``</span>
 <span class="sd">     - :class:`BaseStepControllerConfig`</span>
@@ -416,40 +429,48 @@
 <span class="sd">     - :class:`BaseStepControllerConfig`</span>
 <span class="sd">     - Relative error tolerance per state.</span>
 <span class="sd">   * - ``algorithm_order``</span>
-<span class="sd">     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`</span>
 <span class="sd">     - Order of the integration algorithm.</span>
 <span class="sd">   * - ``min_step_shrink``</span>
-<span class="sd">     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`</span>
-<span class="sd">     - Smallest factor by which cubie may shrink the step on one</span>
-<span class="sd">       adjustment.</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`</span>
+<span class="sd">     - Smallest factor by which the step may shrink on one adjustment.</span>
 <span class="sd">   * - ``max_step_growth``</span>
-<span class="sd">     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`</span>
-<span class="sd">     - Largest factor by which cubie may grow the step on one</span>
-<span class="sd">       adjustment.</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`</span>
+<span class="sd">     - Largest factor by which the step may grow on one adjustment.</span>
 <span class="sd">   * - ``safety``</span>
-<span class="sd">     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`</span>
 <span class="sd">     - Safety factor multiplying every proposed step-size ratio.</span>
 <span class="sd">   * - ``integral_gain``</span>
-<span class="sd">     - :class:`~.adaptive_I_controller.IStepControlConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_I_controller.IStepControlConfig`</span>
 <span class="sd">     - Integral gain on the current error ratio.</span>
 <span class="sd">   * - ``proportional_gain``</span>
-<span class="sd">     - :class:`~.adaptive_PI_controller.PIStepControlConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_PI_controller.PIStepControlConfig`</span>
 <span class="sd">     - Proportional gain on the change in error ratio.</span>
 <span class="sd">   * - ``derivative_gain``</span>
-<span class="sd">     - :class:`~.adaptive_PID_controller.PIDStepControlConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_PID_controller.PIDStepControlConfig`</span>
 <span class="sd">     - Derivative gain damping rapid changes in error ratio.</span>
 <span class="sd">   * - ``filter_coefficients``</span>
 <span class="sd">     - :class:`BaseStepController`</span>
 <span class="sd">     - Filter exponents ``(beta1, beta2, beta3)`` or a preset name,</span>
 <span class="sd">       converted to gains with :func:`filter_coefficients_to_gains`.</span>
 <span class="sd">   * - ``deadband_min``</span>
-<span class="sd">     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`</span>
-<span class="sd">     - Lower bound of the step-size ratio band cubie ignores.</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`</span>
+<span class="sd">     - Lower bound of the ignored step-size ratio deadband.</span>
 <span class="sd">   * - ``deadband_max``</span>
-<span class="sd">     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`</span>
-<span class="sd">     - Upper bound of the step-size ratio band cubie ignores.</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`</span>
+<span class="sd">     - Upper bound of the ignored step-size ratio deadband.</span>
 <span class="sd">   * - ``newton_target_iters``</span>
-<span class="sd">     - :class:`~.gustafsson_controller.GustafssonStepControlConfig`</span>
+<span class="sd">     -</span>
+<span class="sd">       :class:`~cubie.integrators.step_control.gustafsson_controller.GustafssonStepControlConfig`</span>
 <span class="sd">     - Reference Newton iteration count for the Gustafsson controller.</span>
 <span class="sd">   * - ``timestep_memory_location``</span>
 <span class="sd">     - :class:`BaseStepControllerConfig`</span>
@@ -457,8 +478,8 @@
 <span class="sd">       ``'shared'``).</span>
 <span class="sd">   * - ``mass_flags``</span>
 <span class="sd">     - :class:`BaseStepControllerConfig`</span>
-<span class="sd">     - Per-state mass-matrix flags. Cubie excludes algebraic</span>
-<span class="sd">       (``False``) states from the adaptive error norm.</span>
+<span class="sd">     - Per-state mass-matrix flags. Algebraic (``False``) states are</span>
+<span class="sd">       excluded from the adaptive error norm.</span>
 <span class="sd">"""</span>
 
 <span class="n">CONTROLLER_GAIN_NAMES</span> <span class="o">=</span> <span class="p">(</span>
@@ -486,7 +507,7 @@
 <span class="p">}</span>
 <span class="sd">"""Named ``(beta1, beta2, beta3)`` presets.</span>
 
-<span class="sd">Cubie matches preset names case-insensitively.</span>
+<span class="sd">Preset names are matched case-insensitively.</span>
 <span class="sd">"""</span>
 
 
@@ -668,9 +689,8 @@
 <span class="sd">        Number of state variables controlled per step.</span>
 <span class="sd">    dt</span>
 <span class="sd">        Constant step size for fixed control, or initial step size for</span>
-<span class="sd">        adaptive control. When you leave ``dt`` as ``None`` on an</span>
-<span class="sd">        adaptive controller, cubie estimates a starting step for each</span>
-<span class="sd">        run.</span>
+<span class="sd">        adaptive control. When ``None`` on an adaptive controller, a</span>
+<span class="sd">        starting step is estimated for each run.</span>
 <span class="sd">    atol</span>
 <span class="sd">        Absolute tolerance scalar or per-state array. Adaptive</span>
 <span class="sd">        controllers scale their error norms with ``atol``, and implicit</span>
@@ -756,14 +776,13 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseStepController</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Abstract base class for step-size controller factories.</span>
 
-<span class="sd">    When you write a custom step controller, subclass</span>
-<span class="sd">    :class:`BaseStepController` (or</span>
+<span class="sd">    Subclass :class:`BaseStepController` (or</span>
 <span class="sd">    :class:`~cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController`</span>
 <span class="sd">    for an adaptive controller), set ``_config_class``, and implement</span>
 <span class="sd">    :meth:`compile_controller`.</span>
 
-<span class="sd">    Cubie reads ``settings_keys`` (the frozenset of names in</span>
-<span class="sd">    :data:`ALL_STEP_CONTROLLER_PARAMETERS`) to filter keyword arguments</span>
+<span class="sd">    ``settings_keys`` (the frozenset of names in</span>
+<span class="sd">    :data:`ALL_STEP_CONTROLLER_PARAMETERS`) lists the keyword arguments</span>
 <span class="sd">    recognised across all step-controller types.</span>
 <span class="sd">    """</span>
 
@@ -819,9 +838,8 @@
 <span class="sd">            Floating-point dtype used for controller calculations.</span>
 <span class="sd">        dt</span>
 <span class="sd">            Fixed step size, or initial step size for an adaptive</span>
-<span class="sd">            controller. When you leave ``dt`` as ``None`` on an</span>
-<span class="sd">            adaptive controller, cubie estimates a starting step for</span>
-<span class="sd">            each run.</span>
+<span class="sd">            controller. When ``None`` on an adaptive controller, a</span>
+<span class="sd">            starting step is estimated for each run.</span>
 <span class="sd">        n_states</span>
 <span class="sd">            Number of state variables controlled per step.</span>
 <span class="sd">        **kwargs</span>
@@ -1044,9 +1062,9 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie translates ``filter_coefficients`` into gains before</span>
-<span class="sd">        updating compile settings. Cubie treats any remaining key in</span>
-<span class="sd">        :data:`ALL_STEP_CONTROLLER_PARAMETERS` as recognised and issues</span>
+<span class="sd">        Translate ``filter_coefficients`` into gains before updating</span>
+<span class="sd">        compile settings. Treat any remaining key in</span>
+<span class="sd">        :data:`ALL_STEP_CONTROLLER_PARAMETERS` as recognised and issue</span>
 <span class="sd">        a ``UserWarning`` unless ``silent`` is ``True``.</span>
 <span class="sd">        """</span>
         <span class="n">recognised</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_filter_coefficients</span><span class="p">(</span><span class="n">updates</span><span class="p">)</span>

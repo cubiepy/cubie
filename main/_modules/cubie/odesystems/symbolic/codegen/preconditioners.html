@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -314,8 +325,7 @@
 <span class="sd">:mod:`cubie.odesystems.symbolic.codegen.linear_operators`</span>
 <span class="sd">    Companion linear operator code generators.</span>
 <span class="sd">:mod:`cubie.odesystems.symbolic.codegen.jacobian`</span>
-<span class="sd">    Module where cubie builds the JVP expressions for these</span>
-<span class="sd">    preconditioners.</span>
+<span class="sd">    JVP expression builders used by these preconditioners.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
@@ -566,10 +576,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Rewrite direction reads ``v[i]`` to the ``out`` accumulator.</span>
 
-<span class="sd">    Because cubie applies ``J`` to the running accumulator in ``out``</span>
-<span class="sd">    inside the series loop while building JVP expressions against</span>
-<span class="sd">    ``v``, cubie redirects those array references structurally in the</span>
-<span class="sd">    IR.</span>
+<span class="sd">    Because the series loop applies ``J`` to the running accumulator in</span>
+<span class="sd">    ``out`` while JVP expressions are built against ``v``, redirect</span>
+<span class="sd">    those array references structurally in the IR.</span>
 <span class="sd">    """</span>
     <span class="n">v_to_out</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">ir</span><span class="o">.</span><span class="n">arr</span><span class="p">(</span><span class="s2">"v"</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span> <span class="n">ir</span><span class="o">.</span><span class="n">arr</span><span class="p">(</span><span class="s2">"out"</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_states</span><span class="p">)</span>
@@ -592,8 +601,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Build the ``J @ v`` body applied to the series accumulator.</span>
 
-<span class="sd">    Cubie returns a pair of lists containing the loop-invariant prefix</span>
-<span class="sd">    lines and the per-iteration lines.</span>
+<span class="sd">    Return a pair of lists containing the loop-invariant prefix lines</span>
+<span class="sd">    and the per-iteration lines.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">use_cached_aux</span><span class="p">:</span>
         <span class="n">exprs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">]]</span> <span class="o">=</span> <span class="p">(</span>
@@ -653,8 +662,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Construct CUDA statements computing ``J @ v`` for FIRK stages.</span>
 
-<span class="sd">    Cubie returns a pair of lists containing the loop-invariant prefix</span>
-<span class="sd">    lines and the per-iteration lines.</span>
+<span class="sd">    Return a pair of lists containing the loop-invariant prefix lines</span>
+<span class="sd">    and the per-iteration lines.</span>
 <span class="sd">    """</span>
 
     <span class="n">metadata_exprs</span><span class="p">,</span> <span class="n">coeff_symbols</span><span class="p">,</span> <span class="n">node_symbols</span> <span class="o">=</span> <span class="n">build_stage_metadata</span><span class="p">(</span>
@@ -729,8 +738,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Construct ``J @ v`` statements for flattened stages on frozen J.</span>
 
-<span class="sd">    Cubie returns a pair of lists containing the loop-invariant prefix</span>
-<span class="sd">    lines and the per-iteration lines.</span>
+<span class="sd">    Return a pair of lists containing the loop-invariant prefix lines</span>
+<span class="sd">    and the per-iteration lines.</span>
 <span class="sd">    """</span>
     <span class="n">metadata_exprs</span><span class="p">,</span> <span class="n">coeff_symbols</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">build_stage_metadata</span><span class="p">(</span>
         <span class="n">stage_coefficients</span><span class="p">,</span> <span class="n">stage_nodes</span>
@@ -830,11 +839,11 @@
 <span class="sd">    func_name</span>
 <span class="sd">        Name of the generated factory function.</span>
 <span class="sd">    cse</span>
-<span class="sd">        Whether cubie applies common-subexpression elimination before</span>
+<span class="sd">        Whether to apply common-subexpression elimination before</span>
 <span class="sd">        printing.</span>
 <span class="sd">    jvp_equations</span>
-<span class="sd">        Optional prebuilt JVP expressions. When you omit this argument,</span>
-<span class="sd">        cubie differentiates ``equations`` on demand.</span>
+<span class="sd">        Optional prebuilt JVP expressions. When ``None``, differentiate</span>
+<span class="sd">        ``equations`` on demand.</span>
 <span class="sd">    operation_ordering</span>
 <span class="sd">        Statement-ordering policy passed to the assignment scheduler.</span>
 <span class="sd">    beta</span>
@@ -843,7 +852,7 @@
 <span class="sd">        Jacobian-term weight, folded in as a numeric literal.</span>
 <span class="sd">    a_ij</span>
 <span class="sd">        Optional stage diagonal folded in as a numeric literal. When</span>
-<span class="sd">        ``None``, cubie reads ``a_ij`` as a runtime device argument.</span>
+<span class="sd">        ``None``, read ``a_ij`` as a runtime device argument.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1037,7 +1046,7 @@
 <span class="sd">        Jacobian diagonal expression at the row's evaluation point.</span>
 <span class="sd">    has_mass</span>
 <span class="sd">        Whether the row's 0/1 mass diagonal entry is one. When ``True``,</span>
-<span class="sd">        cubie adds ``beta`` to the diagonal entry.</span>
+<span class="sd">        add ``beta`` to the diagonal entry.</span>
 <span class="sd">    scale_expr</span>
 <span class="sd">        Expression scaling ``j_ii`` in the diagonal.</span>
 <span class="sd">    out_idx</span>
@@ -1047,7 +1056,7 @@
 <span class="sd">    beta</span>
 <span class="sd">        Mass-matrix shift scaling.</span>
 <span class="sd">    series</span>
-<span class="sd">        Whether cubie emits a named reciprocal local for reuse in the</span>
+<span class="sd">        Whether to emit a named reciprocal local for reuse in the</span>
 <span class="sd">        series loop.</span>
 
 <span class="sd">    Returns</span>
@@ -1219,9 +1228,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Build the diagonal Jacobi preconditioner body for n-stage FIRK.</span>
 
-<span class="sd">    Cubie extracts ``J_ii = df_i/dy_i`` for each state, evaluates it at</span>
-<span class="sd">    each stage point, forms ``d = beta*M_ii - gamma*h*a_ss*J_ii`` from</span>
-<span class="sd">    the 0/1 mass diagonal, and applies ``out[k] = v[k] / d[k]``.</span>
+<span class="sd">    Extract ``J_ii = df_i/dy_i`` for each state, evaluate it at each</span>
+<span class="sd">    stage point, form ``d = beta*M_ii - gamma*h*a_ss*J_ii`` from the</span>
+<span class="sd">    0/1 mass diagonal, and apply ``out[k] = v[k] / d[k]``.</span>
 <span class="sd">    """</span>
     <span class="n">sysir</span> <span class="o">=</span> <span class="n">system_ir</span><span class="p">(</span><span class="n">equations</span><span class="p">,</span> <span class="n">layout</span><span class="p">)</span>
     <span class="n">metadata_exprs</span><span class="p">,</span> <span class="n">coeff_symbols</span><span class="p">,</span> <span class="n">node_symbols</span> <span class="o">=</span> <span class="n">build_stage_metadata</span><span class="p">(</span>
@@ -1387,11 +1396,10 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Generate the diagonal Jacobi preconditioner for one variant.</span>
 
-<span class="sd">    Cubie computes ``diag(beta*M - gamma*h*a_ij*J)`` and applies</span>
-<span class="sd">    pointwise inversion. When you call the generated factory with</span>
-<span class="sd">    ``order=0``, cubie returns the plain diagonal solve. When you pass</span>
-<span class="sd">    ``order &gt; 0``, cubie returns an ``order``-term series about that</span>
-<span class="sd">    diagonal.</span>
+<span class="sd">    Compute ``diag(beta*M - gamma*h*a_ij*J)`` and apply pointwise</span>
+<span class="sd">    inversion. Calling the generated factory with ``order=0`` returns</span>
+<span class="sd">    the plain diagonal solve. Calling it with ``order &gt; 0`` returns an</span>
+<span class="sd">    ``order``-term series about that diagonal.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1403,8 +1411,8 @@
 <span class="sd">        Helper variant selecting the evaluation point, caching mode,</span>
 <span class="sd">        and single-stage or stacked-stage layout.</span>
 <span class="sd">    M</span>
-<span class="sd">        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie</span>
-<span class="sd">        treats the mass matrix as the identity.</span>
+<span class="sd">        Optional 0/1 diagonal mass matrix. When ``None``, treat the</span>
+<span class="sd">        mass matrix as the identity.</span>
 <span class="sd">    stage_coefficients</span>
 <span class="sd">        Butcher tableau ``A`` matrix for ``STACKED_STAGES`` and</span>
 <span class="sd">        ``CACHED_STACKED`` variants.</span>
@@ -1414,12 +1422,11 @@
 <span class="sd">    func_name</span>
 <span class="sd">        Name of the generated factory function.</span>
 <span class="sd">    cse</span>
-<span class="sd">        Whether cubie applies common-subexpression elimination before</span>
+<span class="sd">        Whether to apply common-subexpression elimination before</span>
 <span class="sd">        printing.</span>
 <span class="sd">    jvp_equations</span>
 <span class="sd">        Optional prebuilt JVP expressions for the series terms. When</span>
-<span class="sd">        you omit this argument, cubie differentiates ``equations`` on</span>
-<span class="sd">        demand.</span>
+<span class="sd">        ``None``, differentiate ``equations`` on demand.</span>
 <span class="sd">    operation_ordering</span>
 <span class="sd">        Statement-ordering policy passed to the assignment scheduler.</span>
 <span class="sd">    beta</span>
@@ -1428,11 +1435,10 @@
 <span class="sd">        Jacobian-term weight, folded in as a numeric literal.</span>
 <span class="sd">    a_ij</span>
 <span class="sd">        Optional stage diagonal folded in as a numeric literal. When</span>
-<span class="sd">        ``None``, cubie reads ``a_ij`` as a runtime device argument.</span>
+<span class="sd">        ``None``, read ``a_ij`` as a runtime device argument.</span>
 <span class="sd">    jacobian</span>
 <span class="sd">        Optional prebuilt Jacobian of ``equations`` as IR rows. When</span>
-<span class="sd">        you omit this argument, cubie differentiates ``equations`` on</span>
-<span class="sd">        demand.</span>
+<span class="sd">        ``None``, differentiate ``equations`` on demand.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

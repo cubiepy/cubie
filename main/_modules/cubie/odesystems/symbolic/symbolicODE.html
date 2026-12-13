@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -297,11 +308,10 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`SymbolicODE`</span>
-<span class="sd">    Cubie's symbolic ODE and DAE system class (built on</span>
-<span class="sd">    :class:`~cubie.odesystems.baseODE.BaseODE`). Through it, cubie</span>
-<span class="sd">    parses symbolic equations, specialises swept and fixed parameters,</span>
-<span class="sd">    caches generated source on disk, and compiles CUDA device</span>
-<span class="sd">    functions.</span>
+<span class="sd">    Symbolic ODE and DAE system class (built on</span>
+<span class="sd">    :class:`~cubie.odesystems.baseODE.BaseODE`). Parses symbolic</span>
+<span class="sd">    equations, specialises swept and fixed parameters, caches generated</span>
+<span class="sd">    source on disk, and compiles CUDA device functions.</span>
 
 <span class="sd">    &gt;&gt;&gt; from cubie import create_ODE_system</span>
 <span class="sd">    &gt;&gt;&gt; ode = create_ODE_system(</span>
@@ -330,7 +340,7 @@
 <span class="sd">:class:`~cubie.odesystems.symbolic.odefile.ODEFile`</span>
 <span class="sd">    Disk-backed cache for generated factory functions.</span>
 <span class="sd">:class:`~cubie.odesystems.symbolic.specialiser.SystemSpecialiser`</span>
-<span class="sd">    Child factory cubie uses to specialise swept and fixed parameters.</span>
+<span class="sd">    Child factory that specialises swept and fixed parameters.</span>
 <span class="sd">:mod:`cubie.odesystems.symbolic.helper_registry`</span>
 <span class="sd">    Concrete solver-helper roles used by</span>
 <span class="sd">    :meth:`SymbolicODE.get_solver_helper`.</span>
@@ -427,7 +437,7 @@
 <span class="sd">        as ``y[0]``, ``y["name"]`` or ``y.name``, and return a list,</span>
 <span class="sd">        tuple or dict of derivative expressions.</span>
 <span class="sd">    precision</span>
-<span class="sd">        Floating-point precision cubie uses when compiling the system.</span>
+<span class="sd">        Floating-point precision used when compiling the system.</span>
 <span class="sd">        Defaults to ``numpy.float32``.</span>
 <span class="sd">    states</span>
 <span class="sd">        State names as an iterable, or a dict of state names to default</span>
@@ -436,11 +446,11 @@
 <span class="sd">        Names of algebraic variables you want to record as observables.</span>
 <span class="sd">    parameters</span>
 <span class="sd">        Parameter names as an iterable, or a dict of parameter names to</span>
-<span class="sd">        default values. When a parameter has one fixed value across a</span>
-<span class="sd">        batch, cubie compiles that value directly into the GPU code.</span>
+<span class="sd">        default values. Parameters with one fixed value across a batch</span>
+<span class="sd">        are compiled directly into the GPU code.</span>
 <span class="sd">    drivers</span>
-<span class="sd">        Names of time-dependent drivers you supply at solve time, as an</span>
-<span class="sd">        iterable or a dict (cubie reads only the keys).</span>
+<span class="sd">        Names of time-dependent drivers supplied at solve time, as an</span>
+<span class="sd">        iterable or a dict (only the keys are read).</span>
 <span class="sd">    user_functions</span>
 <span class="sd">        Dict of names you call in ``dxdt`` to plain Python functions or</span>
 <span class="sd">        CUDA device functions.</span>
@@ -452,22 +462,21 @@
 <span class="sd">        function accepts the original arguments followed by ``n``</span>
 <span class="sd">        0-based argument indices.</span>
 <span class="sd">    name</span>
-<span class="sd">        Name cubie uses for the generated cache directory and module</span>
-<span class="sd">        file. Defaults to ``unnamed_`` followed by the first eight</span>
-<span class="sd">        characters of the parsed-system hash.</span>
+<span class="sd">        Name for the generated cache directory and module file.</span>
+<span class="sd">        Defaults to ``unnamed_`` followed by the first eight characters</span>
+<span class="sd">        of the parsed-system hash.</span>
 <span class="sd">    strict</span>
-<span class="sd">        When ``True``, cubie requires you to list every symbol in</span>
-<span class="sd">        ``dxdt`` under ``states``, ``parameters``, ``observables`` or</span>
-<span class="sd">        ``drivers``.</span>
+<span class="sd">        When ``True``, every symbol in ``dxdt`` must be listed under</span>
+<span class="sd">        ``states``, ``parameters``, ``observables`` or ``drivers``.</span>
 <span class="sd">    state_priority</span>
 <span class="sd">        Dict of variable names to numeric priorities for DAE state</span>
-<span class="sd">        selection (cubie prefers higher-priority variables as solver</span>
+<span class="sd">        selection (higher-priority variables are preferred as solver</span>
 <span class="sd">        states).</span>
 <span class="sd">    irreducible</span>
-<span class="sd">        Names of variables cubie must keep rather than eliminate during</span>
+<span class="sd">        Names of variables to keep rather than eliminate during</span>
 <span class="sd">        structural simplification.</span>
 <span class="sd">    simplify_options</span>
-<span class="sd">        Extra keyword arguments cubie forwards to</span>
+<span class="sd">        Extra keyword arguments forwarded to</span>
 <span class="sd">        :func:`structural_simplify</span>
 <span class="sd">        &lt;cubie.odesystems.symbolic.structural.structural_simplify&gt;`</span>
 <span class="sd">        when simplifying a DAE.</span>
@@ -477,12 +486,12 @@
 <span class="sd">        Defaults to ``CUBIE_OPERATION_ORDERING`` (``"liveness_auto"``</span>
 <span class="sd">        when unset).</span>
 <span class="sd">    swept_parameters</span>
-<span class="sd">        Names of parameters you plan to sweep across a batch. By</span>
-<span class="sd">        default, cubie compiles every parameter in at its default value</span>
-<span class="sd">        and automatically re-specialises the system when you sweep</span>
-<span class="sd">        parameters in a solve. If you pass ``swept_parameters`` here,</span>
-<span class="sd">        cubie specialises for those parameters immediately so it does</span>
-<span class="sd">        not need to re-specialise on your first solve.</span>
+<span class="sd">        Names of parameters planned to be swept across a batch. By</span>
+<span class="sd">        default, every parameter is compiled in at its default value</span>
+<span class="sd">        and the system re-specialises automatically when parameters are</span>
+<span class="sd">        swept in a solve. Passing ``swept_parameters`` here specialises</span>
+<span class="sd">        for those parameters immediately, avoiding re-specialisation on</span>
+<span class="sd">        the first solve.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -513,19 +522,17 @@
 <div class="viewcode-block" id="SymbolicODE">
 <a class="viewcode-back" href="../../../../API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SymbolicODE</span><span class="p">(</span><span class="n">BaseODE</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Cubie's symbolic ODE and DAE system class.</span>
+<span class="w">    </span><span class="sd">"""Symbolic ODE and DAE system compiled to CUDA device functions.</span>
 
-<span class="sd">    :class:`SymbolicODE` is built on</span>
-<span class="sd">    :class:`~cubie.odesystems.baseODE.BaseODE` and represents a</span>
-<span class="sd">    symbolic ODE or DAE system that cubie compiles to CUDA device</span>
-<span class="sd">    functions. You normally build a :class:`SymbolicODE` with</span>
-<span class="sd">    :func:`create_ODE_system`, :meth:`SymbolicODE.create` or</span>
-<span class="sd">    :func:`~cubie.odesystems.symbolic.load_cellml_model`, and pass it</span>
-<span class="sd">    to :func:`~cubie.batchsolving.solver.solve_ivp` or</span>
-<span class="sd">    :class:`~cubie.batchsolving.solver.Solver`. You can inspect its</span>
-<span class="sd">    states, parameters, observables, drivers and units directly, or</span>
-<span class="sd">    open the optional Qt editors with :meth:`parameters_gui` and</span>
-<span class="sd">    :meth:`states_gui`.</span>
+<span class="sd">    Subclasses :class:`~cubie.odesystems.baseODE.BaseODE`. Normally</span>
+<span class="sd">    constructed with :func:`create_ODE_system`,</span>
+<span class="sd">    :meth:`SymbolicODE.create` or</span>
+<span class="sd">    :func:`~cubie.odesystems.symbolic.load_cellml_model`, and passed to</span>
+<span class="sd">    :func:`~cubie.batchsolving.solver.solve_ivp` or</span>
+<span class="sd">    :class:`~cubie.batchsolving.solver.Solver`. States, parameters,</span>
+<span class="sd">    observables, drivers and units can be inspected directly. Edit</span>
+<span class="sd">    parameter values with :meth:`parameters_gui` and state initial</span>
+<span class="sd">    values with :meth:`states_gui` through optional Qt dialogs.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="SymbolicODE.__init__">
@@ -540,34 +547,33 @@
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Specialise a parsed system for a set of swept parameters.</span>
 
-<span class="sd">        Cubie keeps the unspecialised :class:`ParsedSystem` alongside a</span>
-<span class="sd">        :class:`SystemSpecialiser` child factory so that when you</span>
-<span class="sd">        change swept or fixed parameters, cubie re-specialises the</span>
-<span class="sd">        system without re-parsing it.</span>
+<span class="sd">        Keep the unspecialised :class:`ParsedSystem` alongside a</span>
+<span class="sd">        :class:`SystemSpecialiser` child factory so changing swept or</span>
+<span class="sd">        fixed parameters re-specialises the system without re-parsing</span>
+<span class="sd">        it.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        parsed_system</span>
 <span class="sd">            Parsed system with every parameter kept as a symbol.</span>
 <span class="sd">        precision</span>
-<span class="sd">            Floating-point precision cubie uses for generated kernels.</span>
+<span class="sd">            Floating-point precision used for generated kernels.</span>
 <span class="sd">        name</span>
-<span class="sd">            Name cubie uses for generated cache files. Defaults to</span>
-<span class="sd">            ``unnamed_`` followed by the first eight characters of the</span>
-<span class="sd">            parsed-system hash, which stays identical regardless of</span>
-<span class="sd">            which parameters you sweep.</span>
+<span class="sd">            Name for generated cache files. Defaults to ``unnamed_``</span>
+<span class="sd">            followed by the first eight characters of the parsed-system</span>
+<span class="sd">            hash, which stays identical regardless of which parameters</span>
+<span class="sd">            are swept.</span>
 <span class="sd">        operation_ordering</span>
 <span class="sd">            Operation-ordering policy for generated code. Defaults to</span>
 <span class="sd">            ``CUBIE_OPERATION_ORDERING`` (``"liveness_auto"`` when</span>
 <span class="sd">            unset).</span>
 <span class="sd">        swept_parameters</span>
-<span class="sd">            Names of parameters you plan to sweep across a batch. By</span>
-<span class="sd">            default, cubie compiles every parameter in at its default</span>
-<span class="sd">            value and automatically re-specialises the system when you</span>
-<span class="sd">            sweep parameters in a solve. If you pass</span>
-<span class="sd">            ``swept_parameters`` here, cubie specialises for those</span>
-<span class="sd">            parameters immediately so it does not need to re-specialise</span>
-<span class="sd">            on your first solve.</span>
+<span class="sd">            Names of parameters planned to be swept across a batch. By</span>
+<span class="sd">            default, every parameter is compiled in at its default</span>
+<span class="sd">            value and the system re-specialises automatically when</span>
+<span class="sd">            parameters are swept in a solve. Passing</span>
+<span class="sd">            ``swept_parameters`` here specialises for those parameters</span>
+<span class="sd">            immediately, avoiding re-specialisation on the first solve.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">operation_ordering</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">operation_ordering</span> <span class="o">=</span> <span class="n">operation_ordering_default</span><span class="p">()</span>
@@ -605,7 +611,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">user_functions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""User callables cubie injects into generated modules."""</span>
+<span class="w">        </span><span class="sd">"""User callables injected into generated modules."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_specialiser</span><span class="o">.</span><span class="n">functions</span>
 
     <span class="nd">@property</span>
@@ -651,8 +657,7 @@
 <span class="sd">            equation strings in ``lhs = rhs`` form, SymPy equations, or</span>
 <span class="sd">            a Python callable with a ``(t, y, ...)`` signature.</span>
 <span class="sd">        precision</span>
-<span class="sd">            Floating-point precision cubie uses when compiling the</span>
-<span class="sd">            system.</span>
+<span class="sd">            Floating-point precision used when compiling the system.</span>
 <span class="sd">        states</span>
 <span class="sd">            State names as an iterable, or a dict of state names to</span>
 <span class="sd">            default initial values.</span>
@@ -663,8 +668,8 @@
 <span class="sd">            Parameter names as an iterable, or a dict of parameter</span>
 <span class="sd">            names to default values.</span>
 <span class="sd">        drivers</span>
-<span class="sd">            Names of time-dependent drivers you supply at solve time,</span>
-<span class="sd">            as an iterable or a dict (cubie reads only the keys).</span>
+<span class="sd">            Names of time-dependent drivers supplied at solve time, as</span>
+<span class="sd">            an iterable or a dict (only the keys are read).</span>
 <span class="sd">        user_functions</span>
 <span class="sd">            Dict of names you call in ``dxdt`` to plain Python</span>
 <span class="sd">            functions or CUDA device functions.</span>
@@ -676,13 +681,13 @@
 <span class="sd">            order-``n`` function accepts the original arguments</span>
 <span class="sd">            followed by ``n`` 0-based argument indices.</span>
 <span class="sd">        name</span>
-<span class="sd">            Name cubie uses for the generated cache directory and</span>
-<span class="sd">            module file. Defaults to ``unnamed_`` followed by the first</span>
-<span class="sd">            eight characters of the parsed-system hash.</span>
+<span class="sd">            Name for the generated cache directory and module file.</span>
+<span class="sd">            Defaults to ``unnamed_`` followed by the first eight</span>
+<span class="sd">            characters of the parsed-system hash.</span>
 <span class="sd">        strict</span>
-<span class="sd">            When ``True``, cubie requires you to list every symbol in</span>
-<span class="sd">            ``dxdt`` under ``states``, ``parameters``, ``observables``</span>
-<span class="sd">            or ``drivers``.</span>
+<span class="sd">            When ``True``, every symbol in ``dxdt`` must be listed</span>
+<span class="sd">            under ``states``, ``parameters``, ``observables`` or</span>
+<span class="sd">            ``drivers``.</span>
 <span class="sd">        state_units</span>
 <span class="sd">            Optional unit strings for states. Defaults to</span>
 <span class="sd">            ``"dimensionless"``.</span>
@@ -697,13 +702,13 @@
 <span class="sd">            ``"dimensionless"``.</span>
 <span class="sd">        state_priority</span>
 <span class="sd">            Dict of variable names to numeric priorities for DAE state</span>
-<span class="sd">            selection (cubie prefers higher-priority variables as</span>
+<span class="sd">            selection (higher-priority variables are preferred as</span>
 <span class="sd">            solver states).</span>
 <span class="sd">        irreducible</span>
-<span class="sd">            Names of variables cubie must keep rather than eliminate</span>
-<span class="sd">            during structural simplification.</span>
+<span class="sd">            Names of variables to keep rather than eliminate during</span>
+<span class="sd">            structural simplification.</span>
 <span class="sd">        simplify_options</span>
-<span class="sd">            Extra keyword arguments cubie forwards to</span>
+<span class="sd">            Extra keyword arguments forwarded to</span>
 <span class="sd">            :func:`structural_simplify</span>
 <span class="sd">            &lt;cubie.odesystems.symbolic.structural.structural_simplify&gt;`</span>
 <span class="sd">            when simplifying a DAE.</span>
@@ -712,13 +717,12 @@
 <span class="sd">            ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or ``"dfs"``.</span>
 <span class="sd">            Defaults to ``CUBIE_OPERATION_ORDERING``.</span>
 <span class="sd">        swept_parameters</span>
-<span class="sd">            Names of parameters you plan to sweep across a batch. By</span>
-<span class="sd">            default, cubie compiles every parameter in at its default</span>
-<span class="sd">            value and automatically re-specialises the system when you</span>
-<span class="sd">            sweep parameters in a solve. If you pass</span>
-<span class="sd">            ``swept_parameters`` here, cubie specialises for those</span>
-<span class="sd">            parameters immediately so it does not need to re-specialise</span>
-<span class="sd">            on your first solve.</span>
+<span class="sd">            Names of parameters planned to be swept across a batch. By</span>
+<span class="sd">            default, every parameter is compiled in at its default</span>
+<span class="sd">            value and the system re-specialises automatically when</span>
+<span class="sd">            parameters are swept in a solve. Passing</span>
+<span class="sd">            ``swept_parameters`` here specialises for those parameters</span>
+<span class="sd">            immediately, avoiding re-specialisation on the first solve.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -788,16 +792,15 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_device_function_injections</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Collect user device callables to attach to the module.</span>
 
-<span class="sd">        Because cubie imports each generated module standalone, cubie</span>
-<span class="sd">        attaches user CUDA device functions (and any derivative helpers</span>
-<span class="sd">        or parser aliases) as attributes on that module before invoking</span>
-<span class="sd">        a generated factory.</span>
+<span class="sd">        Attach user CUDA device functions (and any derivative helpers</span>
+<span class="sd">        or parser aliases) as attributes on each standalone imported</span>
+<span class="sd">        generated module before invoking a generated factory.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict[str, Callable]</span>
-<span class="sd">            User device callables keyed by the names cubie prints in</span>
-<span class="sd">            the generated source.</span>
+<span class="sd">            User device callables keyed by the names printed in the</span>
+<span class="sd">            generated source.</span>
 <span class="sd">        """</span>
         <span class="n">functions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">user_functions</span> <span class="ow">or</span> <span class="p">{}</span>
         <span class="n">injections</span> <span class="o">=</span> <span class="p">{</span>
@@ -1015,14 +1018,14 @@
 <span class="sd">        -------</span>
 <span class="sd">        HelperResult</span>
 <span class="sd">            Compiled device function and its metadata. For cached</span>
-<span class="sd">            Jacobian-based helpers, cubie also populates</span>
-<span class="sd">            ``prepare_jac`` and ``cached_auxiliary_count``.</span>
+<span class="sd">            Jacobian-based helpers, ``prepare_jac`` and</span>
+<span class="sd">            ``cached_auxiliary_count`` are also populated.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        For mass-consuming helpers, cubie reads :attr:`mass` to choose</span>
-<span class="sd">        between plain and mass-matrix forms. Cubie caches each helper</span>
-<span class="sd">        per build so repeated requests return the same</span>
+<span class="sd">        For mass-consuming helpers, reads :attr:`mass` to choose</span>
+<span class="sd">        between plain and mass-matrix forms. Caches each helper per</span>
+<span class="sd">        build so repeated requests return the same</span>
 <span class="sd">        :class:`HelperResult`, and requests that share generated source</span>
 <span class="sd">        reuse one factory function on disk.</span>
 <span class="sd">        """</span>

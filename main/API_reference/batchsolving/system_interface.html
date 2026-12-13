@@ -132,6 +132,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gui/states_editor.html">StatesEditor</a></li>
@@ -403,8 +414,8 @@ and indices are None.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>keys_or_indices</strong> – Observable names, indices, or a mix of both. <code class="docutils literal notranslate"><span class="pre">None</span></code>
 returns all observable indices.</p></li>
-<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie suppresses warnings for unrecognized
-keys or indices.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, suppress warnings for unrecognized keys or
+indices.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -423,8 +434,8 @@ identifiers.</p>
 <dd><p>Return observable labels corresponding to the provided indices.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>indices</strong> – A 1D array of observable indices. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie
-returns all observable labels.</p>
+<dd class="field-odd"><p><strong>indices</strong> – A 1D array of observable indices. <code class="docutils literal notranslate"><span class="pre">None</span></code> returns all
+observable labels.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>List of observable labels corresponding to the provided indices.</p>
@@ -449,8 +460,8 @@ returns all observable labels.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>keys_or_indices</strong> – Parameter names, indices, or a mix of both.</p></li>
-<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie suppresses warnings for unrecognized
-keys or indices.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, suppress warnings for unrecognized keys or
+indices.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -468,8 +479,8 @@ keys or indices.</p></li>
 <dd><p>Return parameter labels corresponding to the provided indices.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>indices</strong> – A 1D array of parameter indices. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie
-returns all parameter labels.</p>
+<dd class="field-odd"><p><strong>indices</strong> – A 1D array of parameter indices. <code class="docutils literal notranslate"><span class="pre">None</span></code> returns all
+parameter labels.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>List of parameter labels corresponding to the provided indices.</p>
@@ -501,12 +512,10 @@ brackets unless it is dimensionless.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>labels</strong> – Variable names that may be states or observables. When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie returns <code class="docutils literal notranslate"><span class="pre">(None,</span> <span class="pre">None)</span></code> to signal “use
-defaults”. With an empty list, cubie returns empty arrays
-for both.</p></li>
-<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie suppresses errors for unrecognized
-labels.</p></li>
+<li><p><strong>labels</strong> – Variable names that may be states or observables. <code class="docutils literal notranslate"><span class="pre">None</span></code>
+returns <code class="docutils literal notranslate"><span class="pre">(None,</span> <span class="pre">None)</span></code> to signal “use defaults”. An empty
+list returns empty arrays for both.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, suppress errors for unrecognized labels.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -532,8 +541,8 @@ labels.</p></li>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>keys_or_indices</strong> – State names, indices, or a mix of both. <code class="docutils literal notranslate"><span class="pre">None</span></code> returns all state
 indices.</p></li>
-<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie suppresses warnings for unrecognized
-keys or indices.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, suppress warnings for unrecognized keys or
+indices.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -552,8 +561,8 @@ identifiers.</p>
 <dd><p>Return state labels corresponding to the provided indices.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>indices</strong> – A 1D array of state indices. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie returns
-all state labels.</p>
+<dd class="field-odd"><p><strong>indices</strong> – A 1D array of state indices. <code class="docutils literal notranslate"><span class="pre">None</span></code> returns all state
+labels.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>List of state labels corresponding to the provided indices.</p>

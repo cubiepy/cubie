@@ -132,6 +132,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gui/states_editor.html">StatesEditor</a></li>
@@ -399,12 +410,13 @@ parameter list.</p>
 </section>
 <section id="implicit-solver-defaults">
 <h3>Implicit solver defaults<a class="headerlink" href="#implicit-solver-defaults" title="Link to this heading"></a></h3>
-<p>For implicit algorithms (<code class="docutils literal notranslate"><span class="pre">backwards_euler</span></code>, <code class="docutils literal notranslate"><span class="pre">backwards_euler_pc</span></code>,
-<code class="docutils literal notranslate"><span class="pre">crank_nicolson</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and <code class="docutils literal notranslate"><span class="pre">firk</span></code>), cubie solves the stage
-equations with Newton iterations and a linear solver. For
-<code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>, cubie solves one linear system per stage without Newton
-iteration, so only the linear-solver and preconditioner settings apply
-and cubie ignores <code class="docutils literal notranslate"><span class="pre">newton_*</span></code> options.</p>
+<p>For nonlinear implicit algorithms (<code class="docutils literal notranslate"><span class="pre">backwards_euler</span></code>,
+<code class="docutils literal notranslate"><span class="pre">backwards_euler_pc</span></code>, <code class="docutils literal notranslate"><span class="pre">crank_nicolson</span></code>, <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and <code class="docutils literal notranslate"><span class="pre">firk</span></code>),
+cubie solves the stage equations with Newton iterations and a linear
+solver. For <code class="docutils literal notranslate"><span class="pre">rosenbrock</span></code>, which is linearly implicit, cubie solves one
+linear system per stage without Newton iteration, so only the
+linear-solver and preconditioner settings apply and cubie ignores
+<code class="docutils literal notranslate"><span class="pre">newton_*</span></code> options.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 45.0%" />
@@ -435,8 +447,11 @@ and cubie ignores <code class="docutils literal notranslate"><span class="pre">n
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> / <code class="docutils literal notranslate"><span class="pre">prefactored</span></code></p></td>
 <td><p>both <code class="docutils literal notranslate"><span class="pre">True</span></code> by default for most <code class="docutils literal notranslate"><span class="pre">dirk</span></code> and <code class="docutils literal notranslate"><span class="pre">firk</span></code> methods
-(for a few methods, cubie uses exact Newton instead). Cubie
-leaves both off when you set <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code> yourself</p></td>
+(for a few methods, cubie uses exact Newton instead). When you
+choose a different <code class="docutils literal notranslate"><span class="pre">linear_correction_type</span></code>, cubie sets
+<code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> to <code class="docutils literal notranslate"><span class="pre">False</span></code> unless you enable it yourself.
+Cubie uses <code class="docutils literal notranslate"><span class="pre">prefactored</span></code> (default <code class="docutils literal notranslate"><span class="pre">True</span></code>) whenever both
+<code class="docutils literal notranslate"><span class="pre">inexact_newton</span></code> and <code class="docutils literal notranslate"><span class="pre">linear_correction_type=&quot;lu&quot;</span></code> are active</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">preconditioner_type</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;jacobi&quot;</span></code></p></td>

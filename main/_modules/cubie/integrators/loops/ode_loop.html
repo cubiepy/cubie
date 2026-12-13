@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -396,10 +407,10 @@
 <span class="p">}</span> <span class="o">|</span> <span class="n">ALL_UNROLL_PARAMETERS</span> <span class="o">|</span> <span class="n">ALL_JIT_PARAMETERS</span>
 <span class="sd">"""Compile-critical loop setting names accepted by :class:`IVPLoop`.</span>
 
-<span class="sd">You can pass these setting names as keyword arguments to</span>
-<span class="sd">:class:`IVPLoop` or :meth:`IVPLoop.update`. Cubie filters forwarded</span>
-<span class="sd">keyword arguments against this set. In addition to the loop-specific</span>
-<span class="sd">parameters below, this set includes all unroll settings from</span>
+<span class="sd">Pass these setting names as keyword arguments to :class:`IVPLoop` or</span>
+<span class="sd">:meth:`IVPLoop.update`. Forwarded keyword arguments are filtered</span>
+<span class="sd">against this set. In addition to the loop-specific parameters below,</span>
+<span class="sd">this set includes all unroll settings from</span>
 <span class="sd">:data:`~cubie.CUDAFactory.ALL_UNROLL_PARAMETERS` and JIT compiler flags</span>
 <span class="sd">from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.</span>
 
@@ -424,20 +435,20 @@
 <span class="sd">     - Initial step size.</span>
 <span class="sd">   * - ``is_adaptive``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Whether cubie runs the loop with an adaptive step controller.</span>
+<span class="sd">     - Whether the loop runs with an adaptive step controller.</span>
 <span class="sd">   * - ``save_last``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Whether cubie saves the final state regardless of interval</span>
+<span class="sd">     - Whether the final state is saved regardless of interval</span>
 <span class="sd">       alignment.</span>
 <span class="sd">   * - ``save_regularly``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Whether cubie saves snapshots at ``save_every`` intervals.</span>
+<span class="sd">     - Whether snapshots are saved at ``save_every`` intervals.</span>
 <span class="sd">   * - ``summarise_last``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Whether cubie writes one summary at the end of the run.</span>
+<span class="sd">     - Whether one summary is written at the end of the run.</span>
 <span class="sd">   * - ``summarise_regularly``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
-<span class="sd">     - Whether cubie writes a summary at the end of each</span>
+<span class="sd">     - Whether a summary is written at the end of each</span>
 <span class="sd">       ``summarise_every`` window.</span>
 <span class="sd">   * - ``state_location`` … ``proposed_counters_location``</span>
 <span class="sd">     - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`</span>
@@ -450,9 +461,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">IVPLoop</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Factory for the CUDA device loop that integrates one trajectory.</span>
 
-<span class="sd">    Cubie registers the loop's working buffers and compiles a CUDA</span>
-<span class="sd">    device function that initialises the state, steps through time with</span>
-<span class="sd">    the configured algorithm and controller, and writes scheduled state</span>
+<span class="sd">    Register the loop's working buffers and compile a CUDA device</span>
+<span class="sd">    function that initialises the state, steps through time with the</span>
+<span class="sd">    configured algorithm and controller, and writes scheduled state</span>
 <span class="sd">    snapshots and summary metrics.</span>
 
 <span class="sd">    Parameters</span>
@@ -463,7 +474,7 @@
 <span class="sd">        Number of state variables.</span>
 <span class="sd">    compile_flags</span>
 <span class="sd">        Output flags selecting which time-domain and summary arrays</span>
-<span class="sd">        cubie writes.</span>
+<span class="sd">        are written.</span>
 <span class="sd">    n_parameters</span>
 <span class="sd">        Number of parameters.</span>
 <span class="sd">    n_drivers</span>
@@ -484,7 +495,7 @@
 <span class="sd">        ``None`` when regular saving is disabled.</span>
 <span class="sd">    summarise_every</span>
 <span class="sd">        Length of each regular summary window in simulation time units,</span>
-<span class="sd">        or ``None`` when cubie writes one summary at the end of the run.</span>
+<span class="sd">        or ``None`` when one summary is written at the end of the run.</span>
 <span class="sd">    sample_summaries_every</span>
 <span class="sd">        Simulation-time interval between summary samples. When</span>
 <span class="sd">        ``summarise_regularly`` is enabled, ``summarise_every`` must be</span>
@@ -810,8 +821,8 @@
         <span class="p">):</span>  <span class="c1"># pragma: no cover - CUDA fns not marked in coverage</span>
 <span class="w">            </span><span class="sd">"""Integrate a single trajectory inside the CUDA loop.</span>
 
-<span class="sd">            Cubie exits once it completes every enabled output schedule,</span>
-<span class="sd">            or stops early on an irrecoverable step failure, step-size</span>
+<span class="sd">            Exit once every enabled output schedule completes, or stop</span>
+<span class="sd">            early on an irrecoverable step failure, step-size</span>
 <span class="sd">            underflow, or stagnation.</span>
 
 <span class="sd">            Parameters</span>
@@ -841,7 +852,7 @@
 <span class="sd">            duration</span>
 <span class="sd">                Recorded integration duration after ``settling_time``.</span>
 <span class="sd">            settling_time</span>
-<span class="sd">                Lead-in duration before cubie begins recording output.</span>
+<span class="sd">                Lead-in duration before output recording begins.</span>
 <span class="sd">            t0</span>
 <span class="sd">                Initial integration time.</span>
 <span class="sd">            save_count</span>
@@ -1499,7 +1510,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_adaptive</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return whether cubie runs the loop in adaptive mode."""</span>
+<span class="w">        </span><span class="sd">"""Return whether the loop runs in adaptive mode."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">is_adaptive</span>
 
 <div class="viewcode-block" id="IVPLoop._update">

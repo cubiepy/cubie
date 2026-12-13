@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -291,7 +302,10 @@
            <div itemprop="articleBody">
              
   <h1>All modules for which code is available</h1>
-<ul><li><a href="cubie/batchsolving/BatchInputHandler.html">cubie.batchsolving.BatchInputHandler</a></li>
+<ul><li><a href="cubie/array_interpolator.html">cubie.array_interpolator</a></li>
+<li><a href="cubie/backend/jit.html">cubie.backend.jit</a></li>
+<li><a href="cubie/backend/utils.html">cubie.backend.utils</a></li>
+<li><a href="cubie/batchsolving/BatchInputHandler.html">cubie.batchsolving.BatchInputHandler</a></li>
 <li><a href="cubie/batchsolving/BatchSolverConfig.html">cubie.batchsolving.BatchSolverConfig</a></li>
 <li><a href="cubie/batchsolving/BatchSolverKernel.html">cubie.batchsolving.BatchSolverKernel</a></li>
 <li><a href="cubie/batchsolving/SystemInterface.html">cubie.batchsolving.SystemInterface</a></li>
@@ -346,6 +360,7 @@
 <li><a href="cubie/integrators/step_control/fixed_step_controller.html">cubie.integrators.step_control.fixed_step_controller</a></li>
 <li><a href="cubie/integrators/step_control/gustafsson_controller.html">cubie.integrators.step_control.gustafsson_controller</a></li>
 </ul><li><a href="cubie/memory/array_requests.html">cubie.memory.array_requests</a></li>
+<li><a href="cubie/memory/driver_memory.html">cubie.memory.driver_memory</a></li>
 <li><a href="cubie/memory/mem_manager.html">cubie.memory.mem_manager</a></li>
 <li><a href="cubie/memory/stream_groups.html">cubie.memory.stream_groups</a></li>
 <li><a href="cubie/odesystems/ODEData.html">cubie.odesystems.ODEData</a></li>
@@ -360,6 +375,11 @@
 <li><a href="cubie/odesystems/symbolic/codegen/nonlinear_residuals.html">cubie.odesystems.symbolic.codegen.nonlinear_residuals</a></li>
 <li><a href="cubie/odesystems/symbolic/codegen/preconditioners.html">cubie.odesystems.symbolic.codegen.preconditioners</a></li>
 <li><a href="cubie/odesystems/symbolic/codegen/time_derivative.html">cubie.odesystems.symbolic.codegen.time_derivative</a></li>
+<li><a href="cubie/odesystems/symbolic/engine/adapter.html">cubie.odesystems.symbolic.engine.adapter</a></li>
+<li><a href="cubie/odesystems/symbolic/engine/assignments.html">cubie.odesystems.symbolic.engine.assignments</a></li>
+<li><a href="cubie/odesystems/symbolic/engine/expr.html">cubie.odesystems.symbolic.engine.expr</a></li>
+<li><a href="cubie/odesystems/symbolic/engine/from_sympy.html">cubie.odesystems.symbolic.engine.from_sympy</a></li>
+<li><a href="cubie/odesystems/symbolic/engine/printer.html">cubie.odesystems.symbolic.engine.printer</a></li>
 <li><a href="cubie/odesystems/symbolic/helper_registry.html">cubie.odesystems.symbolic.helper_registry</a></li>
 <li><a href="cubie/odesystems/symbolic/odefile.html">cubie.odesystems.symbolic.odefile</a></li>
 <li><a href="cubie/odesystems/symbolic/parsing/cellml.html">cubie.odesystems.symbolic.parsing.cellml</a></li>
@@ -374,6 +394,8 @@
 <li><a href="cubie/outputhandling/output_config.html">cubie.outputhandling.output_config</a></li>
 <li><a href="cubie/outputhandling/output_functions.html">cubie.outputhandling.output_functions</a></li>
 <li><a href="cubie/outputhandling/output_sizes.html">cubie.outputhandling.output_sizes</a></li>
+<li><a href="cubie/outputhandling/save_state.html">cubie.outputhandling.save_state</a></li>
+<li><a href="cubie/outputhandling/save_summaries.html">cubie.outputhandling.save_summaries</a></li>
 <li><a href="cubie/outputhandling/summarymetrics/d2xdt2_extrema.html">cubie.outputhandling.summarymetrics.d2xdt2_extrema</a></li>
 <li><a href="cubie/outputhandling/summarymetrics/d2xdt2_max.html">cubie.outputhandling.summarymetrics.d2xdt2_max</a></li>
 <li><a href="cubie/outputhandling/summarymetrics/d2xdt2_min.html">cubie.outputhandling.summarymetrics.d2xdt2_min</a></li>
@@ -393,7 +415,9 @@
 <li><a href="cubie/outputhandling/summarymetrics/rms.html">cubie.outputhandling.summarymetrics.rms</a></li>
 <li><a href="cubie/outputhandling/summarymetrics/std.html">cubie.outputhandling.summarymetrics.std</a></li>
 <li><a href="cubie/outputhandling/summarymetrics/std_rms.html">cubie.outputhandling.summarymetrics.std_rms</a></li>
+<li><a href="cubie/outputhandling/update_summaries.html">cubie.outputhandling.update_summaries</a></li>
 <li><a href="cubie/result_codes.html">cubie.result_codes</a></li>
+<li><a href="cubie/time_logger.html">cubie.time_logger</a></li>
 </ul>
 
            </div>

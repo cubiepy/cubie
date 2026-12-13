@@ -129,6 +129,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
@@ -213,11 +214,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -255,8 +258,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -294,26 +305,26 @@
   <h1>Source code for cubie.odesystems.symbolic.structural.system_structure</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Structural state of a DAE system under simplification.</span>
 
-<span class="sd">In this module, cubie tracks the equations and variables of a system,</span>
-<span class="sd">its bipartite incidence graph, solvability analysis via linear</span>
-<span class="sd">expansion, the integer-linear subsystem matrix, and the symbolic</span>
-<span class="sd">differentiation hooks used during Pantelides index reduction. Cubie</span>
-<span class="sd">stores equations as ``(lhs, rhs)`` pairs of engine IR expressions.</span>
+<span class="sd">Track the equations and variables of a system, its bipartite incidence</span>
+<span class="sd">graph, solvability analysis via linear expansion, the integer-linear</span>
+<span class="sd">subsystem matrix, and the symbolic differentiation hooks used during</span>
+<span class="sd">Pantelides index reduction. Store equations as ``(lhs, rhs)`` pairs of</span>
+<span class="sd">engine IR expressions.</span>
 
 <span class="sd">Ported from ModelingToolkit.jl (commit c4177c335):</span>
 <span class="sd">``StructuralState`` construction (algebraic-equation canonicalisation</span>
 <span class="sd">and the equation order) from ``TearingState`` in</span>
-<span class="sd">``src/systems/systemstructure.jl``, except the variable order;</span>
+<span class="sd">``src/systems/systemstructure.jl`` (except the variable order),</span>
 <span class="sd">``StructuralState.var_derivative`` and ``StructuralState.eq_derivative``</span>
 <span class="sd">from ``src/structural_transformation/symbolics_tearing.jl``</span>
-<span class="sd">(``var_derivative!``, ``eq_derivative!``);</span>
+<span class="sd">(``var_derivative!``, ``eq_derivative!``),</span>
 <span class="sd">``StructuralState._build_state_priorities`` from the</span>
-<span class="sd">``state_priority`` closure of ``dummy_derivative`` in the same file;</span>
+<span class="sd">``state_priority`` closure of ``dummy_derivative`` in the same file,</span>
 <span class="sd">``StructuralState.find_eq_solvables`` with</span>
 <span class="sd">``StructuralState.division_permitted``,</span>
 <span class="sd">``StructuralState.linear_subsys_adjmat`` and</span>
 <span class="sd">``StructuralState.n_concrete_eqs`` from</span>
-<span class="sd">``src/structural_transformation/utils.jl``;</span>
+<span class="sd">``src/structural_transformation/utils.jl``, and</span>
 <span class="sd">``StructuralState.rm_eqs_vars`` and ``_old_to_new_indices`` from the</span>
 <span class="sd">equation renumbering and graph rebuild in ``alias_elimination!``</span>
 <span class="sd">(``src/systems/alias_elimination.jl``).</span>
@@ -454,24 +465,22 @@
 <span class="sd">        in ``equations`` and recording each variable's derivative</span>
 <span class="sd">        chain.</span>
 <span class="sd">    known_symbols</span>
-<span class="sd">        Symbols with externally supplied values (parameters,</span>
-<span class="sd">        drivers, and time). Cubie treats every other symbol in</span>
-<span class="sd">        ``equations`` as an unknown.</span>
+<span class="sd">        Symbols with externally supplied values (parameters, drivers,</span>
+<span class="sd">        and time). Every other symbol in ``equations`` is treated as an</span>
+<span class="sd">        unknown.</span>
 <span class="sd">    time_symbol</span>
 <span class="sd">        Independent time symbol.</span>
 <span class="sd">    derivative_names</span>
 <span class="sd">        Mapping from each user-function or helper name to the name</span>
 <span class="sd">        of the helper for its next derivative.</span>
 <span class="sd">    drivers</span>
-<span class="sd">        Driver symbols of the system. When cubie differentiates a</span>
-<span class="sd">        driver or driver derivative, cubie adds the next derivative</span>
-<span class="sd">        as a known symbol.</span>
+<span class="sd">        Driver symbols of the system. Differentiating a driver or</span>
+<span class="sd">        driver derivative adds the next derivative as a known symbol.</span>
 <span class="sd">    state_priorities</span>
 <span class="sd">        Optional mapping of symbols to numeric state-selection</span>
 <span class="sd">        priorities.</span>
 <span class="sd">    irreducibles</span>
-<span class="sd">        Symbols that cubie must keep among the unknowns rather than</span>
-<span class="sd">        eliminate.</span>
+<span class="sd">        Symbols kept among the unknowns rather than eliminated.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -479,17 +488,17 @@
 <span class="sd">        Bipartite incidence graph between equations and variables.</span>
 <span class="sd">    solvable_graph</span>
 <span class="sd">        Subgraph of ``graph`` restricted to ``(equation, variable)``</span>
-<span class="sd">        pairs that cubie can solve explicitly, or ``None`` before</span>
-<span class="sd">        solvability analysis.</span>
+<span class="sd">        pairs solvable explicitly, or ``None`` before solvability</span>
+<span class="sd">        analysis.</span>
 <span class="sd">    eq_to_diff</span>
 <span class="sd">        Equation differentiation chain linking each differentiated</span>
 <span class="sd">        equation to its time derivative.</span>
 <span class="sd">    state_priorities</span>
-<span class="sd">        Per-variable state-selection priority (cubie prefers higher</span>
-<span class="sd">        values to stay differential states).</span>
+<span class="sd">        Per-variable state-selection priority (higher values are</span>
+<span class="sd">        preferred to stay differential states).</span>
 <span class="sd">    canonical_ranks</span>
-<span class="sd">        Per-variable rank from :func:`variable_ranks` used by cubie</span>
-<span class="sd">        to break ties between equal state priorities.</span>
+<span class="sd">        Per-variable rank from :func:`variable_ranks` used to break</span>
+<span class="sd">        ties between equal state priorities.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -561,11 +570,11 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the unknowns of ``eqs`` in deterministic order.</span>
 
-<span class="sd">        Not ported. Cubie places occurring derivative symbols first</span>
-<span class="sd">        (sorted by base name and derivative order), then the lower</span>
-<span class="sd">        members of their chains down to each base unknown (sorted by</span>
-<span class="sd">        base name and descending derivative order), and finally the</span>
-<span class="sd">        remaining occurring unknowns (sorted by base name).</span>
+<span class="sd">        Not ported. Place occurring derivative symbols first (sorted by</span>
+<span class="sd">        base name and derivative order), then the lower members of</span>
+<span class="sd">        their chains down to each base unknown (sorted by base name and</span>
+<span class="sd">        descending derivative order), and finally the remaining</span>
+<span class="sd">        occurring unknowns (sorted by base name).</span>
 <span class="sd">        """</span>
 
         <span class="n">registry</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span>
@@ -602,8 +611,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Assign each variable the priority of its derivative chain.</span>
 
-<span class="sd">        Cubie assigns every member of a derivative chain the maximum</span>
-<span class="sd">        priority given for any member of that chain, clamped at zero.</span>
+<span class="sd">        Assign every member of a derivative chain the maximum priority</span>
+<span class="sd">        given for any member of that chain, clamped at zero.</span>
 <span class="sd">        """</span>
 
         <span class="n">priorities</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">)</span>
@@ -682,9 +691,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">add_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">symbol</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Sym</span><span class="p">,</span> <span class="n">like</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Append ``symbol`` to the state and return its new index.</span>
 
-<span class="sd">        Cubie copies the state priority and canonical rank from</span>
-<span class="sd">        variable ``like`` and leaves the new variable with no</span>
-<span class="sd">        incident equations.</span>
+<span class="sd">        Copy the state priority and canonical rank from variable</span>
+<span class="sd">        ``like`` and leave the new variable with no incident equations.</span>
 <span class="sd">        """</span>
 
         <span class="n">var</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">)</span>
@@ -710,8 +718,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Append ``equation`` with ``incidence`` and return its index.</span>
 
-<span class="sd">        Cubie leaves the appended equation without solvable edges or</span>
-<span class="sd">        a recorded derivative equation.</span>
+<span class="sd">        Leave the appended equation without solvable edges or a</span>
+<span class="sd">        recorded derivative equation.</span>
 <span class="sd">        """</span>
 
         <span class="n">ieq</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eqs</span><span class="p">)</span>
@@ -815,7 +823,7 @@
         <span class="n">allow_symbolic</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
         <span class="n">allow_parameter</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether cubie may divide by ``denom``."""</span>
+<span class="w">        </span><span class="sd">"""Return whether division by ``denom`` is permitted."""</span>
 
         <span class="k">if</span> <span class="n">allow_symbolic</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">True</span>
@@ -838,22 +846,21 @@
 <span class="w">        </span><span class="sd">"""Recompute the solvable edges of equation ``ieq``.</span>
 
 <span class="sd">        When an incident variable simplifies to a zero coefficient,</span>
-<span class="sd">        cubie removes its incidence edge from ``graph``.</span>
+<span class="sd">        remove its incidence edge from ``graph``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        ieq</span>
 <span class="sd">            Equation index.</span>
 <span class="sd">        coeffs</span>
-<span class="sd">            Optional list cubie fills with the integer coefficients</span>
-<span class="sd">            of incident variables, aligned with the equation's</span>
-<span class="sd">            incidence after removing zero-coefficient variables.</span>
+<span class="sd">            Optional list filled with the integer coefficients of</span>
+<span class="sd">            incident variables, aligned with the equation's incidence</span>
+<span class="sd">            after removing zero-coefficient variables.</span>
 <span class="sd">        allow_symbolic, allow_parameter</span>
 <span class="sd">            Division policy for symbolic coefficients.</span>
 <span class="sd">        conservative</span>
-<span class="sd">            When ``True``, cubie admits only coefficients of</span>
-<span class="sd">            magnitude ``1`` into the integer row and the solvable</span>
-<span class="sd">            graph.</span>
+<span class="sd">            When ``True``, admit only coefficients of magnitude ``1``</span>
+<span class="sd">            into the integer row and the solvable graph.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -922,9 +929,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Rewrite equation ``ieq`` as ``0 ~ sum(vals * variables)``.</span>
 
-<span class="sd">        Cubie updates the equation's incidence to ``cols`` and</span>
-<span class="sd">        recomputes its solvable edges with :meth:`find_eq_solvables`</span>
-<span class="sd">        using ``kwargs``.</span>
+<span class="sd">        Update the equation's incidence to ``cols`` and recompute its</span>
+<span class="sd">        solvable edges with :meth:`find_eq_solvables` using ``kwargs``.</span>
 <span class="sd">        """</span>
 
         <span class="n">rhs</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">c</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">fullvars</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">vals</span><span class="p">,</span> <span class="n">cols</span><span class="p">)])</span>
@@ -938,7 +944,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">linear_subsys_adjmat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SparseMatrixCLIL</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Build the integer-linear homogeneous equation matrix.</span>
 
-<span class="sd">        Cubie populates ``solvable_graph`` and returns a</span>
+<span class="sd">        Populate ``solvable_graph`` and return a</span>
 <span class="sd">        :class:`SparseMatrixCLIL` for equations of the form</span>
 <span class="sd">        ``sum(c_i * v_i) == 0`` with small integer coefficients</span>
 <span class="sd">        ``c_i``.</span>

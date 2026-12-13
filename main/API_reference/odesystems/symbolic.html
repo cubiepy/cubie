@@ -132,6 +132,7 @@
 <li class="toctree-l3 current"><a class="current reference internal" href="#">Symbolic systems</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/specialiser.html">SystemSpecialiser</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/helper_registry.html">Solver-helper roles</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/codegen.html">Code generation</a></li>
@@ -216,11 +217,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_functions.html">OutputFunctions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_config.html">OutputConfig</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../outputhandling/device_factories.html">Device function factories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summary_metrics.html">summary_metrics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/register_metric.html">register_metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../outputhandling/summarymetrics.html">Summary metrics</a><ul>
@@ -258,8 +261,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_request.html">ArrayRequest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/array_response.html">ArrayResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../memory/driver_memory.html">Driver memory</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../time_logger.html">Time logging</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gui/states_editor.html">StatesEditor</a></li>
@@ -348,8 +359,8 @@ exceptions.</p></td>
 </tbody>
 </table>
 </section>
-<section id="source-caching-and-utilities">
-<h2>Source caching and utilities<a class="headerlink" href="#source-caching-and-utilities" title="Link to this heading"></a></h2>
+<section id="expression-engine-caching-and-utilities">
+<h2>Expression engine, caching and utilities<a class="headerlink" href="#expression-engine-caching-and-utilities" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 35.0%" />
@@ -361,11 +372,15 @@ exceptions.</p></td>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="symbolic/odefile.html"><span class="doc">ODEFile</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="symbolic/engine.html"><span class="doc">Expression engine</span></a></p></td>
+<td><p>Interned expression IR, SymPy conversion, assignment ordering
+and CSE passes, system-IR adapters and the CUDA printer.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="symbolic/odefile.html"><span class="doc">ODEFile</span></a></p></td>
 <td><p>Disk-backed cache for generated CUDA factory source modules and
 their standard import header.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="symbolic/sym_utils.html"><span class="doc">Symbolic utilities</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="symbolic/sym_utils.html"><span class="doc">Symbolic utilities</span></a></p></td>
 <td><p>Deterministic system hashing, reserved codegen prefix and SymPy
 dependency-ordering helpers.</p></td>
 </tr>
@@ -406,8 +421,9 @@ subpackages (see <a class="reference internal" href="../../developer_guide/codeg
 SymPy expressions and CellML models into a <code class="docutils literal notranslate"><span class="pre">ParsedSystem</span></code>.</p></li>
 <li><p><a class="reference internal" href="symbolic/structural.html"><span class="doc">structural</span></a>: where cubie runs structural
 simplification, index reduction and tearing for DAE systems.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">engine</span></code>: where cubie stores expressions as an interned DAG IR and
-runs differentiation, substitution, CSE and CUDA printing.</p></li>
+<li><p><a class="reference internal" href="symbolic/engine.html"><span class="doc">engine</span></a>: where cubie stores expressions as an
+interned DAG IR and runs differentiation, substitution, CSE and CUDA
+printing.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">codegen</span></code>: where cubie emits CUDA factory source for <code class="docutils literal notranslate"><span class="pre">dxdt</span></code>,
 <code class="docutils literal notranslate"><span class="pre">observables</span></code> and implicit solver helpers.</p></li>
 </ul>
