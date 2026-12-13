@@ -6,3 +6,6 @@ MemoryManager
 .. autoclass:: MemoryManager
     :members:
     :show-inheritance:
+
+.. autoexception:: NoCudaDeviceError
+    :show-inheritance:
