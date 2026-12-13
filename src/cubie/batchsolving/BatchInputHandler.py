@@ -13,7 +13,7 @@ sets the system's swept parameters and fixed values to match it, and
 returns the values that vary between runs:
 
 - For a dict, it compiles in every entry that holds one value and
-  sweeps the others; omitted parameters keep their defaults.
+  sweeps the others. Omitted parameters keep their defaults.
 - For an array with a row for every parameter, it compiles in every
   row that holds one value and sweeps the others.
 - For an array with a row per currently swept parameter, it keeps
@@ -35,7 +35,7 @@ value can change which states the equations keep.
 
 ``states``
     Mapping or array containing state values only. A one-dimensional
-    array is used to override the defaults for every run; a
+    array is used to override the defaults for every run. A
     two-dimensional array is treated as a pre-built grid in
     (variable, run) format.
 ``params``
@@ -44,7 +44,7 @@ value can change which states the equations keep.
     when the system sweeps one parameter.
 ``kind``
     Strategy for combining dict inputs. ``"combinatorial"`` builds the
-    Cartesian product; ``"verbatim"`` pairs them run for run.
+    Cartesian product, while ``"verbatim"`` pairs them run for run.
 
 When arrays are supplied directly they are treated as fully specified grids
 in (variable, run) format where each column represents a run configuration.

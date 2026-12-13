@@ -131,7 +131,7 @@ class ManagedArray:
     is_chunked
         Whether this array may be split along the ``"run"`` axis.
     array
-        Array slot attribute (defaults to ``None``); attach backing
+        Array slot attribute (defaults to ``None``). Attach backing
         arrays through the :attr:`array` property.
     chunked_shape
         Per-chunk array shape assigned after GPU allocation, or
@@ -455,7 +455,7 @@ class ArrayContainer(ABC):
 class BaseArrayManager(ABC):
     """Abstract base class for solver host and device array managers.
 
-    Not constructed directly; solvers create
+    Not constructed directly. Solvers create
     :class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`
     and
     :class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`
@@ -943,7 +943,7 @@ class BaseArrayManager(ABC):
         :class:`~cubie.batchsolving.solveresult.SolveResult`) with a
         weak reference so its arrays stay intact for as long as
         ``owner`` is kept. Reclaim and reuse those buffers if ``owner``
-        is garbage collected before the next solve; otherwise allocate
+        is garbage collected before the next solve. Otherwise allocate
         fresh host buffers for the next solve.
 
         Parameters

@@ -669,7 +669,7 @@ class Solver(DerivedValues):
 
         When ``on_device=True``, return without synchronizing.
         Synchronize the returned stream before reading the buffer
-        contents; the next ``solve()`` call on this solver overwrites
+        contents. The next ``solve()`` call on this solver overwrites
         them. Raises ``ValueError`` if the batch requires chunking.
         """
         if drivers is not None:

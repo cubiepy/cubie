@@ -131,7 +131,7 @@ class InputArrayContainer(ArrayContainer):
 class InputArrays(BaseArrayManager):
     """Hold host and device input arrays for a batch solver.
 
-    Not constructed directly; solvers create one via :meth:`from_solver`
+    Not constructed directly. Solvers create one via :meth:`from_solver`
     to hold initial values, parameters, and driver coefficients.
 
     C-contiguous NumPy arrays matching the solver's expected shape and
@@ -240,7 +240,7 @@ class InputArrays(BaseArrayManager):
         Notes
         -----
         Attach a host array whose dtype matches the solver's precision
-        directly without copying; cast a host array with a different
+        directly without copying. Cast a host array with a different
         dtype once into a new array.
 
         Attach a CUDA device array directly as the kernel input without
@@ -370,7 +370,7 @@ class InputArrays(BaseArrayManager):
         """Return the initial-value array used in the last run.
 
         Returns the CUDA device array when initial values were passed
-        on the device; otherwise returns the host array.
+        on the device, or the host array otherwise.
         """
         return self._device_inputs.get(
             "initial_values", self.host.initial_values.array
@@ -381,7 +381,7 @@ class InputArrays(BaseArrayManager):
         """Return the parameter array used in the last run.
 
         Returns the CUDA device array when parameters were passed on
-        the device; otherwise returns the host array.
+        the device, or the host array otherwise.
         """
         return self._device_inputs.get(
             "parameters", self.host.parameters.array

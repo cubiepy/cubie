@@ -158,7 +158,7 @@ class OutputArrayContainer(ArrayContainer):
 class OutputArrays(BaseArrayManager):
     """Hold host and device output arrays for a batch solver.
 
-    Not constructed directly; solvers create one via :meth:`from_solver`
+    Not constructed directly. Solvers create one via :meth:`from_solver`
     to hold state trajectories, observables, summary statistics,
     per-run status codes, and iteration counters.
 
@@ -483,7 +483,7 @@ class OutputArrays(BaseArrayManager):
         Notes
         -----
         Ensure host output buffers exist on chunk 0 before copying.
-        Transfer only the outputs active for the current solve; when
+        Transfer only the outputs active for the current solve. When
         the batch is split into chunks, write the slice for
         ``chunk_index`` along the run axis.
         """

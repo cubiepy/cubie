@@ -257,7 +257,7 @@ class SystemInterface:
         ----------
         labels
             Variable names that may be states or observables. ``None``
-            returns ``(None, None)`` to signal "use defaults"; an empty
+            returns ``(None, None)`` to signal "use defaults". An empty
             list returns empty arrays for both.
         silent
             When ``True``, suppress errors for unrecognized labels.

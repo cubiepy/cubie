@@ -557,7 +557,7 @@ class BatchSolverKernel(CUDAFactory):
         shared memory, the block size may be reduced automatically,
         with a warning when the limit drops below a warp. Every launch
         and transfer runs on this kernel's memory-manager stream
-        (:attr:`stream`); there is no per-run stream selection.
+        (:attr:`stream`). There is no per-run stream selection.
 
         Raises
         ------
