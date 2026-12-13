@@ -220,9 +220,9 @@ class SymbolicODE(BaseODE):
     :func:`~cubie.odesystems.symbolic.load_cellml_model`, and passed to
     :func:`~cubie.batchsolving.solver.solve_ivp` or
     :class:`~cubie.batchsolving.solver.Solver`. States, parameters,
-    observables, drivers and units can be inspected directly, or edited
-    through the optional Qt dialogs :meth:`parameters_gui` and
-    :meth:`states_gui`.
+    observables, drivers and units can be inspected directly. Edit
+    parameter values with :meth:`parameters_gui` and state initial
+    values with :meth:`states_gui` through optional Qt dialogs.
     """
 
     def __init__(
