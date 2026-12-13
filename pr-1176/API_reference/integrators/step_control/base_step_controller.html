@@ -574,13 +574,11 @@ adaptive control.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">min_step_shrink</span></code></p></td>
 <td><p><a class="reference internal" href="adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdaptiveStepControlConfig</span></code></a></p></td>
-<td><p>Smallest factor by which cubie may shrink the step on one
-adjustment.</p></td>
+<td><p>Smallest factor by which a single adjustment shrinks the step.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_step_growth</span></code></p></td>
 <td><p><a class="reference internal" href="adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdaptiveStepControlConfig</span></code></a></p></td>
-<td><p>Largest factor by which cubie may grow the step on one
-adjustment.</p></td>
+<td><p>Largest factor by which a single adjustment grows the step.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">safety</span></code></p></td>
 <td><p><a class="reference internal" href="adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdaptiveStepControlConfig</span></code></a></p></td>
@@ -605,11 +603,11 @@ converted to gains with <a class="reference internal" href="filter_and_gain_help
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">deadband_min</span></code></p></td>
 <td><p><a class="reference internal" href="adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdaptiveStepControlConfig</span></code></a></p></td>
-<td><p>Lower bound of the step-size ratio band cubie ignores.</p></td>
+<td><p>Lower bound of the ignored step-size ratio deadband.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deadband_max</span></code></p></td>
 <td><p><a class="reference internal" href="adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig" title="cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">AdaptiveStepControlConfig</span></code></a></p></td>
-<td><p>Upper bound of the step-size ratio band cubie ignores.</p></td>
+<td><p>Upper bound of the ignored step-size ratio deadband.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">newton_target_iters</span></code></p></td>
 <td><p><a class="reference internal" href="gustafsson_step_control_config.html#cubie.integrators.step_control.gustafsson_controller.GustafssonStepControlConfig" title="cubie.integrators.step_control.gustafsson_controller.GustafssonStepControlConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">GustafssonStepControlConfig</span></code></a></p></td>

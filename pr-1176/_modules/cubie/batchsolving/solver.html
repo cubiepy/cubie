@@ -507,11 +507,10 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    system</span>
-<span class="sd">        System model defining the differential equations. You can pass a</span>
+<span class="sd">        System model defining the differential equations. Pass a</span>
 <span class="sd">        prebuilt :class:`~cubie.odesystems.baseODE.BaseODE`, or raw</span>
 <span class="sd">        equations as a Python callable, an equation string, or an</span>
-<span class="sd">        iterable of equation strings. When you pass raw equations, cubie</span>
-<span class="sd">        builds the system with</span>
+<span class="sd">        iterable of equation strings. Raw equations are built with</span>
 <span class="sd">        :func:`~cubie.odesystems.symbolic.symbolicODE.create_ODE_system`,</span>
 <span class="sd">        taking state and parameter names from ``y0`` and ``parameters``</span>
 <span class="sd">        dicts (or inferring ``d``-prefixed derivatives from the</span>
@@ -520,19 +519,18 @@
 <span class="sd">        ``create_ODE_system`` and reuse a :class:`Solver`.</span>
 <span class="sd">    y0</span>
 <span class="sd">        Initial state values for each run as arrays or dictionaries</span>
-<span class="sd">        mapping labels to arrays. When ``None``, cubie starts every run</span>
-<span class="sd">        from the system's default initial values.</span>
+<span class="sd">        mapping labels to arrays. Defaults to ``None``, starting every</span>
+<span class="sd">        run from the system's default initial values.</span>
 <span class="sd">    parameters</span>
 <span class="sd">        Parameter values for each run, as a dict mapping parameter</span>
-<span class="sd">        names to values or as an array. Cubie uses the default value</span>
-<span class="sd">        of every parameter you leave out of a dict. An array may have</span>
-<span class="sd">        one row per parameter in the system, or one row per swept</span>
-<span class="sd">        parameter in alphabetical order by name (compiling every other</span>
-<span class="sd">        parameter at its default). For a dict or a full-height array,</span>
-<span class="sd">        cubie compiles any constant parameter directly into the GPU</span>
-<span class="sd">        code (see ``fix_constant_parameters``). With ``None``, an empty</span>
-<span class="sd">        dict, or an empty 1D array, cubie uses the default parameters</span>
-<span class="sd">        for all runs.</span>
+<span class="sd">        names to values or as an array. Parameters omitted from a dict</span>
+<span class="sd">        use their default values. An array may have one row per</span>
+<span class="sd">        parameter in the system, or one row per swept parameter in</span>
+<span class="sd">        alphabetical order by name (compiling every other parameter at</span>
+<span class="sd">        its default). For a dict or a full-height array, constant</span>
+<span class="sd">        parameters are compiled directly into the GPU code (see</span>
+<span class="sd">        ``fix_constant_parameters``). With ``None``, an empty dict, or</span>
+<span class="sd">        an empty 1D array, default parameters are used for all runs.</span>
 <span class="sd">    drivers</span>
 <span class="sd">        The :class:`~cubie.array_interpolator.DriverSamples` to</span>
 <span class="sd">        interpolate during integration.</span>
@@ -567,15 +565,15 @@
 <span class="sd">        ``"verbose"``, ``"debug"``, ``None``, or ``"None"`` to disable</span>
 <span class="sd">        timing.</span>
 <span class="sd">    nan_error_trajectories : bool, default=True</span>
-<span class="sd">        When ``True`` (default), cubie overwrites the output of runs</span>
-<span class="sd">        with nonzero status codes with NaN. When ``False``, all</span>
-<span class="sd">        trajectories are returned unchanged.</span>
+<span class="sd">        When ``True`` (default), overwrite the output of runs with</span>
+<span class="sd">        nonzero status codes with NaN. When ``False``, return all</span>
+<span class="sd">        trajectories unchanged.</span>
 <span class="sd">    fix_constant_parameters : bool, default=True</span>
-<span class="sd">        When ``True`` (default), cubie compiles parameters that stay</span>
-<span class="sd">        constant across a batch directly into the GPU code so the</span>
-<span class="sd">        solve runs faster. When ``False``, cubie keeps them in the GPU</span>
-<span class="sd">        parameter array instead, avoiding recompilation when a</span>
-<span class="sd">        constant value changes frequently between batches.</span>
+<span class="sd">        When ``True`` (default), compile parameters that stay constant</span>
+<span class="sd">        across a batch directly into the GPU code so the solve runs</span>
+<span class="sd">        faster. When ``False``, keep them in the GPU parameter array</span>
+<span class="sd">        instead, avoiding recompilation when a constant value changes</span>
+<span class="sd">        frequently between batches.</span>
 <span class="sd">    **kwargs</span>
 <span class="sd">        Additional keyword arguments passed to :class:`Solver`. Passing</span>
 <span class="sd">        a system parameter as a keyword argument raises ``KeyError``</span>
@@ -584,9 +582,9 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    SolveResult</span>
-<span class="sd">        ``SolveResult`` holding the solve's output arrays. When you</span>
-<span class="sd">        access ``as_numpy``, ``as_numpy_per_summary``, or ``as_pandas``,</span>
-<span class="sd">        cubie builds copies in RAM on demand.</span>
+<span class="sd">        ``SolveResult`` holding the solve's output arrays. Accessing</span>
+<span class="sd">        ``as_numpy``, ``as_numpy_per_summary``, or ``as_pandas`` builds</span>
+<span class="sd">        copies in RAM on demand.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">BaseODE</span><span class="p">):</span>
         <span class="n">system</span> <span class="o">=</span> <span class="n">_system_from_equations</span><span class="p">(</span>
@@ -664,18 +662,18 @@
 <span class="sd">    algorithm_settings</span>
 <span class="sd">        Explicit algorithm configuration overriding solver defaults.</span>
 <span class="sd">    system_settings</span>
-<span class="sd">        Explicit system configuration. You can also pass any key as a</span>
+<span class="sd">        Explicit system configuration. Each key may also be passed as a</span>
 <span class="sd">        keyword argument.</span>
 <span class="sd">    output_settings</span>
 <span class="sd">        Explicit output configuration overriding solver defaults.</span>
 <span class="sd">        Individual selectors such as ``save_variables`` or index-based</span>
 <span class="sd">        parameters may also be supplied as keyword arguments.</span>
 <span class="sd">    memory_settings</span>
-<span class="sd">        Memory configuration. You can also pass any key as a keyword</span>
+<span class="sd">        Memory configuration. Each key may also be passed as a keyword</span>
 <span class="sd">        argument. Host result arrays too large for RAM are backed by</span>
-<span class="sd">        temporary files in the cache root. When another solver needs</span>
-<span class="sd">        VRAM, cubie frees an idle solver's completed device buffers and</span>
-<span class="sd">        reallocates them on its next solve.</span>
+<span class="sd">        temporary files in the cache root. Idle completed device</span>
+<span class="sd">        buffers are freed when another solver needs VRAM and</span>
+<span class="sd">        reallocated on the next solve.</span>
 <span class="sd">    loop_settings</span>
 <span class="sd">        Explicit loop configuration overriding solver defaults. Keys</span>
 <span class="sd">        such as ``save_every`` and ``summarise_every`` may also be</span>
@@ -685,11 +683,11 @@
 <span class="sd">        ``"verbose"``, ``"debug"``, ``None``, or ``"None"`` to disable</span>
 <span class="sd">        timing.</span>
 <span class="sd">    auto_performance : bool, default=True</span>
-<span class="sd">        When ``True`` (default), cubie chooses buffer locations, loop</span>
-<span class="sd">        unrolling and launch residency automatically for your system</span>
-<span class="sd">        and GPU. Cubie never overrides explicit ``unroll_*``,</span>
-<span class="sd">        ``*_location`` or ``blocksize`` arguments. Turning this off</span>
-<span class="sd">        returns those settings to their declared defaults.</span>
+<span class="sd">        When ``True`` (default), choose buffer locations, loop</span>
+<span class="sd">        unrolling and launch residency automatically for the system and</span>
+<span class="sd">        GPU without overriding explicit ``unroll_*``, ``*_location`` or</span>
+<span class="sd">        ``blocksize`` arguments. When ``False``, restore those settings</span>
+<span class="sd">        to their declared defaults.</span>
 <span class="sd">    **kwargs</span>
 <span class="sd">        Any setting named in</span>
 <span class="sd">        :class:`~cubie.batchsolving.solver_settings.SolverSettings`.</span>
@@ -905,22 +903,22 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        initial_values</span>
-<span class="sd">            Initial state values for each integration run. You can pass</span>
-<span class="sd">            a dictionary mapping state names to values for grid</span>
+<span class="sd">            Initial state values for each integration run. Pass a</span>
+<span class="sd">            dictionary mapping state names to values for grid</span>
 <span class="sd">            construction, or a pre-built array in ``(n_states, n_runs)``</span>
-<span class="sd">            format for fast-path execution. Cubie uses device arrays</span>
-<span class="sd">            (CuPy or Numba) in place without host-to-device transfer,</span>
-<span class="sd">            and they must already match the system precision. Defaults</span>
-<span class="sd">            to ``None``, starting every run from the system's default</span>
+<span class="sd">            format for fast-path execution. Device arrays (CuPy or</span>
+<span class="sd">            Numba) are used in place without host-to-device transfer</span>
+<span class="sd">            and must already match the system precision. Defaults to</span>
+<span class="sd">            ``None``, starting every run from the system's default</span>
 <span class="sd">            initial values.</span>
 <span class="sd">        parameters</span>
 <span class="sd">            Parameter values for each run, as a dict mapping parameter</span>
 <span class="sd">            names to values or as an array with one row per parameter</span>
 <span class="sd">            or one row per swept parameter (in alphabetical order by</span>
-<span class="sd">            name). Cubie uses the default of every parameter you leave</span>
-<span class="sd">            out and compiles in each parameter given one value. See</span>
-<span class="sd">            ``fix_constant_parameters``. When sweeping one parameter,</span>
-<span class="sd">            you can pass its values as a 1D array.</span>
+<span class="sd">            name). Omitted parameters use their defaults, and</span>
+<span class="sd">            single-value parameters are compiled in (see</span>
+<span class="sd">            ``fix_constant_parameters``). When sweeping one parameter,</span>
+<span class="sd">            pass its values as a 1D array.</span>
 <span class="sd">        drivers</span>
 <span class="sd">            :class:`~cubie.array_interpolator.DriverSamples`</span>
 <span class="sd">            replacing the solver's configured samples.</span>
@@ -931,34 +929,33 @@
 <span class="sd">        t0</span>
 <span class="sd">            Initial integration time. Default ``0.0``.</span>
 <span class="sd">        blocksize</span>
-<span class="sd">            CUDA block size for this launch, or ``None`` to let cubie</span>
-<span class="sd">            choose.</span>
+<span class="sd">            CUDA block size for this launch, or ``None`` to choose</span>
+<span class="sd">            automatically.</span>
 <span class="sd">        grid_type</span>
 <span class="sd">            Grid strategy for dict inputs: ``"combinatorial"``</span>
 <span class="sd">            (default) to solve every combination of values, or</span>
 <span class="sd">            ``"verbatim"`` to pair them run for run.</span>
 <span class="sd">        nan_error_trajectories</span>
-<span class="sd">            When ``True`` (default), cubie overwrites runs with nonzero</span>
-<span class="sd">            status codes with NaN. When ``False``, cubie returns all</span>
-<span class="sd">            trajectories unchanged. Cubie ignores this option when</span>
-<span class="sd">            ``on_device=True``.</span>
+<span class="sd">            When ``True`` (default), overwrite runs with nonzero status</span>
+<span class="sd">            codes with NaN. When ``False``, return all trajectories</span>
+<span class="sd">            unchanged. Ignored when ``on_device=True``.</span>
 <span class="sd">        on_device</span>
-<span class="sd">            When ``True``, cubie skips the device-to-host copy of the</span>
-<span class="sd">            output arrays and returns a</span>
+<span class="sd">            When ``True``, skip the device-to-host copy of the output</span>
+<span class="sd">            arrays and return a</span>
 <span class="sd">            :class:`~cubie.batchsolving.solveresult.DeviceSolveResult`</span>
 <span class="sd">            holding the solver's device output buffers plus the CUDA</span>
 <span class="sd">            stream the solve ran on. See Notes. Default ``False``.</span>
 <span class="sd">        fix_constant_parameters</span>
-<span class="sd">            When ``True`` (default), cubie compiles parameters that</span>
-<span class="sd">            stay constant across a batch directly into the GPU code so</span>
-<span class="sd">            the solve runs faster. When ``False``, cubie keeps them in</span>
-<span class="sd">            the GPU parameter array instead.</span>
+<span class="sd">            When ``True`` (default), compile parameters that stay</span>
+<span class="sd">            constant across a batch directly into the GPU code so the</span>
+<span class="sd">            solve runs faster. When ``False``, keep them in the GPU</span>
+<span class="sd">            parameter array instead.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Additional options forwarded to :meth:`update`. See</span>
 <span class="sd">            :doc:`/user_guide/using_the_solver/configuration` for all</span>
-<span class="sd">            options. If you pass a system parameter as a keyword</span>
-<span class="sd">            argument, cubie raises ``KeyError``. Pass system parameters</span>
-<span class="sd">            in ``parameters`` instead.</span>
+<span class="sd">            options. Passing a system parameter as a keyword argument</span>
+<span class="sd">            raises ``KeyError`` (pass system parameters in</span>
+<span class="sd">            ``parameters`` instead).</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1193,12 +1190,11 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">set_swept_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Set which parameters will change over the runs of a batch.</span>
 
-<span class="sd">        You can call this before passing :meth:`solve` an array that</span>
-<span class="sd">        holds only the varying parameters. Swept parameters are set</span>
-<span class="sd">        automatically when a dict or a full-height array is passed.</span>
-<span class="sd">        Names can be in any order, but the array you pass must have its</span>
-<span class="sd">        rows in parameter-name order. Cubie compiles every other</span>
-<span class="sd">        parameter in at its default.</span>
+<span class="sd">        Call this before passing :meth:`solve` an array that holds only</span>
+<span class="sd">        the varying parameters. Swept parameters are set automatically</span>
+<span class="sd">        when a dict or a full-height array is passed. Names can be in</span>
+<span class="sd">        any order, but the array rows must be in parameter-name order.</span>
+<span class="sd">        All other parameters are compiled in at their defaults.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1266,12 +1262,12 @@
 <span class="sd">            inputs. Only used when dict inputs trigger grid</span>
 <span class="sd">            construction.</span>
 <span class="sd">        apply</span>
-<span class="sd">            When ``True`` (default), cubie applies the winner's</span>
-<span class="sd">            configuration to this solver. When ``False``, cubie returns</span>
-<span class="sd">            the report without modifying the solver.</span>
+<span class="sd">            When ``True`` (default), apply the winner's configuration</span>
+<span class="sd">            to this solver. When ``False``, return the report without</span>
+<span class="sd">            modifying the solver.</span>
 <span class="sd">        verbose</span>
-<span class="sd">            When ``True`` (default), cubie prints per-candidate</span>
-<span class="sd">            progress lines.</span>
+<span class="sd">            When ``True`` (default), print per-candidate progress</span>
+<span class="sd">            lines.</span>
 <span class="sd">        auto_size</span>
 <span class="sd">            When ``True`` (default), race a batch sized for</span>
 <span class="sd">            ``target_ms`` solves at ``duration``. When ``False``, race</span>
@@ -1285,10 +1281,10 @@
 <span class="sd">        max_parallel</span>
 <span class="sd">            Maximum compilations to run in parallel.</span>
 <span class="sd">        fix_constant_parameters</span>
-<span class="sd">            When ``True`` (default), cubie compiles in every dict entry</span>
-<span class="sd">            and every row of a full-height parameter array that holds</span>
-<span class="sd">            one value, as :meth:`solve` does, so the candidates race</span>
-<span class="sd">            the kernel your solves use.</span>
+<span class="sd">            When ``True`` (default), compile in every dict entry and</span>
+<span class="sd">            every row of a full-height parameter array that holds one</span>
+<span class="sd">            value, matching :meth:`solve` so candidates race the kernel</span>
+<span class="sd">            used for solves.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1344,15 +1340,14 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OptimizeResult</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Time placement, unrolling and launch options for this solver.</span>
 
-<span class="sd">        Cubie keeps any settings you set explicitly—and any settings an</span>
-<span class="sd">        earlier :meth:`optimize` call applied—unless you pass</span>
-<span class="sd">        ``force=True``.</span>
+<span class="sd">        Keep settings set explicitly—and settings applied by an earlier</span>
+<span class="sd">        :meth:`optimize` call—unless ``force=True`` is passed.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        initial_values</span>
 <span class="sd">            Dict of state names to values, or an ``(n_states, n_runs)``</span>
-<span class="sd">            array. When ``None``, cubie starts every run from the</span>
+<span class="sd">            array. Defaults to ``None``, starting every run from the</span>
 <span class="sd">            system's default initial values.</span>
 <span class="sd">        parameters</span>
 <span class="sd">            Parameter values for each run, as in :meth:`solve`.</span>
@@ -1368,14 +1363,12 @@
 <span class="sd">        grid_type</span>
 <span class="sd">            Grid strategy when dict inputs build a grid.</span>
 <span class="sd">        apply</span>
-<span class="sd">            When ``True`` (default), cubie applies the fastest settings</span>
-<span class="sd">            to this solver.</span>
+<span class="sd">            When ``True`` (default), apply the fastest settings to this</span>
+<span class="sd">            solver.</span>
 <span class="sd">        verbose</span>
-<span class="sd">            When ``True`` (default), cubie prints per-launch progress</span>
-<span class="sd">            lines.</span>
+<span class="sd">            When ``True`` (default), print per-launch progress lines.</span>
 <span class="sd">        force</span>
-<span class="sd">            When ``True``, cubie also varies the settings you gave or</span>
-<span class="sd">            applied earlier.</span>
+<span class="sd">            When ``True``, also vary settings given or applied earlier.</span>
 <span class="sd">        auto_size</span>
 <span class="sd">            When ``True`` (default), optimize at an automatically</span>
 <span class="sd">            selected batch size and duration to reduce runtime. When</span>
@@ -1389,10 +1382,10 @@
 <span class="sd">        max_parallel</span>
 <span class="sd">            Maximum compilations to run in parallel.</span>
 <span class="sd">        fix_constant_parameters</span>
-<span class="sd">            When ``True`` (default), cubie compiles in every dict entry</span>
-<span class="sd">            and every row of a full-height parameter array that holds</span>
-<span class="sd">            one value, as :meth:`solve` does, so the candidates race</span>
-<span class="sd">            the kernel your solves use.</span>
+<span class="sd">            When ``True`` (default), compile in every dict entry and</span>
+<span class="sd">            every row of a full-height parameter array that holds one</span>
+<span class="sd">            value, matching :meth:`solve` so candidates race the kernel</span>
+<span class="sd">            used for solves.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
