@@ -711,7 +711,7 @@ class OutputConfig(CUDAFactoryConfig):
         return 4 if self._save_counters else 0
 
     @property
-    def buffer_sizes_dict(self) -> dict[str, int]:
+    def buffer_sizes_dict(self) -> dict[str, int | OutputCompileFlags]:
         """Returns a dict of buffer sizes to update other objects' settings"""
         return {
             "n_saved_states": self.n_saved_states,
