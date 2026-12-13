@@ -1,10 +1,10 @@
 """Structural state of a DAE system under simplification.
 
-In this module, cubie tracks the equations and variables of a system,
-its bipartite incidence graph, solvability analysis via linear
-expansion, the integer-linear subsystem matrix, and the symbolic
-differentiation hooks used during Pantelides index reduction. Cubie
-stores equations as ``(lhs, rhs)`` pairs of engine IR expressions.
+Track the equations and variables of a system, its bipartite incidence
+graph, solvability analysis via linear expansion, the integer-linear
+subsystem matrix, and the symbolic differentiation hooks used during
+Pantelides index reduction. Store equations as ``(lhs, rhs)`` pairs of
+engine IR expressions.
 
 Ported from ModelingToolkit.jl (commit c4177c335):
 ``StructuralState`` construction (algebraic-equation canonicalisation
@@ -158,24 +158,22 @@ class StructuralState:
         in ``equations`` and recording each variable's derivative
         chain.
     known_symbols
-        Symbols with externally supplied values (parameters,
-        drivers, and time). Cubie treats every other symbol in
-        ``equations`` as an unknown.
+        Symbols with externally supplied values (parameters, drivers,
+        and time). Every other symbol in ``equations`` is treated as an
+        unknown.
     time_symbol
         Independent time symbol.
     derivative_names
         Mapping from each user-function or helper name to the name
         of the helper for its next derivative.
     drivers
-        Driver symbols of the system. When cubie differentiates a
-        driver or driver derivative, cubie adds the next derivative
-        as a known symbol.
+        Driver symbols of the system. Differentiating a driver or
+        driver derivative adds the next derivative as a known symbol.
     state_priorities
         Optional mapping of symbols to numeric state-selection
         priorities.
     irreducibles
-        Symbols that cubie must keep among the unknowns rather than
-        eliminate.
+        Symbols kept among the unknowns rather than eliminated.
 
     Attributes
     ----------
@@ -183,17 +181,17 @@ class StructuralState:
         Bipartite incidence graph between equations and variables.
     solvable_graph
         Subgraph of ``graph`` restricted to ``(equation, variable)``
-        pairs that cubie can solve explicitly, or ``None`` before
-        solvability analysis.
+        pairs solvable explicitly, or ``None`` before solvability
+        analysis.
     eq_to_diff
         Equation differentiation chain linking each differentiated
         equation to its time derivative.
     state_priorities
-        Per-variable state-selection priority (cubie prefers higher
-        values to stay differential states).
+        Per-variable state-selection priority (higher values are
+        preferred to stay differential states).
     canonical_ranks
-        Per-variable rank from :func:`variable_ranks` used by cubie
-        to break ties between equal state priorities.
+        Per-variable rank from :func:`variable_ranks` used to break
+        ties between equal state priorities.
     """
 
     def __init__(
@@ -263,11 +261,11 @@ class StructuralState:
     ) -> List[ir.Sym]:
         """Return the unknowns of ``eqs`` in deterministic order.
 
-        Not ported. Cubie places occurring derivative symbols first
-        (sorted by base name and derivative order), then the lower
-        members of their chains down to each base unknown (sorted by
-        base name and descending derivative order), and finally the
-        remaining occurring unknowns (sorted by base name).
+        Not ported. Place occurring derivative symbols first (sorted by
+        base name and derivative order), then the lower members of
+        their chains down to each base unknown (sorted by base name and
+        descending derivative order), and finally the remaining
+        occurring unknowns (sorted by base name).
         """
 
         registry = self.registry
@@ -301,8 +299,8 @@ class StructuralState:
     ) -> List[float]:
         """Assign each variable the priority of its derivative chain.
 
-        Cubie assigns every member of a derivative chain the maximum
-        priority given for any member of that chain, clamped at zero.
+        Assign every member of a derivative chain the maximum priority
+        given for any member of that chain, clamped at zero.
         """
 
         priorities = [0.0] * len(self.fullvars)
@@ -363,9 +361,8 @@ class StructuralState:
     def add_variable(self, symbol: ir.Sym, like: int) -> int:
         """Append ``symbol`` to the state and return its new index.
 
-        Cubie copies the state priority and canonical rank from
-        variable ``like`` and leaves the new variable with no
-        incident equations.
+        Copy the state priority and canonical rank from variable
+        ``like`` and leave the new variable with no incident equations.
         """
 
         var = len(self.fullvars)
@@ -388,8 +385,8 @@ class StructuralState:
     ) -> int:
         """Append ``equation`` with ``incidence`` and return its index.
 
-        Cubie leaves the appended equation without solvable edges or
-        a recorded derivative equation.
+        Leave the appended equation without solvable edges or a
+        recorded derivative equation.
         """
 
         ieq = len(self.eqs)
@@ -481,7 +478,7 @@ class StructuralState:
         allow_symbolic: bool,
         allow_parameter: bool,
     ) -> bool:
-        """Return whether cubie may divide by ``denom``."""
+        """Return whether division by ``denom`` is permitted."""
 
         if allow_symbolic:
             return True
@@ -501,22 +498,21 @@ class StructuralState:
         """Recompute the solvable edges of equation ``ieq``.
 
         When an incident variable simplifies to a zero coefficient,
-        cubie removes its incidence edge from ``graph``.
+        remove its incidence edge from ``graph``.
 
         Parameters
         ----------
         ieq
             Equation index.
         coeffs
-            Optional list cubie fills with the integer coefficients
-            of incident variables, aligned with the equation's
-            incidence after removing zero-coefficient variables.
+            Optional list filled with the integer coefficients of
+            incident variables, aligned with the equation's incidence
+            after removing zero-coefficient variables.
         allow_symbolic, allow_parameter
             Division policy for symbolic coefficients.
         conservative
-            When ``True``, cubie admits only coefficients of
-            magnitude ``1`` into the integer row and the solvable
-            graph.
+            When ``True``, admit only coefficients of magnitude ``1``
+            into the integer row and the solvable graph.
 
         Returns
         -------
@@ -582,9 +578,8 @@ class StructuralState:
     ) -> None:
         """Rewrite equation ``ieq`` as ``0 ~ sum(vals * variables)``.
 
-        Cubie updates the equation's incidence to ``cols`` and
-        recomputes its solvable edges with :meth:`find_eq_solvables`
-        using ``kwargs``.
+        Update the equation's incidence to ``cols`` and recompute its
+        solvable edges with :meth:`find_eq_solvables` using ``kwargs``.
         """
 
         rhs = ir.add(*[c * self.fullvars[v] for c, v in zip(vals, cols)])
@@ -595,7 +590,7 @@ class StructuralState:
     def linear_subsys_adjmat(self, **kwargs) -> SparseMatrixCLIL:
         """Build the integer-linear homogeneous equation matrix.
 
-        Cubie populates ``solvable_graph`` and returns a
+        Populate ``solvable_graph`` and return a
         :class:`SparseMatrixCLIL` for equations of the form
         ``sum(c_i * v_i) == 0`` with small integer coefficients
         ``c_i``.

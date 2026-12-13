@@ -17,15 +17,15 @@ Published Functions
 :func:`best_ordering`
     Run all four orderings and keep the sparsest factor.
 
-When you pass the structural sparsity pattern of a square matrix to
-any ordering function here, cubie returns the row and column
-permutations, the ``L + U`` pattern in permuted coordinates, and the
-predicted flop count. At each step, cubie chooses a pivot from the
-structural nonzeros of the active submatrix (including fill), taking
-``strong`` entries first and preferring entries inside a
-``block_size``-wide diagonal block ahead of entries that couple two
-blocks before applying the ordering's own tie-break rule. Cubie raises
-``ValueError`` if the pattern is structurally singular.
+Each ordering function accepts the structural sparsity pattern of a
+square matrix and returns the row and column permutations, the
+``L + U`` pattern in permuted coordinates, and the predicted flop
+count. At each step, pick a pivot from the structural nonzeros of the
+active submatrix (including fill), taking ``strong`` entries first and
+preferring entries inside a ``block_size``-wide diagonal block ahead of
+entries that couple two blocks before applying the ordering's own
+tie-break rule. Raise ``ValueError`` if the pattern is structurally
+singular.
 """
 
 from heapq import heapify, heappop, heappush
@@ -66,13 +66,12 @@ def _matched_rows(pattern: Pattern, n: int) -> List[int]:
 class _Elimination:
     """Track the active submatrix of a symbolic elimination.
 
-    Cubie stores the active columns of each active row in ``rows`` and
-    the active rows of each active column in ``cols``, including fill.
-    When you call :meth:`pivot`, cubie removes the pivot's row and
-    column, adds any new fill entries, and appends each updated row's
-    new columns to ``fill_log`` if a list is attached. Once every row
-    has been pivoted, cubie returns the ordering output from
-    :meth:`result`.
+    Store the active columns of each active row in ``rows`` and the
+    active rows of each active column in ``cols``, including fill.
+    :meth:`pivot` removes the pivot's row and column, adds any new fill
+    entries, and appends each updated row's new columns to ``fill_log``
+    if a list is attached. Once every row has been pivoted,
+    :meth:`result` returns the ordering output.
     """
 
     __slots__ = (
@@ -164,10 +163,10 @@ def _tier(
 ) -> int:
     """Return the pivot tier of column ``j`` in one row, lowest first.
 
-    Cubie assigns tier 0 to a strong entry inside a diagonal block,
-    tier 1 to a strong entry coupling two blocks, and tiers 2 and 3 to
-    the same two cases for any other entry. You must supply the row's
-    strong columns and the block index returned by :func:`_row_block`.
+    Assign tier 0 to a strong entry inside a diagonal block, tier 1 to
+    a strong entry coupling two blocks, and tiers 2 and 3 to the same
+    two cases for any other entry. Supply the row's strong columns and
+    the block index returned by :func:`_row_block`.
     """
     tier = 0 if j in strong_row else 2
     if row_block >= 0 and j // block_size != row_block:
@@ -183,7 +182,7 @@ def markowitz_ordering(
 ) -> OrderingResult:
     """Order pivots by the Markowitz count.
 
-    Within the best remaining pivot tier, cubie picks each pivot by the
+    Within the best remaining pivot tier, pick each pivot by the
     smallest ``(row_count - 1) * (col_count - 1)`` over the active
     submatrix, breaking ties by row index and then column index.
 
@@ -196,7 +195,7 @@ def markowitz_ordering(
     strong
         Matrix entries preferred as pivots ahead of all other entries.
     block_size
-        Width of the diagonal blocks whose entries cubie prefers over
+        Width of the diagonal blocks whose entries are preferred over
         entries coupling two blocks, or ``None`` for a single block.
 
     Returns
@@ -247,9 +246,9 @@ def min_fill_ordering(
 ) -> OrderingResult:
     """Order pivots by the exact fill each creates.
 
-    Within the best remaining pivot tier, cubie picks each pivot by the
-    fewest new structural nonzeros its update adds, breaking ties by
-    Markowitz count, then row index, then column index.
+    Within the best remaining pivot tier, pick each pivot by the fewest
+    new structural nonzeros its update adds, breaking ties by Markowitz
+    count, then row index, then column index.
 
     Parameters
     ----------
@@ -260,7 +259,7 @@ def min_fill_ordering(
     strong
         Matrix entries preferred as pivots ahead of all other entries.
     block_size
-        Width of the diagonal blocks whose entries cubie prefers over
+        Width of the diagonal blocks whose entries are preferred over
         entries coupling two blocks, or ``None`` for a single block.
 
     Returns
@@ -378,9 +377,8 @@ def natural_ordering(
 ) -> OrderingResult:
     """Order pivots by column index.
 
-    Within the best remaining pivot tier, cubie picks each pivot from
-    the lowest-index active column and takes its lowest-index active
-    row.
+    Within the best remaining pivot tier, pick each pivot from the
+    lowest-index active column and take its lowest-index active row.
 
     Parameters
     ----------
@@ -391,7 +389,7 @@ def natural_ordering(
     strong
         Matrix entries preferred as pivots ahead of all other entries.
     block_size
-        Width of the diagonal blocks whose entries cubie prefers over
+        Width of the diagonal blocks whose entries are preferred over
         entries coupling two blocks, or ``None`` for a single block.
 
     Returns
@@ -415,12 +413,12 @@ def natural_ordering(
 class _AssemblyTree:
     """Record the elements of one minimum-degree elimination.
 
-    Cubie stores the elements in elimination order in ``sequence``. For
-    each element, cubie stores in ``fronts`` the pivoted variables (its
-    own supervariable first, followed by variables eliminated together
-    with it), in ``front_size`` that pivot count plus the element's
-    external degree, and in ``parent`` the absorbing element of each
-    absorbed element.
+    Store the elements in elimination order in ``sequence``. For each
+    element, store the pivoted variables (its own supervariable first,
+    followed by variables eliminated together with it) in ``fronts``,
+    that pivot count plus the element's external degree in
+    ``front_size``, and the absorbing element of each absorbed element
+    in ``parent``.
     """
 
     __slots__ = ("sequence", "fronts", "parent", "front_size")
@@ -434,8 +432,8 @@ class _AssemblyTree:
     def elimination_order(self) -> List[int]:
         """Return the variables in elimination order.
 
-        Cubie lists each element's supervariable by index, followed by
-        each variable group eliminated with it by index.
+        List each element's supervariable by index, followed by each
+        variable group eliminated with it by index.
         """
         order: List[int] = []
         for element in self.sequence:
@@ -445,9 +443,9 @@ class _AssemblyTree:
     def postorder(self) -> List[int]:
         """Return the variables in a postorder of the assembly tree.
 
-        Cubie visits child elements before their parent (ordered by
-        index with the largest front last) and lists each element's
-        variables by index with the element's own variable last.
+        Visit child elements before their parent (ordered by index with
+        the largest front last) and list each element's variables by
+        index with the element's own variable last.
         """
         children: Dict[int, List[int]] = {e: [] for e in self.sequence}
         for element in sorted(self.parent):
@@ -485,11 +483,11 @@ def _approximate_minimum_degree(
 ) -> _AssemblyTree:
     """Eliminate a symmetric pattern by approximate minimum degree.
 
-    Cubie eliminates the variable of least approximate external degree
-    on the quotient graph, absorbs every element covered by the newest
-    element, eliminates with each pivot any variables adjacent only to
-    its element, and merges variables with identical adjacency into one
-    supervariable. Cubie modifies ``adjacency`` in place.
+    Eliminate the variable of least approximate external degree on the
+    quotient graph, absorb every element covered by the newest element,
+    eliminate with each pivot any variables adjacent only to its
+    element, and merge variables with identical adjacency into one
+    supervariable. Modify ``adjacency`` in place.
 
     Parameters
     ----------
@@ -497,13 +495,13 @@ def _approximate_minimum_degree(
         Off-diagonal neighbours of every variable in a symmetric
         sparsity pattern.
     recent_ties
-        When ``True``, cubie breaks degree ties towards the variable
-        whose degree changed most recently (and towards the highest
-        index among variables first given a degree together). When
-        ``False``, cubie breaks ties towards the lowest index.
+        When ``True``, break degree ties towards the variable whose
+        degree changed most recently (and towards the highest index
+        among variables first given a degree together). When ``False``,
+        break ties towards the lowest index.
     highest_principal
-        When ``True``, cubie names each new supervariable after its
-        highest-index member. When ``False``, cubie names it after its
+        When ``True``, name each new supervariable after its
+        highest-index member. When ``False``, name it after its
         lowest-index member.
 
     Returns
@@ -643,14 +641,14 @@ def amd_ordering(
 ) -> OrderingResult:
     """Order pivots by approximate minimum degree.
 
-    Cubie matches every column to a structurally nonzero row and orders
-    the columns by approximate minimum degree on the symmetrised
-    pattern of the matched matrix. Cubie runs each combination of
-    tie-break and supervariable naming, reads each run in elimination
-    order and in assembly-tree postorder, and keeps the ordering with
-    the fewest factor nonzeros (breaking ties by fewest flops). Within
-    each pivot tier, cubie chooses the earliest-ordered active column
-    and its earliest-matched active row.
+    Match every column to a structurally nonzero row and order the
+    columns by approximate minimum degree on the symmetrised pattern of
+    the matched matrix. Run each combination of tie-break and
+    supervariable naming, read each run in elimination order and in
+    assembly-tree postorder, and keep the ordering with the fewest
+    factor nonzeros (breaking ties by fewest flops). Within each pivot
+    tier, choose the earliest-ordered active column and its
+    earliest-matched active row.
 
     Parameters
     ----------
@@ -661,7 +659,7 @@ def amd_ordering(
     strong
         Matrix entries preferred as pivots ahead of all other entries.
     block_size
-        Width of the diagonal blocks whose entries cubie prefers over
+        Width of the diagonal blocks whose entries are preferred over
         entries coupling two blocks, or ``None`` for a single block.
 
     Returns
@@ -719,8 +717,8 @@ def best_ordering(
 ) -> OrderingResult:
     """Return the ordering whose factor has the fewest nonzeros.
 
-    Cubie runs :func:`markowitz_ordering`, :func:`min_fill_ordering`,
-    :func:`natural_ordering`, and :func:`amd_ordering`, and keeps the
+    Run :func:`markowitz_ordering`, :func:`min_fill_ordering`,
+    :func:`natural_ordering`, and :func:`amd_ordering`, and keep the
     result with the fewest ``L + U`` nonzeros, breaking ties by fewest
     flops and then by position in that list.
 
@@ -733,7 +731,7 @@ def best_ordering(
     strong
         Matrix entries preferred as pivots ahead of all other entries.
     block_size
-        Width of the diagonal blocks whose entries cubie prefers over
+        Width of the diagonal blocks whose entries are preferred over
         entries coupling two blocks, or ``None`` for a single block.
 
     Returns

@@ -1,9 +1,8 @@
 """Directed views of bipartite graphs and supporting digraph algorithms.
 
-In this module, cubie defines matching-oriented directed views of a
-bipartite graph, strongly connected component ordering, and the
-incremental cycle tracker that cubie uses during tearing to keep
-solved-equation dependency graphs acyclic.
+Define matching-oriented directed views of a bipartite graph, strongly
+connected component ordering, and the incremental cycle tracker used
+during tearing to keep solved-equation dependency graphs acyclic.
 
 ``DiCMOBiGraphT`` and ``DiCMOBiGraphF`` are ported from
 BipartiteGraphs.jl (commit 647b6a42, v0.1.14, ``src/dicmobigraph.jl``,
@@ -199,8 +198,8 @@ def _dependencies_first(
 ) -> List[Hashable]:
     """Order ``nodes`` so each node follows its ``dependencies``.
 
-    Cubie visits roots (nodes with no consumers) in ``nodes`` order
-    using the engine's depth-first
+    Visit roots (nodes with no consumers) in ``nodes`` order using the
+    engine's depth-first
     :func:`~cubie.odesystems.symbolic.engine.assignments.dfs_order`.
     """
 
@@ -221,8 +220,8 @@ def find_var_sccs(
     graph
         Complete bipartite incidence graph.
     assign
-        Matching orienting the graph. When ``None``, cubie assumes
-        variable ``i`` is matched to equation ``i``.
+        Matching orienting the graph. When ``None``, assume variable
+        ``i`` is matched to equation ``i``.
 
     Returns
     -------
@@ -264,10 +263,9 @@ def toposort_equations(
 ) -> List[int]:
     """Order ``eqs`` for evaluation in the subgraph of ``dig``.
 
-    When ``dig`` has an edge ``e -> e2``, you must evaluate ``e2``
-    before ``e``. Cubie returns ``eqs`` ordered so every equation
-    follows the equations it relies on. The induced subgraph must be
-    acyclic.
+    When ``dig`` has an edge ``e -> e2``, ``e2`` must be evaluated
+    before ``e``. Return ``eqs`` ordered so every equation follows the
+    equations it relies on. The induced subgraph must be acyclic.
     """
 
     eq_set = set(eqs)
@@ -304,11 +302,11 @@ class _TransactionalList:
 class IncrementalCycleTracker:
     """Incremental cycle detector for a growing DAG (BFGT Alg. N).
 
-    Cubie wraps a :class:`DiCMOBiGraphT` whose edges are induced by
-    its matching. Through :meth:`add_edge_checked`, cubie tests
-    whether a batch of edges sharing a destination keeps the graph
-    acyclic, committing the updated levels and calling your update
-    callback if so, or rolling back the levels otherwise.
+    Wrap a :class:`DiCMOBiGraphT` whose edges are induced by its
+    matching. :meth:`add_edge_checked` tests whether a batch of edges
+    sharing a destination keeps the graph acyclic, committing the
+    updated levels and calling the update callback if so, or rolling
+    back the levels otherwise.
 
     Parameters
     ----------
@@ -317,9 +315,9 @@ class IncrementalCycleTracker:
 
     Notes
     -----
-    Cubie implements only the ``dir = :in`` orientation used during
-    tearing, where edge batches share a destination vertex and cycle
-    checks walk in-neighbors.
+    Implement only the ``dir = :in`` orientation used during tearing,
+    where edge batches share a destination vertex and cycle checks walk
+    in-neighbors.
     """
 
     def __init__(self, graph: DiCMOBiGraphT) -> None:
@@ -334,10 +332,10 @@ class IncrementalCycleTracker:
     ) -> bool:
         """Try to add ``src -> dst`` edges for every ``src``.
 
-        When adding the edges keeps the graph acyclic, cubie commits
-        the updated levels, calls ``apply_fn(graph)``, and returns
-        ``True``. Otherwise cubie rolls back the levels, leaves the
-        graph unchanged, and returns ``False``.
+        When adding the edges keeps the graph acyclic, commit the
+        updated levels, call ``apply_fn(graph)``, and return ``True``.
+        Otherwise roll back the levels, leave the graph unchanged, and
+        return ``False``.
         """
 
         g = self.graph

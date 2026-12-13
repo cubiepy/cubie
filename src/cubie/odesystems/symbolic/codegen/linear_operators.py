@@ -27,7 +27,7 @@ Published Functions
 See Also
 --------
 :mod:`cubie.odesystems.symbolic.codegen.jacobian`
-    Module where cubie builds the JVP expressions for these operators.
+    JVP expression builders used by these operators.
 :mod:`cubie.odesystems.symbolic.codegen.preconditioners`
     Companion preconditioner code generators.
 """
@@ -159,11 +159,11 @@ def hoisted_scale(
 ) -> Tuple[List[Tuple[ir.Expr, ir.Expr]], ir.Expr]:
     """Name the product of ``factors`` so callers can reuse it.
 
-    Cubie returns ``(assignments, scale)`` with one assignment binding
-    the product to ``name`` and the named symbol to use in its place.
-    When the product simplifies to a single number, symbol, or array
-    element, cubie creates no assignment and returns that expression
-    directly as ``scale``.
+    Return ``(assignments, scale)`` with one assignment binding the
+    product to ``name`` and the named symbol to use in its place. When
+    the product simplifies to a single number, symbol, or array
+    element, create no assignment and return that expression directly
+    as ``scale``.
     """
     value = ir.mul(*factors)
     if isinstance(value, (ir.Num, ir.Sym, ir.Local, ir.Arr)):
@@ -178,9 +178,9 @@ def _state_increment_subs(
 ) -> Dict[ir.Expr, ir.Expr]:
     """Map state symbols to ``base_state + a_ij * state`` eval points.
 
-    Cubie uses this mapping only for the ``PLAIN`` variant, where
-    ``state`` is the stage increment. In cached and at-state variants,
-    cubie reads the evaluation state directly from ``state``.
+    Apply this mapping only for the ``PLAIN`` variant, where ``state``
+    is the stage increment. In cached and at-state variants, read the
+    evaluation state directly from ``state``.
     """
     if a_ij_expr is None:
         a_ij_expr = ir.sym("_cubie_codegen_a_ij")
@@ -207,8 +207,8 @@ def _build_operator_body(
 ) -> str:
     """Build the CUDA body computing ``beta*M*v - gamma*h*J*v``.
 
-    When a mass-diagonal entry is zero, cubie omits the ``beta * v[i]``
-    term for that row.
+    When a mass-diagonal entry is zero, omit the ``beta * v[i]`` term
+    for that row.
     """
 
     n_out = len(sysir.dxdt_symbols)
@@ -356,8 +356,8 @@ def generate_linear_operator_code(
         Helper variant selecting the evaluation point, caching mode,
         and single-stage or stacked-stage layout.
     M
-        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
-        treats the mass matrix as the identity.
+        Optional 0/1 diagonal mass matrix. When ``None``, treat the
+        mass matrix as the identity.
     stage_coefficients
         Butcher tableau ``A`` matrix for ``STACKED_STAGES`` and
         ``CACHED_STACKED`` variants.
@@ -367,11 +367,11 @@ def generate_linear_operator_code(
     func_name
         Name of the generated factory function.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         printing.
     jvp_equations
-        Optional prebuilt JVP expressions. When you omit this argument,
-        cubie differentiates ``equations`` on demand.
+        Optional prebuilt JVP expressions. When ``None``, differentiate
+        ``equations`` on demand.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.
     beta
@@ -380,7 +380,7 @@ def generate_linear_operator_code(
         Jacobian-term weight, folded in as a numeric literal.
     a_ij
         Optional stage diagonal folded in as a numeric literal. When
-        ``None``, cubie reads ``a_ij`` as a runtime device argument.
+        ``None``, read ``a_ij`` as a runtime device argument.
 
     Returns
     -------
@@ -482,14 +482,13 @@ def generate_prepare_jac_code(
     func_name
         Name of the generated factory function.
     cse
-        Whether cubie applies common-subexpression elimination if it
-        builds ``jvp_equations`` on demand.
+        Whether to apply common-subexpression elimination when building
+        ``jvp_equations`` on demand.
     jvp_equations
-        Optional prebuilt JVP expressions with a cache plan. When you
-        omit this argument, cubie differentiates ``equations`` on
-        demand.
+        Optional prebuilt JVP expressions with a cache plan. When
+        ``None``, differentiate ``equations`` on demand.
     operation_ordering
-        Statement-ordering policy used if cubie builds ``jvp_equations``
+        Statement-ordering policy used when building ``jvp_equations``
         on demand.
 
     Returns
@@ -527,8 +526,8 @@ def build_stage_cached_jvp_assignments(
 ) -> Tuple[List[Tuple[ir.Expr, ir.Expr]], Dict[int, ir.Sym]]:
     """Instantiate one stage's JVP terms on the shared frozen chain.
 
-    Cubie renames only the direction-dependent assignments for
-    ``stage_idx`` and replaces each direction entry ``v[i]`` with
+    Rename only the direction-dependent assignments for ``stage_idx``
+    and replace each direction entry ``v[i]`` with
     ``sum_j a[stage][j] * <direction_name>[j*n + i]``.
 
     Parameters
@@ -655,8 +654,8 @@ def build_stage_jvp_assignments(
 ) -> Tuple[List[Tuple[ir.Expr, ir.Expr]], Dict[int, ir.Sym]]:
     """Instantiate the JVP auxiliary chain and terms for one stage.
 
-    Cubie replaces the direction vector ``v`` with the stage coupling
-    ``sum_j a[stage][j] * <direction_name>[j*n + i]`` and renames every
+    Replace the direction vector ``v`` with the stage coupling
+    ``sum_j a[stage][j] * <direction_name>[j*n + i]`` and rename every
     auxiliary with a stage suffix so all stages coexist in one body.
 
     Parameters
@@ -943,9 +942,9 @@ def generate_apply_mass_code(
 ) -> str:
     """Generate a CUDA factory applying the mass matrix to a vector.
 
-    Cubie emits a device function ``apply_mass(v, out)`` that computes
-    ``out = M @ v`` for a 0/1 diagonal mass matrix. You must pass
-    non-aliasing buffers for ``v`` and ``out``.
+    Emit a device function ``apply_mass(v, out)`` that computes
+    ``out = M @ v`` for a 0/1 diagonal mass matrix. Pass non-aliasing
+    buffers for ``v`` and ``out``.
 
     Parameters
     ----------
@@ -954,8 +953,8 @@ def generate_apply_mass_code(
     layout
         Buffer layout mapping each symbol to its device array slot.
     M
-        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
-        treats the mass matrix as the identity.
+        Optional 0/1 diagonal mass matrix. When ``None``, treat the
+        mass matrix as the identity.
     func_name
         Name of the generated factory function.
 

@@ -1,10 +1,9 @@
 """Mass-matrix row-flag conversion shared by codegen builders.
 
-Cubie derives mass matrices only during structural simplification,
-producing either ``None`` (the identity) or a 0/1 diagonal with ones
-for differential states and zeros for torn algebraic residuals. During
-code generation, cubie converts that diagonal into per-row boolean
-flags rather than emitting matrix entries into generated source.
+Convert 0/1 diagonal mass matrices produced by structural
+simplification (``None`` for the identity, or ones for differential
+states and zeros for torn algebraic residuals) into per-row boolean
+flags instead of emitting matrix entries into generated source.
 
 Published Functions
 -------------------
@@ -52,11 +51,11 @@ def block_eigenstructure(
 ]:
     """Return the real block eigenstructure of ``inv(A)``.
 
-    Cubie decomposes ``inv(A) = T @ L @ inv(T)`` with ``L`` in real
+    Decompose ``inv(A) = T @ L @ inv(T)`` with ``L`` in real
     block-diagonal form: one 1x1 block per real eigenvalue and one 2x2
-    block ``[[alpha, beta], [-beta, alpha]]`` per conjugate pair.
-    Cubie sorts eigenvalues by ``(real part, abs(imag))`` and
-    normalises each eigenvector by its largest-magnitude entry.
+    block ``[[alpha, beta], [-beta, alpha]]`` per conjugate pair. Sort
+    eigenvalues by ``(real part, abs(imag))`` and normalise each
+    eigenvector by its largest-magnitude entry.
 
     Parameters
     ----------

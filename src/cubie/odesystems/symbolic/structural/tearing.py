@@ -142,8 +142,8 @@ def try_assign_eq_vars(
 ) -> bool:
     """Match ``eq`` to the first acyclic eligible variable.
 
-    Cubie treats a variable as eligible when it is in ``v_active``,
-    unmatched, and accepted by ``condition``.
+    Treat a variable as eligible when it is in ``v_active``, unmatched,
+    and accepted by ``condition``.
 
     Returns
     -------
@@ -173,10 +173,9 @@ def tear_equations(
 ) -> IncrementalCycleTracker:
     """Greedily match equations to solvable variables.
 
-    Cubie assigns equations with a single solvable variable first.
-    When ``isder`` is given and an equation has an eligible
-    differentiated variable, cubie matches that equation only to a
-    differentiated variable.
+    Assign equations with a single solvable variable first. When
+    ``isder`` is given and an equation has an eligible differentiated
+    variable, match that equation only to a differentiated variable.
 
     Parameters
     ----------
@@ -187,7 +186,7 @@ def tear_equations(
     eqs
         Equations to assign.
     v_active
-        Variables that cubie may assign.
+        Variables eligible for assignment.
     isder
         Predicate marking differentiated variables, or ``None``.
 
@@ -282,10 +281,10 @@ class ModiaTearing:
     ----------
     isder
         Predicate marking differentiated variables, or ``None``. When
-        an equation has a solvable differentiated variable, cubie
-        matches it only to differentiated variables.
+        an equation has a solvable differentiated variable, match it
+        only to differentiated variables.
     varfilter
-        Predicate selecting variables that cubie may solve for.
+        Predicate selecting variables eligible to be solved for.
     """
 
     def __init__(

@@ -20,8 +20,7 @@ See Also
 :mod:`cubie.odesystems.symbolic.codegen.linear_operators`
     Companion linear operator code generators.
 :mod:`cubie.odesystems.symbolic.codegen.jacobian`
-    Module where cubie builds the JVP expressions for these
-    preconditioners.
+    JVP expression builders used by these preconditioners.
 """
 
 from typing import List, Optional, Sequence, Tuple, Union
@@ -269,10 +268,9 @@ def _accumulator_reads(
 ) -> List[Tuple[ir.Expr, ir.Expr]]:
     """Rewrite direction reads ``v[i]`` to the ``out`` accumulator.
 
-    Because cubie applies ``J`` to the running accumulator in ``out``
-    inside the series loop while building JVP expressions against
-    ``v``, cubie redirects those array references structurally in the
-    IR.
+    Because the series loop applies ``J`` to the running accumulator in
+    ``out`` while JVP expressions are built against ``v``, redirect
+    those array references structurally in the IR.
     """
     v_to_out = {
         ir.arr("v", i): ir.arr("out", i) for i in range(n_states)
@@ -295,8 +293,8 @@ def _build_jv_body(
 ) -> Tuple[List[str], List[str]]:
     """Build the ``J @ v`` body applied to the series accumulator.
 
-    Cubie returns a pair of lists containing the loop-invariant prefix
-    lines and the per-iteration lines.
+    Return a pair of lists containing the loop-invariant prefix lines
+    and the per-iteration lines.
     """
     if use_cached_aux:
         exprs: List[Tuple[ir.Expr, ir.Expr]] = (
@@ -356,8 +354,8 @@ def _build_n_stage_jv_lines(
 ) -> Tuple[List[str], List[str]]:
     """Construct CUDA statements computing ``J @ v`` for FIRK stages.
 
-    Cubie returns a pair of lists containing the loop-invariant prefix
-    lines and the per-iteration lines.
+    Return a pair of lists containing the loop-invariant prefix lines
+    and the per-iteration lines.
     """
 
     metadata_exprs, coeff_symbols, node_symbols = build_stage_metadata(
@@ -432,8 +430,8 @@ def _build_cached_stacked_jv_lines(
 ) -> Tuple[List[str], List[str]]:
     """Construct ``J @ v`` statements for flattened stages on frozen J.
 
-    Cubie returns a pair of lists containing the loop-invariant prefix
-    lines and the per-iteration lines.
+    Return a pair of lists containing the loop-invariant prefix lines
+    and the per-iteration lines.
     """
     metadata_exprs, coeff_symbols, _ = build_stage_metadata(
         stage_coefficients, stage_nodes
@@ -531,11 +529,11 @@ def generate_neumann_preconditioner_code(
     func_name
         Name of the generated factory function.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         printing.
     jvp_equations
-        Optional prebuilt JVP expressions. When you omit this argument,
-        cubie differentiates ``equations`` on demand.
+        Optional prebuilt JVP expressions. When ``None``, differentiate
+        ``equations`` on demand.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.
     beta
@@ -544,7 +542,7 @@ def generate_neumann_preconditioner_code(
         Jacobian-term weight, folded in as a numeric literal.
     a_ij
         Optional stage diagonal folded in as a numeric literal. When
-        ``None``, cubie reads ``a_ij`` as a runtime device argument.
+        ``None``, read ``a_ij`` as a runtime device argument.
 
     Returns
     -------
@@ -737,7 +735,7 @@ def _diag_row_exprs(
         Jacobian diagonal expression at the row's evaluation point.
     has_mass
         Whether the row's 0/1 mass diagonal entry is one. When ``True``,
-        cubie adds ``beta`` to the diagonal entry.
+        add ``beta`` to the diagonal entry.
     scale_expr
         Expression scaling ``j_ii`` in the diagonal.
     out_idx
@@ -747,7 +745,7 @@ def _diag_row_exprs(
     beta
         Mass-matrix shift scaling.
     series
-        Whether cubie emits a named reciprocal local for reuse in the
+        Whether to emit a named reciprocal local for reuse in the
         series loop.
 
     Returns
@@ -919,9 +917,9 @@ def _build_n_stage_jacobi_lines(
 ) -> List[str]:
     """Build the diagonal Jacobi preconditioner body for n-stage FIRK.
 
-    Cubie extracts ``J_ii = df_i/dy_i`` for each state, evaluates it at
-    each stage point, forms ``d = beta*M_ii - gamma*h*a_ss*J_ii`` from
-    the 0/1 mass diagonal, and applies ``out[k] = v[k] / d[k]``.
+    Extract ``J_ii = df_i/dy_i`` for each state, evaluate it at each
+    stage point, form ``d = beta*M_ii - gamma*h*a_ss*J_ii`` from the
+    0/1 mass diagonal, and apply ``out[k] = v[k] / d[k]``.
     """
     sysir = system_ir(equations, layout)
     metadata_exprs, coeff_symbols, node_symbols = build_stage_metadata(
@@ -1085,11 +1083,10 @@ def generate_jacobi_preconditioner_code(
 ) -> str:
     """Generate the diagonal Jacobi preconditioner for one variant.
 
-    Cubie computes ``diag(beta*M - gamma*h*a_ij*J)`` and applies
-    pointwise inversion. When you call the generated factory with
-    ``order=0``, cubie returns the plain diagonal solve. When you pass
-    ``order > 0``, cubie returns an ``order``-term series about that
-    diagonal.
+    Compute ``diag(beta*M - gamma*h*a_ij*J)`` and apply pointwise
+    inversion. Calling the generated factory with ``order=0`` returns
+    the plain diagonal solve; calling it with ``order > 0`` returns an
+    ``order``-term series about that diagonal.
 
     Parameters
     ----------
@@ -1101,8 +1098,8 @@ def generate_jacobi_preconditioner_code(
         Helper variant selecting the evaluation point, caching mode,
         and single-stage or stacked-stage layout.
     M
-        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
-        treats the mass matrix as the identity.
+        Optional 0/1 diagonal mass matrix. When ``None``, treat the
+        mass matrix as the identity.
     stage_coefficients
         Butcher tableau ``A`` matrix for ``STACKED_STAGES`` and
         ``CACHED_STACKED`` variants.
@@ -1112,12 +1109,11 @@ def generate_jacobi_preconditioner_code(
     func_name
         Name of the generated factory function.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         printing.
     jvp_equations
         Optional prebuilt JVP expressions for the series terms. When
-        you omit this argument, cubie differentiates ``equations`` on
-        demand.
+        ``None``, differentiate ``equations`` on demand.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.
     beta
@@ -1126,11 +1122,10 @@ def generate_jacobi_preconditioner_code(
         Jacobian-term weight, folded in as a numeric literal.
     a_ij
         Optional stage diagonal folded in as a numeric literal. When
-        ``None``, cubie reads ``a_ij`` as a runtime device argument.
+        ``None``, read ``a_ij`` as a runtime device argument.
     jacobian
         Optional prebuilt Jacobian of ``equations`` as IR rows. When
-        you omit this argument, cubie differentiates ``equations`` on
-        demand.
+        ``None``, differentiate ``equations`` on demand.
 
     Returns
     -------

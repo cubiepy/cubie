@@ -1,8 +1,8 @@
 """Differentiation chains between equations.
 
-In ``DiffGraph``, cubie stores a partial map from each vertex to the
-vertex representing its time derivative, paired with its inverse map.
-Indices are 0-based, with ``None`` for absent edges.
+:class:`DiffGraph` stores a partial map from each vertex to the vertex
+representing its time derivative, paired with its inverse map. Indices
+are 0-based, with ``None`` for absent edges.
 
 Ported from StateSelection.jl (commit 74df007e,
 ``src/graph/diff.jl``, ``DiffGraph``).
@@ -59,8 +59,8 @@ class DiffGraph:
     def invview(self) -> "DiffGraph":
         """Return a view with forward and inverse maps swapped.
 
-        Cubie shares the underlying lists between this graph and the
-        returned view.
+        Share the underlying lists between this graph and the returned
+        view.
         """
 
         return DiffGraph._from_parts(

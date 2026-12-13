@@ -1,9 +1,9 @@
 """System consistency checking.
 
-In this module, cubie verifies that a system is balanced (with equal
-numbers of equations and highest-order present variables) and
-structurally nonsingular, reporting best-effort offending equations
-or variables when a check fails.
+Verify that a system is balanced (with equal numbers of equations and
+highest-order present variables) and structurally nonsingular,
+reporting best-effort offending equations or variables when a check
+fails.
 
 ``singular_check`` and ``check_consistency`` with its error reporting
 are ported from ModelingToolkit.jl (commit c4177c335,
@@ -35,9 +35,9 @@ from cubie.odesystems.symbolic.structural.system_structure import (
 def singular_check(state: StructuralState) -> List:
     """Return used variables left unassigned in the extended graph.
 
-    Cubie extends the incidence graph with derivative edges
-    (equation (15) of the Pantelides paper) and returns used
-    variables left unassigned by a maximal matching.
+    Extend the incidence graph with derivative edges (equation (15) of
+    the Pantelides paper) and return used variables left unassigned by
+    a maximal matching.
     """
 
     graph = state.graph

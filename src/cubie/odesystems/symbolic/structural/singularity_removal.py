@@ -1,10 +1,10 @@
 """Integer-linear singularity removal.
 
-``structural_singularity_removal`` and ``aag_bareiss`` are ported
-from StateSelection.jl (commit 74df007e,
-``src/singularity_removal.jl``, functions of the same names with the
-trailing ``!`` dropped). For ``get_new_mm``, cubie follows the
-integer-matrix rebuild in ModelingToolkit.jl (commit c4177c335,
+``structural_singularity_removal`` and ``aag_bareiss`` are ported from
+StateSelection.jl (commit 74df007e, ``src/singularity_removal.jl``,
+functions of the same names with the trailing ``!`` dropped).
+``get_new_mm`` follows the integer-matrix rebuild in
+ModelingToolkit.jl (commit c4177c335,
 ``src/systems/alias_elimination.jl``, ``alias_elimination!``).
 
 Published Functions
@@ -43,10 +43,9 @@ def aag_bareiss(state: StructuralState, mm: SparseMatrixCLIL) -> None:
     state
         Structural state to which the rows of ``mm`` belong.
     mm
-        Integer-linear subsystem. Cubie pivots first on algebraic
-        variables appearing only in linear algebraic equations, then
-        on highest-differentiated variables, and finally on any
-        variable.
+        Integer-linear subsystem, pivoted first on algebraic variables
+        appearing only in linear algebraic equations, then on
+        highest-differentiated variables, and finally on any variable.
     """
 
     graph = state.graph
@@ -117,10 +116,10 @@ def structural_singularity_removal(
 ) -> SparseMatrixCLIL:
     """Run the integer-linear singularity removal pass.
 
-    Cubie builds and factorises the integer-linear subsystem using
-    the solvability options ``kwargs`` of
-    :meth:`StructuralState.find_eq_solvables`, and returns the
-    reduced :class:`SparseMatrixCLIL`.
+    Build and factorise the integer-linear subsystem using the
+    solvability options ``kwargs`` of
+    :meth:`StructuralState.find_eq_solvables`, and return the reduced
+    :class:`SparseMatrixCLIL`.
     """
 
     mm = state.linear_subsys_adjmat(**kwargs)
