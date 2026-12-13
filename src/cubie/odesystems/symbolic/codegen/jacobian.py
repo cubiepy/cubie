@@ -1,27 +1,24 @@
 """Analytic Jacobian and JVP expression generation on the IR engine.
 
-Derives Jacobian and Jacobian-vector-product expressions from parsed
-ODE equations by chain-rule differentiation over the auxiliary
-assignment graph. All symbolic compute runs on the engine IR;
-SymPy inputs are converted once at entry.
+In this module, cubie derives Jacobian and Jacobian-vector-product
+expressions from parsed ODE equations by chain-rule differentiation
+over the auxiliary assignment graph. Cubie converts any SymPy input to
+the engine IR once at entry and performs all differentiation on the IR.
 
 Published Functions
 -------------------
 :func:`generate_analytical_jvp`
-    Differentiate the parsed equations to produce a
-    :class:`~cubie.odesystems.symbolic.parsing.jvp_equations.JVPEquations`
-    instance containing ordered JVP assignments.
+    Differentiate parsed equations to return a ``JVPEquations``
+    instance containing ordered JVP assignments and entry symbols.
 
 :func:`generate_jacobian`
-    Compute the full Jacobian as a row-major list of IR expression
-    rows.
+    Differentiate parsed equations to return the full Jacobian as a
+    row-major list of IR expression rows.
 
 See Also
 --------
-:class:`~cubie.odesystems.symbolic.parsing.jvp_equations.JVPEquations`
-    Container returned by :func:`generate_analytical_jvp`.
 :mod:`cubie.odesystems.symbolic.codegen.linear_operators`
-    Consumes JVP expressions to generate linear operator code.
+    Module where cubie turns JVP expressions into linear operators.
 """
 
 from typing import Dict, Iterable, List, Optional, Tuple
@@ -79,8 +76,9 @@ def _sympy_equation_list(equations) -> list:
 def _derivative_names(equations) -> Dict[str, str]:
     """Return user derivative placeholder names for ``equations``.
 
-    IR-native parser output carries the map on the container; SymPy
-    pairs recover it from the applied functions' ``fdiff`` classes.
+    When ``equations`` already stores a ``derivative_names`` mapping,
+    cubie returns a copy of it. Otherwise cubie recovers the mapping
+    from the ``fdiff`` classes of any SymPy function calls.
     """
     names = getattr(equations, "derivative_names", None)
     if names:
@@ -96,17 +94,18 @@ def _check_jacobian_orders(
     Parameters
     ----------
     equations
-        Parsed equations carrying the user-function aliases.
+        Parsed equations providing any user-function aliases.
     jac
         Row-major Jacobian of IR expressions.
     derivative_names
-        Maps the name of each user function, and of each helper, to the
-        name of the helper for its next derivative.
+        Mapping from each user function or helper name to the helper
+        name for its next derivative.
 
     Raises
     ------
     ValueError
-        A user function is differentiated past its last helper.
+        If a user function is differentiated past its last supplied
+        derivative helper.
     """
     check_derivative_orders(
         (entry for row in jac for entry in row),
@@ -216,24 +215,34 @@ def generate_jacobian(
     output_order: Dict,
     operation_ordering: str = operation_ordering_default(),
 ) -> List[List[ir.Expr]]:
-    """Return the Jacobian for the given equations as IR rows.
+    """Return the analytic Jacobian for ``equations`` as IR rows.
 
     Parameters
     ----------
     equations
-        Parsed equations (SymPy ``ParsedEquations`` or IR pairs).
+        Parsed equations as a ``ParsedEquations`` instance or an
+        iterable of ``(lhs, rhs)`` pairs (SymPy or IR).
     input_order
-        Mapping from each input symbol to its position in the input
-        vector (SymPy or IR symbols).
+        Mapping from each input symbol (SymPy or IR) to its position in
+        the input vector.
     output_order
-        Mapping from each output symbol to its position in the output
-        vector (SymPy or IR symbols).
+        Mapping from each output symbol (SymPy or IR) to its position
+        in the output vector.
+    operation_ordering
+        Statement-ordering policy used when cubie topologically sorts
+        the auxiliary equations.
 
     Returns
     -------
     list of list
-        Row-major Jacobian of IR expressions,
+        Row-major Jacobian of IR expressions, indexed as
         ``jac[output_index][input_index]``.
+
+    Raises
+    ------
+    ValueError
+        If a user function is differentiated past its last supplied
+        derivative helper.
     """
     eq_list = _ir_equations(equations)
     ir_inputs = _ir_order(input_order)
@@ -264,24 +273,35 @@ def generate_analytical_jvp(
     Parameters
     ----------
     equations
-        Parsed equations including intermediates and outputs.
+        Parsed equations including intermediates and outputs, as a
+        ``ParsedEquations`` instance or an iterable of ``(lhs, rhs)``
+        pairs.
     input_order
-        Mapping from each input symbol to its position in the input
-        vector.
+        Mapping from each input symbol (SymPy or IR) to its position in
+        the input vector.
     output_order
-        Mapping from each output symbol to its position in the output
-        vector.
+        Mapping from each output symbol (SymPy or IR) to its position
+        in the output vector.
     observables
-        Symbols renamed to ``_cubie_codegen_aux_<n>`` auxiliaries
-        before differentiation.
+        Optional symbols that cubie renames to
+        ``_cubie_codegen_aux_<n>`` auxiliaries before differentiation.
     cse
-        Apply common-subexpression elimination before producing
-        assignments.
+        Whether cubie applies common-subexpression elimination before
+        returning the assignments.
+    operation_ordering
+        Statement-ordering policy passed to the assignment scheduler.
 
     Returns
     -------
     JVPEquations
-        Structured assignments and dependency metadata for the JVP.
+        Structured assignments, Jacobian entry symbols, and dependency
+        metadata for the Jacobian-vector product.
+
+    Raises
+    ------
+    ValueError
+        If a user function is differentiated past its last supplied
+        derivative helper.
     """
     eq_list = _ir_equations(equations)
     ir_inputs = _ir_order(input_order)

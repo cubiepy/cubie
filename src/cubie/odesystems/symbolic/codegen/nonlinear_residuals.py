@@ -3,11 +3,15 @@
 Published Functions
 -------------------
 :func:`generate_residual_code`
-    Emit ``beta * M * u - gamma * h * f(t, base_state + a_ij * u)``,
-    single-stage or flattened all-stages per the variant.
+    Emit ``beta * M * u - gamma * h * f(t, base_state + a_ij * u)`` as
+    a single-stage or flattened multi-stage factory.
 
 :func:`generate_init_residual_code`
-    Emit the consistent-initialisation residual.
+    Emit the consistent-initialisation residual factory for DAEs.
+
+:func:`build_stage_substitutions`
+    Build the per-stage IR substitution map used by multi-stage FIRK
+    generators.
 
 See Also
 --------
@@ -15,8 +19,6 @@ See Also
     Companion linear operator code generators.
 :mod:`cubie.odesystems.symbolic.codegen.preconditioners`
     Companion preconditioner code generators.
-:mod:`cubie.odesystems.symbolic.codegen._stage_utils`
-    Shared FIRK stage metadata helpers.
 """
 
 from typing import Iterable, List, Optional, Sequence, Tuple, Union
@@ -139,7 +141,8 @@ def _build_residual_lines(
 ) -> str:
     """Construct CUDA code lines for the stage-increment residual.
 
-    A zero mass-diagonal row drops the ``beta * u[i]`` term.
+    When a mass-diagonal entry is zero, cubie omits the ``beta * u[i]``
+    term for that row.
     """
 
     n = len(sysir.state_symbols)
@@ -200,30 +203,30 @@ def build_stage_substitutions(
 ) -> dict:
     """Build the per-stage substitution map for FIRK builders.
 
-    Replaces dx/observable outputs with stage-suffixed locals, the
-    time symbol with the stage evaluation time, drivers with their
-    stage-flattened slots, and state symbols with
-    ``base_state + sum(a_ij * <vec>[j*n + i])``.
+    Cubie maps derivative, observable, and anonymous auxiliary symbols
+    to stage-suffixed locals, maps the time symbol to the stage
+    evaluation time, maps drivers to their stage-flattened slots, and
+    maps state symbols to ``base_state + sum(a_ij * <vec>[j*n + i])``.
 
     Parameters
     ----------
     sysir
-        IR system bundle.
+        Engine-IR system bundle built from the equations and layout.
     stage_idx
-        Stage being instantiated.
+        Zero-based stage index to instantiate.
     coeff_symbols
-        Coefficient symbols from :func:`build_stage_metadata`.
+        Stage coefficient symbols from ``build_stage_metadata``.
     node_symbols
-        Node symbols from :func:`build_stage_metadata`.
+        Stage node symbols from ``build_stage_metadata``.
     stage_coefficients
-        IR tableau entries (used only for zero-skipping).
+        IR Butcher tableau ``A`` matrix rows used to skip zero entries.
     state_vector_name
         Name of the flattened unknown vector (``"u"`` or ``"state"``).
 
     Returns
     -------
     dict
-        Node-for-node substitution map.
+        Node-for-node IR substitution map for the stage.
     """
     state_count = len(sysir.state_symbols)
     stage_count = len(stage_coefficients)
@@ -365,30 +368,36 @@ def generate_residual_code(
     equations
         Parsed ODE equations.
     layout
-        The buffer layout that gives each symbol's array reference.
+        Buffer layout mapping each symbol to its device array slot.
     variant
-        Helper variant: single-stage or flattened all-stages.
+        Helper variant selecting a single-stage or flattened
+        multi-stage residual.
     M
-        0/1 diagonal mass matrix; identity when omitted.
+        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
+        treats the mass matrix as the identity.
     stage_coefficients
-        Butcher tableau A matrix; ``STACKED_STAGES`` only.
+        Butcher tableau ``A`` matrix for ``STACKED_STAGES`` variants.
     stage_nodes
-        Butcher tableau c vector; ``STACKED_STAGES`` only.
+        Butcher tableau ``c`` vector for ``STACKED_STAGES`` variants.
     func_name
-        Name for the generated factory function.
+        Name of the generated factory function.
     cse
-        Whether to apply common-subexpression elimination.
+        Whether cubie applies common-subexpression elimination before
+        printing.
+    operation_ordering
+        Statement-ordering policy passed to the assignment scheduler.
     beta
         Mass-matrix shift scaling, folded in as a numeric literal.
     gamma
         Jacobian-term weight, folded in as a numeric literal.
     a_ij
-        Stage diagonal baked as a literal; ``None`` keeps it runtime.
+        Optional stage diagonal folded in as a numeric literal. When
+        ``None``, cubie reads ``a_ij`` as a runtime device argument.
 
     Returns
     -------
     str
-        Generated Python/CUDA factory function code.
+        Python source code defining the nonlinear residual CUDA factory.
     """
     event = f"codegen_residual_{variant.value}"
     default_timelogger.start_event(event)
@@ -508,27 +517,34 @@ def generate_init_residual_code(
     cse: bool = True,
     operation_ordering: str = operation_ordering_default(),
 ) -> str:
-    """Generate the consistent-initialisation residual factory.
+    """Generate the consistent-initialisation residual CUDA factory.
+
+    For differential rows (mass 1), cubie pins the increment with
+    ``out[i] = u[i]``. For algebraic rows (mass 0), cubie emits the
+    unscaled constraint ``out[i] = -f_i(t, base_state + u)``.
 
     Parameters
     ----------
     equations
         Parsed ODE equations.
     layout
-        The buffer layout that gives each symbol's array reference.
+        Buffer layout mapping each symbol to its device array slot.
     M
-        0/1 diagonal mass matrix; identity when omitted.
+        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
+        treats the mass matrix as the identity.
     func_name
-        Name for the generated factory function.
+        Name of the generated factory function.
     cse
-        Whether to apply common-subexpression elimination.
+        Whether cubie applies common-subexpression elimination before
+        printing.
     operation_ordering
-        Statement-ordering policy for the emitted body.
+        Statement-ordering policy passed to the assignment scheduler.
 
     Returns
     -------
     str
-        Generated factory source.
+        Python source code defining the consistent-initialisation
+        residual factory.
     """
     default_timelogger.start_event("codegen_init_residual")
 

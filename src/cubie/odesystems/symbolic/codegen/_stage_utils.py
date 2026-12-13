@@ -12,11 +12,11 @@ Published Functions
 See Also
 --------
 :mod:`cubie.odesystems.symbolic.codegen.linear_operators`
-    Uses these helpers when generating multi-stage operators.
+    Module where cubie generates multi-stage linear operators.
 :mod:`cubie.odesystems.symbolic.codegen.nonlinear_residuals`
-    Uses these helpers when generating multi-stage residuals.
+    Module where cubie generates multi-stage nonlinear residuals.
 :mod:`cubie.odesystems.symbolic.codegen.preconditioners`
-    Uses these helpers when generating multi-stage preconditioners.
+    Module where cubie generates multi-stage preconditioners.
 """
 
 from typing import List, Sequence, Tuple, Union
