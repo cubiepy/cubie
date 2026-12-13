@@ -90,6 +90,14 @@ Supporting infrastructure
      - Label-to-index lookup for a bound ODE system's states,
        observables and parameters.
 
+Type aliases
+------------
+
+.. py:data:: ArrayTypes
+
+   Optional array type alias covering NumPy host arrays and CUDA device or
+   mapped arrays.
+
 Dependencies
 ------------
 
