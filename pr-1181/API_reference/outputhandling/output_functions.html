@@ -322,8 +322,8 @@ When <code class="docutils literal notranslate"><span class="pre">None</span></c
 calculations. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie uses an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code>
 array.</p></li>
 <li><p><strong>sample_summaries_every</strong> – Time interval between summary metric samples in simulation time
-units, used by derivative metrics to scale finite differences.
-The default is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+units, which cubie uses to scale finite-difference derivative
+metrics. The default is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p><strong>**compile_flags</strong> – Unroll and JIT flag overrides forwarded to
 <a class="reference internal" href="output_config.html#cubie.outputhandling.OutputConfig" title="cubie.outputhandling.output_config.OutputConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputConfig</span></code></a>.</p></li>
 </ul>
@@ -351,7 +351,8 @@ exceeds the new bounds.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Setting names recognised by the output configuration.</p>
+<dd class="field-even"><p>Setting names that cubie recognises for the output
+configuration.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)">set</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
@@ -375,8 +376,9 @@ ones.</p>
 <dd><p>Compile output device functions and cache derived sizes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Cache container holding the compiled device callbacks and
-buffer dimensions for the current configuration.</p>
+<dd class="field-odd"><p>Cache container where cubie stores the compiled device
+callbacks and buffer dimensions for the current
+configuration.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>OutputFunctionCache</p>
@@ -550,7 +552,7 @@ the configuration changes.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.outputhandling.output_functions.ALL_OUTPUT_FUNCTION_PARAMETERS">
 <span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.output_functions.</span></span><span class="sig-name descname"><span class="pre">ALL_OUTPUT_FUNCTION_PARAMETERS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'afn',</span> <span class="pre">'arcp',</span> <span class="pre">'contract',</span> <span class="pre">'ftz',</span> <span class="pre">'lineinfo',</span> <span class="pre">'lto',</span> <span class="pre">'nsz',</span> <span class="pre">'output_types',</span> <span class="pre">'precision',</span> <span class="pre">'reassoc',</span> <span class="pre">'sample_summaries_every',</span> <span class="pre">'saved_observable_indices',</span> <span class="pre">'saved_state_indices',</span> <span class="pre">'summarised_observable_indices',</span> <span class="pre">'summarised_state_indices',</span> <span class="pre">'unroll_accumulator',</span> <span class="pre">'unroll_krylov_exits',</span> <span class="pre">'unroll_newton_exits',</span> <span class="pre">'unroll_norms',</span> <span class="pre">'unroll_other_small',</span> <span class="pre">'unroll_solver_element',</span> <span class="pre">'unroll_stage',</span> <span class="pre">'unroll_step_element'}</span></span><a class="headerlink" href="#cubie.outputhandling.output_functions.ALL_OUTPUT_FUNCTION_PARAMETERS" title="Link to this definition"></a></dt>
-<dd><p>Keyword arguments accepted by <a class="reference internal" href="#cubie.outputhandling.OutputFunctions" title="cubie.outputhandling.output_functions.OutputFunctions"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputFunctions</span></code></a>.</p>
+<dd><p>Keyword arguments that you can pass to <a class="reference internal" href="#cubie.outputhandling.OutputFunctions" title="cubie.outputhandling.output_functions.OutputFunctions"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputFunctions</span></code></a>.</p>
 <p>You can pass these keyword arguments to <a class="reference internal" href="#cubie.outputhandling.OutputFunctions" title="cubie.outputhandling.output_functions.OutputFunctions"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputFunctions</span></code></a> or to
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">OutputFunctions.update()</span></code>. Cubie also includes the unroll and JIT
 parameter names from <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.CUDAFactory</span></code> in this set, and uses it

@@ -296,15 +296,18 @@
 <span></span><span class="sd">"""Sizing containers for solver input and output arrays.</span>
 
 <span class="sd">In this module, cubie computes the host and device array shapes needed</span>
-<span class="sd">for single-run and batched CUDA solves. Every sizing container</span>
-<span class="sd">subclasses :class:`ArraySizingClass`, so you can read :attr:`nonzero`</span>
-<span class="sd">to replace zero-sized shapes with minimal one-element placeholders</span>
-<span class="sd">before allocating memory.</span>
+<span class="sd">for single-run and batched CUDA solves. Through</span>
+<span class="sd">:class:`ArraySizingClass`, cubie provides</span>
+<span class="sd">:attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero` on</span>
+<span class="sd">every sizing container so you can replace zero-sized shapes with</span>
+<span class="sd">minimal one-element placeholders before allocating memory.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ArraySizingClass`</span>
-<span class="sd">    Base class providing :attr:`nonzero` for safe buffer allocation.</span>
+<span class="sd">    Base container on which cubie provides</span>
+<span class="sd">    :attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero`</span>
+<span class="sd">    for safe buffer allocation.</span>
 
 <span class="sd">:class:`OutputArrayHeights`</span>
 <span class="sd">    Per-sample row counts for time-series and summary outputs.</span>
@@ -327,7 +330,8 @@
 <span class="sd">:class:`~cubie.outputhandling.output_functions.OutputFunctions`</span>
 <span class="sd">    Factory from which cubie builds :class:`OutputArrayHeights`.</span>
 <span class="sd">:class:`~cubie.integrators.loops.ode_loop.IVPLoop`</span>
-<span class="sd">    Integration loop factory using these output dimensions.</span>
+<span class="sd">    Integration loop factory in which cubie uses these output</span>
+<span class="sd">    dimensions.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Tuple</span>
@@ -369,7 +373,7 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Because CUDA allocators reject zero-length buffers, you can</span>
+<span class="sd">        Because cubie cannot allocate zero-length CUDA buffers, you can</span>
 <span class="sd">        read this property before preallocating host or device arrays.</span>
 <span class="sd">        """</span>
         <span class="n">new_obj</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">evolve</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>

@@ -324,8 +324,8 @@ array.</p></li>
 summary metric identifiers. When omitted or <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie
 stores an empty tuple.</p></li>
 <li><p><strong>sample_summaries_every</strong> – Time interval between summary metric samples in simulation time
-units, used by derivative metrics to scale finite differences.
-The default is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+units, which cubie uses to scale finite-difference derivative
+metrics. The default is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -363,7 +363,7 @@ array against <code class="docutils literal notranslate"><span class="pre">n_sta
 <dd><p>Return compile-time output flags for this configuration.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Boolean flags indicating which output paths cubie compiles.</p>
+<dd class="field-odd"><p>Boolean flags for the output paths that cubie compiles.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>OutputCompileFlags</p>
@@ -395,8 +395,8 @@ is <code class="docutils literal notranslate"><span class="pre">0</span></code>.
 <li><p><strong>n_observables</strong> – Total number of observable variables in the system. The
 default is <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
 <li><p><strong>sample_summaries_every</strong> – Time interval between summary metric samples in simulation
-time units, used by derivative metrics to scale finite
-differences. The default is <code class="docutils literal notranslate"><span class="pre">0.01</span></code>.</p></li>
+time units, which cubie uses to scale finite-difference
+derivative metrics. The default is <code class="docutils literal notranslate"><span class="pre">0.01</span></code>.</p></li>
 <li><p><strong>**compile_flags</strong> – Unroll and JIT flag overrides forwarded to
 <a class="reference internal" href="#cubie.outputhandling.OutputConfig" title="cubie.outputhandling.OutputConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputConfig</span></code></a>.</p></li>
 </ul>

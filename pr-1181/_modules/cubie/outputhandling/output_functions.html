@@ -318,7 +318,7 @@
 <span class="sd">Module-Level Constants</span>
 <span class="sd">----------------------</span>
 <span class="sd">:data:`ALL_OUTPUT_FUNCTION_PARAMETERS`</span>
-<span class="sd">    Keyword arguments accepted by :class:`OutputFunctions`.</span>
+<span class="sd">    Keyword arguments that you can pass to :class:`OutputFunctions`.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -364,7 +364,7 @@
     <span class="s2">"sample_summaries_every"</span><span class="p">,</span>
     <span class="s2">"precision"</span><span class="p">,</span>
 <span class="p">}</span> <span class="o">|</span> <span class="n">ALL_UNROLL_PARAMETERS</span> <span class="o">|</span> <span class="n">ALL_JIT_PARAMETERS</span>
-<span class="sd">"""Keyword arguments accepted by :class:`OutputFunctions`.</span>
+<span class="sd">"""Keyword arguments that you can pass to :class:`OutputFunctions`.</span>
 
 <span class="sd">You can pass these keyword arguments to :class:`OutputFunctions` or to</span>
 <span class="sd">:meth:`OutputFunctions.update`. Cubie also includes the unroll and JIT</span>
@@ -477,8 +477,8 @@
 <span class="sd">        array.</span>
 <span class="sd">    sample_summaries_every</span>
 <span class="sd">        Time interval between summary metric samples in simulation time</span>
-<span class="sd">        units, used by derivative metrics to scale finite differences.</span>
-<span class="sd">        The default is ``None``.</span>
+<span class="sd">        units, which cubie uses to scale finite-difference derivative</span>
+<span class="sd">        metrics. The default is ``None``.</span>
 <span class="sd">    **compile_flags</span>
 <span class="sd">        Unroll and JIT flag overrides forwarded to</span>
 <span class="sd">        :class:`~cubie.outputhandling.output_config.OutputConfig`.</span>
@@ -558,7 +558,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        set[str]</span>
-<span class="sd">            Setting names recognised by the output configuration.</span>
+<span class="sd">            Setting names that cubie recognises for the output</span>
+<span class="sd">            configuration.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -592,8 +593,9 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        OutputFunctionCache</span>
-<span class="sd">            Cache container holding the compiled device callbacks and</span>
-<span class="sd">            buffer dimensions for the current configuration.</span>
+<span class="sd">            Cache container where cubie stores the compiled device</span>
+<span class="sd">            callbacks and buffer dimensions for the current</span>
+<span class="sd">            configuration.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
