@@ -186,19 +186,22 @@ def pytest_collection_modifyitems(config, items):
 
 
 @pytest.fixture(scope="session", autouse=True)
-def codegen_dir():
-    """Redirect every disk cache to a temporary session directory.
+def codegen_dir(pytestconfig):
+    """Redirect every disk cache to a fresh session directory.
 
-    Sets the shared cache root (:mod:`cubie.cache_root`), which the
-    codegen, CellML parse, and compiled-kernel caches all resolve
-    through, so no cache artefacts leak into or out of the session.
-    Use tempfile.mkdtemp instead of pytest's tmp path so the directory
-    isn't removed automatically between parameterized test cases.
+    Create a ``cubie_generated_*`` directory under
+    ``<rootdir>/generated`` and set it as the shared cache root
+    (:mod:`cubie.cache_root`) for the codegen, CellML parse and
+    compiled-kernel caches, so the session starts with empty caches.
     Remove the directory at session teardown.
 
-    Toggle: set environment variable `CUBIE_GENERATED_DIR_REDIRECT` to
-    `0` to disable the temporary redirect and keep the default
-    ``<cwd>/generated`` cache root.
+    Set the environment variable ``CUBIE_GENERATED_DIR_REDIRECT`` to
+    ``0`` to keep the default ``<cwd>/generated`` cache root instead.
+
+    Yields
+    ------
+    Path
+        The cache root in use for the session.
     """
     import tempfile
     import shutil
@@ -211,7 +214,9 @@ def codegen_dir():
         yield cache_root.get_cache_root()
         return
 
-    gen_dir = Path(tempfile.mkdtemp(prefix="cubie_generated_"))
+    parent = pytestconfig.rootpath / "generated"
+    parent.mkdir(exist_ok=True)
+    gen_dir = Path(tempfile.mkdtemp(prefix="cubie_generated_", dir=parent))
     previous = cache_root.get_cache_root_override()
     cache_root.set_cache_root(gen_dir)
     try:
