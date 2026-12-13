@@ -38,20 +38,46 @@ arrays they need.
 Core manager
 ------------
 
-* :doc:`default_memmgr <memory/default_memmgr>` – default :class:`MemoryManager` instance shared across
-  the package.
-* :doc:`MemoryManager <memory/memory_manager>` – handles allocation requests and stream registration.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`default_memmgr <memory/default_memmgr>`
+     - Default :class:`MemoryManager` instance shared across the
+       package.
+   * - :doc:`MemoryManager <memory/memory_manager>`
+     - Manager cubie uses for allocation requests and stream
+       registration.
 
 Array specifications
 --------------------
 
-* :doc:`ArrayRequest <memory/array_request>` – describes requested buffers, precision factories, and chunking.
-* :doc:`ArrayResponse <memory/array_response>` – returns allocated buffers and metadata for callers.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`ArrayRequest <memory/array_request>`
+     - Specification of requested buffers, precision factories, and
+       chunking.
+   * - :doc:`ArrayResponse <memory/array_response>`
+     - Allocated buffers and metadata returned to callers.
 
 Stream coordination
 -------------------
 
-* :doc:`StreamGroups <memory/stream_groups>` – assigns host instances to CUDA streams and manages synchronisation policies.
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Page
+     - Description
+   * - :doc:`StreamGroups <memory/stream_groups>`
+     - Manager for assigning host instances to CUDA streams and
+       synchronisation policies.
 
 Dependencies
 ------------

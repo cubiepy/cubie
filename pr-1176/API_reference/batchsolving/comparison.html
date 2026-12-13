@@ -134,6 +134,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -371,8 +372,8 @@ system.</p>
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">compile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">candidates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Candidate</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Candidate</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner.compile"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Compile <code class="docutils literal notranslate"><span class="pre">candidates</span></code> in workers when faster than serially.</p>
-<p>Cubie records the error message for each rejected candidate and
-returns the accepted candidates.</p>
+<p>Record the error message for each rejected candidate and return
+the accepted candidates.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -430,8 +431,8 @@ returns the accepted candidates.</p>
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">set_batch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">runs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner.set_batch"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Stage <code class="docutils literal notranslate"><span class="pre">runs</span></code> grid columns on the device.</p>
-<p>Cubie repeats columns from the start when the grid has fewer
-than <code class="docutils literal notranslate"><span class="pre">runs</span></code> columns.</p>
+<p>Repeat columns from the start when the grid has fewer than
+<code class="docutils literal notranslate"><span class="pre">runs</span></code> columns.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -446,7 +447,7 @@ than <code class="docutils literal notranslate"><span class="pre">runs</span></c
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">solve_ms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">blocksize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner.solve_ms"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Solve the staged batch once.</p>
-<p>Cubie returns the kernel time in milliseconds.</p>
+<p>Return the kernel time in milliseconds.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -459,17 +460,17 @@ than <code class="docutils literal notranslate"><span class="pre">runs</span></c
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">time</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">candidates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Candidate</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><span class="pre">CandidateTiming</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner.time"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Time every candidate on the staged batch, forward then back.</p>
-<p>Cubie solves each candidate <code class="xref py py-data docutils literal notranslate"><span class="pre">SOLVES_PER_ROUND</span></code> times in
-each of <code class="xref py py-data docutils literal notranslate"><span class="pre">ROUNDS</span></code> rounds, reversing the order in the second
-round. For any rejected or failing candidate, cubie records its
-error and no times.</p>
+<p>Solve each candidate <code class="xref py py-data docutils literal notranslate"><span class="pre">SOLVES_PER_ROUND</span></code> times in each of
+<code class="xref py py-data docutils literal notranslate"><span class="pre">ROUNDS</span></code> rounds, reversing the order in the second round.
+Record the error and no times for any rejected or failing
+candidate.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">warm</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/comparison.html#ComparisonRunner.warm"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Warm the GPU clocks with the busy kernel.</p>
-<p>Cubie returns the elapsed kernel time in milliseconds.</p>
+<p>Return the elapsed kernel time in milliseconds.</p>
 </dd></dl>
 
 </dd></dl>

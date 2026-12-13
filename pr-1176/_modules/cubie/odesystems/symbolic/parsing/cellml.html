@@ -131,6 +131,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -355,9 +356,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_sanitize_symbol_name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Convert a CellML symbol name into a valid Python identifier.</span>
 
-<span class="sd">    Cubie replaces ``$`` and ``.`` separators with ``_`` and prefixes</span>
-<span class="sd">    names that would start with a digit or an underscore followed by a</span>
-<span class="sd">    digit.</span>
+<span class="sd">    Replace ``$`` and ``.`` separators with ``_`` and prefix names that</span>
+<span class="sd">    would start with a digit or an underscore followed by a digit.</span>
 <span class="sd">    """</span>
     <span class="c1"># Replace $ with _</span>
     <span class="n">name</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'$'</span><span class="p">,</span> <span class="s1">'_'</span><span class="p">)</span>
@@ -383,10 +383,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_find_membrane_voltage</span><span class="p">(</span><span class="n">model</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">sp</span><span class="o">.</span><span class="n">Symbol</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return the state variable identified as membrane voltage.</span>
 
-<span class="sd">    Cubie matches the first membrane-component state whose lowercased</span>
-<span class="sd">    name ends with ``$v`` or contains ``$voltage`` (such as</span>
-<span class="sd">    ``membrane$V``), so other membrane states such as</span>
-<span class="sd">    ``membrane$reversal_potential`` are not matched.</span>
+<span class="sd">    Match the first membrane-component state whose lowercased name ends</span>
+<span class="sd">    with ``$v`` or contains ``$voltage`` (such as ``membrane$V``), so</span>
+<span class="sd">    other membrane states such as ``membrane$reversal_potential`` are</span>
+<span class="sd">    not matched.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -411,12 +411,12 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_remove_fixable_singularities</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">voltage_variable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Rewrite removable GHK singularities in a CellML model in place.</span>
 
-<span class="sd">    Cubie replaces Goldman-Hodgkin-Katz terms of the form</span>
-<span class="sd">    ``U / (exp(U) - 1)`` with ``cellmlmanip``'s piecewise bridge across</span>
-<span class="sd">    ``U == 0`` so single-precision implicit solves avoid ``0 / 0``</span>
-<span class="sd">    errors. When ``voltage_variable`` is ``None``, cubie detects the</span>
-<span class="sd">    membrane-voltage state from its name, logs it at ``INFO`` level, or</span>
-<span class="sd">    emits a :class:`UserWarning` and skips the rewrite if none matches.</span>
+<span class="sd">    Replace Goldman-Hodgkin-Katz terms of the form ``U / (exp(U) - 1)``</span>
+<span class="sd">    with ``cellmlmanip``'s piecewise bridge across ``U == 0`` so single-</span>
+<span class="sd">    precision implicit solves avoid ``0 / 0`` errors. When</span>
+<span class="sd">    ``voltage_variable`` is ``None``, detect the membrane-voltage state</span>
+<span class="sd">    from its name, log it at ``INFO`` level, or emit a</span>
+<span class="sd">    :class:`UserWarning` and skip the rewrite if none matches.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -494,10 +494,9 @@
 <span class="sd">        Sanitised variable names (``component_variable``) whose</span>
 <span class="sd">        trajectories you want to record.</span>
 <span class="sd">    fix_singularities</span>
-<span class="sd">        When ``True`` (default), cubie rewrites removable</span>
-<span class="sd">        Goldman-Hodgkin-Katz singularities of the form</span>
-<span class="sd">        ``U / (exp(U) - 1)`` before building the system so implicit</span>
-<span class="sd">        solves avoid ``0 / 0`` errors.</span>
+<span class="sd">        When ``True`` (default), rewrite removable Goldman-Hodgkin-Katz</span>
+<span class="sd">        singularities of the form ``U / (exp(U) - 1)`` before building</span>
+<span class="sd">        the system so implicit solves avoid ``0 / 0`` errors.</span>
 <span class="sd">    voltage_variable</span>
 <span class="sd">        CellML name (for example ``"membrane$V"``) of the</span>
 <span class="sd">        membrane-voltage variable used when rewriting singularities. If</span>
@@ -506,10 +505,10 @@
 <span class="sd">        rewrite with a warning if none matches. Ignored when</span>
 <span class="sd">        ``fix_singularities`` is ``False``.</span>
 <span class="sd">    show_gui</span>
-<span class="sd">        When ``True``, cubie opens an interactive editor so you can</span>
-<span class="sd">        inspect and adjust parameter values and initial states before</span>
-<span class="sd">        building the system. You need ``qtpy`` and a Qt binding</span>
-<span class="sd">        installed to use the editor. Default is ``False``.</span>
+<span class="sd">        When ``True``, open an interactive editor so you can inspect and</span>
+<span class="sd">        adjust parameter values and initial states before building the</span>
+<span class="sd">        system. You need ``qtpy`` and a Qt binding installed to use the</span>
+<span class="sd">        editor. Default is ``False``.</span>
 <span class="sd">    swept_parameters</span>
 <span class="sd">        Names of the parameters that vary across the runs of a batch.</span>
 <span class="sd">        Cubie compiles every other parameter into the GPU code at its</span>
@@ -605,8 +604,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ParsedSystem</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Parse a CellML file into a parsed system and cache it.</span>
 
-<span class="sd">    When the values edited in the GUI match a cached entry, cubie</span>
-<span class="sd">    returns the cached parsed system without parsing.</span>
+<span class="sd">    When the values edited in the GUI match a cached entry, return the</span>
+<span class="sd">    cached parsed system without parsing.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

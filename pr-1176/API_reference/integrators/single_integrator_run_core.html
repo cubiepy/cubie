@@ -134,6 +134,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -305,9 +306,8 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>system</strong> – ODE or DAE system supplying the device functions for
-integration.</p></li>
-<li><p><strong>drivers_fn</strong> – Device function for interpolating time-dependent drivers, or
+<li><p><strong>system</strong> – ODE or DAE system whose device functions drive the integration.</p></li>
+<li><p><strong>drivers_fn</strong> – Device function that interpolates time-dependent drivers, or
 <code class="docutils literal notranslate"><span class="pre">None</span></code> when the system has no drivers.</p></li>
 <li><p><strong>driver_derivative_fn</strong> – Device function giving the drivers’ time derivative, or
 <code class="docutils literal notranslate"><span class="pre">None</span></code> when the algorithm does not use driver derivatives.</p></li>
@@ -424,7 +424,7 @@ factory.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Cubie rebuilds the algorithm step when <code class="docutils literal notranslate"><span class="pre">algorithm</span></code>,
+<p>This factory rebuilds the algorithm step when <code class="docutils literal notranslate"><span class="pre">algorithm</span></code>,
 <code class="docutils literal notranslate"><span class="pre">tableau</span></code>, or the state count changes, and replaces the step
 controller when <code class="docutils literal notranslate"><span class="pre">step_controller</span></code> changes.</p>
 </dd></dl>

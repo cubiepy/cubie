@@ -15,6 +15,7 @@ Symbolic systems
    symbolic/structural
    symbolic/odefile
    symbolic/helper_registry
+   symbolic/codegen
    symbolic/sym_utils
 
 In :mod:`cubie.odesystems.symbolic`, cubie parses symbolic ODE and DAE
@@ -68,8 +69,8 @@ Source caching and utilities
      - Deterministic system hashing, reserved codegen prefix and SymPy
        dependency-ordering helpers.
 
-Solver-helper registry
-----------------------
+Solver-helper registry and code generation
+------------------------------------------
 
 .. list-table::
    :header-rows: 1
@@ -80,6 +81,10 @@ Solver-helper registry
    * - :doc:`Solver-helper roles <symbolic/helper_registry>`
      - Concrete solver-helper roles for implicit methods, plus
        Jacobian, JVP and helper-digest functions.
+   * - :doc:`Code generation <symbolic/codegen>`
+     - CUDA factory source generators for right-hand sides, Jacobians,
+       linear operators, residuals, preconditioners and direct sparse
+       LU solvers.
 
 Subpackages
 -----------

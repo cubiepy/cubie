@@ -134,6 +134,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -310,10 +311,10 @@
 <a class="reference internal" href="../integrators/algorithms/butcher_tableau.html#cubie.integrators.algorithms.base_algorithm_step.ButcherTableau" title="cubie.integrators.algorithms.base_algorithm_step.ButcherTableau"><code class="xref py py-class docutils literal notranslate"><span class="pre">ButcherTableau</span></code></a>
 instance. Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;tsit5&quot;</span></code>.</p></li>
 <li><p><strong>lineinfo</strong> – Compile all kernels and device functions with source-line
-correlation data for profilers such as Nsight Compute. When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie reads the <code class="docutils literal notranslate"><span class="pre">CUBIE_LINEINFO</span></code> environment
-variable (default off). When you change it later via
-<a class="reference internal" href="#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>, cubie rebuilds the solver.</p></li>
+correlation data for profilers such as Nsight Compute. Defaults
+to <code class="docutils literal notranslate"><span class="pre">None</span></code>, reading the <code class="docutils literal notranslate"><span class="pre">CUBIE_LINEINFO</span></code> environment
+variable (off by default). Changing it later via <a class="reference internal" href="#cubie.batchsolving.solver.Solver.update" title="cubie.batchsolving.solver.Solver.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>
+triggers a rebuild.</p></li>
 <li><p><strong>step_control_settings</strong> – Explicit controller configuration overriding solver defaults.</p></li>
 <li><p><strong>algorithm_settings</strong> – Explicit algorithm configuration overriding solver defaults.</p></li>
 <li><p><strong>system_settings</strong> – Explicit system configuration. You can also pass any key as a
@@ -343,10 +344,10 @@ returns those settings to their declared defaults.</p></li>
 </dd>
 <dt class="field-even">Variables<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>given</strong> – Settings that you explicitly set, as a
+<li><p><strong>given</strong> – Settings that the user explicitly set, a
 <code class="xref py py-class docutils literal notranslate"><span class="pre">SolverSettings</span></code>.</p></li>
-<li><p><strong>effective</strong> – Settings that cubie uses to solve, including <code class="docutils literal notranslate"><span class="pre">given</span></code> and the
-settings cubie resolved from it, as an
+<li><p><strong>effective</strong> – Settings that the solver is using, including <code class="docutils literal notranslate"><span class="pre">given</span></code> and the
+ones resolved from it, an
 <code class="xref py py-class docutils literal notranslate"><span class="pre">EffectiveSettings</span></code>.</p></li>
 </ul>
 </dd>
@@ -429,19 +430,18 @@ observables)</p></li>
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.calibrate">
 <span class="sig-name descname"><span class="pre">calibrate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">initial_values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drivers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DriverSamples</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">settling_time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'combinatorial'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">apply</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auto_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">waves</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_ms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_parallel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fix_constant_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">CalibrationResult</span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/solver.html#Solver.calibrate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.solver.Solver.calibrate" title="Link to this definition"></a></dt>
 <dd><p>Race solver configurations and pick the fastest.</p>
-<p>Cubie compares a range of integration algorithms and settings
+<p>Compare a range of integration algorithms and settings
 (preconditioners, solver types, smoothed error and prediction),
 returning a winner and a ranked list based on solve time and
-solver-failure count. On large systems, cubie can spend up to an
-hour calibrating, saving you manual trial and error. Cubie
-applies this solver’s tolerances and output configuration to
-every candidate.</p>
+solver-failure count. Apply this solver’s tolerances and output
+configuration to every candidate. Can take up to an hour on
+large systems, saving manual trial and error.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>initial_values</strong> – Representative initial state values for the batch, as
-accepted by <a class="reference internal" href="#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie starts every
-run from the system’s default initial values.</p></li>
+accepted by <a class="reference internal" href="#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>, starting
+every run from the system’s default initial values.</p></li>
 <li><p><strong>parameters</strong> – Parameter values for each run, as in <a class="reference internal" href="#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>.</p></li>
 <li><p><strong>drivers</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code>
 replacing the solver’s configured samples.</p></li>
@@ -456,9 +456,9 @@ configuration to this solver. When <code class="docutils literal notranslate"><s
 the report without modifying the solver.</p></li>
 <li><p><strong>verbose</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie prints per-candidate
 progress lines.</p></li>
-<li><p><strong>auto_size</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie races a batch sized for
-<code class="docutils literal notranslate"><span class="pre">target_ms</span></code> solves at your duration. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie
-races your batch.</p></li>
+<li><p><strong>auto_size</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), race a batch sized for
+<code class="docutils literal notranslate"><span class="pre">target_ms</span></code> solves at <code class="docutils literal notranslate"><span class="pre">duration</span></code>. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, race
+the supplied batch.</p></li>
 <li><p><strong>waves</strong> – Waves of the most concurrent candidate the batch starts
 at. Default <code class="docutils literal notranslate"><span class="pre">5</span></code>.</p></li>
 <li><p><strong>target_ms</strong> – Kernel milliseconds per timed solve the batch is sized
@@ -497,7 +497,7 @@ as dropped with its error message.</p>
 <dd><p>Release GPU resources after pending transfers finish.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>shutdown_timeout</strong> – Maximum seconds to wait. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie waits until
+<dd class="field-odd"><p><strong>shutdown_timeout</strong> – Maximum seconds to wait, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to wait until
 transfers finish.</p>
 </dd>
 </dl>
@@ -557,8 +557,8 @@ for <a class="reference internal" href="#cubie.batchsolving.solver.Solver.optimi
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.device_initial_values">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_initial_values</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.device_initial_values" title="Link to this definition"></a></dt>
-<dd><p>Return device initial values of the last run.</p>
-<p>Cubie raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when the last run was chunked.</p>
+<dd><p>Device initial values of the last run.</p>
+<p>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if the last run was chunked.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -582,8 +582,8 @@ for <a class="reference internal" href="#cubie.batchsolving.solver.Solver.optimi
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.device_parameters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">device_parameters</span></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.device_parameters" title="Link to this definition"></a></dt>
-<dd><p>Return device parameters of the last run.</p>
-<p>Cubie raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when the last run was chunked.</p>
+<dd><p>Device parameters of the last run.</p>
+<p>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if the last run was chunked.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -620,8 +620,8 @@ for <a class="reference internal" href="#cubie.batchsolving.solver.Solver.optimi
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.dt">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.dt" title="Link to this definition"></a></dt>
 <dd><p>Return the initial step size.</p>
-<p>Cubie returns <code class="docutils literal notranslate"><span class="pre">None</span></code> when it estimates the initial step size
-per run.</p>
+<p>Return <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie estimates the initial step size per
+run.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -772,10 +772,9 @@ to this solver.</p></li>
 lines.</p></li>
 <li><p><strong>force</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie also varies the settings you gave or
 applied earlier.</p></li>
-<li><p><strong>auto_size</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie optimizes at an automatically
+<li><p><strong>auto_size</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), optimize at an automatically
 selected batch size and duration to reduce runtime. When
-<code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie optimizes at your given batch size and
-duration.</p></li>
+<code class="docutils literal notranslate"><span class="pre">False</span></code>, optimize at the given batch size and duration.</p></li>
 <li><p><strong>waves</strong> – Waves of the launch with the most concurrent runs the
 <code class="docutils literal notranslate"><span class="pre">auto_size</span></code> batch starts at. Default <code class="docutils literal notranslate"><span class="pre">5</span></code>.</p></li>
 <li><p><strong>target_ms</strong> – Kernel milliseconds per timed solve <code class="docutils literal notranslate"><span class="pre">auto_size</span></code> aims for.
@@ -856,9 +855,9 @@ gets a row, and a parameter given a single number gets a
 row with that number in every run. Every parameter you
 leave out uses its default value, so set a value as the
 default to compile it in.</p></li>
-<li><p><strong>grid_type</strong> – Grid strategy for dict inputs. With <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code>
-(default), cubie builds every combination of values. With
-<code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code>, cubie pairs them run for run.</p></li>
+<li><p><strong>grid_type</strong> – Grid strategy for dict inputs: <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code>
+(default) to build every combination of values, or
+<code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code> to pair them run for run.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -945,7 +944,7 @@ parameter name order.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Cubie invalidates the current cache and rebuilds on next access.</p>
+<p>Invalidates the current cache, causing a rebuild on next access.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -953,11 +952,11 @@ parameter name order.</p>
 <span class="sig-name descname"><span class="pre">set_swept_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/solver.html#Solver.set_swept_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.solver.Solver.set_swept_parameters" title="Link to this definition"></a></dt>
 <dd><p>Set which parameters will change over the runs of a batch.</p>
 <p>You can call this before passing <a class="reference internal" href="#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> an array that
-holds only the varying parameters. When you pass a dict or a
-full-height array, cubie sets the swept parameters
-automatically. Names can be in any order, but the array you pass
-must have its rows in parameter-name order. Cubie compiles every
-other parameter in at its default.</p>
+holds only the varying parameters. Swept parameters are set
+automatically when a dict or a full-height array is passed.
+Names can be in any order, but the array you pass must have its
+rows in parameter-name order. Cubie compiles every other
+parameter in at its default.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>names</strong> – Names of the parameters that vary over the runs of a batch.</p>
@@ -1009,8 +1008,8 @@ a dictionary mapping state names to values for grid
 construction, or a pre-built array in <code class="docutils literal notranslate"><span class="pre">(n_states,</span> <span class="pre">n_runs)</span></code>
 format for fast-path execution. Cubie uses device arrays
 (CuPy or Numba) in place without host-to-device transfer,
-and they must already match the system precision. When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie starts every run from the system’s default
+and they must already match the system precision. Defaults
+to <code class="docutils literal notranslate"><span class="pre">None</span></code>, starting every run from the system’s default
 initial values.</p></li>
 <li><p><strong>parameters</strong> – Parameter values for each run, as a dict mapping parameter
 names to values or as an array with one row per parameter
@@ -1026,9 +1025,9 @@ replacing the solver’s configured samples.</p></li>
 <li><p><strong>t0</strong> – Initial integration time. Default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
 <li><p><strong>blocksize</strong> – CUDA block size for this launch, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to let cubie
 choose.</p></li>
-<li><p><strong>grid_type</strong> – Grid strategy for dict inputs. With <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code>
-(default), cubie solves every combination of values. With
-<code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code>, cubie pairs them run for run.</p></li>
+<li><p><strong>grid_type</strong> – Grid strategy for dict inputs: <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code>
+(default) to solve every combination of values, or
+<code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code> to pair them run for run.</p></li>
 <li><p><strong>nan_error_trajectories</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie overwrites runs with nonzero
 status codes with NaN. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie returns all
 trajectories unchanged. Cubie ignores this option when
@@ -1116,8 +1115,8 @@ cubie raises <code class="docutils literal notranslate"><span class="pre">ValueE
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Mapping from run index to the <code class="docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code> member
-names set in that run’s status word. Cubie omits successful
-runs.</p>
+names set in that run’s status word. Successful runs are
+omitted.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]]</p>
@@ -1147,8 +1146,7 @@ runs.</p>
 <dt class="sig sig-object py" id="cubie.batchsolving.solver.Solver.summarise_every">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_every</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.batchsolving.solver.Solver.summarise_every" title="Link to this definition"></a></dt>
 <dd><p>Return the summary interval.</p>
-<p>Cubie returns <code class="docutils literal notranslate"><span class="pre">None</span></code> when it summarises once across the full
-run.</p>
+<p>Return <code class="docutils literal notranslate"><span class="pre">None</span></code> when cubie summarises once across the full run.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -1223,8 +1221,8 @@ override and restores its default.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>updates_dict</strong> – Mapping of setting names to new values, or to nested dicts
 for settings groups.</p></li>
-<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie ignores unknown setting names instead
-of raising an error.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, ignore unknown setting names instead of
+raising <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>.</p></li>
 <li><p><strong>**kwargs</strong> – Further updates.</p></li>
 </ul>
 </dd>
@@ -1247,11 +1245,11 @@ of raising an error.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>updates_dict</strong> – Mapping of memory setting names to new values. When you pass
-<code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code>, cubie chooses the memory limit
-automatically.</p></li>
-<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie ignores unknown setting names instead
-of raising an error.</p></li>
+<li><p><strong>updates_dict</strong> – Mapping of memory setting names to new values. Pass
+<code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code> to select the automatic memory
+limit.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, ignore unknown setting names instead of
+raising <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>.</p></li>
 <li><p><strong>**kwargs</strong> – Further updates.</p></li>
 </ul>
 </dd>

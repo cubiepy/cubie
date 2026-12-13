@@ -131,6 +131,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -647,9 +648,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_validate_weight_sums</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Validate that solution and embedded weights sum to one.</span>
 
-<span class="sd">        Cubie calls this check from ``__attrs_post_init__`` on</span>
-<span class="sd">        Runge--Kutta tableaus, and skips it on Rosenbrock-W tableaus</span>
-<span class="sd">        because they satisfy a different consistency condition.</span>
+<span class="sd">        Runge--Kutta subclasses call this check from</span>
+<span class="sd">        ``__attrs_post_init__``. Rosenbrock-W tableaus obey a different</span>
+<span class="sd">        consistency condition and skip it.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">b_hat</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">np_sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">b_hat</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mf">1e-8</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"b_hat must sum to one"</span><span class="p">)</span>
@@ -662,10 +663,10 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_validate_stage_node_consistency</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Validate that every stage node matches its ``a`` row sum.</span>
 
-<span class="sd">        Cubie calls this check from ``__attrs_post_init__`` on DIRK</span>
-<span class="sd">        tableaus so each stage time ``c[i]`` agrees with its stage state</span>
-<span class="sd">        sum ``sum(a[i])``, and skips it on Rosenbrock-W tableaus because</span>
-<span class="sd">        they satisfy a different consistency condition.</span>
+<span class="sd">        DIRK subclasses call this check from ``__attrs_post_init__`` so</span>
+<span class="sd">        each stage time ``c[i]`` agrees with its stage state sum</span>
+<span class="sd">        ``sum(a[i])``. Rosenbrock-W tableaus obey a different</span>
+<span class="sd">        consistency condition and skip it.</span>
 <span class="sd">        """</span>
         <span class="k">for</span> <span class="n">stage_index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stage_count</span><span class="p">):</span>
             <span class="n">row</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">[</span><span class="n">stage_index</span><span class="p">]</span>
@@ -756,7 +757,7 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return ``rows`` as a zero-padded square array.</span>
 
-<span class="sd">        Cubie casts every entry to ``precision``.</span>
+<span class="sd">        Cast every entry to ``precision``.</span>
 <span class="sd">        """</span>
 
         <span class="n">typed</span> <span class="o">=</span> <span class="n">np_zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_count</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">precision</span><span class="p">)</span>
@@ -774,7 +775,7 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return ``rows`` transposed in ``precision``.</span>
 
-<span class="sd">        You can index the returned array as ``[column][row]``.</span>
+<span class="sd">        Index the returned array as ``[column][row]``.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">typed_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
 
@@ -791,7 +792,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">explicit_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np_ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return ``a`` transposed with its strictly lower entries.</span>
 
-<span class="sd">        Cubie zeroes the diagonal and all entries above it.</span>
+<span class="sd">        Zero the diagonal and all entries above it.</span>
 <span class="sd">        """</span>
         <span class="n">strictly_lower</span> <span class="o">=</span> <span class="n">np_tril</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">typed_rows</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">,</span> <span class="n">precision</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">np_ascontiguousarray</span><span class="p">(</span><span class="n">strictly_lower</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
@@ -817,8 +818,7 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np_ndarray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the embedded error weights in ``precision``.</span>
 
-<span class="sd">        Cubie returns ``None`` when the tableau has no embedded error</span>
-<span class="sd">        estimate.</span>
+<span class="sd">        Return ``None`` when the tableau has no embedded error estimate.</span>
 <span class="sd">        """</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_error_estimate</span><span class="p">:</span>
@@ -869,9 +869,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">first_same_as_last</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return ``True`` when the first and last stages align.</span>
 
-<span class="sd">        Cubie returns ``True`` when stage 0 is explicit at</span>
-<span class="sd">        ``c[0] == 0.0``, the final node is ``c[-1] == 1.0``, and</span>
-<span class="sd">        ``a[-1] == b``.</span>
+<span class="sd">        Returns ``True`` when stage 0 is explicit at ``c[0] == 0.0``,</span>
+<span class="sd">        the final node is ``c[-1] == 1.0``, and ``a[-1] == b``.</span>
 <span class="sd">        """</span>
 
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span>

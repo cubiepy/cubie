@@ -134,6 +134,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -338,19 +339,17 @@ instance. Default is <code class="docutils literal notranslate"><span class="pre
 <li><p><strong>t0</strong> – Initial integration time supplied to the solver. Default is
 <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p></li>
 <li><p><strong>save_variables</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Variable names (states or observables) to save in time-domain
-output. When <code class="docutils literal notranslate"><span class="pre">None</span></code> (default), cubie saves all states and
-observables. When <code class="docutils literal notranslate"><span class="pre">[]</span></code>, cubie saves none. When you pass both
-<code class="docutils literal notranslate"><span class="pre">save_variables</span></code> and index parameters
-(<code class="docutils literal notranslate"><span class="pre">saved_state_indices</span></code>, <code class="docutils literal notranslate"><span class="pre">saved_observable_indices</span></code>), cubie
-saves their union.</p></li>
+output. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code> (all states and observables), or
+<code class="docutils literal notranslate"><span class="pre">[]</span></code> to save none. When both <code class="docutils literal notranslate"><span class="pre">save_variables</span></code> and index
+parameters (<code class="docutils literal notranslate"><span class="pre">saved_state_indices</span></code>,
+<code class="docutils literal notranslate"><span class="pre">saved_observable_indices</span></code>) are given, their union is saved.</p></li>
 <li><p><strong>summarise_variables</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Variable names (states or observables) to include in summary
-calculations. When <code class="docutils literal notranslate"><span class="pre">None</span></code> (default), cubie summarises the
-saved variables. When <code class="docutils literal notranslate"><span class="pre">[]</span></code>, cubie summarises none. When you
-pass both <code class="docutils literal notranslate"><span class="pre">summarise_variables</span></code> and index parameters, cubie
-summarises their union.</p></li>
-<li><p><strong>grid_type</strong> – Grid strategy for dict inputs. With <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code>
-(default), cubie solves every combination of values. With
-<code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code>, cubie pairs them run for run.</p></li>
+calculations. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code> (all saved variables), or
+<code class="docutils literal notranslate"><span class="pre">[]</span></code> to summarise none. When both <code class="docutils literal notranslate"><span class="pre">summarise_variables</span></code> and
+index parameters are given, their union is summarised.</p></li>
+<li><p><strong>grid_type</strong> – Grid strategy for dict inputs: <code class="docutils literal notranslate"><span class="pre">&quot;combinatorial&quot;</span></code> (default) to
+solve every combination of values, or <code class="docutils literal notranslate"><span class="pre">&quot;verbatim&quot;</span></code> to pair
+them run for run.</p></li>
 <li><p><strong>time_logging_level</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Time logging verbosity level: <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;None&quot;</span></code> to disable
 timing.</p></li>
@@ -362,9 +361,9 @@ constant across a batch directly into the GPU code so the
 solve runs faster. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, cubie keeps them in the GPU
 parameter array instead, avoiding recompilation when a
 constant value changes frequently between batches.</p></li>
-<li><p><strong>**kwargs</strong> – Additional keyword arguments passed to <a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>. If you
-pass a system parameter as a keyword argument instead of in
-<code class="docutils literal notranslate"><span class="pre">parameters</span></code>, cubie raises <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>.</p></li>
+<li><p><strong>**kwargs</strong> – Additional keyword arguments passed to <a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>. Passing
+a system parameter as a keyword argument raises <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>
+(pass system parameters in <code class="docutils literal notranslate"><span class="pre">parameters</span></code> instead).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

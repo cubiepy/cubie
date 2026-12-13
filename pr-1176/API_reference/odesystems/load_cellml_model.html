@@ -134,6 +134,7 @@
 <li class="toctree-l4"><a class="reference internal" href="symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -319,20 +320,19 @@ identifiers.</p>
 without its <code class="docutils literal notranslate"><span class="pre">.cellml</span></code> extension.</p></li>
 <li><p><strong>observables</strong> – Sanitised variable names (<code class="docutils literal notranslate"><span class="pre">component_variable</span></code>) whose
 trajectories you want to record.</p></li>
-<li><p><strong>fix_singularities</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), cubie rewrites removable
-Goldman-Hodgkin-Katz singularities of the form
-<code class="docutils literal notranslate"><span class="pre">U</span> <span class="pre">/</span> <span class="pre">(exp(U)</span> <span class="pre">-</span> <span class="pre">1)</span></code> before building the system so implicit
-solves avoid <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">/</span> <span class="pre">0</span></code> errors.</p></li>
+<li><p><strong>fix_singularities</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), rewrite removable Goldman-Hodgkin-Katz
+singularities of the form <code class="docutils literal notranslate"><span class="pre">U</span> <span class="pre">/</span> <span class="pre">(exp(U)</span> <span class="pre">-</span> <span class="pre">1)</span></code> before building
+the system so implicit solves avoid <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">/</span> <span class="pre">0</span></code> errors.</p></li>
 <li><p><strong>voltage_variable</strong> – CellML name (for example <code class="docutils literal notranslate"><span class="pre">&quot;membrane$V&quot;</span></code>) of the
 membrane-voltage variable used when rewriting singularities. If
 you omit it while <code class="docutils literal notranslate"><span class="pre">fix_singularities</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie
 detects the voltage state from the model’s names and skips the
 rewrite with a warning if none matches. Ignored when
 <code class="docutils literal notranslate"><span class="pre">fix_singularities</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
-<li><p><strong>show_gui</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie opens an interactive editor so you can
-inspect and adjust parameter values and initial states before
-building the system. You need <code class="docutils literal notranslate"><span class="pre">qtpy</span></code> and a Qt binding
-installed to use the editor. Default is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>show_gui</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, open an interactive editor so you can inspect and
+adjust parameter values and initial states before building the
+system. You need <code class="docutils literal notranslate"><span class="pre">qtpy</span></code> and a Qt binding installed to use the
+editor. Default is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
 <li><p><strong>swept_parameters</strong> – Names of the parameters that vary across the runs of a batch.
 Cubie compiles every other parameter into the GPU code at its
 default value, or compiles all parameters in when you omit

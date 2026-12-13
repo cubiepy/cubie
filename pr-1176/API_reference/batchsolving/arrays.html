@@ -134,6 +134,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -334,39 +335,84 @@ keeps the outputs on the GPU and skips allocating host output arrays.</p></li>
 </section>
 <section id="input-arrays">
 <h2>Input arrays<a class="headerlink" href="#input-arrays" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="input_arrays.html"><span class="doc">InputArrays</span></a> – holds host and device input arrays
-for a solver and transfers them to the GPU before each solve.</p></li>
-<li><p><a class="reference internal" href="input_array_container.html"><span class="doc">InputArrayContainer</span></a> – groups the
-initial-value, parameter, and driver-coefficient array slots for host
-or device storage.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="input_arrays.html"><span class="doc">InputArrays</span></a></p></td>
+<td><p>Host and device input array manager cubie uses to hold solver
+inputs and transfer them to the GPU before each solve.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="input_array_container.html"><span class="doc">InputArrayContainer</span></a></p></td>
+<td><p>Container for the initial-value, parameter, and
+driver-coefficient array slots on host or device.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="output-arrays">
 <h2>Output arrays<a class="headerlink" href="#output-arrays" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="output_arrays.html"><span class="doc">OutputArrays</span></a> – holds host and device output
-arrays for a solver, transfers requested results back to the host, and
-hands ownership of host arrays to each
-<a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>.</p></li>
-<li><p><a class="reference internal" href="output_array_container.html"><span class="doc">OutputArrayContainer</span></a> – groups the
-state, observable, summary, status-code, and iteration-counter array
-slots for host or device storage.</p></li>
-<li><p><a class="reference internal" href="active_outputs.html"><span class="doc">ActiveOutputs</span></a> – flags indicating which outputs
-and summaries the solver records.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="output_arrays.html"><span class="doc">OutputArrays</span></a></p></td>
+<td><p>Host and device output array manager cubie uses to hold solver
+outputs, transfer requested results back to the host, and hand
+host arrays to each
+<a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="output_array_container.html"><span class="doc">OutputArrayContainer</span></a></p></td>
+<td><p>Container for the state, observable, summary, status-code, and
+iteration-counter array slots on host or device.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="active_outputs.html"><span class="doc">ActiveOutputs</span></a></p></td>
+<td><p>Flags indicating which outputs and summaries cubie records for a
+solver.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="base-utilities">
 <h2>Base utilities<a class="headerlink" href="#base-utilities" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="base_array_manager.html"><span class="doc">BaseArrayManager</span></a> – abstract base class
-shared by <a class="reference internal" href="input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays" title="cubie.batchsolving.arrays.BatchInputArrays.InputArrays"><code class="xref py py-class docutils literal notranslate"><span class="pre">InputArrays</span></code></a> and
-<a class="reference internal" href="output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays" title="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputArrays</span></code></a>.</p></li>
-<li><p><a class="reference internal" href="array_container.html"><span class="doc">ArrayContainer</span></a> – base container shared by
-input and output array containers.</p></li>
-<li><p><a class="reference internal" href="managed_array.html"><span class="doc">ManagedArray</span></a> – stores one array reference
-alongside its shape, dtype, axis order, and chunk metadata.</p></li>
-</ul>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="base_array_manager.html"><span class="doc">BaseArrayManager</span></a></p></td>
+<td><p>Abstract base class shared by <a class="reference internal" href="input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays" title="cubie.batchsolving.arrays.BatchInputArrays.InputArrays"><code class="xref py py-class docutils literal notranslate"><span class="pre">InputArrays</span></code></a>
+and <a class="reference internal" href="output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays" title="cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputArrays</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="array_container.html"><span class="doc">ArrayContainer</span></a></p></td>
+<td><p>Base container shared by input and output array containers.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="managed_array.html"><span class="doc">ManagedArray</span></a></p></td>
+<td><p>Container for one array reference alongside its shape, dtype,
+axis order, and chunk metadata.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 </section>
 

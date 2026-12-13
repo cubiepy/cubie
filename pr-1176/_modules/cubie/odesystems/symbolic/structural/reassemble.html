@@ -131,6 +131,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -665,7 +666,7 @@
 
 <span class="sd">    Cubie alternates between the pre-tearing matching and the</span>
 <span class="sd">    tearing matching starting from ``eq`` until reaching an</span>
-<span class="sd">    unassigned torn variable. Cubie returns that variable index, or</span>
+<span class="sd">    unassigned torn variable. Return that variable index, or</span>
 <span class="sd">    ``None`` when the path ends without a torn variable.</span>
 <span class="sd">    """</span>
 
@@ -695,7 +696,7 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">EquationGenerator</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Solve matched equations and order the system into BLT form.</span>
 
-<span class="sd">    Cubie returns the :class:`EquationGenerator` with the generated</span>
+<span class="sd">    Return the :class:`EquationGenerator` with the generated</span>
 <span class="sd">    equations and the variable ordering: the variable paired with</span>
 <span class="sd">    each differential equation or residual in generation order,</span>
 <span class="sd">    followed by every other unsolved variable by index.</span>

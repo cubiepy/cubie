@@ -131,6 +131,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -387,8 +388,8 @@
 <span class="w">    </span><span class="sd">"""Record an abandoned solver's teardown for the GC finalizer.</span>
 
 <span class="sd">    GC can fire inside any allocation — including while the memory</span>
-<span class="sd">    registry is being iterated — so cubie closes the kernel at the</span>
-<span class="sd">    memory manager's next entry point rather than here. See</span>
+<span class="sd">    registry is being iterated — so the kernel is closed at the memory</span>
+<span class="sd">    manager's next entry point rather than here. See</span>
 <span class="sd">    :meth:`MemoryManager.defer_teardown`.</span>
 <span class="sd">    """</span>
     <span class="n">kernel</span><span class="o">.</span><span class="n">memory_manager</span><span class="o">.</span><span class="n">defer_teardown</span><span class="p">(</span>
@@ -428,15 +429,15 @@
 <span class="sd">        Equations as a callable, an equation string, or an iterable of</span>
 <span class="sd">        equation strings.</span>
 <span class="sd">    y0</span>
-<span class="sd">        Initial-value input. When you pass a dict, cubie takes state</span>
-<span class="sd">        names and default initial values from it. When you pass an</span>
-<span class="sd">        array or ``None``, cubie infers the states from the equations.</span>
+<span class="sd">        Initial-value input. State names and default initial values are</span>
+<span class="sd">        taken from a dict, or inferred from the equations when an array</span>
+<span class="sd">        or ``None`` is given.</span>
 <span class="sd">    parameters</span>
-<span class="sd">        Parameter input. When you pass a dict, cubie takes parameter</span>
-<span class="sd">        names and default values (the first value of each entry) from</span>
-<span class="sd">        it. Cubie rejects arrays because they have no names to declare.</span>
+<span class="sd">        Parameter input. Parameter names and default values (the first</span>
+<span class="sd">        value of each entry) are taken from a dict. Arrays are rejected</span>
+<span class="sd">        because they have no names to declare.</span>
 <span class="sd">    drivers</span>
-<span class="sd">        Sampled drivers from whose keys cubie declares the system's</span>
+<span class="sd">        Sampled drivers, whose names are used to declare the system's</span>
 <span class="sd">        drivers.</span>
 <span class="sd">    precision</span>
 <span class="sd">        Optional precision override for the created system.</span>
@@ -548,21 +549,19 @@
 <span class="sd">        ``0.0``.</span>
 <span class="sd">    save_variables : list of str, optional</span>
 <span class="sd">        Variable names (states or observables) to save in time-domain</span>
-<span class="sd">        output. When ``None`` (default), cubie saves all states and</span>
-<span class="sd">        observables. When ``[]``, cubie saves none. When you pass both</span>
-<span class="sd">        ``save_variables`` and index parameters</span>
-<span class="sd">        (``saved_state_indices``, ``saved_observable_indices``), cubie</span>
-<span class="sd">        saves their union.</span>
+<span class="sd">        output. Defaults to ``None`` (all states and observables), or</span>
+<span class="sd">        ``[]`` to save none. When both ``save_variables`` and index</span>
+<span class="sd">        parameters (``saved_state_indices``,</span>
+<span class="sd">        ``saved_observable_indices``) are given, their union is saved.</span>
 <span class="sd">    summarise_variables : list of str, optional</span>
 <span class="sd">        Variable names (states or observables) to include in summary</span>
-<span class="sd">        calculations. When ``None`` (default), cubie summarises the</span>
-<span class="sd">        saved variables. When ``[]``, cubie summarises none. When you</span>
-<span class="sd">        pass both ``summarise_variables`` and index parameters, cubie</span>
-<span class="sd">        summarises their union.</span>
+<span class="sd">        calculations. Defaults to ``None`` (all saved variables), or</span>
+<span class="sd">        ``[]`` to summarise none. When both ``summarise_variables`` and</span>
+<span class="sd">        index parameters are given, their union is summarised.</span>
 <span class="sd">    grid_type</span>
-<span class="sd">        Grid strategy for dict inputs. With ``"combinatorial"``</span>
-<span class="sd">        (default), cubie solves every combination of values. With</span>
-<span class="sd">        ``"verbatim"``, cubie pairs them run for run.</span>
+<span class="sd">        Grid strategy for dict inputs: ``"combinatorial"`` (default) to</span>
+<span class="sd">        solve every combination of values, or ``"verbatim"`` to pair</span>
+<span class="sd">        them run for run.</span>
 <span class="sd">    time_logging_level : str or None, default=None</span>
 <span class="sd">        Time logging verbosity level: ``"silent"``, ``"default"``,</span>
 <span class="sd">        ``"verbose"``, ``"debug"``, ``None``, or ``"None"`` to disable</span>
@@ -578,9 +577,9 @@
 <span class="sd">        parameter array instead, avoiding recompilation when a</span>
 <span class="sd">        constant value changes frequently between batches.</span>
 <span class="sd">    **kwargs</span>
-<span class="sd">        Additional keyword arguments passed to :class:`Solver`. If you</span>
-<span class="sd">        pass a system parameter as a keyword argument instead of in</span>
-<span class="sd">        ``parameters``, cubie raises ``KeyError``.</span>
+<span class="sd">        Additional keyword arguments passed to :class:`Solver`. Passing</span>
+<span class="sd">        a system parameter as a keyword argument raises ``KeyError``</span>
+<span class="sd">        (pass system parameters in ``parameters`` instead).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -656,10 +655,10 @@
 <span class="sd">        instance. Defaults to ``"tsit5"``.</span>
 <span class="sd">    lineinfo</span>
 <span class="sd">        Compile all kernels and device functions with source-line</span>
-<span class="sd">        correlation data for profilers such as Nsight Compute. When</span>
-<span class="sd">        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment</span>
-<span class="sd">        variable (default off). When you change it later via</span>
-<span class="sd">        :meth:`update`, cubie rebuilds the solver.</span>
+<span class="sd">        correlation data for profilers such as Nsight Compute. Defaults</span>
+<span class="sd">        to ``None``, reading the ``CUBIE_LINEINFO`` environment</span>
+<span class="sd">        variable (off by default). Changing it later via :meth:`update`</span>
+<span class="sd">        triggers a rebuild.</span>
 <span class="sd">    step_control_settings</span>
 <span class="sd">        Explicit controller configuration overriding solver defaults.</span>
 <span class="sd">    algorithm_settings</span>
@@ -698,11 +697,11 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    given</span>
-<span class="sd">        Settings that you explicitly set, as a</span>
+<span class="sd">        Settings that the user explicitly set, a</span>
 <span class="sd">        :class:`~cubie.batchsolving.solver_settings.SolverSettings`.</span>
 <span class="sd">    effective</span>
-<span class="sd">        Settings that cubie uses to solve, including ``given`` and the</span>
-<span class="sd">        settings cubie resolved from it, as an</span>
+<span class="sd">        Settings that the solver is using, including ``given`` and the</span>
+<span class="sd">        ones resolved from it, an</span>
 <span class="sd">        :class:`~cubie.batchsolving.solver_settings.EffectiveSettings`.</span>
 
 <span class="sd">    Notes</span>
@@ -773,7 +772,7 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        shutdown_timeout</span>
-<span class="sd">            Maximum seconds to wait. When ``None``, cubie waits until</span>
+<span class="sd">            Maximum seconds to wait, or ``None`` to wait until</span>
 <span class="sd">            transfers finish.</span>
 <span class="sd">        """</span>
         <span class="n">kernel</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"kernel"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -911,8 +910,8 @@
 <span class="sd">            construction, or a pre-built array in ``(n_states, n_runs)``</span>
 <span class="sd">            format for fast-path execution. Cubie uses device arrays</span>
 <span class="sd">            (CuPy or Numba) in place without host-to-device transfer,</span>
-<span class="sd">            and they must already match the system precision. When</span>
-<span class="sd">            ``None``, cubie starts every run from the system's default</span>
+<span class="sd">            and they must already match the system precision. Defaults</span>
+<span class="sd">            to ``None``, starting every run from the system's default</span>
 <span class="sd">            initial values.</span>
 <span class="sd">        parameters</span>
 <span class="sd">            Parameter values for each run, as a dict mapping parameter</span>
@@ -935,9 +934,9 @@
 <span class="sd">            CUDA block size for this launch, or ``None`` to let cubie</span>
 <span class="sd">            choose.</span>
 <span class="sd">        grid_type</span>
-<span class="sd">            Grid strategy for dict inputs. With ``"combinatorial"``</span>
-<span class="sd">            (default), cubie solves every combination of values. With</span>
-<span class="sd">            ``"verbatim"``, cubie pairs them run for run.</span>
+<span class="sd">            Grid strategy for dict inputs: ``"combinatorial"``</span>
+<span class="sd">            (default) to solve every combination of values, or</span>
+<span class="sd">            ``"verbatim"`` to pair them run for run.</span>
 <span class="sd">        nan_error_trajectories</span>
 <span class="sd">            When ``True`` (default), cubie overwrites runs with nonzero</span>
 <span class="sd">            status codes with NaN. When ``False``, cubie returns all</span>
@@ -1159,9 +1158,9 @@
 <span class="sd">            leave out uses its default value, so set a value as the</span>
 <span class="sd">            default to compile it in.</span>
 <span class="sd">        grid_type</span>
-<span class="sd">            Grid strategy for dict inputs. With ``"combinatorial"``</span>
-<span class="sd">            (default), cubie builds every combination of values. With</span>
-<span class="sd">            ``"verbatim"``, cubie pairs them run for run.</span>
+<span class="sd">            Grid strategy for dict inputs: ``"combinatorial"``</span>
+<span class="sd">            (default) to build every combination of values, or</span>
+<span class="sd">            ``"verbatim"`` to pair them run for run.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1195,11 +1194,11 @@
 <span class="w">        </span><span class="sd">"""Set which parameters will change over the runs of a batch.</span>
 
 <span class="sd">        You can call this before passing :meth:`solve` an array that</span>
-<span class="sd">        holds only the varying parameters. When you pass a dict or a</span>
-<span class="sd">        full-height array, cubie sets the swept parameters</span>
-<span class="sd">        automatically. Names can be in any order, but the array you pass</span>
-<span class="sd">        must have its rows in parameter-name order. Cubie compiles every</span>
-<span class="sd">        other parameter in at its default.</span>
+<span class="sd">        holds only the varying parameters. Swept parameters are set</span>
+<span class="sd">        automatically when a dict or a full-height array is passed.</span>
+<span class="sd">        Names can be in any order, but the array you pass must have its</span>
+<span class="sd">        rows in parameter-name order. Cubie compiles every other</span>
+<span class="sd">        parameter in at its default.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1238,20 +1237,19 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CalibrationResult</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Race solver configurations and pick the fastest.</span>
 
-<span class="sd">        Cubie compares a range of integration algorithms and settings</span>
+<span class="sd">        Compare a range of integration algorithms and settings</span>
 <span class="sd">        (preconditioners, solver types, smoothed error and prediction),</span>
 <span class="sd">        returning a winner and a ranked list based on solve time and</span>
-<span class="sd">        solver-failure count. On large systems, cubie can spend up to an</span>
-<span class="sd">        hour calibrating, saving you manual trial and error. Cubie</span>
-<span class="sd">        applies this solver's tolerances and output configuration to</span>
-<span class="sd">        every candidate.</span>
+<span class="sd">        solver-failure count. Apply this solver's tolerances and output</span>
+<span class="sd">        configuration to every candidate. Can take up to an hour on</span>
+<span class="sd">        large systems, saving manual trial and error.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        initial_values</span>
 <span class="sd">            Representative initial state values for the batch, as</span>
-<span class="sd">            accepted by :meth:`solve`. When ``None``, cubie starts every</span>
-<span class="sd">            run from the system's default initial values.</span>
+<span class="sd">            accepted by :meth:`solve`. Defaults to ``None``, starting</span>
+<span class="sd">            every run from the system's default initial values.</span>
 <span class="sd">        parameters</span>
 <span class="sd">            Parameter values for each run, as in :meth:`solve`.</span>
 <span class="sd">        drivers</span>
@@ -1275,9 +1273,9 @@
 <span class="sd">            When ``True`` (default), cubie prints per-candidate</span>
 <span class="sd">            progress lines.</span>
 <span class="sd">        auto_size</span>
-<span class="sd">            When ``True`` (default), cubie races a batch sized for</span>
-<span class="sd">            ``target_ms`` solves at your duration. When ``False``, cubie</span>
-<span class="sd">            races your batch.</span>
+<span class="sd">            When ``True`` (default), race a batch sized for</span>
+<span class="sd">            ``target_ms`` solves at ``duration``. When ``False``, race</span>
+<span class="sd">            the supplied batch.</span>
 <span class="sd">        waves</span>
 <span class="sd">            Waves of the most concurrent candidate the batch starts</span>
 <span class="sd">            at. Default ``5``.</span>
@@ -1379,10 +1377,9 @@
 <span class="sd">            When ``True``, cubie also varies the settings you gave or</span>
 <span class="sd">            applied earlier.</span>
 <span class="sd">        auto_size</span>
-<span class="sd">            When ``True`` (default), cubie optimizes at an automatically</span>
+<span class="sd">            When ``True`` (default), optimize at an automatically</span>
 <span class="sd">            selected batch size and duration to reduce runtime. When</span>
-<span class="sd">            ``False``, cubie optimizes at your given batch size and</span>
-<span class="sd">            duration.</span>
+<span class="sd">            ``False``, optimize at the given batch size and duration.</span>
 <span class="sd">        waves</span>
 <span class="sd">            Waves of the launch with the most concurrent runs the</span>
 <span class="sd">            ``auto_size`` batch starts at. Default ``5``.</span>
@@ -1446,8 +1443,8 @@
 <span class="sd">            Mapping of setting names to new values, or to nested dicts</span>
 <span class="sd">            for settings groups.</span>
 <span class="sd">        silent</span>
-<span class="sd">            When ``True``, cubie ignores unknown setting names instead</span>
-<span class="sd">            of raising an error.</span>
+<span class="sd">            When ``True``, ignore unknown setting names instead of</span>
+<span class="sd">            raising ``KeyError``.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Further updates.</span>
 
@@ -1522,12 +1519,12 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        updates_dict</span>
-<span class="sd">            Mapping of memory setting names to new values. When you pass</span>
-<span class="sd">            ``mem_proportion=None``, cubie chooses the memory limit</span>
-<span class="sd">            automatically.</span>
+<span class="sd">            Mapping of memory setting names to new values. Pass</span>
+<span class="sd">            ``mem_proportion=None`` to select the automatic memory</span>
+<span class="sd">            limit.</span>
 <span class="sd">        silent</span>
-<span class="sd">            When ``True``, cubie ignores unknown setting names instead</span>
-<span class="sd">            of raising an error.</span>
+<span class="sd">            When ``True``, ignore unknown setting names instead of</span>
+<span class="sd">            raising ``KeyError``.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Further updates.</span>
 
@@ -1750,8 +1747,8 @@
 <span class="sd">        -------</span>
 <span class="sd">        dict[int, list[str]]</span>
 <span class="sd">            Mapping from run index to the ``CUBIE_RESULT_CODES`` member</span>
-<span class="sd">            names set in that run's status word. Cubie omits successful</span>
-<span class="sd">            runs.</span>
+<span class="sd">            names set in that run's status word. Successful runs are</span>
+<span class="sd">            omitted.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">decode_status_codes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">status_codes</span><span class="p">)</span>
 
@@ -1785,17 +1782,17 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return device initial values of the last run.</span>
+<span class="w">        </span><span class="sd">"""Device initial values of the last run.</span>
 
-<span class="sd">        Cubie raises ``ValueError`` when the last run was chunked.</span>
+<span class="sd">        Raises ``ValueError`` if the last run was chunked.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">device_initial_values</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">device_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return device parameters of the last run.</span>
+<span class="w">        </span><span class="sd">"""Device parameters of the last run.</span>
 
-<span class="sd">        Cubie raises ``ValueError`` when the last run was chunked.</span>
+<span class="sd">        Raises ``ValueError`` if the last run was chunked.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">device_parameters</span>
 
@@ -1864,8 +1861,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">dt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the initial step size.</span>
 
-<span class="sd">        Cubie returns ``None`` when it estimates the initial step size</span>
-<span class="sd">        per run.</span>
+<span class="sd">        Return ``None`` when cubie estimates the initial step size per</span>
+<span class="sd">        run.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">kernel</span><span class="o">.</span><span class="n">dt</span>
 
@@ -1888,8 +1885,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">summarise_every</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the summary interval.</span>
 
-<span class="sd">        Cubie returns ``None`` when it summarises once across the full</span>
-<span class="sd">        run.</span>
+<span class="sd">        Return ``None`` when cubie summarises once across the full run.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">effective</span><span class="o">.</span><span class="n">summarise_every</span>
 
@@ -1951,7 +1947,7 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie invalidates the current cache and rebuilds on next access.</span>
+<span class="sd">        Invalidates the current cache, causing a rebuild on next access.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">cache_dir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">))</span></div>
 

@@ -131,6 +131,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -373,9 +374,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_old_to_new_indices</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">dels</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Build an index remapping across ``n`` items excluding ``dels``.</span>
 
-<span class="sd">    Cubie returns ``(old_to_new, kept_count)``, where ``old_to_new[i]``</span>
-<span class="sd">    is the new index of item ``i`` or ``-1`` when item ``i`` is</span>
-<span class="sd">    deleted.</span>
+<span class="sd">    Return ``(old_to_new, kept_count)``, where ``old_to_new[i]`` is</span>
+<span class="sd">    the new index of item ``i`` or ``-1`` when item ``i`` is deleted.</span>
 <span class="sd">    """</span>
 
     <span class="n">old_to_new</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>
