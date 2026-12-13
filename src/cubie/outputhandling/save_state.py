@@ -3,14 +3,14 @@
 Published Functions
 -------------------
 :func:`save_state_factory`
-    Build a CUDA device function that cubie uses to copy selected
-    state, observable, time, and counter values into output buffers
-    during integration.
+    Build a CUDA device function that copies selected state,
+    observable, time, and counter values into output buffers during
+    integration.
 
 See Also
 --------
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Factory in which cubie calls this helper during compilation.
+    Factory that calls this helper during compilation.
 :func:`~cubie.outputhandling.update_summaries.update_summary_factory`
     Companion factory for accumulating summary metrics.
 """
@@ -46,20 +46,20 @@ def save_state_factory(
         Indices of observable variables to write into the observable
         output slice.
     save_state
-        When ``True``, cubie compiles the copy loop for selected
-        states.
+        When ``True``, the generated device function copies the
+        selected states.
     save_observables
-        When ``True``, cubie compiles the copy loop for selected
-        observables.
+        When ``True``, the generated device function copies the
+        selected observables.
     save_time
-        When ``True``, cubie writes the current step time immediately
-        after the saved state slots.
+        When ``True``, the generated device function writes the current
+        step time immediately after the saved state slots.
     save_counters
-        When ``True``, cubie compiles the copy loop for the four
+        When ``True``, the generated device function copies the four
         iteration counters.
     lineinfo
         Whether to compile with source-line correlation data. When
-        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment
+        ``None``, falls back to the ``CUBIE_LINEINFO`` environment
         variable.
     unroll
         Loop unroll setting for the copy loops.
@@ -67,15 +67,15 @@ def save_state_factory(
     Returns
     -------
     Callable
-        Compiled CUDA device function that cubie calls at each save
-        point to write states, observables, timestamps, and counters.
+        Compiled CUDA device function that writes states, observables,
+        timestamps, and counters at each save point.
 
     Notes
     -----
-    You call the compiled device function with
-    ``(current_state, current_observables, current_counters,
-    current_step, output_states_slice, output_observables_slice,
-    output_counters_slice)``. Cubie writes into
+    Call the compiled device function with ``(current_state,
+    current_observables, current_counters, current_step,
+    output_states_slice, output_observables_slice,
+    output_counters_slice)``. The function writes into
     ``output_states_slice``, ``output_observables_slice``, and
     ``output_counters_slice`` in place using write-through stores.
     """
@@ -112,20 +112,20 @@ def save_state_factory(
         current_step
             Scalar time value for the current save point.
         output_states_slice
-            Device array slice where cubie writes saved state and
-            optional timestamp values in place.
+            Device array slice populated in place with saved state and
+            optional timestamp values.
         output_observables_slice
-            Device array slice where cubie writes saved observable
-            values in place.
+            Device array slice populated in place with saved observable
+            values.
         output_counters_slice
-            Device array slice where cubie writes iteration counter
-            values in place.
+            Device array slice populated in place with iteration
+            counter values.
 
         Notes
         -----
-        When ``save_time`` is ``True``, cubie writes ``current_step``
-        at index ``len(saved_state_indices)`` immediately after the
-        copied state entries.
+        When ``save_time`` is ``True``, writes ``current_step`` at
+        index ``len(saved_state_indices)`` immediately after the copied
+        state entries.
         """
         if save_state:
             for k in unroll_if(range(nstates), unroll):

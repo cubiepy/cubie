@@ -3,12 +3,12 @@
 Published Classes
 -----------------
 :class:`OutputFunctionCache`
-    Cache container where cubie stores compiled output device functions
-    and derived buffer dimensions.
+    Cache container for compiled output device functions and derived
+    buffer dimensions.
 
 :class:`OutputFunctions`
-    Factory in which cubie compiles and caches save-state,
-    update-summary, and save-summary CUDA device functions.
+    Factory that compiles and caches save-state, update-summary, and
+    save-summary CUDA device functions.
 
     >>> from numpy import float32
     >>> of = OutputFunctions(
@@ -23,7 +23,7 @@ Published Classes
 Module-Level Constants
 ----------------------
 :data:`ALL_OUTPUT_FUNCTION_PARAMETERS`
-    Keyword arguments that you can pass to :class:`OutputFunctions`.
+    Keyword arguments accepted by :class:`OutputFunctions`.
 
 See Also
 --------
@@ -69,12 +69,12 @@ ALL_OUTPUT_FUNCTION_PARAMETERS = {
     "sample_summaries_every",
     "precision",
 } | ALL_UNROLL_PARAMETERS | ALL_JIT_PARAMETERS
-"""Keyword arguments that you can pass to :class:`OutputFunctions`.
+"""Keyword arguments accepted by :class:`OutputFunctions`.
 
-You can pass these keyword arguments to :class:`OutputFunctions` or to
-:meth:`OutputFunctions.update`. Cubie also includes the unroll and JIT
-parameter names from :mod:`cubie.CUDAFactory` in this set, and uses it
-to filter forwarded ``**kwargs`` from parent components.
+Pass these keyword arguments to :class:`OutputFunctions` or
+:meth:`OutputFunctions.update`. Includes the unroll and JIT parameter
+names from :mod:`cubie.CUDAFactory` and filters forwarded ``**kwargs``
+from parent components.
 
 .. list-table:: Parameter Summary
    :header-rows: 1
@@ -160,35 +160,35 @@ class OutputFunctions(CUDAFactory):
     precision
         Floating-point precision for output calculations.
     output_types
-        Output type names to enable. When ``None``, cubie defaults to
-        ``["state"]``.
+        Output type names to enable. Defaults to ``["state"]`` when
+        ``None``.
     saved_state_indices
-        Indices of state variables to save in time-domain output. When
-        ``None``, cubie uses an empty ``int32`` array.
+        Indices of state variables to save in time-domain output.
+        Defaults to an empty ``int32`` array when ``None``.
     saved_observable_indices
         Indices of observable variables to save in time-domain output.
-        When ``None``, cubie uses an empty ``int32`` array.
+        Defaults to an empty ``int32`` array when ``None``.
     summarised_state_indices
         Indices of state variables to include in summary calculations.
-        When ``None``, cubie uses an empty ``int32`` array.
+        Defaults to an empty ``int32`` array when ``None``.
     summarised_observable_indices
         Indices of observable variables to include in summary
-        calculations. When ``None``, cubie uses an empty ``int32``
-        array.
+        calculations. Defaults to an empty ``int32`` array when
+        ``None``.
     sample_summaries_every
         Time interval between summary metric samples in simulation time
-        units, which cubie uses to scale finite-difference derivative
-        metrics. The default is ``None``.
+        units, used to scale finite-difference derivative metrics. The
+        default is ``None``.
     **compile_flags
         Unroll and JIT flag overrides forwarded to
         :class:`~cubie.outputhandling.output_config.OutputConfig`.
 
     Notes
     -----
-    When you instantiate this class, cubie builds a frozen
+    Stores a frozen
     :class:`~cubie.outputhandling.output_config.OutputConfig` as its
-    compile settings. Cubie compiles each device callback once per
-    configuration and caches it through
+    compile settings. Each device callback is compiled once per
+    configuration and cached through
     :class:`~cubie.CUDAFactory.CUDAFactory`.
     """
 
@@ -243,24 +243,22 @@ class OutputFunctions(CUDAFactory):
         ----------
         updates
             Mapping of setting names to new values. When ``n_states``
-            or ``n_observables`` changes, cubie inserts trimmed index
-            arrays into this mapping for any stored selection that
+            or ``n_observables`` changes, trimmed index arrays are
+            inserted into this mapping for any stored selection that
             exceeds the new bounds.
         silent
-            Whether cubie ignores unrecognised setting names in
+            Whether unrecognised setting names are ignored in
             :meth:`update`.
 
         Returns
         -------
         set[str]
-            Setting names that cubie recognises for the output
-            configuration.
+            Recognised setting names for the output configuration.
 
         Notes
         -----
-        When you pass explicit index arrays in the same update, cubie
-        keeps your explicit indices instead of trimming the previous
-        ones.
+        Explicit index arrays supplied in the same update take
+        precedence over trimmed previous indices.
         """
         config = self.compile_settings
         new_n_states = updates.get("n_states", config.n_states)
@@ -285,16 +283,14 @@ class OutputFunctions(CUDAFactory):
         Returns
         -------
         OutputFunctionCache
-            Cache container where cubie stores the compiled device
-            callbacks and buffer dimensions for the current
-            configuration.
+            Cache container holding the compiled device callbacks and
+            buffer dimensions for the current configuration.
 
         Notes
         -----
-        Cubie calls this method lazily through
-        :class:`~cubie.CUDAFactory.CUDAFactory` the first time you
-        access a compiled device function, and reuses the cache until
-        the configuration changes.
+        Called lazily by :class:`~cubie.CUDAFactory.CUDAFactory` on
+        first access to a compiled device function, with results cached
+        until the configuration changes.
         """
         config = self.compile_settings
 
@@ -376,17 +372,17 @@ class OutputFunctions(CUDAFactory):
 
     @property
     def save_time(self) -> bool:
-        """Whether cubie saves timestamps alongside states."""
+        """Whether timestamp saving is enabled alongside states."""
         return self.compile_settings.save_time
 
     @property
     def save_counters(self) -> bool:
-        """Whether cubie saves iteration counters at each save point."""
+        """Whether iteration counters are saved at each save point."""
         return self.compile_settings.save_counters
 
     @property
     def has_time_domain_outputs(self) -> bool:
-        """Whether cubie saves states, observables, or timestamps."""
+        """Whether state, observable, or timestamp saving is enabled."""
         config = self.compile_settings
         save_time = config.save_time
         save_state = config.save_state
@@ -395,7 +391,7 @@ class OutputFunctions(CUDAFactory):
 
     @property
     def has_summary_outputs(self) -> bool:
-        """Whether cubie summarises at least one state or observable."""
+        """Whether any state or observable is summarised."""
         config = self.compile_settings
         return config.summarise_state or config.summarise_observables
 

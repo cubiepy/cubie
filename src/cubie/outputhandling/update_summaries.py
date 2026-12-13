@@ -3,8 +3,8 @@
 Published Functions
 -------------------
 :func:`update_summary_factory`
-    Build a CUDA device function that cubie uses to accumulate summary
-    metrics from each sample into working buffers.
+    Build a CUDA device function that accumulates summary metrics from
+    each sample into working buffers.
 
 :func:`chain_metrics`
     Recursively compose metric update functions into a single device
@@ -15,13 +15,14 @@ See Also
 :func:`~cubie.outputhandling.save_summaries.save_summary_factory`
     Companion factory for writing accumulated metrics to output arrays.
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Factory in which cubie calls this helper during compilation.
+    Factory that calls this helper during compilation.
 
 Notes
 -----
-Cubie uses a recursive closure chain (adapted from
-https://github.com/numba/numba/issues/3405) to compose JIT-compiled
-device functions without iterating over a Python sequence.
+Metric update functions are composed as a recursive closure chain
+(adapted from https://github.com/numba/numba/issues/3405) so
+JIT-compiled device functions execute in sequence without iterating
+over a Python collection.
 """
 
 from typing import Callable, Optional, Sequence, Union
@@ -59,8 +60,8 @@ def do_nothing(
 
     Notes
     -----
-    Cubie uses this function as the base case for the recursive chain
-    when no summary metrics are configured.
+    Serves as the base case for the recursive chain when no summary
+    metrics are configured.
     """
     pass
 # no cover: end
@@ -76,9 +77,9 @@ def chain_metrics(
 ) -> Callable:
     """Compose summary metric update functions into one device callable.
 
-    Cubie wraps each metric update function around the preceding chain
-    so that cubie updates every requested metric in order through one
-    compiled device callable.
+    Wrap each metric update function around the preceding chain so
+    every requested metric updates in order through a single compiled
+    device callable.
 
     Parameters
     ----------
@@ -97,14 +98,14 @@ def chain_metrics(
         is ``do_nothing``.
     lineinfo
         Whether to compile with source-line correlation data. When
-        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment
+        ``None``, falls back to the ``CUBIE_LINEINFO`` environment
         variable.
 
     Returns
     -------
     Callable
-        Compiled CUDA device function through which cubie runs every
-        chained metric update in declaration order.
+        Compiled CUDA device function that runs every chained metric
+        update in declaration order.
     """
     if len(metric_functions) == 0:
         return do_nothing
@@ -173,9 +174,9 @@ def update_summary_factory(
 ) -> Callable:
     """Build a CUDA device function for updating summary metrics.
 
-    Cubie chains the update callbacks for the requested metrics and
-    compiles a device function for applying them to every selected
-    state and observable variable at each summary sample point.
+    Chain the update callbacks for the requested metrics and compile a
+    device function that applies them to every selected state and
+    observable variable at each summary sample point.
 
     Parameters
     ----------
@@ -192,7 +193,7 @@ def update_summary_factory(
         :mod:`cubie.outputhandling.summarymetrics`.
     lineinfo
         Whether to compile with source-line correlation data. When
-        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment
+        ``None``, falls back to the ``CUBIE_LINEINFO`` environment
         variable.
     unroll
         Loop unroll setting for the per-variable loops.
@@ -200,8 +201,8 @@ def update_summary_factory(
     Returns
     -------
     Callable
-        Compiled CUDA device function that cubie calls at each summary
-        sample point to update the working buffers in place.
+        Compiled CUDA device function that updates the working buffers
+        in place at each summary sample point.
     """
     num_summarised_states = int32(len(summarised_state_indices))
     num_summarised_observables = int32(len(summarised_observable_indices))
@@ -245,19 +246,19 @@ def update_summary_factory(
         current_observables
             Device array of the latest observable values.
         state_summary_buffer
-            Device array slice where cubie accumulates state summary
-            working values in place.
+            Device array slice updated in place with state summary
+            working values.
         observable_summary_buffer
-            Device array slice where cubie accumulates observable
-            summary working values in place.
+            Device array slice updated in place with observable summary
+            working values.
         current_step
             Integer summary-sample counter for the current sample.
 
         Notes
         -----
-        Cubie runs the chained metric update callback once for each
-        selected state and observable, slicing into that variable's
-        contiguous segment of the working buffer.
+        Runs the chained metric update callback once for each selected
+        state and observable, slicing into that variable's contiguous
+        segment of the working buffer.
         """
         if summarise_states:
             for idx in unroll_if(range(num_summarised_states), unroll):

@@ -31,8 +31,7 @@ Module-Level Functions
 See Also
 --------
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Factory in which cubie compiles CUDA callbacks from this
-    configuration.
+    Factory that compiles CUDA callbacks from this configuration.
 :class:`~cubie.CUDAFactory.CUDAFactoryConfig`
     Parent configuration class for precision and config hashing.
 """
@@ -138,8 +137,8 @@ def _parse_output_types(
     tuple[dict[str, bool], tuple[str, ...]]
         Flags for ``"state"``, ``"observables"``, ``"time"``, and
         ``"iteration_counters"``, paired with the summary metric
-        identifiers in declaration order. When you pass an unrecognised
-        name, cubie emits a warning and ignores it.
+        identifiers in declaration order. Unrecognised names emit a
+        warning and are ignored.
     """
     direct_types = ("state", "observables", "time", "iteration_counters")
     flags = {name: name in output_types for name in direct_types}
@@ -165,21 +164,19 @@ class OutputCompileFlags(_CubieConfigBase):
     Attributes
     ----------
     save_state
-        Whether cubie saves state variables. The default is ``False``.
+        Whether state saving is enabled. The default is ``False``.
     save_observables
-        Whether cubie saves observable variables. The default is
-        ``False``.
+        Whether observable saving is enabled. The default is ``False``.
     summarise
-        Whether cubie computes any summary statistics. The default is
+        Whether any summary metric is enabled. The default is
         ``False``.
     summarise_observables
-        Whether cubie computes summaries for observables. The default
-        is ``False``.
+        Whether observable summaries are enabled. The default is
+        ``False``.
     summarise_state
-        Whether cubie computes summaries for state variables. The
-        default is ``False``.
+        Whether state summaries are enabled. The default is ``False``.
     save_counters
-        Whether cubie saves iteration counters. The default is
+        Whether iteration counter saving is enabled. The default is
         ``False``.
     """
 
@@ -219,34 +216,33 @@ class OutputConfig(CUDAFactoryConfig):
     n_observables
         Total number of observable variables in the system.
     saved_state_indices
-        Indices of state variables to save in time-domain output. When
-        omitted or ``None``, cubie stores an empty ``int32`` array.
+        Indices of state variables to save in time-domain output.
+        Defaults to an empty ``int32`` array when omitted or ``None``.
     saved_observable_indices
         Indices of observable variables to save in time-domain output.
-        When omitted or ``None``, cubie stores an empty ``int32``
-        array.
+        Defaults to an empty ``int32`` array when omitted or ``None``.
     summarised_state_indices
-        Indices of state variables to summarise. When omitted or
-        ``None``, cubie stores an empty ``int32`` array.
+        Indices of state variables to summarise. Defaults to an empty
+        ``int32`` array when omitted or ``None``.
     summarised_observable_indices
-        Indices of observable variables to summarise. When omitted or
-        ``None``, cubie stores an empty ``int32`` array.
+        Indices of observable variables to summarise. Defaults to an
+        empty ``int32`` array when omitted or ``None``.
     output_types
         Requested output type names, including ``"state"``,
         ``"observables"``, ``"time"``, ``"iteration_counters"``, and
-        summary metric identifiers. When omitted or ``None``, cubie
-        stores an empty tuple.
+        summary metric identifiers. Defaults to an empty tuple when
+        omitted or ``None``.
     sample_summaries_every
         Time interval between summary metric samples in simulation time
-        units, which cubie uses to scale finite-difference derivative
-        metrics. The default is ``None``.
+        units, used to scale finite-difference derivative metrics. The
+        default is ``None``.
 
     Notes
     -----
-    In ``__attrs_post_init__``, cubie derives the output flags and
-    summary metric tuple from ``output_types``, validates every index
-    array against ``n_states`` and ``n_observables``, and raises
-    ``ValueError`` if no output path is enabled.
+    During ``__attrs_post_init__``, output flags and the summary metric
+    tuple are derived from ``output_types``, every index array is
+    validated against ``n_states`` and ``n_observables``, and
+    ``ValueError`` is raised if no output path is enabled.
     """
 
     # System dimensions, used to validate indices
@@ -312,9 +308,9 @@ class OutputConfig(CUDAFactoryConfig):
     def __attrs_post_init__(self) -> None:
         """Derive output flags and validate the frozen snapshot.
 
-        On every constructed or updated snapshot, cubie recomputes the
-        derived flags from ``output_types``, validates index bounds,
-        and confirms that at least one output path is enabled.
+        Recompute the derived flags from ``output_types``, validate
+        index bounds, and confirm that at least one output path is
+        enabled on every constructed or updated snapshot.
         """
         super().__attrs_post_init__()
         flags, summary_types = _parse_output_types(self._output_types)
@@ -386,8 +382,8 @@ class OutputConfig(CUDAFactoryConfig):
         -------
         dict
             Mapping of index field names to trimmed ``int32`` arrays.
-            Cubie omits any field whose indices already fit within the
-            new bounds.
+            Fields whose indices already fit within the new bounds are
+            omitted.
         """
         stored = {
             "saved_state_indices": (
@@ -423,24 +419,24 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def save_state(self) -> bool:
-        """Whether cubie saves states with non-empty indices."""
+        """Whether states are saved with non-empty indices."""
         return self._save_state and (len(self._saved_state_indices) > 0)
 
     @property
     def save_observables(self) -> bool:
-        """Whether cubie saves observables with non-empty indices."""
+        """Whether observables are saved with non-empty indices."""
         return self._save_observables and (
             len(self._saved_observable_indices) > 0
         )
 
     @property
     def save_time(self) -> bool:
-        """Whether cubie saves timestamps alongside states."""
+        """Whether timestamp saving is enabled alongside states."""
         return self._save_time
 
     @property
     def save_counters(self) -> bool:
-        """Whether cubie saves iteration counters at each save point."""
+        """Whether iteration counters are saved at each save point."""
         return self._save_counters
 
     @property
@@ -450,22 +446,22 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def summarise_state(self) -> bool:
-        """Whether cubie summarises at least one state variable."""
+        """Whether at least one state variable is summarised."""
         return self.save_summaries and self.n_summarised_states > 0
 
     @property
     def summarise_observables(self) -> bool:
-        """Whether cubie summarises at least one observable variable."""
+        """Whether at least one observable variable is summarised."""
         return self.save_summaries and self.n_summarised_observables > 0
 
     @property
     def compile_flags(self) -> OutputCompileFlags:
-        """Return compile-time output flags for this configuration.
+        """Compile-time output flags for this configuration.
 
         Returns
         -------
         OutputCompileFlags
-            Boolean flags for the output paths that cubie compiles.
+            Boolean flags for the enabled output paths.
         """
         return OutputCompileFlags(
             save_state=self.save_state,
@@ -506,7 +502,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def n_saved_states(self) -> int:
-        """Return the number of state variables cubie saves.
+        """Number of state variables saved in time-domain output.
 
         Returns
         -------
@@ -518,7 +514,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def n_saved_observables(self) -> int:
-        """Return the number of observable variables cubie saves.
+        """Number of observables saved in time-domain output.
 
         Returns
         -------
@@ -534,7 +530,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def n_summarised_states(self) -> int:
-        """Return the number of state variables cubie summarises.
+        """Number of state variables included in summary calculations.
 
         Returns
         -------
@@ -548,7 +544,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def n_summarised_observables(self) -> int:
-        """Return the number of observable variables cubie summarises.
+        """Number of observables included in summary calculations.
 
         Returns
         -------
@@ -569,7 +565,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def summary_legend_per_variable(self) -> dict[int, str]:
-        """Return a mapping from summary slot index to metric label.
+        """Mapping from summary slot index to metric label.
 
         Returns
         -------
@@ -585,7 +581,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def summary_unit_modifications(self) -> dict[int, str]:
-        """Return a mapping from summary slot index to unit template.
+        """Mapping from summary slot index to unit template.
 
         Returns
         -------
@@ -609,13 +605,13 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def summaries_buffer_height_per_var(self) -> int:
-        """Return the summary working-buffer height per variable.
+        """Summary working-buffer height per summarised variable.
 
         Returns
         -------
         int
-            Number of working buffer slots cubie reserves per
-            summarised variable.
+            Number of working buffer slots reserved per summarised
+            variable.
         """
         if not self.summary_types:
             return 0
@@ -628,12 +624,12 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def summaries_output_height_per_var(self) -> int:
-        """Return the summary output height per variable.
+        """Summary output height per summarised variable.
 
         Returns
         -------
         int
-            Number of summary output rows cubie reserves per summarised
+            Number of summary output rows reserved per summarised
             variable.
         """
         if not self._summary_types:
@@ -647,7 +643,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def state_summaries_buffer_height(self) -> int:
-        """Return the total working-buffer height for state summaries.
+        """Total working-buffer height for state summaries.
 
         Returns
         -------
@@ -658,7 +654,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def observable_summaries_buffer_height(self) -> int:
-        """Return the working-buffer height for observable summaries.
+        """Total working-buffer height for observable summaries.
 
         Returns
         -------
@@ -673,7 +669,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def total_summary_buffer_size(self) -> int:
-        """Return the combined state and observable summary buffer size.
+        """Combined state and observable summary working-buffer size.
 
         Returns
         -------
@@ -688,7 +684,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def state_summaries_output_height(self) -> int:
-        """Return the total output height for state summaries.
+        """Total output height for state summaries.
 
         Returns
         -------
@@ -699,7 +695,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def observable_summaries_output_height(self) -> int:
-        """Return the total output height for observable summaries.
+        """Total output height for observable summaries.
 
         Returns
         -------
@@ -718,7 +714,7 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def buffer_sizes_dict(self) -> dict[str, int | OutputCompileFlags]:
-        """Return output buffer sizes and compile flags as a dict."""
+        """Dictionary of output buffer sizes and compile flags."""
         return {
             "n_saved_states": self.n_saved_states,
             "n_saved_observables": self.n_saved_observables,
@@ -779,17 +775,17 @@ class OutputConfig(CUDAFactoryConfig):
         precision
             Floating-point precision for output calculations.
         saved_state_indices
-            Indices of states to save in time-domain output. When
-            ``None``, cubie uses an empty ``int32`` array.
+            Indices of states to save in time-domain output. Defaults
+            to an empty ``int32`` array when ``None``.
         saved_observable_indices
-            Indices of observables to save in time-domain output. When
-            ``None``, cubie uses an empty ``int32`` array.
+            Indices of observables to save in time-domain output.
+            Defaults to an empty ``int32`` array when ``None``.
         summarised_state_indices
-            Indices of states for summary calculations. When ``None``,
-            cubie uses an empty ``int32`` array.
+            Indices of states for summary calculations. Defaults to an
+            empty ``int32`` array when ``None``.
         summarised_observable_indices
-            Indices of observables for summary calculations. When
-            ``None``, cubie uses an empty ``int32`` array.
+            Indices of observables for summary calculations. Defaults
+            to an empty ``int32`` array when ``None``.
         n_states
             Total number of state variables in the system. The default
             is ``0``.
@@ -798,8 +794,8 @@ class OutputConfig(CUDAFactoryConfig):
             default is ``0``.
         sample_summaries_every
             Time interval between summary metric samples in simulation
-            time units, which cubie uses to scale finite-difference
-            derivative metrics. The default is ``0.01``.
+            time units, used to scale finite-difference derivative
+            metrics. The default is ``0.01``.
         **compile_flags
             Unroll and JIT flag overrides forwarded to
             :class:`OutputConfig`.
@@ -811,9 +807,8 @@ class OutputConfig(CUDAFactoryConfig):
 
         Notes
         -----
-        Cubie converts any ``None`` index sequence into an empty
-        ``int32`` array before constructing the frozen
-        :class:`OutputConfig`.
+        Converts any ``None`` index sequence into an empty ``int32``
+        array before constructing the frozen :class:`OutputConfig`.
         """
         # Set boolean compile flags for output types
         output_types = list(output_types)

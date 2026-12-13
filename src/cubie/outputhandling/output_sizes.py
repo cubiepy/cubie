@@ -1,16 +1,15 @@
 """Sizing containers for solver input and output arrays.
 
-In this module, cubie computes the host and device array shapes needed
-for single-run and batched CUDA solves. Through
-:class:`ArraySizingClass`, cubie provides
-:attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero` on
-every sizing container so you can replace zero-sized shapes with
+Define host and device array shapes for single-run and batched CUDA
+solves. Every sizing container inherits
+:attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero`
+from :class:`ArraySizingClass` to replace zero-sized shapes with
 minimal one-element placeholders before allocating memory.
 
 Published Classes
 -----------------
 :class:`ArraySizingClass`
-    Base container on which cubie provides
+    Base container providing
     :attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero`
     for safe buffer allocation.
 
@@ -33,10 +32,9 @@ Published Classes
 See Also
 --------
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Factory from which cubie builds :class:`OutputArrayHeights`.
+    Factory that builds :class:`OutputArrayHeights`.
 :class:`~cubie.integrators.loops.ode_loop.IVPLoop`
-    Integration loop factory in which cubie uses these output
-    dimensions.
+    Integration loop factory that consumes these output dimensions.
 """
 
 from typing import TYPE_CHECKING, Tuple
@@ -58,26 +56,26 @@ class ArraySizingClass(ABC):
 
     Notes
     -----
-    You can read :attr:`nonzero` on any subclass so cubie replaces
-    zero-sized integer or tuple fields with minimal one-element
-    placeholders before host or device memory allocation.
+    Read :attr:`nonzero` on any subclass to replace zero-sized integer
+    or tuple fields with minimal one-element placeholders before host
+    or device memory allocation.
     """
 
     @property
     def nonzero(self) -> "ArraySizingClass":
-        """Return a copy with zero-sized shapes replaced by ones.
+        """Copy with zero-sized shapes replaced by ones.
 
         Returns
         -------
         ArraySizingClass
-            Copy in which cubie raises integer sizes to at least ``1``
-            and replaces any tuple containing ``0`` or ``None`` with an
-            all-ones tuple of the same length.
+            Copy with integer sizes raised to at least ``1`` and any
+            tuple containing ``0`` or ``None`` replaced by an all-ones
+            tuple of the same length.
 
         Notes
         -----
-        Because cubie cannot allocate zero-length CUDA buffers, you can
-        read this property before preallocating host or device arrays.
+        CUDA buffers cannot have zero length, so read this property
+        before preallocating host or device arrays.
         """
         new_obj = attrs.evolve(self)
         for field in attrs.fields(self.__class__):
@@ -141,8 +139,8 @@ class OutputArrayHeights(ArraySizingClass):
 
         Notes
         -----
-        When time saving is enabled, cubie adds one extra row to
-        ``state`` for the saved timestamps.
+        When time saving is enabled, adds one extra row to ``state``
+        for the saved timestamps.
         """
         state = output_fns.n_saved_states + 1 * output_fns.save_time
         observables = output_fns.n_saved_observables
@@ -163,9 +161,8 @@ class OutputArrayHeights(ArraySizingClass):
 class SingleRunOutputSizes(ArraySizingClass):
     """Store 2D output array shapes for a single integration run.
 
-    Cubie represents each shape as ``(time_samples, n_variables)`` for
-    time-domain outputs or ``(summary_windows, n_summaries)`` for
-    summary outputs.
+    Each shape is ``(time_samples, n_variables)`` for time-domain
+    outputs or ``(summary_windows, n_summaries)`` for summary outputs.
 
     Attributes
     ----------
@@ -205,9 +202,8 @@ class SingleRunOutputSizes(ArraySizingClass):
         Parameters
         ----------
         solver_instance
-            Batch solver kernel from which cubie reads
-            ``output_array_heights``, ``output_length``, and
-            ``summaries_length``.
+            Batch solver kernel providing ``output_array_heights``,
+            ``output_length``, and ``summaries_length``.
 
         Returns
         -------
@@ -271,7 +267,7 @@ class BatchInputSizes(ArraySizingClass):
         Parameters
         ----------
         solver_instance
-            Batch solver kernel from which cubie reads ``num_runs``,
+            Batch solver kernel providing ``num_runs``,
             ``system_sizes``, and ``coefficients_shape``.
 
         Returns
@@ -310,9 +306,9 @@ class BatchOutputSizes(ArraySizingClass):
         Shape of the per-run status code array as ``(n_runs,)``.
     iteration_counters : tuple[int, int, int], default (1, 4, 1)
         Shape of the iteration counter array as
-        ``(time_samples, 4, n_runs)``. Cubie records Newton iterations,
-        Krylov iterations, accepted steps, and rejected steps in the
-        four channels.
+        ``(time_samples, 4, n_runs)``, with four channels for Newton
+        iterations, Krylov iterations, accepted steps, and rejected
+        steps.
     """
 
     state: Tuple[int, int, int] = attrs.field(
@@ -343,7 +339,7 @@ class BatchOutputSizes(ArraySizingClass):
         Parameters
         ----------
         solver_instance
-            Batch solver kernel from which cubie reads ``num_runs``,
+            Batch solver kernel providing ``num_runs``,
             ``save_counters``, and single-run output shapes.
 
         Returns
@@ -353,7 +349,7 @@ class BatchOutputSizes(ArraySizingClass):
 
         Notes
         -----
-        Cubie pairs the batch run count with the single-run shapes from
+        Combines ``num_runs`` with the single-run shapes from
         :meth:`SingleRunOutputSizes.from_solver`, and sets
         ``iteration_counters`` to ``(0, 0, 0)`` when iteration counters
         are disabled.
