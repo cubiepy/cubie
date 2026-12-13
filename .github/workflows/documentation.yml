@@ -92,7 +92,13 @@ jobs:
         working-directory: src
         run: |
           source .venv/bin/activate
-          sphinx-build ./docs/source ./docs/build
+          sphinx-build -W --keep-going ./docs/source ./docs/build
+
+      - name: Check API reference exports
+        working-directory: src
+        run: |
+          source .venv/bin/activate
+          python docs/check_api_exports.py
 
       - name: Add the version picker and verification tag
         run: >

@@ -10,4 +10,3 @@ SolveResult
 .. autoclass:: DeviceSolveResult
     :members:
     :show-inheritance:
-    :noindex:

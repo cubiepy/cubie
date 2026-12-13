@@ -18,9 +18,7 @@ Optimisation
 .. autoclass:: OptimizeResult
     :members:
     :show-inheritance:
-    :noindex:
 
 .. autoclass:: LaunchResult
     :members:
     :show-inheritance:
-    :noindex:

@@ -6,4 +6,3 @@ MetricConfig
 .. autoclass:: MetricConfig
     :members:
     :show-inheritance:
-    :noindex:
