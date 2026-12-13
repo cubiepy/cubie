@@ -24,7 +24,7 @@ See Also
 :class:`~cubie.CUDAFactory.CUDAFactoryConfig`
     Base configuration class providing precision and hashing.
 :class:`~cubie.outputhandling.output_config.OutputCompileFlags`
-    Compile flags selecting which outputs cubie records.
+    Compile flags selecting which outputs are recorded.
 """
 
 from typing import Callable, Optional
@@ -45,10 +45,9 @@ from cubie.outputhandling.output_config import OutputCompileFlags
 class ODELoopConfig(CUDAFactoryConfig):
     """Compile-critical settings for a CUDA integration loop.
 
-    Cubie stores the system dimensions, per-buffer memory locations,
-    output flags, save and summary intervals, and compiled device
-    callbacks here for
-    :class:`~cubie.integrators.loops.ode_loop.IVPLoop` to build a
+    Store the system dimensions, per-buffer memory locations, output
+    flags, save and summary intervals, and compiled device callbacks
+    for :class:`~cubie.integrators.loops.ode_loop.IVPLoop` to build a
     trajectory loop.
 
     Parameters
@@ -72,25 +71,24 @@ class ODELoopConfig(CUDAFactoryConfig):
         Number of elements in the per-thread observable summary buffer.
     compile_flags
         Output flags selecting which time-domain and summary arrays
-        cubie writes.
+        are written.
     save_every
         Simulation-time interval between regular snapshot saves, or
         ``None`` when regular saving is disabled.
     summarise_every
         Length of each regular summary window in simulation time units,
-        or ``None`` when cubie writes one summary at the end of the run.
+        or ``None`` when one summary is written at the end of the run.
     sample_summaries_every
         Simulation-time interval between summary samples.
     save_last
-        When ``True``, cubie saves the final state at the end of the
-        run regardless of ``save_every`` alignment.
+        When ``True``, save the final state at the end of the run
+        regardless of ``save_every`` alignment.
     save_regularly
-        When ``True``, cubie saves snapshots at ``save_every``
-        intervals.
+        When ``True``, save snapshots at ``save_every`` intervals.
     summarise_last
-        When ``True``, cubie writes one summary at the end of the run.
+        When ``True``, write one summary at the end of the run.
     summarise_regularly
-        When ``True``, cubie writes a summary at the end of each
+        When ``True``, write a summary at the end of each
         ``summarise_every`` window.
     save_state_fn
         Device function that writes state, observable, and counter
@@ -121,8 +119,8 @@ class ODELoopConfig(CUDAFactoryConfig):
         Initial step size before controller updates, or ``None`` when
         ``starting_step_fn`` estimates it.
     is_adaptive
-        Whether cubie runs the loop with an adaptive step controller
-        instead of stepping at a fixed size.
+        Whether the loop runs with an adaptive step controller instead
+        of stepping at a fixed size.
     state_location, proposed_state_location, parameters_location, \
     drivers_location, proposed_drivers_location, observables_location, \
     proposed_observables_location, error_location, counters_location, \
@@ -248,9 +246,9 @@ class ODELoopConfig(CUDAFactoryConfig):
     def samples_per_summary(self):
         """Return the number of samples in each regular summary window.
 
-        When ``summarise_regularly`` is ``True``, cubie divides
-        ``summarise_every`` by ``sample_summaries_every``, adjusts tiny
-        floating-point rounding differences with a warning, and raises
+        When ``summarise_regularly`` is ``True``, divide
+        ``summarise_every`` by ``sample_summaries_every``, adjust tiny
+        floating-point rounding differences with a warning, and raise
         ``ValueError`` if ``summarise_every`` is not an integer multiple
         of ``sample_summaries_every``.
 

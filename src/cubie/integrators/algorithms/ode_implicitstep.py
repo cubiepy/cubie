@@ -117,10 +117,9 @@ class ImplicitStepConfig(BaseStepConfig):
     operator_gamma
         Stage-operator coefficient on the Jacobian term.
     preconditioner_order
-        Number of terms in the preconditioner series. With ``"jacobi"``
-        at order zero, cubie performs a diagonal solve. When unset,
-        cubie uses the preconditioner type's default: ``2`` for
-        ``"neumann"`` and ``0`` for ``"jacobi"``.
+        Number of terms in the preconditioner series. Order zero with
+        ``"jacobi"`` performs a diagonal solve. When unset, defaults to
+        ``2`` for ``"neumann"`` and ``0`` for ``"jacobi"``.
     preconditioner_type
         Preconditioner choice: ``"jacobi"``, ``"neumann"`` or
         ``"none"``.
@@ -306,11 +305,11 @@ class ODEImplicitStep(BaseAlgorithmStep):
         **kwargs
             Optional solver parameters (such as ``krylov_atol``,
             ``krylov_max_iters``, ``newton_rtol``, ``error_atol``).
-            ``None`` values are ignored and cubie falls back to the
-            solver config defaults. You can pass ``newton_norm`` to
-            supply a :class:`CorrectionNorm` and ``krylov_norm`` to
-            supply a :class:`ScaledNorm`. Otherwise cubie builds a
-            default norm for each solver.
+            ``None`` values are ignored in favour of solver config
+            defaults. Pass ``newton_norm`` to supply a
+            :class:`CorrectionNorm` and ``krylov_norm`` to supply a
+            :class:`ScaledNorm`; otherwise default norms are built for
+            each solver.
         """
         super().__init__(config, _defaults)
 
@@ -407,9 +406,9 @@ class ODEImplicitStep(BaseAlgorithmStep):
         """Swap the linear-solver class when ``new_type`` changes it.
 
         When ``new_type`` selects a different linear-solver class,
-        cubie rebuilds the linear solver from the outgoing solver's
-        ``settings_dict`` and shared norm. Cubie re-injects the
-        operator and preconditioner device functions on the next
+        rebuild the linear solver from the outgoing solver's
+        ``settings_dict`` and shared norm. Re-inject the operator and
+        preconditioner device functions on the next
         :meth:`build_implicit_helpers` call. Within-class changes are
         handled by the existing solver's ``update``.
 
@@ -446,8 +445,8 @@ class ODEImplicitStep(BaseAlgorithmStep):
     ) -> Optional[LinearSolverBase]:
         """Return a rebuilt solver when ``new_type`` changes class.
 
-        Returns ``None`` for a within-class change so cubie can update
-        the existing solver in place.
+        Return ``None`` for a within-class change so the existing
+        solver can be updated in place.
         """
         if new_type == current.linear_correction_type:
             return None
@@ -480,8 +479,8 @@ class ODEImplicitStep(BaseAlgorithmStep):
         Notes
         -----
         When ``linear_correction_type`` selects a different linear
-        solver class, cubie swaps the linear solver before forwarding
-        the remaining updates.
+        solver class, swap the linear solver before forwarding the
+        remaining updates.
         """
         recognized = super()._apply_updates(updates)
 
@@ -875,9 +874,8 @@ class ODEImplicitStep(BaseAlgorithmStep):
         Returns
         -------
         float or None
-            Relative residual reduction factor when cubie uses an
-            iterative linear solver, or ``None`` when cubie uses a
-            direct linear solver.
+            Relative residual reduction factor for an iterative linear
+            solver, or ``None`` for a direct linear solver.
         """
         return self.solver.krylov_residual_reduction
 
@@ -888,9 +886,8 @@ class ODEImplicitStep(BaseAlgorithmStep):
         Returns
         -------
         float or None
-            Weighted-residual stopping floor when cubie uses an
-            iterative linear solver, or ``None`` when cubie uses a
-            direct linear solver.
+            Weighted-residual stopping floor for an iterative linear
+            solver, or ``None`` for a direct linear solver.
         """
         return self.solver.krylov_residual_floor
 

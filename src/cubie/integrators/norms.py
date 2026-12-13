@@ -1,8 +1,7 @@
 """CUDA factories for scaled vector and error norms.
 
-Cubie uses these factories to compile mean-squared scaled norms for
-step-error estimation, iterative linear solvers, and implicit Newton
-updates:
+Compile mean-squared scaled norms for step-error estimation, iterative
+linear solvers, and implicit Newton updates:
 
 - :class:`ScaledNorm`: whole-vector scaled norm using
   ``atol + rtol * |reference|``.
@@ -122,12 +121,12 @@ class ScaledNormConfig(MultipleInstanceCUDAFactoryConfig):
 
     Notes
     -----
-    When you update this configuration, cubie re-runs
+    Updating this configuration re-runs
     :func:`cubie._utils.tol_converter` to broadcast scalar or
-    uniform-array tolerances to shape ``(n_states,)``. If you pass a
-    non-uniform array whose length differs from ``n_states``, cubie
-    raises ``ValueError``, so you should update ``n_states`` and the
-    tolerance arrays in the same call.
+    uniform-array tolerances to shape ``(n_states,)``. Passing a
+    non-uniform array whose length differs from ``n_states`` raises
+    ``ValueError``, so update ``n_states`` and the tolerance arrays in
+    the same call.
     """
 
     solver_width: int = field(
@@ -178,7 +177,7 @@ class ScaledNormConfig(MultipleInstanceCUDAFactoryConfig):
 class CorrectionNormConfig(ScaledNormConfig):
     """Configure a Newton correction norm with nonzero ``rtol`` floored.
 
-    Cubie raises nonzero ``rtol`` entries to at least four ULPs of the
+    Raise nonzero ``rtol`` entries to at least four ULPs of the
     configured precision so Newton convergence checks remain attainable
     in floating-point arithmetic.
     """
@@ -198,8 +197,8 @@ class FIRKCorrectionNormConfig(CorrectionNormConfig):
     Parameters
     ----------
     n_states
-        Number of physical states per stage. Cubie reuses one tolerance
-        entry per physical state across every stage block.
+        Number of physical states per stage. One tolerance entry per
+        physical state is reused across every stage block.
     tableau
         Runge--Kutta tableau providing the stage weights ``a``.
     """
@@ -344,8 +343,9 @@ class TiledScaledNormConfig(ScaledNormConfig):
     Parameters
     ----------
     n_states
-        Number of physical states per stage. Cubie reuses one reference
-        and tolerance entry per physical state for every stage block.
+        Number of physical states per stage. One reference and
+        tolerance entry per physical state is reused for every stage
+        block.
     """
 
     def _check_widths(self) -> None:
@@ -360,9 +360,9 @@ class TiledScaledNorm(ScaledNorm):
     """Compile a scaled norm that tiles its reference across stages.
 
     For coupled FIRK solves with ``solver_width = stage_count *
-    n_states`` stacked stage entries, cubie indexes the reference and
-    tolerance arrays by ``i mod n_states``, so you can pass a
-    single-stage reference vector and per-state tolerances directly.
+    n_states`` stacked stage entries, index the reference and tolerance
+    arrays by ``i mod n_states`` so a single-stage reference vector and
+    per-state tolerances can be passed directly.
     """
 
     config_type = TiledScaledNormConfig
@@ -408,8 +408,8 @@ class TiledScaledNorm(ScaledNorm):
 class CorrectionNorm(ScaledNorm):
     """Base factory for Newton correction norms.
 
-    Cubie scales each Newton update against both the physical stage
-    state and the step-start state using
+    Scale each Newton update against both the physical stage state and
+    the step-start state using
     ``atol + rtol * max(|stage_value|, |step_start|)``. The compiled
     device function takes
     ``(values, stage_increment, stage_base, step_start, a_ij)`` instead
@@ -565,8 +565,8 @@ class TwoRefMaskedScaledNormConfig(ScaledNormConfig):
 class TwoRefMaskedScaledNorm(ScaledNorm):
     """Compile a two-reference scaled norm over flagged state rows.
 
-    Cubie scales each included component by
-    ``atol + rtol * max(|reference_a|, |reference_b|)`` and averages
+    Scale each included component by
+    ``atol + rtol * max(|reference_a|, |reference_b|)`` and average
     only over rows where ``mass_flags`` is ``True`` (differential
     states on DAE systems).
     """

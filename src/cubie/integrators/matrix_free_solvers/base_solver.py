@@ -1,7 +1,7 @@
 """Base classes for linear and nonlinear solver factories.
 
-Cubie shares configuration, norm management, and prefixed tolerance
-handling across the solver factories in
+Shared configuration, norm management, and prefixed tolerance handling
+for the solver factories in
 :mod:`cubie.integrators.matrix_free_solvers`.
 
 Published Classes
@@ -57,9 +57,8 @@ class MatrixFreeSolverConfig(MultipleInstanceCUDAFactoryConfig):
     solver_width : int
         Length of the solver vector (must be at least ``1``).
     norm_fn : Callable, optional
-        Compiled norm device function for convergence checks. When the
-        norm factory rebuilds, cubie updates this field and invalidates
-        the solver cache.
+        Compiled norm device function for convergence checks. Updated
+        when the norm factory rebuilds to invalidate the solver cache.
     """
 
     solver_width: int = field(
@@ -75,10 +74,10 @@ class MatrixFreeSolverConfig(MultipleInstanceCUDAFactoryConfig):
 class MatrixFreeSolver(MultipleInstanceCUDAFactory):
     """Base factory for linear and nonlinear solver device functions.
 
-    When you subclass :class:`MatrixFreeSolver`, set ``solver_type`` so
-    cubie maps prefixed tolerance settings (for example,
-    ``krylov_atol`` to ``atol``) to the owned
-    :class:`~cubie.integrators.norms.ScaledNorm` instance.
+    Subclass :class:`MatrixFreeSolver` and set ``solver_type`` to map
+    prefixed tolerance settings (for example, ``krylov_atol`` to
+    ``atol``) to the owned :class:`~cubie.integrators.norms.ScaledNorm`
+    instance.
 
     Parameters
     ----------
@@ -90,11 +89,11 @@ class MatrixFreeSolver(MultipleInstanceCUDAFactory):
     solver_width : int
         Length of the solver vector.
     norm : ScaledNorm, optional
-        Norm factory owned by this solver. If you omit it, cubie creates
-        a default :class:`~cubie.integrators.norms.ScaledNorm`.
+        Norm factory owned by this solver. Defaults to a new
+        :class:`~cubie.integrators.norms.ScaledNorm` when omitted.
     **kwargs
-        Settings forwarded to the default norm factory. If you omit
-        ``n_states``, cubie defaults it to ``solver_width``.
+        Settings forwarded to the default norm factory. ``n_states``
+        defaults to ``solver_width`` when omitted.
     """
 
     def __init__(
@@ -119,8 +118,8 @@ class MatrixFreeSolver(MultipleInstanceCUDAFactory):
         norm : ScaledNorm, optional
             Norm factory owned by this solver.
         **kwargs
-            Settings forwarded to the default norm factory. If you omit
-            ``n_states``, cubie defaults it to ``solver_width``.
+            Settings forwarded to the default norm factory. ``n_states``
+            defaults to ``solver_width`` when omitted.
         """
         self.solver_type = solver_type
         super().__init__(instance_label=solver_type)
@@ -138,9 +137,9 @@ class MatrixFreeSolver(MultipleInstanceCUDAFactory):
     def _update(self, updates: Dict[str, Any], silent: bool) -> Set[str]:
         """Update the owned norm and then the solver compile settings.
 
-        Cubie inserts the prefixed ``norm_fn`` entry into ``updates``
-        before applying the solver settings so a rebuilt norm
-        invalidates the solver cache.
+        Insert the prefixed ``norm_fn`` entry into ``updates`` before
+        applying the solver settings so a rebuilt norm invalidates the
+        solver cache.
 
         Parameters
         ----------

@@ -160,10 +160,10 @@ ALL_ALGORITHM_STEP_PARAMETERS = {
 }
 """Keyword arguments accepted by integration step constructors.
 
-You can pass these parameters to any :class:`BaseAlgorithmStep`
-subclass or to :func:`~cubie.integrators.algorithms.get_algorithm_step`.
-Cubie uses this set to filter keyword arguments before forwarding them
-to step factories.
+Pass these parameters to any :class:`BaseAlgorithmStep` subclass or to
+:func:`~cubie.integrators.algorithms.get_algorithm_step`. Keyword
+arguments are filtered against this set before forwarding to step
+factories.
 
 .. list-table:: Parameter Summary
    :header-rows: 1
@@ -317,8 +317,8 @@ class ButcherTableau:
         Maximum step-size ratio for stage prediction in ``float64``.
         Zero disables prediction at this precision.
     defaults
-        Per-tableau default settings. Cubie overlays these on top of
-        the step class defaults.
+        Per-tableau default settings overlaid on top of the step class
+        defaults.
     """
 
     a: Tuple[Tuple[float, ...], ...] = field()
@@ -394,7 +394,7 @@ class ButcherTableau:
 
     @property
     def supports_smoothed_error(self) -> bool:
-        """Return whether cubie can smooth this tableau's error."""
+        """Return whether this tableau supports smoothed error."""
         return False
 
     def smoothed_error_weights(
@@ -578,8 +578,8 @@ class ButcherTableau:
         Parameters
         ----------
         target_weights
-            Weight vector to compare against each row of ``a``. When
-            ``None``, cubie returns ``None``.
+            Weight vector to compare against each row of ``a``. Returns
+            ``None`` when ``None``.
 
         Returns
         -------
@@ -644,8 +644,8 @@ class ButcherTableau:
 class AlgorithmDefaults:
     """Default controller and solver settings for an integration step.
 
-    Cubie applies keys in :data:`ALL_ALGORITHM_STEP_PARAMETERS` to the
-    step and all other keys to the step controller.
+    Keys in :data:`ALL_ALGORITHM_STEP_PARAMETERS` apply to the step and
+    all other keys apply to the step controller.
     """
 
     settings: Dict[str, Any] = field(factory=dict)
@@ -784,9 +784,9 @@ class BaseAlgorithmStep(CUDAFactory):
     or
     :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`
     and implement :meth:`build_step`, or override :meth:`compile_step`
-    directly. Set ``is_linear = True`` on your subclass when cubie
-    solves each stage with a linear solver without Newton iteration, and
-    set ``default_tableau`` to the default tableau for a bare group name
+    directly. Set ``is_linear = True`` on a subclass that solves each
+    stage with a linear solver without Newton iteration, and set
+    ``default_tableau`` to the default tableau for a bare group name
     (or ``None`` for tableau-free steps).
     """
 
@@ -865,9 +865,9 @@ class BaseAlgorithmStep(CUDAFactory):
 
         Notes
         -----
-        After :meth:`_apply_updates`, cubie treats any remaining names
-        from ``ALL_ALGORITHM_STEP_PARAMETERS`` as recognised and warns
-        unless ``silent`` is ``True``.
+        After :meth:`_apply_updates`, treat any remaining names from
+        ``ALL_ALGORITHM_STEP_PARAMETERS`` as recognised and warn unless
+        ``silent`` is ``True``.
         """
         if "tableau" in updates and updates["tableau"] is None:
             # Keep the step's compiled tableau when an update passes
@@ -972,7 +972,7 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def accumulates_output(self) -> bool:
-        """Return whether cubie accumulates the output across stages."""
+        """Return whether the output is accumulated across stages."""
         tableau = self.compile_settings.tableau
         return bool(tableau is not None and tableau.accumulates_output)
 
@@ -1029,8 +1029,8 @@ class BaseAlgorithmStep(CUDAFactory):
     ) -> bool:
         """Return whether shared buffers keep occupancy.
 
-        Cubie checks whether placing ``elements`` in shared memory keeps
-        at least ``1 / fraction`` of register-limited occupancy.
+        Check whether placing ``elements`` in shared memory keeps at
+        least ``1 / fraction`` of register-limited occupancy.
         """
         if hardware is None:
             hardware = device_hardware()
@@ -1047,7 +1047,7 @@ class BaseAlgorithmStep(CUDAFactory):
     @property
     @abstractmethod
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads cubie uses per state."""
+        """Return the number of CUDA threads used per state."""
         raise NotImplementedError
 
     @property
@@ -1115,7 +1115,7 @@ class BaseAlgorithmStep(CUDAFactory):
 
     @property
     def accumulates_error(self) -> bool:
-        """Return whether cubie sums error across stages."""
+        """Return whether the error estimate is summed across stages."""
         return self.uses_error and self.error_row is None
 
     @property

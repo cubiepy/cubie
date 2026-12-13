@@ -1,6 +1,6 @@
 """Matrix-free preconditioned MR and SD linear solver factory.
 
-Cubie builds CUDA device functions that run steepest-descent or
+Build CUDA device functions that run steepest-descent or
 minimal-residual iterations without forming a Jacobian matrix. Callers
 supply operator and optional preconditioner device callbacks.
 
@@ -64,8 +64,8 @@ class MRLinearSolverConfig(IterativeLinearSolverConfig):
 class MRLinearSolver(IterativeLinearSolverBase):
     """Factory for MR/SD linear solver device functions.
 
-    Cubie compiles steepest-descent or minimal-residual iterations to
-    solve linear systems using only matrix--vector products.
+    Compile steepest-descent or minimal-residual iterations to solve
+    linear systems using only matrix--vector products.
 
     Parameters
     ----------
@@ -210,8 +210,8 @@ class MRLinearSolver(IterativeLinearSolverBase):
         ):
             """Run one preconditioned SD or MR linear solve.
 
-            Cubie overwrites ``rhs`` with the final residual and ``x``
-            with the solution.
+            Overwrite ``rhs`` with the final residual and ``x`` with
+            the solution.
 
             Parameters
             ----------
@@ -250,7 +250,7 @@ class MRLinearSolver(IterativeLinearSolverBase):
             Returns
             -------
             int32
-                ``0`` on convergence, or ``4`` when cubie reaches
+                ``0`` on convergence, or ``4`` on reaching
                 ``max_iters`` without converging.
             """
 

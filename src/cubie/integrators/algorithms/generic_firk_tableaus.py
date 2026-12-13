@@ -149,23 +149,23 @@ GAUSS_LEGENDRE_2_TABLEAU = FIRKTableau(
 def compute_embedded_weights(c, order=None, f0_weight=0.0):
     """Compute embedded quadrature weights for collocation nodes.
 
-    Cubie solves :math:`\\sum_i b^*_i \\, c_i^{k-1} = 1/k` for
+    Solve :math:`\\sum_i b^*_i \\, c_i^{k-1} = 1/k` for
     :math:`k = 1, \\ldots, \\text{order}` so the embedded formula is
-    exact on polynomials up to degree ``order - 1``. When ``order`` is
-    less than the stage count ``s``, cubie returns the minimum-norm
-    solution. Cubie performs the solve in exact rational arithmetic and
-    rounds once to float so the weights match on every platform.
+    exact on polynomials up to degree ``order - 1``. Return the
+    minimum-norm solution when ``order`` is less than the stage count
+    ``s``. Perform the solve in exact rational arithmetic and round
+    once to float so the weights match on every platform.
 
     Parameters
     ----------
     c
         One-dimensional sequence of ``s`` collocation nodes.
     order
-        Order of the embedded method (at most ``s``). When ``None``,
-        cubie defaults to ``s``.
+        Order of the embedded method (at most ``s``). Defaults to ``s``
+        when ``None``.
     f0_weight
         Optional weight given to an extra ``f(y_n)`` evaluation at node
-        zero. Cubie then constrains the stage weights to sum to
+        zero. When nonzero, constrain the stage weights to sum to
         ``1 - f0_weight``.
 
     Returns
@@ -339,8 +339,8 @@ float64 literals), where entry ``a[i][j]`` is the integral of the j-th
 Lagrange basis polynomial from zero to ``c[i]``. Because the final node
 is ``1``, ``b`` equals the last row of ``a``, making the method stiffly
 accurate and L-stable. The embedded weights satisfy the moment
-conditions to order four, and cubie enables the smoothed error estimate
-by default.
+conditions to order four, and the smoothed error estimate is enabled by
+default.
 
 References
 ----------
@@ -406,11 +406,11 @@ on ``[0, 1]`` (stored as float64 literals), where ``a[i][j]`` is the
 integral of the j-th Lagrange basis polynomial from zero to ``c[i]``
 and ``b[j]`` is its integral over ``[0, 1]``.
 
-Cubie computes the embedded weights from the second-order moment
+The embedded weights are computed from the second-order moment
 conditions, because at order three the minimum-norm solution equals
-``b``. Because cubie estimates the error of an eighth-order step at
-second order, it controls the step size conservatively. Error smoothing
-is unavailable (``supports_smoothed_error`` is ``False``).
+``b``. Estimating the error of an eighth-order step at second order
+produces conservative step-size control. Error smoothing is unavailable
+(``supports_smoothed_error`` is ``False``).
 
 References
 ----------

@@ -188,11 +188,11 @@ class FIRKStep(ODEImplicitStep):
     ) -> None:
         """Initialise the FIRK step configuration.
 
-        When ``tableau`` has an embedded error estimate, cubie selects
-        Gustafsson controller defaults (:data:`FIRK_ADAPTIVE_DEFAULTS`).
-        Otherwise cubie selects fixed-step defaults
-        (:data:`FIRK_FIXED_DEFAULTS`). When the tableau supports error
-        smoothing, cubie enables ``use_smoothed_error`` by default.
+        Select Gustafsson controller defaults
+        (:data:`FIRK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
+        embedded error estimate; otherwise select fixed-step defaults
+        (:data:`FIRK_FIXED_DEFAULTS`). Enable ``use_smoothed_error`` by
+        default when the tableau supports error smoothing.
 
         Parameters
         ----------
@@ -215,8 +215,7 @@ class FIRKStep(ODEImplicitStep):
             Number of external driver signals.
         attempt_dense_prediction
             Warm-start Newton solves from the previous accepted step.
-            Cubie ignores this option when the tableau does not support
-            stage prediction.
+            Ignored when the tableau does not support stage prediction.
         **kwargs
             Optional parameters passed to :class:`FIRKStepConfig`,
             :class:`ImplicitStepConfig` and the owned solver configs.
@@ -966,7 +965,7 @@ class FIRKStep(ODEImplicitStep):
 
     @property
     def is_implicit(self) -> bool:
-        """Return ``True`` because cubie solves nonlinear systems."""
+        """Return ``True`` because FIRK solves nonlinear systems."""
         return True
 
     @property
@@ -984,5 +983,5 @@ class FIRKStep(ODEImplicitStep):
 
     @property
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads cubie uses per state."""
+        """Return the number of CUDA threads used per state."""
         return 1

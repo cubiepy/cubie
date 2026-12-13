@@ -50,8 +50,8 @@ from cubie.integrators.step_control.base_step_controller import (
 class OrderDependentGain:
     """Wrap a callable that computes a controller gain from step order.
 
-    Cubie compares, hashes and caches instances by the callable's source
-    text so equal gain functions reuse compiled controllers.
+    Compare, hash, and cache instances by the callable's source text so
+    equal gain functions reuse compiled controllers.
 
     Parameters
     ----------
@@ -147,8 +147,8 @@ class AdaptiveStepControlConfig(BaseStepControllerConfig):
     n_states
         Number of state variables controlled per step.
     dt
-        Optional initial step size. When you leave ``dt`` as ``None``,
-        cubie estimates a starting step for each run.
+        Optional initial step size. When ``None``, a starting step is
+        estimated for each run.
     dt_min
         Minimum allowed step size. Defaults to :data:`DEFAULT_DT_MIN`.
     dt_max
@@ -164,18 +164,18 @@ class AdaptiveStepControlConfig(BaseStepControllerConfig):
         Order of the integration algorithm used to scale step-size
         proposals.
     min_step_shrink
-        Smallest factor by which cubie may shrink ``dt`` on a single
-        step adjustment (in ``[0, 0.95]``).
+        Smallest factor by which ``dt`` may shrink on a single step
+        adjustment (in ``[0, 0.95]``).
     max_step_growth
-        Largest factor by which cubie may grow ``dt`` on a single step
+        Largest factor by which ``dt`` may grow on a single step
         adjustment (at least ``1.0``).
     safety
         Safety factor in ``[0, 1]`` multiplying every proposed
         step-size ratio.
     deadband_min
         Lower bound (in ``[0, 1.0]``) of the step-size ratio deadband.
-        When a proposed accepted ratio falls between ``deadband_min``
-        and ``deadband_max``, cubie keeps ``dt`` unchanged.
+        Keep ``dt`` unchanged when a proposed accepted ratio falls
+        between ``deadband_min`` and ``deadband_max``.
     deadband_max
         Upper bound (at least ``1.0``) of the step-size ratio deadband.
         Setting both bounds to ``1.0`` disables the deadband.
@@ -318,8 +318,8 @@ class BaseAdaptiveStepController(BaseStepController):
         precision
             Floating-point dtype used for controller calculations.
         dt
-            Optional initial step size. When you leave ``dt`` as
-            ``None``, cubie estimates a starting step for each run.
+            Optional initial step size. When ``None``, a starting step
+            is estimated for each run.
         n_states
             Number of state variables controlled per step.
         **kwargs
@@ -349,8 +349,9 @@ class BaseAdaptiveStepController(BaseStepController):
         Parameters
         ----------
         updates
-            Mapping of setting names to new values. Cubie adds the
-            recompiled ``norm_fn`` before forwarding to the base update.
+            Mapping of setting names to new values. Updated in place
+            with the recompiled ``norm_fn`` before forwarding to the
+            base update.
         silent
             When ``True``, suppress the warning for parameters belonging
             to other controller types.
@@ -411,11 +412,10 @@ class BaseAdaptiveStepController(BaseStepController):
             Device helper clamping a value between lower and upper
             bounds.
         min_step_shrink
-            Smallest factor by which cubie may shrink ``dt`` on one
+            Smallest factor by which ``dt`` may shrink on one
             adjustment.
         max_step_growth
-            Largest factor by which cubie may grow ``dt`` on one
-            adjustment.
+            Largest factor by which ``dt`` may grow on one adjustment.
         dt_min
             Minimum allowed step size.
         dt_max

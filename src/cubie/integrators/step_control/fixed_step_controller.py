@@ -98,8 +98,8 @@ class FixedStepControlConfig(BaseStepControllerConfig):
 class FixedStepController(BaseStepController):
     """Step controller that accepts every step at a constant ``dt``.
 
-    Cubie uses this controller when you pass ``step_controller="fixed"``
-    or select an integration method without an embedded error estimate.
+    Selected when ``step_controller="fixed"`` is requested or when the
+    integration method has no embedded error estimate.
     """
 
     _config_class = FixedStepControlConfig

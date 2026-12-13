@@ -129,11 +129,11 @@ controller constructor.
    * - ``min_step_shrink``
      -
        :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Smallest factor by which a single adjustment shrinks the step.
+     - Smallest factor by which the step may shrink on one adjustment.
    * - ``max_step_growth``
      -
        :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Largest factor by which a single adjustment grows the step.
+     - Largest factor by which the step may grow on one adjustment.
    * - ``safety``
      -
        :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
@@ -172,8 +172,8 @@ controller constructor.
        ``'shared'``).
    * - ``mass_flags``
      - :class:`BaseStepControllerConfig`
-     - Per-state mass-matrix flags. Cubie excludes algebraic
-       (``False``) states from the adaptive error norm.
+     - Per-state mass-matrix flags. Algebraic (``False``) states are
+       excluded from the adaptive error norm.
 """
 
 CONTROLLER_GAIN_NAMES = (
@@ -201,7 +201,7 @@ FILTER_COEFFICIENT_PRESETS = {
 }
 """Named ``(beta1, beta2, beta3)`` presets.
 
-Cubie matches preset names case-insensitively.
+Preset names are matched case-insensitively.
 """
 
 
@@ -369,9 +369,8 @@ class BaseStepControllerConfig(CUDAFactoryConfig, ABC):
         Number of state variables controlled per step.
     dt
         Constant step size for fixed control, or initial step size for
-        adaptive control. When you leave ``dt`` as ``None`` on an
-        adaptive controller, cubie estimates a starting step for each
-        run.
+        adaptive control. When ``None`` on an adaptive controller, a
+        starting step is estimated for each run.
     atol
         Absolute tolerance scalar or per-state array. Adaptive
         controllers scale their error norms with ``atol``, and implicit
@@ -454,14 +453,13 @@ class BaseStepControllerConfig(CUDAFactoryConfig, ABC):
 class BaseStepController(CUDAFactory):
     """Abstract base class for step-size controller factories.
 
-    When you write a custom step controller, subclass
-    :class:`BaseStepController` (or
+    Subclass :class:`BaseStepController` (or
     :class:`~cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController`
     for an adaptive controller), set ``_config_class``, and implement
     :meth:`compile_controller`.
 
-    Cubie reads ``settings_keys`` (the frozenset of names in
-    :data:`ALL_STEP_CONTROLLER_PARAMETERS`) to filter keyword arguments
+    ``settings_keys`` (the frozenset of names in
+    :data:`ALL_STEP_CONTROLLER_PARAMETERS`) lists the keyword arguments
     recognised across all step-controller types.
     """
 
@@ -512,9 +510,8 @@ class BaseStepController(CUDAFactory):
             Floating-point dtype used for controller calculations.
         dt
             Fixed step size, or initial step size for an adaptive
-            controller. When you leave ``dt`` as ``None`` on an
-            adaptive controller, cubie estimates a starting step for
-            each run.
+            controller. When ``None`` on an adaptive controller, a
+            starting step is estimated for each run.
         n_states
             Number of state variables controlled per step.
         **kwargs
@@ -722,9 +719,9 @@ class BaseStepController(CUDAFactory):
 
         Notes
         -----
-        Cubie translates ``filter_coefficients`` into gains before
-        updating compile settings. Cubie treats any remaining key in
-        :data:`ALL_STEP_CONTROLLER_PARAMETERS` as recognised and issues
+        Translate ``filter_coefficients`` into gains before updating
+        compile settings. Treat any remaining key in
+        :data:`ALL_STEP_CONTROLLER_PARAMETERS` as recognised and issue
         a ``UserWarning`` unless ``silent`` is ``True``.
         """
         recognised = self._apply_filter_coefficients(updates)

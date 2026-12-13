@@ -1,9 +1,9 @@
 """Explicit Runge--Kutta integration step factory.
 
 This module provides :class:`ERKStep`, a configurable explicit
-Runge--Kutta integrator. When you supply a tableau with an embedded
-error estimate, cubie selects adaptive step-control defaults. Otherwise
-cubie uses fixed-step defaults.
+Runge--Kutta integrator. It selects adaptive step-control defaults when
+the tableau provides an embedded error estimate, and fixed-step
+defaults otherwise.
 
 Published Classes
 -----------------
@@ -143,9 +143,9 @@ class ERKStep(ODEExplicitStep):
     ) -> None:
         """Initialise the explicit Runge--Kutta step configuration.
 
-        When ``tableau`` has an embedded error estimate, cubie selects
-        adaptive step-control defaults (:data:`ERK_ADAPTIVE_DEFAULTS`).
-        Otherwise cubie selects fixed-step defaults
+        Select adaptive step-control defaults
+        (:data:`ERK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
+        embedded error estimate; otherwise select fixed-step defaults
         (:data:`ERK_FIXED_DEFAULTS`).
 
         Parameters
@@ -572,6 +572,6 @@ class ERKStep(ODEExplicitStep):
 
     @property
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads cubie uses per state."""
+        """Return the number of CUDA threads used per state."""
 
         return 1

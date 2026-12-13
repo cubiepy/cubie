@@ -78,10 +78,9 @@ class GustafssonStepControlConfig(AdaptiveStepControlConfig):
 class GustafssonController(BaseAdaptiveStepController):
     """Gustafsson predictive adaptive step-size controller.
 
-    Cubie proposes the smaller of a Newton-iteration-damped basic step
-    factor and a predictive factor built from the previous step size
-    and error ratio. You can select this controller with
-    ``step_controller="gustafsson"``.
+    Propose the smaller of a Newton-iteration-damped basic step factor
+    and a predictive factor built from the previous step size and error
+    ratio. Select with ``step_controller="gustafsson"``.
     """
 
     _config_class = GustafssonStepControlConfig
@@ -116,11 +115,10 @@ class GustafssonController(BaseAdaptiveStepController):
             Device helper clamping a value between lower and upper
             bounds.
         min_step_shrink
-            Smallest factor by which cubie may shrink ``dt`` on one
+            Smallest factor by which ``dt`` may shrink on one
             adjustment.
         max_step_growth
-            Largest factor by which cubie may grow ``dt`` on one
-            adjustment.
+            Largest factor by which ``dt`` may grow on one adjustment.
         dt_min
             Minimum allowed step size.
         dt_max

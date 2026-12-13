@@ -173,22 +173,22 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
 
     @property
     def save_last(self) -> bool:
-        """Return ``True`` when cubie saves the end-of-run state."""
+        """Return ``True`` when the end-of-run state is saved."""
         return self._loop.compile_settings.save_last
 
     @property
     def save_regularly(self) -> bool:
-        """Return ``True`` if cubie saves every ``save_every`` units."""
+        """Return ``True`` when saving every ``save_every`` units."""
         return self._loop.compile_settings.save_regularly
 
     @property
     def summarise_last(self) -> bool:
-        """Return ``True`` when cubie writes one summary for the run."""
+        """Return ``True`` when one summary is written for the run."""
         return self._loop.compile_settings.summarise_last
 
     @property
     def summarise_regularly(self) -> bool:
-        """Return ``True`` when cubie writes a summary each window."""
+        """Return ``True`` when a summary is written each window."""
         return self._loop.compile_settings.summarise_regularly
 
     def output_length(self, duration: float) -> int:
@@ -288,7 +288,7 @@ class SingleIntegratorRun(SingleIntegratorRunCore):
 
     @property
     def dt(self) -> Optional[float]:
-        """Return the step size, or ``None`` when cubie estimates it."""
+        """Return the step size, or ``None`` when estimated."""
         return self._step_controller.dt
 
     # ------------------------------------------------------------------

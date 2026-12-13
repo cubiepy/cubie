@@ -1,15 +1,15 @@
 """Starting-step estimation for adaptive integrations.
 
 :class:`StartingStepEstimator` compiles a device function that
-estimates a run's initial step size with Hairer's method. Cubie
-evaluates the step controller's scaled error norm on the initial state,
-its derivative, and the derivative change across one test explicit
-Euler step, then computes a starting step from those norms and the
-algorithm's order. On a mass-matrix system, cubie evaluates the norms
-over differential rows only.
+estimates a run's initial step size with Hairer's method. The compiled
+function evaluates the step controller's scaled error norm on the
+initial state, its derivative, and the derivative change across one
+test explicit Euler step, then computes a starting step from those
+norms and the algorithm's order. On a mass-matrix system, norms are
+evaluated over differential rows only.
 
-Cubie compares an RMS norm against Hairer's thresholds, matching
-SciPy's ``select_initial_step``. Because Hairer's Fortran code uses an
+Thresholds are compared against an RMS norm, matching SciPy's
+``select_initial_step``. Because Hairer's Fortran code uses an
 unnormalised root-sum-of-squares norm, the thresholds differ by a
 factor of ``sqrt(n)`` from the Fortran implementation.
 
@@ -216,7 +216,7 @@ class StartingStepCache(CUDADispatcherCache):
         Compiled device function returning the starting step, or
         ``None`` when no estimate is required.
     estimates_dt
-        ``True`` when cubie estimates the starting step for each run.
+        ``True`` when the starting step is estimated for each run.
     """
 
     starting_step_fn: Optional[Callable] = field(default=None, eq=False)
@@ -348,7 +348,7 @@ class StartingStepEstimator(CUDAFactory):
         ):
             """Return the starting step estimated at ``state``.
 
-            Cubie overwrites ``proposed_state``, ``proposed_drivers``,
+            Overwrite ``proposed_state``, ``proposed_drivers``,
             ``proposed_observables``, and ``error`` in place.
             """
             derivative = alloc_derivative(shared, persistent_local)
@@ -460,5 +460,5 @@ class StartingStepEstimator(CUDAFactory):
 
     @property
     def estimates_dt(self) -> bool:
-        """Return ``True`` when cubie estimates the starting step."""
+        """Return ``True`` when the starting step is estimated."""
         return self.get_cached_output("estimates_dt")

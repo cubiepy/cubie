@@ -1,11 +1,11 @@
 """Newton--Krylov nonlinear solver factory for implicit integrators.
 
-Cubie wraps a linear solver from
+Wrap a linear solver from
 :mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to
-build CUDA device functions for nonlinear implicit stage solves. Cubie
-accepts a solve when its contraction estimate shows the remaining error
-is below tolerance, or when an update stops shrinking while already
-within tolerance. Cubie exits early if an update norm is non-finite.
+build CUDA device functions for nonlinear implicit stage solves. Accept
+a solve when its contraction estimate shows the remaining error is
+below tolerance, or when an update stops shrinking while already within
+tolerance. Exit early if an update norm is non-finite.
 
 Published Classes
 -----------------
@@ -78,8 +78,8 @@ class NewtonKrylovConfig(MatrixFreeSolverConfig):
     max_iters : int, default=8
         Maximum Newton iterations per nonlinear solve.
     use_cached_auxiliaries : bool, default=False
-        Whether cubie evaluates the linear solver at ``step_start``
-        using cached Jacobian auxiliaries (inexact Newton).
+        Whether the linear solver evaluates at ``step_start`` using
+        cached Jacobian auxiliaries (inexact Newton).
     norm_fn : Callable, optional
         Compiled correction norm device function for convergence
         checks.
@@ -99,9 +99,9 @@ class NewtonKrylovConfig(MatrixFreeSolverConfig):
 
     Notes
     -----
-    Cubie stores ``newton_atol`` and ``newton_rtol`` on the solver's
-    :class:`~cubie.integrators.norms.CorrectionNorm`, which you can
-    read through :attr:`NewtonKrylov.newton_atol` and
+    ``newton_atol`` and ``newton_rtol`` are stored on the solver's
+    :class:`~cubie.integrators.norms.CorrectionNorm` and exposed via
+    :attr:`NewtonKrylov.newton_atol` and
     :attr:`NewtonKrylov.newton_rtol`.
     """
 
@@ -143,7 +143,7 @@ class NewtonKrylovCache(CUDADispatcherCache):
 class NewtonKrylov(MatrixFreeSolver):
     """Factory for Newton--Krylov nonlinear solver device functions.
 
-    Cubie wraps an inner linear solver from
+    Wrap an inner linear solver from
     :mod:`cubie.integrators.matrix_free_solvers.linear_solver_base` to
     compute each Newton update.
 
@@ -156,8 +156,9 @@ class NewtonKrylov(MatrixFreeSolver):
     linear_solver : LinearSolverBase
         Inner linear solver built with ``zero_initial_guess=True``.
     norm : CorrectionNorm, optional
-        Correction norm factory. If you omit it, cubie creates a
-        :class:`~cubie.integrators.norms.DIRKCorrectionNorm`.
+        Correction norm factory. Defaults to a new
+        :class:`~cubie.integrators.norms.DIRKCorrectionNorm` when
+        omitted.
     **kwargs
         Settings forwarded to :class:`NewtonKrylovConfig` and the norm
         factory, including ``newton_atol``, ``newton_rtol``, and
@@ -559,7 +560,7 @@ class NewtonKrylov(MatrixFreeSolver):
     def _update(self, updates: Dict[str, Any], silent: bool) -> Set[str]:
         """Update the child linear solver, Newton settings, and buffers.
 
-        Cubie inserts the recompiled ``krylov_linear_solver_fn`` into
+        Insert the recompiled ``krylov_linear_solver_fn`` into
         ``updates`` before updating Newton compile settings.
 
         Parameters
@@ -630,9 +631,8 @@ class NewtonKrylov(MatrixFreeSolver):
         Returns
         -------
         float or None
-            Relative residual reduction factor when cubie uses an
-            iterative linear solver, or ``None`` when cubie uses a
-            direct linear solver.
+            Relative residual reduction factor for an iterative linear
+            solver, or ``None`` for a direct linear solver.
         """
         return self.linear_solver.krylov_residual_reduction
 
@@ -643,9 +643,8 @@ class NewtonKrylov(MatrixFreeSolver):
         Returns
         -------
         float or None
-            Weighted-residual stopping floor when cubie uses an
-            iterative linear solver, or ``None`` when cubie uses a
-            direct linear solver.
+            Weighted-residual stopping floor for an iterative linear
+            solver, or ``None`` for a direct linear solver.
         """
         return self.linear_solver.krylov_residual_floor
 
