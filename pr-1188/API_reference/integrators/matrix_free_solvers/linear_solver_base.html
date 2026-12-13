@@ -475,7 +475,7 @@ iterative stopping test.</p>
 <li><p><strong>norm_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Compiled norm device function for convergence checks.</p></li>
 <li><p><strong>zero_initial_guess</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Whether the caller is guaranteed to zero <code class="docutils literal notranslate"><span class="pre">x</span></code> before every
 solve. When <code class="docutils literal notranslate"><span class="pre">True</span></code>, skip evaluating <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">&#64;</span> <span class="pre">x</span></code> for the initial
-residual. Set at construction only; <code class="docutils literal notranslate"><span class="pre">update()</span></code> ignores this
+residual. Set at construction only. <code class="docutils literal notranslate"><span class="pre">update()</span></code> ignores this
 field while <code class="docutils literal notranslate"><span class="pre">settings_dict</span></code> preserves it across linear-solver
 swaps.</p></li>
 <li><p><strong>norm_reference</strong> (<em>{&quot;state&quot;</em><em>, </em><em>&quot;base_state&quot;}</em><em>, </em><em>default=&quot;state&quot;</em>) – Device-function argument passed as the scaling reference to the

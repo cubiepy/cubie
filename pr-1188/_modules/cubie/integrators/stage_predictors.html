@@ -309,7 +309,7 @@
 <span class="sd">rejected-step, and step-ratio-ceiling conditions, and passes both the</span>
 <span class="sd">step ratio and a boolean flag. When the flag is ``True``, the compiled</span>
 <span class="sd">function extrapolates and updates the stage increments per lane through</span>
-<span class="sd">predicated selection; when ``False``, it leaves the vector unchanged.</span>
+<span class="sd">predicated selection. When ``False``, it leaves the vector unchanged.</span>
 
 <span class="sd">Published Functions</span>
 <span class="sd">-------------------</span>
@@ -727,7 +727,7 @@
 <span class="sd">    increments in stage-major layout as ``stage_increment`` and</span>
 <span class="sd">    ``next dt / previous dt`` as ``step_ratio``. When ``apply_flag`` is</span>
 <span class="sd">    ``True``, replace the implicit stage entries in place with the</span>
-<span class="sd">    extrapolated Newton guess; otherwise leave ``stage_increment``</span>
+<span class="sd">    extrapolated Newton guess. Otherwise leave ``stage_increment``</span>
 <span class="sd">    unchanged. Because updates commit via predicated selection,</span>
 <span class="sd">    ``apply_flag`` may vary across warp lanes. An explicit first stage</span>
 <span class="sd">    is left untouched while its value still contributes to extrapolating</span>

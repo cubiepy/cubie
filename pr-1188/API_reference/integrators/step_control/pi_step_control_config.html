@@ -310,8 +310,8 @@
 <li><p><strong>integral_gain</strong> – Gain applied to the current step’s error ratio. You can pass a
 float or a callable of algorithm order. Defaults to <code class="docutils literal notranslate"><span class="pre">0.3</span></code>.</p></li>
 <li><p><strong>proportional_gain</strong> – Gain applied to the change in error ratio since the previous
-step. Accepts a float or a callable of algorithm order; each
-gain is divided by <code class="docutils literal notranslate"><span class="pre">algorithm_order</span> <span class="pre">+</span> <span class="pre">1</span></code> at build time.
+step. Accepts a float or a callable of algorithm order, with
+each gain divided by <code class="docutils literal notranslate"><span class="pre">algorithm_order</span> <span class="pre">+</span> <span class="pre">1</span></code> at build time.
 Defaults to <code class="docutils literal notranslate"><span class="pre">0.4</span></code>.</p></li>
 </ul>
 </dd>

@@ -312,7 +312,7 @@
 increments in stage-major layout as <code class="docutils literal notranslate"><span class="pre">stage_increment</span></code> and
 <code class="docutils literal notranslate"><span class="pre">next</span> <span class="pre">dt</span> <span class="pre">/</span> <span class="pre">previous</span> <span class="pre">dt</span></code> as <code class="docutils literal notranslate"><span class="pre">step_ratio</span></code>. When <code class="docutils literal notranslate"><span class="pre">apply_flag</span></code> is
 <code class="docutils literal notranslate"><span class="pre">True</span></code>, replace the implicit stage entries in place with the
-extrapolated Newton guess; otherwise leave <code class="docutils literal notranslate"><span class="pre">stage_increment</span></code>
+extrapolated Newton guess. Otherwise leave <code class="docutils literal notranslate"><span class="pre">stage_increment</span></code>
 unchanged. Because updates commit via predicated selection,
 <code class="docutils literal notranslate"><span class="pre">apply_flag</span></code> may vary across warp lanes. An explicit first stage
 is left untouched while its value still contributes to extrapolating
