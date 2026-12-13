@@ -131,10 +131,7 @@ def _canonical_param(value):
         )
     if isinstance(value, (list, tuple)):
         return repr([_canonical_param(v) for v in value])
-    # Python puts a function's memory address in its repr, and each
-    # xdist worker loads the function at its own address. Name the
-    # function by module and qualified name so every worker computes
-    # the same group.
+    # A function's repr changes per run, so use its name.
     if isinstance(value, FunctionType):
         return f"{value.__module__}.{value.__qualname__}"
     return repr(value)
