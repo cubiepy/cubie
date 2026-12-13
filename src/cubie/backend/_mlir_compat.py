@@ -1806,6 +1806,60 @@ apply_inlined_callee_ast_transforms()
 
 
 # ------------------------------------------------------------------ #
+# transformed-callee-cache                                           #
+# ------------------------------------------------------------------ #
+
+
+# We keep a pending upstream pull request in this section. We built it
+# on the callee IR cache of numba-cuda-mlir 197 and the inlinee
+# transforms of numba-cuda-mlir 292, so we open it upstream as a
+# follow-up once either of those merges.
+
+
+def _pipeline_callee_cache(worker):
+    """Return the callee cache of ``worker``'s compiler pipeline.
+
+    Store the cache on the pipeline, or on ``worker`` when it has no
+    pipeline, so that Python frees it when the compilation ends.
+    """
+    holder = worker.pipeline if worker.pipeline is not None else worker
+    cache = getattr(holder, _nb_icc._PIPELINE_CALLEE_IR_CACHE_ATTR, None)
+    if cache is None:
+        cache = {}
+        setattr(holder, _nb_icc._PIPELINE_CALLEE_IR_CACHE_ATTR, cache)
+    return cache
+
+
+def _cached_transform_inlinee(self, function, arg_typs=None):
+    """Transform an inlinee once per pipeline, options and argument types.
+
+    Without a configured transform, return ``function`` unchanged.
+    Otherwise run the transform once for each key, store its result in
+    the pipeline's callee cache, and return the stored result. Return
+    the same function object for every call site of an inlinee, so
+    that ``_fresh_callee_ir`` finds the inlinee's callee IR in the
+    cache.
+    """
+    if self.inlinee_transform is None:
+        return function
+    cache = _pipeline_callee_cache(self)
+    key = ("transform", function, id(self.targetoptions), arg_typs)
+    if key not in cache:
+        cache[key] = self.inlinee_transform(
+            function, self.targetoptions, arg_typs
+        )
+    return cache[key]
+
+
+def apply_transformed_callee_cache() -> None:
+    """Cache each transformed inlinee in the pipeline's callee cache."""
+    _nb_icc.InlineWorker.transform_inlinee = _cached_transform_inlinee
+
+
+apply_transformed_callee_cache()
+
+
+# ------------------------------------------------------------------ #
 # float-rounding-parity-pr                                           #
 # ------------------------------------------------------------------ #
 
