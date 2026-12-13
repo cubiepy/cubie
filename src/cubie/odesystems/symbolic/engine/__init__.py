@@ -1,11 +1,11 @@
-"""Lightweight expression engine for symbolic CUDA codegen.
+"""Interned expression engine for symbolic CUDA code generation.
 
-Hash-consed expression IR plus the compute passes codegen needs:
-conversion from SymPy (:mod:`from_sympy`), differentiation and
-substitution (:mod:`expr`), assignment-list transforms
-(:mod:`assignments`), and source emission (:mod:`printer`). SymPy is
-the parse layer for string and SymPy input; expressions convert to
-the IR at the parse boundary and every downstream pass runs on it.
+Provide the interned expression IR and the pipeline passes that turn
+symbolic equations into Numba-CUDA source: SymPy conversion, algebraic
+folding, substitution, differentiation, assignment ordering, pruning,
+common-subexpression elimination and CUDA printing. SymPy is used only
+at the parse boundary. Convert every expression to engine IR before
+running downstream passes.
 """
 
 from cubie.odesystems.symbolic.engine.expr import (
