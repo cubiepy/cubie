@@ -6,9 +6,7 @@ SolverSettings
 .. autoclass:: SolverSettings
     :members:
     :show-inheritance:
-    :noindex:
 
 .. autoclass:: EffectiveSettings
     :members:
     :show-inheritance:
-    :noindex:

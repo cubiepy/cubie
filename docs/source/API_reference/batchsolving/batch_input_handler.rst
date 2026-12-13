@@ -6,7 +6,6 @@ BatchInputHandler
 .. autoclass:: BatchInputHandler
     :members:
     :show-inheritance:
-    :noindex:
 
 .. autofunction:: unique_cartesian_product
 

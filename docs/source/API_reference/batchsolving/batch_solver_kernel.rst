@@ -10,4 +10,3 @@ BatchSolverKernel
 .. autoclass:: RunParams
     :members:
     :show-inheritance:
-    :noindex:
