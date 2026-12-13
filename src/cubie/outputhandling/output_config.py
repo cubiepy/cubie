@@ -12,10 +12,13 @@ Published Classes
 :class:`OutputConfig`
     Validated configuration for solver outputs and summaries.
 
-    >>> from numpy import float32, array, int_
+    >>> from numpy import float32
     >>> config = OutputConfig(
-    ...     n_states=3, n_observables=2,
-    ...     output_types=["state"], precision=float32,
+    ...     n_states=3,
+    ...     n_observables=2,
+    ...     saved_state_indices=[0, 1, 2],
+    ...     output_types=["state"],
+    ...     precision=float32,
     ... )
     >>> config.save_state
     True
@@ -23,14 +26,14 @@ Published Classes
 Module-Level Functions
 ----------------------
 :func:`_indices_validator`
-    Validate index arrays for bounds and duplication (internal).
+    Validate index arrays for bounds and uniqueness (internal).
 
 See Also
 --------
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Factory that compiles CUDA callables from this configuration.
+    Factory that compiles CUDA callbacks from this configuration.
 :class:`~cubie.CUDAFactory.CUDAFactoryConfig`
-    Parent class providing precision and hashing.
+    Parent configuration class for precision and config hashing.
 """
 
 from typing import Any, List, Tuple, Union, Optional, Sequence
@@ -66,21 +69,22 @@ from cubie.outputhandling.summarymetrics import summary_metrics
 def _indices_validator(
     array: Optional[NDArray[np_int32]], max_index: int
 ) -> None:
-    """Validate index arrays and enforce bounds.
+    """Validate an index array for dtype, bounds, and uniqueness.
 
     Parameters
     ----------
     array
-        Array of indices to validate.
+        Array of indices to validate, or ``None``.
     max_index
-        Maximum allowed index value (exclusive).
+        Exclusive upper bound for valid indices.
 
     Raises
     ------
     TypeError
-        Raised when *array* is not an integer numpy array.
+        If ``array`` is not an ``int32`` NumPy array.
     ValueError
-        Raised when indices are out of bounds or duplicated.
+        If any index is negative, at least ``max_index``, or
+        duplicated.
     """
     if array is not None:
         if not isinstance(array, ndarray) or array.dtype != np_int32:
@@ -131,9 +135,10 @@ def _parse_output_types(
     Returns
     -------
     tuple[dict[str, bool], tuple[str, ...]]
-        Flags for the four direct output paths, and the summary metric
-        identifiers in declaration order. Unknown entries trigger
-        warnings but do not raise.
+        Flags for ``"state"``, ``"observables"``, ``"time"``, and
+        ``"iteration_counters"``, paired with the summary metric
+        identifiers in declaration order. Unrecognised names emit a
+        warning and are ignored.
     """
     direct_types = ("state", "observables", "time", "iteration_counters")
     flags = {name: name in output_types for name in direct_types}
@@ -159,18 +164,20 @@ class OutputCompileFlags(_CubieConfigBase):
     Attributes
     ----------
     save_state
-        Whether to save state variables. Defaults to ``False``.
+        Whether state saving is enabled. The default is ``False``.
     save_observables
-        Whether to save observable variables. Defaults to ``False``.
+        Whether observable saving is enabled. The default is ``False``.
     summarise
-        Whether to compute any summary statistics. Defaults to ``False``.
-    summarise_observables
-        Whether to compute summaries for observables. Defaults to ``False``.
-    summarise_state
-        Whether to compute summaries for state variables. Defaults to
+        Whether any summary metric is enabled. The default is
         ``False``.
+    summarise_observables
+        Whether observable summaries are enabled. The default is
+        ``False``.
+    summarise_state
+        Whether state summaries are enabled. The default is ``False``.
     save_counters
-        Whether to save iteration counters. Defaults to ``False``.
+        Whether iteration counter saving is enabled. The default is
+        ``False``.
     """
 
     save_state: bool = field(
@@ -202,36 +209,40 @@ class OutputConfig(CUDAFactoryConfig):
 
     Parameters
     ----------
-    n_states
-        Maximum number of state variables.
-    n_observables
-        Maximum number of observable variables.
-    saved_state_indices
-        Indices of state variables to save. Defaults to an empty collection
-        that resolves to all states.
-    saved_observable_indices
-        Indices of observable variables to save. Defaults to an empty
-        collection that resolves to all observables.
-    summarised_state_indices
-        Indices of state variables to summarise. Defaults to
-        *saved_state_indices*.
-    summarised_observable_indices
-        Indices of observable variables to summarise. Defaults to
-        *saved_observable_indices*.
-    output_types
-        Requested output type names, including summary metric identifiers.
-    sample_summaries_every
-        Time interval between summary metric samples. Used by derivative
-        metrics to scale finite differences. Defaults to 0.01 seconds.
     precision
-        Numerical precision for output calculations. Defaults to np.float32.
+        Floating-point precision for output calculations.
+    n_states
+        Total number of state variables in the system.
+    n_observables
+        Total number of observable variables in the system.
+    saved_state_indices
+        Indices of state variables to save in time-domain output.
+        Defaults to an empty ``int32`` array when omitted or ``None``.
+    saved_observable_indices
+        Indices of observable variables to save in time-domain output.
+        Defaults to an empty ``int32`` array when omitted or ``None``.
+    summarised_state_indices
+        Indices of state variables to summarise. Defaults to an empty
+        ``int32`` array when omitted or ``None``.
+    summarised_observable_indices
+        Indices of observable variables to summarise. Defaults to an
+        empty ``int32`` array when omitted or ``None``.
+    output_types
+        Requested output type names, including ``"state"``,
+        ``"observables"``, ``"time"``, ``"iteration_counters"``, and
+        summary metric identifiers. Defaults to an empty tuple when
+        omitted or ``None``.
+    sample_summaries_every
+        Time interval between summary metric samples in simulation time
+        units, used to scale finite-difference derivative metrics. The
+        default is ``None``.
 
     Notes
     -----
-    Private attributes store numpy arrays so that properties can manage
-    circular dependencies between index validation and flag updates. The
-    post-initialisation hook applies default indices, validates bounds, and
-    ensures at least one output path is active.
+    During ``__attrs_post_init__``, output flags and the summary metric
+    tuple are derived from ``output_types``, every index array is
+    validated against ``n_states`` and ``n_observables``, and
+    ``ValueError`` is raised if no output path is enabled.
     """
 
     # System dimensions, used to validate indices
@@ -295,12 +306,11 @@ class OutputConfig(CUDAFactoryConfig):
     )
 
     def __attrs_post_init__(self) -> None:
-        """Derive output flags and validate the snapshot.
+        """Derive output flags and validate the frozen snapshot.
 
-        Every snapshot — construction or update-derived replacement —
-        recomputes the derived flags from ``output_types``, validates
-        index bounds, and confirms at least one output path is active,
-        so derived state can never go stale.
+        Recompute the derived flags from ``output_types``, validate
+        index bounds, and confirm that at least one output path is
+        enabled on every constructed or updated snapshot.
         """
         super().__attrs_post_init__()
         flags, summary_types = _parse_output_types(self._output_types)
@@ -319,13 +329,7 @@ class OutputConfig(CUDAFactoryConfig):
         self._check_for_no_outputs()
 
     def _validate_index_arrays(self) -> None:
-        """Validate all index arrays for bounds and duplication.
-
-        Notes
-        -----
-        Called post-initialisation so that ``None`` values can be replaced by
-        defaults before validation.
-        """
+        """Validate every index array for bounds and uniqueness."""
         index_arrays = [
             self._saved_state_indices,
             self._saved_observable_indices,
@@ -342,12 +346,12 @@ class OutputConfig(CUDAFactoryConfig):
             _indices_validator(array, maxima[i])
 
     def _check_for_no_outputs(self) -> None:
-        """Ensure that at least one output type is requested.
+        """Verify that at least one output type is enabled.
 
         Raises
         ------
         ValueError
-            Raised when no output types are enabled.
+            If no output path is enabled.
         """
         any_output = (
             self._save_state
@@ -365,9 +369,21 @@ class OutputConfig(CUDAFactoryConfig):
     def trimmed_index_updates(
         self, n_states: int, n_observables: int
     ) -> dict:
-        """Return stored index arrays trimmed to new maxima.
+        """Return stored index arrays trimmed to new system dimensions.
 
-        Selections that already fit are not returned.
+        Parameters
+        ----------
+        n_states
+            New total number of state variables.
+        n_observables
+            New total number of observable variables.
+
+        Returns
+        -------
+        dict
+            Mapping of index field names to trimmed ``int32`` arrays.
+            Fields whose indices already fit within the new bounds are
+            omitted.
         """
         stored = {
             "saved_state_indices": (
@@ -393,34 +409,34 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def n_states(self) -> int:
-        """Maximum number of states."""
+        """Total number of state variables in the system."""
         return self._n_states
 
     @property
     def n_observables(self) -> int:
-        """Maximum number of observables."""
+        """Total number of observable variables in the system."""
         return self._n_observables
 
     @property
     def save_state(self) -> bool:
-        """Whether state saving is enabled with valid indices."""
+        """Whether states are saved with non-empty indices."""
         return self._save_state and (len(self._saved_state_indices) > 0)
 
     @property
     def save_observables(self) -> bool:
-        """Whether observable saving is enabled with valid indices."""
+        """Whether observables are saved with non-empty indices."""
         return self._save_observables and (
             len(self._saved_observable_indices) > 0
         )
 
     @property
     def save_time(self) -> bool:
-        """Whether solver time samples should be saved."""
+        """Whether timestamp saving is enabled alongside states."""
         return self._save_time
 
     @property
     def save_counters(self) -> bool:
-        """Whether iteration counters should be saved."""
+        """Whether iteration counters are saved at each save point."""
         return self._save_counters
 
     @property
@@ -430,23 +446,22 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def summarise_state(self) -> bool:
-        """Whether state variables contribute to summaries."""
+        """Whether at least one state variable is summarised."""
         return self.save_summaries and self.n_summarised_states > 0
 
     @property
     def summarise_observables(self) -> bool:
-        """Whether observable variables contribute to summaries."""
+        """Whether at least one observable variable is summarised."""
         return self.save_summaries and self.n_summarised_observables > 0
 
     @property
     def compile_flags(self) -> OutputCompileFlags:
-        """
-        Get compile flags for this configuration.
+        """Compile-time output flags for this configuration.
 
         Returns
         -------
         OutputCompileFlags
-            Flags indicating which output features should be compiled.
+            Boolean flags for the enabled output paths.
         """
         return OutputCompileFlags(
             save_state=self.save_state,
@@ -466,52 +481,46 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def saved_observable_indices(self) -> NDArray[np_int32]:
-        """Observable indices to save, or an empty array when disabled."""
+        """Observable indices to save, or empty when disabled."""
         if not self._save_observables:
             return np_asarray([], dtype=np_int32)
         return self._saved_observable_indices
 
     @property
     def summarised_state_indices(self) -> NDArray[np_int32]:
-        """State indices for summaries, or an empty array when disabled."""
+        """State indices to summarise, or empty when disabled."""
         if not self.save_summaries:
             return np_asarray([], dtype=np_int32)
         return self._summarised_state_indices
 
     @property
     def summarised_observable_indices(self) -> NDArray[np_int32]:
-        """Observable indices for summaries, or an empty array when disabled.
-        """
+        """Observable indices to summarise, or empty when disabled."""
         if not self.save_summaries:
             return np_asarray([], dtype=np_int32)
         return self._summarised_observable_indices
 
     @property
     def n_saved_states(self) -> int:
-        """
-        Get number of states that will be saved.
+        """Number of state variables saved in time-domain output.
 
         Returns
         -------
         int
-            Number of state variables to save in time-domain output.
-
-        Notes
-        -----
-        Returns the length of saved_state_indices when save_state is True,
-        otherwise 0.
+            Length of ``saved_state_indices`` when state saving is
+            enabled, or ``0`` otherwise.
         """
         return len(self._saved_state_indices) if self._save_state else 0
 
     @property
     def n_saved_observables(self) -> int:
-        """
-        Get number of observables that will be saved.
+        """Number of observables saved in time-domain output.
 
         Returns
         -------
         int
-            Number of observable variables to save in time-domain output.
+            Length of ``saved_observable_indices`` when observable
+            saving is enabled, or ``0`` otherwise.
         """
         return (
             len(self._saved_observable_indices)
@@ -521,18 +530,13 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def n_summarised_states(self) -> int:
-        """
-        Get number of states that will be summarised.
+        """Number of state variables included in summary calculations.
 
         Returns
         -------
         int
-            Number of state variables for summary calculations.
-
-        Notes
-        -----
-        Returns the length of summarised_state_indices when save_summaries
-        is active, otherwise 0.
+            Length of ``summarised_state_indices`` when summaries are
+            enabled, or ``0`` otherwise.
         """
         return (
             len(self._summarised_state_indices) if self.save_summaries else 0
@@ -540,13 +544,13 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def n_summarised_observables(self) -> int:
-        """
-        Get number of observables that will be summarised.
+        """Number of observables included in summary calculations.
 
         Returns
         -------
         int
-            Number of observable variables for summary calculations.
+            Length of ``summarised_observable_indices`` when summaries
+            are enabled, or ``0`` otherwise.
         """
         return (
             len(self._summarised_observable_indices)
@@ -556,18 +560,18 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def summary_types(self) -> Tuple[str, ...]:
-        """Configured summary metric identifiers."""
+        """Summary metric identifiers in declaration order."""
         return self._summary_types
 
     @property
     def summary_legend_per_variable(self) -> dict[int, str]:
-        """Map per-variable summary indices to metric names.
+        """Mapping from summary slot index to metric label.
 
         Returns
         -------
         dict[int, str]
-            Dictionary that assigns each per-variable summary slot to its
-            metric identifier.
+            Per-variable summary slot indices mapped to their metric
+            names, or an empty dictionary when summaries are disabled.
         """
         if not self._summary_types:
             return {}
@@ -577,13 +581,14 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def summary_unit_modifications(self) -> dict[int, str]:
-        """Map per-variable summary indices to unit modifications.
+        """Mapping from summary slot index to unit template.
 
         Returns
         -------
         dict[int, str]
-            Dictionary that assigns each per-variable summary slot to its
-            unit modification string.
+            Per-variable summary slot indices mapped to their unit
+            modification strings, or an empty dictionary when summaries
+            are disabled.
         """
         if not self._summary_types:
             return {}
@@ -600,13 +605,13 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def summaries_buffer_height_per_var(self) -> int:
-        """
-        Calculate buffer size per variable for summary calculations.
+        """Summary working-buffer height per summarised variable.
 
         Returns
         -------
         int
-            Buffer height required per variable for summary metrics.
+            Number of working buffer slots reserved per summarised
+            variable.
         """
         if not self.summary_types:
             return 0
@@ -619,13 +624,13 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def summaries_output_height_per_var(self) -> int:
-        """
-        Calculate output array height per variable for summaries.
+        """Summary output height per summarised variable.
 
         Returns
         -------
         int
-            Output height required per variable for summary results.
+            Number of summary output rows reserved per summarised
+            variable.
         """
         if not self._summary_types:
             return 0
@@ -638,25 +643,24 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def state_summaries_buffer_height(self) -> int:
-        """
-        Calculate total buffer height for state summaries.
+        """Total working-buffer height for state summaries.
 
         Returns
         -------
         int
-            Total buffer height for all state summary calculations.
+            Total working buffer slots across all summarised states.
         """
         return self.summaries_buffer_height_per_var * self.n_summarised_states
 
     @property
     def observable_summaries_buffer_height(self) -> int:
-        """
-        Calculate total buffer height for observable summaries.
+        """Total working-buffer height for observable summaries.
 
         Returns
         -------
         int
-            Total buffer height for all observable summary calculations.
+            Total working buffer slots across all summarised
+            observables.
         """
         return (
             self.summaries_buffer_height_per_var
@@ -665,13 +669,13 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def total_summary_buffer_size(self) -> int:
-        """
-        Calculate total size of all summary buffers.
+        """Combined state and observable summary working-buffer size.
 
         Returns
         -------
         int
-            Combined size of state and observable summary buffers.
+            Total working buffer slots for all state and observable
+            summaries.
         """
         return (
             self.state_summaries_buffer_height
@@ -680,25 +684,23 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def state_summaries_output_height(self) -> int:
-        """
-        Calculate total output height for state summaries.
+        """Total output height for state summaries.
 
         Returns
         -------
         int
-            Total output height for all state summary results.
+            Total output rows across all summarised states.
         """
         return self.summaries_output_height_per_var * self.n_summarised_states
 
     @property
     def observable_summaries_output_height(self) -> int:
-        """
-        Calculate total output height for observable summaries.
+        """Total output height for observable summaries.
 
         Returns
         -------
         int
-            Total output height for all observable summary results.
+            Total output rows across all summarised observables.
         """
         return (
             self.summaries_output_height_per_var
@@ -707,12 +709,12 @@ class OutputConfig(CUDAFactoryConfig):
 
     @property
     def n_counters(self) -> int:
-        """Width of the per-save iteration-counter row, 0 when disabled."""
+        """Width of the per-save iteration-counter row (4 or 0)."""
         return 4 if self._save_counters else 0
 
     @property
     def buffer_sizes_dict(self) -> dict[str, int | OutputCompileFlags]:
-        """Returns a dict of buffer sizes to update other objects' settings"""
+        """Dictionary of output buffer sizes and compile flags."""
         return {
             "n_saved_states": self.n_saved_states,
             "n_saved_observables": self.n_saved_observables,
@@ -762,53 +764,57 @@ class OutputConfig(CUDAFactoryConfig):
         sample_summaries_every: Optional[float] = 0.01,
         **compile_flags: object,
     ) -> "OutputConfig":
-        """
-        Create configuration from integrator-compatible specifications.
+        """Build an output configuration from integrator settings.
 
         Parameters
         ----------
         output_types
-            Output types including ``"state"``, ``"observables"``, ``"time"``,
-            and summary metric names such as ``"max"`` or ``"rms"``.
+            Output type names including ``"state"``, ``"observables"``,
+            ``"time"``, ``"iteration_counters"``, and summary metric
+            identifiers such as ``"max"`` or ``"rms"``.
+        precision
+            Floating-point precision for output calculations.
         saved_state_indices
-            Indices of states to save in time-domain output.
+            Indices of states to save in time-domain output. Defaults
+            to an empty ``int32`` array when ``None``.
         saved_observable_indices
             Indices of observables to save in time-domain output.
+            Defaults to an empty ``int32`` array when ``None``.
         summarised_state_indices
-            Indices of states for summary calculations. Defaults to
-            *saved_state_indices*.
+            Indices of states for summary calculations. Defaults to an
+            empty ``int32`` array when ``None``.
         summarised_observable_indices
-            Indices of observables for summary calculations. Defaults to
-            *saved_observable_indices*.
+            Indices of observables for summary calculations. Defaults
+            to an empty ``int32`` array when ``None``.
         n_states
-            Total number of state variables in the system.
+            Total number of state variables in the system. The default
+            is ``0``.
         n_observables
-            Total number of observable variables in the system.
+            Total number of observable variables in the system. The
+            default is ``0``.
         sample_summaries_every
-            Time interval between summary metric samples. Used by derivative
-            metrics to scale finite differences. Defaults to ``0.01``.
-        precision
-            Numerical precision for output calculations.
+            Time interval between summary metric samples in simulation
+            time units, used to scale finite-difference derivative
+            metrics. The default is ``0.01``.
         **compile_flags
-            ``unroll`` and ``jit_flags`` for the compiled functions.
+            Unroll and JIT flag overrides forwarded to
+            :class:`OutputConfig`.
 
         Returns
         -------
         OutputConfig
-            Configured output configuration object.
+            Validated frozen output configuration.
 
         Notes
         -----
-        This class method provides a convenient interface for creating
-        OutputConfig objects from the parameter format used by integrator
-        classes. It handles None values appropriately by converting them
-        to empty arrays.
+        Converts any ``None`` index sequence into an empty ``int32``
+        array before constructing the frozen :class:`OutputConfig`.
         """
         # Set boolean compile flags for output types
         output_types = list(output_types)
 
-        # OutputConfig doesn't play as nicely with Nones as the rest of python
-        # does
+        # Convert None index inputs into empty arrays before building
+        # the frozen OutputConfig.
         if saved_state_indices is None:
             saved_state_indices = np_asarray([], dtype=np_int32)
         if saved_observable_indices is None:

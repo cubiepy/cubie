@@ -1,15 +1,16 @@
-"""Factory for CUDA device functions that save solver state.
+"""Factory for CUDA device functions for saving solver state.
 
 Published Functions
 -------------------
 :func:`save_state_factory`
-    Build a CUDA device function that copies selected state, observable,
-    time, and counter values into output buffers during integration.
+    Build a CUDA device function that copies selected state,
+    observable, time, and counter values into output buffers during
+    integration.
 
 See Also
 --------
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Caller that invokes this factory during compilation.
+    Factory that calls this helper during compilation.
 :func:`~cubie.outputhandling.update_summaries.update_summary_factory`
     Companion factory for accumulating summary metrics.
 """
@@ -34,46 +35,49 @@ def save_state_factory(
     lineinfo: Optional[bool] = None,
     unroll: UnrollFlag = (True, None),
 ) -> Callable:
-    """Build a CUDA device function that stores solver state and observables.
+    """Build a CUDA device function for saving state and observables.
 
     Parameters
     ----------
     saved_state_indices
-        Sequence of state indices to write into the state output window.
-    saved_observable_indices
-        Sequence of observable indices to write into the observable output
-        window.
-    save_state
-        When ``True`` the generated function copies the current state slice.
-    save_observables
-        When ``True`` the generated function copies the current observable
+        Indices of state variables to write into the state output
         slice.
+    saved_observable_indices
+        Indices of observable variables to write into the observable
+        output slice.
+    save_state
+        When ``True``, the generated device function copies the
+        selected states.
+    save_observables
+        When ``True``, the generated device function copies the
+        selected observables.
     save_time
-        When ``True`` the generated function appends the current step to the
-        end of the state output window.
+        When ``True``, the generated device function writes the current
+        step time immediately after the saved state slots.
     save_counters
-        When ``True`` the generated function writes iteration counters to
-        the output.
+        When ``True``, the generated device function copies the four
+        iteration counters.
     lineinfo
-        Compile with source-line correlation data. ``None`` defers to the
-        ``CUBIE_LINEINFO`` environment variable.
+        Whether to compile with source-line correlation data. When
+        ``None``, falls back to the ``CUBIE_LINEINFO`` environment
+        variable.
     unroll
-        Save loop flag.
+        Loop unroll setting for the copy loops.
 
     Returns
     -------
     Callable
-        CUDA device function that writes state, observable, and optional time
-        values into contiguous output buffers.
+        Compiled CUDA device function that writes states, observables,
+        timestamps, and counters at each save point.
 
     Notes
     -----
-    The generated device function expects ``current_state``,
-    ``current_observables``, ``output_states_slice``,
-    ``output_observables_slice``, ``current_step``, ``output_counters_slice``,
-    and ``counters_array`` arguments. The function mutates
+    Call the compiled device function with ``(current_state,
+    current_observables, current_counters, current_step,
+    output_states_slice, output_observables_slice,
+    output_counters_slice)``. The function writes into
     ``output_states_slice``, ``output_observables_slice``, and
-    ``output_counters_slice`` in place.
+    ``output_counters_slice`` in place using write-through stores.
     """
     # Extract sizes from heights object
     nobs = int32(len(saved_observable_indices))
@@ -95,37 +99,33 @@ def save_state_factory(
         output_observables_slice,
         output_counters_slice,
     ):
-        """Write selected state, observable, and time values to device buffers.
+        """Write selected state, observable, time, and counter values.
 
         Parameters
         ----------
         current_state
-            device array containing the latest integrator state values.
+            Device array of the latest integrator state values.
         current_observables
-            device array containing the latest observable values.
+            Device array of the latest observable values.
         current_counters
-            device array containing iteration counter values to save.
+            Device array of the four iteration counter values.
         current_step
-            Scalar step or time value associated with the current sample.
+            Scalar time value for the current save point.
         output_states_slice
-            device array window that receives saved state (and optional time)
-            values in place.
+            Device array slice populated in place with saved state and
+            optional timestamp values.
         output_observables_slice
-            device array window that receives saved observable values in
-            place.
+            Device array slice populated in place with saved observable
+            values.
         output_counters_slice
-            device array window that receives iteration counter values in
-            place.
-
-        Returns
-        -------
-        None
-            The device function mutates the provided output buffers in place.
+            Device array slice populated in place with iteration
+            counter values.
 
         Notes
         -----
-        When ``save_time`` is ``True`` the current step value is stored at the
-        first slot immediately after the copied state values.
+        When ``save_time`` is ``True``, writes ``current_step`` at
+        index ``len(saved_state_indices)`` immediately after the copied
+        state entries.
         """
         if save_state:
             for k in unroll_if(range(nstates), unroll):

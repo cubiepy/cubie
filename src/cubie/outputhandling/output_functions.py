@@ -1,9 +1,10 @@
-"""Factories that compile and cache CUDA output management routines.
+"""Factories for compiling and caching CUDA output routines.
 
 Published Classes
 -----------------
 :class:`OutputFunctionCache`
-    Cache container for compiled output functions.
+    Cache container for compiled output device functions and derived
+    buffer dimensions.
 
 :class:`OutputFunctions`
     Factory that compiles and caches save-state, update-summary, and
@@ -11,7 +12,10 @@ Published Classes
 
     >>> from numpy import float32
     >>> of = OutputFunctions(
-    ...     n_states=3, n_observables=2, precision=float32,
+    ...     n_states=3,
+    ...     n_observables=2,
+    ...     precision=float32,
+    ...     saved_state_indices=[0, 1, 2],
     ... )
     >>> of.n_saved_states
     3
@@ -24,9 +28,9 @@ Module-Level Constants
 See Also
 --------
 :class:`~cubie.outputhandling.output_config.OutputConfig`
-    Validated configuration consumed by this factory.
+    Validated configuration for output selection and sizing.
 :class:`~cubie.CUDAFactory.CUDAFactory`
-    Base factory providing compilation and cache management.
+    Base factory for CUDA compilation and cache management.
 :mod:`~cubie.outputhandling.save_state`
     State-saving device function factory.
 :mod:`~cubie.outputhandling.save_summaries`
@@ -67,9 +71,10 @@ ALL_OUTPUT_FUNCTION_PARAMETERS = {
 } | ALL_UNROLL_PARAMETERS | ALL_JIT_PARAMETERS
 """Keyword arguments accepted by :class:`OutputFunctions`.
 
-These parameters can be passed to :class:`OutputFunctions` or to
-:meth:`OutputFunctions.update`. Parent components use this set to
-filter ``**kwargs`` before forwarding them.
+Pass these keyword arguments to :class:`OutputFunctions` or
+:meth:`OutputFunctions.update`. Includes the unroll and JIT parameter
+names from :mod:`cubie.CUDAFactory` and filters forwarded ``**kwargs``
+from parent components.
 
 .. list-table:: Parameter Summary
    :header-rows: 1
@@ -79,8 +84,8 @@ filter ``**kwargs`` before forwarding them.
      - Description
    * - ``output_types``
      - :class:`~cubie.outputhandling.output_config.OutputConfig`
-     - List of output type names (``"state"``, ``"observables"``,
-       ``"time"``, metric names).
+     - Output type names (``"state"``, ``"observables"``, ``"time"``,
+       ``"iteration_counters"``, and summary metric names).
    * - ``saved_state_indices``
      - :class:`~cubie.outputhandling.output_config.OutputConfig`
      - Indices of state variables to save.
@@ -89,10 +94,10 @@ filter ``**kwargs`` before forwarding them.
      - Indices of observable variables to save.
    * - ``summarised_state_indices``
      - :class:`~cubie.outputhandling.output_config.OutputConfig`
-     - Indices of state variables for summary calculations.
+     - Indices of state variables to summarise.
    * - ``summarised_observable_indices``
      - :class:`~cubie.outputhandling.output_config.OutputConfig`
-     - Indices of observable variables for summary calculations.
+     - Indices of observable variables to summarise.
    * - ``sample_summaries_every``
      - :class:`~cubie.outputhandling.output_config.OutputConfig`
      - Time interval between summary metric samples.
@@ -104,16 +109,27 @@ filter ``**kwargs`` before forwarding them.
 
 @define
 class OutputFunctionCache(CUDADispatcherCache):
-    """Cache container for compiled output functions.
+    """Cache container for compiled output device functions and sizes.
 
     Attributes
     ----------
     save_state_fn
-        Compiled CUDA function for saving state values.
+        Compiled CUDA device function for saving state, observables,
+        timestamps, and counters.
     update_summaries_fn
-        Compiled CUDA function for updating summary metrics.
+        Compiled CUDA device function for updating summary metrics.
     save_summaries_fn
-        Compiled CUDA function for saving summary results.
+        Compiled CUDA device function for writing summary results.
+    compile_flags
+        Compile-time output flags for the cached build, or ``None``.
+    n_counters
+        Width of the per-save iteration-counter row (``4`` or ``0``).
+    state_summaries_buffer_height
+        Total working buffer slots for state summaries.
+    observable_summaries_buffer_height
+        Total working buffer slots for observable summaries.
+    output_array_heights
+        Per-sample row counts for the output arrays, or ``None``.
     """
 
     save_state_fn: Callable = field(
@@ -133,36 +149,47 @@ class OutputFunctionCache(CUDADispatcherCache):
 
 
 class OutputFunctions(CUDAFactory):
-    """Factory that compiles and caches output management functions.
+    """Compile and cache CUDA output device functions.
 
     Parameters
     ----------
     n_states
-        Maximum number of state variables in the system.
+        Total number of state variables in the system.
     n_observables
-        Maximum number of observable variables in the system.
+        Total number of observable variables in the system.
+    precision
+        Floating-point precision for output calculations.
     output_types
-        Types of output to generate. Defaults to ["state"].
+        Output type names to enable. Defaults to ``["state"]`` when
+        ``None``.
     saved_state_indices
         Indices of state variables to save in time-domain output.
+        Defaults to an empty ``int32`` array when ``None``.
     saved_observable_indices
         Indices of observable variables to save in time-domain output.
+        Defaults to an empty ``int32`` array when ``None``.
     summarised_state_indices
         Indices of state variables to include in summary calculations.
+        Defaults to an empty ``int32`` array when ``None``.
     summarised_observable_indices
-        Indices of observable variables to include in summary calculations.
+        Indices of observable variables to include in summary
+        calculations. Defaults to an empty ``int32`` array when
+        ``None``.
     sample_summaries_every
-        Time interval between summary metric samples. Used by derivative
-        metrics to scale finite differences. Defaults to None.
-    precision
-        Numerical precision for output calculations. Defaults to np.float32.
+        Time interval between summary metric samples in simulation time
+        units, used to scale finite-difference derivative metrics. The
+        default is ``None``.
+    **compile_flags
+        Unroll and JIT flag overrides forwarded to
+        :class:`~cubie.outputhandling.output_config.OutputConfig`.
 
     Notes
     -----
-    The constructor converts the provided options into an
-    :class:`~cubie.outputhandling.output_config.OutputConfig` instance and
-    installs it as the compile settings. CUDA callables are only built once
-    per configuration and cached by :class:`cubie.CUDAFactory`.
+    Stores a frozen
+    :class:`~cubie.outputhandling.output_config.OutputConfig` as its
+    compile settings. Each device callback is compiled once per
+    configuration and cached through
+    :class:`~cubie.CUDAFactory.CUDAFactory`.
     """
 
     settings_keys = frozenset(ALL_OUTPUT_FUNCTION_PARAMETERS)
@@ -210,24 +237,28 @@ class OutputFunctions(CUDAFactory):
         self.setup_compile_settings(config)
 
     def _update(self, updates: Dict[str, Any], silent: bool) -> set[str]:
-        """Trim stored indices to new maxima, then apply the settings.
+        """Trim stored indices to new dimensions and apply updates.
 
         Parameters
         ----------
         updates
-            Setting names to new values; gains trimmed index arrays
-            when ``n_states`` or ``n_observables`` changes.
+            Mapping of setting names to new values. When ``n_states``
+            or ``n_observables`` changes, trimmed index arrays are
+            inserted into this mapping for any stored selection that
+            exceeds the new bounds.
         silent
-            Whether :meth:`update` ignores unrecognised names.
+            Whether unrecognised setting names are ignored in
+            :meth:`update`.
 
         Returns
         -------
         set[str]
-            Names the output settings recognised.
+            Recognised setting names for the output configuration.
 
         Notes
         -----
-        Explicit indices in the same update win over trimmed ones.
+        Explicit index arrays supplied in the same update take
+        precedence over trimmed previous indices.
         """
         config = self.compile_settings
         new_n_states = updates.get("n_states", config.n_states)
@@ -247,19 +278,19 @@ class OutputFunctions(CUDAFactory):
         return self.update_compile_settings(updates, silent=True)
 
     def build(self) -> OutputFunctionCache:
-        """Compile output functions and calculate memory requirements.
+        """Compile output device functions and cache derived sizes.
 
         Returns
         -------
         OutputFunctionCache
-            Container with compiled functions that target the current
-            configuration.
+            Cache container holding the compiled device callbacks and
+            buffer dimensions for the current configuration.
 
         Notes
         -----
-        This method is invoked lazily by :class:`cubie.CUDAFactory` the first
-        time a compiled function is requested. The resulting cache is reused
-        until configuration settings change.
+        Called lazily by :class:`~cubie.CUDAFactory.CUDAFactory` on
+        first access to a compiled device function, with results cached
+        until the configuration changes.
         """
         config = self.compile_settings
 
@@ -316,32 +347,32 @@ class OutputFunctions(CUDAFactory):
 
     @property
     def save_state_fn(self) -> Callable:
-        """Compiled state saving function."""
+        """Compiled CUDA device function for saving state outputs."""
         return self.get_cached_output("save_state_fn")
 
     @property
     def update_summaries_fn(self) -> Callable:
-        """Compiled summary update function."""
+        """Compiled CUDA device function for updating summaries."""
         return self.get_cached_output("update_summaries_fn")
 
     @property
     def output_types(self) -> tuple[str, ...]:
-        """Configured output types."""
+        """Configured output type names in declaration order."""
         return self.compile_settings.output_types
 
     @property
     def save_summaries_fn(self) -> Callable:
-        """Compiled summary saving function."""
+        """Compiled CUDA device function for saving summary outputs."""
         return self.get_cached_output("save_summaries_fn")
 
     @property
     def compile_flags(self) -> OutputCompileFlags:
-        """Compile flags for the active configuration."""
+        """Compile-time output flags for the active configuration."""
         return self.compile_settings.compile_flags
 
     @property
     def save_time(self) -> bool:
-        """Whether time samples are saved alongside states."""
+        """Whether timestamp saving is enabled alongside states."""
         return self.compile_settings.save_time
 
     @property
@@ -351,7 +382,7 @@ class OutputFunctions(CUDAFactory):
 
     @property
     def has_time_domain_outputs(self) -> bool:
-        """Whether any time-domain output is enabled."""
+        """Whether state, observable, or timestamp saving is enabled."""
         config = self.compile_settings
         save_time = config.save_time
         save_state = config.save_state
@@ -360,7 +391,7 @@ class OutputFunctions(CUDAFactory):
 
     @property
     def has_summary_outputs(self) -> bool:
-        """Whether any summary output is enabled."""
+        """Whether any state or observable is summarised."""
         config = self.compile_settings
         return config.summarise_state or config.summarise_observables
 
@@ -376,12 +407,12 @@ class OutputFunctions(CUDAFactory):
 
     @property
     def summarised_state_indices(self) -> NDArray[int_]:
-        """Indices of states tracked by summary metrics."""
+        """Indices of states included in summary calculations."""
         return self.compile_settings.summarised_state_indices
 
     @property
     def summarised_observable_indices(self) -> NDArray[int_]:
-        """Indices of observables tracked by summary metrics."""
+        """Indices of observables included in summary calculations."""
         return self.compile_settings.summarised_observable_indices
 
     @property
@@ -391,55 +422,55 @@ class OutputFunctions(CUDAFactory):
 
     @property
     def n_saved_observables(self) -> int:
-        """Number of observable variables saved in time-domain output."""
+        """Number of observables saved in time-domain output."""
         return self.compile_settings.n_saved_observables
 
     @property
     def state_summaries_output_height(self) -> int:
-        """Height of the state summary output array."""
+        """Total output row count for state summaries."""
         return self.compile_settings.state_summaries_output_height
 
     @property
     def observable_summaries_output_height(self) -> int:
-        """Height of the observable summary output array."""
+        """Total output row count for observable summaries."""
         return self.compile_settings.observable_summaries_output_height
 
     @property
     def summaries_buffer_height_per_var(self) -> int:
-        """Height of the summary buffer required per variable."""
+        """Summary working-buffer height per summarised variable."""
         return self.compile_settings.summaries_buffer_height_per_var
 
     @property
     def state_summaries_buffer_height(self) -> int:
-        """Total height of the buffer for state summary calculations."""
+        """Total working-buffer height for state summaries."""
         return self.compile_settings.state_summaries_buffer_height
 
     @property
     def observable_summaries_buffer_height(self) -> int:
-        """Total height of the buffer for observable summary calculations."""
+        """Total working-buffer height for observable summaries."""
         return self.compile_settings.observable_summaries_buffer_height
 
     @property
     def summaries_output_height_per_var(self) -> int:
-        """Height of the summary output array per variable."""
+        """Summary output row count per summarised variable."""
         return self.compile_settings.summaries_output_height_per_var
 
     @property
     def output_array_heights(self) -> OutputArrayHeights:
-        """Output array height helper built from the active configuration."""
+        """Array heights for the active output configuration."""
         return OutputArrayHeights.from_output_fns(self)
 
     @property
     def summary_legend_per_variable(self) -> dict[int, str]:
-        """Mapping of summary metric names to their per-variable heights."""
+        """Mapping from summary slot index to metric label."""
         return self.compile_settings.summary_legend_per_variable
 
     @property
     def summary_unit_modifications(self) -> dict[int, str]:
-        """Mapping of summary indices to unit modification strings."""
+        """Mapping from summary slot index to unit template string."""
         return self.compile_settings.summary_unit_modifications
 
     @property
     def buffer_sizes_dict(self) -> dict[str, int | OutputCompileFlags]:
-        """Dictionary of buffer sizes for each output type."""
+        """Dictionary of output buffer sizes and compile flags."""
         return self.compile_settings.buffer_sizes_dict

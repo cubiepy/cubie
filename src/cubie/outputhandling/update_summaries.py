@@ -1,27 +1,28 @@
-"""Factory for CUDA device functions that accumulate summary metrics.
+"""Factory for CUDA device functions for accumulating summary metrics.
 
 Published Functions
 -------------------
 :func:`update_summary_factory`
-    Build a CUDA device function that accumulates summary metrics
-    from the current state sample into working buffers.
+    Build a CUDA device function that accumulates summary metrics from
+    each sample into working buffers.
 
 :func:`chain_metrics`
-    Recursively compose metric update functions into a single
+    Recursively compose metric update functions into a single device
     callable (internal).
 
 See Also
 --------
 :func:`~cubie.outputhandling.save_summaries.save_summary_factory`
-    Companion factory that persists accumulated metrics.
+    Companion factory for writing accumulated metrics to output arrays.
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Caller that invokes this factory during compilation.
+    Factory that calls this helper during compilation.
 
 Notes
 -----
-Based on the recursive chain approach by sklam
-(https://github.com/numba/numba/issues/3405) for composing
-JIT-compiled functions without passing them as an iterable.
+Metric update functions are composed as a recursive closure chain
+(adapted from https://github.com/numba/numba/issues/3405) so
+JIT-compiled device functions execute in sequence without iterating
+over a Python collection.
 """
 
 from typing import Callable, Optional, Sequence, Union
@@ -51,16 +52,16 @@ def do_nothing(
     Parameters
     ----------
     values
-        device array containing the current scalar value (unused).
+        Sampled scalar value (unused).
     buffer
-        device array slice reserved for summary accumulation (unused).
+        Device array slice reserved for summary accumulation (unused).
     current_step
-        Integer or scalar step identifier (unused).
+        Integer summary-sample counter (unused).
 
     Notes
     -----
-    Base case for the recursive chain when no summary metrics are
-    configured.
+    Serves as the base case for the recursive chain when no summary
+    metrics are configured.
     """
     pass
 # no cover: end
@@ -74,38 +75,37 @@ def chain_metrics(
     inner_chain: Callable = do_nothing,
     lineinfo: Optional[bool] = None,
 ) -> Callable:
-    """
-    Recursively chain summary metric update functions for CUDA execution.
+    """Compose summary metric update functions into one device callable.
 
-    This function builds a recursive chain of summary metric update functions,
-    where each function in the sequence is wrapped with the previous
-    functions to create a single callable that updates all metrics.
+    Wrap each metric update function around the preceding chain so
+    every requested metric updates in order through a single compiled
+    device callable.
 
     Parameters
     ----------
     metric_functions
-        Sequence of CUDA device functions for updating summary metrics.
+        CUDA device functions for updating individual summary metrics.
     buffer_offsets
-        Sequence of offsets into the metric buffer for each function.
+        Starting offsets into the per-variable working buffer for each
+        metric.
     buffer_sizes
-        Sequence of per-metric buffer lengths.
+        Number of working buffer slots for each metric.
     function_params
-        Sequence of parameter payloads passed to each metric function.
+        Per-metric integer parameters parsed from parameterised metric
+        names.
     inner_chain
-        Callable executed before the current metric; defaults to
-        ``do_nothing``.
+        Device callable executed before the current metric. The default
+        is ``do_nothing``.
+    lineinfo
+        Whether to compile with source-line correlation data. When
+        ``None``, falls back to the ``CUBIE_LINEINFO`` environment
+        variable.
 
     Returns
     -------
     Callable
-        CUDA device function that executes all chained metric updates.
-
-    Notes
-    -----
-    The function uses recursion to build a chain where each level executes
-    the inner chain first, then the current metric update function. This
-    ensures all requested metrics are updated in the correct order during
-    each integration step.
+        Compiled CUDA device function that runs every chained metric
+        update in declaration order.
     """
     if len(metric_functions) == 0:
         return do_nothing
@@ -131,22 +131,16 @@ def chain_metrics(
         buffer,
         current_step,
     ):
-        """Apply the accumulated metric chain before invoking the current
-        metric.
+        """Run the inner metric chain and then the current metric.
 
         Parameters
         ----------
         value
-            device array element being summarised.
+            Scalar state or observable sample being summarised.
         buffer
-            device array slice containing the metric working storage.
+            Device array slice of working storage for one variable.
         current_step
-            Integer or scalar step identifier passed through the chain.
-
-        Returns
-        -------
-        None
-            The device function mutates the metric buffer in place.
+            Integer summary-sample counter passed through the chain.
         """
         inner_chain(value, buffer, current_step)
         current_fn(
@@ -178,40 +172,37 @@ def update_summary_factory(
     lineinfo: Optional[bool] = None,
     unroll: UnrollFlag = (True, None),
 ) -> Callable:
-    """
-    Factory function for creating CUDA device functions to update summary
-    metrics.
+    """Build a CUDA device function for updating summary metrics.
 
-    This factory generates an optimized CUDA device function that applies
-    chained summary metric updates to all requested state and observable
-    variables during each integration step.
+    Chain the update callbacks for the requested metrics and compile a
+    device function that applies them to every selected state and
+    observable variable at each summary sample point.
 
     Parameters
     ----------
     summaries_buffer_height_per_var
-        Number of buffer slots required per tracked variable.
+        Number of working buffer slots reserved for each summarised
+        variable.
     summarised_state_indices
-        Sequence of state indices to include in summary calculations.
+        Indices of state variables to include in summary calculations.
     summarised_observable_indices
-        Sequence of observable indices to include in summary calculations.
+        Indices of observable variables to include in summary
+        calculations.
     summaries_list
-        Ordered list of summary metric identifiers registered with
+        Ordered summary metric names registered in
         :mod:`cubie.outputhandling.summarymetrics`.
     lineinfo
-        Compile with source-line correlation data.
+        Whether to compile with source-line correlation data. When
+        ``None``, falls back to the ``CUBIE_LINEINFO`` environment
+        variable.
     unroll
-        Per-variable loop flag.
+        Loop unroll setting for the per-variable loops.
 
     Returns
     -------
     Callable
-        CUDA device function for updating summary metrics.
-
-    Notes
-    -----
-    The generated function iterates through all specified state and observable
-    variables, applying the chained summary metric updates to accumulate data
-    in the appropriate buffer locations during each integration step.
+        Compiled CUDA device function that updates the working buffers
+        in place at each summary sample point.
     """
     num_summarised_states = int32(len(summarised_state_indices))
     num_summarised_observables = int32(len(summarised_observable_indices))
@@ -251,26 +242,23 @@ def update_summary_factory(
         Parameters
         ----------
         current_state
-            device array holding the latest integrator state values.
+            Device array of the latest integrator state values.
         current_observables
-            device array holding the latest observable values.
+            Device array of the latest observable values.
         state_summary_buffer
-            device array slice used to accumulate state summary data.
+            Device array slice updated in place with state summary
+            working values.
         observable_summary_buffer
-            device array slice used to accumulate observable summary data.
+            Device array slice updated in place with observable summary
+            working values.
         current_step
-            Integer or scalar step identifier associated with the sample.
-
-        Returns
-        -------
-        None
-            The device function mutates the supplied summary buffers in place.
+            Integer summary-sample counter for the current sample.
 
         Notes
         -----
-        The chained metric function is executed for each selected state or
-        observable entry, writing into the contiguous buffer segment assigned
-        to that variable.
+        Runs the chained metric update callback once for each selected
+        state and observable, slicing into that variable's contiguous
+        segment of the working buffer.
         """
         if summarise_states:
             for idx in unroll_if(range(num_summarised_states), unroll):

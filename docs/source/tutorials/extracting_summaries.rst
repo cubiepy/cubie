@@ -3,15 +3,15 @@ Tutorial 2: Summaries Instead of Trajectories
 
 If you save full trajectories for a million runs, you will fill your
 GPU's memory long before compute time becomes the limit.  Usually you
-don't want the full time series anyway; you want a few numbers per run,
-such as the mean, the peak count, or the oscillation amplitude.  This
-tutorial shows you how to compute those statistics on the GPU as cubie
+don't want the full time series anyway.  Instead, you want a few numbers
+per run, such as the mean, the maximum, or the peak locations.  In this
+tutorial, you'll compute those statistics on the GPU as cubie
 integrates, so cubie never stores the full trajectories.
 
 Step 1: A system worth summarising
 ----------------------------------
 
-We'll use the same Lotka--Volterra system from :doc:`first_sweep`.
+You'll use the same Lotka--Volterra system from :doc:`first_sweep`.
 Both populations oscillate, which makes per-run statistics useful:
 
 .. code-block:: python
@@ -127,5 +127,5 @@ When to use which output
   same solve with separate ``save_every`` and ``summarise_every``
   intervals (see :doc:`/user_guide/using_the_solver/timing`).
 
-The next tutorial, :doc:`stiff_systems`, covers systems that need
-implicit methods and time-dependent forcing.
+In the next tutorial, :doc:`stiff_systems`, you'll work with systems
+that need implicit methods and time-dependent forcing.
