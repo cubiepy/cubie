@@ -108,8 +108,8 @@ class SystemInterface:
             State names, indices, or a mix of both. ``None`` returns all state
             indices.
         silent
-            When ``True``, cubie suppresses warnings for unrecognized
-            keys or indices.
+            When ``True``, suppress warnings for unrecognized keys or
+            indices.
 
         Returns
         -------
@@ -136,8 +136,8 @@ class SystemInterface:
             Observable names, indices, or a mix of both. ``None``
             returns all observable indices.
         silent
-            When ``True``, cubie suppresses warnings for unrecognized
-            keys or indices.
+            When ``True``, suppress warnings for unrecognized keys or
+            indices.
 
         Returns
         -------
@@ -161,8 +161,8 @@ class SystemInterface:
         keys_or_indices
             Parameter names, indices, or a mix of both.
         silent
-            When ``True``, cubie suppresses warnings for unrecognized
-            keys or indices.
+            When ``True``, suppress warnings for unrecognized keys or
+            indices.
 
         Returns
         -------
@@ -196,8 +196,8 @@ class SystemInterface:
         Parameters
         ----------
         indices
-            A 1D array of state indices. When ``None``, cubie returns
-            all state labels.
+            A 1D array of state indices. ``None`` returns all state
+            labels.
 
         Returns
         -------
@@ -216,8 +216,8 @@ class SystemInterface:
         Parameters
         ----------
         indices
-            A 1D array of observable indices. When ``None``, cubie
-            returns all observable labels.
+            A 1D array of observable indices. ``None`` returns all
+            observable labels.
 
         Returns
         -------
@@ -234,8 +234,8 @@ class SystemInterface:
         Parameters
         ----------
         indices
-            A 1D array of parameter indices. When ``None``, cubie
-            returns all parameter labels.
+            A 1D array of parameter indices. ``None`` returns all
+            parameter labels.
 
         Returns
         -------
@@ -256,13 +256,11 @@ class SystemInterface:
         Parameters
         ----------
         labels
-            Variable names that may be states or observables. When
-            ``None``, cubie returns ``(None, None)`` to signal "use
-            defaults". With an empty list, cubie returns empty arrays
-            for both.
+            Variable names that may be states or observables. ``None``
+            returns ``(None, None)`` to signal "use defaults"; an empty
+            list returns empty arrays for both.
         silent
-            When ``True``, cubie suppresses errors for unrecognized
-            labels.
+            When ``True``, suppress errors for unrecognized labels.
 
         Returns
         -------

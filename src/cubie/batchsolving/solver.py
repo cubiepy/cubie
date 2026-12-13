@@ -507,8 +507,8 @@ class Solver(DerivedValues):
     ) -> Tuple[Dict[str, Any], ...]:
         """Return optimisation candidates.
 
-        When ``force`` is ``True``, cubie will overwrite settings you've
-        set explicitly.
+        When ``force`` is ``True``, include candidates that overwrite
+        explicitly set settings.
         """
         candidates = []
         for combo in self.kernel.single_integrator.optimisation_candidates:
@@ -642,9 +642,9 @@ class Solver(DerivedValues):
         -------
         SolveResult or DeviceSolveResult
             ``SolveResult`` holding the solve's output arrays, or
-            ``DeviceSolveResult`` when ``on_device`` is ``True``. When
-            you access ``as_numpy``, ``as_numpy_per_summary``, or
-            ``as_pandas``, cubie builds copies in RAM on demand. Cubie
+            ``DeviceSolveResult`` when ``on_device`` is ``True``.
+            Accessing ``as_numpy``, ``as_numpy_per_summary``, or
+            ``as_pandas`` builds copies in RAM on demand. Cubie
             overwrites a result's arrays on the next ``solve()`` call
             on the same solver, so copy any array you want to keep
             across solves (for example with ``result.state.copy()`` or
@@ -652,26 +652,25 @@ class Solver(DerivedValues):
 
         Notes
         -----
-        Cubie handles inputs according to their type:
+        Input handling depends on input type:
 
-        - For dictionary inputs, cubie builds a grid via
+        - For dictionary inputs, build a grid via
           :class:`~cubie.batchsolving.BatchInputHandler.BatchInputHandler`.
-        - For pre-built NumPy arrays with matching shapes, cubie skips
-          grid construction.
-        - For device arrays, cubie uses them in place without grid
+        - For pre-built NumPy arrays with matching shapes, skip grid
+          construction.
+        - For device arrays, use them in place without grid
           construction or host-to-device transfer.
         - With :attr:`device_initial_values` and
-          :attr:`device_parameters`, cubie re-runs the previous solve's
-          inputs without uploading new data.
+          :attr:`device_parameters`, re-run the previous solve's inputs
+          without uploading new data.
 
-        When GPU memory is insufficient for the full batch, cubie
-        splits arrays along the run axis automatically.
+        When GPU memory is insufficient for the full batch, arrays are
+        split along the run axis automatically.
 
-        When ``on_device=True``, cubie returns without synchronizing.
-        You can read the buffer contents once you synchronize the
-        returned stream, and cubie overwrites them on the next
-        ``solve()`` call on this solver. If the batch requires chunking,
-        cubie raises ``ValueError``.
+        When ``on_device=True``, return without synchronizing.
+        Synchronize the returned stream before reading the buffer
+        contents; the next ``solve()`` call on this solver overwrites
+        them. Raises ``ValueError`` if the batch requires chunking.
         """
         if drivers is not None:
             kwargs["drivers"] = drivers
@@ -735,10 +734,7 @@ class Solver(DerivedValues):
         return result
 
     def _check_duration(self, duration: float) -> None:
-        """Raise ``ValueError`` if cubie would save nothing.
-
-        Cubie raises ``ValueError`` if it would save nothing within
-        ``duration``.
+        """Raise ``ValueError`` if nothing is saved in ``duration``.
 
         Parameters
         ----------
@@ -768,15 +764,15 @@ class Solver(DerivedValues):
         Parameters
         ----------
         parameters
-            Parameter values as in :meth:`solve`. Cubie compiles the
-            kernel that a solve with the same parameters would use.
+            Parameter values as in :meth:`solve`. Compiles the kernel
+            that a solve with the same parameters would use.
         fix_constant_parameters
-            When ``True`` (default), cubie compiles constant parameters
-            directly into the GPU code. When ``False``, cubie keeps
-            them in the GPU parameter array instead.
+            When ``True`` (default), compile constant parameters
+            directly into the GPU code. When ``False``, keep them in
+            the GPU parameter array instead.
         optimize_candidates
-            When ``True``, cubie also compiles the candidate kernels
-            for :meth:`optimize`.
+            When ``True``, also compile the candidate kernels for
+            :meth:`optimize`.
         max_parallel
             Maximum compilations to run in parallel.
         **kwargs
@@ -1084,8 +1080,8 @@ class Solver(DerivedValues):
     ) -> Set[str]:
         """Record given settings, resolve them, and update the kernel.
 
-        When you pass ``None`` for a setting, cubie clears your
-        override and restores its default.
+        Passing ``None`` for a setting clears the override and restores
+        its default.
 
         Parameters
         ----------
@@ -1195,8 +1191,8 @@ class Solver(DerivedValues):
         Parameters
         ----------
         state_labels
-            Labels of states to query. When ``None``, cubie returns
-            indices for all states.
+            Labels of states to query. ``None`` returns indices for all
+            states.
 
         Returns
         -------
@@ -1213,8 +1209,8 @@ class Solver(DerivedValues):
         Parameters
         ----------
         observable_labels
-            Labels of observables to query. When ``None``, cubie
-            returns indices for all observables.
+            Labels of observables to query. ``None`` returns indices
+            for all observables.
 
         Returns
         -------
@@ -1501,8 +1497,7 @@ class Solver(DerivedValues):
     def dt(self) -> Optional[float]:
         """Return the initial step size.
 
-        Return ``None`` when cubie estimates the initial step size per
-        run.
+        ``None`` when the initial step size is estimated per run.
         """
         return self.kernel.dt
 
@@ -1525,7 +1520,7 @@ class Solver(DerivedValues):
     def summarise_every(self) -> Optional[float]:
         """Return the summary interval.
 
-        Return ``None`` when cubie summarises once across the full run.
+        ``None`` when summaries are computed once across the full run.
         """
         return self.effective.summarise_every
 
@@ -1600,8 +1595,7 @@ class Solver(DerivedValues):
 
         Notes
         -----
-        Cubie updates the global time logger verbosity across the
-        package.
+        Updates the global time logger verbosity across cubie.
         """
         self.update(time_logging_level=verbosity)
 

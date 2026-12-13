@@ -57,9 +57,8 @@ from cubie.batchsolving.writeback_watcher import WritebackWatcher
 class OutputArrayContainer(ArrayContainer):
     """Group host or device output array slots for a solver.
 
-    Cubie creates one host container and one device container inside
-    each :class:`OutputArrays` manager. You do not instantiate this
-    container directly.
+    Each :class:`OutputArrays` manager creates one host container and
+    one device container. Not instantiated directly by users.
 
     Parameters
     ----------
@@ -159,19 +158,17 @@ class OutputArrayContainer(ArrayContainer):
 class OutputArrays(BaseArrayManager):
     """Hold host and device output arrays for a batch solver.
 
-    You do not construct ``OutputArrays`` directly; cubie creates one
-    for each solver via :meth:`from_solver` to hold state trajectories,
-    observables, summary statistics, per-run status codes, and
-    iteration counters.
+    Not constructed directly; solvers create one via :meth:`from_solver`
+    to hold state trajectories, observables, summary statistics,
+    per-run status codes, and iteration counters.
 
-    After a host solve completes, cubie hands the host output arrays to
-    the returned :class:`~cubie.batchsolving.solveresult.SolveResult`.
-    Those arrays remain intact for as long as you keep that result, so
-    cubie will not overwrite data you are still using on a later solve.
+    After a host solve completes, loan the host output arrays to the
+    returned :class:`~cubie.batchsolving.solveresult.SolveResult` so
+    those arrays remain intact for as long as the result is kept and
+    are not overwritten by a later solve.
 
-    When you run a solve with ``on_device=True``
-    (``transfer_outputs=False``), cubie keeps the outputs on the GPU
-    and skips allocating host output buffers.
+    When ``on_device=True`` (``transfer_outputs=False``), keep outputs
+    on the GPU and skip allocating host output buffers.
 
     Parameters
     ----------
@@ -246,9 +243,9 @@ class OutputArrays(BaseArrayManager):
             Solver kernel providing compile flags, sizes, precision,
             and run count.
         transfer_outputs
-            When ``True``, cubie prepares host buffers and copies
-            active outputs back after the solve. When ``False``, cubie
-            leaves outputs on the GPU without allocating host buffers.
+            When ``True``, prepare host buffers and copy active outputs
+            back after the solve. When ``False``, leave outputs on the
+            GPU without allocating host buffers.
         """
         cf = solver_instance.compile_flags
         active = {"status_codes"}  # always written by the kernel
@@ -333,8 +330,8 @@ class OutputArrays(BaseArrayManager):
     ) -> "OutputArrays":
         """Create an ``OutputArrays`` manager configured from a solver.
 
-        Cubie reads the expected output array shapes from
-        ``solver_instance`` without allocating GPU buffers.
+        Read the expected output array shapes from ``solver_instance``
+        without allocating GPU buffers.
 
         Parameters
         ----------
@@ -369,8 +366,8 @@ class OutputArrays(BaseArrayManager):
         Returns
         -------
         bool or None
-            ``True`` when sizes changed and cubie queued every device
-            output for reallocation, or ``None`` when sizes were
+            ``True`` when sizes changed and every device output was
+            queued for reallocation, or ``None`` when sizes were
             unchanged.
         """
         # Only a transferring run takes a dead result's buffers back.
@@ -436,11 +433,10 @@ class OutputArrays(BaseArrayManager):
     def _ensure_host_arrays(self) -> None:
         """Ensure every output slot has a host buffer for transfers.
 
-        Cubie keeps an existing buffer when its shape, dtype, and
-        backing fit the run partition (pinned only when unchunked,
-        pageable only when the policy does not pin it, memmap always).
-        Cubie zeroes a new pinned buffer only for outputs that the
-        kernel does not write.
+        Keep an existing buffer when its shape, dtype, and backing fit
+        the run partition (pinned only when unchunked, pageable only
+        when the policy does not pin it, memmap always). Zero a new
+        pinned buffer only for outputs that the kernel does not write.
         """
         allow_pinned = not self.is_chunked
         manager = self._memory_manager
@@ -486,10 +482,10 @@ class OutputArrays(BaseArrayManager):
 
         Notes
         -----
-        On chunk 0, cubie ensures host output buffers exist before
-        copying. Cubie transfers only the outputs active for the
-        current solve; when cubie splits a batch into chunks, cubie
-        writes the slice for ``chunk_index`` along the run axis.
+        Ensure host output buffers exist on chunk 0 before copying.
+        Transfer only the outputs active for the current solve; when
+        the batch is split into chunks, write the slice for
+        ``chunk_index`` along the run axis.
         """
         from_ = []
         to_ = []
@@ -531,13 +527,13 @@ class OutputArrays(BaseArrayManager):
     ) -> None:
         """Stage one device output through pooled pinned buffers.
 
-        Because the host target may be a strided view (a chunk slice or
-        a memmap), cubie writes completed blocks through strided
-        assignment rather than flattening. Cubie iterates over block
-        pairs from ``staging_blocks`` and submits each block with its
-        CUDA event to the writeback watcher, which trims any extra
-        run-axis padding, copies the data to the host target, and
-        releases the buffer once the transfer completes.
+        Write completed blocks through strided assignment rather than
+        flattening, because the host target may be a strided view (a
+        chunk slice or a memmap). Iterate over block pairs from
+        ``staging_blocks`` and submit each block with its CUDA event to
+        the writeback watcher, which trims any extra run-axis padding,
+        copies the data to the host target, and releases the buffer
+        once the transfer completes.
         """
         dtype = host_array.dtype
         for device_block, host_block in staging_blocks(
@@ -580,9 +576,8 @@ class OutputArrays(BaseArrayManager):
 
         Notes
         -----
-        Cubie waits only for background host copies here. If you also
-        want to wait for direct GPU stream copies, you should
-        synchronise the CUDA stream separately.
+        Wait only for background host copies here. Synchronise the CUDA
+        stream separately to wait for direct GPU stream copies.
         """
         self._watcher.wait_all(timeout=timeout)
 

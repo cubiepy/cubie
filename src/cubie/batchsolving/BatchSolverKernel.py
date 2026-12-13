@@ -334,11 +334,11 @@ class BatchSolverKernel(CUDAFactory):
 
     Notes
     -----
-    Cubie delegates per-run integration logic to
+    This factory delegates per-run integration logic to
     :class:`SingleIntegratorRun` and expects upstream APIs to perform
-    batch construction. Cubie executes the compiled loop function
-    against kernel-managed memory slices and distributes work across GPU
-    threads for each input batch.
+    batch construction. The compiled kernel executes the loop function
+    against kernel-managed memory slices and distributes work across
+    GPU threads for each input batch.
     """
 
     settings_keys = frozenset(ALL_KERNEL_PARAMETERS)
@@ -552,11 +552,11 @@ class BatchSolverKernel(CUDAFactory):
 
         Notes
         -----
-        Cubie prepares array views, queues allocations, and executes the
+        Prepares array views, queues allocations, and executes the
         device loop on each chunked workload. When a kernel needs more
-        shared memory, cubie may reduce the block size automatically,
-        warning when the limit drops below a warp. Every launch and
-        transfer runs on this kernel's memory-manager stream
+        shared memory, the block size may be reduced automatically,
+        with a warning when the limit drops below a warp. Every launch
+        and transfer runs on this kernel's memory-manager stream
         (:attr:`stream`); there is no per-run stream selection.
 
         Raises

@@ -224,14 +224,13 @@ class SolveSpec:
 class SolveResult:
     """Hold the output arrays of one solve and derive views on demand.
 
-    In a :class:`SolveResult`, cubie stores ``state`` (with its time
-    column when time is saved), ``observables``, the summary arrays,
-    ``status_codes``, and ``iteration_counters``. Cubie builds combined
-    representations (:attr:`time_domain_array`,
-    :attr:`summaries_array`) and RAM copies (:attr:`as_numpy`,
-    :attr:`as_pandas`, :attr:`as_numpy_per_summary`) lazily on first
-    access. When outputs are too large for RAM, cubie stores them in
-    disk files and deletes those files when you call :meth:`close` or
+    Store ``state`` (with its time column when time is saved),
+    ``observables``, the summary arrays, ``status_codes``, and
+    ``iteration_counters``. Build combined representations
+    (:attr:`time_domain_array`, :attr:`summaries_array`) and RAM copies
+    (:attr:`as_numpy`, :attr:`as_pandas`, :attr:`as_numpy_per_summary`)
+    lazily on first access. When outputs are too large for RAM, store
+    them in disk files that are deleted when you call :meth:`close` or
     exit a ``with`` block.
 
     Parameters
@@ -372,10 +371,10 @@ class SolveResult:
         solver
             Object providing access to output arrays and metadata.
         nan_error_trajectories
-            When ``True`` (default), cubie overwrites trajectories with
-            nonzero status codes with NaN in place and warns with the
-            failure summary. When ``False``, cubie returns all
-            trajectories unchanged.
+            When ``True`` (default), overwrite trajectories with
+            nonzero status codes with NaN in place and warn with the
+            failure summary. When ``False``, return all trajectories
+            unchanged.
 
         Returns
         -------
