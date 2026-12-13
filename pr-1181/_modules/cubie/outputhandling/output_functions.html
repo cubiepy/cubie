@@ -131,6 +131,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -298,12 +299,12 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`OutputFunctionCache`</span>
-<span class="sd">    Cache container where cubie stores compiled output device functions</span>
-<span class="sd">    and derived buffer dimensions.</span>
+<span class="sd">    Cache container for compiled output device functions and derived</span>
+<span class="sd">    buffer dimensions.</span>
 
 <span class="sd">:class:`OutputFunctions`</span>
-<span class="sd">    Factory in which cubie compiles and caches save-state,</span>
-<span class="sd">    update-summary, and save-summary CUDA device functions.</span>
+<span class="sd">    Factory that compiles and caches save-state, update-summary, and</span>
+<span class="sd">    save-summary CUDA device functions.</span>
 
 <span class="sd">    &gt;&gt;&gt; from numpy import float32</span>
 <span class="sd">    &gt;&gt;&gt; of = OutputFunctions(</span>
@@ -318,7 +319,7 @@
 <span class="sd">Module-Level Constants</span>
 <span class="sd">----------------------</span>
 <span class="sd">:data:`ALL_OUTPUT_FUNCTION_PARAMETERS`</span>
-<span class="sd">    Keyword arguments that you can pass to :class:`OutputFunctions`.</span>
+<span class="sd">    Keyword arguments accepted by :class:`OutputFunctions`.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
@@ -364,12 +365,12 @@
     <span class="s2">"sample_summaries_every"</span><span class="p">,</span>
     <span class="s2">"precision"</span><span class="p">,</span>
 <span class="p">}</span> <span class="o">|</span> <span class="n">ALL_UNROLL_PARAMETERS</span> <span class="o">|</span> <span class="n">ALL_JIT_PARAMETERS</span>
-<span class="sd">"""Keyword arguments that you can pass to :class:`OutputFunctions`.</span>
+<span class="sd">"""Keyword arguments accepted by :class:`OutputFunctions`.</span>
 
-<span class="sd">You can pass these keyword arguments to :class:`OutputFunctions` or to</span>
-<span class="sd">:meth:`OutputFunctions.update`. Cubie also includes the unroll and JIT</span>
-<span class="sd">parameter names from :mod:`cubie.CUDAFactory` in this set, and uses it</span>
-<span class="sd">to filter forwarded ``**kwargs`` from parent components.</span>
+<span class="sd">Pass these keyword arguments to :class:`OutputFunctions` or</span>
+<span class="sd">:meth:`OutputFunctions.update`. Includes the unroll and JIT parameter</span>
+<span class="sd">names from :mod:`cubie.CUDAFactory` and filters forwarded ``**kwargs``</span>
+<span class="sd">from parent components.</span>
 
 <span class="sd">.. list-table:: Parameter Summary</span>
 <span class="sd">   :header-rows: 1</span>
@@ -460,35 +461,35 @@
 <span class="sd">    precision</span>
 <span class="sd">        Floating-point precision for output calculations.</span>
 <span class="sd">    output_types</span>
-<span class="sd">        Output type names to enable. When ``None``, cubie defaults to</span>
-<span class="sd">        ``["state"]``.</span>
+<span class="sd">        Output type names to enable. Defaults to ``["state"]`` when</span>
+<span class="sd">        ``None``.</span>
 <span class="sd">    saved_state_indices</span>
-<span class="sd">        Indices of state variables to save in time-domain output. When</span>
-<span class="sd">        ``None``, cubie uses an empty ``int32`` array.</span>
+<span class="sd">        Indices of state variables to save in time-domain output.</span>
+<span class="sd">        Defaults to an empty ``int32`` array when ``None``.</span>
 <span class="sd">    saved_observable_indices</span>
 <span class="sd">        Indices of observable variables to save in time-domain output.</span>
-<span class="sd">        When ``None``, cubie uses an empty ``int32`` array.</span>
+<span class="sd">        Defaults to an empty ``int32`` array when ``None``.</span>
 <span class="sd">    summarised_state_indices</span>
 <span class="sd">        Indices of state variables to include in summary calculations.</span>
-<span class="sd">        When ``None``, cubie uses an empty ``int32`` array.</span>
+<span class="sd">        Defaults to an empty ``int32`` array when ``None``.</span>
 <span class="sd">    summarised_observable_indices</span>
 <span class="sd">        Indices of observable variables to include in summary</span>
-<span class="sd">        calculations. When ``None``, cubie uses an empty ``int32``</span>
-<span class="sd">        array.</span>
+<span class="sd">        calculations. Defaults to an empty ``int32`` array when</span>
+<span class="sd">        ``None``.</span>
 <span class="sd">    sample_summaries_every</span>
 <span class="sd">        Time interval between summary metric samples in simulation time</span>
-<span class="sd">        units, which cubie uses to scale finite-difference derivative</span>
-<span class="sd">        metrics. The default is ``None``.</span>
+<span class="sd">        units, used to scale finite-difference derivative metrics. The</span>
+<span class="sd">        default is ``None``.</span>
 <span class="sd">    **compile_flags</span>
 <span class="sd">        Unroll and JIT flag overrides forwarded to</span>
 <span class="sd">        :class:`~cubie.outputhandling.output_config.OutputConfig`.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    When you instantiate this class, cubie builds a frozen</span>
+<span class="sd">    Stores a frozen</span>
 <span class="sd">    :class:`~cubie.outputhandling.output_config.OutputConfig` as its</span>
-<span class="sd">    compile settings. Cubie compiles each device callback once per</span>
-<span class="sd">    configuration and caches it through</span>
+<span class="sd">    compile settings. Each device callback is compiled once per</span>
+<span class="sd">    configuration and cached through</span>
 <span class="sd">    :class:`~cubie.CUDAFactory.CUDAFactory`.</span>
 <span class="sd">    """</span>
 
@@ -548,24 +549,22 @@
 <span class="sd">        ----------</span>
 <span class="sd">        updates</span>
 <span class="sd">            Mapping of setting names to new values. When ``n_states``</span>
-<span class="sd">            or ``n_observables`` changes, cubie inserts trimmed index</span>
-<span class="sd">            arrays into this mapping for any stored selection that</span>
+<span class="sd">            or ``n_observables`` changes, trimmed index arrays are</span>
+<span class="sd">            inserted into this mapping for any stored selection that</span>
 <span class="sd">            exceeds the new bounds.</span>
 <span class="sd">        silent</span>
-<span class="sd">            Whether cubie ignores unrecognised setting names in</span>
+<span class="sd">            Whether unrecognised setting names are ignored in</span>
 <span class="sd">            :meth:`update`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        set[str]</span>
-<span class="sd">            Setting names that cubie recognises for the output</span>
-<span class="sd">            configuration.</span>
+<span class="sd">            Recognised setting names for the output configuration.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        When you pass explicit index arrays in the same update, cubie</span>
-<span class="sd">        keeps your explicit indices instead of trimming the previous</span>
-<span class="sd">        ones.</span>
+<span class="sd">        Explicit index arrays supplied in the same update take</span>
+<span class="sd">        precedence over trimmed previous indices.</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="n">new_n_states</span> <span class="o">=</span> <span class="n">updates</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_states"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">n_states</span><span class="p">)</span>
@@ -593,16 +592,14 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        OutputFunctionCache</span>
-<span class="sd">            Cache container where cubie stores the compiled device</span>
-<span class="sd">            callbacks and buffer dimensions for the current</span>
-<span class="sd">            configuration.</span>
+<span class="sd">            Cache container holding the compiled device callbacks and</span>
+<span class="sd">            buffer dimensions for the current configuration.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie calls this method lazily through</span>
-<span class="sd">        :class:`~cubie.CUDAFactory.CUDAFactory` the first time you</span>
-<span class="sd">        access a compiled device function, and reuses the cache until</span>
-<span class="sd">        the configuration changes.</span>
+<span class="sd">        Called lazily by :class:`~cubie.CUDAFactory.CUDAFactory` on</span>
+<span class="sd">        first access to a compiled device function, with results cached</span>
+<span class="sd">        until the configuration changes.</span>
 <span class="sd">        """</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
 
@@ -669,7 +666,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"update_summaries_fn"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">output_types</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">output_types</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Configured output type names in declaration order."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">output_types</span>
 
@@ -685,17 +682,17 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_time</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether cubie saves timestamps alongside states."""</span>
+<span class="w">        </span><span class="sd">"""Whether timestamp saving is enabled alongside states."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">save_time</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_counters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether cubie saves iteration counters at each save point."""</span>
+<span class="w">        </span><span class="sd">"""Whether iteration counters are saved at each save point."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">save_counters</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_time_domain_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether cubie saves states, observables, or timestamps."""</span>
+<span class="w">        </span><span class="sd">"""Whether state, observable, or timestamp saving is enabled."""</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="n">save_time</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">save_time</span>
         <span class="n">save_state</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">save_state</span>
@@ -704,7 +701,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">has_summary_outputs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether cubie summarises at least one state or observable."""</span>
+<span class="w">        </span><span class="sd">"""Whether any state or observable is summarised."""</span>
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span>
         <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">summarise_state</span> <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">summarise_observables</span>
 
@@ -774,7 +771,7 @@
         <span class="k">return</span> <span class="n">OutputArrayHeights</span><span class="o">.</span><span class="n">from_output_fns</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">summary_legend_per_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">summary_legend_per_variable</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Mapping from summary slot index to metric label."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summary_legend_per_variable</span>
 
@@ -784,7 +781,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">summary_unit_modifications</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">buffer_sizes_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">buffer_sizes_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">OutputCompileFlags</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Dictionary of output buffer sizes and compile flags."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">buffer_sizes_dict</span></div>
 

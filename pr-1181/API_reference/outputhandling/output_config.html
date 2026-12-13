@@ -134,6 +134,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -310,30 +311,29 @@
 <li><p><strong>precision</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>[</em><em>numpy.float16</em><em>] </em><em>| </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>[</em><em>numpy.float32</em><em>] </em><em>| </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>[</em><em>numpy.float64</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><em>numpy.dtype</em></a><em>[</em><em>numpy.float16</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><em>numpy.dtype</em></a><em>[</em><em>numpy.float32</em><em>] </em><em>| </em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><em>numpy.dtype</em></a><em>[</em><em>numpy.float64</em><em>]</em>) – Floating-point precision for output calculations.</p></li>
 <li><p><strong>n_states</strong> – Total number of state variables in the system.</p></li>
 <li><p><strong>n_observables</strong> – Total number of observable variables in the system.</p></li>
-<li><p><strong>saved_state_indices</strong> – Indices of state variables to save in time-domain output. When
-omitted or <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie stores an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array.</p></li>
+<li><p><strong>saved_state_indices</strong> – Indices of state variables to save in time-domain output.
+Defaults to an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array when omitted or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p><strong>saved_observable_indices</strong> – Indices of observable variables to save in time-domain output.
-When omitted or <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie stores an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code>
-array.</p></li>
-<li><p><strong>summarised_state_indices</strong> – Indices of state variables to summarise. When omitted or
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie stores an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array.</p></li>
-<li><p><strong>summarised_observable_indices</strong> – Indices of observable variables to summarise. When omitted or
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie stores an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array.</p></li>
+Defaults to an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array when omitted or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>summarised_state_indices</strong> – Indices of state variables to summarise. Defaults to an empty
+<code class="docutils literal notranslate"><span class="pre">int32</span></code> array when omitted or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>summarised_observable_indices</strong> – Indices of observable variables to summarise. Defaults to an
+empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array when omitted or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p><strong>output_types</strong> – Requested output type names, including <code class="docutils literal notranslate"><span class="pre">&quot;state&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;observables&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;iteration_counters&quot;</span></code>, and
-summary metric identifiers. When omitted or <code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie
-stores an empty tuple.</p></li>
+summary metric identifiers. Defaults to an empty tuple when
+omitted or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p><strong>sample_summaries_every</strong> – Time interval between summary metric samples in simulation time
-units, which cubie uses to scale finite-difference derivative
-metrics. The default is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+units, used to scale finite-difference derivative metrics. The
+default is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>In <code class="docutils literal notranslate"><span class="pre">__attrs_post_init__</span></code>, cubie derives the output flags and
-summary metric tuple from <code class="docutils literal notranslate"><span class="pre">output_types</span></code>, validates every index
-array against <code class="docutils literal notranslate"><span class="pre">n_states</span></code> and <code class="docutils literal notranslate"><span class="pre">n_observables</span></code>, and raises
-<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if no output path is enabled.</p>
+<p>During <code class="docutils literal notranslate"><span class="pre">__attrs_post_init__</span></code>, output flags and the summary metric
+tuple are derived from <code class="docutils literal notranslate"><span class="pre">output_types</span></code>, every index array is
+validated against <code class="docutils literal notranslate"><span class="pre">n_states</span></code> and <code class="docutils literal notranslate"><span class="pre">n_observables</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> is raised if no output path is enabled.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig._check_for_no_outputs">
 <span class="sig-name descname"><span class="pre">_check_for_no_outputs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/outputhandling/output_config.html#OutputConfig._check_for_no_outputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.OutputConfig._check_for_no_outputs" title="Link to this definition"></a></dt>
@@ -353,17 +353,17 @@ array against <code class="docutils literal notranslate"><span class="pre">n_sta
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.buffer_sizes_dict">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">buffer_sizes_dict</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.buffer_sizes_dict" title="Link to this definition"></a></dt>
-<dd><p>Return output buffer sizes and compile flags as a dict.</p>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">buffer_sizes_dict</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">OutputCompileFlags</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.buffer_sizes_dict" title="Link to this definition"></a></dt>
+<dd><p>Dictionary of output buffer sizes and compile flags.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.compile_flags">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">compile_flags</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">OutputCompileFlags</span></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.compile_flags" title="Link to this definition"></a></dt>
-<dd><p>Return compile-time output flags for this configuration.</p>
+<dd><p>Compile-time output flags for this configuration.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Boolean flags for the output paths that cubie compiles.</p>
+<dd class="field-odd"><p>Boolean flags for the enabled output paths.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>OutputCompileFlags</p>
@@ -382,21 +382,21 @@ array against <code class="docutils literal notranslate"><span class="pre">n_sta
 <code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;iteration_counters&quot;</span></code>, and summary metric
 identifiers such as <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;rms&quot;</span></code>.</p></li>
 <li><p><strong>precision</strong> – Floating-point precision for output calculations.</p></li>
-<li><p><strong>saved_state_indices</strong> – Indices of states to save in time-domain output. When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie uses an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array.</p></li>
-<li><p><strong>saved_observable_indices</strong> – Indices of observables to save in time-domain output. When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie uses an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array.</p></li>
-<li><p><strong>summarised_state_indices</strong> – Indices of states for summary calculations. When <code class="docutils literal notranslate"><span class="pre">None</span></code>,
-cubie uses an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array.</p></li>
-<li><p><strong>summarised_observable_indices</strong> – Indices of observables for summary calculations. When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie uses an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array.</p></li>
+<li><p><strong>saved_state_indices</strong> – Indices of states to save in time-domain output. Defaults
+to an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>saved_observable_indices</strong> – Indices of observables to save in time-domain output.
+Defaults to an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>summarised_state_indices</strong> – Indices of states for summary calculations. Defaults to an
+empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>summarised_observable_indices</strong> – Indices of observables for summary calculations. Defaults
+to an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code> array when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p><strong>n_states</strong> – Total number of state variables in the system. The default
 is <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
 <li><p><strong>n_observables</strong> – Total number of observable variables in the system. The
 default is <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
 <li><p><strong>sample_summaries_every</strong> – Time interval between summary metric samples in simulation
-time units, which cubie uses to scale finite-difference
-derivative metrics. The default is <code class="docutils literal notranslate"><span class="pre">0.01</span></code>.</p></li>
+time units, used to scale finite-difference derivative
+metrics. The default is <code class="docutils literal notranslate"><span class="pre">0.01</span></code>.</p></li>
 <li><p><strong>**compile_flags</strong> – Unroll and JIT flag overrides forwarded to
 <a class="reference internal" href="#cubie.outputhandling.OutputConfig" title="cubie.outputhandling.OutputConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputConfig</span></code></a>.</p></li>
 </ul>
@@ -409,9 +409,8 @@ derivative metrics. The default is <code class="docutils literal notranslate"><s
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Cubie converts any <code class="docutils literal notranslate"><span class="pre">None</span></code> index sequence into an empty
-<code class="docutils literal notranslate"><span class="pre">int32</span></code> array before constructing the frozen
-<a class="reference internal" href="#cubie.outputhandling.OutputConfig" title="cubie.outputhandling.OutputConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputConfig</span></code></a>.</p>
+<p>Converts any <code class="docutils literal notranslate"><span class="pre">None</span></code> index sequence into an empty <code class="docutils literal notranslate"><span class="pre">int32</span></code>
+array before constructing the frozen <a class="reference internal" href="#cubie.outputhandling.OutputConfig" title="cubie.outputhandling.OutputConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputConfig</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -429,7 +428,7 @@ derivative metrics. The default is <code class="docutils literal notranslate"><s
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.n_saved_observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">n_saved_observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.n_saved_observables" title="Link to this definition"></a></dt>
-<dd><p>Return the number of observable variables cubie saves.</p>
+<dd><p>Number of observables saved in time-domain output.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Length of <code class="docutils literal notranslate"><span class="pre">saved_observable_indices</span></code> when observable
@@ -444,7 +443,7 @@ saving is enabled, or <code class="docutils literal notranslate"><span class="pr
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.n_saved_states">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">n_saved_states</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.n_saved_states" title="Link to this definition"></a></dt>
-<dd><p>Return the number of state variables cubie saves.</p>
+<dd><p>Number of state variables saved in time-domain output.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Length of <code class="docutils literal notranslate"><span class="pre">saved_state_indices</span></code> when state saving is
@@ -465,7 +464,7 @@ enabled, or <code class="docutils literal notranslate"><span class="pre">0</span
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.n_summarised_observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">n_summarised_observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.n_summarised_observables" title="Link to this definition"></a></dt>
-<dd><p>Return the number of observable variables cubie summarises.</p>
+<dd><p>Number of observables included in summary calculations.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Length of <code class="docutils literal notranslate"><span class="pre">summarised_observable_indices</span></code> when summaries
@@ -480,7 +479,7 @@ are enabled, or <code class="docutils literal notranslate"><span class="pre">0</
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.n_summarised_states">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">n_summarised_states</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.n_summarised_states" title="Link to this definition"></a></dt>
-<dd><p>Return the number of state variables cubie summarises.</p>
+<dd><p>Number of state variables included in summary calculations.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Length of <code class="docutils literal notranslate"><span class="pre">summarised_state_indices</span></code> when summaries are
@@ -495,7 +494,7 @@ enabled, or <code class="docutils literal notranslate"><span class="pre">0</span
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.observable_summaries_buffer_height">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">observable_summaries_buffer_height</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.observable_summaries_buffer_height" title="Link to this definition"></a></dt>
-<dd><p>Return the working-buffer height for observable summaries.</p>
+<dd><p>Total working-buffer height for observable summaries.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Total working buffer slots across all summarised
@@ -510,7 +509,7 @@ observables.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.observable_summaries_output_height">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">observable_summaries_output_height</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.observable_summaries_output_height" title="Link to this definition"></a></dt>
-<dd><p>Return the total output height for observable summaries.</p>
+<dd><p>Total output height for observable summaries.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Total output rows across all summarised observables.</p>
@@ -536,19 +535,19 @@ observables.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.save_counters">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_counters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.save_counters" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie saves iteration counters at each save point.</p>
+<dd><p>Whether iteration counters are saved at each save point.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.save_observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.save_observables" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie saves observables with non-empty indices.</p>
+<dd><p>Whether observables are saved with non-empty indices.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.save_state">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.save_state" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie saves states with non-empty indices.</p>
+<dd><p>Whether states are saved with non-empty indices.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -560,7 +559,7 @@ observables.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.save_time">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save_time</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.save_time" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie saves timestamps alongside states.</p>
+<dd><p>Whether timestamp saving is enabled alongside states.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -578,7 +577,7 @@ observables.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.state_summaries_buffer_height">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">state_summaries_buffer_height</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.state_summaries_buffer_height" title="Link to this definition"></a></dt>
-<dd><p>Return the total working-buffer height for state summaries.</p>
+<dd><p>Total working-buffer height for state summaries.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Total working buffer slots across all summarised states.</p>
@@ -592,7 +591,7 @@ observables.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.state_summaries_output_height">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">state_summaries_output_height</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.state_summaries_output_height" title="Link to this definition"></a></dt>
-<dd><p>Return the total output height for state summaries.</p>
+<dd><p>Total output height for state summaries.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Total output rows across all summarised states.</p>
@@ -606,11 +605,11 @@ observables.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.summaries_buffer_height_per_var">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summaries_buffer_height_per_var</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.summaries_buffer_height_per_var" title="Link to this definition"></a></dt>
-<dd><p>Return the summary working-buffer height per variable.</p>
+<dd><p>Summary working-buffer height per summarised variable.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Number of working buffer slots cubie reserves per
-summarised variable.</p>
+<dd class="field-odd"><p>Number of working buffer slots reserved per summarised
+variable.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -621,10 +620,10 @@ summarised variable.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.summaries_output_height_per_var">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summaries_output_height_per_var</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.summaries_output_height_per_var" title="Link to this definition"></a></dt>
-<dd><p>Return the summary output height per variable.</p>
+<dd><p>Summary output height per summarised variable.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Number of summary output rows cubie reserves per summarised
+<dd class="field-odd"><p>Number of summary output rows reserved per summarised
 variable.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -636,13 +635,13 @@ variable.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.summarise_observables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_observables</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.summarise_observables" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie summarises at least one observable variable.</p>
+<dd><p>Whether at least one observable variable is summarised.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.summarise_state">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarise_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.summarise_state" title="Link to this definition"></a></dt>
-<dd><p>Whether cubie summarises at least one state variable.</p>
+<dd><p>Whether at least one state variable is summarised.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -660,7 +659,7 @@ variable.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.summary_legend_per_variable">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary_legend_per_variable</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.summary_legend_per_variable" title="Link to this definition"></a></dt>
-<dd><p>Return a mapping from summary slot index to metric label.</p>
+<dd><p>Mapping from summary slot index to metric label.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Per-variable summary slot indices mapped to their metric
@@ -681,7 +680,7 @@ names, or an empty dictionary when summaries are disabled.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.summary_unit_modifications">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary_unit_modifications</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.summary_unit_modifications" title="Link to this definition"></a></dt>
-<dd><p>Return a mapping from summary slot index to unit template.</p>
+<dd><p>Mapping from summary slot index to unit template.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Per-variable summary slot indices mapped to their unit
@@ -697,7 +696,7 @@ are disabled.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.OutputConfig.total_summary_buffer_size">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">total_summary_buffer_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.outputhandling.OutputConfig.total_summary_buffer_size" title="Link to this definition"></a></dt>
-<dd><p>Return the combined state and observable summary buffer size.</p>
+<dd><p>Combined state and observable summary working-buffer size.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Total working buffer slots for all state and observable
@@ -722,8 +721,8 @@ summaries.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Mapping of index field names to trimmed <code class="docutils literal notranslate"><span class="pre">int32</span></code> arrays.
-Cubie omits any field whose indices already fit within the
-new bounds.</p>
+Fields whose indices already fit within the new bounds are
+omitted.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>

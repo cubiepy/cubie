@@ -134,6 +134,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -317,9 +318,9 @@
 <code class="docutils literal notranslate"><span class="pre">(summary_windows,</span> <span class="pre">n_summaries,</span> <span class="pre">n_runs)</span></code>.</p></li>
 <li><p><strong>status_codes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em><em>, </em><em>default</em><em> (</em><em>1</em><em>,</em><em>)</em>) – Shape of the per-run status code array as <code class="docutils literal notranslate"><span class="pre">(n_runs,)</span></code>.</p></li>
 <li><p><strong>iteration_counters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em><em>, </em><em>default</em><em> (</em><em>1</em><em>, </em><em>4</em><em>, </em><em>1</em><em>)</em>) – Shape of the iteration counter array as
-<code class="docutils literal notranslate"><span class="pre">(time_samples,</span> <span class="pre">4,</span> <span class="pre">n_runs)</span></code>. Cubie records Newton iterations,
-Krylov iterations, accepted steps, and rejected steps in the
-four channels.</p></li>
+<code class="docutils literal notranslate"><span class="pre">(time_samples,</span> <span class="pre">4,</span> <span class="pre">n_runs)</span></code>, with four channels for Newton
+iterations, Krylov iterations, accepted steps, and rejected
+steps.</p></li>
 </ul>
 </dd>
 </dl>
@@ -329,7 +330,7 @@ four channels.</p></li>
 <dd><p>Compute batched 3D output shapes from a solver kernel.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>solver_instance</strong> – Batch solver kernel from which cubie reads <code class="docutils literal notranslate"><span class="pre">num_runs</span></code>,
+<dd class="field-odd"><p><strong>solver_instance</strong> – Batch solver kernel providing <code class="docutils literal notranslate"><span class="pre">num_runs</span></code>,
 <code class="docutils literal notranslate"><span class="pre">save_counters</span></code>, and single-run output shapes.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -340,7 +341,7 @@ four channels.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Cubie pairs the batch run count with the single-run shapes from
+<p>Combines <code class="docutils literal notranslate"><span class="pre">num_runs</span></code> with the single-run shapes from
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">SingleRunOutputSizes.from_solver()</span></code>, and sets
 <code class="docutils literal notranslate"><span class="pre">iteration_counters</span></code> to <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">0)</span></code> when iteration counters
 are disabled.</p>

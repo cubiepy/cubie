@@ -134,6 +134,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -322,7 +323,7 @@ compiled driver interpolator layout.</p></li>
 <dd><p>Compute batch input shapes from a solver kernel.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>solver_instance</strong> – Batch solver kernel from which cubie reads <code class="docutils literal notranslate"><span class="pre">num_runs</span></code>,
+<dd class="field-odd"><p><strong>solver_instance</strong> – Batch solver kernel providing <code class="docutils literal notranslate"><span class="pre">num_runs</span></code>,
 <code class="docutils literal notranslate"><span class="pre">system_sizes</span></code>, and <code class="docutils literal notranslate"><span class="pre">coefficients_shape</span></code>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

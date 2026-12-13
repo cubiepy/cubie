@@ -131,6 +131,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -298,8 +299,8 @@
 <span class="sd">Published Functions</span>
 <span class="sd">-------------------</span>
 <span class="sd">:func:`update_summary_factory`</span>
-<span class="sd">    Build a CUDA device function that cubie uses to accumulate summary</span>
-<span class="sd">    metrics from each sample into working buffers.</span>
+<span class="sd">    Build a CUDA device function that accumulates summary metrics from</span>
+<span class="sd">    each sample into working buffers.</span>
 
 <span class="sd">:func:`chain_metrics`</span>
 <span class="sd">    Recursively compose metric update functions into a single device</span>
@@ -310,13 +311,14 @@
 <span class="sd">:func:`~cubie.outputhandling.save_summaries.save_summary_factory`</span>
 <span class="sd">    Companion factory for writing accumulated metrics to output arrays.</span>
 <span class="sd">:class:`~cubie.outputhandling.output_functions.OutputFunctions`</span>
-<span class="sd">    Factory in which cubie calls this helper during compilation.</span>
+<span class="sd">    Factory that calls this helper during compilation.</span>
 
 <span class="sd">Notes</span>
 <span class="sd">-----</span>
-<span class="sd">Cubie uses a recursive closure chain (adapted from</span>
-<span class="sd">https://github.com/numba/numba/issues/3405) to compose JIT-compiled</span>
-<span class="sd">device functions without iterating over a Python sequence.</span>
+<span class="sd">Metric update functions are composed as a recursive closure chain</span>
+<span class="sd">(adapted from https://github.com/numba/numba/issues/3405) so</span>
+<span class="sd">JIT-compiled device functions execute in sequence without iterating</span>
+<span class="sd">over a Python collection.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Union</span>
@@ -354,8 +356,8 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Cubie uses this function as the base case for the recursive chain</span>
-<span class="sd">    when no summary metrics are configured.</span>
+<span class="sd">    Serves as the base case for the recursive chain when no summary</span>
+<span class="sd">    metrics are configured.</span>
 <span class="sd">    """</span>
     <span class="k">pass</span>
 <span class="c1"># no cover: end</span>
@@ -371,9 +373,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Compose summary metric update functions into one device callable.</span>
 
-<span class="sd">    Cubie wraps each metric update function around the preceding chain</span>
-<span class="sd">    so that cubie updates every requested metric in order through one</span>
-<span class="sd">    compiled device callable.</span>
+<span class="sd">    Wrap each metric update function around the preceding chain so</span>
+<span class="sd">    every requested metric updates in order through a single compiled</span>
+<span class="sd">    device callable.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -392,14 +394,14 @@
 <span class="sd">        is ``do_nothing``.</span>
 <span class="sd">    lineinfo</span>
 <span class="sd">        Whether to compile with source-line correlation data. When</span>
-<span class="sd">        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment</span>
+<span class="sd">        ``None``, falls back to the ``CUBIE_LINEINFO`` environment</span>
 <span class="sd">        variable.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    Callable</span>
-<span class="sd">        Compiled CUDA device function through which cubie runs every</span>
-<span class="sd">        chained metric update in declaration order.</span>
+<span class="sd">        Compiled CUDA device function that runs every chained metric</span>
+<span class="sd">        update in declaration order.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">metric_functions</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">do_nothing</span>
@@ -470,9 +472,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build a CUDA device function for updating summary metrics.</span>
 
-<span class="sd">    Cubie chains the update callbacks for the requested metrics and</span>
-<span class="sd">    compiles a device function for applying them to every selected</span>
-<span class="sd">    state and observable variable at each summary sample point.</span>
+<span class="sd">    Chain the update callbacks for the requested metrics and compile a</span>
+<span class="sd">    device function that applies them to every selected state and</span>
+<span class="sd">    observable variable at each summary sample point.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -489,7 +491,7 @@
 <span class="sd">        :mod:`cubie.outputhandling.summarymetrics`.</span>
 <span class="sd">    lineinfo</span>
 <span class="sd">        Whether to compile with source-line correlation data. When</span>
-<span class="sd">        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment</span>
+<span class="sd">        ``None``, falls back to the ``CUBIE_LINEINFO`` environment</span>
 <span class="sd">        variable.</span>
 <span class="sd">    unroll</span>
 <span class="sd">        Loop unroll setting for the per-variable loops.</span>
@@ -497,8 +499,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    Callable</span>
-<span class="sd">        Compiled CUDA device function that cubie calls at each summary</span>
-<span class="sd">        sample point to update the working buffers in place.</span>
+<span class="sd">        Compiled CUDA device function that updates the working buffers</span>
+<span class="sd">        in place at each summary sample point.</span>
 <span class="sd">    """</span>
     <span class="n">num_summarised_states</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">summarised_state_indices</span><span class="p">))</span>
     <span class="n">num_summarised_observables</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">summarised_observable_indices</span><span class="p">))</span>
@@ -542,19 +544,19 @@
 <span class="sd">        current_observables</span>
 <span class="sd">            Device array of the latest observable values.</span>
 <span class="sd">        state_summary_buffer</span>
-<span class="sd">            Device array slice where cubie accumulates state summary</span>
-<span class="sd">            working values in place.</span>
+<span class="sd">            Device array slice updated in place with state summary</span>
+<span class="sd">            working values.</span>
 <span class="sd">        observable_summary_buffer</span>
-<span class="sd">            Device array slice where cubie accumulates observable</span>
-<span class="sd">            summary working values in place.</span>
+<span class="sd">            Device array slice updated in place with observable summary</span>
+<span class="sd">            working values.</span>
 <span class="sd">        current_step</span>
 <span class="sd">            Integer summary-sample counter for the current sample.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie runs the chained metric update callback once for each</span>
-<span class="sd">        selected state and observable, slicing into that variable's</span>
-<span class="sd">        contiguous segment of the working buffer.</span>
+<span class="sd">        Runs the chained metric update callback once for each selected</span>
+<span class="sd">        state and observable, slicing into that variable's contiguous</span>
+<span class="sd">        segment of the working buffer.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">summarise_states</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">unroll_if</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">num_summarised_states</span><span class="p">),</span> <span class="n">unroll</span><span class="p">):</span>

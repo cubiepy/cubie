@@ -131,6 +131,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -298,14 +299,14 @@
 <span class="sd">Published Functions</span>
 <span class="sd">-------------------</span>
 <span class="sd">:func:`save_state_factory`</span>
-<span class="sd">    Build a CUDA device function that cubie uses to copy selected</span>
-<span class="sd">    state, observable, time, and counter values into output buffers</span>
-<span class="sd">    during integration.</span>
+<span class="sd">    Build a CUDA device function that copies selected state,</span>
+<span class="sd">    observable, time, and counter values into output buffers during</span>
+<span class="sd">    integration.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.outputhandling.output_functions.OutputFunctions`</span>
-<span class="sd">    Factory in which cubie calls this helper during compilation.</span>
+<span class="sd">    Factory that calls this helper during compilation.</span>
 <span class="sd">:func:`~cubie.outputhandling.update_summaries.update_summary_factory`</span>
 <span class="sd">    Companion factory for accumulating summary metrics.</span>
 <span class="sd">"""</span>
@@ -343,20 +344,20 @@
 <span class="sd">        Indices of observable variables to write into the observable</span>
 <span class="sd">        output slice.</span>
 <span class="sd">    save_state</span>
-<span class="sd">        When ``True``, cubie compiles the copy loop for selected</span>
-<span class="sd">        states.</span>
+<span class="sd">        When ``True``, the generated device function copies the</span>
+<span class="sd">        selected states.</span>
 <span class="sd">    save_observables</span>
-<span class="sd">        When ``True``, cubie compiles the copy loop for selected</span>
-<span class="sd">        observables.</span>
+<span class="sd">        When ``True``, the generated device function copies the</span>
+<span class="sd">        selected observables.</span>
 <span class="sd">    save_time</span>
-<span class="sd">        When ``True``, cubie writes the current step time immediately</span>
-<span class="sd">        after the saved state slots.</span>
+<span class="sd">        When ``True``, the generated device function writes the current</span>
+<span class="sd">        step time immediately after the saved state slots.</span>
 <span class="sd">    save_counters</span>
-<span class="sd">        When ``True``, cubie compiles the copy loop for the four</span>
+<span class="sd">        When ``True``, the generated device function copies the four</span>
 <span class="sd">        iteration counters.</span>
 <span class="sd">    lineinfo</span>
 <span class="sd">        Whether to compile with source-line correlation data. When</span>
-<span class="sd">        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment</span>
+<span class="sd">        ``None``, falls back to the ``CUBIE_LINEINFO`` environment</span>
 <span class="sd">        variable.</span>
 <span class="sd">    unroll</span>
 <span class="sd">        Loop unroll setting for the copy loops.</span>
@@ -364,15 +365,15 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    Callable</span>
-<span class="sd">        Compiled CUDA device function that cubie calls at each save</span>
-<span class="sd">        point to write states, observables, timestamps, and counters.</span>
+<span class="sd">        Compiled CUDA device function that writes states, observables,</span>
+<span class="sd">        timestamps, and counters at each save point.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    You call the compiled device function with</span>
-<span class="sd">    ``(current_state, current_observables, current_counters,</span>
-<span class="sd">    current_step, output_states_slice, output_observables_slice,</span>
-<span class="sd">    output_counters_slice)``. Cubie writes into</span>
+<span class="sd">    Call the compiled device function with ``(current_state,</span>
+<span class="sd">    current_observables, current_counters, current_step,</span>
+<span class="sd">    output_states_slice, output_observables_slice,</span>
+<span class="sd">    output_counters_slice)``. The function writes into</span>
 <span class="sd">    ``output_states_slice``, ``output_observables_slice``, and</span>
 <span class="sd">    ``output_counters_slice`` in place using write-through stores.</span>
 <span class="sd">    """</span>
@@ -409,20 +410,20 @@
 <span class="sd">        current_step</span>
 <span class="sd">            Scalar time value for the current save point.</span>
 <span class="sd">        output_states_slice</span>
-<span class="sd">            Device array slice where cubie writes saved state and</span>
-<span class="sd">            optional timestamp values in place.</span>
+<span class="sd">            Device array slice populated in place with saved state and</span>
+<span class="sd">            optional timestamp values.</span>
 <span class="sd">        output_observables_slice</span>
-<span class="sd">            Device array slice where cubie writes saved observable</span>
-<span class="sd">            values in place.</span>
+<span class="sd">            Device array slice populated in place with saved observable</span>
+<span class="sd">            values.</span>
 <span class="sd">        output_counters_slice</span>
-<span class="sd">            Device array slice where cubie writes iteration counter</span>
-<span class="sd">            values in place.</span>
+<span class="sd">            Device array slice populated in place with iteration</span>
+<span class="sd">            counter values.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        When ``save_time`` is ``True``, cubie writes ``current_step``</span>
-<span class="sd">        at index ``len(saved_state_indices)`` immediately after the</span>
-<span class="sd">        copied state entries.</span>
+<span class="sd">        When ``save_time`` is ``True``, writes ``current_step`` at</span>
+<span class="sd">        index ``len(saved_state_indices)`` immediately after the copied</span>
+<span class="sd">        state entries.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">save_state</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">unroll_if</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">nstates</span><span class="p">),</span> <span class="n">unroll</span><span class="p">):</span>

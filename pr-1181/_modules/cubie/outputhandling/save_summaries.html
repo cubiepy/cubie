@@ -131,6 +131,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -298,8 +299,8 @@
 <span class="sd">Published Functions</span>
 <span class="sd">-------------------</span>
 <span class="sd">:func:`save_summary_factory`</span>
-<span class="sd">    Build a CUDA device function that cubie uses to write accumulated</span>
-<span class="sd">    summary metrics from working buffers into output arrays.</span>
+<span class="sd">    Build a CUDA device function that writes accumulated summary</span>
+<span class="sd">    metrics from working buffers into output arrays.</span>
 
 <span class="sd">:func:`chain_metrics`</span>
 <span class="sd">    Recursively compose metric save functions into a single device</span>
@@ -311,13 +312,14 @@
 <span class="sd">    Companion factory for accumulating summary metrics during</span>
 <span class="sd">    integration.</span>
 <span class="sd">:class:`~cubie.outputhandling.output_functions.OutputFunctions`</span>
-<span class="sd">    Factory in which cubie calls this helper during compilation.</span>
+<span class="sd">    Factory that calls this helper during compilation.</span>
 
 <span class="sd">Notes</span>
 <span class="sd">-----</span>
-<span class="sd">Cubie uses a recursive closure chain (adapted from</span>
-<span class="sd">https://github.com/numba/numba/issues/3405) to compose JIT-compiled</span>
-<span class="sd">device functions without iterating over a Python sequence.</span>
+<span class="sd">Metric save functions are composed as a recursive closure chain</span>
+<span class="sd">(adapted from https://github.com/numba/numba/issues/3405) so</span>
+<span class="sd">JIT-compiled device functions execute in sequence without iterating</span>
+<span class="sd">over a Python collection.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Union</span>
@@ -355,8 +357,8 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Cubie uses this function as the base case for the recursive chain</span>
-<span class="sd">    when no summary metrics are configured.</span>
+<span class="sd">    Serves as the base case for the recursive chain when no summary</span>
+<span class="sd">    metrics are configured.</span>
 <span class="sd">    """</span>
     <span class="k">pass</span>
 <span class="c1"># no cover: end</span>
@@ -374,9 +376,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Compose summary metric save functions into one device callable.</span>
 
-<span class="sd">    Cubie wraps each metric save function around the preceding chain so</span>
-<span class="sd">    that cubie finalises and writes every requested metric in order</span>
-<span class="sd">    through one compiled device callable.</span>
+<span class="sd">    Wrap each metric save function around the preceding chain so every</span>
+<span class="sd">    requested metric finalises and writes in order through a single</span>
+<span class="sd">    compiled device callable.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -400,14 +402,14 @@
 <span class="sd">        is ``do_nothing``.</span>
 <span class="sd">    lineinfo</span>
 <span class="sd">        Whether to compile with source-line correlation data. When</span>
-<span class="sd">        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment</span>
+<span class="sd">        ``None``, falls back to the ``CUBIE_LINEINFO`` environment</span>
 <span class="sd">        variable.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    Callable</span>
-<span class="sd">        Compiled CUDA device function through which cubie runs every</span>
-<span class="sd">        chained metric save callback in declaration order.</span>
+<span class="sd">        Compiled CUDA device function that runs every chained metric</span>
+<span class="sd">        save callback in declaration order.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">metric_functions</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">do_nothing</span>
@@ -444,8 +446,8 @@
 <span class="sd">            Device array slice of accumulated metric state for one</span>
 <span class="sd">            variable.</span>
 <span class="sd">        output</span>
-<span class="sd">            Device array slice where cubie writes saved summary results</span>
-<span class="sd">            in place.</span>
+<span class="sd">            Device array slice populated in place with saved summary</span>
+<span class="sd">            results.</span>
 <span class="sd">        summarise_every</span>
 <span class="sd">            Number of samples collected in the completed window.</span>
 <span class="sd">        """</span>
@@ -495,10 +497,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build a CUDA device function for saving summary metrics.</span>
 
-<span class="sd">    Cubie chains the save callbacks for the requested metrics and</span>
-<span class="sd">    compiles a device function for finalising and writing the results</span>
-<span class="sd">    for every selected state and observable at the end of each summary</span>
-<span class="sd">    window.</span>
+<span class="sd">    Chain the save callbacks for the requested metrics and compile a</span>
+<span class="sd">    device function that finalises and writes the results for every</span>
+<span class="sd">    selected state and observable at the end of each summary window.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -515,7 +516,7 @@
 <span class="sd">        :mod:`cubie.outputhandling.summarymetrics`.</span>
 <span class="sd">    lineinfo</span>
 <span class="sd">        Whether to compile with source-line correlation data. When</span>
-<span class="sd">        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment</span>
+<span class="sd">        ``None``, falls back to the ``CUBIE_LINEINFO`` environment</span>
 <span class="sd">        variable.</span>
 <span class="sd">    unroll</span>
 <span class="sd">        Loop unroll setting for the per-variable loops.</span>
@@ -523,8 +524,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    Callable</span>
-<span class="sd">        Compiled CUDA device function that cubie calls at the end of</span>
-<span class="sd">        each summary window to write results and reset window buffers.</span>
+<span class="sd">        Compiled CUDA device function that writes summary results and</span>
+<span class="sd">        resets window buffers at the end of each summary window.</span>
 <span class="sd">    """</span>
     <span class="n">num_summarised_states</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">summarised_state_indices</span><span class="p">))</span>
     <span class="n">num_summarised_observables</span> <span class="o">=</span> <span class="n">int32</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">summarised_observable_indices</span><span class="p">))</span>
@@ -583,19 +584,19 @@
 <span class="sd">            Device array slice of accumulated observable summary</span>
 <span class="sd">            values.</span>
 <span class="sd">        output_state_summaries_window</span>
-<span class="sd">            Device array slice where cubie writes state summary results</span>
-<span class="sd">            in place.</span>
+<span class="sd">            Device array slice populated in place with state summary</span>
+<span class="sd">            results.</span>
 <span class="sd">        output_observable_summaries_window</span>
-<span class="sd">            Device array slice where cubie writes observable summary</span>
-<span class="sd">            results in place.</span>
+<span class="sd">            Device array slice populated in place with observable</span>
+<span class="sd">            summary results.</span>
 <span class="sd">        summarise_every</span>
 <span class="sd">            Number of samples collected in the completed window.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie runs the chained metric save callback once for each</span>
-<span class="sd">        selected state and observable, writing each variable's results</span>
-<span class="sd">        into its contiguous segment of the output slice.</span>
+<span class="sd">        Runs the chained metric save callback once for each selected</span>
+<span class="sd">        state and observable, writing each variable's results into its</span>
+<span class="sd">        contiguous segment of the output slice.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">summarise_states</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">state_index</span> <span class="ow">in</span> <span class="n">unroll_if</span><span class="p">(</span>

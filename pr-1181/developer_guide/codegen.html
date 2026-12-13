@@ -135,6 +135,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -392,17 +393,45 @@ registered role name (or a <code class="docutils literal notranslate"><span clas
 <code class="docutils literal notranslate"><span class="pre">stacked</span></code>). Cubie validates each request through
 <a class="reference internal" href="../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRequest" title="cubie.odesystems.solver_helpers.SolverHelperRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRequest</span></code></a>, resolves
 the concrete <code class="docutils literal notranslate"><span class="pre">SolverHelperRole</span></code> subclass registered in
-<code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/helper_registry.py</span></code>, generates the
-corresponding factory into the system’s <code class="docutils literal notranslate"><span class="pre">ODEFile</span></code>, and returns a
+<a class="reference internal" href="../API_reference/odesystems/symbolic/helper_registry.html"><span class="doc">Solver-helper roles</span></a>, delegates to
+the matching source emitter in
+<a class="reference internal" href="../API_reference/odesystems/symbolic/codegen.html"><span class="doc">Code generation</span></a>, writes the factory
+into the system’s <code class="docutils literal notranslate"><span class="pre">ODEFile</span></code>, and returns a
 <a class="reference internal" href="../API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.HelperResult" title="cubie.odesystems.solver_helpers.HelperResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">HelperResult</span></code></a> holding the
-compiled device function, any companion <code class="docutils literal notranslate"><span class="pre">prepare_jac</span></code> function, buffer
-sizes and operation counts.</p>
+compiled device function, any companion preparation function
+(<code class="docutils literal notranslate"><span class="pre">prepare_jac</span></code> for cached iterative helpers or <code class="docutils literal notranslate"><span class="pre">lu_prepare_blocks</span></code>
+for prefactored direct LU), buffer sizes and operation counts.</p>
 </section>
-<section id="stage-utilities">
-<h2>Stage Utilities<a class="headerlink" href="#stage-utilities" title="Link to this heading"></a></h2>
-<p>In <code class="docutils literal notranslate"><span class="pre">_stage_utils</span></code>, cubie provides codegen helpers for multi-stage
-coupled methods (such as FIRK), where cubie generates block-structured
-linear algebra and stage-transformation code across all stages together.</p>
+<section id="source-emitters-and-stage-helpers">
+<h2>Source Emitters and Stage Helpers<a class="headerlink" href="#source-emitters-and-stage-helpers" title="Link to this heading"></a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">src/cubie/odesystems/symbolic/codegen/</span></code> (see
+<a class="reference internal" href="../API_reference/odesystems/symbolic/codegen.html"><span class="doc">Code generation</span></a>), cubie emits Python
+source strings for Numba-CUDA factories rather than compiling device
+code directly:</p>
+<ul class="simple">
+<li><p><strong>Right-hand side, observables and time derivatives:</strong> cubie emits
+<code class="docutils literal notranslate"><span class="pre">dxdt</span></code>, <code class="docutils literal notranslate"><span class="pre">observables</span></code> and <code class="docutils literal notranslate"><span class="pre">evaluate_inv_mass_f</span></code> in <code class="docutils literal notranslate"><span class="pre">dxdt.py</span></code>,
+and the explicit time derivative <code class="docutils literal notranslate"><span class="pre">time_derivative_rhs</span></code> in
+<code class="docutils literal notranslate"><span class="pre">time_derivative.py</span></code>.</p></li>
+<li><p><strong>Jacobian, linear operators, residuals and preconditioners:</strong> cubie
+differentiates the IR in <code class="docutils literal notranslate"><span class="pre">jacobian.py</span></code> and generates algebraically
+consistent linear operators
+(<span class="math notranslate nohighlight">\(\beta M v - \gamma a_{ij} h J v\)</span>), nonlinear residuals
+(<span class="math notranslate nohighlight">\(\beta M u - \gamma h f(y_{\text{base}} + a_{ij} u)\)</span>) and
+Neumann or Jacobi preconditioners. Because the operator is the exact
+Jacobian of the residual with respect to the stage increment
+<span class="math notranslate nohighlight">\(u\)</span>, cubie keeps <span class="math notranslate nohighlight">\(a_{ij}\)</span> outside <span class="math notranslate nohighlight">\(J v\)</span> in the
+operator and inside the evaluation point in the residual.</p></li>
+<li><p><strong>Direct sparse LU:</strong> in <code class="docutils literal notranslate"><span class="pre">lu_pivoting.py</span></code> and <code class="docutils literal notranslate"><span class="pre">lu_solver.py</span></code>,
+cubie chooses a static pivot ordering that minimises factor fill and
+emits straight-line elimination and substitution code, including
+step-start prefactored blocks stored in <code class="docutils literal notranslate"><span class="pre">cached_aux</span></code>.</p></li>
+<li><p><strong>Multi-stage FIRK helpers:</strong> for coupled multi-stage methods, cubie
+normalises the Butcher tableau in <code class="docutils literal notranslate"><span class="pre">_stage_utils.py</span></code> and renames
+per-stage intermediates so all stages coexist in one flattened
+operator, residual or preconditioner, or transforms them into real and
+complex eigenvalue blocks for prefactored direct LU.</p></li>
+</ul>
 </section>
 <section id="generated-file-structure">
 <h2>Generated File Structure<a class="headerlink" href="#generated-file-structure" title="Link to this heading"></a></h2>

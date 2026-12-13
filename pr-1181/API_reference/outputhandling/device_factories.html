@@ -134,6 +134,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -316,33 +317,33 @@ the integration loop.</p>
 slice.</p></li>
 <li><p><strong>saved_observable_indices</strong> – Indices of observable variables to write into the observable
 output slice.</p></li>
-<li><p><strong>save_state</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie compiles the copy loop for selected
-states.</p></li>
-<li><p><strong>save_observables</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie compiles the copy loop for selected
-observables.</p></li>
-<li><p><strong>save_time</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie writes the current step time immediately
-after the saved state slots.</p></li>
-<li><p><strong>save_counters</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie compiles the copy loop for the four
+<li><p><strong>save_state</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, the generated device function copies the
+selected states.</p></li>
+<li><p><strong>save_observables</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, the generated device function copies the
+selected observables.</p></li>
+<li><p><strong>save_time</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, the generated device function writes the current
+step time immediately after the saved state slots.</p></li>
+<li><p><strong>save_counters</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, the generated device function copies the four
 iteration counters.</p></li>
 <li><p><strong>lineinfo</strong> – Whether to compile with source-line correlation data. When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie reads the <code class="docutils literal notranslate"><span class="pre">CUBIE_LINEINFO</span></code> environment
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, falls back to the <code class="docutils literal notranslate"><span class="pre">CUBIE_LINEINFO</span></code> environment
 variable.</p></li>
 <li><p><strong>unroll</strong> – Loop unroll setting for the copy loops.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Compiled CUDA device function that cubie calls at each save
-point to write states, observables, timestamps, and counters.</p>
+<dd class="field-even"><p>Compiled CUDA device function that writes states, observables,
+timestamps, and counters at each save point.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Callable</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>You call the compiled device function with
-<code class="docutils literal notranslate"><span class="pre">(current_state,</span> <span class="pre">current_observables,</span> <span class="pre">current_counters,</span>
-<span class="pre">current_step,</span> <span class="pre">output_states_slice,</span> <span class="pre">output_observables_slice,</span>
-<span class="pre">output_counters_slice)</span></code>. Cubie writes into
+<p>Call the compiled device function with <code class="docutils literal notranslate"><span class="pre">(current_state,</span>
+<span class="pre">current_observables,</span> <span class="pre">current_counters,</span> <span class="pre">current_step,</span>
+<span class="pre">output_states_slice,</span> <span class="pre">output_observables_slice,</span>
+<span class="pre">output_counters_slice)</span></code>. The function writes into
 <code class="docutils literal notranslate"><span class="pre">output_states_slice</span></code>, <code class="docutils literal notranslate"><span class="pre">output_observables_slice</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">output_counters_slice</span></code> in place using write-through stores.</p>
 </dd></dl>
@@ -354,9 +355,9 @@ point to write states, observables, timestamps, and counters.</p>
 <dt class="sig sig-object py" id="cubie.outputhandling.update_summaries.update_summary_factory">
 <span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.update_summaries.</span></span><span class="sig-name descname"><span class="pre">update_summary_factory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">summaries_buffer_height_per_var</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">summarised_state_indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">summarised_observable_indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">summaries_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineinfo</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unroll</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(True,</span> <span class="pre">None)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></span><a class="reference internal" href="../../_modules/cubie/outputhandling/update_summaries.html#update_summary_factory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.update_summaries.update_summary_factory" title="Link to this definition"></a></dt>
 <dd><p>Build a CUDA device function for updating summary metrics.</p>
-<p>Cubie chains the update callbacks for the requested metrics and
-compiles a device function for applying them to every selected
-state and observable variable at each summary sample point.</p>
+<p>Chain the update callbacks for the requested metrics and compile a
+device function that applies them to every selected state and
+observable variable at each summary sample point.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -368,14 +369,14 @@ calculations.</p></li>
 <li><p><strong>summaries_list</strong> – Ordered summary metric names registered in
 <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.outputhandling.summarymetrics</span></code>.</p></li>
 <li><p><strong>lineinfo</strong> – Whether to compile with source-line correlation data. When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie reads the <code class="docutils literal notranslate"><span class="pre">CUBIE_LINEINFO</span></code> environment
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, falls back to the <code class="docutils literal notranslate"><span class="pre">CUBIE_LINEINFO</span></code> environment
 variable.</p></li>
 <li><p><strong>unroll</strong> – Loop unroll setting for the per-variable loops.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Compiled CUDA device function that cubie calls at each summary
-sample point to update the working buffers in place.</p>
+<dd class="field-even"><p>Compiled CUDA device function that updates the working buffers
+in place at each summary sample point.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Callable</p>
@@ -390,10 +391,9 @@ sample point to update the working buffers in place.</p>
 <dt class="sig sig-object py" id="cubie.outputhandling.save_summaries.save_summary_factory">
 <span class="sig-prename descclassname"><span class="pre">cubie.outputhandling.save_summaries.</span></span><span class="sig-name descname"><span class="pre">save_summary_factory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">summaries_buffer_height_per_var</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">summarised_state_indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">summarised_observable_indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">summaries_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineinfo</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unroll</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(True,</span> <span class="pre">None)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></span><a class="reference internal" href="../../_modules/cubie/outputhandling/save_summaries.html#save_summary_factory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.outputhandling.save_summaries.save_summary_factory" title="Link to this definition"></a></dt>
 <dd><p>Build a CUDA device function for saving summary metrics.</p>
-<p>Cubie chains the save callbacks for the requested metrics and
-compiles a device function for finalising and writing the results
-for every selected state and observable at the end of each summary
-window.</p>
+<p>Chain the save callbacks for the requested metrics and compile a
+device function that finalises and writes the results for every
+selected state and observable at the end of each summary window.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -405,14 +405,14 @@ calculations.</p></li>
 <li><p><strong>summaries_list</strong> – Ordered summary metric names registered in
 <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.outputhandling.summarymetrics</span></code>.</p></li>
 <li><p><strong>lineinfo</strong> – Whether to compile with source-line correlation data. When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, cubie reads the <code class="docutils literal notranslate"><span class="pre">CUBIE_LINEINFO</span></code> environment
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, falls back to the <code class="docutils literal notranslate"><span class="pre">CUBIE_LINEINFO</span></code> environment
 variable.</p></li>
 <li><p><strong>unroll</strong> – Loop unroll setting for the per-variable loops.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Compiled CUDA device function that cubie calls at the end of
-each summary window to write results and reset window buffers.</p>
+<dd class="field-even"><p>Compiled CUDA device function that writes summary results and
+resets window buffers at the end of each summary window.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Callable</p>

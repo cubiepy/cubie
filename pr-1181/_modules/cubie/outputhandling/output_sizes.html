@@ -131,6 +131,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -295,17 +296,16 @@
   <h1>Source code for cubie.outputhandling.output_sizes</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Sizing containers for solver input and output arrays.</span>
 
-<span class="sd">In this module, cubie computes the host and device array shapes needed</span>
-<span class="sd">for single-run and batched CUDA solves. Through</span>
-<span class="sd">:class:`ArraySizingClass`, cubie provides</span>
-<span class="sd">:attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero` on</span>
-<span class="sd">every sizing container so you can replace zero-sized shapes with</span>
+<span class="sd">Define host and device array shapes for single-run and batched CUDA</span>
+<span class="sd">solves. Every sizing container inherits</span>
+<span class="sd">:attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero`</span>
+<span class="sd">from :class:`ArraySizingClass` to replace zero-sized shapes with</span>
 <span class="sd">minimal one-element placeholders before allocating memory.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ArraySizingClass`</span>
-<span class="sd">    Base container on which cubie provides</span>
+<span class="sd">    Base container providing</span>
 <span class="sd">    :attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero`</span>
 <span class="sd">    for safe buffer allocation.</span>
 
@@ -328,10 +328,9 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.outputhandling.output_functions.OutputFunctions`</span>
-<span class="sd">    Factory from which cubie builds :class:`OutputArrayHeights`.</span>
+<span class="sd">    Factory that builds :class:`OutputArrayHeights`.</span>
 <span class="sd">:class:`~cubie.integrators.loops.ode_loop.IVPLoop`</span>
-<span class="sd">    Integration loop factory in which cubie uses these output</span>
-<span class="sd">    dimensions.</span>
+<span class="sd">    Integration loop factory that consumes these output dimensions.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Tuple</span>
@@ -355,26 +354,26 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    You can read :attr:`nonzero` on any subclass so cubie replaces</span>
-<span class="sd">    zero-sized integer or tuple fields with minimal one-element</span>
-<span class="sd">    placeholders before host or device memory allocation.</span>
+<span class="sd">    Read :attr:`nonzero` on any subclass to replace zero-sized integer</span>
+<span class="sd">    or tuple fields with minimal one-element placeholders before host</span>
+<span class="sd">    or device memory allocation.</span>
 <span class="sd">    """</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">nonzero</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ArraySizingClass"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a copy with zero-sized shapes replaced by ones.</span>
+<span class="w">        </span><span class="sd">"""Copy with zero-sized shapes replaced by ones.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ArraySizingClass</span>
-<span class="sd">            Copy in which cubie raises integer sizes to at least ``1``</span>
-<span class="sd">            and replaces any tuple containing ``0`` or ``None`` with an</span>
-<span class="sd">            all-ones tuple of the same length.</span>
+<span class="sd">            Copy with integer sizes raised to at least ``1`` and any</span>
+<span class="sd">            tuple containing ``0`` or ``None`` replaced by an all-ones</span>
+<span class="sd">            tuple of the same length.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Because cubie cannot allocate zero-length CUDA buffers, you can</span>
-<span class="sd">        read this property before preallocating host or device arrays.</span>
+<span class="sd">        CUDA buffers cannot have zero length, so read this property</span>
+<span class="sd">        before preallocating host or device arrays.</span>
 <span class="sd">        """</span>
         <span class="n">new_obj</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">evolve</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">attrs</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="p">):</span>
@@ -443,8 +442,8 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        When time saving is enabled, cubie adds one extra row to</span>
-<span class="sd">        ``state`` for the saved timestamps.</span>
+<span class="sd">        When time saving is enabled, adds one extra row to ``state``</span>
+<span class="sd">        for the saved timestamps.</span>
 <span class="sd">        """</span>
         <span class="n">state</span> <span class="o">=</span> <span class="n">output_fns</span><span class="o">.</span><span class="n">n_saved_states</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">*</span> <span class="n">output_fns</span><span class="o">.</span><span class="n">save_time</span>
         <span class="n">observables</span> <span class="o">=</span> <span class="n">output_fns</span><span class="o">.</span><span class="n">n_saved_observables</span>
@@ -469,9 +468,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SingleRunOutputSizes</span><span class="p">(</span><span class="n">ArraySizingClass</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Store 2D output array shapes for a single integration run.</span>
 
-<span class="sd">    Cubie represents each shape as ``(time_samples, n_variables)`` for</span>
-<span class="sd">    time-domain outputs or ``(summary_windows, n_summaries)`` for</span>
-<span class="sd">    summary outputs.</span>
+<span class="sd">    Each shape is ``(time_samples, n_variables)`` for time-domain</span>
+<span class="sd">    outputs or ``(summary_windows, n_summaries)`` for summary outputs.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -513,9 +511,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            Batch solver kernel from which cubie reads</span>
-<span class="sd">            ``output_array_heights``, ``output_length``, and</span>
-<span class="sd">            ``summaries_length``.</span>
+<span class="sd">            Batch solver kernel providing ``output_array_heights``,</span>
+<span class="sd">            ``output_length``, and ``summaries_length``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -585,7 +582,7 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            Batch solver kernel from which cubie reads ``num_runs``,</span>
+<span class="sd">            Batch solver kernel providing ``num_runs``,</span>
 <span class="sd">            ``system_sizes``, and ``coefficients_shape``.</span>
 
 <span class="sd">        Returns</span>
@@ -628,9 +625,9 @@
 <span class="sd">        Shape of the per-run status code array as ``(n_runs,)``.</span>
 <span class="sd">    iteration_counters : tuple[int, int, int], default (1, 4, 1)</span>
 <span class="sd">        Shape of the iteration counter array as</span>
-<span class="sd">        ``(time_samples, 4, n_runs)``. Cubie records Newton iterations,</span>
-<span class="sd">        Krylov iterations, accepted steps, and rejected steps in the</span>
-<span class="sd">        four channels.</span>
+<span class="sd">        ``(time_samples, 4, n_runs)``, with four channels for Newton</span>
+<span class="sd">        iterations, Krylov iterations, accepted steps, and rejected</span>
+<span class="sd">        steps.</span>
 <span class="sd">    """</span>
 
     <span class="n">state</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -663,7 +660,7 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        solver_instance</span>
-<span class="sd">            Batch solver kernel from which cubie reads ``num_runs``,</span>
+<span class="sd">            Batch solver kernel providing ``num_runs``,</span>
 <span class="sd">            ``save_counters``, and single-run output shapes.</span>
 
 <span class="sd">        Returns</span>
@@ -673,7 +670,7 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Cubie pairs the batch run count with the single-run shapes from</span>
+<span class="sd">        Combines ``num_runs`` with the single-run shapes from</span>
 <span class="sd">        :meth:`SingleRunOutputSizes.from_solver`, and sets</span>
 <span class="sd">        ``iteration_counters`` to ``(0, 0, 0)`` when iteration counters</span>
 <span class="sd">        are disabled.</span>
