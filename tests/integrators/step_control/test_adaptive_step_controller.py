@@ -148,42 +148,24 @@ def test_post_init_deadband_no_swap_when_ordered():
 
 
 @pytest.mark.parametrize(
-    "prop, raw_attr, expected_fn",
+    "prop",
     [
-        ("dt_min", "_dt_min", lambda c: c.precision(c._dt_min)),
-        (
-            "min_step_shrink",
-            "_min_step_shrink",
-            lambda c: c.precision(c._min_step_shrink),
-        ),
-        (
-            "max_step_growth",
-            "_max_step_growth",
-            lambda c: c.precision(c._max_step_growth),
-        ),
-        ("safety", "_safety", lambda c: c.precision(c._safety)),
-        (
-            "deadband_min",
-            "_deadband_min",
-            lambda c: c.precision(c._deadband_min),
-        ),
-        (
-            "deadband_max",
-            "_deadband_max",
-            lambda c: c.precision(c._deadband_max),
-        ),
+        "dt_min",
+        "min_step_shrink",
+        "max_step_growth",
+        "safety",
+        "deadband_min",
+        "deadband_max",
     ],
-    ids=["dt_min", "min_step_shrink", "max_step_growth", "safety",
-         "deadband_min", "deadband_max"],
 )
-def test_config_property_applies_precision(prop, raw_attr, expected_fn):
+def test_config_property_applies_precision(prop):
     """Config properties return precision-cast values."""
     cfg = AdaptiveStepControlConfig(
         precision=np.float32, dt_min=1e-4, dt_max=2.0,
         min_step_shrink=0.2, max_step_growth=3.0, safety=0.85,
         deadband_min=0.9, deadband_max=1.1,
     )
-    assert getattr(cfg, prop) == expected_fn(cfg)
+    assert getattr(cfg, prop) == cfg.precision(getattr(cfg, f"_{prop}"))
     assert type(getattr(cfg, prop)) is np.float32
 
 

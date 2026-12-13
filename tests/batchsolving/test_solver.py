@@ -2693,6 +2693,11 @@ def test_copy_carries_step_solver_and_unroll_settings(
         twin.close()
 
 
+def three_tenths_over_order(order):
+    """Return an integral gain of 0.3 divided by the order."""
+    return 0.3 / order
+
+
 # The shared fixture pins the settings these cases leave derived.
 COPY_REDERIVED_CASES = [
     {
@@ -2705,7 +2710,7 @@ COPY_REDERIVED_CASES = [
     {
         "algorithm": "tsit5",
         "step_controller": "pid",
-        "integral_gain": lambda order: 0.3 / order,
+        "integral_gain": three_tenths_over_order,
         "dt": None,
         "dt_min": None,
         "dt_max": None,
