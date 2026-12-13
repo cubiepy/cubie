@@ -73,9 +73,9 @@ def staging_blocks(
 ) -> Iterator[tuple[DeviceNDArrayBase, NDArray]]:
     """Yield contiguous ``(device_block, host_block)`` slice pairs.
 
-    Cubie cuts along the leading axis over the extent shared by both
-    arrays so each block fits within ``budget_bytes``, descending into
-    individual rows when a single row exceeds ``budget_bytes``.
+    Cut along the leading axis over the extent shared by both arrays so
+    each block fits within ``budget_bytes``, descending into individual
+    rows when a single row exceeds ``budget_bytes``.
 
     Parameters
     ----------
@@ -112,10 +112,9 @@ def staging_blocks(
 class ManagedArray:
     """Store an array reference alongside its shape and chunk metadata.
 
-    Cubie uses ``ManagedArray`` slots inside :class:`ArrayContainer`
-    subclasses to track each host and device array's dtype, axis order,
-    memory backing, and run-axis chunking. You do not instantiate this
-    class directly.
+    Used inside :class:`ArrayContainer` subclasses to track each host
+    and device array's dtype, axis order, memory backing, and run-axis
+    chunking. Not instantiated directly by users.
 
     Parameters
     ----------
@@ -130,10 +129,10 @@ class ManagedArray:
         Backing memory label: ``"device"``, ``"pinned"``, ``"host"``,
         or ``"memmap"``.
     is_chunked
-        Whether cubie may split this array along the ``"run"`` axis.
+        Whether this array may be split along the ``"run"`` axis.
     array
-        Array slot attribute (defaults to ``None``); cubie attaches
-        backing arrays through the :attr:`array` property.
+        Array slot attribute (defaults to ``None``). Attach backing
+        arrays through the :attr:`array` property.
     chunked_shape
         Per-chunk array shape assigned after GPU allocation, or
         ``None``.
@@ -298,9 +297,9 @@ class ManagedArray:
 class ArrayContainer(ABC):
     """Base container grouping :class:`ManagedArray` slots by name.
 
-    Cubie uses ``InputArrayContainer`` and ``OutputArrayContainer`` to
-    hold the host and device slots for a solver. You do not instantiate
-    this class directly.
+    Subclassed by ``InputArrayContainer`` and ``OutputArrayContainer``
+    to hold the host and device slots for a solver. Not instantiated
+    directly by users.
     """
 
     _managed_map_cache: Optional[Dict[str, ManagedArray]] = field(
@@ -456,11 +455,12 @@ class ArrayContainer(ABC):
 class BaseArrayManager(ABC):
     """Abstract base class for solver host and device array managers.
 
-    You do not construct ``BaseArrayManager`` directly. Cubie creates
-    :class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays` and
+    Not constructed directly. Solvers create
+    :class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`
+    and
     :class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`
-    instances for each solver to manage input attachment, GPU memory
-    allocation, run-axis chunking, and host output lifetime.
+    instances to manage input attachment, GPU memory allocation,
+    run-axis chunking, and host output lifetime.
 
     Parameters
     ----------
@@ -546,7 +546,7 @@ class BaseArrayManager(ABC):
 
     @property
     def is_chunked(self) -> bool:
-        """Return ``True`` when cubie splits the batch into chunks."""
+        """Whether the batch is split into multiple chunks."""
         return self._chunks > 1
 
     def set_array_runs(self, num_runs: int) -> None:
@@ -702,8 +702,8 @@ class BaseArrayManager(ABC):
 
         Notes
         -----
-        Cubie queues each request under this manager's stream group so
-        the memory manager can size and chunk all arrays in that group
+        Queue each request under this manager's stream group so the
+        memory manager can size and chunk all arrays in that group
         together.
         """
         self._memory_manager.queue_request(self, request)
@@ -784,9 +784,9 @@ class BaseArrayManager(ABC):
         -------
         Dict[str, bool]
             Mapping indicating whether each array exists on the target
-            container and matches its expected shape. Cubie accepts any
-            length for ``None`` dimensions and accepts zero-size arrays
-            when their rank matches.
+            container and matches its expected shape. Any length is
+            accepted for ``None`` dimensions, and zero-size arrays are
+            accepted when their rank matches.
 
         Raises
         ------
@@ -896,12 +896,11 @@ class BaseArrayManager(ABC):
 
         Notes
         -----
-        When ``new_array`` matches the slot dtype, cubie attaches it
-        directly without copying and records its backing type. When its
-        dtype differs, cubie casts it once into a new array. Because
-        cubie reads attached input arrays when you run a solve, if you
-        modify a submitted array between solves, cubie uses the updated
-        values on the next solve.
+        When ``new_array`` matches the slot dtype, attach it directly
+        without copying and record its backing type. When its dtype
+        differs, cast it once into a new array. Because attached input
+        arrays are read when a solve runs, modifying a submitted array
+        between solves uses the updated values on the next solve.
         """
         if new_array is None:
             raise ValueError("New array is None")
@@ -940,13 +939,12 @@ class BaseArrayManager(ABC):
     def loan_host_arrays(self, owner: object) -> None:
         """Hand every host buffer to ``owner`` and clear the host slots.
 
-        Cubie tracks ``owner`` (typically a
+        Track ``owner`` (typically a
         :class:`~cubie.batchsolving.solveresult.SolveResult`) with a
-        weak reference so its arrays stay intact for as long as you
-        keep ``owner``. If ``owner`` has been garbage collected before
-        the next solve, cubie reclaims and reuses those buffers;
-        otherwise cubie allocates fresh host buffers for the next
-        solve.
+        weak reference so its arrays stay intact for as long as
+        ``owner`` is kept. Reclaim and reuse those buffers if ``owner``
+        is garbage collected before the next solve. Otherwise allocate
+        fresh host buffers for the next solve.
 
         Parameters
         ----------
@@ -965,11 +963,11 @@ class BaseArrayManager(ABC):
     def reclaim_or_release_loan(self) -> None:
         """Reclaim loaned host buffers if ``owner`` was collected.
 
-        When the loan owner is still alive, cubie drops the loan record
-        so the owner keeps its arrays exclusively, and cubie allocates
-        fresh host buffers on the next transfer. When the owner has
-        been garbage collected, cubie returns the buffers to their host
-        slots for reuse, except a memmap buffer the owner closed.
+        When the loan owner is still alive, drop the loan record so the
+        owner keeps its arrays exclusively, and allocate fresh host
+        buffers on the next transfer. When the owner has been garbage
+        collected, return the buffers to their host slots for reuse,
+        except any memmap buffer the owner closed.
         """
         if self._loan is None:
             return
@@ -1054,9 +1052,9 @@ class BaseArrayManager(ABC):
 
         Notes
         -----
-        Cubie builds an ``ArrayRequest`` for every slot queued for
-        reallocation, drops each slot's previous device reference, and
-        submits the requests to the memory manager.
+        Build an ``ArrayRequest`` for every slot queued for
+        reallocation, drop each slot's previous device reference, and
+        submit the requests to the memory manager.
         """
         requests = {}
         for array_label in list(set(self._needs_reallocation)):

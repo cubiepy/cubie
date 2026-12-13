@@ -196,26 +196,25 @@ class BatchSolverConfig(CUDAFactoryConfig):
         trades register spills for higher occupancy.
     coefficients_shape
         Driver-coefficient layout ``(num_segments, num_drivers,
-        order + 1)`` compiled into the driver evaluators. Cubie keeps
-        this shape aligned with
-        ``ArrayInterpolator.coefficients_shape`` and checks supplied
-        coefficient arrays against it. The zero default marks kernels
-        with no driver data.
+        order + 1)`` compiled into the driver evaluators. Kept aligned
+        with ``ArrayInterpolator.coefficients_shape`` and validated
+        against supplied coefficient arrays. The zero default marks
+        kernels with no driver data.
     kernel_name
         Name of the compiled kernel function shown in profiler and
-        disassembly output. When ``None``, cubie derives
-        ``{algorithm}_{system name}`` and appends ``_ltoon`` or
-        ``_ltooff``.
+        disassembly output. When ``None``, derived as
+        ``{algorithm}_{system name}`` with ``_ltoon`` or ``_ltooff``
+        appended.
     cache
         :class:`CacheSettings` updated through the ``cache_enabled``,
         ``max_cache_entries`` and ``cache_dir`` settings.
     blocksize
-        Threads per CUDA block. When ``None``, cubie chooses a block
-        size under ``auto_performance`` and otherwise uses
+        Threads per CUDA block. When ``None``, chosen automatically
+        under ``auto_performance`` and otherwise set to
         ``DEFAULT_BLOCKSIZE``.
     auto_performance
-        When ``True``, cubie chooses the launch block size and
-        residency automatically.
+        Whether to choose the launch block size and residency
+        automatically.
     """
 
     loop_fn: Optional[Callable] = device_function_field()

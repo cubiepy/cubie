@@ -258,7 +258,8 @@ def preconditioner_specs(
 ) -> List[CandidateSpec]:
     """Return one BiCGSTAB candidate per preconditioner pair.
 
-    Cubie drops pairs that fail for your system during build.
+    Pairs that fail to build for the system are dropped during
+    calibration.
 
     Parameters
     ----------
@@ -266,7 +267,7 @@ def preconditioner_specs(
         Implicit method key (``"dirk"``, ``"firk"``, or
         ``"rosenbrock"``).
     representative
-        Tableau alias that cubie runs the candidates on.
+        Tableau alias the candidates run on.
 
     Returns
     -------
