@@ -1566,8 +1566,8 @@ class BatchSolverKernel(CUDAFactory):
         Returns
         -------
         dict[int, str]
-            Mapping from column index to label. The saved states come
-            first, then ``"time"`` when you save time, then the saved
+            Mapping from column index to label: saved states first,
+            then ``"time"`` when time saving is enabled, then saved
             observables.
         """
         variables = self._variable_legend(
