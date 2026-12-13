@@ -103,18 +103,45 @@ registered role name (or a ``preconditioner_type`` name such as
 ``stacked``). Cubie validates each request through
 :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`, resolves
 the concrete ``SolverHelperRole`` subclass registered in
-``src/cubie/odesystems/symbolic/helper_registry.py``, generates the
-corresponding factory into the system's ``ODEFile``, and returns a
+:doc:`/API_reference/odesystems/symbolic/helper_registry`, delegates to
+the matching source emitter in
+:doc:`/API_reference/odesystems/symbolic/codegen`, writes the factory
+into the system's ``ODEFile``, and returns a
 :class:`~cubie.odesystems.solver_helpers.HelperResult` holding the
-compiled device function, any companion ``prepare_jac`` function, buffer
-sizes and operation counts.
+compiled device function, any companion preparation function
+(``prepare_jac`` for cached iterative helpers or ``lu_prepare_blocks``
+for prefactored direct LU), buffer sizes and operation counts.
 
-Stage Utilities
----------------
+Source Emitters and Stage Helpers
+---------------------------------
 
-In ``_stage_utils``, cubie provides codegen helpers for multi-stage
-coupled methods (such as FIRK), where cubie generates block-structured
-linear algebra and stage-transformation code across all stages together.
+In ``src/cubie/odesystems/symbolic/codegen/`` (see
+:doc:`/API_reference/odesystems/symbolic/codegen`), cubie emits Python
+source strings for Numba-CUDA factories rather than compiling device
+code directly:
+
+- **Right-hand side, observables and time derivatives:** cubie emits
+  ``dxdt``, ``observables`` and ``evaluate_inv_mass_f`` in ``dxdt.py``,
+  and the explicit time derivative ``time_derivative_rhs`` in
+  ``time_derivative.py``.
+- **Jacobian, linear operators, residuals and preconditioners:** cubie
+  differentiates the IR in ``jacobian.py`` and generates algebraically
+  consistent linear operators
+  (:math:`\beta M v - \gamma a_{ij} h J v`), nonlinear residuals
+  (:math:`\beta M u - \gamma h f(y_{\text{base}} + a_{ij} u)`) and
+  Neumann or Jacobi preconditioners. Because the operator is the exact
+  Jacobian of the residual with respect to the stage increment
+  :math:`u`, cubie keeps :math:`a_{ij}` outside :math:`J v` in the
+  operator and inside the evaluation point in the residual.
+- **Direct sparse LU:** in ``lu_pivoting.py`` and ``lu_solver.py``,
+  cubie chooses a static pivot ordering that minimises factor fill and
+  emits straight-line elimination and substitution code, including
+  step-start prefactored blocks stored in ``cached_aux``.
+- **Multi-stage FIRK helpers:** for coupled multi-stage methods, cubie
+  normalises the Butcher tableau in ``_stage_utils.py`` and renames
+  per-stage intermediates so all stages coexist in one flattened
+  operator, residual or preconditioner, or transforms them into real and
+  complex eigenvalue blocks for prefactored direct LU.
 
 Generated File Structure
 ------------------------
