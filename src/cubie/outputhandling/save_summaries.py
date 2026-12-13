@@ -1,27 +1,28 @@
-"""Factory for CUDA device functions that persist summary metrics.
+"""Factory for CUDA device functions for writing summary metrics.
 
 Published Functions
 -------------------
 :func:`save_summary_factory`
-    Build a CUDA device function that exports accumulated summary
-    metrics from working buffers to output arrays.
+    Build a CUDA device function that cubie uses to write accumulated
+    summary metrics from working buffers into output arrays.
 
 :func:`chain_metrics`
-    Recursively compose metric save functions into a single callable
-    (internal).
+    Recursively compose metric save functions into a single device
+    callable (internal).
 
 See Also
 --------
 :func:`~cubie.outputhandling.update_summaries.update_summary_factory`
-    Companion factory that accumulates metrics during integration.
+    Companion factory for accumulating summary metrics during
+    integration.
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Caller that invokes this factory during compilation.
+    Factory in which cubie calls this helper during compilation.
 
 Notes
 -----
-Based on the recursive chain approach by sklam
-(https://github.com/numba/numba/issues/3405) for composing
-JIT-compiled functions without passing them as an iterable.
+Cubie uses a recursive closure chain (adapted from
+https://github.com/numba/numba/issues/3405) to compose JIT-compiled
+device functions without iterating over a Python sequence.
 """
 
 from typing import Callable, Optional, Sequence, Union
@@ -51,16 +52,16 @@ def do_nothing(
     Parameters
     ----------
     buffer
-        device array slice containing accumulated metric values (unused).
+        Device array slice of accumulated metric values (unused).
     output
-        device array slice that would receive saved results (unused).
+        Device array slice for saved summary results (unused).
     summarise_every
-        Integer interval between summary exports (unused).
+        Number of samples collected in the completed window (unused).
 
     Notes
     -----
-    Base case for the recursive chain when no summary metrics are
-    configured.
+    Cubie uses this function as the base case for the recursive chain
+    when no summary metrics are configured.
     """
     pass
 # no cover: end
@@ -76,41 +77,42 @@ def chain_metrics(
     inner_chain: Callable = do_nothing,
     lineinfo: Optional[bool] = None,
 ) -> Callable:
-    """
-    Recursively chain summary metric functions for CUDA execution.
+    """Compose summary metric save functions into one device callable.
 
-    This function builds a recursive chain of summary metric functions,
-    where each function in the sequence is wrapped with the previous
-    functions to create a single callable that executes all metrics.
+    Cubie wraps each metric save function around the preceding chain so
+    that a single compiled device callable finalises and writes every
+    requested metric in order.
 
     Parameters
     ----------
     metric_functions
-        Sequence of CUDA device functions that save summary metrics.
+        CUDA device functions for saving individual summary metrics.
     buffer_offsets
-        Sequence of offsets into the accumulation buffer for each metric.
+        Starting offsets into the per-variable working buffer for each
+        metric.
     buffer_sizes
-        Sequence of per-metric buffer lengths.
+        Number of working buffer slots for each metric.
     output_offsets
-        Sequence of offsets into the output window for each metric.
+        Starting offsets into the per-variable output slice for each
+        metric.
     output_sizes
-        Sequence of per-metric output lengths.
+        Number of output slots for each metric.
     function_params
-        Sequence of parameter payloads passed to each metric function.
+        Per-metric integer parameters parsed from parameterised metric
+        names.
     inner_chain
-        Callable executed before the current metric; defaults to
-        ``do_nothing``.
+        Device callable executed before the current metric. The default
+        is ``do_nothing``.
+    lineinfo
+        Whether to compile with source-line correlation data. When
+        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment
+        variable.
 
     Returns
     -------
     Callable
-        CUDA device function that executes all chained metrics.
-
-    Notes
-    -----
-    The function uses recursion to build a chain where each level executes
-    the inner chain first, then the current metric function. This ensures
-    all requested metrics are computed in the correct order.
+        Compiled CUDA device function through which cubie runs every
+        chained metric save callback in declaration order.
     """
     if len(metric_functions) == 0:
         return do_nothing
@@ -139,22 +141,18 @@ def chain_metrics(
         output,
         summarise_every,
     ):
-        """Apply the accumulated metric chain before invoking the current
-        metric.
+        """Run the inner metric chain and then the current metric.
 
         Parameters
         ----------
         buffer
-            device array slice holding accumulated metric state.
+            Device array slice of accumulated metric state for one
+            variable.
         output
-            device array slice that receives exported summary values.
+            Device array slice where cubie writes saved summary results
+            in place.
         summarise_every
-            Integer interval between summary exports passed along the chain.
-
-        Returns
-        -------
-        None
-            The device function mutates the provided output window in place.
+            Number of samples collected in the completed window.
         """
         inner_chain(
             buffer,
@@ -198,40 +196,38 @@ def save_summary_factory(
     lineinfo: Optional[bool] = None,
     unroll: UnrollFlag = (True, None),
 ) -> Callable:
-    """
-    Factory function for creating CUDA device functions to save summary
-    metrics.
+    """Build a CUDA device function for saving summary metrics.
 
-    This factory generates a CUDA device function that applies chained
-    summary metric calculations to all requested state and observable
-    variables.
+    Cubie chains the save callbacks for the requested metrics and
+    compiles a device function for finalising and writing the results
+    for every selected state and observable at the end of each summary
+    window.
 
     Parameters
     ----------
     summaries_buffer_height_per_var
-        Number of buffer slots required per tracked variable.
+        Number of working buffer slots reserved for each summarised
+        variable.
     summarised_state_indices
-        Sequence of state indices to include in summary calculations.
+        Indices of state variables to include in summary calculations.
     summarised_observable_indices
-        Sequence of observable indices to include in summary calculations.
+        Indices of observable variables to include in summary
+        calculations.
     summaries_list
-        Ordered list of summary metric identifiers registered with
+        Ordered summary metric names registered in
         :mod:`cubie.outputhandling.summarymetrics`.
     lineinfo
-        Compile with source-line correlation data.
+        Whether to compile with source-line correlation data. When
+        ``None``, cubie reads the ``CUBIE_LINEINFO`` environment
+        variable.
     unroll
-        Per-variable loop flag.
+        Loop unroll setting for the per-variable loops.
 
     Returns
     -------
     Callable
-        CUDA device function for saving summary metrics.
-
-    Notes
-    -----
-    The generated function iterates through all specified state and observable
-    variables, applying the chained summary metrics to each variable's buffer
-    and saving results to the appropriate output arrays.
+        Compiled CUDA device function that cubie calls at the end of
+        each summary window to write results and reset window buffers.
     """
     num_summarised_states = int32(len(summarised_state_indices))
     num_summarised_observables = int32(len(summarised_observable_indices))
@@ -280,31 +276,29 @@ def save_summary_factory(
         output_observable_summaries_window,
         summarise_every,
     ):
-        """Export summary metrics from accumulation buffers to output windows.
+        """Write summary metrics from working buffers to output slices.
 
         Parameters
         ----------
         buffer_state_summaries
-            device array slice holding accumulated state summary data.
+            Device array slice of accumulated state summary values.
         buffer_observable_summaries
-            device array slice holding accumulated observable summary data.
+            Device array slice of accumulated observable summary
+            values.
         output_state_summaries_window
-            device array slice that receives state summary results.
+            Device array slice where cubie writes state summary results
+            in place.
         output_observable_summaries_window
-            device array slice that receives observable summary results.
+            Device array slice where cubie writes observable summary
+            results in place.
         summarise_every
-            Integer interval between summary exports.
-
-        Returns
-        -------
-        None
-            The device function mutates the provided output windows in place.
+            Number of samples collected in the completed window.
 
         Notes
         -----
-        The chained metric function is executed for each selected state or
-        observable entry, writing the requested metric results into contiguous
-        regions of the output arrays.
+        Cubie runs the chained metric save callback once for each
+        selected state and observable, writing each variable's results
+        into its contiguous segment of the output slice.
         """
         if summarise_states:
             for state_index in unroll_if(

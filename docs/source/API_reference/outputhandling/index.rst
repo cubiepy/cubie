@@ -14,19 +14,23 @@ Output handling
    output_functions
    output_config
    output_compile_flags
+   array_sizing_class
    output_array_heights
    single_run_output_sizes
    batch_input_sizes
    batch_output_sizes
    output_function_cache
+   device_factories
    summary_metrics
    register_metric
 
-The output handling package manages CUDA device callbacks that save state
-trajectories and summary calculations from integration loops. It turns loop
-settings into checked configuration, builds the device functions through the
-CUDA factory tools, and provides sizing helpers so callers can allocate host and
-device buffers without repeating dimension logic.
+In ``cubie.outputhandling``, cubie compiles and caches the CUDA device
+functions for saving state trajectories and computing summary metrics during
+integration. Cubie turns your loop output settings into a validated
+:class:`~cubie.outputhandling.OutputConfig`, compiles the device callbacks
+through :class:`~cubie.outputhandling.OutputFunctions`, and provides sizing
+classes so you can allocate host and device buffers without repeating
+dimension logic.
 
 .. toctree::
    :maxdepth: 2
@@ -38,11 +42,12 @@ device buffers without repeating dimension logic.
 Entry point
 -----------
 
-:doc:`OutputFunctions <output_functions>` is the main interface. Create it with loop
-dimensions and requested outputs to compile CUDA functions that save solver
-state, refresh summary metrics, and write reductions back to host arrays. The
-factory keeps an :class:`OutputConfig` instance and rebuilds compiled callbacks
-when configuration changes.
+You use :doc:`OutputFunctions <output_functions>` as the main interface. When
+you construct it with loop dimensions and requested outputs, cubie stores an
+:class:`~cubie.outputhandling.OutputConfig` and compiles CUDA device functions
+for saving solver state, updating summary metrics, and writing window
+reductions to output arrays. Whenever you update the configuration, cubie
+rebuilds the compiled callbacks.
 
 Configuration
 -------------
@@ -54,9 +59,11 @@ Configuration
    * - Page
      - Description
    * - :doc:`OutputConfig <output_config>`
-     - ``attrs`` container for requested outputs and summaries.
+     - ``attrs`` container that cubie uses to store and validate requested
+       outputs and summary settings.
    * - :doc:`OutputCompileFlags <output_compile_flags>`
-     - Compile-time flags for CUDA output kernels.
+     - Compile-time boolean flags that cubie uses to enable or disable CUDA
+       output paths.
 
 Sizing utilities
 ----------------
@@ -67,14 +74,18 @@ Sizing utilities
 
    * - Page
      - Description
+   * - :doc:`ArraySizingClass <array_sizing_class>`
+     - Base sizing container where cubie provides ``nonzero`` expansion for
+       safe buffer allocation.
    * - :doc:`OutputArrayHeights <output_array_heights>`
-     - Height metadata calculator for output arrays.
+     - Height metadata that cubie computes for state, observable, and summary
+       output arrays.
    * - :doc:`SingleRunOutputSizes <single_run_output_sizes>`
-     - Shapes for single-run solver outputs.
+     - Array shapes that cubie computes for a single run's solver outputs.
    * - :doc:`BatchInputSizes <batch_input_sizes>`
-     - Input buffer sizes for batch runs.
+     - Input buffer dimensions that cubie computes for batch runs.
    * - :doc:`BatchOutputSizes <batch_output_sizes>`
-     - Output buffer sizes for batch runs.
+     - Output buffer dimensions that cubie computes for batch runs.
 
 Runtime factories and registries
 --------------------------------
@@ -86,21 +97,23 @@ Runtime factories and registries
    * - Page
      - Description
    * - :doc:`OutputFunctions <output_functions>`
-     - Factory cubie uses to compile CUDA callbacks for saving state and
+     - Factory that cubie uses to compile CUDA callbacks for saving state and
        summaries.
    * - :doc:`OutputFunctionCache <output_function_cache>`
-     - Cache container for compiled device callables keyed by
-       configuration.
+     - Cache container where cubie stores the compiled device callbacks.
+   * - :doc:`Device function factories <device_factories>`
+     - Low-level factories that cubie calls to compile the save-state,
+       update-summary, and save-summary device callbacks.
    * - :doc:`summary_metrics <summary_metrics>`
-     - Shared registry of registered summary metrics.
+     - Shared registry where cubie looks up summary metric implementations.
    * - :doc:`register_metric <register_metric>`
-     - Decorator for registering a metric implementation with the shared
-       registry.
+     - Decorator you use to register a summary metric implementation with the
+       shared registry.
 
 Dependencies
 ------------
 
-* Compiles CUDA callables through :class:`cubie.CUDAFactory` and
-  :mod:`numba_cuda_mlir.cuda`.
-* Loop buffers and output slices align with expectations from
-  :mod:`cubie.integrators.loops` and related algorithm factories.
+* Cubie compiles CUDA device callbacks through
+  :class:`~cubie.CUDAFactory.CUDAFactory` and :mod:`numba_cuda_mlir.cuda`.
+* Cubie aligns output buffer layouts and slices with the integration loops in
+  :mod:`cubie.integrators.loops`.

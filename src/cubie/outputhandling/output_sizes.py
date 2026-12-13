@@ -1,39 +1,38 @@
-"""Sizing helpers for output arrays.
+"""Sizing containers for solver input and output arrays.
 
-The classes in this module compute output array shapes needed for CUDA
-batch solving host-visible output layouts. Each class inherits from
-:class:`ArraySizingClass`, which offers a utility for coercing zero-sized
-buffers to a minimum of one element for safe allocation.
+In this module, cubie computes the host and device array shapes needed
+for single-run and batched CUDA solves. Every sizing container
+subclasses :class:`ArraySizingClass`, so you can read :attr:`nonzero`
+to expand any zero-sized dimension to one element before allocating
+memory.
 
 Published Classes
 -----------------
 :class:`ArraySizingClass`
-    Abstract base providing a :pyattr:`nonzero` property for safe
-    allocation.
+    Base class providing :attr:`nonzero` for safe buffer allocation.
 
 :class:`OutputArrayHeights`
-    Heights of time-series and summary outputs.
+    Per-sample row counts for time-series and summary outputs.
 
     >>> heights = OutputArrayHeights(state=10, observables=5)
     >>> heights.state
     10
 
 :class:`SingleRunOutputSizes`
-    Output array sizes for a single integration run.
+    Output array shapes for a single integration run.
 
 :class:`BatchInputSizes`
-    Input array sizes for batch integration runs.
+    Input array shapes for a batch integration run.
 
 :class:`BatchOutputSizes`
-    Output array sizes for batch integration runs.
+    Output array shapes for a batch integration run.
 
 See Also
 --------
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Factory that produces :class:`OutputArrayHeights` from its
-    configuration.
+    Factory from which cubie builds :class:`OutputArrayHeights`.
 :class:`~cubie.integrators.loops.ode_loop.IVPLoop`
-    Internal loop buffer sizing.
+    Integration loop factory using these output dimensions.
 """
 
 from typing import TYPE_CHECKING, Tuple
@@ -51,30 +50,29 @@ from cubie._utils import ensure_nonzero_size
 
 @attrs.define
 class ArraySizingClass(ABC):
-    """Base class for output sizing helpers.
+    """Base class for solver input and output sizing containers.
 
     Notes
     -----
-    All subclasses inherit the :pyattr:`nonzero` property, which ensures that
-    every integer or tuple size has a minimum length of one so host-side
-    allocation code can safely request buffers.
+    You can read :attr:`nonzero` on any subclass so cubie expands every
+    integer and tuple size to at least one element before host or
+    device memory allocation.
     """
 
     @property
     def nonzero(self) -> "ArraySizingClass":
-        """Return a copy with all sizes expanded to at least one element.
+        """Return a copy with every size expanded to at least one.
 
         Returns
         -------
         ArraySizingClass
-            A new object with every integer and tuple size coerced to a
-            minimum of one.
+            Copy in which cubie replaces every zero integer or tuple
+            entry with ``1``.
 
         Notes
         -----
-        CUDA allocators cannot handle zero-length buffers, so callers should
-        use this property before preallocating device or host memory from
-        sizing data.
+        Because CUDA allocators reject zero-length buffers, you can
+        read this property before preallocating host or device arrays.
         """
         new_obj = attrs.evolve(self)
         for field in attrs.fields(self.__class__):
@@ -86,21 +84,21 @@ class ArraySizingClass(ABC):
 
 @attrs.define
 class OutputArrayHeights(ArraySizingClass):
-    """Heights of time-series and summary outputs.
+    """Store per-sample row counts for time-series and summary outputs.
 
     Attributes
     ----------
     state : int, default 1
-        Height of state output arrays, including a slot for time stamps when
-        requested.
+        Row count of the state output array, including one extra slot
+        for timestamps when time saving is enabled.
     observables : int, default 1
-        Height of observable output arrays.
+        Row count of the observable output array.
     state_summaries : int, default 1
-        Height of state summary outputs.
+        Row count of the state summary output array.
     observable_summaries : int, default 1
-        Height of observable summary outputs.
+        Row count of the observable summary output array.
     per_variable : int, default 1
-        Height reserved per tracked variable for summary outputs.
+        Summary output row count reserved per summarised variable.
     """
 
     state: int = attrs.field(
@@ -123,23 +121,23 @@ class OutputArrayHeights(ArraySizingClass):
     def from_output_fns(
         cls, output_fns: "OutputFunctions"
     ) -> "OutputArrayHeights":
-        """Compute array heights from configured output functions.
+        """Compute array heights from an output-function factory.
 
         Parameters
         ----------
         output_fns
-            Output function factory describing which values are saved and how
-            summaries are aggregated.
+            Output-function factory configured with the requested
+            outputs and summary metrics.
 
         Returns
         -------
         OutputArrayHeights
-            Array heights derived from the output configuration.
+            Array heights derived from ``output_fns``.
 
         Notes
         -----
-        The state output height reserves an extra row when time saving is
-        enabled so that timestamps align with the saved states.
+        When time saving is enabled, cubie adds one extra row to
+        ``state`` for the saved timestamps.
         """
         state = output_fns.n_saved_states + 1 * output_fns.save_time
         observables = output_fns.n_saved_observables
@@ -158,21 +156,26 @@ class OutputArrayHeights(ArraySizingClass):
 
 @attrs.define
 class SingleRunOutputSizes(ArraySizingClass):
-    """Output array sizes for a single integration run.
+    """Store 2D output array shapes for a single integration run.
 
-    This class provides 2D array sizes (time × variable) for output arrays
-    from a single integration run.
+    Cubie represents each shape as ``(time_samples, n_variables)`` for
+    time-domain outputs or ``(summary_windows, n_summaries)`` for
+    summary outputs.
 
     Attributes
     ----------
     state : tuple[int, int], default (1, 1)
-        Shape of state output array as (time_samples, n_variables).
+        Shape of the state output array as
+        ``(time_samples, n_variables)``.
     observables : tuple[int, int], default (1, 1)
-        Shape of observable output array as (time_samples, n_variables).
+        Shape of the observable output array as
+        ``(time_samples, n_variables)``.
     state_summaries : tuple[int, int], default (1, 1)
-        Shape of state summary array as (summary_samples, n_summaries).
+        Shape of the state summary array as
+        ``(summary_windows, n_summaries)``.
     observable_summaries : tuple[int, int], default (1, 1)
-        Shape of observable summary array as (summary_samples, n_summaries).
+        Shape of the observable summary array as
+        ``(summary_windows, n_summaries)``.
     """
 
     state: Tuple[int, int] = attrs.field(
@@ -192,18 +195,19 @@ class SingleRunOutputSizes(ArraySizingClass):
     def from_solver(
         cls, solver_instance: "BatchSolverKernel"
     ) -> "SingleRunOutputSizes":
-        """Transform solver metadata into single-run output shapes.
+        """Compute single-run output shapes from a solver kernel.
 
         Parameters
         ----------
         solver_instance
-            Batch solver kernel exposing ``output_array_heights``,
-            ``output_length``, and ``summaries_length`` attributes.
+            Batch solver kernel from which cubie reads
+            ``output_array_heights``, ``output_length``, and
+            ``summaries_length``.
 
         Returns
         -------
         SingleRunOutputSizes
-            Array shapes for one simulation run.
+            Array shapes for one integration run.
         """
         heights = solver_instance.output_array_heights
         output_samples = solver_instance.output_length
@@ -228,21 +232,19 @@ class SingleRunOutputSizes(ArraySizingClass):
 
 @attrs.define
 class BatchInputSizes(ArraySizingClass):
-    """Input array sizes for batch integration runs.
-
-    This class specifies the sizes of input arrays needed for batch
-    processing, including initial conditions, parameters, and forcing terms.
+    """Store input array shapes for a batch integration run.
 
     Attributes
     ----------
     initial_values : tuple[int, int], default (1, 1)
-        Shape of initial values array as (n_states, n_runs).
+        Shape of the initial-values array as ``(n_states, n_runs)``.
     parameters : tuple[int, int], default (1, 1)
-        Shape of parameters array as (n_parameters, n_runs).
+        Shape of the swept-parameters array as
+        ``(n_parameters, n_runs)``.
     driver_coefficients : tuple[int, int, int], default (1, 1, 1)
         Shape of the driver coefficient array as
-        (num_segments, num_drivers, order + 1), pinned from the
-        driver interpolator's compiled layout.
+        ``(num_segments, num_drivers, order + 1)``, matching the
+        compiled driver interpolator layout.
     """
 
     initial_values: Tuple[int, int] = attrs.field(
@@ -259,12 +261,13 @@ class BatchInputSizes(ArraySizingClass):
     def from_solver(
         cls, solver_instance: "BatchSolverKernel"
     ) -> "BatchInputSizes":
-        """Create batch input shapes based on solver metadata.
+        """Compute batch input shapes from a solver kernel.
 
         Parameters
         ----------
         solver_instance
-            Batch solver kernel exposing ``num_runs`` and system sizes.
+            Batch solver kernel from which cubie reads ``num_runs``,
+            ``system_sizes``, and ``coefficients_shape``.
 
         Returns
         -------
@@ -282,31 +285,29 @@ class BatchInputSizes(ArraySizingClass):
 
 @attrs.define
 class BatchOutputSizes(ArraySizingClass):
-    """Output array sizes for batch integration runs.
-
-    This class provides 3D array sizes (time × variable × run) for output
-    arrays from batch integration runs.
+    """Store 3D output array shapes for a batch integration run.
 
     Attributes
     ----------
     state : tuple[int, int, int], default (1, 1, 1)
-        Shape of state output array as (time_samples, n_variables, n_runs).
+        Shape of the state output array as
+        ``(time_samples, n_variables, n_runs)``.
     observables : tuple[int, int, int], default (1, 1, 1)
-        Shape of observable output array as (time_samples, n_variables,
-        n_runs).
+        Shape of the observable output array as
+        ``(time_samples, n_variables, n_runs)``.
     state_summaries : tuple[int, int, int], default (1, 1, 1)
-        Shape of state summary array as (summary_samples, n_summaries,
-        n_runs).
+        Shape of the state summary array as
+        ``(summary_windows, n_summaries, n_runs)``.
     observable_summaries : tuple[int, int, int], default (1, 1, 1)
-        Shape of observable summary array as (summary_samples, n_summaries,
-        n_runs).
+        Shape of the observable summary array as
+        ``(summary_windows, n_summaries, n_runs)``.
     status_codes : tuple[int], default (1,)
-        Shape of the status code output array indexed by run.
+        Shape of the per-run status code array as ``(n_runs,)``.
     iteration_counters : tuple[int, int, int], default (1, 4, 1)
         Shape of the iteration counter array as
-        (time_samples, counter_channels, n_runs). The four channels
-        are Newton iterations, Krylov iterations, accepted steps,
-        and rejected steps.
+        ``(time_samples, 4, n_runs)``. Cubie records Newton iterations,
+        Krylov iterations, accepted steps, and rejected steps in the
+        four channels.
     """
 
     state: Tuple[int, int, int] = attrs.field(
@@ -332,13 +333,13 @@ class BatchOutputSizes(ArraySizingClass):
     def from_solver(
         cls, solver_instance: "BatchSolverKernel"
     ) -> "BatchOutputSizes":
-        """Lift single-run shapes to batched output arrays.
+        """Compute batched 3D output shapes from a solver kernel.
 
         Parameters
         ----------
         solver_instance
-            Batch solver kernel exposing ``num_runs`` and single-run sizing
-            helpers.
+            Batch solver kernel from which cubie reads ``num_runs``,
+            ``save_counters``, and single-run output shapes.
 
         Returns
         -------
@@ -347,8 +348,10 @@ class BatchOutputSizes(ArraySizingClass):
 
         Notes
         -----
-        Builds 3D arrays by pairing the number of runs with single-run heights
-        for each data category.
+        Cubie pairs the batch run count with the single-run shapes from
+        :meth:`SingleRunOutputSizes.from_solver`, and sets
+        ``iteration_counters`` to ``(0, 0, 0)`` when iteration counters
+        are disabled.
         """
         single_run_sizes = SingleRunOutputSizes.from_solver(solver_instance)
         num_runs = solver_instance.num_runs

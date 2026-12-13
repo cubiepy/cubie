@@ -1,8 +1,8 @@
 Working with Results
 ====================
 
-Every call to :func:`~cubie.solve_ivp` or
-:meth:`~cubie.batchsolving.solver.Solver.solve` returns a
+When you call :func:`~cubie.solve_ivp` or
+:meth:`~cubie.batchsolving.solver.Solver.solve`, cubie returns a
 :class:`~cubie.batchsolving.solveresult.SolveResult`.
 
 When integrating large batches, you end up with large data. Unless you're
@@ -13,8 +13,8 @@ variables at only certain times, or skip time-domain trajectories altogether
 and calculate summary metrics (such as averages or peaks) on the GPU while
 cubie integrates.
 
-Every example on this page uses this Lotka--Volterra system with one
-observable:
+You can run every example on this page with this Lotka--Volterra system
+and one observable:
 
 .. code-block:: python
 
@@ -72,8 +72,8 @@ cubie saves a time-domain point with ``save_every``. See :doc:`timing`.
    accepted_steps = counters[:, 2, :]
    rejected_steps = counters[:, 3, :]
 
-You can inspect the iteration counters to spot runs where an implicit
-algorithm is struggling.
+You can inspect the iteration counters to spot runs where cubie
+struggles to converge with an implicit algorithm.
 
 Summary metrics
 ---------------
@@ -108,12 +108,12 @@ Cubie computes ``"mean"``, ``"std"`` (population standard deviation) and
 units, and estimates first and second derivatives by finite differences
 between consecutive samples.
 
-Some summary metrics can hold multiple values, such as the sample indices
-of peaks inside a window. When you request these, enter the number of
-results per window in square brackets after the name, like ``"peaks[5]"``,
-and cubie will create result rows for each one with a numerical suffix
-like ``peaks_1`` through ``peaks_5`` (or the bare name when you ask for
-a single peak). Unused slots hold ``0``.
+For some summary metrics, such as peak locations inside a window, cubie
+records multiple values per window. When you request one of these metrics,
+put the number of results per window in square brackets after the name,
+like ``"peaks[5]"``, and cubie creates result rows with a numerical suffix
+from ``peaks_1`` through ``peaks_5`` (or the bare name when you ask for a
+single peak). Cubie fills unused slots with ``0``.
 
 .. list-table::
    :header-rows: 1

@@ -1,12 +1,16 @@
 """CUDA output management package for solver integrations.
 
-The package centres on :class:`OutputFunctions`, which compiles CUDA callables
-for saving time histories and summary metrics. Configuration helpers such as
-:class:`OutputConfig` and the sizing utilities provide validated settings that
-shape buffer allocation and host-visible array layouts. The
-``summarymetrics`` subpackage exposes :data:`summary_metrics` and
-:func:`register_metric` so metric implementations can register their CUDA
-device callbacks during import.
+In this package, cubie compiles CUDA device functions for saving time
+histories and summary metrics through
+:class:`~cubie.outputhandling.output_functions.OutputFunctions`. You
+configure requested outputs with
+:class:`~cubie.outputhandling.output_config.OutputConfig` and compute
+host and device buffer shapes with the sizing classes in
+:mod:`cubie.outputhandling.output_sizes`. You can register custom
+summary metrics with
+:func:`~cubie.outputhandling.summarymetrics.register_metric` and
+inspect the shared registry through
+:data:`~cubie.outputhandling.summarymetrics.summary_metrics`.
 """
 
 from cubie.outputhandling.output_config import OutputCompileFlags, OutputConfig
