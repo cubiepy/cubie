@@ -129,8 +129,6 @@ def _canonical_param(value):
         return repr(
             sorted((k, _canonical_param(v)) for k, v in value.items())
         )
-    if isinstance(value, (list, tuple)):
-        return repr([_canonical_param(v) for v in value])
     # A function's repr changes per run, so use its name.
     if isinstance(value, FunctionType):
         return f"{value.__module__}.{value.__qualname__}"
