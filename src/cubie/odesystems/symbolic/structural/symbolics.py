@@ -97,9 +97,10 @@ def fixpoint_sub(
 ) -> ir.Expr:
     """Apply structural substitution until ``expr`` stops changing.
 
-    Cubie repeats :func:`~.expr.xreplace` on ``expr`` with
-    ``sub_map`` until no symbol key remains reachable. Pass a shared
-    ``memo`` dict to reuse single-pass replacements across calls.
+    Repeat :func:`~cubie.odesystems.symbolic.engine.expr.xreplace` on
+    ``expr`` with ``sub_map`` until no symbol key remains reachable.
+    Pass a shared ``memo`` dict to reuse single-pass replacements
+    across calls.
 
     Raises
     ------
@@ -136,7 +137,7 @@ def total_derivative(
         zero time derivative, matching ModelingToolkit.jl's default.
     time_symbol
         Independent time variable differentiated through
-        :func:`~.expr.diff`.
+        :func:`~cubie.odesystems.symbolic.engine.expr.diff`.
     derivative_names
         Mapping from each user-function or helper name to the name
         of the helper for its next derivative.

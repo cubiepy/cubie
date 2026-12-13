@@ -2,7 +2,7 @@
 
 Ported from ModelingToolkit.jl (commit c4177c335):
 ``free_equations`` and ``TearingResult`` from
-``src/structural_transformation/tearing.jl``; ``try_assign_eq`` and
+``src/structural_transformation/tearing.jl``, and ``try_assign_eq``,
 ``try_assign_eq_vars`` (``try_assign_eq!``), ``tear_equations``
 (``tearEquations!``), ``tear_graph_block_modia``
 (``tear_graph_block_modia!``), ``build_var_eq_matching`` and
@@ -10,7 +10,7 @@ Ported from ModelingToolkit.jl (commit c4177c335):
 ``src/structural_transformation/bipartite_tearing/modia_tearing.jl``,
 which ModelingToolkit.jl takes from Modia.jl.
 
-Modia.jl: Copyright (c) 2017-2018 ModiaSim developers; MIT.
+Modia.jl: Copyright (c) 2017-2018 ModiaSim developers, MIT.
 
 Published Classes
 -----------------

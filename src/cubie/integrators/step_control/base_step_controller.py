@@ -109,10 +109,12 @@ controller constructor.
      - Constant step size for fixed control, or initial step size for
        adaptive control.
    * - ``dt_min``
-     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
+     -
+       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
      - Minimum allowed step size.
    * - ``dt_max``
-     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
+     -
+       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
      - Maximum allowed step size.
    * - ``atol``
      - :class:`BaseStepControllerConfig`
@@ -121,40 +123,48 @@ controller constructor.
      - :class:`BaseStepControllerConfig`
      - Relative error tolerance per state.
    * - ``algorithm_order``
-     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
+     -
+       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
      - Order of the integration algorithm.
    * - ``min_step_shrink``
-     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Smallest factor by which cubie may shrink the step on one
-       adjustment.
+     -
+       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
+     - Smallest factor by which a single adjustment shrinks the step.
    * - ``max_step_growth``
-     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Largest factor by which cubie may grow the step on one
-       adjustment.
+     -
+       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
+     - Largest factor by which a single adjustment grows the step.
    * - ``safety``
-     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
+     -
+       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
      - Safety factor multiplying every proposed step-size ratio.
    * - ``integral_gain``
-     - :class:`~.adaptive_I_controller.IStepControlConfig`
+     -
+       :class:`~cubie.integrators.step_control.adaptive_I_controller.IStepControlConfig`
      - Integral gain on the current error ratio.
    * - ``proportional_gain``
-     - :class:`~.adaptive_PI_controller.PIStepControlConfig`
+     -
+       :class:`~cubie.integrators.step_control.adaptive_PI_controller.PIStepControlConfig`
      - Proportional gain on the change in error ratio.
    * - ``derivative_gain``
-     - :class:`~.adaptive_PID_controller.PIDStepControlConfig`
+     -
+       :class:`~cubie.integrators.step_control.adaptive_PID_controller.PIDStepControlConfig`
      - Derivative gain damping rapid changes in error ratio.
    * - ``filter_coefficients``
      - :class:`BaseStepController`
      - Filter exponents ``(beta1, beta2, beta3)`` or a preset name,
        converted to gains with :func:`filter_coefficients_to_gains`.
    * - ``deadband_min``
-     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Lower bound of the step-size ratio band cubie ignores.
+     -
+       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
+     - Lower bound of the ignored step-size ratio deadband.
    * - ``deadband_max``
-     - :class:`~.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Upper bound of the step-size ratio band cubie ignores.
+     -
+       :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
+     - Upper bound of the ignored step-size ratio deadband.
    * - ``newton_target_iters``
-     - :class:`~.gustafsson_controller.GustafssonStepControlConfig`
+     -
+       :class:`~cubie.integrators.step_control.gustafsson_controller.GustafssonStepControlConfig`
      - Reference Newton iteration count for the Gustafsson controller.
    * - ``timestep_memory_location``
      - :class:`BaseStepControllerConfig`

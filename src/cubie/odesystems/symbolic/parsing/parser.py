@@ -223,12 +223,11 @@ def parse_system(
         Optional unit strings for drivers (defaults to
         ``"dimensionless"``).
     state_priority
-        Per-unknown state-selection priorities; cubie prefers unknowns
-        with higher priorities as solver states during DAE
+        Per-unknown state-selection priorities. Unknowns with higher
+        priorities are preferred as solver states during DAE
         simplification.
     irreducible
-        Unknowns that cubie must not eliminate during structural
-        simplification.
+        Unknowns not eliminated during structural simplification.
     simplify_options
         Extra keyword arguments forwarded to
         :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.

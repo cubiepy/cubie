@@ -49,7 +49,9 @@ class ParsedSystem:
     Parameters
     ----------
     normalised
-        The :class:`~.normalise.NormalisedSystem`, parameters symbolic.
+        The
+        :class:`~cubie.odesystems.symbolic.parsing.normalise.NormalisedSystem`
+        with every parameter kept symbolic.
     states
         Declared plus inferred states mapped to initial values.
     observables
@@ -64,7 +66,7 @@ class ParsedSystem:
         Equation callables and their analytic derivative helpers.
     state_priority, irreducible, simplify_options
         Options forwarded to
-        :func:`~..structural.simplify.structural_simplify`.
+        :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.
     state_units, parameter_units, observable_units, driver_units
         Unit strings keyed by name.
     """

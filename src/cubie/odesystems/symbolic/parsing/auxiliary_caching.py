@@ -19,8 +19,9 @@ Published Classes
 Published Functions
 -------------------
 :func:`plan_auxiliary_cache`
-    Analyse a :class:`~.jvp_equations.JVPEquations` instance and store
-    the computed cache plan on it.
+    Analyse a
+    :class:`~cubie.odesystems.symbolic.parsing.jvp_equations.JVPEquations`
+    instance and store the computed cache plan on it.
 
 See Also
 --------
@@ -46,8 +47,8 @@ class CacheSelection:
     Parameters
     ----------
     cached_leaf_order
-        Cached leaves in evaluation order; cubie assigns ``cached_aux``
-        slot indices positionally in this order across cached helpers.
+        Cached leaves in evaluation order. ``cached_aux`` slot indices
+        are assigned positionally in this order across cached helpers.
     removal_nodes
         Symbols removed from runtime evaluation.
     runtime_nodes
@@ -78,7 +79,7 @@ class CacheSelection:
 
 
 class _Network:
-    """Dinic max-flow network; paired edges share ``index ^ 1``."""
+    """Dinic max-flow network where paired edges share ``index ^ 1``."""
 
     def __init__(self, size: int) -> None:
         self.size = size

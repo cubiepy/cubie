@@ -1,10 +1,12 @@
 """Assemble normalised systems into specialised systems.
 
-In :func:`assemble_simplified`, cubie runs structural simplification on
-a normalised system and packages the result as a
+:func:`assemble_simplified` runs structural simplification on a
+normalised system and packages the result as a
 :class:`SpecialisedSystem` holding the buffer layout, surviving states
-and observables, :class:`~.parse_primitives.ParsedEquations`, source
-hash and mass matrix. Equations stay as engine IR pairs throughout.
+and observables,
+:class:`~cubie.odesystems.symbolic.parsing.parse_primitives.ParsedEquations`,
+source hash and mass matrix. Equations stay as engine IR pairs
+throughout.
 """
 
 from typing import (
@@ -232,11 +234,10 @@ def assemble_simplified(
     """Structurally simplify a normalised system and package it.
 
     Substitute fixed parameter values from ``parameters`` into
-    ``normalised`` before calling this function. Cubie returns a
+    ``normalised`` before calling this function. Return a
     :class:`~cubie.odesystems.symbolic.parsing.assemble.SpecialisedSystem`
-    with states, observables and drivers sorted by name, and attaches
-    the mass matrix as ``mass`` when tearing leaves algebraic
-    residuals.
+    with states, observables and drivers sorted by name, attaching the
+    mass matrix as ``mass`` when tearing leaves algebraic residuals.
     """
 
     priorities = {}

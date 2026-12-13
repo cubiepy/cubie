@@ -8,12 +8,12 @@ removal, exact SCC matching, and dummy-derivative rank checks.
 Ported from StateSelection.jl (commit 74df007e): ``SparseMatrixCLIL``
 and ``bareiss_update_virtual_colswap_clil``
 (``bareiss_update_virtual_colswap_mtk!``) from
-``src/math/sparsematrixclil.jl``; ``exactdiv`` from
-``src/math/bareiss.jl``; ``find_first_linear_variable`` and
-``find_masked_pivot`` from ``src/singularity_removal.jl``. For
-``bareiss``, cubie combines the elimination loop of ``bareiss!``
+``src/math/sparsematrixclil.jl``, ``exactdiv`` from
+``src/math/bareiss.jl``, and ``find_first_linear_variable`` and
+``find_masked_pivot`` from ``src/singularity_removal.jl``. ``bareiss``
+combines the elimination loop of ``bareiss!``
 (``src/math/bareiss.jl``) with the staged masked pivot search of
-``do_bareiss!`` (``src/singularity_removal.jl``). Cubie uses Python's
+``do_bareiss!`` (``src/singularity_removal.jl``), using Python's
 arbitrary-precision integers so elimination cannot overflow.
 
 Published Classes

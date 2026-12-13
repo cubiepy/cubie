@@ -6,14 +6,14 @@ source vertices and variables as destination vertices using 0-based
 indices.
 
 Ported from BipartiteGraphs.jl (commit 647b6a42, v0.1.14):
-``BipartiteGraph`` from ``src/bipartite_graph.jl``; ``Matching`` and
-the ``Unassigned`` sentinel from ``src/matching.jl``;
+``BipartiteGraph`` from ``src/bipartite_graph.jl``, ``Matching`` and
+the ``Unassigned`` sentinel from ``src/matching.jl``, and
 ``construct_augmenting_path`` and ``maximal_matching`` from
 ``src/maximal_matching.jl``. The ``SelectedState`` sentinel is ported
 from ModelingToolkit.jl (commit c4177c335,
 ``src/structural_transformation/tearing.jl``).
 
-BipartiteGraphs.jl: Copyright (c) 2022 Aayush Sabharwal; MIT.
+BipartiteGraphs.jl: Copyright (c) 2022 Aayush Sabharwal, MIT.
 
 Published Classes
 -----------------

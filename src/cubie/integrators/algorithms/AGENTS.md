@@ -4,8 +4,8 @@
 
 ## Purpose
 Here you will find cubie's integration step-function factories. To build
-a step, you subclass `BaseAlgorithmStep` (a `CUDAFactory`), which
-compiles one CUDA device function that advances an ODE or DAE by a
+a step, you subclass `BaseAlgorithmStep` (a `CUDAFactory`), through which
+cubie compiles one CUDA device function to advance an ODE or DAE by a
 single step. For tableau-based algorithms, cubie pairs a step class with
 a `*_tableaus.py` module of Butcher coefficients. You will find explicit
 Euler, explicit / diagonally implicit / fully implicit Runge-Kutta
@@ -41,7 +41,7 @@ algorithm name or `ButcherTableau` to the matching factory.
 | `backwards_euler_predict_correct.py` | `BackwardsEulerPCStep`: subclass adding an explicit forward-Euler predictor before the Newton corrector. |
 | `crank_nicolson.py` | `CrankNicolsonStep` and config: order-2 adaptive implicit performing two implicit solves per step (CN and backward Euler) and taking their difference as the embedded error estimate. |
 
-## Device step contract (`IVPLoop` must match)
+## Device step contract (must match `IVPLoop`)
 - Every compiled step function has the same signature: `(state, proposed_state,
   parameters, driver_coefficients, drivers_buffer, proposed_drivers,
   observables, proposed_observables, error, dt_scalar, time_scalar,
@@ -196,9 +196,9 @@ stores `stage_increment / dt`. For explicit stages, cubie calls the generated
   calls `build_implicit_helpers()` to request the solver helpers, pass them to
   the child solver factories, and store their device functions and
   `OperationCounts` on the step config (in `build()`, cubie reads only that
-  config). Cubie raises if you change `tableau` or `n_states` through a step's
-  `update()` (rebuilding the step in `SingleIntegratorRunCore` instead), and
-  keeps the step's existing tableau when you pass `tableau=None`.
+  config). Cubie raises `ValueError` if you change `tableau` or `n_states`
+  through a step's `update()` (rebuilding the step in `SingleIntegratorRunCore`
+  instead), and keeps the step's existing tableau when you pass `tableau=None`.
 - In `BatchSolverKernel.performance_defaults`, cubie reads
   `performance_defaults` and `step_operation_count`. In `Solver.optimize`,
   cubie benchmarks the configurations in `optimisation_candidates`.

@@ -1,7 +1,8 @@
 """Bridge function inspection output to the parser's equation format.
 
 Convert AST metadata from :func:`inspect_ode_function` into
-``(equation_map, funcs, new_params)`` for :func:`~.parser.parse_system`.
+``(equation_map, funcs, new_params)`` for
+:func:`~cubie.odesystems.symbolic.parsing.parser.parse_system`.
 
 Published Functions
 -------------------
@@ -98,7 +99,7 @@ def parse_function_input(
     -------
     tuple
         ``(equation_map, funcs, new_params)`` for
-        :func:`~.parser.parse_system`.
+        :func:`~cubie.odesystems.symbolic.parsing.parser.parse_system`.
     """
     if observables is None:
         observables = []
@@ -241,8 +242,8 @@ def _resolve_called_functions(
     -------
     dict
         Resolved callables keyed by the names used in the function body.
-        Omit unknown names (cubie raises on reachable unknown calls
-        during expression conversion).
+        Unknown names are omitted, and ``NotImplementedError`` is raised
+        on reachable unknown calls during expression conversion.
     """
     resolved: Dict[str, Callable] = {}
     ufuncs = user_functions or {}

@@ -37,7 +37,7 @@ class JVPEquations:
         runtime operator evaluation.
     entry_symbols
         Mapping from ``(row, col)`` to the graph symbol for that
-        Jacobian entry; empty when omitted.
+        Jacobian entry, or empty when omitted.
     """
 
     assignments = attrs.field()

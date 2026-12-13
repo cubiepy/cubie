@@ -59,7 +59,7 @@ class FunctionInspection:
         Names of parameter arguments (third+ positional args).
     scalar_params
         Subset of ``parameter_args`` never accessed as containers
-        (no subscript or attribute access); each is treated as a
+        (no subscript or attribute access). Each is treated as a
         scalar bound to the like-named declared symbol, matching
         SciPy's ``args=`` convention.
     state_accesses

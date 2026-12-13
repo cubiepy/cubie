@@ -162,16 +162,16 @@ def _derivative_print_names(
 ) -> Dict[str, str]:
     """Map each user function and helper to its next derivative's name.
 
-    Generated modules resolve every helper by its ``__name__``, so
-    reject two distinct helpers sharing a name, a helper sharing a user
+    Reject two distinct helpers sharing a name, a helper sharing a user
     function's name, or a helper mapped to two different next
-    derivatives.
+    derivatives, because every helper is resolved in generated modules
+    by its ``__name__``.
 
     Parameters
     ----------
     user_functions
-        User functions keyed by name; pass ``None`` to accept every
-        entry in ``user_function_derivatives``.
+        User functions keyed by name, or ``None`` to accept every entry
+        in ``user_function_derivatives``.
     user_function_derivatives
         User-function name mapped to one helper or a sequence of
         helpers.

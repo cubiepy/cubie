@@ -108,7 +108,7 @@ class ParsedEquations:
         IR call names printed without a precision cast.
     mass_matrix
         Solver mass matrix derived by structural simplification as
-        nested row tuples; ``None`` for solved (identity) systems.
+        nested row tuples, or ``None`` for solved (identity) systems.
     driver_derivatives
         Mapping from each driver-derivative symbol used by the
         equations to ``(driver, order)``, ordered to match the
@@ -501,10 +501,10 @@ def check_derivative_orders(
 ) -> None:
     """Raise when ``expressions`` need a derivative no helper supplies.
 
-    When cubie differentiates a user function past its last supplied
-    helper, it emits a ``d_<name>`` placeholder call that no generated
-    module can evaluate. Count the ``d_`` prefixes on each unresolved
-    call to determine the highest derivative order the user must supply.
+    Differentiating a user function past its last supplied helper emits
+    a ``d_<name>`` placeholder call that cannot be evaluated in
+    generated code. Count the ``d_`` prefixes on each unresolved call
+    to determine the highest derivative order required.
 
     Parameters
     ----------

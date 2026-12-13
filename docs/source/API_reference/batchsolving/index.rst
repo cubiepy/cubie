@@ -51,8 +51,8 @@ Core API
      - Reusable solver for configuring, compiling and launching batch
        integrations.
    * - :doc:`solve_ivp <solve_ivp>`
-     - One-shot convenience function that builds a solver, runs a batch,
-       and closes the solver before returning.
+     - One-shot convenience helper for building a solver, running a
+       batch, and closing the solver before returning.
    * - :doc:`SolveResult <solve_result>`
      - Host and device result containers for trajectories, summaries,
        status codes and metadata.

@@ -9,17 +9,17 @@ stores equations as ``(lhs, rhs)`` pairs of engine IR expressions.
 Ported from ModelingToolkit.jl (commit c4177c335):
 ``StructuralState`` construction (algebraic-equation canonicalisation
 and the equation order) from ``TearingState`` in
-``src/systems/systemstructure.jl``, except the variable order;
+``src/systems/systemstructure.jl`` (except the variable order),
 ``StructuralState.var_derivative`` and ``StructuralState.eq_derivative``
 from ``src/structural_transformation/symbolics_tearing.jl``
-(``var_derivative!``, ``eq_derivative!``);
+(``var_derivative!``, ``eq_derivative!``),
 ``StructuralState._build_state_priorities`` from the
-``state_priority`` closure of ``dummy_derivative`` in the same file;
+``state_priority`` closure of ``dummy_derivative`` in the same file,
 ``StructuralState.find_eq_solvables`` with
 ``StructuralState.division_permitted``,
 ``StructuralState.linear_subsys_adjmat`` and
 ``StructuralState.n_concrete_eqs`` from
-``src/structural_transformation/utils.jl``;
+``src/structural_transformation/utils.jl``, and
 ``StructuralState.rm_eqs_vars`` and ``_old_to_new_indices`` from the
 equation renumbering and graph rebuild in ``alias_elimination!``
 (``src/systems/alias_elimination.jl``).
