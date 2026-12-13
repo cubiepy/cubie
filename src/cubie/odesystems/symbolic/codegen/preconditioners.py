@@ -1085,7 +1085,7 @@ def generate_jacobi_preconditioner_code(
 
     Compute ``diag(beta*M - gamma*h*a_ij*J)`` and apply pointwise
     inversion. Calling the generated factory with ``order=0`` returns
-    the plain diagonal solve; calling it with ``order > 0`` returns an
+    the plain diagonal solve. Calling it with ``order > 0`` returns an
     ``order``-term series about that diagonal.
 
     Parameters
