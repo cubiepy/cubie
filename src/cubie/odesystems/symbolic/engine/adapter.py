@@ -1,4 +1,4 @@
-"""Build the IR data that cubie uses in source generators."""
+"""Build IR data for symbolic CUDA source generators."""
 
 from types import MappingProxyType
 from typing import Dict, List, Mapping, Tuple
@@ -113,8 +113,7 @@ class SystemIR:
         Mapping from each renamed user-function name to its printable
         original name.
     nonfloat_functions
-        User-function call names that cubie prints without a precision
-        cast.
+        User-function call names printed without a precision cast.
     derivative_names
         Mapping from each user-function name to its derivative
         placeholder print name.
@@ -138,7 +137,7 @@ class SystemIR:
 
     @property
     def observable_set(self) -> frozenset:
-        """Return the observable symbols as a frozenset."""
+        """Observable symbols as a frozenset."""
         return frozenset(self.observable_symbols)
 
     def non_observable_equations(

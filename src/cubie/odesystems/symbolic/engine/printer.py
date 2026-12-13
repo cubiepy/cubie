@@ -125,7 +125,7 @@ class IRPrinter:
         Mapping from each renamed user-function name to its printable
         original name.
     nonfloat_functions
-        Aliased call names that cubie prints without a precision cast.
+        Aliased call names printed without a precision cast.
     """
 
     def __init__(
@@ -444,16 +444,15 @@ def print_cuda(
     Parameters
     ----------
     node
-        IR expression (or SymPy expression, which cubie converts on
-        entry) to render.
+        IR expression (or SymPy expression, converted on entry) to
+        render.
     symbol_map
         Optional mapping from scalar symbol name to replacement node.
     function_aliases
         Optional mapping from renamed user-function name to printable
         name.
     nonfloat_functions
-        Optional aliased call names that cubie prints without a
-        precision cast.
+        Optional aliased call names printed without a precision cast.
 
     Returns
     -------
@@ -487,8 +486,7 @@ def print_cuda_multiple(
         Optional mapping from renamed user-function name to printable
         name.
     nonfloat_functions
-        Optional aliased call names that cubie prints without a
-        precision cast.
+        Optional aliased call names printed without a precision cast.
 
     Returns
     -------

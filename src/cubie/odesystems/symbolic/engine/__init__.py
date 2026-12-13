@@ -1,12 +1,11 @@
 """Interned expression engine for symbolic CUDA code generation.
 
-In :mod:`cubie.odesystems.symbolic.engine`, cubie provides the interned
-expression IR and the pipeline passes that turn symbolic equations into
-Numba-CUDA source: SymPy conversion, algebraic folding, substitution,
-differentiation, assignment ordering, pruning, common-subexpression
-elimination and CUDA printing. Cubie uses SymPy only at the parse
-boundary, converting every expression to engine IR before running
-downstream passes.
+Provide the interned expression IR and the pipeline passes that turn
+symbolic equations into Numba-CUDA source: SymPy conversion, algebraic
+folding, substitution, differentiation, assignment ordering, pruning,
+common-subexpression elimination and CUDA printing. SymPy is used only
+at the parse boundary; convert every expression to engine IR before
+running downstream passes.
 """
 
 from cubie.odesystems.symbolic.engine.expr import (

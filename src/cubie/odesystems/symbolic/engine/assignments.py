@@ -103,10 +103,10 @@ def dfs_order(
 ) -> List[Hashable]:
     """Return the roots-first depth-first emission order.
 
-    Cubie starts from the nodes with no consumers, visited in ``nodes``
-    order, and emits each node's unemitted dependencies (in ``dep_map``
-    order, depth first) before emitting the node itself. When the graph
-    is acyclic, cubie places every node after its dependencies.
+    Start from the nodes with no consumers, visited in ``nodes`` order,
+    and emit each node's unemitted dependencies (in ``dep_map`` order,
+    depth first) before emitting the node itself. For an acyclic graph,
+    place every node after its dependencies.
 
     Parameters
     ----------
@@ -152,9 +152,9 @@ def _greedy_order(
 ) -> List[Expr]:
     """Return an emission order that greedily minimises live values.
 
-    Among the ready assignments, cubie selects the one that leaves the
-    fewest scalar temporaries live. Cubie breaks ties toward retiring
-    more temporaries first and then by input order.
+    Select from the ready assignments the one that leaves the fewest
+    scalar temporaries live. Break ties toward retiring more
+    temporaries first and then by input order.
     """
     scalar = {
         lhs: not isinstance(lhs, Arr) for lhs, _ in pairs
@@ -220,8 +220,8 @@ def _liveness_cost(
 ) -> Tuple[int, int]:
     """Score an emission order by scalar temporary liveness.
 
-    Cubie counts each consumed non-array left-hand side as live from
-    its definition through its final consumer.
+    Count each consumed non-array left-hand side as live from its
+    definition through its final consumer.
 
     Returns
     -------
@@ -255,14 +255,13 @@ def topological_sort(
 ) -> List[Assignment]:
     """Order assignments according to the requested dependency policy.
 
-    With ``"kahn"``, cubie preserves the stable breadth-first order.
-    With ``"greedy"``, cubie uses remaining-use greedy ordering, and
-    with ``"dfs"``, cubie uses roots-first depth-first ordering. With
-    ``"liveness_auto"``, cubie starts from breadth-first order and,
-    when the live temporary count is high enough to matter, compares
-    the greedy and depth-first orders by peak live count and live-range
-    area and switches only if the best alternative lowers the peak.
-    Cubie moves only whole assignments and leaves expression trees
+    ``"kahn"`` preserves the stable breadth-first order. ``"greedy"``
+    uses remaining-use greedy ordering, and ``"dfs"`` uses roots-first
+    depth-first ordering. ``"liveness_auto"`` starts from breadth-first
+    order and, when the live temporary count is high enough to matter,
+    compares the greedy and depth-first orders by peak live count and
+    live-range area, switching only if the best alternative lowers the
+    peak. Move only whole assignments and leave expression trees
     unchanged.
 
     Parameters
@@ -274,15 +273,15 @@ def topological_sort(
         :class:`~cubie.odesystems.symbolic.engine.Arr` nodes.
     operation_ordering
         Dependency ordering policy: ``"liveness_auto"``, ``"kahn"``,
-        ``"greedy"`` or ``"dfs"``. Cubie defaults to the
+        ``"greedy"`` or ``"dfs"``. Defaults to the
         ``CUBIE_OPERATION_ORDERING`` environment variable, or
         ``"liveness_auto"`` when unset.
 
     Returns
     -------
     list of tuple
-        Dependency-ordered assignments. Cubie breaks ties by input
-        order rather than hash order.
+        Dependency-ordered assignments, with ties broken by input order
+        rather than hash order.
 
     Raises
     ------
@@ -362,9 +361,9 @@ def prune_unused(
     assignments
         Topologically ordered ``(lhs, rhs)`` IR pairs.
     output_name
-        Array name identifying outputs. Cubie treats every
-        ``Arr(output_name, i)`` left-hand side as an output unless you
-        pass ``output_symbols``.
+        Array name identifying outputs. Every ``Arr(output_name, i)``
+        left-hand side is treated as an output unless
+        ``output_symbols`` is provided.
     output_symbols
         Explicit output left-hand sides to retain.
 
@@ -372,8 +371,8 @@ def prune_unused(
     -------
     list of tuple
         Assignments transitively required by the outputs, kept in their
-        original relative order. If no output matches, cubie returns
-        ``assignments`` unchanged.
+        original relative order. Returned unchanged when no output
+        matches.
     """
     pairs = list(assignments)
     if not pairs:
@@ -405,9 +404,9 @@ def _inline_atomic_assignments(
 ) -> List[Assignment]:
     """Substitute literal- and alias-valued targets into later RHS.
 
-    Pass ``pairs`` in evaluation order. Cubie leaves every assignment
-    in place so :func:`~cubie.odesystems.symbolic.engine.prune_unused`
-    can drop any left unreferenced.
+    Requires ``pairs`` in evaluation order. Leave every assignment in
+    place so :func:`~cubie.odesystems.symbolic.engine.prune_unused` can
+    drop any left unreferenced.
     """
     mapping: Dict[Expr, Expr] = {}
     memo: Dict[Expr, Expr] = {}
@@ -435,8 +434,8 @@ _POW_RELATION_COSTS: Dict[str, int] = {
 def _match_pow_relation(p: float, q: float) -> Optional[str]:
     """Return how ``base**q`` derives from ``base**p``, if it does.
 
-    Cubie checks exact float equality against each candidate
-    derivation's possible roundings.
+    Check exact float equality against each candidate derivation's
+    possible roundings.
     """
     if q == p + 1.0:
         return "mul"
@@ -486,7 +485,7 @@ def _collect_pow_families(
 ) -> Tuple[Dict[Expr, Dict[float, Expr]], List[Expr]]:
     """Group costly power nodes by base in first-appearance order.
 
-    Cubie skips bases that are themselves ``Pow`` nodes.
+    Skip bases that are themselves ``Pow`` nodes.
     """
     families: Dict[Expr, Dict[float, Expr]] = {}
     base_order: List[Expr] = []
@@ -520,10 +519,10 @@ def _reduce_pow_families(
     """Derive related non-integer powers from one named primal.
 
     For each group of related powers on the same base (``x**p`` with
-    ``x**(p±1)``, ``x**(2p)`` and ``x**(2p±1)``), cubie keeps one
-    transcendental power and rewrites the derived powers as products
-    and quotients of that primal local. In each round, cubie selects
-    the primal that gives the largest device-weight saving.
+    ``x**(p±1)``, ``x**(2p)`` and ``x**(2p±1)``), keep one
+    transcendental power and rewrite the derived powers as products and
+    quotients of that primal local. In each round, select the primal
+    that gives the largest device-weight saving.
 
     Parameters
     ----------
@@ -535,8 +534,8 @@ def _reduce_pow_families(
     Returns
     -------
     list of tuple
-        Rewritten pairs with new primal-power assignments appended.
-        Cubie orders them before their uses in
+        Rewritten pairs with new primal-power assignments appended,
+        ordered before their uses by
         :func:`~cubie.odesystems.symbolic.engine.topological_sort`.
     """
     families, base_order = _collect_pow_families(pairs)
@@ -659,10 +658,10 @@ def _find_partial_subsets(
 ) -> Dict[Expr, Tuple[Expr, Tuple[Expr, ...]]]:
     """Match shared argument subsets across n-ary Add and Mul nodes.
 
-    When cubie flattens n-ary operators, it interns ``2*e*a`` as
-    ``Mul(2, e, a)`` with no ``Mul(e, a)`` child. Here cubie finds
-    non-numeric argument subsets of size two or more that appear in at
-    least two nodes and assigns each node its largest shared subset.
+    Because n-ary operators are flattened (so ``2*e*a`` is stored as
+    ``Mul(2, e, a)`` with no ``Mul(e, a)`` child), find non-numeric
+    argument subsets of size two or more that appear in at least two
+    nodes and assign each node its largest shared subset.
 
     Parameters
     ----------
@@ -768,9 +767,9 @@ def cse_and_stack(
     assignments
         ``(lhs, rhs)`` IR pairs defining the computation.
     symbol
-        Prefix for generated locals (default ``"_cse"``). Cubie
-        continues numbering after any existing ``<symbol><n>`` names
-        already present in ``assignments``.
+        Prefix for generated locals (default ``"_cse"``). New names are
+        numbered after any existing ``<symbol><n>`` names in
+        ``assignments``.
     operation_ordering
         Dependency ordering policy forwarded to
         :func:`~cubie.odesystems.symbolic.engine.topological_sort`.
@@ -778,19 +777,19 @@ def cse_and_stack(
     Returns
     -------
     list of tuple
-        Dependency-ordered assignments in which cubie binds every
-        worthwhile repeated IR subexpression to a ``<symbol><n>`` local
-        and reuses it by name.
+        Dependency-ordered assignments with every worthwhile repeated
+        IR subexpression bound to a ``<symbol><n>`` local and reused by
+        name.
 
     Notes
     -----
-    Cubie extracts shared ``Piecewise`` conditions like any other
+    Shared ``Piecewise`` conditions are extracted like any other
     repeated node because boolean locals are valid in generated source.
-    Before and after extraction, cubie inlines literal- and
-    alias-valued targets into later right-hand sides and reduces
-    related non-integer powers of the same base to one named primal
-    power. Call :func:`~cubie.odesystems.symbolic.engine.prune_unused`
-    afterwards to drop any assignments left unreferenced.
+    Before and after extraction, literal- and alias-valued targets are
+    inlined into later right-hand sides and related non-integer powers
+    of the same base are reduced to one named primal power. Call
+    :func:`~cubie.odesystems.symbolic.engine.prune_unused` afterwards
+    to drop any assignments left unreferenced.
     """
     if symbol is None:
         symbol = "_cse"

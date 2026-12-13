@@ -67,8 +67,8 @@ class Expr:
     Attributes
     ----------
     sort_key
-        Structural total-order key that cubie uses to order commutative
-        arguments deterministically across processes.
+        Structural total-order key used to order commutative arguments
+        deterministically across processes.
     """
 
     __slots__ = ("sort_key", "_free", "__weakref__")
@@ -391,7 +391,7 @@ class BoolOp(Expr):
 class BoolConst(Expr):
     """Boolean literal node.
 
-    Cubie interns the two singletons as
+    Interned as the two singletons
     :data:`~cubie.odesystems.symbolic.engine.TRUE` and
     :data:`~cubie.odesystems.symbolic.engine.FALSE`.
 
@@ -417,8 +417,8 @@ class BoolConst(Expr):
 def _num_sort_value(value: NumberLike) -> float:
     """Return ``float(value)`` for ordering, saturating on overflow.
 
-    Cubie appends ``str(value)`` to the sort key so the order stays
-    total when two distinct payloads saturate to the same float.
+    ``str(value)`` is also stored in the sort key so the order stays
+    total when distinct payloads saturate to the same float.
     """
     try:
         return float(value)
@@ -440,9 +440,9 @@ def _num_type_rank(value: NumberLike) -> int:
 def _norm_number(value: NumberLike) -> NumberLike:
     """Normalise a numeric payload to a builtin numeric type.
 
-    Cubie coerces numeric subclasses (such as ``numpy.float64``) to
-    builtin ``int``, ``Fraction`` or ``float`` so cubie emits plain
-    literals from ``repr`` in the printer.
+    Coerce numeric subclasses (such as ``numpy.float64``) to builtin
+    ``int``, ``Fraction`` or ``float`` so plain literals are emitted
+    when formatting with ``repr``.
     """
     if isinstance(value, bool):
         raise TypeError("bool is not a numeric literal")
@@ -549,8 +549,8 @@ def _num_mul(a: NumberLike, b: NumberLike) -> NumberLike:
 def add(*terms: ExprLike) -> Expr:
     """Return the folded, interned sum of ``terms``.
 
-    Cubie flattens nested sums, folds numeric terms, drops zeros and
-    collects like terms by their non-numeric factor.
+    Flatten nested sums, fold numeric terms, drop zeros and collect
+    like terms by their non-numeric factor.
     """
     const: NumberLike = 0
     # coeff accumulation keyed by the non-numeric part of each term
@@ -626,9 +626,8 @@ def _raw_mul_with_coeff(coeff: NumberLike, rest: Expr) -> Expr:
 def mul(*factors: ExprLike) -> Expr:
     """Return the folded, interned product of ``factors``.
 
-    Cubie flattens nested products, folds numeric factors,
-    short-circuits on zero, drops ones and combines powers of identical
-    bases.
+    Flatten nested products, fold numeric factors, short-circuit on
+    zero, drop ones and combine powers of identical bases.
     """
     const: NumberLike = 1
     exps: Dict[Expr, List[Expr]] = {}
@@ -706,8 +705,8 @@ def div(a: ExprLike, b: ExprLike) -> Expr:
 def pow_(base: ExprLike, exp: ExprLike) -> Expr:
     """Return the folded, interned power ``base ** exp``.
 
-    Cubie folds zero and unit exponents, folds representable numeric
-    powers and combines integer powers of powers.
+    Fold zero and unit exponents, fold representable numeric powers and
+    combine integer powers of powers.
     """
     base = _as_expr(base)
     exp = _as_expr(exp)
@@ -822,8 +821,8 @@ def _fold_numeric_call(
 ) -> Optional[NumberLike]:
     """Fold a known function applied to numeric literals.
 
-    Cubie returns ``None`` for unknown names, arity mismatches, domain
-    errors and non-finite results, leaving the call node in place.
+    Return ``None`` for unknown names, arity mismatches, domain errors
+    and non-finite results, leaving the call node in place.
     """
     exact = _EXACT_CALL_FOLDS.get(name)
     if exact is not None:
@@ -849,9 +848,8 @@ def _fold_numeric_call(
 def call(name: str, *args: ExprLike) -> Expr:
     """Return the interned function application ``name(args...)``.
 
-    When you pass numeric literals to a known math function, cubie
-    evaluates the call to a
-    :class:`~cubie.odesystems.symbolic.engine.Num` if the result is
+    Fold calls of known math functions on numeric literals to a
+    :class:`~cubie.odesystems.symbolic.engine.Num` when the result is
     finite.
     """
     arg_nodes = tuple(_as_expr(a) for a in args)
@@ -868,10 +866,10 @@ def call(name: str, *args: ExprLike) -> Expr:
 def piecewise(*pairs: Tuple[ExprLike, Expr]) -> Expr:
     """Return the interned piecewise selection over ``(value, cond)``.
 
-    Cubie drops :data:`~cubie.odesystems.symbolic.engine.FALSE`
-    branches, stops after the first
-    :data:`~cubie.odesystems.symbolic.engine.TRUE` branch and merges
-    trailing branches whose value matches the default into the default.
+    Drop :data:`~cubie.odesystems.symbolic.engine.FALSE` branches, stop
+    after the first :data:`~cubie.odesystems.symbolic.engine.TRUE`
+    branch and merge trailing branches whose value matches the default
+    into the default.
 
     Raises
     ------
@@ -916,8 +914,8 @@ _REL_FOLDS = {
 def rel(op: str, lhs: ExprLike, rhs: ExprLike) -> Expr:
     """Return the interned relation ``lhs <op> rhs``.
 
-    When both operands are numeric literals, cubie folds the comparison
-    to :data:`~cubie.odesystems.symbolic.engine.TRUE` or
+    Fold comparisons of two numeric literals to
+    :data:`~cubie.odesystems.symbolic.engine.TRUE` or
     :data:`~cubie.odesystems.symbolic.engine.FALSE`.
 
     Raises
@@ -939,7 +937,7 @@ def rel(op: str, lhs: ExprLike, rhs: ExprLike) -> Expr:
 def bool_op(kind: str, *args: Expr) -> Expr:
     """Return the interned boolean combination of ``args``.
 
-    Cubie folds :data:`~cubie.odesystems.symbolic.engine.TRUE` and
+    Fold :data:`~cubie.odesystems.symbolic.engine.TRUE` and
     :data:`~cubie.odesystems.symbolic.engine.FALSE` arguments directly.
 
     Raises
@@ -1037,12 +1035,11 @@ def xreplace(
     node
         Expression to rewrite.
     mapping
-        Node-for-node replacements. Cubie matches keys by interned
-        identity, top-down, without revisiting replacement images.
+        Node-for-node replacements, matched by interned identity
+        top-down without revisiting replacement images.
     memo
-        Optional shared memo dictionary. When you pass one dictionary
-        across several calls that share the same ``mapping``, cubie
-        reuses earlier rewrites.
+        Optional shared memo dictionary used to reuse earlier rewrites
+        across calls with the same ``mapping``.
 
     Returns
     -------
@@ -1088,7 +1085,7 @@ def _distribute(factors: Tuple[Expr, ...]) -> Expr:
 def expand(node: Expr) -> Expr:
     """Distribute products over sums and integer powers over products.
 
-    Cubie also expands positive integer powers of sums.
+    Expand positive integer powers of sums as well.
     """
     memo: Dict[Expr, Expr] = {}
 
@@ -1152,11 +1149,11 @@ def rationalize(node: Expr) -> Expr:
 def free_atoms(node: Expr) -> frozenset:
     """Return the leaf symbols referenced by ``node``.
 
-    Cubie collects all :class:`~cubie.odesystems.symbolic.engine.Sym`,
+    Collect all :class:`~cubie.odesystems.symbolic.engine.Sym`,
     :class:`~cubie.odesystems.symbolic.engine.Local` and
     :class:`~cubie.odesystems.symbolic.engine.Arr` leaves in ``node``
-    and caches the result on each node across the shared DAG so
-    repeated queries over large assignment lists stay cheap.
+    and cache the result on each node across the shared DAG so repeated
+    queries over large assignment lists stay cheap.
     """
     cached = getattr(node, "_free", None)
     if cached is not None:
@@ -1174,11 +1171,11 @@ def free_atoms(node: Expr) -> frozenset:
 def count_ops(node: Expr, memo: Optional[Dict[Expr, int]] = None) -> int:
     """Return an arithmetic operation count for ``node``.
 
-    Cubie counts one operation per binary combination in sums and
-    products, one per power, function call, relation and piecewise
-    branch test, and one per operand in boolean combinations. Cubie
-    tracks tree size as a relative cost heuristic for the
-    auxiliary-cache planner rather than an exact FLOP model.
+    Count one operation per binary combination in sums and products,
+    one per power, function call, relation and piecewise branch test,
+    and one per operand in boolean combinations. Measure tree size as a
+    relative cost heuristic for the auxiliary-cache planner rather than
+    an exact FLOP model.
     """
     if memo is None:
         memo = {}
@@ -1268,9 +1265,9 @@ def count_device_ops(
 ) -> int:
     """Return a device-weighted operation count for ``node``.
 
-    Cubie assigns unit weight to additions, multiplications and simple
-    comparisons, models small integer powers as multiplication chains,
-    applies mid-range weights to divisions and square roots, and gives
+    Assign unit weight to additions, multiplications and simple
+    comparisons, model small integer powers as multiplication chains,
+    apply mid-range weights to divisions and square roots, and give
     transcendental calls and general powers the highest weight.
     """
     if memo is None:
@@ -1324,7 +1321,7 @@ def count_device_ops(
 
 
 class DifferentiationError(NotImplementedError):
-    """Error raised when cubie has no analytic derivative rule."""
+    """Error raised when no analytic derivative rule exists."""
 
 
 _SQRT_PI = 1.7724538509055159  # float(sqrt(pi)), used by erf/erfc
@@ -1528,17 +1525,15 @@ def diff(
         Expression to differentiate.
     var
         Scalar symbol or array reference treated as the differentiation
-        variable. Cubie treats all other leaves as constants.
+        variable; all other leaves are treated as constants.
     memo
-        Optional memo dictionary keyed by node. When you pass one
-        dictionary across calls that share the same ``var``, cubie
-        reuses intermediate derivatives across the DAG.
+        Optional memo dictionary keyed by node, used to reuse
+        intermediate derivatives across calls that share ``var``.
     derivative_names
         Optional mapping from user-function name to its
-        derivative-placeholder print name. For an unknown function
-        absent from this mapping, cubie emits
-        ``d_<name>(args..., arg_index)`` (stripping trailing
-        underscores from ``name``).
+        derivative-placeholder print name. Unknown functions absent
+        from this mapping default to ``d_<name>(args..., arg_index)``
+        (with trailing underscores stripped from ``name``).
 
     Returns
     -------
@@ -1548,11 +1543,11 @@ def diff(
     Raises
     ------
     DifferentiationError
-        If cubie attempts to differentiate a boolean expression
-        (``Rel`` or ``BoolOp``), or a known math function with no
+        If a boolean expression (``Rel`` or ``BoolOp``) is reached
+        during differentiation, or if a known math function has no
         analytic derivative rule (such as ``gamma`` or ``loggamma``).
-        Cubie keeps ``Piecewise`` conditions intact and differentiates
-        only their branch values.
+        ``Piecewise`` conditions are kept intact; only their branch
+        values are differentiated.
     """
     if memo is None:
         memo = {}
