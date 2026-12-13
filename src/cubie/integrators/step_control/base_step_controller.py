@@ -129,13 +129,11 @@ controller constructor.
    * - ``min_step_shrink``
      -
        :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Smallest factor by which cubie may shrink the step on one
-       adjustment.
+     - Smallest factor by which a single adjustment shrinks the step.
    * - ``max_step_growth``
      -
        :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Largest factor by which cubie may grow the step on one
-       adjustment.
+     - Largest factor by which a single adjustment grows the step.
    * - ``safety``
      -
        :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
@@ -159,11 +157,11 @@ controller constructor.
    * - ``deadband_min``
      -
        :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Lower bound of the step-size ratio band cubie ignores.
+     - Lower bound of the ignored step-size ratio deadband.
    * - ``deadband_max``
      -
        :class:`~cubie.integrators.step_control.adaptive_step_controller.AdaptiveStepControlConfig`
-     - Upper bound of the step-size ratio band cubie ignores.
+     - Upper bound of the ignored step-size ratio deadband.
    * - ``newton_target_iters``
      -
        :class:`~cubie.integrators.step_control.gustafsson_controller.GustafssonStepControlConfig`

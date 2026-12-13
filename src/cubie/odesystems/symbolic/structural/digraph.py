@@ -67,8 +67,8 @@ class DiCMOBiGraphT:
     graph
         Complete bipartite incidence graph.
     matching
-        Destination-to-source matching orienting the graph. You must
-        populate its inverse before calling :meth:`outneighbors`.
+        Destination-to-source matching orienting the graph. Populate
+        its inverse before calling :meth:`outneighbors`.
     """
 
     def __init__(

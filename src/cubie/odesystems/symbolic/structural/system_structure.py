@@ -150,8 +150,8 @@ class StructuralState:
     Parameters
     ----------
     equations
-        System equations as ``(lhs, rhs)`` engine-IR pairs. You must
-        register all derivative symbols appearing in ``equations`` in
+        System equations as ``(lhs, rhs)`` engine-IR pairs. Register
+        all derivative symbols appearing in ``equations`` in
         ``registry`` beforehand.
     registry
         Derivative-symbol registry covering every derivative symbol

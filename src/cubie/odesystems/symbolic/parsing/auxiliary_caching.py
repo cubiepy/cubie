@@ -47,8 +47,8 @@ class CacheSelection:
     Parameters
     ----------
     cached_leaf_order
-        Cached leaves in evaluation order. Cubie assigns ``cached_aux``
-        slot indices positionally in this order across cached helpers.
+        Cached leaves in evaluation order. ``cached_aux`` slot indices
+        are assigned positionally in this order across cached helpers.
     removal_nodes
         Symbols removed from runtime evaluation.
     runtime_nodes

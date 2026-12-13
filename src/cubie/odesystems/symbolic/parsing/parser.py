@@ -203,9 +203,9 @@ def parse_system(
         Mapping of callable names used in equations to their
         implementations.
     user_function_derivatives
-        Mapping of callable names to derivative helper functions. You
-        can pass one callable for the first derivative, or a list of
-        callables for the first, second, ... derivatives.
+        Mapping of callable names to derivative helper functions. Pass
+        one callable for the first derivative, or a list of callables
+        for the first, second, ... derivatives.
     strict
         When ``False`` (default), infer undeclared right-hand-side
         symbols as parameters (with default ``0.0``). When ``True``,
@@ -227,8 +227,7 @@ def parse_system(
         priorities are preferred as solver states during DAE
         simplification.
     irreducible
-        Unknowns that cubie must not eliminate during structural
-        simplification.
+        Unknowns not eliminated during structural simplification.
     simplify_options
         Extra keyword arguments forwarded to
         :func:`~cubie.odesystems.symbolic.structural.simplify.structural_simplify`.

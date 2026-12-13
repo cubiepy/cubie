@@ -501,11 +501,10 @@ def check_derivative_orders(
 ) -> None:
     """Raise when ``expressions`` need a derivative no helper supplies.
 
-    When cubie differentiates a user function past its last supplied
-    helper, it emits a ``d_<name>`` placeholder call that cannot be
-    evaluated in generated code. Count the ``d_`` prefixes on each
-    unresolved call to determine the highest derivative order you must
-    supply.
+    Differentiating a user function past its last supplied helper emits
+    a ``d_<name>`` placeholder call that cannot be evaluated in
+    generated code. Count the ``d_`` prefixes on each unresolved call
+    to determine the highest derivative order required.
 
     Parameters
     ----------

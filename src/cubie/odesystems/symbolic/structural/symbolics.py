@@ -97,11 +97,10 @@ def fixpoint_sub(
 ) -> ir.Expr:
     """Apply structural substitution until ``expr`` stops changing.
 
-    Cubie repeats
-    :func:`~cubie.odesystems.symbolic.engine.expr.xreplace` on
+    Repeat :func:`~cubie.odesystems.symbolic.engine.expr.xreplace` on
     ``expr`` with ``sub_map`` until no symbol key remains reachable.
-    You can pass a shared ``memo`` dict to reuse single-pass
-    replacements across calls.
+    Pass a shared ``memo`` dict to reuse single-pass replacements
+    across calls.
 
     Raises
     ------
