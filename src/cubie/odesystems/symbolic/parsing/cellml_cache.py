@@ -132,9 +132,8 @@ class CellMLCache:
     ) -> str:
         """Return the 16-character cache key for the file and arguments.
 
-        Omit precision from the key because cubie caches the
-        unspecialised parsed system, which is identical across
-        precisions.
+        Omit precision from the key because the cached unspecialised
+        parsed system is identical across precisions.
         """
         file_hash = self.get_cellml_hash()
         args_str = self._serialize_args(

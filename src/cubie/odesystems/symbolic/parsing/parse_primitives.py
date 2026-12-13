@@ -592,10 +592,10 @@ def _build_sympy_user_functions(
 
     Notes
     -----
-    For device functions or user functions with derivative helpers,
-    cubie wraps each function in a dynamic ``Function`` subclass whose
-    ``fdiff`` returns a symbolic derivative placeholder so cubie can
-    emit calls to the derivative helper during code generation.
+    Device functions and user functions with derivative helpers are
+    wrapped in a dynamic ``Function`` subclass whose ``fdiff`` returns
+    a symbolic derivative placeholder so code generation can emit calls
+    to the derivative helper.
     """
     parse_locals = {}
     alias_map = {}

@@ -108,9 +108,9 @@ class ParsedSystem:
         """Return a hash of the equations and variable names.
 
         Hash the equations with every parameter left as a symbol and
-        omit which parameters are swept and their values, so cubie gives
-        an unnamed system the same default name regardless of which
-        parameters you sweep.
+        omit which parameters are swept and their values, so an unnamed
+        system receives the same default name regardless of which
+        parameters are swept.
         """
         return hash_system_definition(
             self.normalised.equations,
@@ -143,11 +143,10 @@ class ParsedSystem:
             Names of the parameters to read from the parameters array,
             in any order. Pass parameter arrays with one row per swept
             parameter, ordered to match the system's parameter order.
-            Cubie substitutes every other parameter as a numeric
-            literal.
+            Every other parameter is substituted as a numeric literal.
         values
-            Override values for a subset of the fixed parameters. For
-            any fixed parameter you omit, cubie uses its parsed default.
+            Override values for a subset of the fixed parameters. Any
+            omitted fixed parameter uses its parsed default.
 
         Returns
         -------

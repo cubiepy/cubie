@@ -71,9 +71,9 @@ def parse_function_input(
     func
         Python function defining the ODE right-hand side.
     declared_states
-        State names in written order. Cubie binds ``y[i]`` to the
-        ``i``-th name and maps the ``i``-th entry of a list or tuple
-        return to its derivative.
+        State names in written order. Binds ``y[i]`` to the ``i``-th
+        name and maps the ``i``-th entry of a list or tuple return to
+        its derivative.
     parameters
         Declared parameter names, read by name through the first
         container argument after the state (such as ``p.k`` or
@@ -86,9 +86,9 @@ def parse_function_input(
         Observable variable names to extract from local assignments.
     user_functions
         Mapping of callable names used in the function body to their
-        implementations. Cubie inlines non-device callables symbolically
-        and keeps device functions and callables with derivative helpers
-        as symbolic calls.
+        implementations. Non-device callables are inlined symbolically,
+        while device functions and callables with derivative helpers
+        remain symbolic calls.
     user_function_derivatives
         Mapping of callable names to derivative helper functions.
     strict
@@ -307,17 +307,17 @@ def infer_function_states(func: Callable) -> Dict[str, float]:
     ------
     ValueError
         If the function returns a list or tuple while accessing states
-        by name, so cubie cannot match return positions to state names.
+        by name, so return positions cannot be matched to state names.
 
     Notes
     -----
-    When the function returns a dict, cubie takes the state names and
-    order from its keys. When it returns a list, tuple or scalar with
-    purely positional state access (``y[0]``, ``y[1]``), cubie matches
-    return position ``i`` to state ``i`` and synthesises names from the
-    state argument (``y0``, ``y1``, ...). When it returns a list or
-    tuple with attribute or string state access, cubie raises
-    ``ValueError``.
+    When the function returns a dict, takes the state names and order
+    from its keys. When it returns a list, tuple or scalar with purely
+    positional state access (``y[0]``, ``y[1]``), matches return
+    position ``i`` to state ``i`` and synthesises names from the state
+    argument (``y0``, ``y1``, ...). Raises ``ValueError`` when the
+    function returns a list or tuple with attribute or string state
+    access.
     """
     inspection = inspect_ode_function(func)
     ret_value = inspection.return_node.value

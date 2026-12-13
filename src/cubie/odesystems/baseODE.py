@@ -67,8 +67,8 @@ class ODECache(CUDADispatcherCache):
         Compiled observables device function, or ``None``.
     helpers
         Memoized solver-helper factories and compiled helper members
-        for this build. When a compile setting changes, cubie builds a
-        fresh :class:`ODECache` with an empty helper map.
+        for this build. Replaced by a fresh :class:`ODECache` with an
+        empty helper map whenever a compile setting changes.
     operation_counts
         Binary-operator counts for the compiled ``dxdt`` and
         observables functions.
@@ -86,14 +86,13 @@ class BaseODE(CUDAFactory):
     Create ODE and DAE systems with
     :func:`~cubie.odesystems.create_ODE_system` or
     :func:`~cubie.odesystems.load_cellml_model` rather than
-    instantiating :class:`BaseODE` directly. Through :class:`BaseODE`,
-    cubie manages declared parameter and initial-value defaults, swept
-    and fixed parameters, compile settings and the :class:`ODECache`
-    build cache.
+    instantiating :class:`BaseODE` directly. Manages declared parameter
+    and initial-value defaults, swept and fixed parameters, compile
+    settings and the :class:`ODECache` build cache.
 
     Notes
     -----
-    Cubie keeps declared parameter defaults and default initial values
+    Declared parameter defaults and default initial values are stored
     outside the compile settings, so changing an initial value does not
     trigger a rebuild.
     """
@@ -117,8 +116,8 @@ class BaseODE(CUDAFactory):
         parameters
             Declared parameters with their default values.
         specialiser
-            Child factory in which cubie stores ``compiled_parameters``
-            and builds the system's ``layout``, ``mass`` and equations.
+            Child factory storing ``compiled_parameters`` and building
+            the system's ``layout``, ``mass`` and equations.
         initial_values
             Default initial values keyed by state name. Any state left
             out starts from ``0.0``.
@@ -152,7 +151,7 @@ class BaseODE(CUDAFactory):
     def mass(self) -> Any:
         """Return the system's mass matrix, or ``None`` for identity.
 
-        For a DAE, cubie produces a diagonal 0/1 mass matrix during
+        For a DAE, holds the diagonal 0/1 mass matrix produced during
         structural simplification.
         """
 
@@ -401,8 +400,8 @@ class BaseODE(CUDAFactory):
     def driver_derivatives(self) -> Tuple[Tuple[int, int], ...]:
         """Return ``(driver_index, order)`` driver-derivative pairs.
 
-        Cubie places these derivatives after the driver values in the
-        drivers buffer, in this order.
+        Derivatives are stored in this order after the driver values in
+        the drivers buffer.
         """
         return self.layout.driver_derivatives
 
@@ -454,8 +453,8 @@ class BaseODE(CUDAFactory):
     ) -> HelperResult:
         """Return the compiled solver helper for a role and variant.
 
-        For helpers that depend on the mass matrix, cubie uses the
-        system's :attr:`mass`.
+        Uses the system's :attr:`mass` for helpers that depend on the
+        mass matrix.
 
         Parameters
         ----------

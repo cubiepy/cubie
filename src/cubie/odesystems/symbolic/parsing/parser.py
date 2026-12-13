@@ -1,8 +1,7 @@
 """Parse ODE and DAE definitions into a :class:`ParsedSystem`.
 
-Cubie accepts equation strings, SymPy equations, pre-converted engine
-IR pairs and Python callables, normalises them into engine IR, and
-returns a
+Accept equation strings, SymPy equations, pre-converted engine IR pairs
+and Python callables, normalise them into engine IR, and return a
 :class:`~cubie.odesystems.symbolic.parsing.parsed_system.ParsedSystem`.
 Call
 :meth:`~cubie.odesystems.symbolic.parsing.parsed_system.ParsedSystem.assemble`
@@ -185,10 +184,10 @@ def parse_system(
     dxdt
         System equations as a newline-delimited string, an iterable of
         strings, SymPy equations, pre-converted engine IR pairs or a
-        Python callable. For symbolic input, cubie also accepts
-        implicit equations (``0 = g(...)``), higher-order or nested
-        derivatives, derivative terms inside expressions and algebraic
-        unknowns, and simplifies them structurally during assembly.
+        Python callable. Symbolic input also accepts implicit equations
+        (``0 = g(...)``), higher-order or nested derivatives,
+        derivative terms inside expressions and algebraic unknowns,
+        which are structurally simplified during assembly.
     states
         Unknowns of the system (differential or algebraic) as names or
         a mapping to initial values.
@@ -197,8 +196,8 @@ def parse_system(
     parameters
         Parameter names or a mapping to default values.
     drivers
-        Driver names that you supply at solve time, as a list or a dict
-        whose keys are the names (cubie ignores any dict values).
+        Driver names supplied at solve time, as a list or a dict whose
+        keys are the names (dict values are ignored).
     user_functions
         Mapping of callable names used in equations to their
         implementations.

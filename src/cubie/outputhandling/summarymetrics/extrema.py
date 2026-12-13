@@ -28,9 +28,9 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class Extrema(SummaryMetric):
     """Internal combined implementation for ``"max"`` and ``"min"``.
 
-    Cubie substitutes this class automatically when you request both
-    ``"max"`` and ``"min"`` together, sharing one pass and writing
-    ``[max, min]`` under those headings.
+    Substituted automatically when ``"max"`` and ``"min"`` are requested
+    together, sharing one pass and writing ``[max, min]`` under those
+    headings.
 
     Notes
     -----

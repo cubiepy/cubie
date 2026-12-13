@@ -34,8 +34,7 @@ Published Functions
     >>> result = cse_and_stack([(a, sp.sin(b)), (b, sp.Integer(1))])
 
 :func:`prune_unused_assignments`
-    Remove SymPy assignments cubie does not need to compute the output
-    symbols.
+    Remove SymPy assignments not needed to compute the output symbols.
 
     >>> import sympy as sp
     >>> a, b, c = sp.symbols("a b c")
@@ -92,12 +91,12 @@ def topological_sort(
     Raises
     ------
     ValueError
-        If cubie detects a circular dependency in ``assignments``.
+        If a circular dependency is detected in ``assignments``.
 
     Notes
     -----
-    Cubie uses Kahn's algorithm and breaks ties by sorting dependent
-    symbol names alphabetically so output order is reproducible across
+    Uses Kahn's algorithm and breaks ties by sorting dependent symbol
+    names alphabetically so output order is reproducible across
     processes.
     """
     # Build symbol-to-expression lookup.
@@ -217,9 +216,9 @@ def hash_system_definition(
 ) -> str:
     """Return a deterministic SHA-256 hash for a symbolic system.
 
-    Cubie sorts equations by left-hand-side name before hashing so
-    cubie produces the same digest whether you define an equivalent
-    system from strings or SymPy expressions.
+    Sort equations by left-hand-side name before hashing so equivalent
+    systems produce the same digest whether defined from strings or
+    SymPy expressions.
 
     Parameters
     ----------
@@ -241,8 +240,7 @@ def hash_system_definition(
     function_aliases
         Dict of internal IR call names to generated-source names.
     nonfloat_functions
-        IR call names cubie prints without wrapping in a precision
-        cast.
+        IR call names printed without wrapping in a precision cast.
 
     Returns
     -------
@@ -326,19 +324,19 @@ def prune_unused_assignments(
     outputsym_str: str = "jvp",
     output_symbols: Optional[Iterable[sp.Symbol]] = None,
 ) -> List[Tuple[sp.Symbol, sp.Expr]]:
-    """Remove assignments cubie does not need for the output symbols.
+    """Remove assignments not needed to compute the output symbols.
 
     Parameters
     ----------
     expressions
         Topologically sorted ``(lhs, rhs)`` assignments.
     outputsym_str
-        Prefix cubie matches as ``f"{outputsym_str}["`` to locate
-        output symbols when ``output_symbols`` is omitted. Defaults to
+        Prefix matched as ``f"{outputsym_str}["`` to locate output
+        symbols when ``output_symbols`` is omitted. Defaults to
         ``"jvp"``.
     output_symbols
-        Explicit collection of output symbols to keep. When you pass
-        this, cubie ignores ``outputsym_str``.
+        Explicit collection of output symbols to keep. Overrides
+        ``outputsym_str`` when provided.
 
     Returns
     -------
@@ -348,9 +346,8 @@ def prune_unused_assignments(
 
     Notes
     -----
-    When you call ``prune_unused_assignments``, pass ``expressions`` in
-    topological order. If cubie finds no matching output symbols, cubie
-    returns ``expressions`` unchanged.
+    Pass ``expressions`` in topological order. If no matching output
+    symbols are found, returns ``expressions`` unchanged.
     """
     exprs = list(expressions)
     if not exprs:

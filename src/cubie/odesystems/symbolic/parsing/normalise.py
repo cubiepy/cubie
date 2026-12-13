@@ -1,26 +1,26 @@
 """Normalise user equation input into structural IR equations.
 
 Single symbolic front end for string, SymPy and pre-converted IR input.
-Cubie normalises every input into a list of ``(lhs, rhs)`` engine-IR
-pairs using
+Normalise every input into a list of ``(lhs, rhs)`` engine-IR pairs
+using
 :class:`~cubie.odesystems.symbolic.structural.symbolics.DerivativeRegistry`
 symbols (``x_t``, ``x_tt``, ... reserved clear of every name in the
 input), together with the resolved variable declarations.
 
-Cubie uses SymPy only at the parse boundary: strings are parsed with
+Use SymPy only at the parse boundary: strings are parsed with
 ``sympy.parse_expr`` and SymPy equations are accepted directly, then
 converted to engine IR before any downstream pass runs. Pre-converted
 IR ``(lhs, rhs)`` pairs (such as CellML output) pass through without
 invoking SymPy.
 
-Left-hand sides are state-aware: cubie treats ``dX`` on the left-hand
-side as the derivative of ``X`` only when ``X`` is a declared unknown
-(or when no states are declared in non-strict mode, in which case cubie
-infers ``X`` as a state). Cubie binds any unassigned ``dX`` token inside
-an expression left-hand side (such as ``c*dx = f(...)``) or on a
-right-hand side to the derivative of unknown ``X``. You can also write
-explicit derivatives inside expressions using ``d(x, t)`` (strings) or
-:class:`sympy.Derivative` (SymPy input).
+Left-hand sides are state-aware: ``dX`` on the left-hand side is
+treated as the derivative of ``X`` only when ``X`` is a declared
+unknown (or when no states are declared in non-strict mode, in which
+case ``X`` is inferred as a state). Unassigned ``dX`` tokens inside an
+expression left-hand side (such as ``c*dx = f(...)``) or on a
+right-hand side bind to the derivative of unknown ``X``. Explicit
+derivatives can also be written inside expressions using ``d(x, t)``
+(strings) or :class:`sympy.Derivative` (SymPy input).
 
 Published Functions
 -------------------
@@ -184,7 +184,7 @@ def _derivative_print_names(
     dict
         Mapping from each user function or helper name to the name of
         the helper for its next derivative. Functions without a helper
-        are omitted so cubie emits ``d_<name>`` placeholders for them.
+        are omitted so ``d_<name>`` placeholders are emitted for them.
 
     Raises
     ------
@@ -314,8 +314,8 @@ def _bind_unassigned_derivative_tokens(
 ) -> List[Tuple[ir.Expr, ir.Expr]]:
     """Bind unassigned ``dX`` atoms to registry derivative symbols.
 
-    Cubie binds unassigned ``dX`` tokens on expression left-hand sides
-    and on every right-hand side when ``X`` is an unknown.
+    Bind unassigned ``dX`` tokens on expression left-hand sides and on
+    every right-hand side when ``X`` is an unknown.
     """
 
     assigned_names = {

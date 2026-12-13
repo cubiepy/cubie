@@ -272,7 +272,7 @@ class _OdeAstVisitor(ast.NodeVisitor):
     def _visit_exprs_in_stmts(self, stmts: list) -> None:
         """Visit expression sub-trees for accesses and calls only.
 
-        Unroll ``for`` loops first so cubie records accesses with their
+        Unroll ``for`` loops first so accesses are recorded with their
         substituted constant subscripts (``y[0]`` rather than ``y[i]``),
         matching :meth:`_collect_branch_assignments`.
         """
@@ -715,16 +715,15 @@ class AstToSympyConverter:
         Mapping of variable names to SymPy symbols or expressions.
     user_callables
         Mapping of user-defined function names to Python callables.
-        Cubie resolves calls against this mapping before
-        :data:`KNOWN_FUNCTIONS`.
+        Resolved before :data:`KNOWN_FUNCTIONS`.
     user_function_classes
         Mapping of user-defined function names to SymPy ``Function``
         placeholders or subclasses used when a call stays symbolic.
     symbolic_user_names
-        User-function names that cubie must keep symbolic (device
-        functions and functions with derivative helpers).
+        User-function names to keep symbolic (device functions and
+        functions with derivative helpers).
     inline_assignments
-        Local assignment names whose AST expression cubie converts in
+        Local assignment names whose AST expressions are converted in
         place of the bare name (such as derivative locals like ``dx``).
     strict_names
         When ``True``, raise ``ValueError`` on an unknown bare name

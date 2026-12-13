@@ -28,10 +28,9 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class D2xdt2Extrema(SummaryMetric):
     """Internal combined implementation for second-derivative extrema.
 
-    Cubie substitutes this class automatically when you request both
-    ``"d2xdt2_max"`` and ``"d2xdt2_min"`` together, sharing the
-    history slots and writing ``[d2xdt2_max, d2xdt2_min]`` under those
-    headings.
+    Substituted automatically when ``"d2xdt2_max"`` and ``"d2xdt2_min"``
+    are requested together, sharing the history slots and writing
+    ``[d2xdt2_max, d2xdt2_min]`` under those headings.
 
     Notes
     -----

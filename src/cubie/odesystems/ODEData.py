@@ -61,8 +61,8 @@ class SystemSizes:
         Total length of the drivers buffer, including both drivers and
         driver derivatives.
     driver_derivatives
-        Number of driver derivatives the system uses. Cubie places
-        these derivatives after the driver values in the drivers buffer.
+        Number of driver derivatives used by the system, stored after
+        the driver values in the drivers buffer.
 
     Notes
     -----
@@ -111,9 +111,9 @@ class ODEData(CUDAFactoryConfig):
         Ordering policy for generated operations: ``"kahn"``,
         ``"greedy"``, ``"dfs"`` or ``"liveness_auto"``.
     fn_hash
-        Digest of the values compiled into the generated source. Cubie
-        updates this digest from the specialiser whenever the compiled
-        parameter set changes.
+        Digest of the values compiled into the generated source,
+        updated from the specialiser whenever the compiled parameter
+        set changes.
     """
 
     operation_ordering: str = field(

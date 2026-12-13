@@ -124,9 +124,9 @@ def register_metric(registry: "SummaryMetrics") -> Callable:
 class SummaryMetric(CUDAFactory):
     """Abstract base class for CUDA summary metrics.
 
-    You can define a custom GPU summary metric by subclassing this
-    class, implementing :meth:`build`, and decorating the subclass
-    with :func:`register_metric` so cubie recognises its ``name`` in
+    Define a custom GPU summary metric by subclassing this class,
+    implementing :meth:`build`, and decorating the subclass with
+    :func:`register_metric` so its ``name`` is recognised in
     ``output_types``.
 
     Attributes
@@ -265,10 +265,10 @@ class SummaryMetric(CUDAFactory):
 class SummaryMetrics:
     """Register metrics and dispatch sizing, legends, and callbacks.
 
-    Cubie uses this registry to parse requested metric strings
-    (including bracketed parameters such as ``"peaks[5]"``), substitute
-    combined metrics when matching individual metrics are requested
-    together, and supply buffer layouts and compiled device functions.
+    Parses requested metric strings (including bracketed parameters
+    such as ``"peaks[5]"``), substitutes combined metrics when matching
+    individual metrics are requested together, and supplies buffer
+    layouts and compiled device functions.
 
     Parameters
     ----------

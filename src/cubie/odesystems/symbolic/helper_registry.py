@@ -1,14 +1,12 @@
 """Concrete solver-helper roles for symbolic CUDA code generation.
 
-In this module, cubie defines one
-:class:`~cubie.odesystems.solver_helpers.SolverHelperRole` subclass per
-role to declare its capabilities, binding contract and code generator.
-When you call :meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`,
-cubie computes two digests per request: cubie uses
-:func:`helper_source_hash` to name the generated factory function on
-disk, and uses :func:`helper_member_hash` to key the bound device
-function in memory so cubie reuses one generated factory across
-bindings that share source.
+Defines one :class:`~cubie.odesystems.solver_helpers.SolverHelperRole`
+subclass per role to declare its capabilities, binding contract and
+code generator. :meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`
+computes two digests per request: :func:`helper_source_hash` names the
+generated factory function on disk, and :func:`helper_member_hash`
+keys the bound device function in memory so bindings that share source
+reuse one generated factory.
 
 See Also
 --------
@@ -82,8 +80,8 @@ __all__ = [
 def system_jacobian(system) -> List[List[Any]]:
     """Return the symbolic Jacobian of ``system`` as IR rows.
 
-    Cubie generates the Jacobian rows once per build of ``system`` and
-    caches them in the build's helper cache.
+    Generate the Jacobian rows once per build of ``system`` and cache
+    them in the build's helper cache.
 
     Parameters
     ----------
@@ -112,8 +110,8 @@ def system_jacobian(system) -> List[List[Any]]:
 def system_jvp_equations(system) -> JVPEquations:
     """Return the Jacobian-vector product assignments for ``system``.
 
-    Cubie generates the assignments once per build of ``system`` and
-    caches them in the build's helper cache.
+    Generate the assignments once per build of ``system`` and cache
+    them in the build's helper cache.
 
     Parameters
     ----------
@@ -345,8 +343,8 @@ class NoPreconditioner(SolverHelperRole):
         Returns
         -------
         frozenset[HelperVariant]
-            All helper variants. Cubie sizes the identity copy width
-            from the request's stacked and stage settings.
+            All helper variants. The identity copy width is sized from
+            the request's stacked and stage settings.
         """
         return frozenset(HelperVariant)
 
@@ -406,7 +404,7 @@ class LuSolve(SolverHelperRole):
     def prepare_request_kwargs(cls, request):
         """Return request kwargs for the companion prepare helper.
 
-        Cubie requests ``prepare_jac`` for cached LU solves and
+        Request ``prepare_jac`` for cached LU solves and
         ``lu_prepare_blocks`` for prefactored LU solves.
 
         Parameters
@@ -472,7 +470,7 @@ class LuSolve(SolverHelperRole):
 class LuPrepareBlocks(SolverHelperRole):
     """Role for step-start LU factorisation paired with ``lu_solve``.
 
-    Cubie writes the LU factors into ``cached_aux`` and records the flat
+    Writes the LU factors into ``cached_aux`` and records the flat
     factor length in reals on ``aux_count``.
     """
 
@@ -569,7 +567,7 @@ class LuSmoothingSolve(SolverHelperRole):
 
     @classmethod
     def uses_cache_selection(cls, variant):
-        """Return ``False`` because cubie reads prefactored LU blocks.
+        """Return ``False`` because prefactored LU blocks are used.
 
         Parameters
         ----------
@@ -685,7 +683,7 @@ class Residual(SolverHelperRole):
 class InitResidual(SolverHelperRole):
     """Role for the consistent-initialisation residual.
 
-    Cubie emits ``u[i]`` on identity-mass rows and
+    Emits ``u[i]`` on identity-mass rows and
     ``-f_i(t, base_state + u)`` on algebraic zero rows.
     """
 
@@ -892,8 +890,8 @@ class TimeDerivativeRHS(SolverHelperRole):
 class PrepareJac(SolverHelperRole):
     """Role for the cache-preparation companion of cached helpers.
 
-    Cubie attaches this helper as ``HelperResult.prepare_jac`` on every
-    cached Jacobian-based member and accepts only
+    Attached as ``HelperResult.prepare_jac`` on every cached
+    Jacobian-based member and accepts only
     :attr:`HelperVariant.CACHED`.
     """
 
@@ -944,10 +942,10 @@ class PrepareJac(SolverHelperRole):
 def helper_source_hash(system, request: SolverHelperRequest) -> str:
     """Return the generated-source digest for one helper request.
 
-    Cubie folds fixed parameter values through ``system.fn_hash``,
-    includes ``operation_ordering``, stage settings, any JVP cache
-    selection and the role's ``folded_args``, and leaves runtime
-    factory binding arguments for :func:`helper_member_hash`.
+    Fold fixed parameter values through ``system.fn_hash``, include
+    ``operation_ordering``, stage settings, any JVP cache selection and
+    the role's ``folded_args``, and leave runtime factory binding
+    arguments for :func:`helper_member_hash`.
 
     Parameters
     ----------
@@ -959,8 +957,8 @@ def helper_source_hash(system, request: SolverHelperRequest) -> str:
     Returns
     -------
     str
-        Canonical hex digest that cubie uses to name the generated
-        factory on disk.
+        Canonical hex digest used to name the generated factory on
+        disk.
     """
     selection = None
     if request.role.uses_cache_selection(request.variant):
@@ -1001,8 +999,7 @@ def helper_member_hash(source_hash: str, canonical_args: tuple) -> str:
     Returns
     -------
     str
-        Canonical hex digest that cubie uses to key
-        ``ODECache.helpers.members``.
+        Canonical hex digest used to key ``ODECache.helpers.members``.
     """
     return canonical_digest(
         ("cubie-helper-member", source_hash, canonical_args)

@@ -28,10 +28,9 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class DxdtExtrema(SummaryMetric):
     """Internal combined implementation for first-derivative extrema.
 
-    Cubie substitutes this class automatically when you request both
-    ``"dxdt_max"`` and ``"dxdt_min"`` together, sharing the prior
-    sample slot and writing ``[dxdt_max, dxdt_min]`` under those
-    headings.
+    Substituted automatically when ``"dxdt_max"`` and ``"dxdt_min"`` are
+    requested together, sharing the prior sample slot and writing
+    ``[dxdt_max, dxdt_min]`` under those headings.
 
     Notes
     -----

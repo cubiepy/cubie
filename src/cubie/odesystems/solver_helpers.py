@@ -1,20 +1,19 @@
 """Solver-helper roles, requests, results and cache containers.
 
-When an integrator needs a compiled solver helper, cubie describes the
-lookup in a :class:`SolverHelperRequest` naming the *role* and the
-``jacobian_at``, ``prefactored`` and ``stacked`` axes that select a
-:class:`HelperVariant`. Looking up a helper never mutates the ODE
-system's configuration.
+Describe a solver-helper lookup with a :class:`SolverHelperRequest`
+naming the *role* and the ``jacobian_at``, ``prefactored`` and
+``stacked`` axes that select a :class:`HelperVariant`. Looking up a
+helper never mutates the ODE system's configuration.
 
-When you define a :class:`SolverHelperRole` subclass, cubie registers
-it automatically in :data:`ROLE_REGISTRY` (and in
-:data:`PRECONDITIONER_ROLES` when you set
-``preconditioner_type_name``). Cubie derives valid variants from the
-role's declared capabilities via :meth:`SolverHelperRole.legal_variants`
-and normalises ``jacobian_at="step"`` to ``"stage"`` for roles that do
-not evaluate a Jacobian. Concrete roles and code generation live in
-:mod:`cubie.odesystems.symbolic.helper_registry`. Cubie keeps this
-module independent of the symbolic pipeline.
+Subclassing :class:`SolverHelperRole` registers the role automatically
+in :data:`ROLE_REGISTRY` (and in :data:`PRECONDITIONER_ROLES` when
+``preconditioner_type_name`` is set). Valid variants are derived from
+the role's declared capabilities via
+:meth:`SolverHelperRole.legal_variants`, and ``jacobian_at="step"``
+normalises to ``"stage"`` for roles that do not evaluate a Jacobian.
+Concrete roles and code generation live in
+:mod:`cubie.odesystems.symbolic.helper_registry`, keeping this module
+independent of the symbolic pipeline.
 
 Published Classes
 -----------------
@@ -269,7 +268,7 @@ class SolverHelperRequest:
         Helper role, given as a registered role name or
         ``preconditioner_type`` name.
     jacobian_at
-        Where cubie evaluates the Jacobian: ``"stage"`` evaluates at
+        Evaluation point for the Jacobian: ``"stage"`` evaluates at
         ``base_state + a_ij * state``, ``"state"`` evaluates at the
         state argument directly, and ``"step"`` evaluates once at the
         start of the step and reuses cached auxiliaries. For roles that
@@ -320,7 +319,7 @@ class SolverHelperRequest:
     -----
     Requests with ``stacked=True`` or ``prefactored=True`` require
     ``stage_coefficients`` and ``stage_nodes`` at construction. For
-    other variants, cubie clears both fields to ``None``.
+    other variants, both fields are cleared to ``None``.
     """
 
     role: Type[SolverHelperRole] = field(converter=_role_converter)
@@ -530,11 +529,10 @@ class OperationCounts(_CubieConfigBase):
 class SolverHelperCache:
     """Memoize generated helper factories and results for one ODE build.
 
-    The dictionaries are mutable so cubie can cache helpers generated
-    on demand for immutable requests against one ODE build. When an ODE
-    compile setting changes, cubie creates a fresh
-    :class:`~cubie.odesystems.ODECache` with a new
-    :class:`SolverHelperCache`.
+    Uses mutable dictionaries to cache helpers generated on demand for
+    immutable requests against one ODE build. Replaced by a fresh
+    :class:`~cubie.odesystems.ODECache` and new
+    :class:`SolverHelperCache` whenever an ODE compile setting changes.
 
     Parameters
     ----------

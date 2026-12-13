@@ -6,8 +6,8 @@ Published Classes
     Compile settings for a :class:`SystemSpecialiser`.
 
 :class:`SystemSpecialiser`
-    Child factory of :class:`~cubie.odesystems.SymbolicODE` that cubie
-    uses to fold fixed parameter values and simplify a parsed system.
+    Child factory of :class:`~cubie.odesystems.SymbolicODE` that folds
+    fixed parameter values and simplifies a parsed system.
 
     >>> from cubie.odesystems.symbolic.parsing import parse_system
     >>> from cubie.odesystems.symbolic.specialiser import (
@@ -57,7 +57,7 @@ class SpecialiserConfig(_CubieConfigBase):
     ----------
     compiled_parameters
         Every declared parameter, marked either as swept or as fixed at
-        the value cubie compiles into the GPU code.
+        the value compiled into the GPU code.
     """
 
     compiled_parameters: ParameterSet = field(
@@ -68,10 +68,9 @@ class SpecialiserConfig(_CubieConfigBase):
 class SystemSpecialiser(CUDAFactory):
     """Assemble a parsed system for the parameters you sweep or fix.
 
-    Cubie attaches one :class:`SystemSpecialiser` to each
-    :class:`~cubie.odesystems.SymbolicODE` so that when you change
-    swept parameters or fixed parameter values, cubie re-specialises
-    the parsed system without re-parsing it.
+    Attached to each :class:`~cubie.odesystems.SymbolicODE` so changing
+    swept parameters or fixed parameter values re-specialises the parsed
+    system without re-parsing it.
 
     Parameters
     ----------
@@ -79,7 +78,7 @@ class SystemSpecialiser(CUDAFactory):
         Parsed system with every parameter left as a symbol.
     compiled_parameters
         Every declared parameter, marked either as swept or as fixed at
-        the value cubie compiles into the GPU code.
+        the value compiled into the GPU code.
     """
 
     def __init__(
@@ -95,7 +94,7 @@ class SystemSpecialiser(CUDAFactory):
             Parsed system with every parameter left as a symbol.
         compiled_parameters
             Every declared parameter, marked either as swept or as
-            fixed at the value cubie compiles into the GPU code.
+            fixed at the value compiled into the GPU code.
         """
         super().__init__()
         self._parsed_system = parsed_system
@@ -128,7 +127,7 @@ class SystemSpecialiser(CUDAFactory):
 
     @property
     def fixed_parameter_values(self) -> Dict[str, float]:
-        """Values cubie compiles in for fixed parameters."""
+        """Values compiled in for fixed parameters."""
         return self.compiled_parameters.fixed
 
     @property
@@ -143,7 +142,7 @@ class SystemSpecialiser(CUDAFactory):
 
     @property
     def functions(self) -> Dict[str, Callable]:
-        """User callables cubie injects into generated modules."""
+        """User callables injected into generated modules."""
         return self.get_cached_output("functions")
 
     @property

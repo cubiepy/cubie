@@ -28,9 +28,9 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class StdRms(SummaryMetric):
     """Internal combined implementation for ``"std"`` and ``"rms"``.
 
-    Cubie substitutes this class automatically when you request both
-    ``"std"`` and ``"rms"`` together, sharing the shifted-data buffer
-    and writing ``[std, rms]`` under those headings.
+    Substituted automatically when ``"std"`` and ``"rms"`` are
+    requested together, sharing the shifted-data buffer and writing
+    ``[std, rms]`` under those headings.
 
     Notes
     -----
