@@ -15,9 +15,9 @@ See Also
 :class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`
     Subclass adding read-only inspection properties.
 :class:`~cubie.integrators.loops.ode_loop.IVPLoop`
-    Loop factory that cubie builds for each run.
+    Loop factory compiled for each run.
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
-    Output-function factory that cubie builds for each run.
+    Output-function factory compiled for each run.
 :class:`~cubie.integrators.IntegratorRunSettings.IntegratorRunSettings`
     Top-level compile settings container for a single integrator run.
 """
@@ -442,11 +442,11 @@ class SingleIntegratorRunCore(CUDAFactory):
 
     @property
     def has_time_domain_outputs(self) -> bool:
-        """Return ``True`` when cubie will write time-domain outputs.
+        """Return ``True`` when time-domain outputs are written.
 
         This is ``True`` only when :attr:`time_domain_outputs_requested`
-        is ``True`` and cubie has active loop saving
-        (``save_regularly`` or ``save_last``).
+        is ``True`` and loop saving (``save_regularly`` or
+        ``save_last``) is active.
         """
         config = self._loop.compile_settings
         return self.time_domain_outputs_requested and (
@@ -455,11 +455,11 @@ class SingleIntegratorRunCore(CUDAFactory):
 
     @property
     def has_summary_outputs(self) -> bool:
-        """Return ``True`` when cubie will write summary outputs.
+        """Return ``True`` when summary outputs are written.
 
         This is ``True`` only when :attr:`summary_outputs_requested` is
-        ``True`` and cubie has active loop summarising
-        (``summarise_regularly`` or ``summarise_last``).
+        ``True`` and loop summarising (``summarise_regularly`` or
+        ``summarise_last``) is active.
         """
         config = self._loop.compile_settings
         return self.summary_outputs_requested and (

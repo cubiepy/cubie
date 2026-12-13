@@ -58,9 +58,9 @@ class PIDStepControlConfig(PIStepControlConfig):
     ----------
     derivative_gain
         Gain damping rapid changes in the error ratio across two
-        previous steps. You can pass a float or a callable of algorithm
-        order. Cubie divides this gain by ``algorithm_order + 1`` at
-        build time. Defaults to ``0.0``.
+        previous steps. Accepts a float or a callable of algorithm
+        order, divided by ``algorithm_order + 1`` at build time.
+        Defaults to ``0.0``.
     """
 
     _derivative_gain: Any = field(default=0.0, converter=gain_converter)
@@ -69,8 +69,7 @@ class PIDStepControlConfig(PIStepControlConfig):
     def derivative_gain(self) -> float:
         """Return the unscaled derivative gain.
 
-        Cubie divides this gain by ``algorithm_order + 1`` at build
-        time.
+        Divided by ``algorithm_order + 1`` at build time.
         """
         return self._resolve_gain(self._derivative_gain)
 
@@ -78,9 +77,8 @@ class PIDStepControlConfig(PIStepControlConfig):
 class AdaptivePIDController(BaseAdaptiveStepController):
     """Proportional--integral--derivative adaptive step-size controller.
 
-    Cubie uses the current and two previous accepted error ratios to
-    damp sharp step-size oscillations. You can select this controller
-    with ``step_controller="pid"``.
+    Use the current and two previous accepted error ratios to damp
+    sharp step-size oscillations. Select with ``step_controller="pid"``.
     """
 
     _config_class = PIDStepControlConfig
@@ -124,11 +122,10 @@ class AdaptivePIDController(BaseAdaptiveStepController):
             Device helper clamping a value between lower and upper
             bounds.
         min_step_shrink
-            Smallest factor by which cubie may shrink ``dt`` on one
+            Smallest factor by which ``dt`` may shrink on one
             adjustment.
         max_step_growth
-            Largest factor by which cubie may grow ``dt`` on one
-            adjustment.
+            Largest factor by which ``dt`` may grow on one adjustment.
         dt_min
             Minimum allowed step size.
         dt_max

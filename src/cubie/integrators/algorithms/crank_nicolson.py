@@ -6,7 +6,7 @@ Published Classes
     Configuration container for the Crank--Nicolson step.
 
 :class:`CrankNicolsonStep`
-    Second-order adaptive implicit step. Cubie solves both the
+    Second-order adaptive implicit step. Solves both the
     Crank--Nicolson update and a backward-Euler update on each step,
     using their difference to estimate the local error.
 
@@ -415,9 +415,9 @@ class CrankNicolsonStep(ODEImplicitStep):
 
     @property
     def uses_error(self) -> bool:
-        """Return ``True`` because cubie always allocates error storage.
+        """Return ``True`` because error storage is always allocated.
 
-        Cubie always allocates the error buffer for Crank--Nicolson.
+        Crank--Nicolson always allocates the error buffer.
         """
 
         return True

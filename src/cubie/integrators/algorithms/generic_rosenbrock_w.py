@@ -182,10 +182,10 @@ class GenericRosenbrockWStep(ODEImplicitStep):
     ) -> None:
         """Initialise the Rosenbrock-W step configuration.
 
-        When ``tableau`` has an embedded error estimate, cubie selects
-        Gustafsson controller defaults
-        (:data:`ROSENBROCK_ADAPTIVE_DEFAULTS`). Otherwise cubie selects
-        fixed-step defaults (:data:`ROSENBROCK_FIXED_DEFAULTS`).
+        Select Gustafsson controller defaults
+        (:data:`ROSENBROCK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
+        embedded error estimate. Otherwise select fixed-step defaults
+        (:data:`ROSENBROCK_FIXED_DEFAULTS`).
 
         Parameters
         ----------
@@ -855,7 +855,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
 
     @property
     def is_implicit(self) -> bool:
-        """Return ``True`` because cubie solves linear stage systems."""
+        """Return ``True`` because Rosenbrock-W solves linear stages."""
         return True
 
     @property
@@ -865,7 +865,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
 
     @property
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads cubie uses per state."""
+        """Return the number of CUDA threads used per state."""
         return 1
 
 

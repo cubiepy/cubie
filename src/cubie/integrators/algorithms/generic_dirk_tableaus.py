@@ -121,12 +121,12 @@ class DIRKTableau(ButcherTableau):
 
     @property
     def prediction_source_stages(self) -> ndarray:
-        """Return the history row index cubie reads for each stage.
+        """Return the history row index read for each stage.
 
-        When a stage shares its node with an earlier stage, cubie starts
-        that stage's solve from the earlier stage's converged increment.
-        For every other stage, cubie starts from that stage's predicted
-        increment. Cubie returns an ``int32`` array for device use.
+        Start a stage that shares its node with an earlier stage from
+        that earlier stage's converged increment, and start every other
+        stage from its own predicted increment. Return an ``int32``
+        array for device use.
         """
 
         latest_stage_at_node = {}
@@ -341,7 +341,7 @@ SDIRK_2_2_TABLEAU = DIRKTableau(
 
 L-stable and singly diagonally implicit with diagonal coefficient
 :math:`1 - \\tfrac{1}{\\sqrt{2}}`. Has no embedded error estimate, so
-cubie runs it with fixed steps.
+it uses fixed steps.
 
 References
 ----------

@@ -102,17 +102,17 @@ class LinearSolverBaseConfig(MatrixFreeSolverConfig):
     norm_fn : Callable, optional
         Compiled norm device function for convergence checks.
     zero_initial_guess : bool, default=False
-        Whether cubie can assume the caller zeroes ``x`` before every
-        solve. When ``True``, cubie skips evaluating ``A @ x`` for the
-        initial residual. Cubie sets this field only at construction,
-        so ``update()`` ignores it while ``settings_dict`` preserves it
-        when cubie replaces the linear solver.
+        Whether the caller is guaranteed to zero ``x`` before every
+        solve. When ``True``, skip evaluating ``A @ x`` for the initial
+        residual. Set at construction only. ``update()`` ignores this
+        field while ``settings_dict`` preserves it across linear-solver
+        swaps.
     norm_reference : {"state", "base_state"}, default="state"
-        Device-function argument that cubie passes as the scaling
-        reference to the weighted norm. Use ``"state"`` for direct
-        linear solves where the first argument is the model state, or
-        ``"base_state"`` for Newton-owned solves where the first
-        argument is the stage increment.
+        Device-function argument passed as the scaling reference to the
+        weighted norm. Use ``"state"`` for direct linear solves where
+        the first argument is the model state, or ``"base_state"`` for
+        Newton-owned solves where the first argument is the stage
+        increment.
     lu_factor_location : {"local", "shared"}, default="local"
         Memory location for the direct LU factor buffer.
     preconditioned_vec_location : {"local", "shared"}, default="local"
@@ -133,10 +133,10 @@ class LinearSolverBaseConfig(MatrixFreeSolverConfig):
 
     Notes
     -----
-    Cubie keeps the full set of buffer-location fields on every linear
-    solver configuration so switching ``linear_correction_type``
-    preserves your location settings, while each solver registers only
-    the buffers it uses.
+    Keep the full set of buffer-location fields on every linear solver
+    configuration so switching ``linear_correction_type`` preserves
+    location settings, while each solver registers only the buffers it
+    uses.
     """
 
     zero_initial_guess: bool = field(
@@ -179,23 +179,23 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
     Parameters
     ----------
     max_iters : int, optional
-        Maximum linear iterations per solve. If you pass ``None``,
-        cubie uses ``ceil(1.5 * solver_width)``.
+        Maximum linear iterations per solve. Defaults to
+        ``ceil(1.5 * solver_width)`` when ``None``.
     operator_apply_fn : Callable, optional
         Device function applying the linear operator ``F @ v``.
     preconditioner_fn : Callable, optional
         Device function applying an approximate inverse preconditioner.
     residual_reduction : float, optional
-        Factor by which cubie must reduce the weighted residual
-        relative to the initial weighted right-hand side. If you pass
-        ``None``, cubie defaults to machine epsilon for the configured
-        precision. For adaptive runs, cubie passes the controller's
-        minimum ``rtol``, divided by 100 for linearly implicit steps.
+        Factor by which the weighted residual must be reduced relative
+        to the initial weighted right-hand side. Defaults to machine
+        epsilon for the configured precision when ``None``. Adaptive
+        runs supply the controller's minimum ``rtol``, divided by 100
+        for linearly implicit steps.
     residual_floor : float, optional
         Absolute term in the stopping test, in weighted-norm units
         where ``1.0`` matches the ``krylov_atol`` and ``krylov_rtol``
-        envelope. If you pass ``None``, cubie defaults to the square
-        root of machine epsilon for the configured precision.
+        envelope. Defaults to the square root of machine epsilon for
+        the configured precision when ``None``.
     """
 
     _max_iters: Optional[int] = field(
@@ -261,10 +261,9 @@ class LinearSolverCache(CUDADispatcherCache):
 class LinearSolverBase(MatrixFreeSolver):
     """Abstract factory base shared by all linear solver factories.
 
-    Cubie uses this base class to share buffer registration, update
-    forwarding, ``krylov_*`` properties, and cached compilation across
-    iterative matrix-free linear solvers and the direct sparse LU
-    solver.
+    Share buffer registration, update forwarding, ``krylov_*``
+    properties, and cached compilation across iterative matrix-free
+    linear solvers and the direct sparse LU solver.
 
     Parameters
     ----------
@@ -423,9 +422,9 @@ class LinearSolverBase(MatrixFreeSolver):
         Returns
         -------
         float or None
-            Relative residual reduction factor when cubie uses an
-            iterative linear solver, or ``None`` when cubie uses a
-            direct linear solver without an iterative stopping test.
+            Relative residual reduction factor for an iterative linear
+            solver, or ``None`` for a direct linear solver without an
+            iterative stopping test.
         """
         return None
 
@@ -436,9 +435,9 @@ class LinearSolverBase(MatrixFreeSolver):
         Returns
         -------
         float or None
-            Weighted-residual stopping floor when cubie uses an
-            iterative linear solver, or ``None`` when cubie uses a
-            direct linear solver without an iterative stopping test.
+            Weighted-residual stopping floor for an iterative linear
+            solver, or ``None`` for a direct linear solver without an
+            iterative stopping test.
         """
         return None
 
@@ -446,9 +445,9 @@ class LinearSolverBase(MatrixFreeSolver):
 class IterativeLinearSolverBase(LinearSolverBase):
     """Abstract base for iterative matrix-free linear solvers.
 
-    Cubie overrides ``krylov_residual_reduction`` and
-    ``krylov_residual_floor`` on this base class to return the
-    configured iterative stopping settings.
+    Override ``krylov_residual_reduction`` and
+    ``krylov_residual_floor`` to return the configured iterative
+    stopping settings.
     """
 
     @property

@@ -1,6 +1,6 @@
 """Matrix-free preconditioned BiCGSTAB linear solver factory.
 
-Cubie builds CUDA device functions that run the Bi-Conjugate Gradient
+Build CUDA device functions that run the Bi-Conjugate Gradient
 Stabilized (BiCGSTAB) algorithm without forming a Jacobian matrix.
 
 Published Classes
@@ -54,8 +54,8 @@ class BiCGSTABSolverConfig(IterativeLinearSolverConfig):
 class BiCGSTABSolver(IterativeLinearSolverBase):
     """Factory for BiCGSTAB linear solver device functions.
 
-    Cubie compiles preconditioned Bi-Conjugate Gradient Stabilized
-    iterations to solve linear systems using five scratch work vectors
+    Compile preconditioned Bi-Conjugate Gradient Stabilized iterations
+    to solve linear systems using five scratch work vectors
     (``r0_hat``, ``p``, ``v``, ``tmp``, and ``s_hat``) and two operator
     applications per iteration.
 
@@ -219,8 +219,8 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
         ):
             """Run one preconditioned BiCGSTAB solve.
 
-            Cubie overwrites ``rhs`` with the final residual and ``x``
-            with the solution.
+            Overwrite ``rhs`` with the final residual and ``x`` with
+            the solution.
 
             Parameters
             ----------
@@ -259,8 +259,8 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
             Returns
             -------
             int32
-                ``0`` on convergence, ``4`` when cubie reaches
-                ``max_iters``, or ``128`` on BiCGSTAB breakdown.
+                ``0`` on convergence, ``4`` on reaching ``max_iters``,
+                or ``128`` on BiCGSTAB breakdown.
             """
 
             # Allocate scratch vectors from the buffer registry.

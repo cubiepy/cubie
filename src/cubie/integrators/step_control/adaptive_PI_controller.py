@@ -58,9 +58,9 @@ class PIStepControlConfig(IStepControlConfig):
         float or a callable of algorithm order. Defaults to ``0.3``.
     proportional_gain
         Gain applied to the change in error ratio since the previous
-        step. You can pass a float or a callable of algorithm order.
-        Cubie divides each gain by ``algorithm_order + 1`` at build
-        time. Defaults to ``0.4``.
+        step. Accepts a float or a callable of algorithm order, with
+        each gain divided by ``algorithm_order + 1`` at build time.
+        Defaults to ``0.4``.
     """
 
     _integral_gain: Any = field(default=0.3, converter=gain_converter)
@@ -70,8 +70,7 @@ class PIStepControlConfig(IStepControlConfig):
     def proportional_gain(self) -> float:
         """Return the unscaled proportional gain.
 
-        Cubie divides this gain by ``algorithm_order + 1`` at build
-        time.
+        Divided by ``algorithm_order + 1`` at build time.
         """
         return self._resolve_gain(self._proportional_gain)
 
@@ -79,9 +78,9 @@ class PIStepControlConfig(IStepControlConfig):
 class AdaptivePIController(BaseAdaptiveStepController):
     """Proportional--integral adaptive step-size controller.
 
-    Cubie uses both the current and previous accepted error ratios to
-    smooth step-size changes across steps. You can select this
-    controller with ``step_controller="pi"``.
+    Use both the current and previous accepted error ratios to smooth
+    step-size changes across steps. Select with
+    ``step_controller="pi"``.
     """
 
     _config_class = PIStepControlConfig
@@ -120,11 +119,10 @@ class AdaptivePIController(BaseAdaptiveStepController):
             Device helper clamping a value between lower and upper
             bounds.
         min_step_shrink
-            Smallest factor by which cubie may shrink ``dt`` on one
+            Smallest factor by which ``dt`` may shrink on one
             adjustment.
         max_step_growth
-            Largest factor by which cubie may grow ``dt`` on one
-            adjustment.
+            Largest factor by which ``dt`` may grow on one adjustment.
         dt_min
             Minimum allowed step size.
         dt_max

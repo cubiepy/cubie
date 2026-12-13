@@ -139,8 +139,8 @@ def algorithm_is_adaptive(alias: str) -> bool:
     Returns
     -------
     bool
-        ``True`` when cubie can compute an error estimate for ``alias``
-        and use it with an adaptive step-size controller.
+        ``True`` when ``alias`` provides an embedded error estimate for
+        use with an adaptive step-size controller.
 
     Raises
     ------
@@ -158,7 +158,7 @@ def algorithm_is_adaptive(alias: str) -> bool:
 
 @frozen
 class AlgorithmFacts:
-    """Metadata describing an algorithm before cubie builds a step.
+    """Metadata describing an algorithm before building a step.
 
     Parameters
     ----------
@@ -172,13 +172,14 @@ class AlgorithmFacts:
         Default controller and solver settings for the algorithm, with
         any tableau-specific overrides applied.
     has_error_estimate
-        ``True`` when cubie computes an embedded error estimate for the
-        algorithm.
+        ``True`` when the algorithm provides an embedded error
+        estimate.
     is_implicit
-        ``True`` when cubie solves implicit or linear stage systems.
+        ``True`` when the algorithm solves implicit or linear stage
+        systems.
     is_linear
-        ``True`` when cubie solves linear stage systems without Newton
-        iteration.
+        ``True`` when the algorithm solves linear stage systems without
+        Newton iteration.
     """
 
     step_class: Type[BaseAlgorithmStep]
@@ -196,10 +197,10 @@ def resolve_algorithm(
 ) -> Tuple[Type[BaseAlgorithmStep], Optional[ButcherTableau]]:
     """Return the step class and tableau for ``algorithm``.
 
-    When you pass a tableau alias, cubie returns that tableau and its
-    step class. When you pass a bare group name (``"erk"``, ``"dirk"``,
-    ``"firk"`` or ``"rosenbrock"``), cubie uses ``tableau`` if you
-    provide one, or that group's default tableau otherwise.
+    When given a tableau alias, return that tableau and its step class.
+    When given a bare group name (``"erk"``, ``"dirk"``, ``"firk"`` or
+    ``"rosenbrock"``), return ``tableau`` if provided, or that group's
+    default tableau otherwise.
 
     Parameters
     ----------
@@ -346,8 +347,8 @@ def get_algorithm_step(
         ``settings`` or ``kwargs``. You may also include any key from
         ``ALL_ALGORITHM_STEP_PARAMETERS``.
     **kwargs
-        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS``.
-        Cubie applies these after ``settings``.
+        Additional keywords from ``ALL_ALGORITHM_STEP_PARAMETERS``,
+        applied after ``settings``.
 
     Returns
     -------

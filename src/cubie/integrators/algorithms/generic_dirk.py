@@ -203,10 +203,10 @@ class DIRKStep(ODEImplicitStep):
     ) -> None:
         """Initialise the DIRK step configuration.
 
-        When ``tableau`` has an embedded error estimate, cubie selects
-        order-dependent PI controller defaults
-        (:data:`DIRK_ADAPTIVE_DEFAULTS`). Otherwise cubie selects
-        fixed-step defaults (:data:`DIRK_FIXED_DEFAULTS`).
+        Select order-dependent PI controller defaults
+        (:data:`DIRK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
+        embedded error estimate. Otherwise select fixed-step defaults
+        (:data:`DIRK_FIXED_DEFAULTS`).
 
         Parameters
         ----------
@@ -229,8 +229,7 @@ class DIRKStep(ODEImplicitStep):
             Number of external driver signals.
         attempt_dense_prediction
             Warm-start Newton solves from the previous accepted step.
-            Cubie ignores this option when the tableau does not support
-            stage prediction.
+            Ignored when the tableau does not support stage prediction.
         **kwargs
             Optional parameters passed to :class:`DIRKStepConfig`,
             :class:`ImplicitStepConfig` and the owned solver configs.
@@ -1078,7 +1077,7 @@ class DIRKStep(ODEImplicitStep):
 
     @property
     def is_implicit(self) -> bool:
-        """Return ``True`` because cubie solves nonlinear systems."""
+        """Return ``True`` because DIRK solves nonlinear systems."""
         return True
 
     @property
@@ -1088,5 +1087,5 @@ class DIRKStep(ODEImplicitStep):
 
     @property
     def threads_per_step(self) -> int:
-        """Return the number of CUDA threads cubie uses per state."""
+        """Return the number of CUDA threads used per state."""
         return 1

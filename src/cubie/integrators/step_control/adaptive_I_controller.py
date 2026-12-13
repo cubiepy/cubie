@@ -44,10 +44,10 @@ class IStepControlConfig(AdaptiveStepControlConfig):
     Parameters
     ----------
     integral_gain
-        Gain applied to the current step's scaled error ratio. You can
-        pass a float or a callable of algorithm order. Cubie divides
-        this gain by ``algorithm_order + 1`` when compiling the
-        controller. Defaults to ``1.0``.
+        Gain applied to the current step's scaled error ratio. Accepts
+        a float or a callable of algorithm order, divided by
+        ``algorithm_order + 1`` when compiling the controller. Defaults
+        to ``1.0``.
     """
 
     _integral_gain: Any = field(default=1.0, converter=gain_converter)
@@ -61,9 +61,9 @@ class IStepControlConfig(AdaptiveStepControlConfig):
 class AdaptiveIController(BaseAdaptiveStepController):
     """Integral adaptive step-size controller.
 
-    Cubie proposes the next step size from the current step's scaled
-    error ratio alone, without storing history across steps. You can
-    select this controller with ``step_controller="i"``.
+    Propose the next step size from the current step's scaled error
+    ratio alone, without storing history across steps. Select with
+    ``step_controller="i"``.
     """
 
     _config_class = IStepControlConfig
@@ -95,11 +95,10 @@ class AdaptiveIController(BaseAdaptiveStepController):
             Device helper clamping a value between lower and upper
             bounds.
         min_step_shrink
-            Smallest factor by which cubie may shrink ``dt`` on one
+            Smallest factor by which ``dt`` may shrink on one
             adjustment.
         max_step_growth
-            Largest factor by which cubie may grow ``dt`` on one
-            adjustment.
+            Largest factor by which ``dt`` may grow on one adjustment.
         dt_min
             Minimum allowed step size.
         dt_max

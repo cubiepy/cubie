@@ -99,10 +99,10 @@ ALL_LOOP_SETTINGS = {
 } | ALL_UNROLL_PARAMETERS | ALL_JIT_PARAMETERS
 """Compile-critical loop setting names accepted by :class:`IVPLoop`.
 
-You can pass these setting names as keyword arguments to
-:class:`IVPLoop` or :meth:`IVPLoop.update`. Cubie filters forwarded
-keyword arguments against this set. In addition to the loop-specific
-parameters below, this set includes all unroll settings from
+Pass these setting names as keyword arguments to :class:`IVPLoop` or
+:meth:`IVPLoop.update`. Forwarded keyword arguments are filtered
+against this set. In addition to the loop-specific parameters below,
+this set includes all unroll settings from
 :data:`~cubie.CUDAFactory.ALL_UNROLL_PARAMETERS` and JIT compiler flags
 from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.
 
@@ -127,20 +127,20 @@ from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.
      - Initial step size.
    * - ``is_adaptive``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Whether cubie runs the loop with an adaptive step controller.
+     - Whether the loop runs with an adaptive step controller.
    * - ``save_last``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Whether cubie saves the final state regardless of interval
+     - Whether the final state is saved regardless of interval
        alignment.
    * - ``save_regularly``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Whether cubie saves snapshots at ``save_every`` intervals.
+     - Whether snapshots are saved at ``save_every`` intervals.
    * - ``summarise_last``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Whether cubie writes one summary at the end of the run.
+     - Whether one summary is written at the end of the run.
    * - ``summarise_regularly``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
-     - Whether cubie writes a summary at the end of each
+     - Whether a summary is written at the end of each
        ``summarise_every`` window.
    * - ``state_location`` … ``proposed_counters_location``
      - :class:`~cubie.integrators.loops.ode_loop_config.ODELoopConfig`
@@ -151,9 +151,9 @@ from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.
 class IVPLoop(CUDAFactory):
     """Factory for the CUDA device loop that integrates one trajectory.
 
-    Cubie registers the loop's working buffers and compiles a CUDA
-    device function that initialises the state, steps through time with
-    the configured algorithm and controller, and writes scheduled state
+    Register the loop's working buffers and compile a CUDA device
+    function that initialises the state, steps through time with the
+    configured algorithm and controller, and writes scheduled state
     snapshots and summary metrics.
 
     Parameters
@@ -164,7 +164,7 @@ class IVPLoop(CUDAFactory):
         Number of state variables.
     compile_flags
         Output flags selecting which time-domain and summary arrays
-        cubie writes.
+        are written.
     n_parameters
         Number of parameters.
     n_drivers
@@ -185,7 +185,7 @@ class IVPLoop(CUDAFactory):
         ``None`` when regular saving is disabled.
     summarise_every
         Length of each regular summary window in simulation time units,
-        or ``None`` when cubie writes one summary at the end of the run.
+        or ``None`` when one summary is written at the end of the run.
     sample_summaries_every
         Simulation-time interval between summary samples. When
         ``summarise_regularly`` is enabled, ``summarise_every`` must be
@@ -503,8 +503,8 @@ class IVPLoop(CUDAFactory):
         ):  # pragma: no cover - CUDA fns not marked in coverage
             """Integrate a single trajectory inside the CUDA loop.
 
-            Cubie exits once it completes every enabled output schedule,
-            or stops early on an irrecoverable step failure, step-size
+            Exit once every enabled output schedule completes, or stop
+            early on an irrecoverable step failure, step-size
             underflow, or stagnation.
 
             Parameters
@@ -534,7 +534,7 @@ class IVPLoop(CUDAFactory):
             duration
                 Recorded integration duration after ``settling_time``.
             settling_time
-                Lead-in duration before cubie begins recording output.
+                Lead-in duration before output recording begins.
             t0
                 Initial integration time.
             save_count
@@ -1191,7 +1191,7 @@ class IVPLoop(CUDAFactory):
 
     @property
     def is_adaptive(self) -> Optional[bool]:
-        """Return whether cubie runs the loop in adaptive mode."""
+        """Return whether the loop runs in adaptive mode."""
         return self.compile_settings.is_adaptive
 
     def _update(self, updates: dict[str, object], silent: bool) -> Set[str]:

@@ -1,8 +1,8 @@
 """Linear and nonlinear solver factories for implicit integrators.
 
-Cubie uses these CUDA device-function factories in
-:mod:`cubie.integrators` to solve the linear and nonlinear stage
-equations of implicit integration steps.
+CUDA device-function factories used in :mod:`cubie.integrators` to
+solve the linear and nonlinear stage equations of implicit integration
+steps.
 """
 
 from cubie.result_codes import CUBIE_RESULT_CODES
