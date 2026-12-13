@@ -205,7 +205,7 @@ class DIRKStep(ODEImplicitStep):
 
         Select order-dependent PI controller defaults
         (:data:`DIRK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
-        embedded error estimate; otherwise select fixed-step defaults
+        embedded error estimate. Otherwise select fixed-step defaults
         (:data:`DIRK_FIXED_DEFAULTS`).
 
         Parameters

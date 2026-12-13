@@ -104,7 +104,7 @@ class LinearSolverBaseConfig(MatrixFreeSolverConfig):
     zero_initial_guess : bool, default=False
         Whether the caller is guaranteed to zero ``x`` before every
         solve. When ``True``, skip evaluating ``A @ x`` for the initial
-        residual. Set at construction only; ``update()`` ignores this
+        residual. Set at construction only. ``update()`` ignores this
         field while ``settings_dict`` preserves it across linear-solver
         swaps.
     norm_reference : {"state", "base_state"}, default="state"

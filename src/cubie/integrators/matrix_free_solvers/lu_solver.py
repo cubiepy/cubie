@@ -4,9 +4,8 @@ Wrap a generated ``lu_solve`` device function (see
 :mod:`cubie.odesystems.symbolic.codegen.lu_solver`) in the linear
 solver contract shared with the iterative solvers. Solve
 ``beta * M - gamma * a_ij * h * J`` directly in one pass and report
-one iteration. A prefactored ``lu_solve`` reuses LU factors computed
-at the start of the step; otherwise the matrix is factorised on each
-call.
+one iteration. A prefactored ``lu_solve`` reuses LU factors computed at
+the start of the step. Otherwise the matrix is factorised on each call.
 
 Published Classes
 -----------------

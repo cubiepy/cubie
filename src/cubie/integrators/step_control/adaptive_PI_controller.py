@@ -58,8 +58,8 @@ class PIStepControlConfig(IStepControlConfig):
         float or a callable of algorithm order. Defaults to ``0.3``.
     proportional_gain
         Gain applied to the change in error ratio since the previous
-        step. Accepts a float or a callable of algorithm order; each
-        gain is divided by ``algorithm_order + 1`` at build time.
+        step. Accepts a float or a callable of algorithm order, with
+        each gain divided by ``algorithm_order + 1`` at build time.
         Defaults to ``0.4``.
     """
 

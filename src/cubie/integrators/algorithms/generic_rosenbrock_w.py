@@ -184,7 +184,7 @@ class GenericRosenbrockWStep(ODEImplicitStep):
 
         Select Gustafsson controller defaults
         (:data:`ROSENBROCK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
-        embedded error estimate; otherwise select fixed-step defaults
+        embedded error estimate. Otherwise select fixed-step defaults
         (:data:`ROSENBROCK_FIXED_DEFAULTS`).
 
         Parameters

@@ -145,7 +145,7 @@ class ERKStep(ODEExplicitStep):
 
         Select adaptive step-control defaults
         (:data:`ERK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
-        embedded error estimate; otherwise select fixed-step defaults
+        embedded error estimate. Otherwise select fixed-step defaults
         (:data:`ERK_FIXED_DEFAULTS`).
 
         Parameters

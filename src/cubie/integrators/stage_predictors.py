@@ -15,7 +15,7 @@ The calling algorithm tracks the previous step size, checks first-step,
 rejected-step, and step-ratio-ceiling conditions, and passes both the
 step ratio and a boolean flag. When the flag is ``True``, the compiled
 function extrapolates and updates the stage increments per lane through
-predicated selection; when ``False``, it leaves the vector unchanged.
+predicated selection. When ``False``, it leaves the vector unchanged.
 
 Published Functions
 -------------------
@@ -416,7 +416,7 @@ class DenseStagePredictor(CUDAFactory):
     increments in stage-major layout as ``stage_increment`` and
     ``next dt / previous dt`` as ``step_ratio``. When ``apply_flag`` is
     ``True``, replace the implicit stage entries in place with the
-    extrapolated Newton guess; otherwise leave ``stage_increment``
+    extrapolated Newton guess. Otherwise leave ``stage_increment``
     unchanged. Because updates commit via predicated selection,
     ``apply_flag`` may vary across warp lanes. An explicit first stage
     is left untouched while its value still contributes to extrapolating

@@ -308,7 +308,7 @@ class ODEImplicitStep(BaseAlgorithmStep):
             ``None`` values are ignored in favour of solver config
             defaults. Pass ``newton_norm`` to supply a
             :class:`CorrectionNorm` and ``krylov_norm`` to supply a
-            :class:`ScaledNorm`; otherwise default norms are built for
+            :class:`ScaledNorm`. Otherwise default norms are built for
             each solver.
         """
         super().__init__(config, _defaults)

@@ -190,7 +190,7 @@ class FIRKStep(ODEImplicitStep):
 
         Select Gustafsson controller defaults
         (:data:`FIRK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
-        embedded error estimate; otherwise select fixed-step defaults
+        embedded error estimate. Otherwise select fixed-step defaults
         (:data:`FIRK_FIXED_DEFAULTS`). Enable ``use_smoothed_error`` by
         default when the tableau supports error smoothing.
 
