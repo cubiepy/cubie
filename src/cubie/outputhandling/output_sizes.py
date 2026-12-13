@@ -1,15 +1,18 @@
 """Sizing containers for solver input and output arrays.
 
 In this module, cubie computes the host and device array shapes needed
-for single-run and batched CUDA solves. Every sizing container
-subclasses :class:`ArraySizingClass`, so you can read :attr:`nonzero`
-to replace zero-sized shapes with minimal one-element placeholders
-before allocating memory.
+for single-run and batched CUDA solves. Through
+:class:`ArraySizingClass`, cubie provides
+:attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero` on
+every sizing container so you can replace zero-sized shapes with
+minimal one-element placeholders before allocating memory.
 
 Published Classes
 -----------------
 :class:`ArraySizingClass`
-    Base class providing :attr:`nonzero` for safe buffer allocation.
+    Base container on which cubie provides
+    :attr:`~cubie.outputhandling.output_sizes.ArraySizingClass.nonzero`
+    for safe buffer allocation.
 
 :class:`OutputArrayHeights`
     Per-sample row counts for time-series and summary outputs.
@@ -32,7 +35,8 @@ See Also
 :class:`~cubie.outputhandling.output_functions.OutputFunctions`
     Factory from which cubie builds :class:`OutputArrayHeights`.
 :class:`~cubie.integrators.loops.ode_loop.IVPLoop`
-    Integration loop factory using these output dimensions.
+    Integration loop factory in which cubie uses these output
+    dimensions.
 """
 
 from typing import TYPE_CHECKING, Tuple
@@ -72,7 +76,7 @@ class ArraySizingClass(ABC):
 
         Notes
         -----
-        Because CUDA allocators reject zero-length buffers, you can
+        Because cubie cannot allocate zero-length CUDA buffers, you can
         read this property before preallocating host or device arrays.
         """
         new_obj = attrs.evolve(self)

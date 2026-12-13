@@ -238,8 +238,8 @@ class OutputConfig(CUDAFactoryConfig):
         stores an empty tuple.
     sample_summaries_every
         Time interval between summary metric samples in simulation time
-        units, used by derivative metrics to scale finite differences.
-        The default is ``None``.
+        units, which cubie uses to scale finite-difference derivative
+        metrics. The default is ``None``.
 
     Notes
     -----
@@ -465,7 +465,7 @@ class OutputConfig(CUDAFactoryConfig):
         Returns
         -------
         OutputCompileFlags
-            Boolean flags indicating which output paths cubie compiles.
+            Boolean flags for the output paths that cubie compiles.
         """
         return OutputCompileFlags(
             save_state=self.save_state,
@@ -798,8 +798,8 @@ class OutputConfig(CUDAFactoryConfig):
             default is ``0``.
         sample_summaries_every
             Time interval between summary metric samples in simulation
-            time units, used by derivative metrics to scale finite
-            differences. The default is ``0.01``.
+            time units, which cubie uses to scale finite-difference
+            derivative metrics. The default is ``0.01``.
         **compile_flags
             Unroll and JIT flag overrides forwarded to
             :class:`OutputConfig`.

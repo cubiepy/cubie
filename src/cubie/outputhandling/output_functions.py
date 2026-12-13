@@ -23,7 +23,7 @@ Published Classes
 Module-Level Constants
 ----------------------
 :data:`ALL_OUTPUT_FUNCTION_PARAMETERS`
-    Keyword arguments accepted by :class:`OutputFunctions`.
+    Keyword arguments that you can pass to :class:`OutputFunctions`.
 
 See Also
 --------
@@ -69,7 +69,7 @@ ALL_OUTPUT_FUNCTION_PARAMETERS = {
     "sample_summaries_every",
     "precision",
 } | ALL_UNROLL_PARAMETERS | ALL_JIT_PARAMETERS
-"""Keyword arguments accepted by :class:`OutputFunctions`.
+"""Keyword arguments that you can pass to :class:`OutputFunctions`.
 
 You can pass these keyword arguments to :class:`OutputFunctions` or to
 :meth:`OutputFunctions.update`. Cubie also includes the unroll and JIT
@@ -177,8 +177,8 @@ class OutputFunctions(CUDAFactory):
         array.
     sample_summaries_every
         Time interval between summary metric samples in simulation time
-        units, used by derivative metrics to scale finite differences.
-        The default is ``None``.
+        units, which cubie uses to scale finite-difference derivative
+        metrics. The default is ``None``.
     **compile_flags
         Unroll and JIT flag overrides forwarded to
         :class:`~cubie.outputhandling.output_config.OutputConfig`.
@@ -253,7 +253,8 @@ class OutputFunctions(CUDAFactory):
         Returns
         -------
         set[str]
-            Setting names recognised by the output configuration.
+            Setting names that cubie recognises for the output
+            configuration.
 
         Notes
         -----
@@ -284,8 +285,9 @@ class OutputFunctions(CUDAFactory):
         Returns
         -------
         OutputFunctionCache
-            Cache container holding the compiled device callbacks and
-            buffer dimensions for the current configuration.
+            Cache container where cubie stores the compiled device
+            callbacks and buffer dimensions for the current
+            configuration.
 
         Notes
         -----

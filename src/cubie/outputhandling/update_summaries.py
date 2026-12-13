@@ -77,8 +77,8 @@ def chain_metrics(
     """Compose summary metric update functions into one device callable.
 
     Cubie wraps each metric update function around the preceding chain
-    so that a single compiled device callable updates every requested
-    metric in order.
+    so that cubie updates every requested metric in order through one
+    compiled device callable.
 
     Parameters
     ----------

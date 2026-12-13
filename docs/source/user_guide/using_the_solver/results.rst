@@ -110,10 +110,10 @@ between consecutive samples.
 
 For some summary metrics, such as peak locations inside a window, cubie
 records multiple values per window. When you request one of these metrics,
-put the number of results per window in square brackets after the name,
-like ``"peaks[5]"``, and cubie creates result rows with a numerical suffix
-from ``peaks_1`` through ``peaks_5`` (or the bare name when you ask for a
-single peak). Cubie fills unused slots with ``0``.
+you put the number of results per window in square brackets after the
+name, like ``"peaks[5]"``, and cubie creates result rows with a numerical
+suffix from ``peaks_1`` through ``peaks_5`` (or the bare name when you ask
+for a single peak). Cubie fills unused slots with ``0``.
 
 .. list-table::
    :header-rows: 1

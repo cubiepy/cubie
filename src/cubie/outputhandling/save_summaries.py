@@ -80,8 +80,8 @@ def chain_metrics(
     """Compose summary metric save functions into one device callable.
 
     Cubie wraps each metric save function around the preceding chain so
-    that a single compiled device callable finalises and writes every
-    requested metric in order.
+    that cubie finalises and writes every requested metric in order
+    through one compiled device callable.
 
     Parameters
     ----------
