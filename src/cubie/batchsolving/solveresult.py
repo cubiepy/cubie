@@ -224,15 +224,15 @@ class SolveSpec:
 class SolveResult:
     """Hold the outputs of one solve.
 
-    From a :class:`SolveResult`, you can read the saved :attr:`state`,
-    :attr:`time`, :attr:`observables`, :attr:`state_summaries`,
-    :attr:`observable_summaries`, :attr:`status_codes`, and
-    :attr:`iteration_counters`. You can also read combined arrays
-    (:attr:`time_domain_array`, :attr:`summaries_array`) or in-RAM
-    copies (:attr:`as_numpy`, :attr:`as_numpy_per_summary`,
-    :attr:`as_pandas`), which cubie builds on first access. When outputs
-    are too large for RAM, cubie stores them in disk files and deletes
-    those files when you call :meth:`close` or exit a ``with`` block.
+    Expose the saved :attr:`state`, :attr:`time`, :attr:`observables`,
+    :attr:`state_summaries`, :attr:`observable_summaries`,
+    :attr:`status_codes`, and :attr:`iteration_counters` arrays. Build
+    combined arrays (:attr:`time_domain_array`,
+    :attr:`summaries_array`) and in-RAM copies (:attr:`as_numpy`,
+    :attr:`as_numpy_per_summary`, :attr:`as_pandas`) on first access.
+    When outputs are backed by disk files because they exceed RAM,
+    delete those files on :meth:`close` or when exiting a ``with``
+    block.
 
     Parameters
     ----------
@@ -250,7 +250,7 @@ class SolveResult:
         Per-save iteration counters when requested.
     time_domain_legend
         Mapping from column index in :attr:`time_domain_array` to its
-        label, including ``"time"`` when you save time.
+        label, including ``"time"`` when time saving is enabled.
     summaries_legend
         Mapping from summary indices to labels.
     summarised_variable_legend
@@ -264,19 +264,19 @@ class SolveResult:
     solve_settings
         Solver run configuration snapshot.
     stream
-        CUDA stream cubie ran the solve on, so you can order follow-up
-        GPU work after the solve.
+        CUDA stream for the solve, used to order follow-up GPU work
+        after the solve.
     singlevar_summary_legend
         Mapping from summary offsets to legend labels.
     active_outputs
-        :class:`ActiveOutputs` flags recording which outputs cubie
+        :class:`ActiveOutputs` flags indicating which outputs are
         enabled for the solve.
     stride_order
         Order of axes in the host arrays.
     save_time
-        Whether cubie saved time samples for the solve.
+        Whether time samples were saved for the solve.
     memory_manager
-        Manager cubie uses to release disk-backed buffers.
+        Manager used to release disk-backed buffers.
     """
 
     _state: Optional[NDArray] = field(
@@ -480,8 +480,11 @@ class SolveResult:
     def state(self) -> Optional[NDArray]:
         """Return the saved state trajectories, or ``None``.
 
-        Cubie returns ``None`` when ``"state"`` is not in
-        ``output_types``.
+        Returns
+        -------
+        NDArray or None
+            Saved state trajectories, or ``None`` when ``"state"`` is
+            not in ``output_types``.
         """
         if self._active_outputs.state:
             return self._state_less_time
@@ -519,9 +522,12 @@ class SolveResult:
     def time(self) -> Optional[NDArray]:
         """Return the saved time points, or ``None``.
 
-        Cubie returns a 2-D array indexed by time and run in the default
-        axis order, or ``None`` when ``"time"`` is not in
-        ``output_types``.
+        Returns
+        -------
+        NDArray or None
+            2-D array indexed by time and run in the default axis
+            order, or ``None`` when ``"time"`` is not in
+            ``output_types``.
         """
         if not self._save_time or self._state is None:
             return None
@@ -535,11 +541,16 @@ class SolveResult:
     def time_domain_array(self) -> NDArray:
         """Return saved states, times, and observables in one array.
 
-        Cubie places saved states first, then saved times when
-        ``"time"`` is in ``output_types``, and then saved observables.
-        You can read the label for each column index from
-        :attr:`time_domain_legend`. When you save no time-domain
-        outputs, cubie returns an empty array.
+        Place saved states first along the variable axis, then saved
+        times when ``"time"`` is in ``output_types``, and then saved
+        observables. See :attr:`time_domain_legend` for the label of
+        each column index.
+
+        Returns
+        -------
+        NDArray
+            Combined time-domain output array, or an empty array when
+            no time-domain outputs are saved.
         """
         if self._time_domain_cache is None:
             self._time_domain_cache = self._combine_active(
@@ -892,34 +903,34 @@ class SolveResult:
 class DeviceSolveResult:
     """Hold device-array views of one solve's outputs.
 
-    Cubie returns a :class:`DeviceSolveResult` from
-    :meth:`~cubie.batchsolving.solver.Solver.solve` when you pass
-    ``on_device=True``, without copying outputs to the host. You can
-    read device views of :attr:`state`, :attr:`time`,
-    :attr:`observables`, :attr:`state_summaries`,
-    :attr:`observable_summaries`, :attr:`iteration_counters`, and
-    :attr:`status_codes`, together with the CUDA :attr:`stream` cubie
-    ran the solve on.
-
-    Cubie returns from the solve without waiting for the GPU to finish.
-    You can queue follow-up GPU work on :attr:`stream` immediately, or
-    call ``result.stream.synchronize()`` before you copy any array to
-    the host. Cubie reuses the solver's device memory on the next
-    ``solve()`` call on the same solver, so copy any device array you
-    want to keep across solves.
+    Returned by :meth:`~cubie.batchsolving.solver.Solver.solve` when
+    ``on_device=True``, without copying outputs to the host. Expose
+    device views of :attr:`state`, :attr:`time`, :attr:`observables`,
+    :attr:`state_summaries`, :attr:`observable_summaries`,
+    :attr:`iteration_counters`, and :attr:`status_codes`, together with
+    the CUDA :attr:`stream` used for the solve.
 
     Attributes
     ----------
     status_codes
         Device array of per-run integration status codes.
     stream
-        CUDA stream cubie ran the solve on.
+        CUDA stream used for the solve.
     parameter_legend
         Mapping from parameter array indices to labels: each swept
         parameter's name, with its unit in brackets unless it is
         dimensionless.
     fixed_parameter_values
         Values for each fixed parameter used in the solve.
+
+    Notes
+    -----
+    :meth:`~cubie.batchsolving.solver.Solver.solve` returns without
+    waiting for the GPU to finish. Queue follow-up GPU work on
+    :attr:`stream` immediately, or call ``result.stream.synchronize()``
+    before copying any array to the host. Cubie reuses the solver's
+    device memory on the next ``solve()`` call on the same solver, so
+    copy any device array you want to keep across solves.
     """
 
     _state: Optional[DeviceNDArrayBase] = field(
@@ -1013,8 +1024,11 @@ class DeviceSolveResult:
     def state(self) -> Optional[DeviceNDArrayBase]:
         """Return a device view of the saved states, or ``None``.
 
-        Cubie returns ``None`` when ``"state"`` is not in
-        ``output_types``.
+        Returns
+        -------
+        DeviceNDArrayBase or None
+            Device view of the saved states, or ``None`` when
+            ``"state"`` is not in ``output_types``.
         """
         if not self._active_outputs.state:
             return None
@@ -1084,5 +1098,5 @@ class DeviceSolveResult:
 
     @property
     def save_time(self) -> bool:
-        """Return whether cubie saved time samples for this solve."""
+        """Return whether time samples were saved for this solve."""
         return self._save_time
