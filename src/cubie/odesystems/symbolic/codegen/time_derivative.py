@@ -13,10 +13,10 @@ Published Functions
 See Also
 --------
 :class:`~cubie.odesystems.SymbolicODE`
-    System class through which cubie builds this helper via
+    System class that builds this helper via
     :meth:`~cubie.odesystems.SymbolicODE.get_solver_helper`.
 :mod:`cubie.odesystems.symbolic.codegen.dxdt`
-    Companion module where cubie generates the primary ``dxdt`` factory.
+    Companion module for the primary ``dxdt`` factory.
 :mod:`cubie.odesystems.symbolic.engine`
     Expression engine used for differentiation and CUDA printing.
 """
@@ -189,7 +189,7 @@ def generate_time_derivative_lines(
     layout
         Buffer layout mapping each symbol to its device array slot.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         printing.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.
@@ -238,10 +238,10 @@ def generate_time_derivative_fac_code(
 ) -> str:
     """Emit Python source for a time-derivative CUDA factory.
 
-    Cubie computes the partial derivative of the right-hand side with
-    respect to time by combining the direct time derivative, the driver
-    chain rule through ``driver_dt``, and the chain rule through
-    intermediate assignments.
+    Compute the partial derivative of the right-hand side with respect
+    to time by combining the direct time derivative, the driver chain
+    rule through ``driver_dt``, and the chain rule through intermediate
+    assignments.
 
     Parameters
     ----------
@@ -252,7 +252,7 @@ def generate_time_derivative_fac_code(
     func_name
         Name of the generated factory function.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         printing.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.

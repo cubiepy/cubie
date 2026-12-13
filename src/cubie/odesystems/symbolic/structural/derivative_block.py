@@ -1,8 +1,8 @@
 """Dependent derivative rows rewritten as algebraic constraints.
 
 Not ported. When an equation's derivative terms are an exact linear
-combination of pivot equations' derivative terms, cubie replaces
-that equation with the derivative-free constraint implied by that
+combination of pivot equations' derivative terms, replace that
+equation with the derivative-free constraint implied by that
 combination.
 
 Published Functions
@@ -29,8 +29,8 @@ def _derivative_rows(
     """Collect equations linear in derivatives with known coefficients.
 
     Return ``(equation_index, {derivative: coeff}, remainder)`` for
-    each qualifying equation, sorted so cubie chooses pivots that
-    reference the fewest algebraic variables first.
+    each qualifying equation, sorted so pivots that reference the
+    fewest algebraic variables are chosen first.
     """
 
     graph = state.graph
@@ -87,10 +87,10 @@ def eliminate_singular_derivative_blocks(
 ) -> List[int]:
     """Rewrite dependent derivative rows as algebraic constraints.
 
-    Cubie eliminates dependent derivative terms using
+    Eliminate dependent derivative terms using
     :func:`linear_dependencies`, gating symbolic pivots with
-    ``allow_symbolic`` and ``allow_parameter``, and returns the
-    indices of the rewritten equations.
+    ``allow_symbolic`` and ``allow_parameter``, and return the indices
+    of the rewritten equations.
     """
 
     rows = _derivative_rows(state)

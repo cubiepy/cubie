@@ -141,8 +141,8 @@ def _build_residual_lines(
 ) -> str:
     """Construct CUDA code lines for the stage-increment residual.
 
-    When a mass-diagonal entry is zero, cubie omits the ``beta * u[i]``
-    term for that row.
+    When a mass-diagonal entry is zero, omit the ``beta * u[i]`` term
+    for that row.
     """
 
     n = len(sysir.state_symbols)
@@ -203,10 +203,10 @@ def build_stage_substitutions(
 ) -> dict:
     """Build the per-stage substitution map for FIRK builders.
 
-    Cubie maps derivative, observable, and anonymous auxiliary symbols
-    to stage-suffixed locals, maps the time symbol to the stage
-    evaluation time, maps drivers to their stage-flattened slots, and
-    maps state symbols to ``base_state + sum(a_ij * <vec>[j*n + i])``.
+    Map derivative, observable, and anonymous auxiliary symbols to
+    stage-suffixed locals, map the time symbol to the stage evaluation
+    time, map drivers to their stage-flattened slots, and map state
+    symbols to ``base_state + sum(a_ij * <vec>[j*n + i])``.
 
     Parameters
     ----------
@@ -373,8 +373,8 @@ def generate_residual_code(
         Helper variant selecting a single-stage or flattened
         multi-stage residual.
     M
-        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
-        treats the mass matrix as the identity.
+        Optional 0/1 diagonal mass matrix. When ``None``, treat the
+        mass matrix as the identity.
     stage_coefficients
         Butcher tableau ``A`` matrix for ``STACKED_STAGES`` variants.
     stage_nodes
@@ -382,7 +382,7 @@ def generate_residual_code(
     func_name
         Name of the generated factory function.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         printing.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.
@@ -392,7 +392,7 @@ def generate_residual_code(
         Jacobian-term weight, folded in as a numeric literal.
     a_ij
         Optional stage diagonal folded in as a numeric literal. When
-        ``None``, cubie reads ``a_ij`` as a runtime device argument.
+        ``None``, read ``a_ij`` as a runtime device argument.
 
     Returns
     -------
@@ -519,9 +519,9 @@ def generate_init_residual_code(
 ) -> str:
     """Generate the consistent-initialisation residual CUDA factory.
 
-    For differential rows (mass 1), cubie pins the increment with
-    ``out[i] = u[i]``. For algebraic rows (mass 0), cubie emits the
-    unscaled constraint ``out[i] = -f_i(t, base_state + u)``.
+    For differential rows (mass 1), pin the increment with
+    ``out[i] = u[i]``. For algebraic rows (mass 0), emit the unscaled
+    constraint ``out[i] = -f_i(t, base_state + u)``.
 
     Parameters
     ----------
@@ -530,12 +530,12 @@ def generate_init_residual_code(
     layout
         Buffer layout mapping each symbol to its device array slot.
     M
-        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
-        treats the mass matrix as the identity.
+        Optional 0/1 diagonal mass matrix. When ``None``, treat the
+        mass matrix as the identity.
     func_name
         Name of the generated factory function.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         printing.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.

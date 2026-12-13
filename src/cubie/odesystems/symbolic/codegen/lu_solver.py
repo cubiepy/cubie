@@ -16,14 +16,14 @@ Published Functions
 :func:`generate_lu_smoothing_solve_code`
     Emit the error-smoothing solve sharing the real eigenvalue block.
 
-Cubie stores the inverse pivot in each diagonal factor slot (the
-reciprocal for real blocks and ``conj(p)/|p|**2`` for complex blocks)
-so eliminations and substitutions multiply instead of dividing. Cubie
-selects static row and column pivots through
+Store the inverse pivot in each diagonal factor slot (the reciprocal
+for real blocks and ``conj(p)/|p|**2`` for complex blocks) so
+eliminations and substitutions multiply instead of dividing. Select
+static row and column pivots through
 :func:`~cubie.odesystems.symbolic.codegen.lu_pivoting.best_ordering`
 to minimise factor nonzeros, preferring entries inside a stage block on
-stacked FIRK matrices, and raises ``ValueError`` if the pattern is
-structurally singular. For prefactored variants, cubie compacts the
+stacked FIRK matrices, and raise ``ValueError`` if the pattern is
+structurally singular. For prefactored variants, compact the
 ``cached_aux`` layout identically across preparation, solve, and
 smoothing factories so structurally zero entries read as literal zero
 and duplicate entries alias the first slot storing their value.
@@ -218,7 +218,7 @@ def _real_factor_core(
 ) -> None:
     """Run one real block's elimination through the callbacks.
 
-    Cubie stores the reciprocal of each pivot in its diagonal slot.
+    Store the reciprocal of each pivot in its diagonal slot.
     """
     for (a, b) in sorted(lu_pattern):
         terms = [w_lookup(a, b)]
@@ -297,7 +297,7 @@ def _real_substitution_exprs(
 ) -> List[Tuple[ir.Expr, ir.Expr]]:
     """Return forward and back substitution for one real block.
 
-    Cubie passes original column indices to ``out_write``.
+    Pass original column indices to ``out_write``.
     """
     n = len(col_perm)
     exprs: List[Tuple[ir.Expr, ir.Expr]] = []
@@ -342,8 +342,7 @@ def _complex_factor_core(
 ) -> None:
     """Run one complex block's elimination through the callbacks.
 
-    Cubie stores the inverse pivot ``conj(p)/|p|**2`` in each diagonal
-    slot.
+    Store the inverse pivot ``conj(p)/|p|**2`` in each diagonal slot.
     """
     for (a, b) in sorted(lu_pattern):
         base_re, base_im = w_lookup(a, b)
@@ -470,7 +469,7 @@ def _complex_substitution_exprs(
 ) -> List[Tuple[ir.Expr, ir.Expr]]:
     """Return forward and back substitution for one complex block.
 
-    Cubie passes original column indices to ``out_write``.
+    Pass original column indices to ``out_write``.
     """
     n = len(col_perm)
     exprs: List[Tuple[ir.Expr, ir.Expr]] = []
@@ -564,11 +563,11 @@ def _lu_body_from_entries(
 ) -> Tuple[str, int]:
     """Build the solve body from per-entry Jacobian expressions.
 
-    Cubie builds the matrix ``beta * M - scale * J`` from the
-    structurally nonzero Jacobian entries in ``entry_exprs`` and the
-    auxiliary assignments in ``prefix_assigns``, folding ``beta`` and
-    ``gamma`` in as numeric literals. When ``jac_scale_exprs`` is
-    omitted, cubie scales ``J`` by ``gamma * a_ij * h``.
+    Build the matrix ``beta * M - scale * J`` from the structurally
+    nonzero Jacobian entries in ``entry_exprs`` and the auxiliary
+    assignments in ``prefix_assigns``, folding ``beta`` and ``gamma``
+    in as numeric literals. When ``jac_scale_exprs`` is ``None``, scale
+    ``J`` by ``gamma * a_ij * h``.
 
     Returns
     -------
@@ -674,10 +673,10 @@ def _inline_entry_exprs(
 ]:
     """Return substituted Jacobian entries plus their auxiliaries.
 
-    Cubie renames derivative and observable outputs to codegen locals.
-    When ``state_is_increment`` is ``True``, cubie evaluates every
-    state symbol at ``base_state + a_ij * state``, replacing the
-    runtime ``a_ij`` argument with ``a_ij_expr`` when supplied.
+    Rename derivative and observable outputs to codegen locals. When
+    ``state_is_increment`` is ``True``, evaluate every state symbol at
+    ``base_state + a_ij * state``, replacing the runtime ``a_ij``
+    argument with ``a_ij_expr`` when supplied.
     """
     n = len(sysir.state_symbols)
     subs_map: Dict[ir.Expr, ir.Expr] = {}
@@ -904,11 +903,11 @@ def _prefactored_slot_plan(
 ) -> Tuple[Dict[tuple, ir.Expr], Dict[tuple, int], int]:
     """Classify prefactored ``cached_aux`` slots.
 
-    Cubie runs each block's elimination on folded IR values and assigns
-    compact slot indices: structurally zero entries read as literal
-    zero, duplicate entries alias the first slot storing their value,
-    and remaining entries receive distinct slots. You must supply the
-    permutations and ``L + U`` pattern returned by
+    Run each block's elimination on folded IR values and assign compact
+    slot indices: structurally zero entries read as literal zero,
+    duplicate entries alias the first slot storing their value, and
+    remaining entries receive distinct slots. Supply the permutations
+    and ``L + U`` pattern returned by
     :func:`_system_pattern_structure` for the same system.
 
     Returns
@@ -1334,15 +1333,14 @@ def generate_lu_solve_code(
 ) -> Tuple[str, int]:
     """Generate the direct sparse LU solve CUDA factory for one variant.
 
-    For ``PLAIN``, cubie evaluates ``J`` at
-    ``base_state + a_ij * state``. For ``AT_STATE``, cubie evaluates
-    ``J`` at ``state`` and uses ``a_ij`` only to scale the matrix. For
-    ``CACHED``, cubie evaluates at ``state`` using auxiliaries from
-    ``cached_aux``. For ``STACKED_STAGES``, cubie factorises the
-    coupled ``s * n`` FIRK matrix with the Butcher tableau baked in.
-    For ``PREFACTORED``, cubie substitutes against step-start
-    per-diagonal factors. For ``PREFACTORED_STACKED``, cubie runs the
-    eigenvalue block-transform solve against step-start block factors.
+    For ``PLAIN``, evaluate ``J`` at ``base_state + a_ij * state``.
+    For ``AT_STATE``, evaluate ``J`` at ``state`` and use ``a_ij`` only
+    to scale the matrix. For ``CACHED``, evaluate at ``state`` using
+    auxiliaries from ``cached_aux``. For ``STACKED_STAGES``, factorise
+    the coupled ``s * n`` FIRK matrix with the Butcher tableau baked
+    in. For ``PREFACTORED``, substitute against step-start per-diagonal
+    factors. For ``PREFACTORED_STACKED``, run the eigenvalue
+    block-transform solve against step-start block factors.
 
     Parameters
     ----------
@@ -1354,8 +1352,8 @@ def generate_lu_solve_code(
         Helper variant selecting the evaluation point, caching mode,
         and factorisation or substitution strategy.
     M
-        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
-        treats the mass matrix as the identity.
+        Optional 0/1 diagonal mass matrix. When ``None``, treat the
+        mass matrix as the identity.
     stage_coefficients
         Butcher tableau ``A`` matrix for ``STACKED_STAGES``,
         ``PREFACTORED``, and ``PREFACTORED_STACKED`` variants.
@@ -1365,12 +1363,11 @@ def generate_lu_solve_code(
     func_name
         Name of the generated factory function.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         printing.
     jvp_equations
         Optional prebuilt JVP equations for the ``CACHED`` variant.
-        When you omit this argument, cubie differentiates ``equations``
-        on demand.
+        When ``None``, differentiate ``equations`` on demand.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.
     beta
@@ -1379,11 +1376,10 @@ def generate_lu_solve_code(
         Jacobian-term weight, folded in as a numeric literal.
     a_ij
         Optional stage diagonal folded in as a numeric literal. When
-        ``None``, cubie reads ``a_ij`` as a runtime device argument.
+        ``None``, read ``a_ij`` as a runtime device argument.
     jacobian
         Optional prebuilt Jacobian of ``equations`` as IR rows. When
-        you omit this argument, cubie differentiates ``equations`` on
-        demand.
+        ``None``, differentiate ``equations`` on demand.
 
     Returns
     -------
@@ -1522,9 +1518,9 @@ def generate_init_lu_solve_code(
 ) -> Tuple[str, int]:
     """Generate the consistent-initialisation direct LU solve factory.
 
-    Cubie builds a matrix with identity rows for differential
-    (mass-1) states and ``-J`` rows for algebraic (mass-0) states,
-    evaluated at ``base_state + state``.
+    Build a matrix with identity rows for differential (mass-1) states
+    and ``-J`` rows for algebraic (mass-0) states, evaluated at
+    ``base_state + state``.
 
     Parameters
     ----------
@@ -1533,19 +1529,18 @@ def generate_init_lu_solve_code(
     layout
         Buffer layout mapping each symbol to its device array slot.
     M
-        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
-        treats the mass matrix as the identity.
+        Optional 0/1 diagonal mass matrix. When ``None``, treat the
+        mass matrix as the identity.
     func_name
         Name of the generated factory function.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         printing.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.
     jacobian
         Optional prebuilt Jacobian of ``equations`` as IR rows. When
-        you omit this argument, cubie differentiates ``equations`` on
-        demand.
+        ``None``, differentiate ``equations`` on demand.
 
     Returns
     -------
@@ -1619,16 +1614,16 @@ def generate_lu_prepare_blocks_code(
 ) -> Tuple[str, int]:
     """Generate the step-start LU block factorisation CUDA factory.
 
-    For ``PREFACTORED``, cubie factorises
-    ``beta*M - gamma*h*d_k*J(state)`` for each distinct nonzero tableau
-    diagonal ``d_k`` and stores the compacted entries in
-    ``cached_aux``. When every tableau diagonal is zero (as in a
-    Rosenbrock-W tableau), cubie factorises one block with ``d_k = 1``.
-    For ``PREFACTORED_STACKED``, cubie factorises the block transform's
-    eigenvalue blocks ``(beta*lambda/(gamma*h))*M - J(state)``, storing
-    real blocks first and then one complex block per conjugate pair
-    with interleaved real and imaginary entries. Cubie folds ``beta``
-    and ``gamma`` in as numeric literals.
+    For ``PREFACTORED``, factorise ``beta*M - gamma*h*d_k*J(state)``
+    for each distinct nonzero tableau diagonal ``d_k`` and store the
+    compacted entries in ``cached_aux``. When every tableau diagonal is
+    zero (as in a Rosenbrock-W tableau), factorise one block with
+    ``d_k = 1``. For ``PREFACTORED_STACKED``, factorise the block
+    transform's eigenvalue blocks
+    ``(beta*lambda/(gamma*h))*M - J(state)``, storing real blocks first
+    and then one complex block per conjugate pair with interleaved real
+    and imaginary entries. Fold ``beta`` and ``gamma`` in as numeric
+    literals.
 
     Parameters
     ----------
@@ -1639,8 +1634,8 @@ def generate_lu_prepare_blocks_code(
     variant
         Helper variant (``PREFACTORED`` or ``PREFACTORED_STACKED``).
     M
-        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
-        treats the mass matrix as the identity.
+        Optional 0/1 diagonal mass matrix. When ``None``, treat the
+        mass matrix as the identity.
     stage_coefficients
         Butcher tableau ``A`` matrix used to extract distinct diagonals
         or the block eigenstructure of ``inv(A)``.
@@ -1650,7 +1645,7 @@ def generate_lu_prepare_blocks_code(
     func_name
         Name of the generated factory function.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         printing.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.
@@ -1660,8 +1655,7 @@ def generate_lu_prepare_blocks_code(
         Jacobian-term weight, folded in as a numeric literal.
     jacobian
         Optional prebuilt Jacobian of ``equations`` as IR rows. When
-        you omit this argument, cubie differentiates ``equations`` on
-        demand.
+        ``None``, differentiate ``equations`` on demand.
 
     Returns
     -------
@@ -1958,11 +1952,11 @@ def generate_lu_smoothing_solve_code(
 ) -> Tuple[str, int]:
     """Generate the smoothing LU solve sharing the real eigenblock.
 
-    Cubie solves ``(beta*M - gamma*g*h*J(y_n)) x = rhs`` with
+    Solve ``(beta*M - gamma*g*h*J(y_n)) x = rhs`` with
     ``g = 1/lambda_real`` by scaling ``rhs`` by
     ``lambda_real / (gamma * h)`` and substituting against the real
     eigenvalue block factor stored first in ``cached_aux`` by
-    :func:`generate_lu_prepare_blocks_code`. Cubie folds ``beta`` and
+    :func:`generate_lu_prepare_blocks_code`. Fold ``beta`` and
     ``gamma`` in as numeric literals.
 
     Parameters
@@ -1972,8 +1966,8 @@ def generate_lu_smoothing_solve_code(
     layout
         Buffer layout mapping each symbol to its device array slot.
     M
-        Optional 0/1 diagonal mass matrix. When you omit ``M``, cubie
-        treats the mass matrix as the identity.
+        Optional 0/1 diagonal mass matrix. When ``None``, treat the
+        mass matrix as the identity.
     stage_coefficients
         Butcher tableau ``A`` matrix whose inverse has exactly one real
         eigenvalue.
@@ -1990,8 +1984,7 @@ def generate_lu_smoothing_solve_code(
         Jacobian-term weight, folded in as a numeric literal.
     jacobian
         Optional prebuilt Jacobian of ``equations`` as IR rows. When
-        you omit this argument, cubie differentiates ``equations`` on
-        demand.
+        ``None``, differentiate ``equations`` on demand.
 
     Returns
     -------

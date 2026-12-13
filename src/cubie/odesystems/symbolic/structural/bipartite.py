@@ -1,9 +1,8 @@
 """Bipartite incidence graphs and matchings.
 
-In this module, cubie defines the bipartite graph and matching types
-used throughout structural simplification. Cubie indexes equations as
-source vertices and variables as destination vertices using 0-based
-indices.
+Define the bipartite graph and matching types used throughout
+structural simplification. Index equations as source vertices and
+variables as destination vertices using 0-based indices.
 
 Ported from BipartiteGraphs.jl (commit 647b6a42, v0.1.14):
 ``BipartiteGraph`` from ``src/bipartite_graph.jl``, ``Matching`` and
@@ -80,7 +79,7 @@ class BipartiteGraph:
 
     Notes
     -----
-    Cubie keeps every adjacency list sorted so edge lookup uses
+    Maintain every adjacency list in sorted order so edge lookup uses
     binary search, matching BipartiteGraphs.jl.
     """
 
@@ -112,8 +111,8 @@ class BipartiteGraph:
     def invview(self) -> "BipartiteGraph":
         """Return a view with source and destination vertices swapped.
 
-        Cubie shares the underlying adjacency lists between this
-        graph and the returned view, so mutating either updates both.
+        Share the underlying adjacency lists between this graph and the
+        returned view, so mutating either updates both.
         """
 
         return BipartiteGraph._from_parts(self.badjlist, self.fadjlist)
@@ -198,9 +197,9 @@ class Matching:
 
     Notes
     -----
-    When you assign ``matching[i] = v`` and an inverse list is
-    stored, cubie updates ``inv_match[v] = i`` and unassigns any
-    destination previously matched to ``v``.
+    Assigning ``matching[i] = v`` when an inverse list is stored
+    updates ``inv_match[v] = i`` and unassigns any destination
+    previously matched to ``v``.
     """
 
     def __init__(
@@ -254,9 +253,9 @@ class Matching:
         Parameters
         ----------
         n
-            Length of the inverse list. When ``None`` (default),
-            cubie sizes the list to one more than the largest matched
-            source index.
+            Length of the inverse list. When ``None`` (default), size
+            the list to one more than the largest matched source
+            index.
         """
 
         if self.inv_match is not None:
@@ -275,8 +274,8 @@ class Matching:
     def invview(self) -> "Matching":
         """Return a view with forward and inverse entries swapped.
 
-        Cubie shares the underlying lists between this matching and
-        the returned view.
+        Share the underlying lists between this matching and the
+        returned view.
         """
 
         return Matching(self.inv_match, self.match)
@@ -292,17 +291,17 @@ def construct_augmenting_path(
 ) -> bool:
     """Search for an augmenting path from source ``vsrc``.
 
-    When cubie finds a path, cubie updates ``matching`` along that
-    path and returns ``True``. Pass ``dcolor`` and ``scolor`` to
-    track visited destination and source vertices, or leave
-    ``scolor`` as ``None`` when equation coloring is not needed.
+    When a path is found, update ``matching`` along that path and
+    return ``True``. Pass ``dcolor`` and ``scolor`` to track visited
+    destination and source vertices, or leave ``scolor`` as ``None``
+    when equation coloring is not needed.
 
     Notes
     -----
-    Cubie uses an explicit stack rather than recursion while
-    preserving the two-phase visit order of BipartiteGraphs.jl: for
-    each source, cubie checks for an unassigned destination first and
-    then explores colored alternatives depth-first.
+    Use an explicit stack rather than recursion while preserving the
+    two-phase visit order of BipartiteGraphs.jl: for each source, check
+    for an unassigned destination first and then explore colored
+    alternatives depth-first.
     """
 
     if dcolor is None:
@@ -372,8 +371,8 @@ def maximal_matching(
 ) -> Matching:
     """Construct a maximal matching of destinations to sources.
 
-    Cubie skips any destination rejected by ``dstfilter`` and sizes
-    the returned matching to ``max(nsrcs, ndsts)`` entries, matching
+    Skip any destination rejected by ``dstfilter`` and size the
+    returned matching to ``max(nsrcs, ndsts)`` entries, matching
     BipartiteGraphs.jl.
     """
 

@@ -1,10 +1,9 @@
 """Reassembly of the simplified system from tearing decisions.
 
-In this module, cubie detaches dummy derivatives from their base
-variables, lowers higher-order derivatives to first order, solves
-matched equations into differential and observed equations, leaves
-torn equations as algebraic residuals, and returns a
-:class:`SimplifiedSystem`.
+Detach dummy derivatives from their base variables, lower higher-order
+derivatives to first order, solve matched equations into differential
+and observed equations, leave torn equations as algebraic residuals,
+and return a :class:`SimplifiedSystem`.
 
 Ported from ModelingToolkit.jl (commit c4177c335,
 ``src/structural_transformation/symbolics_tearing.jl``):
@@ -94,10 +93,9 @@ def substitute_derivatives_algevars(
 ) -> None:
     """Detach derivatives of unselected variables from their base.
 
-    When cubie marks a differentiated variable as algebraic rather
-    than a differential state, cubie cuts its derivative symbol
-    (such as ``x_t``) in the registry so that cubie treats it as an
-    ordinary algebraic variable.
+    When a differentiated variable is marked as algebraic rather than a
+    differential state, cut its derivative symbol (such as ``x_t``) in
+    the registry so it is treated as an ordinary algebraic variable.
     """
 
     for var in range(len(state.fullvars)):
@@ -163,14 +161,13 @@ def generate_derivative_variables(
 ) -> List[List[int]]:
     """Lower unsolved higher-order derivatives to first order.
 
-    For each differentiated variable ``x`` whose derivative ``x_t``
-    is not solved by any equation, cubie turns ``x_t`` into a state,
-    mints a fresh derivative ``D(x)``, and adds ``0 ~ D(x) - x_t``.
-    When an equation ``0 ~ x_t - y`` already exists, cubie matches
-    ``x_t`` to that equation and moves higher derivatives of ``x_t``
-    onto ``y`` instead. Cubie inserts a singleton SCC for each
-    lowered derivative before the SCC of ``x_t`` and returns the
-    updated SCC list.
+    For each differentiated variable ``x`` whose derivative ``x_t`` is
+    not solved by any equation, turn ``x_t`` into a state, mint a fresh
+    derivative ``D(x)``, and add ``0 ~ D(x) - x_t``. When an equation
+    ``0 ~ x_t - y`` already exists, match ``x_t`` to that equation and
+    move higher derivatives of ``x_t`` onto ``y`` instead. Insert a
+    singleton SCC for each lowered derivative before the SCC of ``x_t``
+    and return the updated SCC list.
     """
 
     graph = state.graph
@@ -303,10 +300,10 @@ class EquationGenerator:
         """Emit the output equation for equation ``ieq``.
 
         When ``ieq`` can be solved for ``iv`` and ``iv`` is a
-        derivative variable, cubie emits an explicit differential
-        equation for its base state. When ``ieq`` can be solved for
-        an algebraic variable ``iv``, cubie emits an observed
-        assignment. Otherwise cubie emits an algebraic residual.
+        derivative variable, emit an explicit differential equation for
+        its base state. When ``ieq`` can be solved for an algebraic
+        variable ``iv``, emit an observed assignment. Otherwise emit an
+        algebraic residual.
         """
 
         state = self.state
@@ -367,10 +364,10 @@ def torn_partner(
 ) -> Optional[int]:
     """Find the torn variable paired with residual equation ``eq``.
 
-    Cubie alternates between the pre-tearing matching and the
-    tearing matching starting from ``eq`` until reaching an
-    unassigned torn variable. Return that variable index, or
-    ``None`` when the path ends without a torn variable.
+    Alternate between the pre-tearing matching and the tearing matching
+    starting from ``eq`` until reaching an unassigned torn variable.
+    Return that variable index, or ``None`` when the path ends without
+    a torn variable.
     """
 
     def partner(e: int):
@@ -530,12 +527,11 @@ def _unknowns(
 ) -> List[ir.Sym]:
     """Collect the unknowns of the reassembled system in order.
 
-    Cubie treats a variable as reached when it is referenced by a
-    differential equation or residual, either directly or through
-    solved observed equations. Cubie keeps each unsolved variable
-    that is reached (or whose derivative is reached), excluding
-    derivatives of other unsolved variables, in ``var_ordering``
-    order.
+    Treat a variable as reached when it is referenced by a differential
+    equation or residual, either directly or through solved observed
+    equations. Keep each unsolved variable that is reached (or whose
+    derivative is reached), excluding derivatives of other unsolved
+    variables, in ``var_ordering`` order.
     """
 
     graph = state.graph

@@ -1,22 +1,20 @@
 """Engine-IR primitives backing the structural simplification pipeline.
 
-In this module, cubie provides structural linear expansion, fixpoint
-substitution, total time derivatives over derivative-symbol maps,
-linear-dependency elimination over sparse symbolic rows, and the
-derivative-symbol registry that cubie uses in place of
-``Differential`` terms (because cubie represents states as plain IR
-symbols, cubie tracks derivatives with registered companion symbols).
+Provide structural linear expansion, fixpoint substitution, total time
+derivatives over derivative-symbol maps, linear-dependency elimination
+over sparse symbolic rows, and a derivative-symbol registry used in
+place of ``Differential`` terms (tracking derivatives with registered
+companion symbols because states are plain IR symbols).
 
-Cubie converts SymPy input to engine IR
-(:mod:`cubie.odesystems.symbolic.engine`) at the parse boundary
-before calling these primitives.
+SymPy input is converted to engine IR
+(:mod:`cubie.odesystems.symbolic.engine`) at the parse boundary before
+these primitives are called.
 
 Published Classes
 -----------------
 :class:`DerivativeRegistry`
-    Registry through which cubie creates and tracks derivative
-    symbols (``x`` -> ``x_t`` -> ``x_tt`` ...) with collision-safe
-    naming.
+    Registry that creates and tracks derivative symbols (``x`` ->
+    ``x_t`` -> ``x_tt`` ...) with collision-safe naming.
 
 Published Functions
 -------------------
@@ -52,9 +50,8 @@ def linear_expansion(
     Return ``(a, b, islinear)``. When ``islinear`` is ``True``,
     neither ``a`` nor ``b`` contains ``var`` and ``a * var + b``
     matches ``expr`` structurally. Following
-    ``Symbolics.linear_expansion``, cubie returns
-    ``islinear = False`` when ``var`` appears inside a nonlinear or
-    non-polynomial operation.
+    ``Symbolics.linear_expansion``, return ``islinear = False`` when
+    ``var`` appears inside a nonlinear or non-polynomial operation.
     """
 
     if expr is var:
@@ -132,9 +129,9 @@ def total_derivative(
     expr
         Expression to differentiate.
     deriv_map
-        Mapping of unknown symbols to their derivative symbols.
-        Cubie treats any symbol absent from ``deriv_map`` as having
-        zero time derivative, matching ModelingToolkit.jl's default.
+        Mapping of unknown symbols to their derivative symbols. Any
+        symbol absent from ``deriv_map`` is treated as having zero time
+        derivative, matching ModelingToolkit.jl's default.
     time_symbol
         Independent time variable differentiated through
         :func:`~cubie.odesystems.symbolic.engine.expr.diff`.
@@ -144,8 +141,8 @@ def total_derivative(
 
     Notes
     -----
-    Cubie evaluates ``sum(diff(expr, v) * dv) + diff(expr, t)`` over
-    the mapped symbols occurring in ``expr``.
+    Evaluate ``sum(diff(expr, v) * dv) + diff(expr, t)`` over the
+    mapped symbols occurring in ``expr``.
     """
 
     terms: List[ir.Expr] = [
@@ -198,10 +195,10 @@ def linear_dependencies(
 ) -> List[Tuple[int, Dict[int, ir.Expr]]]:
     """Find rows linearly spanned by the selected pivot rows.
 
-    Cubie runs fraction-free elimination over sparse symbolic
-    ``rows``, preferring numeric pivots and gating symbolic pivots
-    with ``pivot_ok``. Return ``(row_index, {source_row: weight})``
-    for each eliminated dependent row.
+    Run fraction-free elimination over sparse symbolic ``rows``,
+    preferring numeric pivots and gating symbolic pivots with
+    ``pivot_ok``. Return ``(row_index, {source_row: weight})`` for each
+    eliminated dependent row.
     """
 
     reduced = []
@@ -256,17 +253,17 @@ def linear_dependencies(
 class DerivativeRegistry:
     """Factory and index for derivative symbols.
 
-    Cubie uses plain IR symbols named ``x_t``, ``x_tt``, and so on in
-    place of ModelingToolkit.jl's ``Differential`` terms, appending
-    underscores until a name is free in ``reserved``. Cubie stores
-    each symbol's lower and higher derivative links here as the
-    single record of every variable's derivative chain.
+    Use plain IR symbols named ``x_t``, ``x_tt``, and so on in place of
+    ModelingToolkit.jl's ``Differential`` terms, appending underscores
+    until a name is free in ``reserved``. Store each symbol's lower and
+    higher derivative links here as the single record of every
+    variable's derivative chain.
 
     Parameters
     ----------
     reserved_names
-        Names that cubie must not reuse for generated derivative
-        symbols (every name from your input).
+        Names that must not be reused for generated derivative symbols
+        (every name from the input).
     """
 
     def __init__(self, reserved_names: Iterable[str]) -> None:
@@ -298,8 +295,8 @@ class DerivativeRegistry:
         var
             Symbol being differentiated.
         dsym
-            Symbol for its time derivative. Cubie reserves this name
-            so no generated derivative reuses it.
+            Symbol for its time derivative. Reserve this name so no
+            generated derivative reuses it.
         """
 
         self.reserved.add(dsym.name)
@@ -342,11 +339,11 @@ class DerivativeRegistry:
         return duplicate
 
     def cut(self, var: ir.Sym) -> None:
-        """Detach derivative ``var`` so cubie treats it as a root.
+        """Detach derivative ``var`` so it is treated as a root.
 
-        Cubie keeps the name and higher derivatives of ``var`` while
-        clearing the derivative link on its lower-order symbol
-        (matching ModelingToolkit.jl's ``diff2term``).
+        Keep the name and higher derivatives of ``var`` while clearing
+        the derivative link on its lower-order symbol (matching
+        ModelingToolkit.jl's ``diff2term``).
         """
 
         lower = self._to_base.pop(var)
@@ -355,8 +352,8 @@ class DerivativeRegistry:
     def move_derivative(self, source: ir.Sym, target: ir.Sym) -> None:
         """Reassign the derivative of ``source`` to ``target``.
 
-        Cubie clears any derivative recorded for ``source`` and
-        detaches any previous derivative of ``target`` from its base.
+        Clear any derivative recorded for ``source`` and detach any
+        previous derivative of ``target`` from its base.
         """
 
         previous = self._to_derivative.pop(target, None)

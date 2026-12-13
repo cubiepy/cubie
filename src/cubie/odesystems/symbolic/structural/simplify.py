@@ -1,12 +1,12 @@
 """Structural simplification pipeline driver.
 
-In this module, cubie runs singular derivative-block removal,
-perfect-alias elimination, trivial tearing, integer-linear alias
-elimination (singularity removal), consistency checking, Pantelides
-index reduction with dummy-derivative state selection, tearing, and
-reassembly into an explicit ODE or semi-explicit mass-matrix DAE.
+Run singular derivative-block removal, perfect-alias elimination,
+trivial tearing, integer-linear alias elimination (singularity
+removal), consistency checking, Pantelides index reduction with
+dummy-derivative state selection, tearing, and reassembly into an
+explicit ODE or semi-explicit mass-matrix DAE.
 
-Cubie follows the continuous-system pipeline of ModelingToolkit.jl
+Follows the continuous-system pipeline of ModelingToolkit.jl
 (commit a2b6dc56, ``src/systems/systemstructure.jl``,
 ``_mtkcompile!`` and ``_mtkcompile_worker!``).
 ``_pantelides_reassemble_state`` is ported from the same commit
@@ -92,9 +92,8 @@ def _pantelides_reassemble_state(
 ) -> StructuralState:
     """Rebuild a structural state after bare Pantelides index reduction.
 
-    Cubie keeps the matched equation for each highest-differentiated
-    variable and builds a fresh :class:`StructuralState` from those
-    equations.
+    Keep the matched equation for each highest-differentiated variable
+    and build a fresh :class:`StructuralState` from those equations.
     """
 
     matched_eqs = sorted(
@@ -122,12 +121,12 @@ def _pantelides_reassemble_state(
 
 
 def _check_algebraic_block(result: SimplifiedSystem) -> None:
-    """Verify that cubie can pair each algebraic state with a residual.
+    """Verify that each algebraic state pairs with a residual.
 
     Because cubie's DAE solvers require one residual equation per
-    algebraic state under a singular mass matrix, cubie matches
-    residuals to algebraic states one to one through the states
-    referenced directly or via observed assignments.
+    algebraic state under a singular mass matrix, match residuals to
+    algebraic states one to one through the states referenced directly
+    or via observed assignments.
 
     Raises
     ------
@@ -210,47 +209,45 @@ def structural_simplify(
 ) -> SimplifiedSystem:
     """Simplify and tear a symbolic ODE or DAE system.
 
-    Cubie eliminates singular derivative blocks, aliases, and trivial
-    equations, checks structural consistency, reduces higher-index
-    constraints, selects differential states, tears coupled algebraic
-    loops, and reassembles an explicit ODE or a semi-explicit index-1
-    DAE. You can pass keyword arguments for this function through the
+    Eliminate singular derivative blocks, aliases, and trivial
+    equations, check structural consistency, reduce higher-index
+    constraints, select differential states, tear coupled algebraic
+    loops, and reassemble an explicit ODE or a semi-explicit index-1
+    DAE. Pass keyword arguments for this function through the
     ``simplify_options`` parameter of
     :func:`~cubie.odesystems.create_ODE_system`.
 
     Parameters
     ----------
     state
-        Structural state to simplify. Cubie mutates ``state`` in
-        place.
+        Structural state to simplify, mutated in place.
     fully_determined
-        When ``True`` (default), cubie requires matching equation and
-        unknown counts and runs consistency checks and index
-        reduction. When ``False``, cubie skips consistency checks and
-        index reduction and runs tearing only, while still checking
-        that any remaining algebraic states pair one to one with
-        residual equations.
+        When ``True`` (default), require matching equation and unknown
+        counts and run consistency checks and index reduction. When
+        ``False``, skip consistency checks and index reduction and run
+        tearing only, while still checking that any remaining algebraic
+        states pair one to one with residual equations.
     dummy_derivative
-        When ``True`` (default), cubie uses dummy-derivative state
-        selection during index reduction. When ``False``, cubie runs
-        bare Pantelides index reduction and rebuilds the structural
-        state before tearing.
+        When ``True`` (default), use dummy-derivative state selection
+        during index reduction. When ``False``, run bare Pantelides
+        index reduction and rebuild the structural state before
+        tearing.
     consistency_check
         When ``True`` (default) and ``fully_determined`` is ``True``,
-        cubie checks that the system is balanced and structurally
-        nonsingular before state selection.
+        check that the system is balanced and structurally nonsingular
+        before state selection.
     conservative
-        When ``True`` (default ``False``), cubie restricts tearing
-        and integer-linear elimination to terms whose numeric
-        coefficient is ``1`` or ``-1``.
+        When ``True`` (default ``False``), restrict tearing and
+        integer-linear elimination to terms whose numeric coefficient
+        is ``1`` or ``-1``.
     allow_symbolic
-        When ``True`` (default ``False``), cubie allows symbolic
-        division by expressions containing unknowns when solving
-        equations explicitly.
+        When ``True`` (default ``False``), allow symbolic division by
+        expressions containing unknowns when solving equations
+        explicitly.
     allow_parameter
-        When ``True`` (default), cubie allows symbolic division by
-        expressions containing only known parameters, drivers, and
-        time when solving equations explicitly.
+        When ``True`` (default), allow symbolic division by expressions
+        containing only known parameters, drivers, and time when
+        solving equations explicitly.
 
     Returns
     -------

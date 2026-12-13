@@ -1,8 +1,8 @@
 """Alias elimination.
 
-In this module, cubie runs perfect-alias elimination via a
-sign-tracking union-find, trivial tearing of explicit equations, and
-integer-linear alias elimination built on singularity removal.
+Run perfect-alias elimination via a sign-tracking union-find, trivial
+tearing of explicit equations, and integer-linear alias elimination
+built on singularity removal.
 
 ``eliminate_perfect_aliases``, ``alias_elimination`` and their
 helpers are ported from ModelingToolkit.jl (commit a2b6dc56,
@@ -50,9 +50,9 @@ def _alias_sign(
 ) -> Optional[int]:
     """Return sign ``s`` when ``0 ~ rhs`` means ``v1 ~ s * v2``.
 
-    Cubie returns ``1`` or ``-1`` when ``rhs`` is a sum of numeric
-    multiples of ``v1`` and ``v2`` alone with equal magnitude, and
-    ``None`` otherwise.
+    Return ``1`` or ``-1`` when ``rhs`` is a sum of numeric multiples
+    of ``v1`` and ``v2`` alone with equal magnitude, and ``None``
+    otherwise.
     """
 
     if not isinstance(rhs, ir.Add):
@@ -80,11 +80,11 @@ def _union_with_sign(
 ) -> None:
     """Merge alias components under ``v1 ~ edge_sign * v2``.
 
-    Cubie uses weighted union-find with sign tracking, merging the
-    smaller component into the larger component. Cubie stores the
-    component root in ``parent[v]`` and the sign of ``v`` relative to
-    that root in ``parity[v]`` (or ``0`` for a contradictory
-    component whose members cubie forces to zero).
+    Use weighted union-find with sign tracking, merging the smaller
+    component into the larger component. Store the component root in
+    ``parent[v]`` and the sign of ``v`` relative to that root in
+    ``parity[v]`` (or ``0`` for a contradictory component whose
+    members are forced to zero).
     """
 
     for v in (v1, v2):
@@ -121,9 +121,9 @@ def _pick_alias_target(
 ) -> int:
     """Choose the surviving variable for an alias group.
 
-    Cubie picks any irreducible variable first, then the variable
-    with the highest state priority, breaking ties by incidence
-    degree and canonical rank.
+    Pick any irreducible variable first, then the variable with the
+    highest state priority, breaking ties by incidence degree and
+    canonical rank.
     """
 
     graph = state.graph
@@ -164,10 +164,10 @@ def _find_perfect_aliases(
 ) -> None:
     """Identify and rewrite perfect alias equations in ``state``.
 
-    Cubie appends removable equations and variables to ``eqs_to_rm``
-    and ``vars_to_rm``, and recomputes solvable edges for every
-    rewritten equation with
-    :meth:`StructuralState.find_eq_solvables` using ``kwargs``.
+    Append removable equations and variables to ``eqs_to_rm`` and
+    ``vars_to_rm``, and recompute solvable edges for every rewritten
+    equation with :meth:`StructuralState.find_eq_solvables` using
+    ``kwargs``.
     """
 
     graph = state.graph
@@ -343,12 +343,12 @@ def eliminate_perfect_aliases(
 def trivial_tearing(state: StructuralState) -> None:
     """Tear explicit observed equations before simplification.
 
-    Cubie tears an equation ``x ~ f(...)`` when ``x`` is an
-    algebraic unknown that is not irreducible, appears in no other
-    untorn equation, does not appear in ``f``, and every other
-    variable in the equation appears in at least one other untorn
-    equation. Cubie removes torn equations and variables from
-    ``state`` and appends them to ``state.additional_observed``.
+    Tear an equation ``x ~ f(...)`` when ``x`` is an algebraic unknown
+    that is not irreducible, appears in no other untorn equation, does
+    not appear in ``f``, and every other variable in the equation
+    appears in at least one other untorn equation. Remove torn
+    equations and variables from ``state`` and append them to
+    ``state.additional_observed``.
 
     Parameters
     ----------
@@ -421,9 +421,9 @@ def alias_elimination(
 ) -> SparseMatrixCLIL:
     """Run the integer-linear alias elimination pass.
 
-    Cubie runs singularity removal, rewrites the reduced rows back
-    into the symbolic equations, deletes equations reduced to
-    ``0 ~ 0``, and returns the rebased integer subsystem matrix.
+    Run singularity removal, rewrite the reduced rows back into the
+    symbolic equations, delete equations reduced to ``0 ~ 0``, and
+    return the rebased integer subsystem matrix.
     """
 
     eqs_to_rm = []

@@ -1,11 +1,11 @@
 """Dummy-derivative state selection.
 
-After Pantelides index reduction, cubie chooses which differentiated
-variables become algebraic ("dummy derivatives", Mattsson-Soederlind)
-so the reduced system has index 1, then runs tearing. Cubie computes
-each SCC's rank with Bareiss elimination on the exact integer
-Jacobian when available, falling back to an augmenting-path
-structural rank otherwise.
+Choose which differentiated variables become algebraic ("dummy
+derivatives", Mattsson-Soederlind) after Pantelides index reduction so
+the reduced system has index 1, then run tearing. Compute each SCC's
+rank with Bareiss elimination on the exact integer Jacobian when
+available, falling back to an augmenting-path structural rank
+otherwise.
 
 Ported from ModelingToolkit.jl (commit c4177c335,
 ``src/structural_transformation/partial_state_selection.jl``):
@@ -72,9 +72,9 @@ def isdiffed(
 ) -> bool:
     """Return whether ``v`` is a live differentiated variable.
 
-    Because cubie must not tear an equation into ``y_t ~ D(y)``,
-    cubie handles equations solving live derivative variables
-    separately during tearing.
+    Because tearing must not turn an equation into ``y_t ~ D(y)``,
+    equations solving live derivative variables are handled separately
+    during tearing.
     """
 
     return state.primal_of(v) is not None and is_some_diff(
@@ -85,8 +85,8 @@ def isdiffed(
 def _independent_columns(matrix: List[List[int]]) -> List[int]:
     """Return columns of ``matrix`` independent of earlier columns.
 
-    Cubie runs Bareiss elimination one column at a time in column
-    order, so the length of the returned list equals the rank.
+    Run Bareiss elimination one column at a time in column order, so
+    the length of the returned list equals the rank.
     """
 
     ncols = len(matrix[0]) if matrix else 0
@@ -121,7 +121,7 @@ def dummy_derivative_graph(
         when the Jacobian is not all-integer.
     state_priority
         Optional callback returning the priority of a variable's
-        derivative chain. Cubie prefers higher-priority variables to
+        derivative chain. Higher-priority variables are preferred to
         remain differential states.
 
     Returns
@@ -277,9 +277,9 @@ def _tear_with_dummies(
 ) -> TearingResult:
     """Run exact linear matching and Modia tearing after selection.
 
-    Cubie first reduces integer-linear SCCs into explicit solve
-    sequences with :func:`match_linear_sccs` using the solvability
-    options in ``kwargs``, then runs Modia tearing on the remainder.
+    First reduce integer-linear SCCs into explicit solve sequences with
+    :func:`match_linear_sccs` using the solvability options in
+    ``kwargs``, then run Modia tearing on the remainder.
     """
 
     nvars = state.graph.ndsts()

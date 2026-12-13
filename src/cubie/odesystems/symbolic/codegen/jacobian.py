@@ -1,9 +1,9 @@
 """Analytic Jacobian and JVP expression generation on the IR engine.
 
-In this module, cubie derives Jacobian and Jacobian-vector-product
-expressions from parsed ODE equations by chain-rule differentiation
-over the auxiliary assignment graph. Cubie converts any SymPy input to
-the engine IR once at entry and performs all differentiation on the IR.
+Derive Jacobian and Jacobian-vector-product expressions from parsed
+ODE equations by chain-rule differentiation over the auxiliary
+assignment graph. Convert any SymPy input to the engine IR once at
+entry and perform all differentiation on the IR.
 
 Published Functions
 -------------------
@@ -18,7 +18,7 @@ Published Functions
 See Also
 --------
 :mod:`cubie.odesystems.symbolic.codegen.linear_operators`
-    Module where cubie turns JVP expressions into linear operators.
+    Linear operator code generation built from JVP expressions.
 """
 
 from typing import Dict, Iterable, List, Optional, Tuple
@@ -76,9 +76,9 @@ def _sympy_equation_list(equations) -> list:
 def _derivative_names(equations) -> Dict[str, str]:
     """Return user derivative placeholder names for ``equations``.
 
-    When ``equations`` already stores a ``derivative_names`` mapping,
-    cubie returns a copy of it. Otherwise cubie recovers the mapping
-    from the ``fdiff`` classes of any SymPy function calls.
+    Return a copy of ``equations.derivative_names`` when present.
+    Otherwise recover the mapping from the ``fdiff`` classes of any
+    SymPy function calls.
     """
     names = getattr(equations, "derivative_names", None)
     if names:
@@ -229,8 +229,8 @@ def generate_jacobian(
         Mapping from each output symbol (SymPy or IR) to its position
         in the output vector.
     operation_ordering
-        Statement-ordering policy used when cubie topologically sorts
-        the auxiliary equations.
+        Statement-ordering policy used when topologically sorting the
+        auxiliary equations.
 
     Returns
     -------
@@ -283,10 +283,10 @@ def generate_analytical_jvp(
         Mapping from each output symbol (SymPy or IR) to its position
         in the output vector.
     observables
-        Optional symbols that cubie renames to
-        ``_cubie_codegen_aux_<n>`` auxiliaries before differentiation.
+        Optional symbols renamed to ``_cubie_codegen_aux_<n>``
+        auxiliaries before differentiation.
     cse
-        Whether cubie applies common-subexpression elimination before
+        Whether to apply common-subexpression elimination before
         returning the assignments.
     operation_ordering
         Statement-ordering policy passed to the assignment scheduler.

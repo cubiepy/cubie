@@ -1,9 +1,8 @@
 """Pantelides algorithm for DAE index reduction.
 
-In this module, cubie finds a maximal matching on
-highest-differentiated variables, differentiating equations and
-adding derivative variables until an augmenting path exists for
-every equation.
+Find a maximal matching on highest-differentiated variables,
+differentiating equations and adding derivative variables until an
+augmenting path exists for every equation.
 
 Ported from StateSelection.jl (commit 74df007e, ``src/pantelides.jl``,
 ``computed_highest_diff_variables`` and ``pantelides!``), with the
@@ -40,10 +39,10 @@ def computed_highest_diff_variables(
 ) -> List[bool]:
     """Return a mask of highest-differentiated variables present.
 
-    When a structurally highest-differentiated variable appears in
-    no equation, cubie falls back to the highest differentiated
-    member of its chain that does appear, excluding any variable
-    with a whitelisted higher derivative.
+    When a structurally highest-differentiated variable appears in no
+    equation, fall back to the highest differentiated member of its
+    chain that does appear, excluding any variable with a whitelisted
+    higher derivative.
     """
 
     graph = state.graph
@@ -78,12 +77,11 @@ _MAXITERS = 8000
 def pantelides(state: StructuralState, **kwargs) -> Matching:
     """Run the Pantelides index-reduction algorithm on ``state``.
 
-    Cubie tries to match each undifferentiated equation to a
-    highest-differentiated variable. On failure, cubie differentiates
-    every visited variable and equation and retries from the
-    differentiated equation. Return the variable-equation
-    :class:`Matching` with matches on non-highest-differentiated
-    variables cleared.
+    Try to match each undifferentiated equation to a
+    highest-differentiated variable. On failure, differentiate every
+    visited variable and equation and retry from the differentiated
+    equation. Return the variable-equation :class:`Matching` with
+    matches on non-highest-differentiated variables cleared.
 
     Raises
     ------
