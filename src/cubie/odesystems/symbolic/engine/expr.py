@@ -1525,7 +1525,7 @@ def diff(
         Expression to differentiate.
     var
         Scalar symbol or array reference treated as the differentiation
-        variable; all other leaves are treated as constants.
+        variable. All other leaves are treated as constants.
     memo
         Optional memo dictionary keyed by node, used to reuse
         intermediate derivatives across calls that share ``var``.
@@ -1546,7 +1546,7 @@ def diff(
         If a boolean expression (``Rel`` or ``BoolOp``) is reached
         during differentiation, or if a known math function has no
         analytic derivative rule (such as ``gamma`` or ``loggamma``).
-        ``Piecewise`` conditions are kept intact; only their branch
+        ``Piecewise`` conditions are kept intact. Only their branch
         values are differentiated.
     """
     if memo is None:

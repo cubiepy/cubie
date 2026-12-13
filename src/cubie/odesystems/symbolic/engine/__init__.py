@@ -4,7 +4,7 @@ Provide the interned expression IR and the pipeline passes that turn
 symbolic equations into Numba-CUDA source: SymPy conversion, algebraic
 folding, substitution, differentiation, assignment ordering, pruning,
 common-subexpression elimination and CUDA printing. SymPy is used only
-at the parse boundary; convert every expression to engine IR before
+at the parse boundary. Convert every expression to engine IR before
 running downstream passes.
 """
 
