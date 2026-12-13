@@ -325,7 +325,7 @@ class OutputFunctions(CUDAFactory):
         return self.get_cached_output("update_summaries_fn")
 
     @property
-    def output_types(self) -> set[str]:
+    def output_types(self) -> tuple[str, ...]:
         """Configured output types."""
         return self.compile_settings.output_types
 
@@ -430,7 +430,7 @@ class OutputFunctions(CUDAFactory):
         return OutputArrayHeights.from_output_fns(self)
 
     @property
-    def summary_legend_per_variable(self) -> dict[str, int]:
+    def summary_legend_per_variable(self) -> dict[int, str]:
         """Mapping of summary metric names to their per-variable heights."""
         return self.compile_settings.summary_legend_per_variable
 
@@ -440,6 +440,6 @@ class OutputFunctions(CUDAFactory):
         return self.compile_settings.summary_unit_modifications
 
     @property
-    def buffer_sizes_dict(self) -> dict[str, int]:
+    def buffer_sizes_dict(self) -> dict[str, int | OutputCompileFlags]:
         """Dictionary of buffer sizes for each output type."""
         return self.compile_settings.buffer_sizes_dict
