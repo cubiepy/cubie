@@ -1,7 +1,7 @@
 """Load CellML 1.0 and 1.1 models into cubie's symbolic ODE framework.
 
-Cubie wraps the vendored :mod:`cubie.vendored.cellmlmanip` package to
-parse CellML files and build :class:`~cubie.odesystems.SymbolicODE`
+Wraps the vendored :mod:`cubie.vendored.cellmlmanip` package to parse
+CellML files and build :class:`~cubie.odesystems.SymbolicODE`
 instances.
 
 Published Functions
@@ -175,14 +175,13 @@ def load_cellml_model(
 ):
     """Load a CellML 1.0 or 1.1 model as a symbolic ODE system.
 
-    Cubie parses the CellML file into a
-    :class:`~cubie.odesystems.SymbolicODE`, turns differential
-    equations into states (keeping the model's initial values), turns
-    constant algebraic variables into parameters, and evaluates
-    expression-based algebraic variables as intermediate values unless
-    you list them in ``observables``. Cubie converts CellML's
-    ``component$variable`` names into ``component_variable``
-    identifiers.
+    Parse the CellML file into a
+    :class:`~cubie.odesystems.SymbolicODE`, turn differential equations
+    into states (keeping the model's initial values), turn constant
+    algebraic variables into parameters, and evaluate expression-based
+    algebraic variables as intermediate values unless listed in
+    ``observables``. Convert CellML's ``component$variable`` names into
+    ``component_variable`` identifiers.
 
     Parameters
     ----------
@@ -192,8 +191,8 @@ def load_cellml_model(
         Floating-point precision for compiled kernels: ``np.float32``
         (default) or ``np.float64``.
     name
-        Name for the system. If you omit it, cubie uses the filename
-        without its ``.cellml`` extension.
+        Name for the system. Defaults to the filename without its
+        ``.cellml`` extension.
     observables
         Sanitised variable names (``component_variable``) whose
         trajectories you want to record.
@@ -203,10 +202,10 @@ def load_cellml_model(
         the system so implicit solves avoid ``0 / 0`` errors.
     voltage_variable
         CellML name (for example ``"membrane$V"``) of the
-        membrane-voltage variable used when rewriting singularities. If
-        you omit it while ``fix_singularities`` is ``True``, cubie
-        detects the voltage state from the model's names and skips the
-        rewrite with a warning if none matches. Ignored when
+        membrane-voltage variable used when rewriting singularities.
+        When omitted while ``fix_singularities`` is ``True``, detects
+        the voltage state from the model's names and skips the rewrite
+        with a warning if none matches. Ignored when
         ``fix_singularities`` is ``False``.
     show_gui
         When ``True``, open an interactive editor so you can inspect and
@@ -215,10 +214,10 @@ def load_cellml_model(
         editor. Default is ``False``.
     swept_parameters
         Names of the parameters that vary across the runs of a batch.
-        Cubie compiles every other parameter into the GPU code at its
-        default value, or compiles all parameters in when you omit
-        ``swept_parameters``. Passing your swept parameters here avoids
-        re-specialising the system on the first solve.
+        Every other parameter is compiled into the GPU code at its
+        default value, or all parameters are compiled in when
+        ``swept_parameters`` is omitted. Passing swept parameters here
+        avoids re-specialising the system on the first solve.
 
     Returns
     -------

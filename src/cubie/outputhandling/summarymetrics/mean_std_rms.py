@@ -28,10 +28,9 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class MeanStdRms(SummaryMetric):
     """Internal combined implementation for mean, std, and RMS.
 
-    Cubie substitutes this class automatically when you request
-    ``"mean"``, ``"std"``, and ``"rms"`` together, sharing the
-    shifted-data buffer and writing ``[mean, std, rms]`` under those
-    headings.
+    Substituted automatically when ``"mean"``, ``"std"``, and ``"rms"``
+    are requested together, sharing the shifted-data buffer and writing
+    ``[mean, std, rms]`` under those headings.
 
     Notes
     -----

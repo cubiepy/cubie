@@ -139,11 +139,11 @@ def _optional_float(value: Optional[float]) -> Optional[float]:
 class CompiledParameter(Variable):
     """Represent a parameter as compiled for a batch: swept or fixed.
 
-    Cubie reads each swept parameter from the parameters array during
-    integration and compiles each fixed parameter's value directly into
-    the GPU code. Set ``swept=True`` with ``value=None`` for a swept
-    parameter, or ``swept=False`` with a numeric ``value`` for a fixed
-    parameter.
+    Swept parameters are read from the parameters array during
+    integration, whereas fixed parameter values are compiled directly
+    into the GPU code. Set ``swept=True`` with ``value=None`` for a
+    swept parameter, or ``swept=False`` with a numeric ``value`` for a
+    fixed parameter.
 
     Parameters
     ----------

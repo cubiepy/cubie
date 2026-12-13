@@ -59,8 +59,8 @@ class SystemLayout:
         Driver variables in drivers-buffer order.
     driver_derivatives
         Pairs of ``(driver_index, order)`` for the driver derivatives
-        the system uses. Cubie places these derivatives after the
-        driver values in the drivers buffer, in this order.
+        used by the system, stored in this order after the driver
+        values in the drivers buffer.
     """
 
     states: VariableSet = field(

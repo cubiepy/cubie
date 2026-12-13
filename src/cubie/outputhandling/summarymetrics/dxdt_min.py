@@ -27,9 +27,9 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class DxdtMin(SummaryMetric):
     """Track the minimum finite-difference first derivative per window.
 
-    You can request this metric by including ``"dxdt_min"`` in
-    ``output_types``. Cubie estimates ``dx/dt`` from consecutive
-    summary samples divided by ``sample_summaries_every``.
+    Request this metric by including ``"dxdt_min"`` in ``output_types``.
+    Estimates ``dx/dt`` from consecutive summary samples divided by
+    ``sample_summaries_every``.
 
     Notes
     -----

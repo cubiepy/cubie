@@ -29,9 +29,9 @@ from cubie.outputhandling.summarymetrics.metrics import (
 class MeanStd(SummaryMetric):
     """Internal combined implementation for ``"mean"`` and ``"std"``.
 
-    Cubie substitutes this class automatically when you request both
-    ``"mean"`` and ``"std"`` together, sharing the shifted-data buffer
-    and writing ``[mean, std]`` under those headings.
+    Substituted automatically when ``"mean"`` and ``"std"`` are
+    requested together, sharing the shifted-data buffer and writing
+    ``[mean, std]`` under those headings.
 
     Notes
     -----

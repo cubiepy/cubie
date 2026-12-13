@@ -3,11 +3,10 @@
 Published Classes
 -----------------
 :class:`SymbolicODE`
-    Cubie's symbolic ODE and DAE system class (built on
-    :class:`~cubie.odesystems.baseODE.BaseODE`). Through it, cubie
-    parses symbolic equations, specialises swept and fixed parameters,
-    caches generated source on disk, and compiles CUDA device
-    functions.
+    Symbolic ODE and DAE system class (built on
+    :class:`~cubie.odesystems.baseODE.BaseODE`). Parses symbolic
+    equations, specialises swept and fixed parameters, caches generated
+    source on disk, and compiles CUDA device functions.
 
     >>> from cubie import create_ODE_system
     >>> ode = create_ODE_system(
@@ -36,7 +35,7 @@ See Also
 :class:`~cubie.odesystems.symbolic.odefile.ODEFile`
     Disk-backed cache for generated factory functions.
 :class:`~cubie.odesystems.symbolic.specialiser.SystemSpecialiser`
-    Child factory cubie uses to specialise swept and fixed parameters.
+    Child factory that specialises swept and fixed parameters.
 :mod:`cubie.odesystems.symbolic.helper_registry`
     Concrete solver-helper roles used by
     :meth:`SymbolicODE.get_solver_helper`.
@@ -131,7 +130,7 @@ def create_ODE_system(
         as ``y[0]``, ``y["name"]`` or ``y.name``, and return a list,
         tuple or dict of derivative expressions.
     precision
-        Floating-point precision cubie uses when compiling the system.
+        Floating-point precision used when compiling the system.
         Defaults to ``numpy.float32``.
     states
         State names as an iterable, or a dict of state names to default
@@ -140,11 +139,11 @@ def create_ODE_system(
         Names of algebraic variables you want to record as observables.
     parameters
         Parameter names as an iterable, or a dict of parameter names to
-        default values. When a parameter has one fixed value across a
-        batch, cubie compiles that value directly into the GPU code.
+        default values. Parameters with one fixed value across a batch
+        are compiled directly into the GPU code.
     drivers
-        Names of time-dependent drivers you supply at solve time, as an
-        iterable or a dict (cubie reads only the keys).
+        Names of time-dependent drivers supplied at solve time, as an
+        iterable or a dict (only the keys are read).
     user_functions
         Dict of names you call in ``dxdt`` to plain Python functions or
         CUDA device functions.
@@ -156,22 +155,21 @@ def create_ODE_system(
         function accepts the original arguments followed by ``n``
         0-based argument indices.
     name
-        Name cubie uses for the generated cache directory and module
-        file. Defaults to ``unnamed_`` followed by the first eight
-        characters of the parsed-system hash.
+        Name for the generated cache directory and module file.
+        Defaults to ``unnamed_`` followed by the first eight characters
+        of the parsed-system hash.
     strict
-        When ``True``, cubie requires you to list every symbol in
-        ``dxdt`` under ``states``, ``parameters``, ``observables`` or
-        ``drivers``.
+        When ``True``, every symbol in ``dxdt`` must be listed under
+        ``states``, ``parameters``, ``observables`` or ``drivers``.
     state_priority
         Dict of variable names to numeric priorities for DAE state
-        selection (cubie prefers higher-priority variables as solver
+        selection (higher-priority variables are preferred as solver
         states).
     irreducible
-        Names of variables cubie must keep rather than eliminate during
+        Names of variables to keep rather than eliminate during
         structural simplification.
     simplify_options
-        Extra keyword arguments cubie forwards to
+        Extra keyword arguments forwarded to
         :func:`structural_simplify
         <cubie.odesystems.symbolic.structural.structural_simplify>`
         when simplifying a DAE.
@@ -181,12 +179,12 @@ def create_ODE_system(
         Defaults to ``CUBIE_OPERATION_ORDERING`` (``"liveness_auto"``
         when unset).
     swept_parameters
-        Names of parameters you plan to sweep across a batch. By
-        default, cubie compiles every parameter in at its default value
-        and automatically re-specialises the system when you sweep
-        parameters in a solve. If you pass ``swept_parameters`` here,
-        cubie specialises for those parameters immediately so it does
-        not need to re-specialise on your first solve.
+        Names of parameters planned to be swept across a batch. By
+        default, every parameter is compiled in at its default value
+        and the system re-specialises automatically when parameters are
+        swept in a solve. Passing ``swept_parameters`` here specialises
+        for those parameters immediately, avoiding re-specialisation on
+        the first solve.
 
     Returns
     -------
@@ -214,18 +212,16 @@ def create_ODE_system(
 
 
 class SymbolicODE(BaseODE):
-    """Cubie's symbolic ODE and DAE system class.
+    """Symbolic ODE and DAE system compiled to CUDA device functions.
 
-    :class:`SymbolicODE` is built on
-    :class:`~cubie.odesystems.baseODE.BaseODE` and represents a
-    symbolic ODE or DAE system that cubie compiles to CUDA device
-    functions. You normally build a :class:`SymbolicODE` with
-    :func:`create_ODE_system`, :meth:`SymbolicODE.create` or
-    :func:`~cubie.odesystems.symbolic.load_cellml_model`, and pass it
-    to :func:`~cubie.batchsolving.solver.solve_ivp` or
-    :class:`~cubie.batchsolving.solver.Solver`. You can inspect its
-    states, parameters, observables, drivers and units directly, or
-    open the optional Qt editors with :meth:`parameters_gui` and
+    Subclasses :class:`~cubie.odesystems.baseODE.BaseODE`. Normally
+    constructed with :func:`create_ODE_system`,
+    :meth:`SymbolicODE.create` or
+    :func:`~cubie.odesystems.symbolic.load_cellml_model`, and passed to
+    :func:`~cubie.batchsolving.solver.solve_ivp` or
+    :class:`~cubie.batchsolving.solver.Solver`. States, parameters,
+    observables, drivers and units can be inspected directly, or edited
+    through the optional Qt dialogs :meth:`parameters_gui` and
     :meth:`states_gui`.
     """
 
@@ -239,34 +235,33 @@ class SymbolicODE(BaseODE):
     ):
         """Specialise a parsed system for a set of swept parameters.
 
-        Cubie keeps the unspecialised :class:`ParsedSystem` alongside a
-        :class:`SystemSpecialiser` child factory so that when you
-        change swept or fixed parameters, cubie re-specialises the
-        system without re-parsing it.
+        Keep the unspecialised :class:`ParsedSystem` alongside a
+        :class:`SystemSpecialiser` child factory so changing swept or
+        fixed parameters re-specialises the system without re-parsing
+        it.
 
         Parameters
         ----------
         parsed_system
             Parsed system with every parameter kept as a symbol.
         precision
-            Floating-point precision cubie uses for generated kernels.
+            Floating-point precision used for generated kernels.
         name
-            Name cubie uses for generated cache files. Defaults to
-            ``unnamed_`` followed by the first eight characters of the
-            parsed-system hash, which stays identical regardless of
-            which parameters you sweep.
+            Name for generated cache files. Defaults to ``unnamed_``
+            followed by the first eight characters of the parsed-system
+            hash, which stays identical regardless of which parameters
+            are swept.
         operation_ordering
             Operation-ordering policy for generated code. Defaults to
             ``CUBIE_OPERATION_ORDERING`` (``"liveness_auto"`` when
             unset).
         swept_parameters
-            Names of parameters you plan to sweep across a batch. By
-            default, cubie compiles every parameter in at its default
-            value and automatically re-specialises the system when you
-            sweep parameters in a solve. If you pass
-            ``swept_parameters`` here, cubie specialises for those
-            parameters immediately so it does not need to re-specialise
-            on your first solve.
+            Names of parameters planned to be swept across a batch. By
+            default, every parameter is compiled in at its default
+            value and the system re-specialises automatically when
+            parameters are swept in a solve. Passing
+            ``swept_parameters`` here specialises for those parameters
+            immediately, avoiding re-specialisation on the first solve.
         """
         if operation_ordering is None:
             operation_ordering = operation_ordering_default()
@@ -303,7 +298,7 @@ class SymbolicODE(BaseODE):
 
     @property
     def user_functions(self) -> dict[str, Callable]:
-        """User callables cubie injects into generated modules."""
+        """User callables injected into generated modules."""
         return self._specialiser.functions
 
     @property
@@ -347,8 +342,7 @@ class SymbolicODE(BaseODE):
             equation strings in ``lhs = rhs`` form, SymPy equations, or
             a Python callable with a ``(t, y, ...)`` signature.
         precision
-            Floating-point precision cubie uses when compiling the
-            system.
+            Floating-point precision used when compiling the system.
         states
             State names as an iterable, or a dict of state names to
             default initial values.
@@ -359,8 +353,8 @@ class SymbolicODE(BaseODE):
             Parameter names as an iterable, or a dict of parameter
             names to default values.
         drivers
-            Names of time-dependent drivers you supply at solve time,
-            as an iterable or a dict (cubie reads only the keys).
+            Names of time-dependent drivers supplied at solve time, as
+            an iterable or a dict (only the keys are read).
         user_functions
             Dict of names you call in ``dxdt`` to plain Python
             functions or CUDA device functions.
@@ -372,13 +366,13 @@ class SymbolicODE(BaseODE):
             order-``n`` function accepts the original arguments
             followed by ``n`` 0-based argument indices.
         name
-            Name cubie uses for the generated cache directory and
-            module file. Defaults to ``unnamed_`` followed by the first
-            eight characters of the parsed-system hash.
+            Name for the generated cache directory and module file.
+            Defaults to ``unnamed_`` followed by the first eight
+            characters of the parsed-system hash.
         strict
-            When ``True``, cubie requires you to list every symbol in
-            ``dxdt`` under ``states``, ``parameters``, ``observables``
-            or ``drivers``.
+            When ``True``, every symbol in ``dxdt`` must be listed
+            under ``states``, ``parameters``, ``observables`` or
+            ``drivers``.
         state_units
             Optional unit strings for states. Defaults to
             ``"dimensionless"``.
@@ -393,13 +387,13 @@ class SymbolicODE(BaseODE):
             ``"dimensionless"``.
         state_priority
             Dict of variable names to numeric priorities for DAE state
-            selection (cubie prefers higher-priority variables as
+            selection (higher-priority variables are preferred as
             solver states).
         irreducible
-            Names of variables cubie must keep rather than eliminate
-            during structural simplification.
+            Names of variables to keep rather than eliminate during
+            structural simplification.
         simplify_options
-            Extra keyword arguments cubie forwards to
+            Extra keyword arguments forwarded to
             :func:`structural_simplify
             <cubie.odesystems.symbolic.structural.structural_simplify>`
             when simplifying a DAE.
@@ -408,13 +402,12 @@ class SymbolicODE(BaseODE):
             ``"liveness_auto"``, ``"kahn"``, ``"greedy"`` or ``"dfs"``.
             Defaults to ``CUBIE_OPERATION_ORDERING``.
         swept_parameters
-            Names of parameters you plan to sweep across a batch. By
-            default, cubie compiles every parameter in at its default
-            value and automatically re-specialises the system when you
-            sweep parameters in a solve. If you pass
-            ``swept_parameters`` here, cubie specialises for those
-            parameters immediately so it does not need to re-specialise
-            on your first solve.
+            Names of parameters planned to be swept across a batch. By
+            default, every parameter is compiled in at its default
+            value and the system re-specialises automatically when
+            parameters are swept in a solve. Passing
+            ``swept_parameters`` here specialises for those parameters
+            immediately, avoiding re-specialisation on the first solve.
 
         Returns
         -------
@@ -481,16 +474,15 @@ class SymbolicODE(BaseODE):
     def _device_function_injections(self) -> dict[str, Callable]:
         """Collect user device callables to attach to the module.
 
-        Because cubie imports each generated module standalone, cubie
-        attaches user CUDA device functions (and any derivative helpers
-        or parser aliases) as attributes on that module before invoking
-        a generated factory.
+        Attach user CUDA device functions (and any derivative helpers
+        or parser aliases) as attributes on each standalone imported
+        generated module before invoking a generated factory.
 
         Returns
         -------
         dict[str, Callable]
-            User device callables keyed by the names cubie prints in
-            the generated source.
+            User device callables keyed by the names printed in the
+            generated source.
         """
         functions = self.user_functions or {}
         injections = {
@@ -690,14 +682,14 @@ class SymbolicODE(BaseODE):
         -------
         HelperResult
             Compiled device function and its metadata. For cached
-            Jacobian-based helpers, cubie also populates
-            ``prepare_jac`` and ``cached_auxiliary_count``.
+            Jacobian-based helpers, ``prepare_jac`` and
+            ``cached_auxiliary_count`` are also populated.
 
         Notes
         -----
-        For mass-consuming helpers, cubie reads :attr:`mass` to choose
-        between plain and mass-matrix forms. Cubie caches each helper
-        per build so repeated requests return the same
+        For mass-consuming helpers, reads :attr:`mass` to choose
+        between plain and mass-matrix forms. Caches each helper per
+        build so repeated requests return the same
         :class:`HelperResult`, and requests that share generated source
         reuse one factory function on disk.
         """

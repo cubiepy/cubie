@@ -6,7 +6,7 @@ step in ``prepare_jac`` and read from ``cached_aux`` slots in the
 runtime operator body. Model selection as a min-cut maximum-weight
 closure problem: removing a node from runtime saves its device-weighted
 cost, each cached slot adds ``read_price`` per operator evaluation, and
-cubie leaves a removed node uncached only when every consumer is also
+a removed node is left uncached only when every consumer is also
 removed. Re-solve over-cap plans at bisected higher prices and trim to
 ``cache_slot_limit``.
 
@@ -26,10 +26,10 @@ Published Functions
 See Also
 --------
 :class:`~cubie.odesystems.symbolic.parsing.jvp_equations.JVPEquations`
-    Dependency metadata that cubie consumes during cache planning.
+    Dependency metadata consumed during cache planning.
 :mod:`cubie.odesystems.symbolic.codegen.linear_operators`
-    Module where cubie generates cached linear operator code from the
-    cache plan.
+    Module that generates cached linear operator code from the cache
+    plan.
 """
 
 from collections import deque
