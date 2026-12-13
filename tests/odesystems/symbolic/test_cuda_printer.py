@@ -386,7 +386,7 @@ def _check_sqrt_rhs_analytic(precision):
     )
     assert not np.any(result.status_codes)
     time = np.asarray(result.time).reshape(-1)
-    state = np.squeeze(result.time_domain_array)
+    state = np.squeeze(result.state)
     expected = (2.0 - time / 2.0) ** 2
     np.testing.assert_allclose(state, expected, rtol=1e-4, atol=1e-5)
 

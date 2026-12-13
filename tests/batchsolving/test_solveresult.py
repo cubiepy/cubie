@@ -53,10 +53,10 @@ def test_dropped_result_buffers_are_reused(
     solve_kwargs = dict(drivers=driver_settings, duration=0.1)
 
     result = solver_mutable.solve(y0, params, **solve_kwargs)
-    buffer_ref = weakref.ref(result.state)
+    buffer_ref = weakref.ref(result._state)
     del result
     second = solver_mutable.solve(y0, params, **solve_kwargs)
-    assert second.state is buffer_ref()
+    assert second._state is buffer_ref()
     second.close()
 
 
@@ -247,17 +247,11 @@ class TestSolveResultFromSolver:
         """Test time domain legend creation from real solver."""
         legend = SolveResult.time_domain_legend_from_solver(solver_with_arrays)
 
-        assert isinstance(legend, dict)
-        assert len(legend) > 0
-        # Check that state variables are included
-        for i, state_name in enumerate(solver_with_arrays.saved_states):
-            assert legend[i] == state_name
-        # Check that observables are included when configured
-        if solver_with_arrays.saved_observables:
-            # Observables are configured - verify they're in the legend
-            num_states = len(solver_with_arrays.saved_states)
-            for i, obs_name in enumerate(solver_with_arrays.saved_observables):
-                assert legend[num_states + i] == obs_name
+        expected = list(solver_with_arrays.saved_states)
+        if solver_with_arrays.save_time:
+            expected.append("time")
+        expected.extend(solver_with_arrays.saved_observables)
+        assert list(legend.values()) == expected
 
     def test_summary_legend_from_solver(self, solver_with_arrays):
         """Test summary legend creation from real solver."""
@@ -832,7 +826,7 @@ def test_from_solver_hands_over_buffers(solver_with_arrays):
     status_buffer = solver_with_arrays.status_codes
     result = SolveResult.from_solver(solver_with_arrays)
 
-    assert result.state is state_buffer
+    assert result._state is state_buffer
     assert result.status_codes is status_buffer
     assert solver_with_arrays.kernel.output_arrays.state is None
     result.close()
@@ -846,11 +840,34 @@ def test_from_solver_result_carries_stream(solver_with_arrays):
     result.close()
 
 
+def test_time_domain_array_places_time_after_states(solver_with_arrays):
+    """The time column sits between the states and the observables."""
+    result = SolveResult.from_solver(solver_with_arrays)
+    labels = list(result.time_domain_legend.values())
+    n_states = len(solver_with_arrays.saved_states)
+    time_index = labels.index("time")
+
+    assert time_index == n_states
+    assert result.time_domain_array.shape[1] == len(labels)
+    assert result.state.shape[1] == n_states
+    np.testing.assert_array_equal(
+        result.time_domain_array[:, :n_states, :], result.state
+    )
+    np.testing.assert_array_equal(
+        result.time_domain_array[:, time_index, :], result.time
+    )
+    np.testing.assert_array_equal(
+        result.time_domain_array[:, time_index + 1:, :],
+        result.observables,
+    )
+    result.close()
+
+
 def test_device_result_from_solver(solver_with_arrays):
     """DeviceSolveResult holds the solver's device buffers and stream."""
     result = DeviceSolveResult.from_solver(solver_with_arrays)
 
-    assert result.state is solver_with_arrays.device_state
+    assert result._state is solver_with_arrays.device_state
     assert (
         result.status_codes
         is solver_with_arrays.device_status_codes
@@ -871,11 +888,17 @@ def test_device_result_handles_match_host_buffers(solver_with_arrays):
     host_status = np.array(
         solver_with_arrays.status_codes, copy=True
     )
+    host_time, host_states = SolveResult.cleave_time(
+        host_state,
+        time_saved=solver_with_arrays.save_time,
+        stride_order=outputs.host.state.stride_order,
+    )
     result = DeviceSolveResult.from_solver(solver_with_arrays)
     result.stream.synchronize()
     np.testing.assert_array_equal(
-        result.state.copy_to_host(), host_state
+        result.state.copy_to_host(), host_states
     )
+    np.testing.assert_array_equal(result.time.copy_to_host(), host_time)
     np.testing.assert_array_equal(
         result.status_codes.copy_to_host(), host_status
     )

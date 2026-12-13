@@ -222,34 +222,35 @@ class SolveSpec:
 
 @define
 class SolveResult:
-    """Hold the output arrays of one solve and derive views on demand.
+    """Hold the outputs of one solve.
 
-    Store ``state`` (with its time column when time is saved),
-    ``observables``, the summary arrays, ``status_codes``, and
-    ``iteration_counters``. Build combined representations
-    (:attr:`time_domain_array`, :attr:`summaries_array`) and RAM copies
-    (:attr:`as_numpy`, :attr:`as_pandas`, :attr:`as_numpy_per_summary`)
-    lazily on first access. When outputs are too large for RAM, store
-    them in disk files that are deleted when you call :meth:`close` or
-    exit a ``with`` block.
+    Expose the saved :attr:`state`, :attr:`time`, :attr:`observables`,
+    :attr:`state_summaries`, :attr:`observable_summaries`,
+    :attr:`status_codes`, and :attr:`iteration_counters` arrays. Build
+    combined arrays (:attr:`time_domain_array`,
+    :attr:`summaries_array`) and in-RAM copies (:attr:`as_numpy`,
+    :attr:`as_numpy_per_summary`, :attr:`as_pandas`) on first access.
+    When outputs are backed by disk files because they exceed RAM,
+    delete those files on :meth:`close` or when exiting a ``with``
+    block.
 
     Parameters
     ----------
     state
-        State output buffer, including the trailing time column when
-        time saving is enabled.
+        Saved state trajectories for the solve.
     observables
-        Observable output buffer.
+        Saved observable trajectories for the solve.
     state_summaries
-        State summary buffer.
+        State summary array for the solve.
     observable_summaries
-        Observable summary buffer.
+        Observable summary array for the solve.
     status_codes
         Per-run status codes, shape ``(n_runs,)``, dtype int32.
     iteration_counters
         Per-save iteration counters when requested.
     time_domain_legend
-        Mapping from time-domain indices to labels.
+        Mapping from column index in :attr:`time_domain_array` to its
+        label, including ``"time"`` when time saving is enabled.
     summaries_legend
         Mapping from summary indices to labels.
     summarised_variable_legend
@@ -263,17 +264,17 @@ class SolveResult:
     solve_settings
         Solver run configuration snapshot.
     stream
-        The kernel's memory-manager stream the solve ran on. Work
-        queued on this stream executes in order after the solve's
-        kernel launches and transfers.
+        CUDA stream for the solve, used to order follow-up GPU work
+        after the solve.
     singlevar_summary_legend
         Mapping from summary offsets to legend labels.
     active_outputs
-        :class:`ActiveOutputs` flags describing enabled arrays.
+        :class:`ActiveOutputs` flags indicating which outputs are
+        enabled for the solve.
     stride_order
         Order of axes in the host arrays.
     save_time
-        Whether the state buffer includes a trailing time column.
+        Whether time samples were saved for the solve.
     memory_manager
         Manager used to release disk-backed buffers.
     """
@@ -477,42 +478,57 @@ class SolveResult:
 
     @property
     def state(self) -> Optional[NDArray]:
-        """State output buffer, with its time column when time is saved."""
-        if self._active_outputs.state or self._save_time:
-            return self._state
+        """Return the saved state trajectories, or ``None``.
+
+        Returns
+        -------
+        NDArray or None
+            Saved state trajectories, or ``None`` when ``"state"`` is
+            not in ``output_types``.
+        """
+        if self._active_outputs.state:
+            return self._state_less_time
         return None
 
     @property
     def observables(self) -> Optional[NDArray]:
-        """Observable output buffer, or ``None`` when not saved."""
+        """Return saved observable trajectories, or ``None``."""
         if self._active_outputs.observables:
             return self._observables
         return None
 
     @property
     def state_summaries(self) -> Optional[NDArray]:
-        """State summary buffer, or ``None`` when not summarised."""
+        """Return state summaries, or ``None`` when not summarised."""
         if self._active_outputs.state_summaries:
             return self._state_summaries
         return None
 
     @property
     def observable_summaries(self) -> Optional[NDArray]:
-        """Observable summary buffer, or ``None`` when not summarised."""
+        """Return observable summaries, or ``None``."""
         if self._active_outputs.observable_summaries:
             return self._observable_summaries
         return None
 
     @property
     def iteration_counters(self) -> Optional[NDArray]:
-        """Iteration counters, or ``None`` when not requested."""
+        """Return iteration counters, or ``None`` when not requested."""
         if self._active_outputs.iteration_counters:
             return self._iteration_counters
         return None
 
     @property
     def time(self) -> Optional[NDArray]:
-        """Time samples cleaved from the state buffer, or ``None``."""
+        """Return the saved time points, or ``None``.
+
+        Returns
+        -------
+        NDArray or None
+            2-D array indexed by time and run in the default axis
+            order, or ``None`` when ``"time"`` is not in
+            ``output_types``.
+        """
         if not self._save_time or self._state is None:
             return None
         var_index = self._stride_order.index("variable")
@@ -523,17 +539,24 @@ class SolveResult:
 
     @property
     def time_domain_array(self) -> NDArray:
-        """Combined time-domain outputs (states then observables).
+        """Return saved states, times, and observables in one array.
 
-        A single active source is returned as a view of the owned
-        buffer — no copy, no RAM beyond what the solve already used.
-        Two active sources concatenate into RAM on first access.
+        Place saved states first along the variable axis, then saved
+        times when ``"time"`` is in ``output_types``, and then saved
+        observables. See :attr:`time_domain_legend` for the label of
+        each column index.
+
+        Returns
+        -------
+        NDArray
+            Combined time-domain output array, or an empty array when
+            no time-domain outputs are saved.
         """
         if self._time_domain_cache is None:
             self._time_domain_cache = self._combine_active(
                 (
-                    self._state_less_time
-                    if self._active_outputs.state
+                    self._state
+                    if self._active_outputs.state or self._save_time
                     else None
                 ),
                 (
@@ -546,7 +569,7 @@ class SolveResult:
 
     @property
     def summaries_array(self) -> NDArray:
-        """Combined summary outputs (states then observables)."""
+        """Return saved state and observable summaries in one array."""
         if self._summaries_cache is None:
             self._summaries_cache = self._combine_active(
                 (
@@ -878,38 +901,36 @@ class SolveResult:
 
 @define(eq=False)
 class DeviceSolveResult:
-    """Device-array handles to one solve's output buffers.
+    """Hold device-array views of one solve's outputs.
 
-    Returned by :meth:`Solver.solve` when ``on_device=True``. Nothing
-    is copied to the host: the fields are the solver's device output
-    buffers plus the kernel's memory-manager stream — the stream
-    every launch and transfer for that solver runs on. The solve does
-    not synchronize before returning — buffer contents are valid once
-    :attr:`stream` has been synchronized, and work queued on that
-    stream executes in order after the solve.
-
-    This class holds handles only; it performs no stream or memory
-    operations. Callers queue follow-up device work on
-    :attr:`stream`, and read on the host by synchronizing that stream
-    first (or run a normal host solve instead).
-
-    The handles are views into the solver's working buffers: the next
-    ``solve()`` on the same solver overwrites their contents, and a
-    reallocation or memory-pressure eviction detaches them from the
-    solver. Copy anything that must outlive the next solve.
+    Returned by :meth:`~cubie.batchsolving.solver.Solver.solve` when
+    ``on_device=True``, without copying outputs to the host. Expose
+    device views of :attr:`state`, :attr:`time`, :attr:`observables`,
+    :attr:`state_summaries`, :attr:`observable_summaries`,
+    :attr:`iteration_counters`, and :attr:`status_codes`, together with
+    the CUDA :attr:`stream` used for the solve.
 
     Attributes
     ----------
     status_codes
-        Device buffer of per-run integration status codes.
+        Device array of per-run integration status codes.
     stream
-        The kernel's memory-manager stream the solve ran on.
+        CUDA stream used for the solve.
     parameter_legend
         Mapping from parameter array indices to labels: each swept
         parameter's name, with its unit in brackets unless it is
         dimensionless.
     fixed_parameter_values
         Values for each fixed parameter used in the solve.
+
+    Notes
+    -----
+    :meth:`~cubie.batchsolving.solver.Solver.solve` returns without
+    waiting for the GPU to finish. Queue follow-up GPU work on
+    :attr:`stream` immediately, or call ``result.stream.synchronize()``
+    before copying any array to the host. Cubie reuses the solver's
+    device memory on the next ``solve()`` call on the same solver, so
+    copy any device array you want to keep across solves.
     """
 
     _state: Optional[DeviceNDArrayBase] = field(
@@ -1001,36 +1022,66 @@ class DeviceSolveResult:
 
     @property
     def state(self) -> Optional[DeviceNDArrayBase]:
-        """Device state buffer, with its time column when time is saved."""
-        if self._active_outputs.state or self._save_time:
+        """Return a device view of the saved states, or ``None``.
+
+        Returns
+        -------
+        DeviceNDArrayBase or None
+            Device view of the saved states, or ``None`` when
+            ``"state"`` is not in ``output_types``.
+        """
+        if not self._active_outputs.state:
+            return None
+        if not self._save_time:
             return self._state
-        return None
+        var_index = self._stride_order.index("variable")
+        state_slice = slice_variable_dimension(
+            slice(None, -1), var_index, len(self._stride_order)
+        )
+        return self._state[state_slice]
+
+    @property
+    def time(self) -> Optional[DeviceNDArrayBase]:
+        """Return a device view of the saved times, or ``None``.
+
+        Returns
+        -------
+        DeviceNDArrayBase or None
+            Device view of the saved time points without a variable
+            axis (shape ``(time, run)`` in the default axis order), or
+            ``None`` when ``"time"`` is not in ``output_types``.
+        """
+        if not self._save_time or self._state is None:
+            return None
+        var_index = self._stride_order.index("variable")
+        time_index = [slice(None)] * len(self._stride_order)
+        time_index[var_index] = self._state.shape[var_index] - 1
+        return self._state[tuple(time_index)]
 
     @property
     def observables(self) -> Optional[DeviceNDArrayBase]:
-        """Device observables buffer, or ``None`` when not saved."""
+        """Return a device view of saved observables, or ``None``."""
         if self._active_outputs.observables:
             return self._observables
         return None
 
     @property
     def state_summaries(self) -> Optional[DeviceNDArrayBase]:
-        """Device state summary buffer, or ``None`` when not summarised."""
+        """Return a device view of state summaries, or ``None``."""
         if self._active_outputs.state_summaries:
             return self._state_summaries
         return None
 
     @property
     def observable_summaries(self) -> Optional[DeviceNDArrayBase]:
-        """Device observable summary buffer, or ``None`` when not
-        summarised."""
+        """Return a device view of observable summaries, or ``None``."""
         if self._active_outputs.observable_summaries:
             return self._observable_summaries
         return None
 
     @property
     def iteration_counters(self) -> Optional[DeviceNDArrayBase]:
-        """Device iteration counters, or ``None`` when not requested."""
+        """Return a device view of iteration counters, or ``None``."""
         if self._active_outputs.iteration_counters:
             return self._iteration_counters
         return None
@@ -1042,10 +1093,10 @@ class DeviceSolveResult:
 
     @property
     def stride_order(self) -> Union[tuple[str, ...], list[str]]:
-        """Order of axes in the device buffers."""
+        """Return the axis order of the device output arrays."""
         return self._stride_order
 
     @property
     def save_time(self) -> bool:
-        """Whether the state buffer includes a trailing time column."""
+        """Return whether time samples were saved for this solve."""
         return self._save_time

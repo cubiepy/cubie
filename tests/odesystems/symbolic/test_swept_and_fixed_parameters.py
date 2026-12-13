@@ -370,7 +370,7 @@ class TestLiveSolverRespecialisation:
             )
         }
         algebraic = solver_mutable.solve(y0, {}, duration=0.01)
-        assert algebraic.time_domain_array.shape[1] == 2
+        assert algebraic.state.shape[1] == 2
         assert np.isfinite(algebraic.time_domain_array).all()
 
         with warnings.catch_warnings():
@@ -384,7 +384,7 @@ class TestLiveSolverRespecialisation:
             )
         }
         live = solver_mutable.solve(y0, {}, duration=0.01)
-        assert live.time_domain_array.shape[1] == 3
+        assert live.state.shape[1] == 3
         assert np.isfinite(live.time_domain_array).all()
 
         fresh = fresh_solver_factory(system).solve(
