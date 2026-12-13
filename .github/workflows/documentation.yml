@@ -37,6 +37,7 @@ jobs:
     if: github.event.action != 'closed'
     env:
       NUMBA_ENABLE_CUDASIM: "1"        # GPU-less runner
+      QT_QPA_PLATFORM: "offscreen"
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -74,13 +75,18 @@ jobs:
           sparse-checkout: ci/tools
       - uses: actions/setup-python@v6
 
+      - name: Install Qt system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+
       - name: Install dependencies
         working-directory: src
         run: |
           python -m venv .venv
           source .venv/bin/activate
           pip install uv
-          uv pip install sphinx sphinx_rtd_theme myst_parser .[dev-cuda13]
+          uv pip install sphinx sphinx_rtd_theme myst_parser qtpy PyQt6 .[dev-cuda13]
 
       - name: Sphinx build
         working-directory: src
