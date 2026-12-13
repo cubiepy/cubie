@@ -132,6 +132,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -363,8 +364,8 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    sort_key</span>
-<span class="sd">        Structural total-order key that cubie uses to order commutative</span>
-<span class="sd">        arguments deterministically across processes.</span>
+<span class="sd">        Structural total-order key used to order commutative arguments</span>
+<span class="sd">        deterministically across processes.</span>
 <span class="sd">    """</span>
 
     <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"sort_key"</span><span class="p">,</span> <span class="s2">"_free"</span><span class="p">,</span> <span class="s2">"__weakref__"</span><span class="p">)</span>
@@ -723,7 +724,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">BoolConst</span><span class="p">(</span><span class="n">Expr</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Boolean literal node.</span>
 
-<span class="sd">    Cubie interns the two singletons as</span>
+<span class="sd">    Interned as the two singletons</span>
 <span class="sd">    :data:`~cubie.odesystems.symbolic.engine.TRUE` and</span>
 <span class="sd">    :data:`~cubie.odesystems.symbolic.engine.FALSE`.</span>
 
@@ -750,8 +751,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_num_sort_value</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">NumberLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return ``float(value)`` for ordering, saturating on overflow.</span>
 
-<span class="sd">    Cubie appends ``str(value)`` to the sort key so the order stays</span>
-<span class="sd">    total when two distinct payloads saturate to the same float.</span>
+<span class="sd">    ``str(value)`` is also stored in the sort key so the order stays</span>
+<span class="sd">    total when distinct payloads saturate to the same float.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
@@ -773,9 +774,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_norm_number</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">NumberLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumberLike</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Normalise a numeric payload to a builtin numeric type.</span>
 
-<span class="sd">    Cubie coerces numeric subclasses (such as ``numpy.float64``) to</span>
-<span class="sd">    builtin ``int``, ``Fraction`` or ``float`` so cubie emits plain</span>
-<span class="sd">    literals from ``repr`` in the printer.</span>
+<span class="sd">    Coerce numeric subclasses (such as ``numpy.float64``) to builtin</span>
+<span class="sd">    ``int``, ``Fraction`` or ``float`` so plain literals are emitted</span>
+<span class="sd">    when formatting with ``repr``.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"bool is not a numeric literal"</span><span class="p">)</span>
@@ -905,8 +906,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="o">*</span><span class="n">terms</span><span class="p">:</span> <span class="n">ExprLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the folded, interned sum of ``terms``.</span>
 
-<span class="sd">    Cubie flattens nested sums, folds numeric terms, drops zeros and</span>
-<span class="sd">    collects like terms by their non-numeric factor.</span>
+<span class="sd">    Flatten nested sums, fold numeric terms, drop zeros and collect</span>
+<span class="sd">    like terms by their non-numeric factor.</span>
 <span class="sd">    """</span>
     <span class="n">const</span><span class="p">:</span> <span class="n">NumberLike</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="c1"># coeff accumulation keyed by the non-numeric part of each term</span>
@@ -985,9 +986,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">mul</span><span class="p">(</span><span class="o">*</span><span class="n">factors</span><span class="p">:</span> <span class="n">ExprLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the folded, interned product of ``factors``.</span>
 
-<span class="sd">    Cubie flattens nested products, folds numeric factors,</span>
-<span class="sd">    short-circuits on zero, drops ones and combines powers of identical</span>
-<span class="sd">    bases.</span>
+<span class="sd">    Flatten nested products, fold numeric factors, short-circuit on</span>
+<span class="sd">    zero, drop ones and combine powers of identical bases.</span>
 <span class="sd">    """</span>
     <span class="n">const</span><span class="p">:</span> <span class="n">NumberLike</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="n">exps</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -1077,8 +1077,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">pow_</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">ExprLike</span><span class="p">,</span> <span class="n">exp</span><span class="p">:</span> <span class="n">ExprLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the folded, interned power ``base ** exp``.</span>
 
-<span class="sd">    Cubie folds zero and unit exponents, folds representable numeric</span>
-<span class="sd">    powers and combines integer powers of powers.</span>
+<span class="sd">    Fold zero and unit exponents, fold representable numeric powers and</span>
+<span class="sd">    combine integer powers of powers.</span>
 <span class="sd">    """</span>
     <span class="n">base</span> <span class="o">=</span> <span class="n">_as_expr</span><span class="p">(</span><span class="n">base</span><span class="p">)</span>
     <span class="n">exp</span> <span class="o">=</span> <span class="n">_as_expr</span><span class="p">(</span><span class="n">exp</span><span class="p">)</span>
@@ -1194,8 +1194,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumberLike</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Fold a known function applied to numeric literals.</span>
 
-<span class="sd">    Cubie returns ``None`` for unknown names, arity mismatches, domain</span>
-<span class="sd">    errors and non-finite results, leaving the call node in place.</span>
+<span class="sd">    Return ``None`` for unknown names, arity mismatches, domain errors</span>
+<span class="sd">    and non-finite results, leaving the call node in place.</span>
 <span class="sd">    """</span>
     <span class="n">exact</span> <span class="o">=</span> <span class="n">_EXACT_CALL_FOLDS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">exact</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -1223,9 +1223,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">call</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">ExprLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the interned function application ``name(args...)``.</span>
 
-<span class="sd">    When you pass numeric literals to a known math function, cubie</span>
-<span class="sd">    evaluates the call to a</span>
-<span class="sd">    :class:`~cubie.odesystems.symbolic.engine.Num` if the result is</span>
+<span class="sd">    Fold calls of known math functions on numeric literals to a</span>
+<span class="sd">    :class:`~cubie.odesystems.symbolic.engine.Num` when the result is</span>
 <span class="sd">    finite.</span>
 <span class="sd">    """</span>
     <span class="n">arg_nodes</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_as_expr</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">args</span><span class="p">)</span>
@@ -1245,10 +1244,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">piecewise</span><span class="p">(</span><span class="o">*</span><span class="n">pairs</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">ExprLike</span><span class="p">,</span> <span class="n">Expr</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the interned piecewise selection over ``(value, cond)``.</span>
 
-<span class="sd">    Cubie drops :data:`~cubie.odesystems.symbolic.engine.FALSE`</span>
-<span class="sd">    branches, stops after the first</span>
-<span class="sd">    :data:`~cubie.odesystems.symbolic.engine.TRUE` branch and merges</span>
-<span class="sd">    trailing branches whose value matches the default into the default.</span>
+<span class="sd">    Drop :data:`~cubie.odesystems.symbolic.engine.FALSE` branches, stop</span>
+<span class="sd">    after the first :data:`~cubie.odesystems.symbolic.engine.TRUE`</span>
+<span class="sd">    branch and merge trailing branches whose value matches the default</span>
+<span class="sd">    into the default.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1296,8 +1295,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">rel</span><span class="p">(</span><span class="n">op</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">lhs</span><span class="p">:</span> <span class="n">ExprLike</span><span class="p">,</span> <span class="n">rhs</span><span class="p">:</span> <span class="n">ExprLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the interned relation ``lhs &lt;op&gt; rhs``.</span>
 
-<span class="sd">    When both operands are numeric literals, cubie folds the comparison</span>
-<span class="sd">    to :data:`~cubie.odesystems.symbolic.engine.TRUE` or</span>
+<span class="sd">    Fold comparisons of two numeric literals to</span>
+<span class="sd">    :data:`~cubie.odesystems.symbolic.engine.TRUE` or</span>
 <span class="sd">    :data:`~cubie.odesystems.symbolic.engine.FALSE`.</span>
 
 <span class="sd">    Raises</span>
@@ -1322,7 +1321,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">bool_op</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the interned boolean combination of ``args``.</span>
 
-<span class="sd">    Cubie folds :data:`~cubie.odesystems.symbolic.engine.TRUE` and</span>
+<span class="sd">    Fold :data:`~cubie.odesystems.symbolic.engine.TRUE` and</span>
 <span class="sd">    :data:`~cubie.odesystems.symbolic.engine.FALSE` arguments directly.</span>
 
 <span class="sd">    Raises</span>
@@ -1423,12 +1422,11 @@
 <span class="sd">    node</span>
 <span class="sd">        Expression to rewrite.</span>
 <span class="sd">    mapping</span>
-<span class="sd">        Node-for-node replacements. Cubie matches keys by interned</span>
-<span class="sd">        identity, top-down, without revisiting replacement images.</span>
+<span class="sd">        Node-for-node replacements, matched by interned identity</span>
+<span class="sd">        top-down without revisiting replacement images.</span>
 <span class="sd">    memo</span>
-<span class="sd">        Optional shared memo dictionary. When you pass one dictionary</span>
-<span class="sd">        across several calls that share the same ``mapping``, cubie</span>
-<span class="sd">        reuses earlier rewrites.</span>
+<span class="sd">        Optional shared memo dictionary used to reuse earlier rewrites</span>
+<span class="sd">        across calls with the same ``mapping``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1477,7 +1475,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">expand</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Expr</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Distribute products over sums and integer powers over products.</span>
 
-<span class="sd">    Cubie also expands positive integer powers of sums.</span>
+<span class="sd">    Expand positive integer powers of sums as well.</span>
 <span class="sd">    """</span>
     <span class="n">memo</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
@@ -1547,11 +1545,11 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">free_atoms</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">frozenset</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the leaf symbols referenced by ``node``.</span>
 
-<span class="sd">    Cubie collects all :class:`~cubie.odesystems.symbolic.engine.Sym`,</span>
+<span class="sd">    Collect all :class:`~cubie.odesystems.symbolic.engine.Sym`,</span>
 <span class="sd">    :class:`~cubie.odesystems.symbolic.engine.Local` and</span>
 <span class="sd">    :class:`~cubie.odesystems.symbolic.engine.Arr` leaves in ``node``</span>
-<span class="sd">    and caches the result on each node across the shared DAG so</span>
-<span class="sd">    repeated queries over large assignment lists stay cheap.</span>
+<span class="sd">    and cache the result on each node across the shared DAG so repeated</span>
+<span class="sd">    queries over large assignment lists stay cheap.</span>
 <span class="sd">    """</span>
     <span class="n">cached</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="s2">"_free"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">cached</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -1572,11 +1570,11 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">count_ops</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Expr</span><span class="p">,</span> <span class="n">memo</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return an arithmetic operation count for ``node``.</span>
 
-<span class="sd">    Cubie counts one operation per binary combination in sums and</span>
-<span class="sd">    products, one per power, function call, relation and piecewise</span>
-<span class="sd">    branch test, and one per operand in boolean combinations. Cubie</span>
-<span class="sd">    tracks tree size as a relative cost heuristic for the</span>
-<span class="sd">    auxiliary-cache planner rather than an exact FLOP model.</span>
+<span class="sd">    Count one operation per binary combination in sums and products,</span>
+<span class="sd">    one per power, function call, relation and piecewise branch test,</span>
+<span class="sd">    and one per operand in boolean combinations. Measure tree size as a</span>
+<span class="sd">    relative cost heuristic for the auxiliary-cache planner rather than</span>
+<span class="sd">    an exact FLOP model.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">memo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">memo</span> <span class="o">=</span> <span class="p">{}</span>
@@ -1669,9 +1667,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return a device-weighted operation count for ``node``.</span>
 
-<span class="sd">    Cubie assigns unit weight to additions, multiplications and simple</span>
-<span class="sd">    comparisons, models small integer powers as multiplication chains,</span>
-<span class="sd">    applies mid-range weights to divisions and square roots, and gives</span>
+<span class="sd">    Assign unit weight to additions, multiplications and simple</span>
+<span class="sd">    comparisons, model small integer powers as multiplication chains,</span>
+<span class="sd">    apply mid-range weights to divisions and square roots, and give</span>
 <span class="sd">    transcendental calls and general powers the highest weight.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">memo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1728,7 +1726,7 @@
 <div class="viewcode-block" id="DifferentiationError">
 <a class="viewcode-back" href="../../../../../API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.DifferentiationError">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">DifferentiationError</span><span class="p">(</span><span class="ne">NotImplementedError</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Error raised when cubie has no analytic derivative rule."""</span></div>
+<span class="w">    </span><span class="sd">"""Error raised when no analytic derivative rule exists."""</span></div>
 
 
 
@@ -1935,17 +1933,15 @@
 <span class="sd">        Expression to differentiate.</span>
 <span class="sd">    var</span>
 <span class="sd">        Scalar symbol or array reference treated as the differentiation</span>
-<span class="sd">        variable. Cubie treats all other leaves as constants.</span>
+<span class="sd">        variable; all other leaves are treated as constants.</span>
 <span class="sd">    memo</span>
-<span class="sd">        Optional memo dictionary keyed by node. When you pass one</span>
-<span class="sd">        dictionary across calls that share the same ``var``, cubie</span>
-<span class="sd">        reuses intermediate derivatives across the DAG.</span>
+<span class="sd">        Optional memo dictionary keyed by node, used to reuse</span>
+<span class="sd">        intermediate derivatives across calls that share ``var``.</span>
 <span class="sd">    derivative_names</span>
 <span class="sd">        Optional mapping from user-function name to its</span>
-<span class="sd">        derivative-placeholder print name. For an unknown function</span>
-<span class="sd">        absent from this mapping, cubie emits</span>
-<span class="sd">        ``d_&lt;name&gt;(args..., arg_index)`` (stripping trailing</span>
-<span class="sd">        underscores from ``name``).</span>
+<span class="sd">        derivative-placeholder print name. Unknown functions absent</span>
+<span class="sd">        from this mapping default to ``d_&lt;name&gt;(args..., arg_index)``</span>
+<span class="sd">        (with trailing underscores stripped from ``name``).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1955,11 +1951,11 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    DifferentiationError</span>
-<span class="sd">        If cubie attempts to differentiate a boolean expression</span>
-<span class="sd">        (``Rel`` or ``BoolOp``), or a known math function with no</span>
+<span class="sd">        If a boolean expression (``Rel`` or ``BoolOp``) is reached</span>
+<span class="sd">        during differentiation, or if a known math function has no</span>
 <span class="sd">        analytic derivative rule (such as ``gamma`` or ``loggamma``).</span>
-<span class="sd">        Cubie keeps ``Piecewise`` conditions intact and differentiates</span>
-<span class="sd">        only their branch values.</span>
+<span class="sd">        ``Piecewise`` conditions are kept intact; only their branch</span>
+<span class="sd">        values are differentiated.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">memo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">memo</span> <span class="o">=</span> <span class="p">{}</span>

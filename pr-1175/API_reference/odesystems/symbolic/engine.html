@@ -135,6 +135,7 @@
 <li class="toctree-l4 current"><a class="current reference internal" href="#">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -318,8 +319,8 @@ subexpressions.</p>
 <p>Abstract immutable expression node.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>sort_key</strong> – Structural total-order key that cubie uses to order commutative
-arguments deterministically across processes.</p>
+<dd class="field-odd"><p><strong>sort_key</strong> – Structural total-order key used to order commutative arguments
+deterministically across processes.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -483,7 +484,7 @@ or a derivative placeholder (<code class="docutils literal notranslate"><span cl
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">BoolConst</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#BoolConst"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.BoolConst" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><code class="xref py py-class docutils literal notranslate"><span class="pre">Expr</span></code></a></p>
 <p>Boolean literal node.</p>
-<p>Cubie interns the two singletons as
+<p>Interned as the two singletons
 <a class="reference internal" href="#cubie.odesystems.symbolic.engine.TRUE" title="cubie.odesystems.symbolic.engine.TRUE"><code class="xref py py-data docutils literal notranslate"><span class="pre">TRUE</span></code></a> and
 <a class="reference internal" href="#cubie.odesystems.symbolic.engine.FALSE" title="cubie.odesystems.symbolic.engine.FALSE"><code class="xref py py-data docutils literal notranslate"><span class="pre">FALSE</span></code></a>.</p>
 <dl class="field-list simple">
@@ -557,17 +558,16 @@ or a derivative placeholder (<code class="docutils literal notranslate"><span cl
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.add">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">add</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">terms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/fractions.html#fractions.Fraction" title="(in Python v3.15)"><span class="pre">Fraction</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#add"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.add" title="Link to this definition"></a></dt>
 <dd><p>Return the folded, interned sum of <code class="docutils literal notranslate"><span class="pre">terms</span></code>.</p>
-<p>Cubie flattens nested sums, folds numeric terms, drops zeros and
-collects like terms by their non-numeric factor.</p>
+<p>Flatten nested sums, fold numeric terms, drop zeros and collect
+like terms by their non-numeric factor.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.mul">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">mul</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">factors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/fractions.html#fractions.Fraction" title="(in Python v3.15)"><span class="pre">Fraction</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#mul"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.mul" title="Link to this definition"></a></dt>
 <dd><p>Return the folded, interned product of <code class="docutils literal notranslate"><span class="pre">factors</span></code>.</p>
-<p>Cubie flattens nested products, folds numeric factors,
-short-circuits on zero, drops ones and combines powers of identical
-bases.</p>
+<p>Flatten nested products, fold numeric factors, short-circuit on
+zero, drop ones and combine powers of identical bases.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -592,17 +592,16 @@ bases.</p>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.pow_">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">pow_</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/fractions.html#fractions.Fraction" title="(in Python v3.15)"><span class="pre">Fraction</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">exp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/fractions.html#fractions.Fraction" title="(in Python v3.15)"><span class="pre">Fraction</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#pow_"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.pow_" title="Link to this definition"></a></dt>
 <dd><p>Return the folded, interned power <code class="docutils literal notranslate"><span class="pre">base</span> <span class="pre">**</span> <span class="pre">exp</span></code>.</p>
-<p>Cubie folds zero and unit exponents, folds representable numeric
-powers and combines integer powers of powers.</p>
+<p>Fold zero and unit exponents, fold representable numeric powers and
+combine integer powers of powers.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.call">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">call</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/fractions.html#fractions.Fraction" title="(in Python v3.15)"><span class="pre">Fraction</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#call"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.call" title="Link to this definition"></a></dt>
 <dd><p>Return the interned function application <code class="docutils literal notranslate"><span class="pre">name(args...)</span></code>.</p>
-<p>When you pass numeric literals to a known math function, cubie
-evaluates the call to a
-<a class="reference internal" href="#cubie.odesystems.symbolic.engine.Num" title="cubie.odesystems.symbolic.engine.Num"><code class="xref py py-class docutils literal notranslate"><span class="pre">Num</span></code></a> if the result is
+<p>Fold calls of known math functions on numeric literals to a
+<a class="reference internal" href="#cubie.odesystems.symbolic.engine.Num" title="cubie.odesystems.symbolic.engine.Num"><code class="xref py py-class docutils literal notranslate"><span class="pre">Num</span></code></a> when the result is
 finite.</p>
 </dd></dl>
 
@@ -610,10 +609,10 @@ finite.</p>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.piecewise">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">piecewise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">pairs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/fractions.html#fractions.Fraction" title="(in Python v3.15)"><span class="pre">Fraction</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#piecewise"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.piecewise" title="Link to this definition"></a></dt>
 <dd><p>Return the interned piecewise selection over <code class="docutils literal notranslate"><span class="pre">(value,</span> <span class="pre">cond)</span></code>.</p>
-<p>Cubie drops <a class="reference internal" href="#cubie.odesystems.symbolic.engine.FALSE" title="cubie.odesystems.symbolic.engine.FALSE"><code class="xref py py-data docutils literal notranslate"><span class="pre">FALSE</span></code></a>
-branches, stops after the first
-<a class="reference internal" href="#cubie.odesystems.symbolic.engine.TRUE" title="cubie.odesystems.symbolic.engine.TRUE"><code class="xref py py-data docutils literal notranslate"><span class="pre">TRUE</span></code></a> branch and merges
-trailing branches whose value matches the default into the default.</p>
+<p>Drop <a class="reference internal" href="#cubie.odesystems.symbolic.engine.FALSE" title="cubie.odesystems.symbolic.engine.FALSE"><code class="xref py py-data docutils literal notranslate"><span class="pre">FALSE</span></code></a> branches, stop
+after the first <a class="reference internal" href="#cubie.odesystems.symbolic.engine.TRUE" title="cubie.odesystems.symbolic.engine.TRUE"><code class="xref py py-data docutils literal notranslate"><span class="pre">TRUE</span></code></a>
+branch and merge trailing branches whose value matches the default
+into the default.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If no live branch remains or the final condition is not
@@ -626,8 +625,8 @@ trailing branches whose value matches the default into the default.</p>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.rel">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">rel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lhs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/fractions.html#fractions.Fraction" title="(in Python v3.15)"><span class="pre">Fraction</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">rhs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/fractions.html#fractions.Fraction" title="(in Python v3.15)"><span class="pre">Fraction</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#rel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.rel" title="Link to this definition"></a></dt>
 <dd><p>Return the interned relation <code class="docutils literal notranslate"><span class="pre">lhs</span> <span class="pre">&lt;op&gt;</span> <span class="pre">rhs</span></code>.</p>
-<p>When both operands are numeric literals, cubie folds the comparison
-to <a class="reference internal" href="#cubie.odesystems.symbolic.engine.TRUE" title="cubie.odesystems.symbolic.engine.TRUE"><code class="xref py py-data docutils literal notranslate"><span class="pre">TRUE</span></code></a> or
+<p>Fold comparisons of two numeric literals to
+<a class="reference internal" href="#cubie.odesystems.symbolic.engine.TRUE" title="cubie.odesystems.symbolic.engine.TRUE"><code class="xref py py-data docutils literal notranslate"><span class="pre">TRUE</span></code></a> or
 <a class="reference internal" href="#cubie.odesystems.symbolic.engine.FALSE" title="cubie.odesystems.symbolic.engine.FALSE"><code class="xref py py-data docutils literal notranslate"><span class="pre">FALSE</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
@@ -641,7 +640,7 @@ to <a class="reference internal" href="#cubie.odesystems.symbolic.engine.TRUE" t
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.bool_op">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">bool_op</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kind</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#bool_op"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.bool_op" title="Link to this definition"></a></dt>
 <dd><p>Return the interned boolean combination of <code class="docutils literal notranslate"><span class="pre">args</span></code>.</p>
-<p>Cubie folds <a class="reference internal" href="#cubie.odesystems.symbolic.engine.TRUE" title="cubie.odesystems.symbolic.engine.TRUE"><code class="xref py py-data docutils literal notranslate"><span class="pre">TRUE</span></code></a> and
+<p>Fold <a class="reference internal" href="#cubie.odesystems.symbolic.engine.TRUE" title="cubie.odesystems.symbolic.engine.TRUE"><code class="xref py py-data docutils literal notranslate"><span class="pre">TRUE</span></code></a> and
 <a class="reference internal" href="#cubie.odesystems.symbolic.engine.FALSE" title="cubie.odesystems.symbolic.engine.FALSE"><code class="xref py py-data docutils literal notranslate"><span class="pre">FALSE</span></code></a> arguments directly.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
@@ -680,11 +679,10 @@ to <a class="reference internal" href="#cubie.odesystems.symbolic.engine.TRUE" t
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>node</strong> – Expression to rewrite.</p></li>
-<li><p><strong>mapping</strong> – Node-for-node replacements. Cubie matches keys by interned
-identity, top-down, without revisiting replacement images.</p></li>
-<li><p><strong>memo</strong> – Optional shared memo dictionary. When you pass one dictionary
-across several calls that share the same <code class="docutils literal notranslate"><span class="pre">mapping</span></code>, cubie
-reuses earlier rewrites.</p></li>
+<li><p><strong>mapping</strong> – Node-for-node replacements, matched by interned identity
+top-down without revisiting replacement images.</p></li>
+<li><p><strong>memo</strong> – Optional shared memo dictionary used to reuse earlier rewrites
+across calls with the same <code class="docutils literal notranslate"><span class="pre">mapping</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -700,7 +698,7 @@ reuses earlier rewrites.</p></li>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.expand">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">expand</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#expand"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.expand" title="Link to this definition"></a></dt>
 <dd><p>Distribute products over sums and integer powers over products.</p>
-<p>Cubie also expands positive integer powers of sums.</p>
+<p>Expand positive integer powers of sums as well.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -718,15 +716,13 @@ reuses earlier rewrites.</p></li>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>node</strong> – Expression to differentiate.</p></li>
 <li><p><strong>var</strong> – Scalar symbol or array reference treated as the differentiation
-variable. Cubie treats all other leaves as constants.</p></li>
-<li><p><strong>memo</strong> – Optional memo dictionary keyed by node. When you pass one
-dictionary across calls that share the same <code class="docutils literal notranslate"><span class="pre">var</span></code>, cubie
-reuses intermediate derivatives across the DAG.</p></li>
+variable; all other leaves are treated as constants.</p></li>
+<li><p><strong>memo</strong> – Optional memo dictionary keyed by node, used to reuse
+intermediate derivatives across calls that share <code class="docutils literal notranslate"><span class="pre">var</span></code>.</p></li>
 <li><p><strong>derivative_names</strong> – Optional mapping from user-function name to its
-derivative-placeholder print name. For an unknown function
-absent from this mapping, cubie emits
-<code class="docutils literal notranslate"><span class="pre">d_&lt;name&gt;(args...,</span> <span class="pre">arg_index)</span></code> (stripping trailing
-underscores from <code class="docutils literal notranslate"><span class="pre">name</span></code>).</p></li>
+derivative-placeholder print name. Unknown functions absent
+from this mapping default to <code class="docutils literal notranslate"><span class="pre">d_&lt;name&gt;(args...,</span> <span class="pre">arg_index)</span></code>
+(with trailing underscores stripped from <code class="docutils literal notranslate"><span class="pre">name</span></code>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -736,11 +732,11 @@ underscores from <code class="docutils literal notranslate"><span class="pre">na
 <dd class="field-odd"><p><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.Expr">Expr</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#cubie.odesystems.symbolic.engine.DifferentiationError" title="cubie.odesystems.symbolic.engine.DifferentiationError"><strong>DifferentiationError</strong></a> – If cubie attempts to differentiate a boolean expression
-    (<code class="docutils literal notranslate"><span class="pre">Rel</span></code> or <code class="docutils literal notranslate"><span class="pre">BoolOp</span></code>), or a known math function with no
+<dd class="field-even"><p><a class="reference internal" href="#cubie.odesystems.symbolic.engine.DifferentiationError" title="cubie.odesystems.symbolic.engine.DifferentiationError"><strong>DifferentiationError</strong></a> – If a boolean expression (<code class="docutils literal notranslate"><span class="pre">Rel</span></code> or <code class="docutils literal notranslate"><span class="pre">BoolOp</span></code>) is reached
+    during differentiation, or if a known math function has no
     analytic derivative rule (such as <code class="docutils literal notranslate"><span class="pre">gamma</span></code> or <code class="docutils literal notranslate"><span class="pre">loggamma</span></code>).
-    Cubie keeps <code class="docutils literal notranslate"><span class="pre">Piecewise</span></code> conditions intact and differentiates
-    only their branch values.</p>
+    <code class="docutils literal notranslate"><span class="pre">Piecewise</span></code> conditions are kept intact; only their branch
+    values are differentiated.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -749,31 +745,31 @@ underscores from <code class="docutils literal notranslate"><span class="pre">na
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.free_atoms">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">free_atoms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" title="(in Python v3.15)"><span class="pre">frozenset</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#free_atoms"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.free_atoms" title="Link to this definition"></a></dt>
 <dd><p>Return the leaf symbols referenced by <code class="docutils literal notranslate"><span class="pre">node</span></code>.</p>
-<p>Cubie collects all <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Sym" title="cubie.odesystems.symbolic.engine.Sym"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sym</span></code></a>,
+<p>Collect all <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Sym" title="cubie.odesystems.symbolic.engine.Sym"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sym</span></code></a>,
 <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Local" title="cubie.odesystems.symbolic.engine.Local"><code class="xref py py-class docutils literal notranslate"><span class="pre">Local</span></code></a> and
 <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Arr" title="cubie.odesystems.symbolic.engine.Arr"><code class="xref py py-class docutils literal notranslate"><span class="pre">Arr</span></code></a> leaves in <code class="docutils literal notranslate"><span class="pre">node</span></code>
-and caches the result on each node across the shared DAG so
-repeated queries over large assignment lists stay cheap.</p>
+and cache the result on each node across the shared DAG so repeated
+queries over large assignment lists stay cheap.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.count_ops">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">count_ops</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">memo</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#count_ops"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.count_ops" title="Link to this definition"></a></dt>
 <dd><p>Return an arithmetic operation count for <code class="docutils literal notranslate"><span class="pre">node</span></code>.</p>
-<p>Cubie counts one operation per binary combination in sums and
-products, one per power, function call, relation and piecewise
-branch test, and one per operand in boolean combinations. Cubie
-tracks tree size as a relative cost heuristic for the
-auxiliary-cache planner rather than an exact FLOP model.</p>
+<p>Count one operation per binary combination in sums and products,
+one per power, function call, relation and piecewise branch test,
+and one per operand in boolean combinations. Measure tree size as a
+relative cost heuristic for the auxiliary-cache planner rather than
+an exact FLOP model.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.count_device_ops">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">count_device_ops</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">memo</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#count_device_ops"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.count_device_ops" title="Link to this definition"></a></dt>
 <dd><p>Return a device-weighted operation count for <code class="docutils literal notranslate"><span class="pre">node</span></code>.</p>
-<p>Cubie assigns unit weight to additions, multiplications and simple
-comparisons, models small integer powers as multiplication chains,
-applies mid-range weights to divisions and square roots, and gives
+<p>Assign unit weight to additions, multiplications and simple
+comparisons, model small integer powers as multiplication chains,
+apply mid-range weights to divisions and square roots, and give
 transcendental calls and general powers the highest weight.</p>
 </dd></dl>
 
@@ -788,10 +784,9 @@ transcendental calls and general powers the highest weight.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>node</strong> – SymPy expression to convert.</p></li>
-<li><p><strong>memo</strong> – Optional memo dictionary. When you pass one dictionary across
-multiple calls, cubie reuses already-converted subexpressions
-between equations of the same system.</p></li>
-<li><p><strong>allowed_functions</strong> – Registered user-function names that cubie leaves as call nodes.</p></li>
+<li><p><strong>memo</strong> – Optional memo dictionary used to reuse already-converted
+subexpressions across calls for equations of the same system.</p></li>
+<li><p><strong>allowed_functions</strong> – Registered user-function names left as call nodes.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -812,12 +807,12 @@ between equations of the same system.</p></li>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.to_sympy">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">to_sympy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Basic</span></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/from_sympy.html#to_sympy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.to_sympy" title="Link to this definition"></a></dt>
 <dd><p>Convert an IR expression back to SymPy.</p>
-<p>Use this helper mainly for verification tests that compare engine
-results against SymPy ground-truth expressions. Cubie turns each
-<a class="reference internal" href="#cubie.odesystems.symbolic.engine.Arr" title="cubie.odesystems.symbolic.engine.Arr"><code class="xref py py-class docutils literal notranslate"><span class="pre">Arr</span></code></a> node into a
-bracket-named symbol (such as <code class="docutils literal notranslate"><span class="pre">out[0]</span></code>), which cubie maps back to
-an <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Arr" title="cubie.odesystems.symbolic.engine.Arr"><code class="xref py py-class docutils literal notranslate"><span class="pre">Arr</span></code></a> in
-<a class="reference internal" href="#cubie.odesystems.symbolic.engine.from_sympy" title="cubie.odesystems.symbolic.engine.from_sympy"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_sympy()</span></code></a>.</p>
+<p>Turn each <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Arr" title="cubie.odesystems.symbolic.engine.Arr"><code class="xref py py-class docutils literal notranslate"><span class="pre">Arr</span></code></a> node into
+a bracket-named symbol (such as <code class="docutils literal notranslate"><span class="pre">out[0]</span></code>), which is mapped back
+to an <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Arr" title="cubie.odesystems.symbolic.engine.Arr"><code class="xref py py-class docutils literal notranslate"><span class="pre">Arr</span></code></a> by
+<a class="reference internal" href="#cubie.odesystems.symbolic.engine.from_sympy" title="cubie.odesystems.symbolic.engine.from_sympy"><code class="xref py py-func docutils literal notranslate"><span class="pre">from_sympy()</span></code></a>. Intended
+mainly for verification tests comparing engine results against
+SymPy ground-truth expressions.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>node</strong> – IR expression to convert.</p>
@@ -842,10 +837,10 @@ an <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Arr" ti
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>assignments</strong> – Assignment pairs whose left-hand sides are SymPy symbols.
-Cubie converts bracket-named symbols (such as <code class="docutils literal notranslate"><span class="pre">out[0]</span></code>) to
+Bracket-named symbols (such as <code class="docutils literal notranslate"><span class="pre">out[0]</span></code>) are converted to
 <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Arr" title="cubie.odesystems.symbolic.engine.Arr"><code class="xref py py-class docutils literal notranslate"><span class="pre">Arr</span></code></a> nodes.</p></li>
 <li><p><strong>memo</strong> – Optional shared conversion memo dictionary.</p></li>
-<li><p><strong>allowed_functions</strong> – Registered user-function names that cubie leaves as call nodes.</p></li>
+<li><p><strong>allowed_functions</strong> – Registered user-function names left as call nodes.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -861,12 +856,10 @@ Cubie converts bracket-named symbols (such as <code class="docutils literal notr
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.derivative_name_map">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">derivative_name_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">equations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Symbol</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Basic</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/from_sympy.html#derivative_name_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.derivative_name_map" title="Link to this definition"></a></dt>
 <dd><p>Recover derivative placeholder names for user functions.</p>
-<p>During parsing, cubie wraps user device functions (and user
-functions with derivative helpers) in dynamic <code class="docutils literal notranslate"><span class="pre">sp.Function</span></code>
-subclasses where <code class="docutils literal notranslate"><span class="pre">fdiff</span></code> returns a placeholder call. Here cubie
-inspects each applied user function once and records that
-placeholder’s name so cubie reproduces the same call name in
-<a class="reference internal" href="#cubie.odesystems.symbolic.engine.diff" title="cubie.odesystems.symbolic.engine.diff"><code class="xref py py-func docutils literal notranslate"><span class="pre">diff()</span></code></a>.</p>
+<p>Inspect each applied user function once and record the placeholder
+name returned by its <code class="docutils literal notranslate"><span class="pre">fdiff</span></code> method so
+<a class="reference internal" href="#cubie.odesystems.symbolic.engine.diff" title="cubie.odesystems.symbolic.engine.diff"><code class="xref py py-func docutils literal notranslate"><span class="pre">diff()</span></code></a> reproduces the same
+call name.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>equations</strong> – SymPy assignment pairs to scan.</p>
@@ -879,6 +872,10 @@ placeholder name.</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>During parsing, cubie wraps user device functions (and user
+functions with derivative helpers) in dynamic <code class="docutils literal notranslate"><span class="pre">sp.Function</span></code>
+subclasses where <code class="docutils literal notranslate"><span class="pre">fdiff</span></code> returns a placeholder call.</p>
 </dd></dl>
 
 </section>
@@ -888,14 +885,13 @@ placeholder name.</p>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.topological_sort">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">topological_sort</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">assignments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">operation_ordering</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'liveness_auto'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#cubie.odesystems.symbolic.engine.Expr" title="cubie.odesystems.symbolic.engine.expr.Expr"><span class="pre">Expr</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/assignments.html#topological_sort"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.topological_sort" title="Link to this definition"></a></dt>
 <dd><p>Order assignments according to the requested dependency policy.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">&quot;kahn&quot;</span></code>, cubie preserves the stable breadth-first order.
-With <code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code>, cubie uses remaining-use greedy ordering, and
-with <code class="docutils literal notranslate"><span class="pre">&quot;dfs&quot;</span></code>, cubie uses roots-first depth-first ordering. With
-<code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code>, cubie starts from breadth-first order and,
-when the live temporary count is high enough to matter, compares
-the greedy and depth-first orders by peak live count and live-range
-area and switches only if the best alternative lowers the peak.
-Cubie moves only whole assignments and leaves expression trees
+<p><code class="docutils literal notranslate"><span class="pre">&quot;kahn&quot;</span></code> preserves the stable breadth-first order. <code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code>
+uses remaining-use greedy ordering, and <code class="docutils literal notranslate"><span class="pre">&quot;dfs&quot;</span></code> uses roots-first
+depth-first ordering. <code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code> starts from breadth-first
+order and, when the live temporary count is high enough to matter,
+compares the greedy and depth-first orders by peak live count and
+live-range area, switching only if the best alternative lowers the
+peak. Move only whole assignments and leave expression trees
 unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -905,14 +901,14 @@ unchanged.</p>
 <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Local" title="cubie.odesystems.symbolic.engine.Local"><code class="xref py py-class docutils literal notranslate"><span class="pre">Local</span></code></a> or
 <a class="reference internal" href="#cubie.odesystems.symbolic.engine.Arr" title="cubie.odesystems.symbolic.engine.Arr"><code class="xref py py-class docutils literal notranslate"><span class="pre">Arr</span></code></a> nodes.</p></li>
 <li><p><strong>operation_ordering</strong> – Dependency ordering policy: <code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;kahn&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;dfs&quot;</span></code>. Cubie defaults to the
+<code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;dfs&quot;</span></code>. Defaults to the
 <code class="docutils literal notranslate"><span class="pre">CUBIE_OPERATION_ORDERING</span></code> environment variable, or
 <code class="docutils literal notranslate"><span class="pre">&quot;liveness_auto&quot;</span></code> when unset.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Dependency-ordered assignments. Cubie breaks ties by input
-order rather than hash order.</p>
+<dd class="field-even"><p>Dependency-ordered assignments, with ties broken by input order
+rather than hash order.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a></p>
@@ -932,16 +928,16 @@ order rather than hash order.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>assignments</strong> – Topologically ordered <code class="docutils literal notranslate"><span class="pre">(lhs,</span> <span class="pre">rhs)</span></code> IR pairs.</p></li>
-<li><p><strong>output_name</strong> – Array name identifying outputs. Cubie treats every
-<code class="docutils literal notranslate"><span class="pre">Arr(output_name,</span> <span class="pre">i)</span></code> left-hand side as an output unless you
-pass <code class="docutils literal notranslate"><span class="pre">output_symbols</span></code>.</p></li>
+<li><p><strong>output_name</strong> – Array name identifying outputs. Every <code class="docutils literal notranslate"><span class="pre">Arr(output_name,</span> <span class="pre">i)</span></code>
+left-hand side is treated as an output unless
+<code class="docutils literal notranslate"><span class="pre">output_symbols</span></code> is provided.</p></li>
 <li><p><strong>output_symbols</strong> – Explicit output left-hand sides to retain.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Assignments transitively required by the outputs, kept in their
-original relative order. If no output matches, cubie returns
-<code class="docutils literal notranslate"><span class="pre">assignments</span></code> unchanged.</p>
+original relative order. Returned unchanged when no output
+matches.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a></p>
@@ -957,40 +953,40 @@ original relative order. If no output matches, cubie returns
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>assignments</strong> – <code class="docutils literal notranslate"><span class="pre">(lhs,</span> <span class="pre">rhs)</span></code> IR pairs defining the computation.</p></li>
-<li><p><strong>symbol</strong> – Prefix for generated locals (default <code class="docutils literal notranslate"><span class="pre">&quot;_cse&quot;</span></code>). Cubie
-continues numbering after any existing <code class="docutils literal notranslate"><span class="pre">&lt;symbol&gt;&lt;n&gt;</span></code> names
-already present in <code class="docutils literal notranslate"><span class="pre">assignments</span></code>.</p></li>
+<li><p><strong>symbol</strong> – Prefix for generated locals (default <code class="docutils literal notranslate"><span class="pre">&quot;_cse&quot;</span></code>). New names are
+numbered after any existing <code class="docutils literal notranslate"><span class="pre">&lt;symbol&gt;&lt;n&gt;</span></code> names in
+<code class="docutils literal notranslate"><span class="pre">assignments</span></code>.</p></li>
 <li><p><strong>operation_ordering</strong> – Dependency ordering policy forwarded to
 <a class="reference internal" href="#cubie.odesystems.symbolic.engine.topological_sort" title="cubie.odesystems.symbolic.engine.topological_sort"><code class="xref py py-func docutils literal notranslate"><span class="pre">topological_sort()</span></code></a>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Dependency-ordered assignments in which cubie binds every
-worthwhile repeated IR subexpression to a <code class="docutils literal notranslate"><span class="pre">&lt;symbol&gt;&lt;n&gt;</span></code> local
-and reuses it by name.</p>
+<dd class="field-even"><p>Dependency-ordered assignments with every worthwhile repeated
+IR subexpression bound to a <code class="docutils literal notranslate"><span class="pre">&lt;symbol&gt;&lt;n&gt;</span></code> local and reused by
+name.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a></p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Cubie extracts shared <code class="docutils literal notranslate"><span class="pre">Piecewise</span></code> conditions like any other
+<p>Shared <code class="docutils literal notranslate"><span class="pre">Piecewise</span></code> conditions are extracted like any other
 repeated node because boolean locals are valid in generated source.
-Before and after extraction, cubie inlines literal- and
-alias-valued targets into later right-hand sides and reduces
-related non-integer powers of the same base to one named primal
-power. Call <a class="reference internal" href="#cubie.odesystems.symbolic.engine.prune_unused" title="cubie.odesystems.symbolic.engine.prune_unused"><code class="xref py py-func docutils literal notranslate"><span class="pre">prune_unused()</span></code></a>
-afterwards to drop any assignments left unreferenced.</p>
+Before and after extraction, literal- and alias-valued targets are
+inlined into later right-hand sides and related non-integer powers
+of the same base are reduced to one named primal power. Call
+<a class="reference internal" href="#cubie.odesystems.symbolic.engine.prune_unused" title="cubie.odesystems.symbolic.engine.prune_unused"><code class="xref py py-func docutils literal notranslate"><span class="pre">prune_unused()</span></code></a> afterwards
+to drop any assignments left unreferenced.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.assignments.dfs_order">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.assignments.</span></span><span class="sig-name descname"><span class="pre">dfs_order</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Hashable" title="(in Python v3.15)"><span class="pre">Hashable</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dep_map</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Hashable" title="(in Python v3.15)"><span class="pre">Hashable</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Hashable" title="(in Python v3.15)"><span class="pre">Hashable</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">consumers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Hashable" title="(in Python v3.15)"><span class="pre">Hashable</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Hashable" title="(in Python v3.15)"><span class="pre">Hashable</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Hashable" title="(in Python v3.15)"><span class="pre">Hashable</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/assignments.html#dfs_order"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.assignments.dfs_order" title="Link to this definition"></a></dt>
 <dd><p>Return the roots-first depth-first emission order.</p>
-<p>Cubie starts from the nodes with no consumers, visited in <code class="docutils literal notranslate"><span class="pre">nodes</span></code>
-order, and emits each node’s unemitted dependencies (in <code class="docutils literal notranslate"><span class="pre">dep_map</span></code>
-order, depth first) before emitting the node itself. When the graph
-is acyclic, cubie places every node after its dependencies.</p>
+<p>Start from the nodes with no consumers, visited in <code class="docutils literal notranslate"><span class="pre">nodes</span></code> order,
+and emit each node’s unemitted dependencies (in <code class="docutils literal notranslate"><span class="pre">dep_map</span></code> order,
+depth first) before emitting the node itself. For an acyclic graph,
+place every node after its dependencies.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1027,7 +1023,7 @@ consumers.</p>
 scalar-to-array remapping.</p></li>
 <li><p><strong>function_aliases</strong> – Mapping from each renamed user-function name to its printable
 original name.</p></li>
-<li><p><strong>nonfloat_functions</strong> – Aliased call names that cubie prints without a precision cast.</p></li>
+<li><p><strong>nonfloat_functions</strong> – Aliased call names printed without a precision cast.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1060,13 +1056,12 @@ that cubie emits during source printing.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>node</strong> – IR expression (or SymPy expression, which cubie converts on
-entry) to render.</p></li>
+<li><p><strong>node</strong> – IR expression (or SymPy expression, converted on entry) to
+render.</p></li>
 <li><p><strong>symbol_map</strong> – Optional mapping from scalar symbol name to replacement node.</p></li>
 <li><p><strong>function_aliases</strong> – Optional mapping from renamed user-function name to printable
 name.</p></li>
-<li><p><strong>nonfloat_functions</strong> – Optional aliased call names that cubie prints without a
-precision cast.</p></li>
+<li><p><strong>nonfloat_functions</strong> – Optional aliased call names printed without a precision cast.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1090,8 +1085,7 @@ precision cast.</p></li>
 (such as array references).</p></li>
 <li><p><strong>function_aliases</strong> – Optional mapping from renamed user-function name to printable
 name.</p></li>
-<li><p><strong>nonfloat_functions</strong> – Optional aliased call names that cubie prints without a
-precision cast.</p></li>
+<li><p><strong>nonfloat_functions</strong> – Optional aliased call names printed without a precision cast.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1171,8 +1165,7 @@ derivatives after them.</p></li>
 printing.</p></li>
 <li><p><strong>function_aliases</strong> (<em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Mapping from each renamed user-function name to its printable
 original name.</p></li>
-<li><p><strong>nonfloat_functions</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" title="(in Python v3.15)"><em>frozenset</em></a>) – User-function call names that cubie prints without a precision
-cast.</p></li>
+<li><p><strong>nonfloat_functions</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" title="(in Python v3.15)"><em>frozenset</em></a>) – User-function call names printed without a precision cast.</p></li>
 <li><p><strong>derivative_names</strong> (<em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Mapping from each user-function name to its derivative
 placeholder print name.</p></li>
 <li><p><strong>time_symbol</strong> (<a class="reference internal" href="#cubie.odesystems.symbolic.engine.Sym" title="cubie.odesystems.symbolic.engine.expr.Sym"><em>cubie.odesystems.symbolic.engine.expr.Sym</em></a>) – IR symbol for the integration time variable (<code class="docutils literal notranslate"><span class="pre">t</span></code>).</p></li>
@@ -1188,7 +1181,7 @@ placeholder print name.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.adapter.SystemIR.observable_set">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">observable_set</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" title="(in Python v3.15)"><span class="pre">frozenset</span></a></span><a class="headerlink" href="#cubie.odesystems.symbolic.engine.adapter.SystemIR.observable_set" title="Link to this definition"></a></dt>
-<dd><p>Return the observable symbols as a frozenset.</p>
+<dd><p>Observable symbols as a frozenset.</p>
 </dd></dl>
 
 </dd></dl>
@@ -1245,7 +1238,7 @@ function metadata for source generation.</p>
 <dt class="sig sig-object py" id="cubie.odesystems.symbolic.engine.DifferentiationError">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.odesystems.symbolic.engine.</span></span><span class="sig-name descname"><span class="pre">DifferentiationError</span></span><a class="reference internal" href="../../../_modules/cubie/odesystems/symbolic/engine/expr.html#DifferentiationError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.odesystems.symbolic.engine.DifferentiationError" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#NotImplementedError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NotImplementedError</span></code></a></p>
-<p>Error raised when cubie has no analytic derivative rule.</p>
+<p>Error raised when no analytic derivative rule exists.</p>
 </dd></dl>
 
 </section>

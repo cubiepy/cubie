@@ -132,6 +132,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -399,10 +400,10 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Hashable</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return the roots-first depth-first emission order.</span>
 
-<span class="sd">    Cubie starts from the nodes with no consumers, visited in ``nodes``</span>
-<span class="sd">    order, and emits each node's unemitted dependencies (in ``dep_map``</span>
-<span class="sd">    order, depth first) before emitting the node itself. When the graph</span>
-<span class="sd">    is acyclic, cubie places every node after its dependencies.</span>
+<span class="sd">    Start from the nodes with no consumers, visited in ``nodes`` order,</span>
+<span class="sd">    and emit each node's unemitted dependencies (in ``dep_map`` order,</span>
+<span class="sd">    depth first) before emitting the node itself. For an acyclic graph,</span>
+<span class="sd">    place every node after its dependencies.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -449,9 +450,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return an emission order that greedily minimises live values.</span>
 
-<span class="sd">    Among the ready assignments, cubie selects the one that leaves the</span>
-<span class="sd">    fewest scalar temporaries live. Cubie breaks ties toward retiring</span>
-<span class="sd">    more temporaries first and then by input order.</span>
+<span class="sd">    Select from the ready assignments the one that leaves the fewest</span>
+<span class="sd">    scalar temporaries live. Break ties toward retiring more</span>
+<span class="sd">    temporaries first and then by input order.</span>
 <span class="sd">    """</span>
     <span class="n">scalar</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">lhs</span><span class="p">:</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">lhs</span><span class="p">,</span> <span class="n">Arr</span><span class="p">)</span> <span class="k">for</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span>
@@ -517,8 +518,8 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Score an emission order by scalar temporary liveness.</span>
 
-<span class="sd">    Cubie counts each consumed non-array left-hand side as live from</span>
-<span class="sd">    its definition through its final consumer.</span>
+<span class="sd">    Count each consumed non-array left-hand side as live from its</span>
+<span class="sd">    definition through its final consumer.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -554,14 +555,13 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Order assignments according to the requested dependency policy.</span>
 
-<span class="sd">    With ``"kahn"``, cubie preserves the stable breadth-first order.</span>
-<span class="sd">    With ``"greedy"``, cubie uses remaining-use greedy ordering, and</span>
-<span class="sd">    with ``"dfs"``, cubie uses roots-first depth-first ordering. With</span>
-<span class="sd">    ``"liveness_auto"``, cubie starts from breadth-first order and,</span>
-<span class="sd">    when the live temporary count is high enough to matter, compares</span>
-<span class="sd">    the greedy and depth-first orders by peak live count and live-range</span>
-<span class="sd">    area and switches only if the best alternative lowers the peak.</span>
-<span class="sd">    Cubie moves only whole assignments and leaves expression trees</span>
+<span class="sd">    ``"kahn"`` preserves the stable breadth-first order. ``"greedy"``</span>
+<span class="sd">    uses remaining-use greedy ordering, and ``"dfs"`` uses roots-first</span>
+<span class="sd">    depth-first ordering. ``"liveness_auto"`` starts from breadth-first</span>
+<span class="sd">    order and, when the live temporary count is high enough to matter,</span>
+<span class="sd">    compares the greedy and depth-first orders by peak live count and</span>
+<span class="sd">    live-range area, switching only if the best alternative lowers the</span>
+<span class="sd">    peak. Move only whole assignments and leave expression trees</span>
 <span class="sd">    unchanged.</span>
 
 <span class="sd">    Parameters</span>
@@ -573,15 +573,15 @@
 <span class="sd">        :class:`~cubie.odesystems.symbolic.engine.Arr` nodes.</span>
 <span class="sd">    operation_ordering</span>
 <span class="sd">        Dependency ordering policy: ``"liveness_auto"``, ``"kahn"``,</span>
-<span class="sd">        ``"greedy"`` or ``"dfs"``. Cubie defaults to the</span>
+<span class="sd">        ``"greedy"`` or ``"dfs"``. Defaults to the</span>
 <span class="sd">        ``CUBIE_OPERATION_ORDERING`` environment variable, or</span>
 <span class="sd">        ``"liveness_auto"`` when unset.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    list of tuple</span>
-<span class="sd">        Dependency-ordered assignments. Cubie breaks ties by input</span>
-<span class="sd">        order rather than hash order.</span>
+<span class="sd">        Dependency-ordered assignments, with ties broken by input order</span>
+<span class="sd">        rather than hash order.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -664,9 +664,9 @@
 <span class="sd">    assignments</span>
 <span class="sd">        Topologically ordered ``(lhs, rhs)`` IR pairs.</span>
 <span class="sd">    output_name</span>
-<span class="sd">        Array name identifying outputs. Cubie treats every</span>
-<span class="sd">        ``Arr(output_name, i)`` left-hand side as an output unless you</span>
-<span class="sd">        pass ``output_symbols``.</span>
+<span class="sd">        Array name identifying outputs. Every ``Arr(output_name, i)``</span>
+<span class="sd">        left-hand side is treated as an output unless</span>
+<span class="sd">        ``output_symbols`` is provided.</span>
 <span class="sd">    output_symbols</span>
 <span class="sd">        Explicit output left-hand sides to retain.</span>
 
@@ -674,8 +674,8 @@
 <span class="sd">    -------</span>
 <span class="sd">    list of tuple</span>
 <span class="sd">        Assignments transitively required by the outputs, kept in their</span>
-<span class="sd">        original relative order. If no output matches, cubie returns</span>
-<span class="sd">        ``assignments`` unchanged.</span>
+<span class="sd">        original relative order. Returned unchanged when no output</span>
+<span class="sd">        matches.</span>
 <span class="sd">    """</span>
     <span class="n">pairs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">assignments</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">pairs</span><span class="p">:</span>
@@ -708,9 +708,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Assignment</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Substitute literal- and alias-valued targets into later RHS.</span>
 
-<span class="sd">    Pass ``pairs`` in evaluation order. Cubie leaves every assignment</span>
-<span class="sd">    in place so :func:`~cubie.odesystems.symbolic.engine.prune_unused`</span>
-<span class="sd">    can drop any left unreferenced.</span>
+<span class="sd">    Requires ``pairs`` in evaluation order. Leave every assignment in</span>
+<span class="sd">    place so :func:`~cubie.odesystems.symbolic.engine.prune_unused` can</span>
+<span class="sd">    drop any left unreferenced.</span>
 <span class="sd">    """</span>
     <span class="n">mapping</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="n">memo</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -738,8 +738,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_match_pow_relation</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return how ``base**q`` derives from ``base**p``, if it does.</span>
 
-<span class="sd">    Cubie checks exact float equality against each candidate</span>
-<span class="sd">    derivation's possible roundings.</span>
+<span class="sd">    Check exact float equality against each candidate derivation's</span>
+<span class="sd">    possible roundings.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="n">p</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">"mul"</span>
@@ -789,7 +789,7 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]],</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Group costly power nodes by base in first-appearance order.</span>
 
-<span class="sd">    Cubie skips bases that are themselves ``Pow`` nodes.</span>
+<span class="sd">    Skip bases that are themselves ``Pow`` nodes.</span>
 <span class="sd">    """</span>
     <span class="n">families</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Expr</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="n">base_order</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Expr</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
@@ -823,10 +823,10 @@
 <span class="w">    </span><span class="sd">"""Derive related non-integer powers from one named primal.</span>
 
 <span class="sd">    For each group of related powers on the same base (``x**p`` with</span>
-<span class="sd">    ``x**(p±1)``, ``x**(2p)`` and ``x**(2p±1)``), cubie keeps one</span>
-<span class="sd">    transcendental power and rewrites the derived powers as products</span>
-<span class="sd">    and quotients of that primal local. In each round, cubie selects</span>
-<span class="sd">    the primal that gives the largest device-weight saving.</span>
+<span class="sd">    ``x**(p±1)``, ``x**(2p)`` and ``x**(2p±1)``), keep one</span>
+<span class="sd">    transcendental power and rewrite the derived powers as products and</span>
+<span class="sd">    quotients of that primal local. In each round, select the primal</span>
+<span class="sd">    that gives the largest device-weight saving.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -838,8 +838,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    list of tuple</span>
-<span class="sd">        Rewritten pairs with new primal-power assignments appended.</span>
-<span class="sd">        Cubie orders them before their uses in</span>
+<span class="sd">        Rewritten pairs with new primal-power assignments appended,</span>
+<span class="sd">        ordered before their uses by</span>
 <span class="sd">        :func:`~cubie.odesystems.symbolic.engine.topological_sort`.</span>
 <span class="sd">    """</span>
     <span class="n">families</span><span class="p">,</span> <span class="n">base_order</span> <span class="o">=</span> <span class="n">_collect_pow_families</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span>
@@ -962,10 +962,10 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Expr</span><span class="p">,</span> <span class="o">...</span><span class="p">]]]:</span>
 <span class="w">    </span><span class="sd">"""Match shared argument subsets across n-ary Add and Mul nodes.</span>
 
-<span class="sd">    When cubie flattens n-ary operators, it interns ``2*e*a`` as</span>
-<span class="sd">    ``Mul(2, e, a)`` with no ``Mul(e, a)`` child. Here cubie finds</span>
-<span class="sd">    non-numeric argument subsets of size two or more that appear in at</span>
-<span class="sd">    least two nodes and assigns each node its largest shared subset.</span>
+<span class="sd">    Because n-ary operators are flattened (so ``2*e*a`` is stored as</span>
+<span class="sd">    ``Mul(2, e, a)`` with no ``Mul(e, a)`` child), find non-numeric</span>
+<span class="sd">    argument subsets of size two or more that appear in at least two</span>
+<span class="sd">    nodes and assign each node its largest shared subset.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1073,9 +1073,9 @@
 <span class="sd">    assignments</span>
 <span class="sd">        ``(lhs, rhs)`` IR pairs defining the computation.</span>
 <span class="sd">    symbol</span>
-<span class="sd">        Prefix for generated locals (default ``"_cse"``). Cubie</span>
-<span class="sd">        continues numbering after any existing ``&lt;symbol&gt;&lt;n&gt;`` names</span>
-<span class="sd">        already present in ``assignments``.</span>
+<span class="sd">        Prefix for generated locals (default ``"_cse"``). New names are</span>
+<span class="sd">        numbered after any existing ``&lt;symbol&gt;&lt;n&gt;`` names in</span>
+<span class="sd">        ``assignments``.</span>
 <span class="sd">    operation_ordering</span>
 <span class="sd">        Dependency ordering policy forwarded to</span>
 <span class="sd">        :func:`~cubie.odesystems.symbolic.engine.topological_sort`.</span>
@@ -1083,19 +1083,19 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    list of tuple</span>
-<span class="sd">        Dependency-ordered assignments in which cubie binds every</span>
-<span class="sd">        worthwhile repeated IR subexpression to a ``&lt;symbol&gt;&lt;n&gt;`` local</span>
-<span class="sd">        and reuses it by name.</span>
+<span class="sd">        Dependency-ordered assignments with every worthwhile repeated</span>
+<span class="sd">        IR subexpression bound to a ``&lt;symbol&gt;&lt;n&gt;`` local and reused by</span>
+<span class="sd">        name.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Cubie extracts shared ``Piecewise`` conditions like any other</span>
+<span class="sd">    Shared ``Piecewise`` conditions are extracted like any other</span>
 <span class="sd">    repeated node because boolean locals are valid in generated source.</span>
-<span class="sd">    Before and after extraction, cubie inlines literal- and</span>
-<span class="sd">    alias-valued targets into later right-hand sides and reduces</span>
-<span class="sd">    related non-integer powers of the same base to one named primal</span>
-<span class="sd">    power. Call :func:`~cubie.odesystems.symbolic.engine.prune_unused`</span>
-<span class="sd">    afterwards to drop any assignments left unreferenced.</span>
+<span class="sd">    Before and after extraction, literal- and alias-valued targets are</span>
+<span class="sd">    inlined into later right-hand sides and related non-integer powers</span>
+<span class="sd">    of the same base are reduced to one named primal power. Call</span>
+<span class="sd">    :func:`~cubie.odesystems.symbolic.engine.prune_unused` afterwards</span>
+<span class="sd">    to drop any assignments left unreferenced.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">symbol</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">symbol</span> <span class="o">=</span> <span class="s2">"_cse"</span>

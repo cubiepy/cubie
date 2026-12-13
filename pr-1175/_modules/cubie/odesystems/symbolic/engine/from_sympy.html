@@ -132,6 +132,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -379,11 +380,10 @@
 <span class="sd">    node</span>
 <span class="sd">        SymPy expression to convert.</span>
 <span class="sd">    memo</span>
-<span class="sd">        Optional memo dictionary. When you pass one dictionary across</span>
-<span class="sd">        multiple calls, cubie reuses already-converted subexpressions</span>
-<span class="sd">        between equations of the same system.</span>
+<span class="sd">        Optional memo dictionary used to reuse already-converted</span>
+<span class="sd">        subexpressions across calls for equations of the same system.</span>
 <span class="sd">    allowed_functions</span>
-<span class="sd">        Registered user-function names that cubie leaves as call nodes.</span>
+<span class="sd">        Registered user-function names left as call nodes.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -535,12 +535,12 @@
 <span class="sd">    ----------</span>
 <span class="sd">    assignments</span>
 <span class="sd">        Assignment pairs whose left-hand sides are SymPy symbols.</span>
-<span class="sd">        Cubie converts bracket-named symbols (such as ``out[0]``) to</span>
+<span class="sd">        Bracket-named symbols (such as ``out[0]``) are converted to</span>
 <span class="sd">        :class:`~cubie.odesystems.symbolic.engine.Arr` nodes.</span>
 <span class="sd">    memo</span>
 <span class="sd">        Optional shared conversion memo dictionary.</span>
 <span class="sd">    allowed_functions</span>
-<span class="sd">        Registered user-function names that cubie leaves as call nodes.</span>
+<span class="sd">        Registered user-function names left as call nodes.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -583,12 +583,12 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">to_sympy</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Expr</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">sp</span><span class="o">.</span><span class="n">Basic</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Convert an IR expression back to SymPy.</span>
 
-<span class="sd">    Use this helper mainly for verification tests that compare engine</span>
-<span class="sd">    results against SymPy ground-truth expressions. Cubie turns each</span>
-<span class="sd">    :class:`~cubie.odesystems.symbolic.engine.Arr` node into a</span>
-<span class="sd">    bracket-named symbol (such as ``out[0]``), which cubie maps back to</span>
-<span class="sd">    an :class:`~cubie.odesystems.symbolic.engine.Arr` in</span>
-<span class="sd">    :func:`~cubie.odesystems.symbolic.engine.from_sympy`.</span>
+<span class="sd">    Turn each :class:`~cubie.odesystems.symbolic.engine.Arr` node into</span>
+<span class="sd">    a bracket-named symbol (such as ``out[0]``), which is mapped back</span>
+<span class="sd">    to an :class:`~cubie.odesystems.symbolic.engine.Arr` by</span>
+<span class="sd">    :func:`~cubie.odesystems.symbolic.engine.from_sympy`. Intended</span>
+<span class="sd">    mainly for verification tests comparing engine results against</span>
+<span class="sd">    SymPy ground-truth expressions.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -660,12 +660,10 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Recover derivative placeholder names for user functions.</span>
 
-<span class="sd">    During parsing, cubie wraps user device functions (and user</span>
-<span class="sd">    functions with derivative helpers) in dynamic ``sp.Function``</span>
-<span class="sd">    subclasses where ``fdiff`` returns a placeholder call. Here cubie</span>
-<span class="sd">    inspects each applied user function once and records that</span>
-<span class="sd">    placeholder's name so cubie reproduces the same call name in</span>
-<span class="sd">    :func:`~cubie.odesystems.symbolic.engine.diff`.</span>
+<span class="sd">    Inspect each applied user function once and record the placeholder</span>
+<span class="sd">    name returned by its ``fdiff`` method so</span>
+<span class="sd">    :func:`~cubie.odesystems.symbolic.engine.diff` reproduces the same</span>
+<span class="sd">    call name.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -677,6 +675,12 @@
 <span class="sd">    dict</span>
 <span class="sd">        Mapping from each applied-function name to its derivative</span>
 <span class="sd">        placeholder name.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    During parsing, cubie wraps user device functions (and user</span>
+<span class="sd">    functions with derivative helpers) in dynamic ``sp.Function``</span>
+<span class="sd">    subclasses where ``fdiff`` returns a placeholder call.</span>
 <span class="sd">    """</span>
     <span class="n">names</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">equations</span><span class="p">:</span>

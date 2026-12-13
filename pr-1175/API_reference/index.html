@@ -135,6 +135,7 @@
 <li class="toctree-l4"><a class="reference internal" href="odesystems/symbolic/engine.html">Expression engine</a></li>
 <li class="toctree-l4"><a class="reference internal" href="odesystems/symbolic/odefile.html">ODEFile</a></li>
 <li class="toctree-l4"><a class="reference internal" href="odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="odesystems/symbolic/codegen.html">Code generation</a></li>
 <li class="toctree-l4"><a class="reference internal" href="odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
 </ul>
 </li>
@@ -296,40 +297,55 @@
              
   <section id="reference-manual">
 <h1>Reference Manual<a class="headerlink" href="#reference-manual" title="Link to this heading"></a></h1>
+<div class="toctree-wrapper compound">
+</div>
 <p>The <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie</span></code> API is organized into subpackages. The main entry point is
 <code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.batchsolving.Solver</span></code> for launching batch runs. The following
 pages describe each top-level module inside <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie</span></code>.</p>
-<div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Modules</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="batchsolving/index.html">Batch solving</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="batchsolving/arrays.html">Arrays</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="odesystems/index.html">ODE systems</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="odesystems/symbolic.html">Symbolic systems</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="integrators/index.html">Integrators</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="integrators/algorithms.html">Algorithms</a></li>
-<li class="toctree-l2"><a class="reference internal" href="integrators/loops.html">Loops</a></li>
-<li class="toctree-l2"><a class="reference internal" href="integrators/matrix_free_solvers.html">Matrix-free solvers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="integrators/step_control.html">Step control</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="outputhandling/index.html">Output handling</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="outputhandling/summarymetrics.html">Summary metrics</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="memory.html">Memory</a></li>
-<li class="toctree-l1"><a class="reference internal" href="gui/index.html">GUI Editors</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="gui/parameters_editor.html">ParametersEditor</a></li>
-<li class="toctree-l2"><a class="reference internal" href="gui/states_editor.html">StatesEditor</a></li>
-<li class="toctree-l2"><a class="reference internal" href="gui/pre_parse_editor.html">PreParseEditor</a></li>
-</ul>
-</li>
-</ul>
-</div>
+<section id="modules">
+<h2>Modules<a class="headerlink" href="#modules" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="batchsolving/index.html"><span class="doc">Batch solving</span></a></p></td>
+<td><p>Batch ODE and DAE solvers
+(<a class="reference internal" href="batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>,
+<a class="reference internal" href="batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>), results,
+calibration, optimisation, and array managers.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="odesystems/index.html"><span class="doc">ODE systems</span></a></p></td>
+<td><p>Symbolic ODE and DAE system construction
+(<a class="reference internal" href="odesystems/create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a>,
+<a class="reference internal" href="odesystems/load_cellml_model.html#cubie.odesystems.load_cellml_model" title="cubie.odesystems.load_cellml_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_cellml_model()</span></code></a>), variable layouts,
+and code generation.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="integrators/index.html"><span class="doc">Integrators</span></a></p></td>
+<td><p>Single-trajectory CUDA integrator assembly, integration
+algorithms, step controllers, loops, and matrix-free solvers.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="outputhandling/index.html"><span class="doc">Output handling</span></a></p></td>
+<td><p>CUDA output callbacks, buffer sizing helpers, and summary
+metrics.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="memory.html"><span class="doc">Memory</span></a></p></td>
+<td><p>GPU memory management, stream-ordered array allocation, and CUDA
+stream groups.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gui/index.html"><span class="doc">GUI Editors</span></a></p></td>
+<td><p>Optional Qt-based editors for ODE system parameters, states, and
+pre-parse dictionaries.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 </section>
 
 
