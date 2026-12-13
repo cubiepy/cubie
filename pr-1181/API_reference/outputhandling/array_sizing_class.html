@@ -305,17 +305,18 @@
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/abc.html#abc.ABC" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></a></p>
 <p>Base class for solver input and output sizing containers.</p>
 <p class="rubric">Notes</p>
-<p>You can read <a class="reference internal" href="#cubie.outputhandling.output_sizes.ArraySizingClass.nonzero" title="cubie.outputhandling.output_sizes.ArraySizingClass.nonzero"><code class="xref py py-attr docutils literal notranslate"><span class="pre">nonzero</span></code></a> on any subclass so cubie expands every
-integer and tuple size to at least one element before host or
-device memory allocation.</p>
+<p>You can read <a class="reference internal" href="#cubie.outputhandling.output_sizes.ArraySizingClass.nonzero" title="cubie.outputhandling.output_sizes.ArraySizingClass.nonzero"><code class="xref py py-attr docutils literal notranslate"><span class="pre">nonzero</span></code></a> on any subclass so cubie replaces
+zero-sized integer or tuple fields with minimal one-element
+placeholders before host or device memory allocation.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.outputhandling.output_sizes.ArraySizingClass.nonzero">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">nonzero</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#cubie.outputhandling.output_sizes.ArraySizingClass" title="cubie.outputhandling.output_sizes.ArraySizingClass"><span class="pre">ArraySizingClass</span></a></span><a class="headerlink" href="#cubie.outputhandling.output_sizes.ArraySizingClass.nonzero" title="Link to this definition"></a></dt>
-<dd><p>Return a copy with every size expanded to at least one.</p>
+<dd><p>Return a copy with zero-sized shapes replaced by ones.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Copy in which cubie replaces every zero integer or tuple
-entry with <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p>
+<dd class="field-odd"><p>Copy in which cubie raises integer sizes to at least <code class="docutils literal notranslate"><span class="pre">1</span></code>
+and replaces any tuple containing <code class="docutils literal notranslate"><span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code> with an
+all-ones tuple of the same length.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="#cubie.outputhandling.output_sizes.ArraySizingClass" title="cubie.outputhandling.output_sizes.ArraySizingClass">ArraySizingClass</a></p>

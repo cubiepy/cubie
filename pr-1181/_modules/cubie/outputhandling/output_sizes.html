@@ -298,8 +298,8 @@
 <span class="sd">In this module, cubie computes the host and device array shapes needed</span>
 <span class="sd">for single-run and batched CUDA solves. Every sizing container</span>
 <span class="sd">subclasses :class:`ArraySizingClass`, so you can read :attr:`nonzero`</span>
-<span class="sd">to expand any zero-sized dimension to one element before allocating</span>
-<span class="sd">memory.</span>
+<span class="sd">to replace zero-sized shapes with minimal one-element placeholders</span>
+<span class="sd">before allocating memory.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -351,20 +351,21 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    You can read :attr:`nonzero` on any subclass so cubie expands every</span>
-<span class="sd">    integer and tuple size to at least one element before host or</span>
-<span class="sd">    device memory allocation.</span>
+<span class="sd">    You can read :attr:`nonzero` on any subclass so cubie replaces</span>
+<span class="sd">    zero-sized integer or tuple fields with minimal one-element</span>
+<span class="sd">    placeholders before host or device memory allocation.</span>
 <span class="sd">    """</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">nonzero</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ArraySizingClass"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a copy with every size expanded to at least one.</span>
+<span class="w">        </span><span class="sd">"""Return a copy with zero-sized shapes replaced by ones.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        ArraySizingClass</span>
-<span class="sd">            Copy in which cubie replaces every zero integer or tuple</span>
-<span class="sd">            entry with ``1``.</span>
+<span class="sd">            Copy in which cubie raises integer sizes to at least ``1``</span>
+<span class="sd">            and replaces any tuple containing ``0`` or ``None`` with an</span>
+<span class="sd">            all-ones tuple of the same length.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
