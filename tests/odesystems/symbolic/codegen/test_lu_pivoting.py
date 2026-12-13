@@ -124,19 +124,27 @@ def _fill_count(active, entry):
     )
 
 
+def _markowitz_rank(active, entry):
+    return _markowitz_count(active, entry), entry
+
+
+def _min_fill_rank(active, entry):
+    return (
+        _fill_count(active, entry),
+        _markowitz_count(active, entry),
+        entry,
+    )
+
+
+def _natural_rank(active, entry):
+    return entry[1], entry[0]
+
+
 # Each rule ranks the best-tier candidates of one elimination step.
 RULES = [
-    (
-        markowitz_ordering,
-        lambda active, e: (_markowitz_count(active, e), e),
-    ),
-    (
-        min_fill_ordering,
-        lambda active, e: (
-            _fill_count(active, e), _markowitz_count(active, e), e
-        ),
-    ),
-    (natural_ordering, lambda active, e: (e[1], e[0])),
+    (markowitz_ordering, _markowitz_rank),
+    (min_fill_ordering, _min_fill_rank),
+    (natural_ordering, _natural_rank),
 ]
 
 

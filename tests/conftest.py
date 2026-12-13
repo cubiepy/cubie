@@ -1,7 +1,7 @@
 import hashlib
 import os
 from pathlib import Path
-from types import SimpleNamespace
+from types import FunctionType, SimpleNamespace
 
 import numpy as np
 import pytest
@@ -112,11 +112,29 @@ np.set_printoptions(linewidth=120, threshold=np.inf, precision=12)
 
 
 def _canonical_param(value):
-    """Return a stable repr for a param value, dict-order independent."""
+    """Return a repr of a param value that every process agrees on.
+
+    Parameters
+    ----------
+    value
+        A session-scoped param value.
+
+    Returns
+    -------
+    str
+        The repr, with dicts sorted by key and functions named by
+        module and qualified name.
+    """
     if isinstance(value, dict):
         return repr(
             sorted((k, _canonical_param(v)) for k, v in value.items())
         )
+    if isinstance(value, (list, tuple)):
+        return repr([_canonical_param(v) for v in value])
+    # A function's repr includes its address, which differs between
+    # xdist workers and would split one group into several.
+    if isinstance(value, FunctionType):
+        return f"{value.__module__}.{value.__qualname__}"
     return repr(value)
 
 
