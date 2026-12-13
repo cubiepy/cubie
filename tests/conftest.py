@@ -112,7 +112,7 @@ np.set_printoptions(linewidth=120, threshold=np.inf, precision=12)
 
 
 def _canonical_param(value):
-    """Return a repr of a param value that every process agrees on.
+    """Return a repr of a param value that is the same in every process.
 
     Parameters
     ----------
@@ -122,8 +122,8 @@ def _canonical_param(value):
     Returns
     -------
     str
-        The repr, with dicts sorted by key and functions named by
-        module and qualified name.
+        The repr of the value, with dict items sorted by key and each
+        function written as its module and qualified name.
     """
     if isinstance(value, dict):
         return repr(
@@ -131,8 +131,10 @@ def _canonical_param(value):
         )
     if isinstance(value, (list, tuple)):
         return repr([_canonical_param(v) for v in value])
-    # A function's repr includes its address, which differs between
-    # xdist workers and would split one group into several.
+    # Python puts a function's memory address in its repr, and each
+    # xdist worker loads the function at its own address. Name the
+    # function by module and qualified name so every worker computes
+    # the same group.
     if isinstance(value, FunctionType):
         return f"{value.__module__}.{value.__qualname__}"
     return repr(value)
