@@ -3,8 +3,8 @@
 In this module, cubie computes the host and device array shapes needed
 for single-run and batched CUDA solves. Every sizing container
 subclasses :class:`ArraySizingClass`, so you can read :attr:`nonzero`
-to expand any zero-sized dimension to one element before allocating
-memory.
+to replace zero-sized shapes with minimal one-element placeholders
+before allocating memory.
 
 Published Classes
 -----------------
@@ -54,20 +54,21 @@ class ArraySizingClass(ABC):
 
     Notes
     -----
-    You can read :attr:`nonzero` on any subclass so cubie expands every
-    integer and tuple size to at least one element before host or
-    device memory allocation.
+    You can read :attr:`nonzero` on any subclass so cubie replaces
+    zero-sized integer or tuple fields with minimal one-element
+    placeholders before host or device memory allocation.
     """
 
     @property
     def nonzero(self) -> "ArraySizingClass":
-        """Return a copy with every size expanded to at least one.
+        """Return a copy with zero-sized shapes replaced by ones.
 
         Returns
         -------
         ArraySizingClass
-            Copy in which cubie replaces every zero integer or tuple
-            entry with ``1``.
+            Copy in which cubie raises integer sizes to at least ``1``
+            and replaces any tuple containing ``0`` or ``None`` with an
+            all-ones tuple of the same length.
 
         Notes
         -----
