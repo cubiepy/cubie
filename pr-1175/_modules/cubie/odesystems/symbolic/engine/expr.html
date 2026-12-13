@@ -1933,7 +1933,7 @@
 <span class="sd">        Expression to differentiate.</span>
 <span class="sd">    var</span>
 <span class="sd">        Scalar symbol or array reference treated as the differentiation</span>
-<span class="sd">        variable; all other leaves are treated as constants.</span>
+<span class="sd">        variable. All other leaves are treated as constants.</span>
 <span class="sd">    memo</span>
 <span class="sd">        Optional memo dictionary keyed by node, used to reuse</span>
 <span class="sd">        intermediate derivatives across calls that share ``var``.</span>
@@ -1954,7 +1954,7 @@
 <span class="sd">        If a boolean expression (``Rel`` or ``BoolOp``) is reached</span>
 <span class="sd">        during differentiation, or if a known math function has no</span>
 <span class="sd">        analytic derivative rule (such as ``gamma`` or ``loggamma``).</span>
-<span class="sd">        ``Piecewise`` conditions are kept intact; only their branch</span>
+<span class="sd">        ``Piecewise`` conditions are kept intact. Only their branch</span>
 <span class="sd">        values are differentiated.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">memo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>

@@ -716,7 +716,7 @@ across calls with the same <code class="docutils literal notranslate"><span clas
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>node</strong> – Expression to differentiate.</p></li>
 <li><p><strong>var</strong> – Scalar symbol or array reference treated as the differentiation
-variable; all other leaves are treated as constants.</p></li>
+variable. All other leaves are treated as constants.</p></li>
 <li><p><strong>memo</strong> – Optional memo dictionary keyed by node, used to reuse
 intermediate derivatives across calls that share <code class="docutils literal notranslate"><span class="pre">var</span></code>.</p></li>
 <li><p><strong>derivative_names</strong> – Optional mapping from user-function name to its
@@ -735,7 +735,7 @@ from this mapping default to <code class="docutils literal notranslate"><span cl
 <dd class="field-even"><p><a class="reference internal" href="#cubie.odesystems.symbolic.engine.DifferentiationError" title="cubie.odesystems.symbolic.engine.DifferentiationError"><strong>DifferentiationError</strong></a> – If a boolean expression (<code class="docutils literal notranslate"><span class="pre">Rel</span></code> or <code class="docutils literal notranslate"><span class="pre">BoolOp</span></code>) is reached
     during differentiation, or if a known math function has no
     analytic derivative rule (such as <code class="docutils literal notranslate"><span class="pre">gamma</span></code> or <code class="docutils literal notranslate"><span class="pre">loggamma</span></code>).
-    <code class="docutils literal notranslate"><span class="pre">Piecewise</span></code> conditions are kept intact; only their branch
+    <code class="docutils literal notranslate"><span class="pre">Piecewise</span></code> conditions are kept intact. Only their branch
     values are differentiated.</p>
 </dd>
 </dl>
