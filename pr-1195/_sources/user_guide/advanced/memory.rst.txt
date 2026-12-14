@@ -2,8 +2,8 @@ GPU Memory Management
 =====================
 
 Cubie manages GPU memory (VRAM) automatically, so you rarely need to
-configure it yourself. These options help when you share a GPU with
-other work or run several solvers side by side.
+configure it yourself. You only need the options below when you share a
+GPU with other work or run several solvers side by side.
 
 Default Behaviour
 -----------------
@@ -20,8 +20,8 @@ run that solver. When you finish with a solver, call
 When you pass your own GPU arrays in a loop with ``on_device=True``, you
 can reuse the same device arrays across iterations with
 ``copy_to_device`` instead of allocating new arrays on every iteration.
-Allocating new Numba device arrays in a loop forces Numba to wait for
-all work on the GPU whenever it frees an old array.
+If you allocate new Numba device arrays in a loop, Numba waits for all
+work on the GPU whenever it frees an old array.
 
 VRAM Limits
 -----------
