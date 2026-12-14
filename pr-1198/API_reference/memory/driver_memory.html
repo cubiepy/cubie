@@ -315,21 +315,46 @@ flush deferred frees, and query stream and memory-pool state.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.memory.driver_memory.page_locked_block">
 <span class="sig-prename descclassname"><span class="pre">cubie.memory.driver_memory.</span></span><span class="sig-name descname"><span class="pre">page_locked_block</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nbytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/driver_memory.html#page_locked_block"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.driver_memory.page_locked_block" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> of page-locked host memory as a buffer.</p>
-<p>Numba frees it once the block is collected.</p>
+<dd><p>Allocate <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> of page-locked host memory as a buffer.</p>
+<p>Numba frees the allocation once the returned buffer is collected.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nbytes</strong> – Number of host bytes to allocate.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Page-locked host memory buffer.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)">object</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.memory.driver_memory.stream_ordered_buffer">
 <span class="sig-prename descclassname"><span class="pre">cubie.memory.driver_memory.</span></span><span class="sig-name descname"><span class="pre">stream_ordered_buffer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nbytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/driver_memory.html#stream_ordered_buffer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.driver_memory.stream_ordered_buffer" title="Link to this definition"></a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> of device memory ordered on <code class="docutils literal notranslate"><span class="pre">stream</span></code>.</p>
-<p>The bytes come from the device’s stream-ordered pool and are
-freed on <code class="docutils literal notranslate"><span class="pre">stream</span></code> once the array and every view of it are
-collected, so the free never waits for the device. Freed
-bytes return to the device at the stream’s next sync.</p>
+<dd><p>Allocate <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> of device memory ordered on <code class="docutils literal notranslate"><span class="pre">stream</span></code>.</p>
+<p>Draw bytes from the device’s stream-ordered pool and free them on
+<code class="docutils literal notranslate"><span class="pre">stream</span></code> once the array and every view of it are collected, so
+freeing never waits for the device. Freed bytes return to the
+device at the stream’s next synchronisation.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#MemoryError" title="(in Python v3.15)"><strong>MemoryError</strong></a> – If the pool cannot supply <code class="docutils literal notranslate"><span class="pre">nbytes</span></code>.</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nbytes</strong> – Number of device bytes to allocate.</p></li>
+<li><p><strong>stream</strong> – CUDA stream on which to order the allocation and its eventual
+free.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Flat 1-D <code class="docutils literal notranslate"><span class="pre">uint8</span></code> device buffer backed by stream-ordered
+memory.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>DeviceNDArray</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#MemoryError" title="(in Python v3.15)"><strong>MemoryError</strong></a> – If the device pool cannot supply <code class="docutils literal notranslate"><span class="pre">nbytes</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -337,26 +362,51 @@ bytes return to the device at the stream’s next sync.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.memory.driver_memory.pool_idle_bytes">
 <span class="sig-prename descclassname"><span class="pre">cubie.memory.driver_memory.</span></span><span class="sig-name descname"><span class="pre">pool_idle_bytes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/driver_memory.html#pool_idle_bytes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.driver_memory.pool_idle_bytes" title="Link to this definition"></a></dt>
-<dd><p>Return bytes the device pool holds but no array uses.</p>
+<dd><p>Return bytes reserved by the device pool that no array uses.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.memory.driver_memory.stream_idle">
 <span class="sig-prename descclassname"><span class="pre">cubie.memory.driver_memory.</span></span><span class="sig-name descname"><span class="pre">stream_idle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/driver_memory.html#stream_idle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.driver_memory.stream_idle" title="Link to this definition"></a></dt>
 <dd><p>Return whether all work queued on <code class="docutils literal notranslate"><span class="pre">stream</span></code> has finished.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>stream</strong> – CUDA stream to query.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if no work remains queued on <code class="docutils literal notranslate"><span class="pre">stream</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.memory.driver_memory.flush_deferred_frees">
 <span class="sig-prename descclassname"><span class="pre">cubie.memory.driver_memory.</span></span><span class="sig-name descname"><span class="pre">flush_deferred_frees</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/driver_memory.html#flush_deferred_frees"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.driver_memory.flush_deferred_frees" title="Link to this definition"></a></dt>
-<dd><p>Run Numba’s queued frees, waiting on the device for each free.</p>
+<dd><p>Run Numba’s queued frees.</p>
+<p>Each deferred free waits for the whole device.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.memory.driver_memory.is_pinned_array">
 <span class="sig-prename descclassname"><span class="pre">cubie.memory.driver_memory.</span></span><span class="sig-name descname"><span class="pre">is_pinned_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/driver_memory.html#is_pinned_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.driver_memory.is_pinned_array" title="Link to this definition"></a></dt>
 <dd><p>Return whether a host array is backed by page-locked memory.</p>
-<p>Asks the driver about the array’s first byte.</p>
+<p>Query the CUDA driver for the memory type of the array’s first
+byte.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>array</strong> – Host array to inspect.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if <code class="docutils literal notranslate"><span class="pre">array</span></code> is non-empty and backed by page-locked
+host memory.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>

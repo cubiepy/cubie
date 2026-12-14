@@ -303,22 +303,26 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.memory.mem_manager</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""GPU memory management utilities for coordinating CuBIE allocations.</span>
+<span></span><span class="sd">"""GPU memory management utilities for coordinating cubie allocations.</span>
 
-<span class="sd">This module provides the :class:`MemoryManager` singleton that</span>
-<span class="sd">coordinates GPU memory allocation, stream usage, and automatic</span>
-<span class="sd">chunking across registered instances.</span>
+<span class="sd">Provide :class:`MemoryManager` to coordinate GPU memory allocation,</span>
+<span class="sd">CUDA stream usage, and automatic run-axis chunking across registered</span>
+<span class="sd">instances.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`MemoryManager`</span>
-<span class="sd">    Singleton interface coordinating GPU memory allocation and stream</span>
-<span class="sd">    usage.</span>
+<span class="sd">    Process-wide manager coordinating GPU memory allocation, chunking,</span>
+<span class="sd">    and stream usage.</span>
 
 <span class="sd">    &gt;&gt;&gt; mgr = MemoryManager()</span>
 
 <span class="sd">:class:`InstanceMemorySettings`</span>
 <span class="sd">    Per-instance registry entry tracking allocations and hooks.</span>
+
+<span class="sd">:exc:`NoCudaDeviceError`</span>
+<span class="sd">    Exception raised when a sizing operation requires a CUDA device and</span>
+<span class="sd">    none responds.</span>
 
 <span class="sd">Published Constants</span>
 <span class="sd">-------------------</span>
@@ -339,18 +343,18 @@
 
 <span class="sd">Notes</span>
 <span class="sd">-----</span>
-<span class="sd">Chunking is performed along the run axis to handle batches that</span>
-<span class="sd">exceed available GPU memory. The chunking process is automatic and</span>
-<span class="sd">coordinated across all instances in a stream group.</span>
+<span class="sd">Cubie chunks batches along the run axis when a request exceeds</span>
+<span class="sd">available GPU memory, coordinating chunk sizes across all instances of</span>
+<span class="sd">an owner in the same stream group.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.memory.array_requests.ArrayRequest`</span>
-<span class="sd">    Describes a single allocation request.</span>
+<span class="sd">    Describe a single allocation request.</span>
 <span class="sd">:class:`~cubie.memory.array_requests.ArrayResponse`</span>
-<span class="sd">    Reports allocation outcomes including chunking metadata.</span>
+<span class="sd">    Report allocation outcomes including chunking metadata.</span>
 <span class="sd">:class:`~cubie.memory.stream_groups.StreamGroups`</span>
-<span class="sd">    Manages CUDA stream groups used by the memory manager.</span>
+<span class="sd">    Manage CUDA stream groups used by the memory manager.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
@@ -419,7 +423,7 @@
 <span class="sd">"""Fraction of total system RAM available to host arrays."""</span>
 
 <span class="n">HOST_OS_RESERVE_BYTES</span> <span class="o">=</span> <span class="mi">512</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">2</span>
-<span class="sd">"""Available RAM staging growth leaves to the OS; a chosen margin."""</span>
+<span class="sd">"""Available RAM headroom reserved for the OS during staging growth."""</span>
 
 <span class="n">HOST_STAGING_BYTES</span> <span class="o">=</span> <span class="mi">64</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">2</span>
 <span class="sd">"""Maximum pinned staging bytes used by one host transfer.</span>
@@ -441,7 +445,7 @@
 <div class="viewcode-block" id="NoCudaDeviceError">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.NoCudaDeviceError">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">NoCudaDeviceError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Raised by a sizing decision when no device is available."""</span></div>
+<span class="w">    </span><span class="sd">"""Exception raised when a sizing operation finds no CUDA device."""</span></div>
 
 
 
@@ -491,8 +495,10 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">available_system_ram</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return available physical RAM in bytes, including</span>
-<span class="sd">    reclaimable page cache on Linux."""</span>
+<span class="w">    </span><span class="sd">"""Return available physical RAM in bytes.</span>
+
+<span class="sd">    Include reclaimable page cache on Linux.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="s2">"win32"</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">_memory_status</span><span class="p">()</span><span class="o">.</span><span class="n">ullAvailPhys</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="s2">"linux"</span><span class="p">:</span>
@@ -511,8 +517,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_remove_spill_file</span><span class="p">(</span><span class="n">mapping</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Close and delete one spill file.</span>
 
-<span class="sd">    Runs as a garbage-collection finalizer, where raising is not</span>
-<span class="sd">    possible, so a filesystem failure is reported as a warning.</span>
+<span class="sd">    Used as a garbage-collection finalizer, so filesystem failures emit</span>
+<span class="sd">    a warning instead of raising.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">mapping</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
@@ -541,22 +547,17 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">placeholder_invalidate</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Default invalidate hook placeholder that performs no operations.</span>
-
-<span class="sd">    """</span>
+<span class="w">    </span><span class="sd">"""Do nothing as the default cache-invalidation hook."""</span>
     <span class="k">pass</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">placeholder_dataready</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">ArrayResponse</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Default placeholder data ready hook that performs no operations.</span>
+<span class="w">    </span><span class="sd">"""Do nothing as the default allocation-ready hook.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    response</span>
 <span class="sd">        Array response object (unused).</span>
-
 <span class="sd">    """</span>
     <span class="k">pass</span>
 
@@ -564,12 +565,12 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">_WeakCallable</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Callable wrapper that holds bound methods weakly.</span>
 
-<span class="sd">    Registered instances supply bound methods as registry hooks; a</span>
-<span class="sd">    strong reference to those methods would keep the instance alive</span>
-<span class="sd">    for the lifetime of the registry. Bound methods are therefore</span>
-<span class="sd">    stored through :class:`weakref.WeakMethod`, while plain functions</span>
-<span class="sd">    are stored directly. Calling a wrapper whose referent has been</span>
-<span class="sd">    garbage collected is a no-op.</span>
+<span class="sd">    Registered instances supply bound methods as registry hooks. A</span>
+<span class="sd">    strong reference to those methods would keep the instance alive for</span>
+<span class="sd">    the lifetime of the registry, so bound methods are stored through</span>
+<span class="sd">    :class:`weakref.WeakMethod` while plain functions are stored</span>
+<span class="sd">    directly. Calling a wrapper whose referent has been collected is a</span>
+<span class="sd">    no-op.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -590,7 +591,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">_strong</span> <span class="o">=</span> <span class="n">func</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">target</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the wrapped callable, or None once collected."""</span>
+<span class="w">        </span><span class="sd">"""Return the wrapped callable, or ``None`` once collected."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_weak</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_weak</span><span class="p">()</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_strong</span>
@@ -612,18 +613,16 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_cuda_context</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Ensure CUDA context is initialized before memory operations.</span>
+<span class="w">    </span><span class="sd">"""Ensure a CUDA context is initialised before memory operations.</span>
 
-<span class="sd">    This function validates that a CUDA context exists and is functional,</span>
-<span class="sd">    triggering initialization if needed. If the context cannot be created</span>
-<span class="sd">    or is in a bad state, it raises a clear exception rather than causing</span>
-<span class="sd">    a segfault.</span>
+<span class="sd">    Validate that a CUDA context exists and is functional, triggering</span>
+<span class="sd">    initialisation if needed. Raise a descriptive ``RuntimeError`` when</span>
+<span class="sd">    the context cannot be created or is unusable.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    RuntimeError</span>
-<span class="sd">        If CUDA context cannot be initialized or is not functional.</span>
+<span class="sd">        If the CUDA context cannot be initialised or is not functional.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="c1"># Attempt to access current context - triggers creation if</span>
@@ -649,8 +648,7 @@
 <span class="c1"># These will be keys to a dict, so must be hashable: eq=False</span>
 <span class="nd">@define</span><span class="p">(</span><span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">InstanceMemorySettings</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Memory registry information for a registered instance.</span>
+<span class="w">    </span><span class="sd">"""Memory registry entry for a registered instance.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -659,16 +657,27 @@
 <span class="sd">    allocations</span>
 <span class="sd">        Dictionary of current allocations keyed by label.</span>
 <span class="sd">    buffers</span>
-<span class="sd">        Device buffer behind each device allocation, keyed by label.</span>
+<span class="sd">        Flat device buffer behind each device allocation, keyed by</span>
+<span class="sd">        label.</span>
 <span class="sd">    invalidate_hook</span>
-<span class="sd">        Function to call when CUDA memory system changes occur.</span>
+<span class="sd">        Callable invoked when allocations are invalidated or evicted.</span>
 <span class="sd">    allocation_ready_hook</span>
-<span class="sd">        Function to call when allocations are ready.</span>
+<span class="sd">        Callable invoked when allocations are ready.</span>
 <span class="sd">    cap</span>
-<span class="sd">        Maximum allocatable bytes for this instance.</span>
+<span class="sd">        Maximum allocatable bytes for this instance, or ``None``.</span>
 <span class="sd">    instance_ref</span>
-<span class="sd">        Weak reference to the registered instance, used to detect</span>
-<span class="sd">        and purge entries whose instance has been collected.</span>
+<span class="sd">        Weak reference to the registered instance, used to detect and</span>
+<span class="sd">        purge entries after garbage collection.</span>
+<span class="sd">    last_stream</span>
+<span class="sd">        Most recent CUDA stream used for this instance's operations.</span>
+<span class="sd">    submitting</span>
+<span class="sd">        Whether the owner is currently submitting CUDA work.</span>
+<span class="sd">    completion_event</span>
+<span class="sd">        CUDA event recorded at the end of the owner's last submission.</span>
+<span class="sd">    owner_id</span>
+<span class="sd">        Identifier grouping registrations that are evicted together.</span>
+<span class="sd">    last_used</span>
+<span class="sd">        Logical timestamp of the owner's most recent submission.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -678,32 +687,33 @@
 <span class="sd">        Dictionary of current allocations keyed by array label.</span>
 <span class="sd">    buffers : dict</span>
 <span class="sd">        Flat device buffer each device allocation views, keyed by</span>
-<span class="sd">        label. A later request that fits reuses it.</span>
+<span class="sd">        label. A later same-stream request that fits reuses the buffer.</span>
 <span class="sd">    invalidate_hook : callable</span>
-<span class="sd">        Function to call when CUDA memory system changes.</span>
+<span class="sd">        Callable invoked when allocations are invalidated or evicted.</span>
 <span class="sd">    allocation_ready_hook : callable</span>
-<span class="sd">        Function to call when allocations are ready.</span>
+<span class="sd">        Callable invoked when allocations are ready.</span>
 <span class="sd">    cap : int or None</span>
 <span class="sd">        Maximum allocatable bytes for this instance.</span>
 <span class="sd">    instance_ref : weakref.ref or None</span>
 <span class="sd">        Weak reference to the registered instance.</span>
-
-<span class="sd">    Properties</span>
-<span class="sd">    ----------</span>
-<span class="sd">    allocated_bytes : int</span>
-<span class="sd">        Bytes held for the instance: device buffers at full size plus</span>
-<span class="sd">        other allocations.</span>
+<span class="sd">    last_stream : object or None</span>
+<span class="sd">        Most recent CUDA stream used for this instance's operations.</span>
+<span class="sd">    submitting : bool</span>
+<span class="sd">        Whether the owner is currently submitting CUDA work.</span>
+<span class="sd">    completion_event : object or None</span>
+<span class="sd">        CUDA event recorded at the end of the owner's last submission.</span>
+<span class="sd">    owner_id : int or None</span>
+<span class="sd">        Identifier grouping registrations that are evicted together.</span>
+<span class="sd">    last_used : int</span>
+<span class="sd">        Logical timestamp of the owner's most recent submission.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The allocations dictionary serves both as a "keepalive" reference and a way</span>
-<span class="sd">    to calculate total allocated memory. The invalidate_hook is called when the</span>
-<span class="sd">    allocator/memory manager changes, requiring arrays and kernels to be</span>
-<span class="sd">    re-allocated or redefined.</span>
-
-<span class="sd">    Bound-method hooks are stored weakly so the registry never keeps</span>
-<span class="sd">    a registered instance alive; once the instance is collected the</span>
-<span class="sd">    hooks become no-ops and the entry is purged by the manager.</span>
+<span class="sd">    The ``allocations`` dictionary keeps registered arrays alive and</span>
+<span class="sd">    supports total memory accounting. Bound-method hooks are stored</span>
+<span class="sd">    weakly so the registry never keeps a registered instance alive.</span>
+<span class="sd">    Once the instance is collected, its hooks become no-ops and the</span>
+<span class="sd">    manager purges the entry.</span>
 <span class="sd">    """</span>
 
     <span class="n">proportion</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
@@ -749,9 +759,10 @@
 <span class="sd">        key</span>
 <span class="sd">            Label of the allocation to free.</span>
 
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Emits a warning if the key is not found in allocations.</span>
+<span class="sd">        Warnings</span>
+<span class="sd">        --------</span>
+<span class="sd">        UserWarning</span>
+<span class="sd">            If ``key`` is not found in ``allocations``.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">buffers</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">allocations</span><span class="p">:</span>
@@ -763,9 +774,10 @@
             <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">free_all</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Release allocations, then sync their last stream.</span>
+<span class="w">        </span><span class="sd">"""Release all allocations and synchronise their last stream.</span>
 
-<span class="sd">        The sync returns freed pool memory to the device.</span>
+<span class="sd">        Synchronising the last stream returns freed pool memory to the</span>
+<span class="sd">        device.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">allocations</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">buffers</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
@@ -774,7 +786,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">allocated_bytes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Bytes held: device buffers at full size plus other arrays."""</span>
+<span class="w">        </span><span class="sd">"""Total bytes held, counting device buffers at full size."""</span>
         <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">arr</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">allocations</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">buffer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">buffers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
@@ -783,7 +795,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">work_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether the owner's submitted CUDA work is complete."""</span>
+<span class="w">        </span><span class="sd">"""Whether the owner's submitted CUDA work is complete."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">submitting</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">False</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">completion_event</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -795,43 +807,60 @@
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MemoryManager</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Singleton interface coordinating GPU memory allocation and</span>
-<span class="sd">    stream usage.</span>
+<span class="w">    </span><span class="sd">"""Coordinate GPU memory allocation, chunking, and CUDA streams.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    registry</span>
-<span class="sd">        Registry mapping instance identifiers to their memory</span>
-<span class="sd">        settings.</span>
+<span class="sd">        Registry mapping instance identifiers to their memory settings.</span>
+<span class="sd">        Reset to an empty dictionary during initialisation.</span>
 <span class="sd">    stream_groups</span>
-<span class="sd">        Manager for organising instances into stream groups.</span>
+<span class="sd">        Manager for organising instances into CUDA stream groups.</span>
+<span class="sd">    pinned_max_bytes</span>
+<span class="sd">        Cumulative ceiling for pinned host memory in bytes. When</span>
+<span class="sd">        ``None``, resolved to ``totalmem`` once a device is probed.</span>
+<span class="sd">    allocation_granule_bytes</span>
+<span class="sd">        Physical VRAM bytes withheld from chunk sizing to account for</span>
+<span class="sd">        the stream-ordered pool's reserve granule. Defaults to</span>
+<span class="sd">        ``ALLOCATION_GRANULE_BYTES``.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    totalmem</span>
-<span class="sd">        Total GPU memory in bytes as of the last</span>
-<span class="sd">        :meth:`probe_device`, or ``None`` when no device answered.</span>
+<span class="sd">        Total GPU memory in bytes as of the last :meth:`probe_device`,</span>
+<span class="sd">        or ``None`` when no device answered.</span>
+<span class="sd">    registry</span>
+<span class="sd">        Mapping from instance identifiers to</span>
+<span class="sd">        :class:`InstanceMemorySettings`.</span>
+<span class="sd">    stream_groups</span>
+<span class="sd">        :class:`~cubie.memory.stream_groups.StreamGroups` instance</span>
+<span class="sd">        managing CUDA stream assignments.</span>
+<span class="sd">    pinned_max_bytes</span>
+<span class="sd">        Cumulative ceiling for pinned host memory in bytes, or ``None``</span>
+<span class="sd">        when no device has been probed.</span>
+<span class="sd">    allocation_granule_bytes</span>
+<span class="sd">        Physical VRAM bytes withheld from chunk sizing.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The manager accepts :class:`ArrayRequest` objects and returns</span>
-<span class="sd">    :class:`ArrayResponse` instances that reference allocated arrays</span>
-<span class="sd">    and chunking information. Active mode enforces per-instance VRAM</span>
-<span class="sd">    proportions while passive mode mirrors standard allocation</span>
-<span class="sd">    behaviour using chunking only when necessary.</span>
+<span class="sd">    Accept :class:`~cubie.memory.array_requests.ArrayRequest` objects</span>
+<span class="sd">    and deliver :class:`~cubie.memory.array_requests.ArrayResponse`</span>
+<span class="sd">    instances referencing allocated arrays and chunking metadata.</span>
+<span class="sd">    Active mode enforces per-instance VRAM proportions, while passive</span>
+<span class="sd">    mode chunks only when a batch exceeds available VRAM.</span>
 
-<span class="sd">    Construction succeeds without a device: the manager stays</span>
-<span class="sd">    unsized and every decision needing a byte figure reprobes, then</span>
-<span class="sd">    raises :class:`NoCudaDeviceError` if no device answers.</span>
+<span class="sd">    Construction succeeds without a CUDA device. Sizing methods probe</span>
+<span class="sd">    again when ``totalmem`` is ``None`` and raise</span>
+<span class="sd">    :exc:`NoCudaDeviceError` if no device responds.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    :class:`~cubie.memory.array_requests.ArrayRequest`</span>
-<span class="sd">        Describes a single allocation request.</span>
+<span class="sd">        Describe a single allocation request.</span>
 <span class="sd">    :class:`~cubie.memory.array_requests.ArrayResponse`</span>
-<span class="sd">        Reports allocation outcomes.</span>
+<span class="sd">        Report allocation outcomes.</span>
 <span class="sd">    :class:`~cubie.memory.stream_groups.StreamGroups`</span>
-<span class="sd">        Manages CUDA stream groups.</span>
+<span class="sd">        Manage CUDA stream groups.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># Device-read, never caller-supplied.</span>
@@ -900,16 +929,16 @@
 <div class="viewcode-block" id="MemoryManager.probe_device">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.probe_device">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">probe_device</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Read the device's memory size.</span>
+<span class="w">        </span><span class="sd">"""Query total device memory and update size attributes.</span>
 
-<span class="sd">        An absent device stores its error and leaves the sizes</span>
-<span class="sd">        ``None``.</span>
+<span class="sd">        When no CUDA device is available, record the probe error and</span>
+<span class="sd">        leave ``totalmem`` and ``pinned_max_bytes`` as ``None``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        Exception</span>
-<span class="sd">            The probe's own error, when it does not signal an absent</span>
-<span class="sd">            device.</span>
+<span class="sd">            The underlying probe error when it does not signal an</span>
+<span class="sd">            absent CUDA device.</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">_</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_memory_info</span><span class="p">()</span>
@@ -928,7 +957,8 @@
 <div class="viewcode-block" id="MemoryManager._cap_bytes">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._cap_bytes">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_cap_bytes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">proportion</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Bytes for ``proportion`` of VRAM; ``None`` with no device."""</span>
+<span class="w">        </span><span class="sd">"""Return the byte cap for ``proportion`` of VRAM, or ``None``.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">totalmem</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">proportion</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">totalmem</span><span class="p">)</span></div>
@@ -965,34 +995,33 @@
         <span class="n">stream_group</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default"</span><span class="p">,</span>
         <span class="n">owner</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">object</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Register an instance and configure its memory allocation settings.</span>
+<span class="w">        </span><span class="sd">"""Register an instance with its memory allocation settings.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        instance</span>
 <span class="sd">            Instance to register for memory management.</span>
 <span class="sd">        proportion</span>
-<span class="sd">            Proportion of VRAM to allocate (0.0 to 1.0). When omitted, the</span>
-<span class="sd">            instance joins the automatic allocation pool.</span>
+<span class="sd">            Fraction of VRAM to reserve (``0.0`` to ``1.0``). When</span>
+<span class="sd">            omitted, the instance joins the automatic allocation pool.</span>
 <span class="sd">        invalidate_cache_hook</span>
-<span class="sd">            Function to call when CUDA memory system changes occur.</span>
+<span class="sd">            Callable invoked when allocations are invalidated or</span>
+<span class="sd">            evicted.</span>
 <span class="sd">        allocation_ready_hook</span>
-<span class="sd">            Function to call when allocations are ready.</span>
+<span class="sd">            Callable invoked when allocations are ready.</span>
 <span class="sd">        stream_group</span>
-<span class="sd">            Name of the stream group to assign the instance to.</span>
+<span class="sd">            Name of the stream group for the instance.</span>
 <span class="sd">        owner</span>
-<span class="sd">            Eviction unit for this registration. A solver kernel</span>
-<span class="sd">            passes itself when registering its input and output array</span>
-<span class="sd">            managers, so pressure evicts the whole solver or nothing.</span>
-<span class="sd">            Defaults to the instance itself.</span>
+<span class="sd">            Eviction unit for this registration. Defaults to</span>
+<span class="sd">            ``instance``. Pass a shared parent (such as a solver</span>
+<span class="sd">            kernel) when registering related array managers so eviction</span>
+<span class="sd">            frees all of them together.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If instance is already registered or proportion is not</span>
-<span class="sd">            between 0 and 1.</span>
-
+<span class="sd">            If ``instance`` is already registered or ``proportion`` is</span>
+<span class="sd">            not between ``0`` and ``1``.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_purge_dead_instances</span><span class="p">()</span>
         <span class="n">instance_id</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
@@ -1037,26 +1066,28 @@
 <span class="sd">        instance</span>
 <span class="sd">            Registered instance to update.</span>
 <span class="sd">        updates_dict</span>
-<span class="sd">            Setting names to new values: ``stream_group``,</span>
-<span class="sd">            ``mem_proportion`` (``None`` selects the automatic limit)</span>
-<span class="sd">            and ``memory_manager`` (this manager only); ``None`` for</span>
-<span class="sd">            the other two changes nothing.</span>
+<span class="sd">            Mapping of setting names to new values: ``stream_group``,</span>
+<span class="sd">            ``mem_proportion`` (``None`` selects the automatic limit),</span>
+<span class="sd">            and ``memory_manager`` (must be this manager). Passing</span>
+<span class="sd">            ``None`` for ``stream_group`` or ``memory_manager`` makes</span>
+<span class="sd">            no change.</span>
 <span class="sd">        silent</span>
-<span class="sd">            Ignore unknown names instead of raising.</span>
+<span class="sd">            When ``True``, ignore unknown setting names instead of</span>
+<span class="sd">            raising.</span>
 <span class="sd">        **kwargs</span>
-<span class="sd">            Further updates.</span>
+<span class="sd">            Additional setting updates.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Set[str]</span>
-<span class="sd">            The recognised names.</span>
+<span class="sd">        set of str</span>
+<span class="sd">            Recognised setting names.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        KeyError</span>
-<span class="sd">            Unknown names when not ``silent``.</span>
+<span class="sd">            If unknown names are given and ``silent`` is ``False``.</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            A different memory manager.</span>
+<span class="sd">            If ``memory_manager`` refers to a different manager.</span>
 <span class="sd">        """</span>
         <span class="n">updates</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="p">(</span><span class="n">updates_dict</span> <span class="ow">or</span> <span class="p">{}),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">}</span>
         <span class="n">recognised</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
@@ -1106,19 +1137,17 @@
 <div class="viewcode-block" id="MemoryManager.set_limit_mode">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.set_limit_mode">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_limit_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Set the memory allocation limiting mode.</span>
+<span class="w">        </span><span class="sd">"""Set the memory allocation limiting mode.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        mode</span>
-<span class="sd">            Either ``"passive"`` or ``"active"`` memory management mode.</span>
+<span class="sd">            Either ``"passive"`` or ``"active"``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If mode is not "passive" or "active".</span>
-
+<span class="sd">            If ``mode`` is neither ``"passive"`` nor ``"active"``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">mode</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"passive"</span><span class="p">,</span> <span class="s2">"active"</span><span class="p">]:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown mode: </span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -1128,13 +1157,12 @@
 <div class="viewcode-block" id="MemoryManager.get_stream">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.get_stream">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">object</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get the CUDA stream associated with an instance.</span>
+<span class="w">        </span><span class="sd">"""Get the CUDA stream associated with an instance.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        instance</span>
-<span class="sd">            Instance to retrieve the stream for.</span>
+<span class="sd">            Registered instance whose stream to return.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1147,8 +1175,7 @@
 <div class="viewcode-block" id="MemoryManager.get_group_stream">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.get_group_stream">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_group_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">Stream</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get the dedicated stream for a named group, creating it if needed.</span>
+<span class="w">        </span><span class="sd">"""Get the dedicated stream for a group, creating it if needed.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1157,10 +1184,10 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Stream</span>
-<span class="sd">            The group's dedicated CUDA stream. Because each process</span>
+<span class="sd">        Stream or int</span>
+<span class="sd">            Dedicated CUDA stream for the group. Because each process</span>
 <span class="sd">            owns its own manager, this stream is private to the</span>
-<span class="sd">            process; synchronizing it never orders against the</span>
+<span class="sd">            process and synchronising it never orders against the</span>
 <span class="sd">            device-wide default stream.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stream_groups</span><span class="o">.</span><span class="n">get_group_stream</span><span class="p">(</span><span class="n">group</span><span class="p">)</span></div>
@@ -1169,7 +1196,7 @@
 <div class="viewcode-block" id="MemoryManager.change_stream_group">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.change_stream_group">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">change_stream_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">new_group</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Move the owner's registrations, queued requests and partition.</span>
+<span class="w">        </span><span class="sd">"""Move the owner's registrations, requests, and partition.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1204,10 +1231,7 @@
 <div class="viewcode-block" id="MemoryManager.reinit_streams">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.reinit_streams">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reinit_streams</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Reinitialise all streams after a CUDA context reset.</span>
-
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Reinitialise all streams after a CUDA context reset."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">stream_groups</span><span class="o">.</span><span class="n">reinit_streams</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">settings</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="n">settings</span><span class="o">.</span><span class="n">completion_event</span> <span class="o">=</span> <span class="kc">None</span></div>
@@ -1216,10 +1240,7 @@
 <div class="viewcode-block" id="MemoryManager.invalidate_all">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.invalidate_all">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">invalidate_all</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Call each invalidate hook and release all allocations.</span>
-
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Release all allocations and call every invalidate hook."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">free_all</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">registered_instance</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="n">registered_instance</span><span class="o">.</span><span class="n">invalidate_hook</span><span class="p">()</span></div>
@@ -1230,24 +1251,22 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">set_manual_proportion</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">proportion</span><span class="p">:</span> <span class="nb">float</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Set manual allocation proportion for an instance.</span>
+<span class="w">        </span><span class="sd">"""Set manual allocation proportion for an instance.</span>
 
-<span class="sd">        If instance is currently in the auto-allocation pool, shift it to</span>
-<span class="sd">        manual.</span>
+<span class="sd">        Move ``instance`` from the automatic allocation pool to the</span>
+<span class="sd">        manual pool if it is currently auto-allocated.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        instance</span>
-<span class="sd">            Instance to update proportion for.</span>
+<span class="sd">            Registered instance whose proportion to update.</span>
 <span class="sd">        proportion</span>
-<span class="sd">            New proportion between 0 and 1.</span>
+<span class="sd">            New proportion between ``0.0`` and ``1.0``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If proportion is not between 0 and 1.</span>
-
+<span class="sd">            If ``proportion`` is not between ``0.0`` and ``1.0``.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_purge_dead_instances</span><span class="p">()</span>
         <span class="n">instance_id</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
@@ -1265,15 +1284,14 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">set_manual_limit_mode</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">proportion</span><span class="p">:</span> <span class="nb">float</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Convert an auto-limited instance to manual allocation mode.</span>
+<span class="w">        </span><span class="sd">"""Convert an auto-limited instance to manual allocation mode.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        instance</span>
 <span class="sd">            Instance to convert to manual mode.</span>
 <span class="sd">        proportion</span>
-<span class="sd">            Memory proportion to assign (0.0 to 1.0).</span>
+<span class="sd">            Memory proportion to assign (``0.0`` to ``1.0``).</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -1290,8 +1308,7 @@
 <div class="viewcode-block" id="MemoryManager.set_auto_limit_mode">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.set_auto_limit_mode">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_auto_limit_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Convert a manual-limited instance to auto allocation mode.</span>
+<span class="w">        </span><span class="sd">"""Convert a manual-limited instance to auto allocation mode.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1314,8 +1331,7 @@
 <div class="viewcode-block" id="MemoryManager.proportion">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.proportion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">proportion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get the maximum proportion of VRAM allocated to an instance.</span>
+<span class="w">        </span><span class="sd">"""Get the maximum proportion of VRAM allocated to an instance.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1334,7 +1350,7 @@
 <div class="viewcode-block" id="MemoryManager.manual_proportion">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.manual_proportion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">manual_proportion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return an instance's reserved proportion; ``None`` if auto.</span>
+<span class="w">        </span><span class="sd">"""Return an instance's manual proportion, or ``None`` if auto.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1355,8 +1371,7 @@
 <div class="viewcode-block" id="MemoryManager.cap">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.cap">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">cap</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get the maximum allocatable bytes for an instance.</span>
+<span class="w">        </span><span class="sd">"""Get the maximum allocatable bytes for an instance.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1366,7 +1381,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        int or None</span>
-<span class="sd">            Maximum allocatable bytes for this instance.</span>
+<span class="sd">            Maximum allocatable bytes for this instance, or ``None``</span>
+<span class="sd">            when no device has been sized.</span>
 <span class="sd">        """</span>
         <span class="n">instance_id</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
         <span class="n">settings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">instance_id</span><span class="p">)</span>
@@ -1402,34 +1418,30 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_add_manual_proportion</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">proportion</span><span class="p">:</span> <span class="nb">float</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Add an instance to the manual allocation pool with the specified</span>
-<span class="sd">        proportion.</span>
+<span class="w">        </span><span class="sd">"""Add an instance to the manual allocation pool.</span>
+
+<span class="sd">        Update the instance's proportion and cap, then rebalance the</span>
+<span class="sd">        auto pool while enforcing ``MIN_AUTOPOOL_SIZE``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        instance</span>
-<span class="sd">            Instance to add to manual allocation pool.</span>
+<span class="sd">            Instance to add to the manual allocation pool.</span>
 <span class="sd">        proportion</span>
-<span class="sd">            Memory proportion to assign (0.0 to 1.0).</span>
+<span class="sd">            Memory proportion to assign (``0.0`` to ``1.0``).</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If manual proportion would exceed total available memory or leave</span>
-<span class="sd">            insufficient memory for auto-allocated processes.</span>
+<span class="sd">            If the manual proportion would exceed total memory or leave</span>
+<span class="sd">            less than ``MIN_AUTOPOOL_SIZE`` when auto-pool instances</span>
+<span class="sd">            exist.</span>
 
 <span class="sd">        Warnings</span>
 <span class="sd">        --------</span>
 <span class="sd">        UserWarning</span>
-<span class="sd">            If manual proportion leaves less than 5% of memory for auto</span>
-<span class="sd">            allocation.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Updates the instance's proportion and cap, then rebalances the auto</span>
-<span class="sd">        pool. Enforces minimum auto pool size constraints.</span>
-
+<span class="sd">            If the manual proportion leaves less than</span>
+<span class="sd">            ``MIN_AUTOPOOL_SIZE`` for automatic allocation.</span>
 <span class="sd">        """</span>
         <span class="n">instance_id</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
         <span class="n">new_manual_pool_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">manual_pool_proportion</span> <span class="o">+</span> <span class="n">proportion</span>
@@ -1460,13 +1472,15 @@
 <div class="viewcode-block" id="MemoryManager._add_auto_proportion">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._add_auto_proportion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_add_auto_proportion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Add an instance to the auto allocation pool with equal share.</span>
+<span class="w">        </span><span class="sd">"""Add an instance to the auto pool with an equal VRAM share.</span>
+
+<span class="sd">        Split the remaining VRAM equally among all auto-allocated</span>
+<span class="sd">        instances and rebalance their caps.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        instance</span>
-<span class="sd">            Instance to add to auto allocation pool.</span>
+<span class="sd">            Instance to add to the auto allocation pool.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1476,13 +1490,8 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If available auto-allocation pool is less than minimum required</span>
-<span class="sd">            size.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Splits the non-manually-allocated portion of VRAM equally among all</span>
-<span class="sd">        auto-allocated instances. Triggers rebalancing of the auto pool.</span>
+<span class="sd">            If the remaining auto-allocation pool does not exceed</span>
+<span class="sd">            ``MIN_AUTOPOOL_SIZE``.</span>
 <span class="sd">        """</span>
         <span class="n">instance_id</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
         <span class="n">autopool_available</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">manual_pool_proportion</span>
@@ -1516,16 +1525,13 @@
 <div class="viewcode-block" id="MemoryManager._purge_dead_instances">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._purge_dead_instances">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_purge_dead_instances</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Drop registry entries whose instance has been collected.</span>
+<span class="w">        </span><span class="sd">"""Drop registry entries whose instance has been collected.</span>
 
 <span class="sd">        Registered instances are held weakly. Once an instance is</span>
-<span class="sd">        garbage collected, its manual or auto reservation is</span>
-<span class="sd">        released, its stream-group membership is removed, and any</span>
-<span class="sd">        allocations it still had queued are discarded. Teardowns</span>
-<span class="sd">        recorded by GC finalizers run first, here, in normal call</span>
-<span class="sd">        context.</span>
-
+<span class="sd">        garbage collected, release its manual or auto reservation,</span>
+<span class="sd">        remove its stream-group membership, and discard any queued</span>
+<span class="sd">        allocations. Run teardowns recorded by GC finalizers first in</span>
+<span class="sd">        normal call context.</span>
 <span class="sd">        """</span>
         <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pending_teardowns</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_pending_teardowns</span><span class="o">.</span><span class="n">pop</span><span class="p">()()</span>
@@ -1634,8 +1640,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Free the least-recently-used idle owners.</span>
 
-<span class="sd">        Whole owners are evicted, oldest first, until ``required_bytes``</span>
-<span class="sd">        are released. Returns the number of bytes actually released.</span>
+<span class="sd">        Evict whole owners, oldest first, until ``required_bytes`` are</span>
+<span class="sd">        released, and return the number of bytes released.</span>
 <span class="sd">        """</span>
         <span class="n">excluded_owners</span> <span class="o">=</span> <span class="p">{</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="p">[</span><span class="n">instance_id</span><span class="p">]</span><span class="o">.</span><span class="n">owner_id</span>
@@ -1675,15 +1681,11 @@
 <div class="viewcode-block" id="MemoryManager._rebalance_auto_pool">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._rebalance_auto_pool">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_rebalance_auto_pool</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Redistribute available memory equally among auto-allocated instances.</span>
+<span class="w">        </span><span class="sd">"""Redistribute VRAM equally among auto-pool instances.</span>
 
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Calculates the available proportion after manual allocations and</span>
-<span class="sd">        divides it equally among all instances in the auto pool. Updates</span>
-<span class="sd">        both proportion and cap for each auto-allocated instance.</span>
-
+<span class="sd">        Divide the proportion remaining after manual allocations</span>
+<span class="sd">        equally among all auto-pool instances and update both</span>
+<span class="sd">        ``proportion`` and ``cap`` for each.</span>
 <span class="sd">        """</span>
         <span class="n">available_proportion</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">manual_pool_proportion</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_auto_pool</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -1698,14 +1700,12 @@
 <div class="viewcode-block" id="MemoryManager.free">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.free">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">free</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">array_label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Free an allocation by label across all instances.</span>
+<span class="w">        </span><span class="sd">"""Free an allocation by label across all instances.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        array_label</span>
 <span class="sd">            Label of the allocation to free.</span>
-
 <span class="sd">        """</span>
         <span class="k">for</span> <span class="n">settings</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="k">if</span> <span class="n">array_label</span> <span class="ow">in</span> <span class="n">settings</span><span class="o">.</span><span class="n">allocations</span><span class="p">:</span>
@@ -1715,10 +1715,7 @@
 <div class="viewcode-block" id="MemoryManager.free_all">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.free_all">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">free_all</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Free all allocations across all registered instances.</span>
-
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Free all allocations across all registered instances."""</span>
         <span class="k">for</span> <span class="n">settings</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="n">settings</span><span class="o">.</span><span class="n">free_all</span><span class="p">()</span></div>
 
@@ -1726,8 +1723,7 @@
 <div class="viewcode-block" id="MemoryManager._check_requests">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager._check_requests">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_requests</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">requests</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ArrayRequest</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Validate that all requests are properly formatted.</span>
+<span class="w">        </span><span class="sd">"""Validate that all requests are properly formatted.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1737,8 +1733,8 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        TypeError</span>
-<span class="sd">            If requests is not a dict or contains invalid ArrayRequest objects.</span>
-
+<span class="sd">            If ``requests`` is not a dictionary or contains an entry</span>
+<span class="sd">            that is not an :class:`ArrayRequest`.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">requests</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
@@ -1773,7 +1769,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">pinned_idle_bytes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Pinned bytes held for reuse by no reachable array."""</span>
+<span class="w">        </span><span class="sd">"""Pinned host bytes held in the idle pool for reuse."""</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pinned_lock</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_apply_pinned_releases</span><span class="p">()</span>
             <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_idle_pinned</span><span class="p">)</span>
@@ -1844,7 +1840,14 @@
 <div class="viewcode-block" id="MemoryManager.release_idle_memory">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.release_idle_memory">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">release_idle_memory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">keep_recent</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Free stale idle blocks; ``keep_recent=False`` frees all."""</span>
+<span class="w">        </span><span class="sd">"""Free stale idle pinned blocks and flush deferred frees.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        keep_recent</span>
+<span class="sd">            When ``True``, keep blocks that became idle since the</span>
+<span class="sd">            previous call. When ``False``, free all idle blocks.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="n">keep_recent</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_idle_pinned</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pinned_releases</span><span class="p">):</span>
             <span class="k">return</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_group_streams_idle</span><span class="p">():</span>
@@ -1880,9 +1883,9 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Allocate one budget-accounted pinned host array.</span>
 
-<span class="sd">        Reuses the smallest reusable idle block that fits, else</span>
-<span class="sd">        reserves bytes and allocates a block. The block goes idle once</span>
-<span class="sd">        the array and every view of it are collected.</span>
+<span class="sd">        Reuse the smallest reusable idle block that fits, or reserve</span>
+<span class="sd">        bytes and allocate a new block. The block moves to the idle</span>
+<span class="sd">        pool once the array and every view of it are collected.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1891,14 +1894,14 @@
 <span class="sd">        dtype</span>
 <span class="sd">            Data type for the array elements.</span>
 <span class="sd">        force</span>
-<span class="sd">            Reserve even past the budget. A driver failure then</span>
-<span class="sd">            propagates instead of returning ``None``.</span>
+<span class="sd">            When ``True``, reserve even past the budget and propagate</span>
+<span class="sd">            any driver failure instead of returning ``None``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        numpy.ndarray or None</span>
-<span class="sd">            The pinned array, or ``None`` when the budget or the</span>
-<span class="sd">            driver refuses.</span>
+<span class="sd">            Pinned array, or ``None`` when the budget or the driver</span>
+<span class="sd">            refuses the allocation.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1939,8 +1942,7 @@
         <span class="n">memory_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pinned"</span><span class="p">,</span>
         <span class="n">like</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Create a C-contiguous host array.</span>
+<span class="w">        </span><span class="sd">"""Create a C-contiguous host array.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1949,16 +1951,17 @@
 <span class="sd">        dtype</span>
 <span class="sd">            Data type for the array elements.</span>
 <span class="sd">        memory_type</span>
-<span class="sd">            ``"pinned"``, ``"host"``, or ``"memmap"``.</span>
+<span class="sd">            Backing type: ``"pinned"``, ``"host"``, or ``"memmap"``.</span>
 <span class="sd">        like</span>
-<span class="sd">            Optional source data.</span>
+<span class="sd">            Optional source data to copy into the new array.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        numpy.ndarray</span>
-<span class="sd">            C-contiguous host array; a :class:`numpy.memmap` in the</span>
-<span class="sd">            cache root when spilled. A ``"pinned"`` request whose</span>
-<span class="sd">            reservation or driver allocation fails lands pageable.</span>
+<span class="sd">            C-contiguous host array, or a :class:`numpy.memmap` in the</span>
+<span class="sd">            cache root when ``memory_type`` is ``"memmap"``. A</span>
+<span class="sd">            ``"pinned"`` request whose reservation or driver allocation</span>
+<span class="sd">            fails falls back to a pageable host array.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1996,16 +1999,17 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Pick the backing for a host array of ``nbytes`` bytes.</span>
 
-<span class="sd">        Memmap above ``HOST_SPILL_FRACTION`` of RAM, pinned within</span>
-<span class="sd">        ``pinned_max_bytes``, else pageable.</span>
+<span class="sd">        Select ``"memmap"`` above ``HOST_SPILL_FRACTION`` of RAM,</span>
+<span class="sd">        ``"pinned"`` up to ``pinned_max_bytes``, and ``"host"``</span>
+<span class="sd">        (pageable) otherwise.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        nbytes</span>
 <span class="sd">            Size of the array in bytes.</span>
 <span class="sd">        allow_pinned</span>
-<span class="sd">            Permit the ``"pinned"`` choice; chunked staging passes</span>
-<span class="sd">            ``False``.</span>
+<span class="sd">            When ``True``, permit the ``"pinned"`` choice. Chunked</span>
+<span class="sd">            staging passes ``False``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -2015,8 +2019,8 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        NoCudaDeviceError</span>
-<span class="sd">            If a pinned choice is reachable but no device answers</span>
-<span class="sd">            the probe.</span>
+<span class="sd">            If a pinned choice is reachable and no device answers the</span>
+<span class="sd">            probe.</span>
 <span class="sd">        """</span>
         <span class="n">threshold</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">total_system_ram</span><span class="p">()</span> <span class="o">*</span> <span class="n">HOST_SPILL_FRACTION</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">nbytes</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
@@ -2075,8 +2079,7 @@
 <div class="viewcode-block" id="MemoryManager.get_available_memory">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.get_available_memory">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_available_memory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get available memory for an entire stream group.</span>
+<span class="w">        </span><span class="sd">"""Get available memory for an entire stream group.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -2091,7 +2094,8 @@
 <span class="sd">        Warnings</span>
 <span class="sd">        --------</span>
 <span class="sd">        UserWarning</span>
-<span class="sd">            If group has used more than 95% of allocated memory.</span>
+<span class="sd">            If the group has used more than 95% of its allotted memory</span>
+<span class="sd">            in active mode.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -2122,14 +2126,13 @@
 <div class="viewcode-block" id="MemoryManager.get_memory_info">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.get_memory_info">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_memory_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get free and total GPU memory information.</span>
+<span class="w">        </span><span class="sd">"""Get free and total GPU memory information.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        tuple of int</span>
-<span class="sd">            (free_memory, total_memory) in bytes. Free memory includes</span>
-<span class="sd">            bytes the device pool holds but no array uses.</span>
+<span class="sd">            ``(free_memory, total_memory)`` in bytes. Free memory</span>
+<span class="sd">            includes idle bytes reserved in the device pool.</span>
 <span class="sd">        """</span>
         <span class="n">free</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">current_context</span><span class="p">()</span><span class="o">.</span><span class="n">get_memory_info</span><span class="p">()</span>
         <span class="k">return</span> <span class="n">free</span> <span class="o">+</span> <span class="n">pool_idle_bytes</span><span class="p">(),</span> <span class="n">total</span></div>
@@ -2138,8 +2141,7 @@
 <div class="viewcode-block" id="MemoryManager.get_stream_group">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.get_stream_group">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_stream_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get the name of the stream group for an instance.</span>
+<span class="w">        </span><span class="sd">"""Get the name of the stream group for an instance.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -2157,8 +2159,7 @@
 <div class="viewcode-block" id="MemoryManager.is_grouped">
 <a class="viewcode-back" href="../../../API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.is_grouped">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_grouped</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Check if instance is grouped with others in a named stream.</span>
+<span class="w">        </span><span class="sd">"""Check whether an instance shares a named stream group.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -2168,7 +2169,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        bool</span>
-<span class="sd">            True if instance shares a stream group with other instances.</span>
+<span class="sd">            ``True`` if ``instance`` belongs to a non-default stream</span>
+<span class="sd">            group with at least one other instance.</span>
 <span class="sd">        """</span>
         <span class="n">group</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_stream_group</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">group</span> <span class="o">==</span> <span class="s2">"default"</span><span class="p">:</span>
@@ -2188,21 +2190,20 @@
         <span class="n">stream</span><span class="p">:</span> <span class="s2">"cuda.cudadrv.driver.Stream"</span><span class="p">,</span>
         <span class="n">settings</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">InstanceMemorySettings</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Allocate multiple arrays based on a dictionary of requests.</span>
+<span class="w">        </span><span class="sd">"""Allocate multiple arrays based on a dictionary of requests.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        requests</span>
 <span class="sd">            Dictionary mapping labels to array requests.</span>
 <span class="sd">        instance_id</span>
-<span class="sd">            ID of the requesting instance.</span>
+<span class="sd">            Identifier of the requesting instance.</span>
 <span class="sd">        stream</span>
 <span class="sd">            CUDA stream for the allocations.</span>
 <span class="sd">        settings</span>
-<span class="sd">            Registration to record the allocations in. Passing it</span>
-<span class="sd">            avoids a registry lookup that can fail when the client is</span>
-<span class="sd">            garbage collected between queueing and allocation.</span>
+<span class="sd">            Registration entry in which to record the allocations.</span>
+<span class="sd">            Passing it avoids a registry lookup that can fail if the</span>
+<span class="sd">            client is collected between queueing and allocation.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -2270,30 +2271,29 @@
         <span class="n">memory_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">stream</span><span class="p">:</span> <span class="s2">"cuda.cudadrv.driver.Stream"</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">object</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Allocate a single C-contiguous array with specified parameters.</span>
+<span class="w">        </span><span class="sd">"""Allocate a single C-contiguous device or pinned array.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        shape</span>
 <span class="sd">            Shape of the array to allocate.</span>
 <span class="sd">        dtype</span>
-<span class="sd">            Constructor returning the precision object for the array elements.</span>
+<span class="sd">            NumPy scalar constructor or dtype for the array elements.</span>
 <span class="sd">        memory_type</span>
-<span class="sd">            Type of memory: "device" or "pinned".</span>
+<span class="sd">            Memory placement: ``"device"`` or ``"pinned"``.</span>
 <span class="sd">        stream</span>
-<span class="sd">            Stream device memory is ordered on; ``0`` uses the</span>
-<span class="sd">            default group stream.</span>
+<span class="sd">            CUDA stream on which to order device memory allocations.</span>
+<span class="sd">            Pass ``0`` to use the default group stream.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        object</span>
-<span class="sd">            Allocated GPU array.</span>
+<span class="sd">            Allocated device or pinned host array.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If memory_type is not "device" or "pinned".</span>
+<span class="sd">            If ``memory_type`` is neither ``"device"`` nor ``"pinned"``.</span>
 <span class="sd">        """</span>
         <span class="n">_ensure_cuda_context</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">memory_type</span> <span class="o">==</span> <span class="s2">"device"</span><span class="p">:</span>
@@ -2314,13 +2314,12 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">queue_request</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">requests</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ArrayRequest</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Queue allocation requests for batched stream group processing.</span>
+<span class="w">        </span><span class="sd">"""Queue allocation requests for stream group processing.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        instance</span>
-<span class="sd">            The instance making the request.</span>
+<span class="sd">            Registered instance making the request.</span>
 <span class="sd">        requests</span>
 <span class="sd">            Dictionary mapping labels to array requests.</span>
 
@@ -2328,14 +2327,14 @@
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
 <span class="sd">            If the instance registered without a live invalidate hook.</span>
-<span class="sd">            Allocation holders are eviction candidates, so they must</span>
-<span class="sd">            be able to drop handles when their buffers are freed.</span>
+<span class="sd">            Allocation holders are eviction candidates and must be able</span>
+<span class="sd">            to drop handles when their buffers are freed.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Requests are queued per stream group, allowing multiple components</span>
-<span class="sd">        to contribute to a single coordinated allocation that can be</span>
-<span class="sd">        optimally chunked together.</span>
+<span class="sd">        Requests are queued per stream group so multiple components of</span>
+<span class="sd">        one owner can contribute to a single coordinated, chunked</span>
+<span class="sd">        allocation.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_requests</span><span class="p">(</span><span class="n">requests</span><span class="p">)</span>
         <span class="n">instance_id</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
@@ -2365,18 +2364,20 @@
         <span class="n">to_arrays</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span>
         <span class="n">stream</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Stream</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Copy data to device arrays using the instance's stream.</span>
+<span class="w">        </span><span class="sd">"""Copy pinned host arrays to device arrays on a CUDA stream.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        instance</span>
-<span class="sd">            Instance whose stream to use for copying.</span>
+<span class="sd">            Registered instance whose stream to use when ``stream`` is</span>
+<span class="sd">            ``None``.</span>
 <span class="sd">        from_arrays</span>
-<span class="sd">            Source arrays to copy from.</span>
+<span class="sd">            Source pinned host arrays.</span>
 <span class="sd">        to_arrays</span>
-<span class="sd">            Destination device arrays to copy to.</span>
-
+<span class="sd">            Destination device arrays.</span>
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream for the transfers. Defaults to the stream</span>
+<span class="sd">            assigned to ``instance``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">stream</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">stream</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_stream</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
@@ -2405,18 +2406,20 @@
         <span class="n">to_arrays</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span>
         <span class="n">stream</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Stream</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Copy data from device arrays using the instance's stream.</span>
+<span class="w">        </span><span class="sd">"""Copy device arrays to pinned host arrays on a CUDA stream.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        instance</span>
-<span class="sd">            Instance whose stream to use for copying.</span>
+<span class="sd">            Registered instance whose stream to use when ``stream`` is</span>
+<span class="sd">            ``None``.</span>
 <span class="sd">        from_arrays</span>
-<span class="sd">            Source device arrays to copy from.</span>
+<span class="sd">            Source device arrays.</span>
 <span class="sd">        to_arrays</span>
-<span class="sd">            Destination arrays to copy to.</span>
-
+<span class="sd">            Destination pinned host arrays.</span>
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream for the transfers. Defaults to the stream</span>
+<span class="sd">            assigned to ``instance``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">stream</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">stream</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_stream</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
@@ -2439,14 +2442,16 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">sync_stream</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">stream</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Stream</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Synchronize the CUDA stream for an instance.</span>
+<span class="w">        </span><span class="sd">"""Synchronise the CUDA stream for an instance.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        instance</span>
-<span class="sd">            Instance whose stream to synchronize.</span>
-
+<span class="sd">            Registered instance whose stream to synchronise when</span>
+<span class="sd">            ``stream`` is ``None``.</span>
+<span class="sd">        stream</span>
+<span class="sd">            Explicit CUDA stream to synchronise. Defaults to the</span>
+<span class="sd">            instance's last used stream, or its group stream.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">stream</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">settings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">instance</span><span class="p">))</span>
@@ -2465,30 +2470,29 @@
         <span class="n">triggering_instance</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span>
         <span class="n">stream</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Stream</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Process all queued requests for a stream group with coordinated</span>
-<span class="sd">        chunking.</span>
+<span class="w">        </span><span class="sd">"""Process queued requests for a stream group with chunking.</span>
 
-<span class="sd">        Chunking is always performed along the run axis when memory</span>
-<span class="sd">        constraints require splitting the batch.</span>
+<span class="sd">        Chunk along the run axis when available memory requires</span>
+<span class="sd">        splitting the batch.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        triggering_instance</span>
-<span class="sd">            The instance that triggered queue processing.</span>
+<span class="sd">            Registered instance triggering queue processing.</span>
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream for the allocations. Defaults to the stream</span>
+<span class="sd">            assigned to ``triggering_instance``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Processes the pending requests of the triggering instance's</span>
-<span class="sd">        owner within its stream group, applying coordinated chunking</span>
-<span class="sd">        based on available memory, and calls allocation_ready_hook for</span>
-<span class="sd">        each of those instances with their results. Requests queued by</span>
-<span class="sd">        other owners in the group stay queued until their own owner</span>
-<span class="sd">        triggers. The owner's instances with no queued requests</span>
-<span class="sd">        receive an empty response carrying the owner's chunk</span>
-<span class="sd">        parameters. When nothing of the owner's is queued the call</span>
-<span class="sd">        returns at once.</span>
-
+<span class="sd">        Process the pending requests of the triggering instance's owner</span>
+<span class="sd">        within its stream group, apply coordinated chunking based on</span>
+<span class="sd">        available memory, and call ``allocation_ready_hook`` for each</span>
+<span class="sd">        of those instances. Requests queued by other owners in the</span>
+<span class="sd">        group remain queued until their own owner triggers. Instances</span>
+<span class="sd">        of the same owner with no queued requests receive an empty</span>
+<span class="sd">        response with the owner's chunk parameters. Return immediately</span>
+<span class="sd">        when the owner has no queued requests.</span>
 <span class="sd">        """</span>
         <span class="n">stream_group</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_stream_group</span><span class="p">(</span><span class="n">triggering_instance</span><span class="p">)</span>
 
@@ -2616,40 +2620,43 @@
         <span class="n">axis_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
         <span class="n">stream_group</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculate number of chunks and chunk size for a dict of array requests.</span>
+<span class="w">        </span><span class="sd">"""Calculate chunk length and chunk count for queued requests.</span>
 
-<span class="sd">        Chunking is performed along the run axis only.</span>
+<span class="sd">        Chunk along the run axis only.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        requests</span>
-<span class="sd">            Dictionary mapping instance IDs to their array requests.</span>
+<span class="sd">            Dictionary mapping instance identifiers to their array</span>
+<span class="sd">            request dictionaries.</span>
 <span class="sd">        axis_length</span>
-<span class="sd">            Unchunked length of the chunking axis.</span>
+<span class="sd">            Unchunked length of the run axis.</span>
 <span class="sd">        stream_group</span>
 <span class="sd">            Name of the stream group making the request.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        int, int</span>
-<span class="sd">            Length of chunked axis (``ceil(axis_length / num_chunks)``)</span>
-<span class="sd">            and number of chunks needed to fit the request.</span>
+<span class="sd">        tuple of int</span>
+<span class="sd">            ``(chunk_length, num_chunks)`` where ``chunk_length`` is</span>
+<span class="sd">            ``ceil(axis_length / num_chunks)``.</span>
 
 <span class="sd">        Warnings</span>
 <span class="sd">        --------</span>
 <span class="sd">        UserWarning</span>
-<span class="sd">            If request exceeds available VRAM by more than 20x.</span>
+<span class="sd">            If the request exceeds free VRAM by more than 20x.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        NoCudaDeviceError</span>
 <span class="sd">            If no device answers the probe.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If all requested arrays are unchunkable and exceed</span>
+<span class="sd">            available memory, or if a single run cannot fit in VRAM.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        The request is offered ``min((1 - CHUNK_HEADROOM_FRACTION) ×</span>
-<span class="sd">        available, free - allocation_granule_bytes)`` bytes.</span>
+<span class="sd">        Offer ``min((1 - CHUNK_HEADROOM_FRACTION) * available,</span>
+<span class="sd">        free_effective - allocation_granule_bytes)`` bytes for sizing.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_require_device</span><span class="p">()</span>
         <span class="n">free</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_memory_info</span><span class="p">()</span>
@@ -2760,24 +2767,23 @@
         <span class="n">requests</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ArrayRequest</span><span class="p">],</span>
         <span class="n">chunk_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Compute per-array chunked shapes based on available memory.</span>
+<span class="w">        </span><span class="sd">"""Compute per-array chunked shapes for a chunk length.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        requests</span>
 <span class="sd">            Dictionary mapping labels to array requests.</span>
 <span class="sd">        chunk_size</span>
-<span class="sd">            Length of chunked arrays along run axis</span>
+<span class="sd">            Length of chunked arrays along the run axis.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        dict[str, tuple[int, ...]]</span>
+<span class="sd">        dict of str to tuple of int</span>
 <span class="sd">            Mapping from array labels to their per-chunk shapes.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Unchunkable arrays retain their original shape.</span>
+<span class="sd">        Unchunkable arrays keep their original shape.</span>
 <span class="sd">        """</span>
         <span class="n">chunked_shapes</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">request</span> <span class="ow">in</span> <span class="n">requests</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -2813,10 +2819,10 @@
     <span class="n">settings</span><span class="p">:</span> <span class="n">InstanceMemorySettings</span><span class="p">,</span>
     <span class="n">cleanups</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[],</span> <span class="kc">None</span><span class="p">],</span> <span class="o">...</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Record a collected client's teardown; the GC finalizer target.</span>
+<span class="w">    </span><span class="sd">"""Record a collected client's teardown as a GC finalizer target.</span>
 
-<span class="sd">    See :meth:`MemoryManager.defer_teardown` for why the callback</span>
-<span class="sd">    must not run the teardown itself.</span>
+<span class="sd">    See :meth:`MemoryManager.defer_teardown` for why the callback must</span>
+<span class="sd">    not run the teardown directly.</span>
 <span class="sd">    """</span>
     <span class="n">memory_manager</span><span class="o">.</span><span class="n">defer_teardown</span><span class="p">(</span>
         <span class="n">partial</span><span class="p">(</span>
@@ -2835,7 +2841,7 @@
     <span class="n">settings</span><span class="p">:</span> <span class="n">InstanceMemorySettings</span><span class="p">,</span>
     <span class="n">cleanups</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[],</span> <span class="kc">None</span><span class="p">],</span> <span class="o">...</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Best-effort cleanup for a collected client."""</span>
+<span class="w">    </span><span class="sd">"""Perform best-effort cleanup for a collected client."""</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">cleanup</span> <span class="ow">in</span> <span class="n">cleanups</span><span class="p">:</span>
             <span class="n">cleanup</span><span class="p">()</span>
@@ -2848,28 +2854,26 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">get_portioned_request_size</span><span class="p">(</span>
     <span class="n">requests</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ArrayRequest</span><span class="p">]],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Calculate total memory requested for the chunkable and unchunkable</span>
-<span class="sd">    portions of the request.</span>
+<span class="w">    </span><span class="sd">"""Calculate chunkable and unchunkable byte totals for requests.</span>
 
-<span class="sd">    Chunking is performed along the run axis only.</span>
+<span class="sd">    Chunking applies along the run axis only.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    requests</span>
-<span class="sd">        Dictionary of array requests to analyze.</span>
+<span class="sd">        Nested dictionary mapping instance identifiers to label-keyed</span>
+<span class="sd">        :class:`ArrayRequest` mappings.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    int, int</span>
-<span class="sd">        chunkable, unchunkable - Total bytes for arrays that can be chunked</span>
-<span class="sd">        or not, respectively, along the "run" axis.</span>
+<span class="sd">    tuple of int</span>
+<span class="sd">        ``(chunkable, unchunkable)`` byte totals for arrays that can or</span>
+<span class="sd">        cannot be chunked along the run axis.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Arrays are chunkable if:</span>
-<span class="sd">    - request.unchunkable is False</span>
-<span class="sd">    - The array has a "run" axis</span>
+<span class="sd">    An array is counted as chunkable when</span>
+<span class="sd">    :func:`is_request_chunkable` returns ``True``.</span>
 <span class="sd">    """</span>
     <span class="n">chunkable</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">unchunkable</span> <span class="o">=</span> <span class="mi">0</span>
@@ -2888,27 +2892,24 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">is_request_chunkable</span><span class="p">(</span><span class="n">request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Determine if a single ArrayRequest is chunkable.</span>
-
-<span class="sd">    Chunking is always performed along the run axis.</span>
+<span class="w">    </span><span class="sd">"""Determine whether a single :class:`ArrayRequest` is chunkable.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    request</span>
-<span class="sd">        The ArrayRequest to evaluate.</span>
+<span class="sd">        Array request to evaluate.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    bool</span>
-<span class="sd">        True if the request is chunkable, False otherwise.</span>
+<span class="sd">        ``True`` if the request can be chunked along its run axis,</span>
+<span class="sd">        ``False`` otherwise.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    A request is considered chunkable if:</span>
-<span class="sd">    - request.unchunkable is False</span>
-<span class="sd">    - chunk_axis_index is not None and within bounds</span>
-<span class="sd">    - run axis has length &gt; 1 (not a degenerate run axis)</span>
+<span class="sd">    A request is chunkable when ``request.unchunkable`` is ``False``,</span>
+<span class="sd">    ``chunk_axis_index`` is not ``None`` and within ``request.shape``,</span>
+<span class="sd">    and the run axis has length greater than 1.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">unchunkable</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
@@ -2928,22 +2929,21 @@
     <span class="n">axis_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="n">chunked_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Replace the "run" axis in shape with chunked size.</span>
+<span class="w">    </span><span class="sd">"""Replace the run axis in ``shape`` with ``chunked_size``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    shape</span>
 <span class="sd">        Original shape of the array.</span>
 <span class="sd">    axis_index</span>
-<span class="sd">        integer index of the run axis in shape</span>
+<span class="sd">        Integer index of the run axis in ``shape``.</span>
 <span class="sd">    chunked_size</span>
-<span class="sd">        Length of array after chunking along run axis</span>
+<span class="sd">        Length of the array after chunking along the run axis.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    tuple[int, ...]</span>
-<span class="sd">        New shape with chunked size along the "run" axis.</span>
+<span class="sd">    tuple of int</span>
+<span class="sd">        New shape with ``chunked_size`` at ``axis_index``.</span>
 <span class="sd">    """</span>
     <span class="n">newshape</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
         <span class="n">dim</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">axis_index</span> <span class="k">else</span> <span class="n">chunked_size</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">dim</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>

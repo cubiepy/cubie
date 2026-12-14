@@ -312,41 +312,7 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.memory.default_memmgr">
 <span class="sig-prename descclassname"><span class="pre">cubie.memory.</span></span><span class="sig-name descname"><span class="pre">default_memmgr</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">MemoryManager(totalmem=8589934592,</span> <span class="pre">registry={},</span> <span class="pre">stream_groups=StreamGroups(groups={},</span> <span class="pre">streams={}),</span> <span class="pre">_mode='passive',</span> <span class="pre">_auto_pool=[],</span> <span class="pre">_manual_pool=[],</span> <span class="pre">_queued_allocations={},</span> <span class="pre">_group_chunk_parameters={},</span> <span class="pre">_usage_clock=0,</span> <span class="pre">_pending_teardowns=[],</span> <span class="pre">pinned_max_bytes=8589934592,</span> <span class="pre">allocation_granule_bytes=33554432,</span> <span class="pre">_pinned_lock=&lt;unlocked</span> <span class="pre">_thread.lock</span> <span class="pre">object&gt;,</span> <span class="pre">_pinned_live_bytes=0,</span> <span class="pre">_pinned_releases=deque([]),</span> <span class="pre">_idle_pinned=[],</span> <span class="pre">_pinned_generation=0,</span> <span class="pre">_device_probe_error=None)</span></span><a class="headerlink" href="#cubie.memory.default_memmgr" title="Link to this definition"></a></dt>
-<dd><p>Singleton interface coordinating GPU memory allocation and
-stream usage.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>registry</strong> – Registry mapping instance identifiers to their memory
-settings.</p></li>
-<li><p><strong>stream_groups</strong> – Manager for organising instances into stream groups.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Variables<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>totalmem</strong> – Total GPU memory in bytes as of the last
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">probe_device()</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no device answered.</p>
-</dd>
-</dl>
-<p class="rubric">Notes</p>
-<p>The manager accepts <code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code> objects and returns
-<code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayResponse</span></code> instances that reference allocated arrays
-and chunking information. Active mode enforces per-instance VRAM
-proportions while passive mode mirrors standard allocation
-behaviour using chunking only when necessary.</p>
-<p>Construction succeeds without a device: the manager stays
-unsized and every decision needing a byte figure reprobes, then
-raises <code class="xref py py-class docutils literal notranslate"><span class="pre">NoCudaDeviceError</span></code> if no device answers.</p>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<dl class="simple">
-<dt><a class="reference internal" href="array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a></dt><dd><p>Describes a single allocation request.</p>
-</dd>
-<dt><a class="reference internal" href="array_response.html#cubie.memory.array_requests.ArrayResponse" title="cubie.memory.array_requests.ArrayResponse"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayResponse</span></code></a></dt><dd><p>Reports allocation outcomes.</p>
-</dd>
-<dt><a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamGroups</span></code></a></dt><dd><p>Manages CUDA stream groups.</p>
-</dd>
-</dl>
-</div>
+<dd><p>Default <code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code> instance shared across cubie.</p>
 </dd></dl>
 
 </section>

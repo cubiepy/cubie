@@ -502,7 +502,7 @@ See :doc:`/user_guide/advanced/memory` and
 
     - Default: ``"solver"``
 
-**memory_manager** — the :class:`~cubie.memory.mem_manager.MemoryManager` cubie allocates the solver's memory with.
+**memory_manager** — the :class:`~cubie.memory.mem_manager.MemoryManager` that cubie uses to allocate the solver's memory.
 
     - Default: ``cubie.default_memmgr``
 

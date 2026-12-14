@@ -310,8 +310,8 @@
   <section id="gpu-memory-management">
 <h1>GPU Memory Management<a class="headerlink" href="#gpu-memory-management" title="Link to this heading"></a></h1>
 <p>Cubie manages GPU memory (VRAM) automatically, so you rarely need to
-configure it yourself. You can use these options when you share a GPU
-with other work or run several solvers side by side.</p>
+configure it yourself. You only need the options below when you share a
+GPU with other work or run several solvers side by side.</p>
 <p>Every example on this page uses this Lotka–Volterra system:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">Solver</span><span class="p">,</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">default_memmgr</span>
 
@@ -327,36 +327,37 @@ with other work or run several solvers side by side.</p>
 </div>
 <section id="default-behaviour">
 <h2>Default Behaviour<a class="headerlink" href="#default-behaviour" title="Link to this heading"></a></h2>
-<p>Cubie keeps a <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>’s GPU buffers between calls to
-<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a> and reuses them for
-batches of the same size or smaller. When you finish with a solver, you
-can call <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.close" title="cubie.batchsolving.solver.Solver.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> (or use the
-solver in a <code class="docutils literal notranslate"><span class="pre">with</span></code> block) so cubie returns its GPU and host memory
-immediately.</p>
-<p>When you pass device arrays with <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code> in a loop, you
-should write each new batch into the same device arrays with
-<code class="docutils literal notranslate"><span class="pre">copy_to_device</span></code> rather than allocating fresh arrays each iteration,
-because all work on the GPU is synchronised whenever a Numba device
-array is freed.</p>
+<p>Between calls to <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>, cubie
+keeps a <code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code>’s GPU buffers allocated and reuses them
+for batches of the same size or smaller. When VRAM is tight and you run
+another solver while an earlier solver is idle, cubie frees the idle
+solver’s completed device buffers and reallocates them the next time you
+run that solver. When you finish with a solver, you can call
+<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.close" title="cubie.batchsolving.solver.Solver.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> (or use the solver in a
+<code class="docutils literal notranslate"><span class="pre">with</span></code> block) to free its GPU and host memory immediately.</p>
+<p>When you pass your own GPU arrays in a loop with <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>, you
+can reuse the same device arrays across iterations with
+<code class="docutils literal notranslate"><span class="pre">copy_to_device</span></code> instead of allocating new arrays on every iteration.
+If you allocate new Numba device arrays in a loop, Numba waits for all
+work on the GPU whenever it frees an old array.</p>
 </section>
 <section id="vram-limits">
 <h2>VRAM Limits<a class="headerlink" href="#vram-limits" title="Link to this heading"></a></h2>
-<p>By default, cubie runs its memory manager in <code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code> mode: cubie
-checks how much VRAM is free and chunks a batch only when it doesn’t
-fit. If you share the GPU with other processes and want to cap how much
-VRAM cubie allocates to a solver, you can switch the shared memory
-manager to <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode and set <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code>:</p>
+<p>By default, cubie runs its memory manager in <code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code> mode, where
+cubie checks how much VRAM is free and splits a batch into chunks only
+when the batch doesn’t fit. If you share the GPU with other processes
+and want to cap how much VRAM cubie allocates to a solver, you can
+switch the shared memory manager to <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode and set
+<code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">default_memmgr</span><span class="o">.</span><span class="n">set_limit_mode</span><span class="p">(</span><span class="s2">"active"</span><span class="p">)</span>
 <span class="n">solver</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">mem_proportion</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>When you call <code class="docutils literal notranslate"><span class="pre">default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>, cubie applies
-<code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode to every solver registered with <code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code>. In
-<code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode, when you leave <code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code> (the default),
-cubie divides the remaining VRAM equally among every solver for which
-you didn’t set a proportion. If you need VRAM for another solver while
-an older solver is idle, cubie frees the idle solver’s completed device
-buffers and reallocates them the next time you run that solver.</p>
+<p>When you call <code class="docutils literal notranslate"><span class="pre">default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>, cubie
+enforces VRAM limits for every solver registered with
+<code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code>. In <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode, when you leave
+<code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code> (the default), cubie divides the remaining VRAM
+equally among every solver for which you didn’t set a proportion.</p>
 </section>
 <section id="automatic-chunking">
 <h2>Automatic Chunking<a class="headerlink" href="#automatic-chunking" title="Link to this heading"></a></h2>
@@ -364,11 +365,10 @@ buffers and reallocates them the next time you run that solver.</p>
 into smaller chunks along the run axis automatically, runs them in
 sequence, and combines the results into a single
 <a class="reference internal" href="../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveResult</span></code></a>. If the combined
-host outputs are too large to fit comfortably in RAM, cubie backs them
-with temporary files in the cache directory. You can call
+host outputs are too large to fit comfortably in RAM, cubie stores them
+in temporary files in the cache directory. You can call
 <a class="reference internal" href="../../API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.close" title="cubie.batchsolving.solveresult.SolveResult.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> (or use the
-result in a <code class="docutils literal notranslate"><span class="pre">with</span></code> block) when you want to release those files
-immediately.</p>
+result in a <code class="docutils literal notranslate"><span class="pre">with</span></code> block) to delete those files immediately.</p>
 </section>
 <section id="stream-groups">
 <h2>Stream Groups<a class="headerlink" href="#stream-groups" title="Link to this heading"></a></h2>

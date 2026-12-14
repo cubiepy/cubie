@@ -313,48 +313,63 @@
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.memory.mem_manager.</span></span><span class="sig-name descname"><span class="pre">MemoryManager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">registry</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">InstanceMemorySettings</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream_groups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><span class="pre">StreamGroups</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'passive'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auto_pool</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">manual_pool</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">queued_allocations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_chunk_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">NOTHING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pinned_max_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allocation_granule_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">33554432</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Singleton interface coordinating GPU memory allocation and
-stream usage.</p>
+<p>Coordinate GPU memory allocation, chunking, and CUDA streams.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>registry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>cubie.memory.mem_manager.InstanceMemorySettings</em><em>]</em>) – Registry mapping instance identifiers to their memory
-settings.</p></li>
-<li><p><strong>stream_groups</strong> (<a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><em>cubie.memory.stream_groups.StreamGroups</em></a>) – Manager for organising instances into stream groups.</p></li>
+<li><p><strong>registry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>cubie.memory.mem_manager.InstanceMemorySettings</em><em>]</em>) – Registry mapping instance identifiers to their memory settings.
+Reset to an empty dictionary during initialisation.</p></li>
+<li><p><strong>stream_groups</strong> (<a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><em>cubie.memory.stream_groups.StreamGroups</em></a>) – Manager for organising instances into CUDA stream groups.</p></li>
+<li><p><strong>pinned_max_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Cumulative ceiling for pinned host memory in bytes. When
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, resolved to <code class="docutils literal notranslate"><span class="pre">totalmem</span></code> once a device is probed.</p></li>
+<li><p><strong>allocation_granule_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Physical VRAM bytes withheld from chunk sizing to account for
+the stream-ordered pool’s reserve granule. Defaults to
+<code class="docutils literal notranslate"><span class="pre">ALLOCATION_GRANULE_BYTES</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Variables<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>totalmem</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Total GPU memory in bytes as of the last
-<a class="reference internal" href="#cubie.memory.mem_manager.MemoryManager.probe_device" title="cubie.memory.mem_manager.MemoryManager.probe_device"><code class="xref py py-meth docutils literal notranslate"><span class="pre">probe_device()</span></code></a>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no device answered.</p>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>totalmem</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Total GPU memory in bytes as of the last <a class="reference internal" href="#cubie.memory.mem_manager.MemoryManager.probe_device" title="cubie.memory.mem_manager.MemoryManager.probe_device"><code class="xref py py-meth docutils literal notranslate"><span class="pre">probe_device()</span></code></a>,
+or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no device answered.</p></li>
+<li><p><strong>registry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>cubie.memory.mem_manager.InstanceMemorySettings</em><em>]</em>) – Mapping from instance identifiers to
+<code class="xref py py-class docutils literal notranslate"><span class="pre">InstanceMemorySettings</span></code>.</p></li>
+<li><p><strong>stream_groups</strong> (<a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><em>cubie.memory.stream_groups.StreamGroups</em></a>) – <a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamGroups</span></code></a> instance
+managing CUDA stream assignments.</p></li>
+<li><p><strong>pinned_max_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Cumulative ceiling for pinned host memory in bytes, or <code class="docutils literal notranslate"><span class="pre">None</span></code>
+when no device has been probed.</p></li>
+<li><p><strong>allocation_granule_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Physical VRAM bytes withheld from chunk sizing.</p></li>
+</ul>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The manager accepts <code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code> objects and returns
-<code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayResponse</span></code> instances that reference allocated arrays
-and chunking information. Active mode enforces per-instance VRAM
-proportions while passive mode mirrors standard allocation
-behaviour using chunking only when necessary.</p>
-<p>Construction succeeds without a device: the manager stays
-unsized and every decision needing a byte figure reprobes, then
-raises <a class="reference internal" href="#cubie.memory.mem_manager.NoCudaDeviceError" title="cubie.memory.mem_manager.NoCudaDeviceError"><code class="xref py py-class docutils literal notranslate"><span class="pre">NoCudaDeviceError</span></code></a> if no device answers.</p>
+<p>Accept <a class="reference internal" href="array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a> objects
+and deliver <a class="reference internal" href="array_response.html#cubie.memory.array_requests.ArrayResponse" title="cubie.memory.array_requests.ArrayResponse"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayResponse</span></code></a>
+instances referencing allocated arrays and chunking metadata.
+Active mode enforces per-instance VRAM proportions, while passive
+mode chunks only when a batch exceeds available VRAM.</p>
+<p>Construction succeeds without a CUDA device. Sizing methods probe
+again when <code class="docutils literal notranslate"><span class="pre">totalmem</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code> and raise
+<a class="reference internal" href="#cubie.memory.mem_manager.NoCudaDeviceError" title="cubie.memory.mem_manager.NoCudaDeviceError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">NoCudaDeviceError</span></code></a> if no device responds.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
-<dt><a class="reference internal" href="array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a></dt><dd><p>Describes a single allocation request.</p>
+<dt><a class="reference internal" href="array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a></dt><dd><p>Describe a single allocation request.</p>
 </dd>
-<dt><a class="reference internal" href="array_response.html#cubie.memory.array_requests.ArrayResponse" title="cubie.memory.array_requests.ArrayResponse"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayResponse</span></code></a></dt><dd><p>Reports allocation outcomes.</p>
+<dt><a class="reference internal" href="array_response.html#cubie.memory.array_requests.ArrayResponse" title="cubie.memory.array_requests.ArrayResponse"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayResponse</span></code></a></dt><dd><p>Report allocation outcomes.</p>
 </dd>
-<dt><a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamGroups</span></code></a></dt><dd><p>Manages CUDA stream groups.</p>
+<dt><a class="reference internal" href="stream_groups.html#cubie.memory.stream_groups.StreamGroups" title="cubie.memory.stream_groups.StreamGroups"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamGroups</span></code></a></dt><dd><p>Manage CUDA stream groups.</p>
 </dd>
 </dl>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager._add_auto_proportion">
 <span class="sig-name descname"><span class="pre">_add_auto_proportion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager._add_auto_proportion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager._add_auto_proportion" title="Link to this definition"></a></dt>
-<dd><p>Add an instance to the auto allocation pool with equal share.</p>
+<dd><p>Add an instance to the auto pool with an equal VRAM share.</p>
+<p>Split the remaining VRAM equally among all auto-allocated
+instances and rebalance their caps.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>instance</strong> – Instance to add to auto allocation pool.</p>
+<dd class="field-odd"><p><strong>instance</strong> – Instance to add to the auto allocation pool.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Proportion assigned to this instance.</p>
@@ -363,43 +378,39 @@ raises <a class="reference internal" href="#cubie.memory.mem_manager.NoCudaDevic
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If available auto-allocation pool is less than minimum required
-    size.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the remaining auto-allocation pool does not exceed
+    <code class="docutils literal notranslate"><span class="pre">MIN_AUTOPOOL_SIZE</span></code>.</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Splits the non-manually-allocated portion of VRAM equally among all
-auto-allocated instances. Triggers rebalancing of the auto pool.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager._add_manual_proportion">
 <span class="sig-name descname"><span class="pre">_add_manual_proportion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">proportion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager._add_manual_proportion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager._add_manual_proportion" title="Link to this definition"></a></dt>
-<dd><p>Add an instance to the manual allocation pool with the specified
-proportion.</p>
+<dd><p>Add an instance to the manual allocation pool.</p>
+<p>Update the instance’s proportion and cap, then rebalance the
+auto pool while enforcing <code class="docutils literal notranslate"><span class="pre">MIN_AUTOPOOL_SIZE</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>instance</strong> – Instance to add to manual allocation pool.</p></li>
-<li><p><strong>proportion</strong> – Memory proportion to assign (0.0 to 1.0).</p></li>
+<li><p><strong>instance</strong> – Instance to add to the manual allocation pool.</p></li>
+<li><p><strong>proportion</strong> – Memory proportion to assign (<code class="docutils literal notranslate"><span class="pre">0.0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0</span></code>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If manual proportion would exceed total available memory or leave
-    insufficient memory for auto-allocated processes.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the manual proportion would exceed total memory or leave
+    less than <code class="docutils literal notranslate"><span class="pre">MIN_AUTOPOOL_SIZE</span></code> when auto-pool instances
+    exist.</p>
 </dd>
 </dl>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <dl class="simple">
-<dt>UserWarning</dt><dd><p>If manual proportion leaves less than 5% of memory for auto
-allocation.</p>
+<dt>UserWarning</dt><dd><p>If the manual proportion leaves less than
+<code class="docutils literal notranslate"><span class="pre">MIN_AUTOPOOL_SIZE</span></code> for automatic allocation.</p>
 </dd>
 </dl>
 </div>
-<p class="rubric">Notes</p>
-<p>Updates the instance’s proportion and cap, then rebalances the auto
-pool. Enforces minimum auto pool size constraints.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -411,7 +422,7 @@ pool. Enforces minimum auto pool size constraints.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager._cap_bytes">
 <span class="sig-name descname"><span class="pre">_cap_bytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">proportion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager._cap_bytes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager._cap_bytes" title="Link to this definition"></a></dt>
-<dd><p>Bytes for <code class="docutils literal notranslate"><span class="pre">proportion</span></code> of VRAM; <code class="docutils literal notranslate"><span class="pre">None</span></code> with no device.</p>
+<dd><p>Return the byte cap for <code class="docutils literal notranslate"><span class="pre">proportion</span></code> of VRAM, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -423,7 +434,8 @@ pool. Enforces minimum auto pool size constraints.</p>
 <dd class="field-odd"><p><strong>requests</strong> – Dictionary of requests to validate.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If requests is not a dict or contains invalid ArrayRequest objects.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">requests</span></code> is not a dictionary or contains an entry
+    that is not an <code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -450,8 +462,8 @@ pool. Enforces minimum auto pool size constraints.</p>
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager._evict_idle_owners">
 <span class="sig-name descname"><span class="pre">_evict_idle_owners</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exclude_ids</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)"><span class="pre">set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">required_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager._evict_idle_owners"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager._evict_idle_owners" title="Link to this definition"></a></dt>
 <dd><p>Free the least-recently-used idle owners.</p>
-<p>Whole owners are evicted, oldest first, until <code class="docutils literal notranslate"><span class="pre">required_bytes</span></code>
-are released. Returns the number of bytes actually released.</p>
+<p>Evict whole owners, oldest first, until <code class="docutils literal notranslate"><span class="pre">required_bytes</span></code> are
+released, and return the number of bytes released.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -483,21 +495,19 @@ are released. Returns the number of bytes actually released.</p>
 <span class="sig-name descname"><span class="pre">_purge_dead_instances</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager._purge_dead_instances"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager._purge_dead_instances" title="Link to this definition"></a></dt>
 <dd><p>Drop registry entries whose instance has been collected.</p>
 <p>Registered instances are held weakly. Once an instance is
-garbage collected, its manual or auto reservation is
-released, its stream-group membership is removed, and any
-allocations it still had queued are discarded. Teardowns
-recorded by GC finalizers run first, here, in normal call
-context.</p>
+garbage collected, release its manual or auto reservation,
+remove its stream-group membership, and discard any queued
+allocations. Run teardowns recorded by GC finalizers first in
+normal call context.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager._rebalance_auto_pool">
 <span class="sig-name descname"><span class="pre">_rebalance_auto_pool</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager._rebalance_auto_pool"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager._rebalance_auto_pool" title="Link to this definition"></a></dt>
-<dd><p>Redistribute available memory equally among auto-allocated instances.</p>
-<p class="rubric">Notes</p>
-<p>Calculates the available proportion after manual allocations and
-divides it equally among all instances in the auto pool. Updates
-both proportion and cap for each auto-allocated instance.</p>
+<dd><p>Redistribute VRAM equally among auto-pool instances.</p>
+<p>Divide the proportion remaining after manual allocations
+equally among all auto-pool instances and update both
+<code class="docutils literal notranslate"><span class="pre">proportion</span></code> and <code class="docutils literal notranslate"><span class="pre">cap</span></code> for each.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -526,25 +536,25 @@ both proportion and cap for each auto-allocated instance.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.allocate">
 <span class="sig-name descname"><span class="pre">allocate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">stream</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.allocate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.allocate" title="Link to this definition"></a></dt>
-<dd><p>Allocate a single C-contiguous array with specified parameters.</p>
+<dd><p>Allocate a single C-contiguous device or pinned array.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>shape</strong> – Shape of the array to allocate.</p></li>
-<li><p><strong>dtype</strong> – Constructor returning the precision object for the array elements.</p></li>
-<li><p><strong>memory_type</strong> – Type of memory: “device” or “pinned”.</p></li>
-<li><p><strong>stream</strong> – Stream device memory is ordered on; <code class="docutils literal notranslate"><span class="pre">0</span></code> uses the
-default group stream.</p></li>
+<li><p><strong>dtype</strong> – NumPy scalar constructor or dtype for the array elements.</p></li>
+<li><p><strong>memory_type</strong> – Memory placement: <code class="docutils literal notranslate"><span class="pre">&quot;device&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code>.</p></li>
+<li><p><strong>stream</strong> – CUDA stream on which to order device memory allocations.
+Pass <code class="docutils literal notranslate"><span class="pre">0</span></code> to use the default group stream.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Allocated GPU array.</p>
+<dd class="field-even"><p>Allocated device or pinned host array.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)">object</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If memory_type is not “device” or “pinned”.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">memory_type</span></code> is neither <code class="docutils literal notranslate"><span class="pre">&quot;device&quot;</span></code> nor <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -557,11 +567,11 @@ default group stream.</p></li>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>requests</strong> – Dictionary mapping labels to array requests.</p></li>
-<li><p><strong>instance_id</strong> – ID of the requesting instance.</p></li>
+<li><p><strong>instance_id</strong> – Identifier of the requesting instance.</p></li>
 <li><p><strong>stream</strong> – CUDA stream for the allocations.</p></li>
-<li><p><strong>settings</strong> – Registration to record the allocations in. Passing it
-avoids a registry lookup that can fail when the client is
-garbage collected between queueing and allocation.</p></li>
+<li><p><strong>settings</strong> – Registration entry in which to record the allocations.
+Passing it avoids a registry lookup that can fail if the
+client is collected between queueing and allocation.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -577,21 +587,21 @@ garbage collected between queueing and allocation.</p></li>
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.allocate_pinned_array">
 <span class="sig-name descname"><span class="pre">allocate_pinned_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DTypeLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.allocate_pinned_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.allocate_pinned_array" title="Link to this definition"></a></dt>
 <dd><p>Allocate one budget-accounted pinned host array.</p>
-<p>Reuses the smallest reusable idle block that fits, else
-reserves bytes and allocates a block. The block goes idle once
-the array and every view of it are collected.</p>
+<p>Reuse the smallest reusable idle block that fits, or reserve
+bytes and allocate a new block. The block moves to the idle
+pool once the array and every view of it are collected.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>shape</strong> – Shape of the array to allocate.</p></li>
 <li><p><strong>dtype</strong> – Data type for the array elements.</p></li>
-<li><p><strong>force</strong> – Reserve even past the budget. A driver failure then
-propagates instead of returning <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>force</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, reserve even past the budget and propagate
+any driver failure instead of returning <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The pinned array, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the budget or the
-driver refuses.</p>
+<dd class="field-even"><p>Pinned array, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the budget or the driver
+refuses the allocation.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a> or None</p>
@@ -605,25 +615,27 @@ driver refuses.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.allocate_queue">
 <span class="sig-name descname"><span class="pre">allocate_queue</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">triggering_instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">stream</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.allocate_queue"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.allocate_queue" title="Link to this definition"></a></dt>
-<dd><p>Process all queued requests for a stream group with coordinated
-chunking.</p>
-<p>Chunking is always performed along the run axis when memory
-constraints require splitting the batch.</p>
+<dd><p>Process queued requests for a stream group with chunking.</p>
+<p>Chunk along the run axis when available memory requires
+splitting the batch.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>triggering_instance</strong> – The instance that triggered queue processing.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>triggering_instance</strong> – Registered instance triggering queue processing.</p></li>
+<li><p><strong>stream</strong> – CUDA stream for the allocations. Defaults to the stream
+assigned to <code class="docutils literal notranslate"><span class="pre">triggering_instance</span></code>.</p></li>
+</ul>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Processes the pending requests of the triggering instance’s
-owner within its stream group, applying coordinated chunking
-based on available memory, and calls allocation_ready_hook for
-each of those instances with their results. Requests queued by
-other owners in the group stay queued until their own owner
-triggers. The owner’s instances with no queued requests
-receive an empty response carrying the owner’s chunk
-parameters. When nothing of the owner’s is queued the call
-returns at once.</p>
+<p>Process the pending requests of the triggering instance’s owner
+within its stream group, apply coordinated chunking based on
+available memory, and call <code class="docutils literal notranslate"><span class="pre">allocation_ready_hook</span></code> for each
+of those instances. Requests queued by other owners in the
+group remain queued until their own owner triggers. Instances
+of the same owner with no queued requests receive an empty
+response with the owner’s chunk parameters. Return immediately
+when the owner has no queued requests.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -652,7 +664,8 @@ returns at once.</p>
 <dd class="field-odd"><p><strong>instance</strong> – Instance to query.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Maximum allocatable bytes for this instance.</p>
+<dd class="field-even"><p>Maximum allocatable bytes for this instance, or <code class="docutils literal notranslate"><span class="pre">None</span></code>
+when no device has been sized.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> or None</p>
@@ -663,7 +676,7 @@ returns at once.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.change_stream_group">
 <span class="sig-name descname"><span class="pre">change_stream_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">new_group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.change_stream_group"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.change_stream_group" title="Link to this definition"></a></dt>
-<dd><p>Move the owner’s registrations, queued requests and partition.</p>
+<dd><p>Move the owner’s registrations, requests, and partition.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -678,14 +691,15 @@ returns at once.</p>
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.choose_host_memory_type">
 <span class="sig-name descname"><span class="pre">choose_host_memory_type</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nbytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_pinned</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.choose_host_memory_type"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.choose_host_memory_type" title="Link to this definition"></a></dt>
 <dd><p>Pick the backing for a host array of <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> bytes.</p>
-<p>Memmap above <code class="docutils literal notranslate"><span class="pre">HOST_SPILL_FRACTION</span></code> of RAM, pinned within
-<code class="docutils literal notranslate"><span class="pre">pinned_max_bytes</span></code>, else pageable.</p>
+<p>Select <code class="docutils literal notranslate"><span class="pre">&quot;memmap&quot;</span></code> above <code class="docutils literal notranslate"><span class="pre">HOST_SPILL_FRACTION</span></code> of RAM,
+<code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code> up to <code class="docutils literal notranslate"><span class="pre">pinned_max_bytes</span></code>, and <code class="docutils literal notranslate"><span class="pre">&quot;host&quot;</span></code>
+(pageable) otherwise.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>nbytes</strong> – Size of the array in bytes.</p></li>
-<li><p><strong>allow_pinned</strong> – Permit the <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code> choice; chunked staging passes
-<code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>allow_pinned</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, permit the <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code> choice. Chunked
+staging passes <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -695,8 +709,8 @@ returns at once.</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#cubie.memory.mem_manager.NoCudaDeviceError" title="cubie.memory.mem_manager.NoCudaDeviceError"><strong>NoCudaDeviceError</strong></a> – If a pinned choice is reachable but no device answers
-    the probe.</p>
+<dd class="field-even"><p><a class="reference internal" href="#cubie.memory.mem_manager.NoCudaDeviceError" title="cubie.memory.mem_manager.NoCudaDeviceError"><strong>NoCudaDeviceError</strong></a> – If a pinned choice is reachable and no device answers the
+    probe.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -704,23 +718,23 @@ returns at once.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.compute_chunked_shapes">
 <span class="sig-name descname"><span class="pre">compute_chunked_shapes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">requests</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><span class="pre">ArrayRequest</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.compute_chunked_shapes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.compute_chunked_shapes" title="Link to this definition"></a></dt>
-<dd><p>Compute per-array chunked shapes based on available memory.</p>
+<dd><p>Compute per-array chunked shapes for a chunk length.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>requests</strong> – Dictionary mapping labels to array requests.</p></li>
-<li><p><strong>chunk_size</strong> – Length of chunked arrays along run axis</p></li>
+<li><p><strong>chunk_size</strong> – Length of chunked arrays along the run axis.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Mapping from array labels to their per-chunk shapes.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, …]]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a> of str to tuple of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Unchunkable arrays retain their original shape.</p>
+<p>Unchunkable arrays keep their original shape.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -732,14 +746,15 @@ returns at once.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>shape</strong> – Shape of the array to create.</p></li>
 <li><p><strong>dtype</strong> – Data type for the array elements.</p></li>
-<li><p><strong>memory_type</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;host&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;memmap&quot;</span></code>.</p></li>
-<li><p><strong>like</strong> – Optional source data.</p></li>
+<li><p><strong>memory_type</strong> – Backing type: <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;host&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;memmap&quot;</span></code>.</p></li>
+<li><p><strong>like</strong> – Optional source data to copy into the new array.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>C-contiguous host array; a <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.memmap.html#numpy.memmap" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.memmap</span></code></a> in the
-cache root when spilled. A <code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code> request whose
-reservation or driver allocation fails lands pageable.</p>
+<dd class="field-even"><p>C-contiguous host array, or a <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.memmap.html#numpy.memmap" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.memmap</span></code></a> in the
+cache root when <code class="docutils literal notranslate"><span class="pre">memory_type</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;memmap&quot;</span></code>. A
+<code class="docutils literal notranslate"><span class="pre">&quot;pinned&quot;</span></code> request whose reservation or driver allocation
+fails falls back to a pageable host array.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
@@ -789,13 +804,16 @@ recorded teardowns in normal call context.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.from_device">
 <span class="sig-name descname"><span class="pre">from_device</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_arrays</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_arrays</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">stream</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.from_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.from_device" title="Link to this definition"></a></dt>
-<dd><p>Copy data from device arrays using the instance’s stream.</p>
+<dd><p>Copy device arrays to pinned host arrays on a CUDA stream.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>instance</strong> – Instance whose stream to use for copying.</p></li>
-<li><p><strong>from_arrays</strong> – Source device arrays to copy from.</p></li>
-<li><p><strong>to_arrays</strong> – Destination arrays to copy to.</p></li>
+<li><p><strong>instance</strong> – Registered instance whose stream to use when <code class="docutils literal notranslate"><span class="pre">stream</span></code> is
+<code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>from_arrays</strong> – Source device arrays.</p></li>
+<li><p><strong>to_arrays</strong> – Destination pinned host arrays.</p></li>
+<li><p><strong>stream</strong> – CUDA stream for the transfers. Defaults to the stream
+assigned to <code class="docutils literal notranslate"><span class="pre">instance</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -819,7 +837,8 @@ recorded teardowns in normal call context.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <dl class="simple">
-<dt>UserWarning</dt><dd><p>If group has used more than 95% of allocated memory.</p>
+<dt>UserWarning</dt><dd><p>If the group has used more than 95% of its allotted memory
+in active mode.</p>
 </dd>
 </dl>
 </div>
@@ -833,57 +852,62 @@ recorded teardowns in normal call context.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.get_chunk_parameters">
 <span class="sig-name descname"><span class="pre">get_chunk_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">requests</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis_length</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream_group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.get_chunk_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.get_chunk_parameters" title="Link to this definition"></a></dt>
-<dd><p>Calculate number of chunks and chunk size for a dict of array requests.</p>
-<p>Chunking is performed along the run axis only.</p>
+<dd><p>Calculate chunk length and chunk count for queued requests.</p>
+<p>Chunk along the run axis only.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>requests</strong> – Dictionary mapping instance IDs to their array requests.</p></li>
-<li><p><strong>axis_length</strong> – Unchunked length of the chunking axis.</p></li>
+<li><p><strong>requests</strong> – Dictionary mapping instance identifiers to their array
+request dictionaries.</p></li>
+<li><p><strong>axis_length</strong> – Unchunked length of the run axis.</p></li>
 <li><p><strong>stream_group</strong> – Name of the stream group making the request.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Length of chunked axis (<code class="docutils literal notranslate"><span class="pre">ceil(axis_length</span> <span class="pre">/</span> <span class="pre">num_chunks)</span></code>)
-and number of chunks needed to fit the request.</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(chunk_length,</span> <span class="pre">num_chunks)</span></code> where <code class="docutils literal notranslate"><span class="pre">chunk_length</span></code> is
+<code class="docutils literal notranslate"><span class="pre">ceil(axis_length</span> <span class="pre">/</span> <span class="pre">num_chunks)</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
 </dd>
 </dl>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <dl class="simple">
-<dt>UserWarning</dt><dd><p>If request exceeds available VRAM by more than 20x.</p>
+<dt>UserWarning</dt><dd><p>If the request exceeds free VRAM by more than 20x.</p>
 </dd>
 </dl>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#cubie.memory.mem_manager.NoCudaDeviceError" title="cubie.memory.mem_manager.NoCudaDeviceError"><strong>NoCudaDeviceError</strong></a> – If no device answers the probe.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#cubie.memory.mem_manager.NoCudaDeviceError" title="cubie.memory.mem_manager.NoCudaDeviceError"><strong>NoCudaDeviceError</strong></a> – If no device answers the probe.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If all requested arrays are unchunkable and exceed
+    available memory, or if a single run cannot fit in VRAM.</p></li>
+</ul>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The request is offered <code class="docutils literal notranslate"><span class="pre">min((1</span> <span class="pre">-</span> <span class="pre">CHUNK_HEADROOM_FRACTION)</span> <span class="pre">×</span>
-<span class="pre">available,</span> <span class="pre">free</span> <span class="pre">-</span> <span class="pre">allocation_granule_bytes)</span></code> bytes.</p>
+<p>Offer <code class="docutils literal notranslate"><span class="pre">min((1</span> <span class="pre">-</span> <span class="pre">CHUNK_HEADROOM_FRACTION)</span> <span class="pre">*</span> <span class="pre">available,</span>
+<span class="pre">free_effective</span> <span class="pre">-</span> <span class="pre">allocation_granule_bytes)</span></code> bytes for sizing.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.get_group_stream">
 <span class="sig-name descname"><span class="pre">get_group_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">stream</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.get_group_stream"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.get_group_stream" title="Link to this definition"></a></dt>
-<dd><p>Get the dedicated stream for a named group, creating it if needed.</p>
+<dd><p>Get the dedicated stream for a group, creating it if needed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>group</strong> – Name of the stream group.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The group’s dedicated CUDA stream. Because each process
+<dd class="field-even"><p>Dedicated CUDA stream for the group. Because each process
 owns its own manager, this stream is private to the
-process; synchronizing it never orders against the
+process and synchronising it never orders against the
 device-wide default stream.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Stream</p>
+<dd class="field-odd"><p>Stream or <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -894,8 +918,8 @@ device-wide default stream.</p>
 <dd><p>Get free and total GPU memory information.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>(free_memory, total_memory) in bytes. Free memory includes
-bytes the device pool holds but no array uses.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(free_memory,</span> <span class="pre">total_memory)</span></code> in bytes. Free memory
+includes idle bytes reserved in the device pool.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -923,7 +947,7 @@ bytes the device pool holds but no array uses.</p>
 <dd><p>Get the CUDA stream associated with an instance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>instance</strong> – Instance to retrieve the stream for.</p>
+<dd class="field-odd"><p><strong>instance</strong> – Registered instance whose stream to return.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>CUDA stream associated with the instance.</p>
@@ -960,19 +984,20 @@ bytes the device pool holds but no array uses.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.invalidate_all">
 <span class="sig-name descname"><span class="pre">invalidate_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.invalidate_all"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.invalidate_all" title="Link to this definition"></a></dt>
-<dd><p>Call each invalidate hook and release all allocations.</p>
+<dd><p>Release all allocations and call every invalidate hook.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.is_grouped">
 <span class="sig-name descname"><span class="pre">is_grouped</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.is_grouped"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.is_grouped" title="Link to this definition"></a></dt>
-<dd><p>Check if instance is grouped with others in a named stream.</p>
+<dd><p>Check whether an instance shares a named stream group.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>instance</strong> – Instance to check.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>True if instance shares a stream group with other instances.</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if <code class="docutils literal notranslate"><span class="pre">instance</span></code> belongs to a non-default stream
+group with at least one other instance.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
@@ -989,7 +1014,7 @@ bytes the device pool holds but no array uses.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.manual_proportion">
 <span class="sig-name descname"><span class="pre">manual_proportion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.manual_proportion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.manual_proportion" title="Link to this definition"></a></dt>
-<dd><p>Return an instance’s reserved proportion; <code class="docutils literal notranslate"><span class="pre">None</span></code> if auto.</p>
+<dd><p>Return an instance’s manual proportion, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if auto.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>instance</strong> – Instance to query.</p>
@@ -1017,7 +1042,7 @@ bytes the device pool holds but no array uses.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.pinned_idle_bytes">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">pinned_idle_bytes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.pinned_idle_bytes" title="Link to this definition"></a></dt>
-<dd><p>Pinned bytes held for reuse by no reachable array.</p>
+<dd><p>Pinned host bytes held in the idle pool for reuse.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -1029,13 +1054,13 @@ bytes the device pool holds but no array uses.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.probe_device">
 <span class="sig-name descname"><span class="pre">probe_device</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.probe_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.probe_device" title="Link to this definition"></a></dt>
-<dd><p>Read the device’s memory size.</p>
-<p>An absent device stores its error and leaves the sizes
-<code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dd><p>Query total device memory and update size attributes.</p>
+<p>When no CUDA device is available, record the probe error and
+leave <code class="docutils literal notranslate"><span class="pre">totalmem</span></code> and <code class="docutils literal notranslate"><span class="pre">pinned_max_bytes</span></code> as <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><strong>Exception</strong></a> – The probe’s own error, when it does not signal an absent
-    device.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><strong>Exception</strong></a> – The underlying probe error when it does not signal an
+    absent CUDA device.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1060,48 +1085,49 @@ bytes the device pool holds but no array uses.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.queue_request">
 <span class="sig-name descname"><span class="pre">queue_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">requests</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><span class="pre">ArrayRequest</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.queue_request"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.queue_request" title="Link to this definition"></a></dt>
-<dd><p>Queue allocation requests for batched stream group processing.</p>
+<dd><p>Queue allocation requests for stream group processing.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>instance</strong> – The instance making the request.</p></li>
+<li><p><strong>instance</strong> – Registered instance making the request.</p></li>
 <li><p><strong>requests</strong> – Dictionary mapping labels to array requests.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the instance registered without a live invalidate hook.
-    Allocation holders are eviction candidates, so they must
-    be able to drop handles when their buffers are freed.</p>
+    Allocation holders are eviction candidates and must be able
+    to drop handles when their buffers are freed.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Requests are queued per stream group, allowing multiple components
-to contribute to a single coordinated allocation that can be
-optimally chunked together.</p>
+<p>Requests are queued per stream group so multiple components of
+one owner can contribute to a single coordinated, chunked
+allocation.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.register">
 <span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">proportion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">invalidate_cache_hook</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">placeholder_invalidate&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allocation_ready_hook</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">placeholder_dataready&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream_group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">owner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.register"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.register" title="Link to this definition"></a></dt>
-<dd><p>Register an instance and configure its memory allocation settings.</p>
+<dd><p>Register an instance with its memory allocation settings.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>instance</strong> – Instance to register for memory management.</p></li>
-<li><p><strong>proportion</strong> – Proportion of VRAM to allocate (0.0 to 1.0). When omitted, the
-instance joins the automatic allocation pool.</p></li>
-<li><p><strong>invalidate_cache_hook</strong> – Function to call when CUDA memory system changes occur.</p></li>
-<li><p><strong>allocation_ready_hook</strong> – Function to call when allocations are ready.</p></li>
-<li><p><strong>stream_group</strong> – Name of the stream group to assign the instance to.</p></li>
-<li><p><strong>owner</strong> – Eviction unit for this registration. A solver kernel
-passes itself when registering its input and output array
-managers, so pressure evicts the whole solver or nothing.
-Defaults to the instance itself.</p></li>
+<li><p><strong>proportion</strong> – Fraction of VRAM to reserve (<code class="docutils literal notranslate"><span class="pre">0.0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0</span></code>). When
+omitted, the instance joins the automatic allocation pool.</p></li>
+<li><p><strong>invalidate_cache_hook</strong> – Callable invoked when allocations are invalidated or
+evicted.</p></li>
+<li><p><strong>allocation_ready_hook</strong> – Callable invoked when allocations are ready.</p></li>
+<li><p><strong>stream_group</strong> – Name of the stream group for the instance.</p></li>
+<li><p><strong>owner</strong> – Eviction unit for this registration. Defaults to
+<code class="docutils literal notranslate"><span class="pre">instance</span></code>. Pass a shared parent (such as a solver
+kernel) when registering related array managers so eviction
+frees all of them together.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If instance is already registered or proportion is not
-    between 0 and 1.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">instance</span></code> is already registered or <code class="docutils literal notranslate"><span class="pre">proportion</span></code> is
+    not between <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1121,7 +1147,13 @@ Defaults to the instance itself.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.release_idle_memory">
 <span class="sig-name descname"><span class="pre">release_idle_memory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keep_recent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.release_idle_memory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.release_idle_memory" title="Link to this definition"></a></dt>
-<dd><p>Free stale idle blocks; <code class="docutils literal notranslate"><span class="pre">keep_recent=False</span></code> frees all.</p>
+<dd><p>Free stale idle pinned blocks and flush deferred frees.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>keep_recent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, keep blocks that became idle since the
+previous call. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, free all idle blocks.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -1149,10 +1181,10 @@ Defaults to the instance itself.</p></li>
 <dd><p>Set the memory allocation limiting mode.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>mode</strong> – Either <code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> memory management mode.</p>
+<dd class="field-odd"><p><strong>mode</strong> – Either <code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If mode is not “passive” or “active”.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">mode</span></code> is neither <code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code> nor <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1165,7 +1197,7 @@ Defaults to the instance itself.</p></li>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>instance</strong> – Instance to convert to manual mode.</p></li>
-<li><p><strong>proportion</strong> – Memory proportion to assign (0.0 to 1.0).</p></li>
+<li><p><strong>proportion</strong> – Memory proportion to assign (<code class="docutils literal notranslate"><span class="pre">0.0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0</span></code>).</p></li>
 </ul>
 </dd>
 </dl>
@@ -1177,17 +1209,17 @@ Defaults to the instance itself.</p></li>
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.set_manual_proportion">
 <span class="sig-name descname"><span class="pre">set_manual_proportion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">proportion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.set_manual_proportion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.set_manual_proportion" title="Link to this definition"></a></dt>
 <dd><p>Set manual allocation proportion for an instance.</p>
-<p>If instance is currently in the auto-allocation pool, shift it to
-manual.</p>
+<p>Move <code class="docutils literal notranslate"><span class="pre">instance</span></code> from the automatic allocation pool to the
+manual pool if it is currently auto-allocated.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>instance</strong> – Instance to update proportion for.</p></li>
-<li><p><strong>proportion</strong> – New proportion between 0 and 1.</p></li>
+<li><p><strong>instance</strong> – Registered instance whose proportion to update.</p></li>
+<li><p><strong>proportion</strong> – New proportion between <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If proportion is not between 0 and 1.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">proportion</span></code> is not between <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1195,10 +1227,15 @@ manual.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.sync_stream">
 <span class="sig-name descname"><span class="pre">sync_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">stream</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.sync_stream"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.sync_stream" title="Link to this definition"></a></dt>
-<dd><p>Synchronize the CUDA stream for an instance.</p>
+<dd><p>Synchronise the CUDA stream for an instance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>instance</strong> – Instance whose stream to synchronize.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>instance</strong> – Registered instance whose stream to synchronise when
+<code class="docutils literal notranslate"><span class="pre">stream</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>stream</strong> – Explicit CUDA stream to synchronise. Defaults to the
+instance’s last used stream, or its group stream.</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
@@ -1206,13 +1243,16 @@ manual.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.MemoryManager.to_device">
 <span class="sig-name descname"><span class="pre">to_device</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_arrays</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_arrays</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">stream</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#MemoryManager.to_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.MemoryManager.to_device" title="Link to this definition"></a></dt>
-<dd><p>Copy data to device arrays using the instance’s stream.</p>
+<dd><p>Copy pinned host arrays to device arrays on a CUDA stream.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>instance</strong> – Instance whose stream to use for copying.</p></li>
-<li><p><strong>from_arrays</strong> – Source arrays to copy from.</p></li>
-<li><p><strong>to_arrays</strong> – Destination device arrays to copy to.</p></li>
+<li><p><strong>instance</strong> – Registered instance whose stream to use when <code class="docutils literal notranslate"><span class="pre">stream</span></code> is
+<code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>from_arrays</strong> – Source pinned host arrays.</p></li>
+<li><p><strong>to_arrays</strong> – Destination device arrays.</p></li>
+<li><p><strong>stream</strong> – CUDA stream for the transfers. Defaults to the stream
+assigned to <code class="docutils literal notranslate"><span class="pre">instance</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1226,24 +1266,26 @@ manual.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>instance</strong> – Registered instance to update.</p></li>
-<li><p><strong>updates_dict</strong> – Setting names to new values: <code class="docutils literal notranslate"><span class="pre">stream_group</span></code>,
-<code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> selects the automatic limit)
-and <code class="docutils literal notranslate"><span class="pre">memory_manager</span></code> (this manager only); <code class="docutils literal notranslate"><span class="pre">None</span></code> for
-the other two changes nothing.</p></li>
-<li><p><strong>silent</strong> – Ignore unknown names instead of raising.</p></li>
-<li><p><strong>**kwargs</strong> – Further updates.</p></li>
+<li><p><strong>updates_dict</strong> – Mapping of setting names to new values: <code class="docutils literal notranslate"><span class="pre">stream_group</span></code>,
+<code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> selects the automatic limit),
+and <code class="docutils literal notranslate"><span class="pre">memory_manager</span></code> (must be this manager). Passing
+<code class="docutils literal notranslate"><span class="pre">None</span></code> for <code class="docutils literal notranslate"><span class="pre">stream_group</span></code> or <code class="docutils literal notranslate"><span class="pre">memory_manager</span></code> makes
+no change.</p></li>
+<li><p><strong>silent</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code>, ignore unknown setting names instead of
+raising.</p></li>
+<li><p><strong>**kwargs</strong> – Additional setting updates.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The recognised names.</p>
+<dd class="field-even"><p>Recognised setting names.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Set[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)">set</a> of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – Unknown names when not <code class="docutils literal notranslate"><span class="pre">silent</span></code>.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – A different memory manager.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If unknown names are given and <code class="docutils literal notranslate"><span class="pre">silent</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">memory_manager</span></code> refers to a different manager.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1255,7 +1297,7 @@ the other two changes nothing.</p></li>
 <dt class="sig sig-object py" id="cubie.memory.mem_manager.NoCudaDeviceError">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.memory.mem_manager.</span></span><span class="sig-name descname"><span class="pre">NoCudaDeviceError</span></span><a class="reference internal" href="../../_modules/cubie/memory/mem_manager.html#NoCudaDeviceError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.mem_manager.NoCudaDeviceError" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a></p>
-<p>Raised by a sizing decision when no device is available.</p>
+<p>Exception raised when a sizing operation finds no CUDA device.</p>
 </dd></dl>
 
 </section>
