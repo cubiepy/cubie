@@ -326,9 +326,9 @@ allocation requests, inspect chunked responses, and manage stream groups.</p>
 <h2>Entry point<a class="headerlink" href="#entry-point" title="Link to this heading"></a></h2>
 <p>When you import <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.memory</span></code>, cubie creates <a class="reference internal" href="memory/default_memmgr.html#cubie.memory.default_memmgr" title="cubie.memory.default_memmgr"><code class="xref py py-data docutils literal notranslate"><span class="pre">default_memmgr</span></code></a> as
 a shared <a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code></a> with stream
-grouping ready to configure. You register an instance identifier with it and
-submit <a class="reference internal" href="memory/array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a> objects describing
-the arrays you need.</p>
+grouping ready to configure. You register an instance with it and submit
+<a class="reference internal" href="memory/array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a> objects describing the
+arrays you need.</p>
 </section>
 <section id="core-manager">
 <h2>Core manager<a class="headerlink" href="#core-manager" title="Link to this heading"></a></h2>
@@ -419,9 +419,9 @@ buffers, page-locked memory, and stream or pool queries.</p></td>
 </section>
 <section id="dependencies">
 <h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
-<p>Cubie uses <code class="xref py py-mod docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda</span></code> for kernel launch, stream management,
-and context access, and <code class="docutils literal notranslate"><span class="pre">cuda.bindings</span></code> for the stream-ordered device
-pool.</p>
+<p>Cubie uses <code class="xref py py-mod docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda</span></code> for stream management, context
+access, and page-locked host allocations, and <code class="docutils literal notranslate"><span class="pre">cuda.bindings</span></code> for the
+stream-ordered device pool.</p>
 </section>
 </section>
 

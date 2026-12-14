@@ -475,7 +475,7 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the register-limited resident threads per SM.</span>
 
-<span class="sd">    Allocates registers per warp from each sub-partition's share.</span>
+<span class="sd">    Allocate registers per warp from each sub-partition's share.</span>
 <span class="sd">    """</span>
     <span class="n">unit</span> <span class="o">=</span> <span class="n">REGISTER_ALLOCATION_GRANULARITY</span>
     <span class="n">warp_registers</span> <span class="o">=</span> <span class="n">registers_per_thread</span> <span class="o">*</span> <span class="n">hardware</span><span class="o">.</span><span class="n">warp_size</span>
@@ -496,7 +496,7 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return whether shared memory keeps register-limited occupancy.</span>
 
-<span class="sd">    Checks whether ``bytes_per_run`` of shared memory per thread keeps</span>
+<span class="sd">    Check whether ``bytes_per_run`` of shared memory per thread keeps</span>
 <span class="sd">    at least ``1 / fraction`` of the register-limited threads resident.</span>
 <span class="sd">    """</span>
     <span class="n">shared_threads</span> <span class="o">=</span> <span class="n">shared_limited_threads</span><span class="p">(</span><span class="n">hardware</span><span class="p">,</span> <span class="n">bytes_per_run</span><span class="p">)</span>

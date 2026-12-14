@@ -974,11 +974,11 @@
 <span class="sd">            ``SolveResult`` holding the solve's output arrays, or</span>
 <span class="sd">            ``DeviceSolveResult`` when ``on_device`` is ``True``.</span>
 <span class="sd">            Accessing ``as_numpy``, ``as_numpy_per_summary``, or</span>
-<span class="sd">            ``as_pandas`` builds copies in RAM on demand. Host arrays</span>
-<span class="sd">            on a ``SolveResult`` stay intact for as long as the result</span>
-<span class="sd">            is kept. Device arrays on a ``DeviceSolveResult`` are</span>
-<span class="sd">            overwritten by the next ``solve()`` call on the same</span>
-<span class="sd">            solver.</span>
+<span class="sd">            ``as_pandas`` builds copies in RAM on demand. Cubie</span>
+<span class="sd">            overwrites a result's arrays on the next ``solve()`` call</span>
+<span class="sd">            on the same solver, so copy any array you want to keep</span>
+<span class="sd">            across solves (for example with ``result.state.copy()`` or</span>
+<span class="sd">            ``result.as_numpy``).</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>

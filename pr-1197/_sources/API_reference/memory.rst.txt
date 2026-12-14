@@ -33,9 +33,9 @@ Entry point
 
 When you import :mod:`cubie.memory`, cubie creates :data:`default_memmgr` as
 a shared :class:`~cubie.memory.mem_manager.MemoryManager` with stream
-grouping ready to configure. You register an instance identifier with it and
-submit :class:`~cubie.memory.array_requests.ArrayRequest` objects describing
-the arrays you need.
+grouping ready to configure. You register an instance with it and submit
+:class:`~cubie.memory.array_requests.ArrayRequest` objects describing the
+arrays you need.
 
 Core manager
 ------------
@@ -97,6 +97,6 @@ Driver memory
 Dependencies
 ------------
 
-Cubie uses :mod:`numba_cuda_mlir.cuda` for kernel launch, stream management,
-and context access, and ``cuda.bindings`` for the stream-ordered device
-pool.
+Cubie uses :mod:`numba_cuda_mlir.cuda` for stream management, context
+access, and page-locked host allocations, and ``cuda.bindings`` for the
+stream-ordered device pool.

@@ -1054,11 +1054,11 @@ raises <code class="docutils literal notranslate"><span class="pre">KeyError</sp
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">SolveResult</span></code> holding the solve’s output arrays, or
 <code class="docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code> when <code class="docutils literal notranslate"><span class="pre">on_device</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.
 Accessing <code class="docutils literal notranslate"><span class="pre">as_numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">as_numpy_per_summary</span></code>, or
-<code class="docutils literal notranslate"><span class="pre">as_pandas</span></code> builds copies in RAM on demand. Host arrays
-on a <code class="docutils literal notranslate"><span class="pre">SolveResult</span></code> stay intact for as long as the result
-is kept. Device arrays on a <code class="docutils literal notranslate"><span class="pre">DeviceSolveResult</span></code> are
-overwritten by the next <code class="docutils literal notranslate"><span class="pre">solve()</span></code> call on the same
-solver.</p>
+<code class="docutils literal notranslate"><span class="pre">as_pandas</span></code> builds copies in RAM on demand. Cubie
+overwrites a result’s arrays on the next <code class="docutils literal notranslate"><span class="pre">solve()</span></code> call
+on the same solver, so copy any array you want to keep
+across solves (for example with <code class="docutils literal notranslate"><span class="pre">result.state.copy()</span></code> or
+<code class="docutils literal notranslate"><span class="pre">result.as_numpy</span></code>).</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.SolveResult" title="cubie.batchsolving.solveresult.SolveResult">SolveResult</a> or <a class="reference internal" href="solve_result.html#cubie.batchsolving.solveresult.DeviceSolveResult" title="cubie.batchsolving.solveresult.DeviceSolveResult">DeviceSolveResult</a></p>

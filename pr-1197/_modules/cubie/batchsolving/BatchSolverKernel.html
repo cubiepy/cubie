@@ -1018,7 +1018,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">kernel_is_cached</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return whether the disk cache holds this kernel.</span>
 
-<span class="sd">        Returns ``False`` when disk caching is disabled.</span>
+<span class="sd">        Return ``False`` when disk caching is disabled.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_closed</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
