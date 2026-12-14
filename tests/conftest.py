@@ -597,20 +597,14 @@ def start_cuda_busy_work():
         finalize(stream, cuda_driver.cuStreamDestroy, handle)
         out = cuda.device_array(1, dtype=np.float32)
         flag = cuda.to_device(np.zeros(1, dtype=np.int32), stream=stream)
-        # We wait for the zeroed flag because release() writes the
-        # flag from another stream. Without the wait, release() can
-        # write 1 before the flag is zeroed, and _busy_kernel then
-        # spins to its cap.
+        # Sync stream so release can't write 1 before it's zeroed
         stream.synchronize()
         done = cuda.event()
         _busy_kernel[1, 1, stream](flag, out)
         done.record(stream)
 
         def release():
-            # We write the flag with a copy because a release kernel
-            # could not run while the spin kernel is resident. We
-            # reference the flag here to keep it alive until the
-            # kernel exits.
+            # Reference the flag to keep it alive until kernel exits
             release_stream = cuda.stream()
             flag.copy_to_device(
                 np.ones(1, dtype=np.int32), stream=release_stream
