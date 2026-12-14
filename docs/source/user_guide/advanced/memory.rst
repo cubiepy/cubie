@@ -5,6 +5,21 @@ Cubie manages GPU memory (VRAM) automatically, so you rarely need to
 configure it yourself. You only need the options below when you share a
 GPU with other work or run several solvers side by side.
 
+Every example on this page uses this Lotka--Volterra system:
+
+.. code-block:: python
+
+   from cubie import Solver, create_ODE_system, default_memmgr
+
+   LV = create_ODE_system(
+       """
+       dx = a*x - b*x*y
+       dy = -c*y + d*x*y
+       """,
+       parameters={"a": 0.1, "b": 0.02, "c": 0.3, "d": 0.01},
+       states={"x": 0.5, "y": 0.3},
+   )
+
 Default Behaviour
 -----------------
 
@@ -34,21 +49,10 @@ manager to ``"active"`` mode and set ``mem_proportion``:
 
 .. code-block:: python
 
-   import cubie as qb
+   default_memmgr.set_limit_mode("active")
+   solver = Solver(LV, algorithm="ode45", mem_proportion=0.7)
 
-   LV = qb.create_ODE_system(
-       """
-       dx = a*x - b*x*y
-       dy = -c*y + d*x*y
-       """,
-       parameters={"a": 0.1, "b": 0.02, "c": 0.3, "d": 0.01},
-       states={"x": 0.5, "y": 0.3},
-   )
-
-   qb.default_memmgr.set_limit_mode("active")
-   solver = qb.Solver(LV, algorithm="ode45", mem_proportion=0.7)
-
-When you call ``qb.default_memmgr.set_limit_mode("active")``, cubie
+When you call ``default_memmgr.set_limit_mode("active")``, cubie
 enforces VRAM limits for every solver that uses ``default_memmgr``. In
 ``"active"`` mode, when you leave ``mem_proportion=None`` (the default),
 cubie divides the remaining VRAM equally among every solver that doesn't
@@ -77,16 +81,5 @@ solvers that you want to overlap on the GPU, you can give them different
 
 .. code-block:: python
 
-   import cubie as qb
-
-   LV = qb.create_ODE_system(
-       """
-       dx = a*x - b*x*y
-       dy = -c*y + d*x*y
-       """,
-       parameters={"a": 0.1, "b": 0.02, "c": 0.3, "d": 0.01},
-       states={"x": 0.5, "y": 0.3},
-   )
-
-   solver_a = qb.Solver(LV, algorithm="ode45", stream_group="group_a")
-   solver_b = qb.Solver(LV, algorithm="ode45", stream_group="group_b")
+   solver_a = Solver(LV, algorithm="ode45", stream_group="group_a")
+   solver_b = Solver(LV, algorithm="ode45", stream_group="group_b")

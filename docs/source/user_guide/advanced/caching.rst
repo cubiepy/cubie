@@ -68,9 +68,9 @@ You can configure the compiled-kernel cache with keyword arguments on
 
 .. code-block:: python
 
-   import cubie as qb
+   from cubie import Solver, create_ODE_system
 
-   LV = qb.create_ODE_system(
+   LV = create_ODE_system(
        """
        dx = a*x - b*x*y
        dy = -c*y + d*x*y
@@ -79,7 +79,7 @@ You can configure the compiled-kernel cache with keyword arguments on
        states={"x": 0.5, "y": 0.3},
    )
 
-   solver = qb.Solver(LV, algorithm="ode45", cache_dir="./cubie_cache")
+   solver = Solver(LV, algorithm="ode45", cache_dir="./cubie_cache")
 
 Clearing Caches
 ---------------
