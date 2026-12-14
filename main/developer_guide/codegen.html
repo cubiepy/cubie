@@ -442,13 +442,13 @@ Jacobian of the residual with respect to the stage increment
 <span class="math notranslate nohighlight">\(u\)</span>, cubie keeps <span class="math notranslate nohighlight">\(a_{ij}\)</span> outside <span class="math notranslate nohighlight">\(J v\)</span> in the
 operator and inside the evaluation point in the residual.</p></li>
 <li><p><strong>Direct sparse LU:</strong> in <code class="docutils literal notranslate"><span class="pre">lu_pivoting.py</span></code> and <code class="docutils literal notranslate"><span class="pre">lu_solver.py</span></code>,
-cubie chooses a static pivot ordering that minimises factor fill and
+cubie chooses a static pivot ordering to minimise factor fill and
 emits straight-line elimination and substitution code, including
 step-start prefactored blocks stored in <code class="docutils literal notranslate"><span class="pre">cached_aux</span></code>.</p></li>
 <li><p><strong>Multi-stage FIRK helpers:</strong> for coupled multi-stage methods, cubie
 normalises the Butcher tableau in <code class="docutils literal notranslate"><span class="pre">_stage_utils.py</span></code> and renames
-per-stage intermediates so all stages coexist in one flattened
-operator, residual or preconditioner, or transforms them into real and
+per-stage intermediates so cubie can pack all stages into one flattened
+operator, residual or preconditioner, or transform them into real and
 complex eigenvalue blocks for prefactored direct LU.</p></li>
 </ul>
 </section>

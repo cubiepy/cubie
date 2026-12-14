@@ -423,7 +423,7 @@
 <div class="viewcode-block" id="flush_deferred_frees">
 <a class="viewcode-back" href="../../../API_reference/memory/driver_memory.html#cubie.memory.driver_memory.flush_deferred_frees">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">flush_deferred_frees</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Run Numba's queued frees; each waits for the whole device."""</span>
+<span class="w">    </span><span class="sd">"""Run Numba's queued frees, waiting on the device for each free."""</span>
     <span class="n">cuda</span><span class="o">.</span><span class="n">current_context</span><span class="p">()</span><span class="o">.</span><span class="n">memory_manager</span><span class="o">.</span><span class="n">deallocations</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span></div>
 
 

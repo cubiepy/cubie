@@ -349,7 +349,7 @@ bytes return to the device at the stream’s next sync.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.memory.driver_memory.flush_deferred_frees">
 <span class="sig-prename descclassname"><span class="pre">cubie.memory.driver_memory.</span></span><span class="sig-name descname"><span class="pre">flush_deferred_frees</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/memory/driver_memory.html#flush_deferred_frees"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.memory.driver_memory.flush_deferred_frees" title="Link to this definition"></a></dt>
-<dd><p>Run Numba’s queued frees; each waits for the whole device.</p>
+<dd><p>Run Numba’s queued frees, waiting on the device for each free.</p>
 </dd></dl>
 
 <dl class="py function">

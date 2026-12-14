@@ -12,8 +12,8 @@ GUI Editors
    states_editor
    pre_parse_editor
 
-Qt-based editors for managing ODE system values before and after
-construction.
+In :mod:`cubie.gui`, cubie provides optional Qt-based editors for managing
+ODE system parameters and initial states before and after construction.
 
 Editors
 -------

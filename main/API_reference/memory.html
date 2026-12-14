@@ -312,22 +312,23 @@
 <h2><code class="docutils literal notranslate"><span class="pre">cubie.memory</span></code><a class="headerlink" href="#cubie-memory" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 </div>
-<p>The memory package coordinates GPU allocations across cubie. It exposes the
-package-level <a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code></a> through
-<code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code> so integrators can request array buffers and register CUDA
-streams without rewriting the coordination code. Device arrays come from
-the device’s stream-ordered pool and are reused by later requests that fit;
-pinned host arrays come from Numba’s page-locked allocations. Supporting
-modules describe allocation requests, track chunked response metadata, and
-manage stream groups.</p>
+<p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.memory</span></code>, cubie coordinates GPU and pinned host allocations
+across the package. Cubie exposes the shared
+<a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code></a> through
+<a class="reference internal" href="memory/default_memmgr.html#cubie.memory.default_memmgr" title="cubie.memory.default_memmgr"><code class="xref py py-data docutils literal notranslate"><span class="pre">default_memmgr</span></code></a> so integrators can request array buffers and register
+CUDA streams without repeating allocation logic. Cubie allocates device
+arrays from the device’s stream-ordered pool and reuses freed buffers for
+later requests that fit, and allocates pinned host arrays from Numba’s
+page-locked blocks. You use the supporting modules here to describe
+allocation requests, inspect chunked responses, and manage stream groups.</p>
 </section>
 <section id="entry-point">
 <h2>Entry point<a class="headerlink" href="#entry-point" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code> creates <a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.memory.mem_manager.MemoryManager</span></code></a>
-with stream grouping ready to configure. Typical callers obtain this
-singleton, register their instance identifier, and submit
-<a class="reference internal" href="memory/array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.memory.array_requests.ArrayRequest</span></code></a> objects that describe the
-arrays they need.</p>
+<p>When you import <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.memory</span></code>, cubie creates <a class="reference internal" href="memory/default_memmgr.html#cubie.memory.default_memmgr" title="cubie.memory.default_memmgr"><code class="xref py py-data docutils literal notranslate"><span class="pre">default_memmgr</span></code></a> as
+a shared <a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code></a> with stream
+grouping ready to configure. You register an instance with it and submit
+<a class="reference internal" href="memory/array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a> objects describing the
+arrays you need.</p>
 </section>
 <section id="core-manager">
 <h2>Core manager<a class="headerlink" href="#core-manager" title="Link to this heading"></a></h2>
@@ -418,9 +419,9 @@ buffers, page-locked memory, and stream or pool queries.</p></td>
 </section>
 <section id="dependencies">
 <h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
-<p>The package requires <code class="xref py py-mod docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda</span></code> for kernel launch, stream management,
-and context access, and <code class="docutils literal notranslate"><span class="pre">cuda.bindings</span></code> for the stream-ordered device
-pool.</p>
+<p>Cubie uses <code class="xref py py-mod docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda</span></code> for stream management, context
+access, and page-locked host allocations, and <code class="docutils literal notranslate"><span class="pre">cuda.bindings</span></code> for the
+stream-ordered device pool.</p>
 </section>
 </section>
 

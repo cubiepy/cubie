@@ -16,9 +16,9 @@ Reference Manual
    time_logger
    gui/index
 
-The :mod:`cubie` API is organized into subpackages. The main entry point is
-:class:`cubie.batchsolving.Solver` for launching batch runs. The following
-pages describe each top-level module inside :mod:`cubie`.
+Cubie organises its :mod:`cubie` API into subpackages, with
+:class:`cubie.batchsolving.Solver` as the main entry point for launching
+batch runs.
 
 Modules
 -------

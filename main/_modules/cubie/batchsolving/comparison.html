@@ -648,7 +648,10 @@
     <span class="n">max_parallel</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="n">startup_seconds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Whether spawning workers beats compiling ``misses`` serially.</span>
+<span class="w">    </span><span class="sd">"""Return whether spawning workers beats serial compilation.</span>
+
+<span class="sd">    Compare the projected parallel compile time (including worker</span>
+<span class="sd">    startup) against compiling ``misses`` candidates serially.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
