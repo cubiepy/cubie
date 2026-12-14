@@ -53,16 +53,18 @@ reuse by the next request that fits. In the supporting modules, cubie provides
 - In `probe_device()`, cubie reads `totalmem`. When probing fails because no
   device is present (`CudaSupportError` or the unpacking `ValueError`), cubie
   stores the probe error and leaves `totalmem` and `pinned_max_bytes` as
-  `None`. Any other failure propagates.
+  `None`. Cubie propagates any other failure.
 - When you call a sizing operation (`pinned_budget_bytes`,
   `allocate_pinned_array`, `get_available_memory`, `get_chunk_parameters`, or a
   pinned choice in `choose_host_memory_type`) on an unsized manager, cubie
   probes again and raises `NoCudaDeviceError` chained to the probe error if no
-  device responds. Disk and pageable choices need no device.
-- In `register()`, cubie requests a group stream from `stream_groups`, so a
-  driverless process fails there. Cubie converts a proportion to bytes only in
-  `_cap_bytes`. In the precompile plugin, cubie patches `get_memory_info` after
-  `import cubie` and calls `probe_device()` before registering.
+  device responds. Cubie needs no device for `"memmap"` or pageable `"host"`
+  allocations.
+- In `register()`, cubie requests a group stream from `stream_groups`, so cubie
+  fails there in a driverless process. Cubie converts a proportion to bytes
+  only in `_cap_bytes`. In the precompile plugin, cubie patches
+  `get_memory_info` after `import cubie` and calls `probe_device()` before
+  registering.
 
 ## Deregistration and eviction
 - Cubie keeps registered device buffers alive in the registry until
@@ -75,8 +77,9 @@ reuse by the next request that fits. In the supporting modules, cubie provides
   while every group stream is idle. Cubie calls `release_idle_memory()` after
   each host-result `Solver.solve`, and calls it with `keep_recent=False` when
   closing a kernel.
-- Explicit close reports cleanup failures so you can retry them. Finalizers are
-  best effort and stay silent at interpreter shutdown.
+- When you call close explicitly, cubie reports cleanup failures so you can
+  retry them. In GC finalizers, cubie performs best-effort cleanup and stays
+  silent at interpreter shutdown.
 - Cubie performs allocation, copies, launch, and release on the run's stream,
   and chunks batches to stay within memory caps without device-wide
   synchronisation or garbage collection.
@@ -84,7 +87,8 @@ reuse by the next request that fits. In the supporting modules, cubie provides
   completion event recorded by `end_work` has fired. Cubie never evicts an
   owner with work in flight. Because every registered holder is an eviction
   candidate, cubie rejects `queue_request` for an instance registered without a
-  live `invalidate_cache_hook`. Evicted owners reallocate on their next solve.
+  live `invalidate_cache_hook`. Cubie reallocates an evicted owner's buffers on
+  its next solve.
 
 ## Host backing
 - In `choose_host_memory_type(nbytes, allow_pinned)`, cubie selects `"memmap"`
@@ -101,8 +105,8 @@ reuse by the next request that fits. In the supporting modules, cubie provides
   `"pinned"` reservation or `cudaHostAlloc` fails, cubie falls back to a
   pageable array. Cubie places `"memmap"` arrays in the cache root. Cubie
   stages pageable and memmap transfers through the pinned pool and charges
-  them to the same budget (the first buffer per label may exceed the budget).
-  Spill settings live on the solver kernel.
+  them to the same budget (cubie lets the first buffer per label exceed the
+  budget). Cubie keeps spill settings on the solver kernel.
 - Cubie closes a memmap host array and deletes its file in
   `release_host_array(array)`. Check `host_array_released(array)` before
   returning a loaned memmap array to a slot.
@@ -149,17 +153,17 @@ device arrays through `allocate_queue` first).
   `chunk_length = ceil(runs / num_chunks)`. In tests that fake
   `get_memory_info` at byte scale, pass `allocation_granule_bytes=0`.
 - For `ArrayRequest`, pass `dtype` as `float64`, `float32`, or `int32` and
-  `memory` as `"device"` or `"pinned"`. `chunk_axis_index` defaults to `2` (the
-  run axis of the 3-D output layout), and `total_runs >= 1` supplies the run
-  count for chunk sizing. In `ArrayResponse`, cubie stores `arr`, `chunks`,
+  `memory` as `"device"` or `"pinned"`. Cubie defaults `chunk_axis_index` to
+  `2` (the run axis of the 3-D output layout) and uses `total_runs >= 1` for
+  chunk sizing. In `ArrayResponse`, cubie stores `arr`, `chunks`,
   `chunk_length`, and `chunked_shapes`.
 
 ## Stream groups
 - In `StreamGroups`, cubie maps instance ids to named groups, each backed by a
   shared `cuda.stream()`. Cubie creates the `"default"` group on its first use.
   Call `reinit_streams()` to replace every group's stream after a context
-  reset. `add_instance`, `get_group`, `get_stream`, `remove_instance`, and
-  `change_group` accept either an `int` id or an object.
+  reset. You can pass either an `int` id or an object to `add_instance`,
+  `get_group`, `get_stream`, `remove_instance`, and `change_group`.
 
 ## ChunkBufferPool
 In `ChunkBufferPool`, cubie pools pinned staging buffers per `array_name`. In
