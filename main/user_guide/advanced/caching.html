@@ -366,9 +366,9 @@ default when <code class="docutils literal notranslate"><span class="pre">CUBIE_
 kernel.</p>
 </dd>
 </dl>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">Solver</span><span class="p">,</span> <span class="n">create_ODE_system</span>
 
-<span class="n">LV</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="n">LV</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    dx = a*x - b*x*y</span>
 <span class="sd">    dy = -c*y + d*x*y</span>
@@ -377,7 +377,7 @@ kernel.</p>
     <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
 <span class="p">)</span>
 
-<span class="n">solver</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">cache_dir</span><span class="o">=</span><span class="s2">"./cubie_cache"</span><span class="p">)</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">cache_dir</span><span class="o">=</span><span class="s2">"./cubie_cache"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>

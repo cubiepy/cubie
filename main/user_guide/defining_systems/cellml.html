@@ -316,9 +316,9 @@ mathematical models of biological systems. Cubie imports CellML 1.0 and
 <h2>Loading a CellML Model<a class="headerlink" href="#loading-a-cellml-model" title="Link to this heading"></a></h2>
 <p>Call <a class="reference internal" href="../../API_reference/odesystems/load_cellml_model.html#cubie.odesystems.load_cellml_model" title="cubie.odesystems.load_cellml_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_cellml_model()</span></code></a> with the path to your
 <code class="docutils literal notranslate"><span class="pre">.cellml</span></code> file:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_cellml_model</span>
 
-<span class="n">system</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">load_cellml_model</span><span class="p">(</span>
+<span class="n">system</span> <span class="o">=</span> <span class="n">load_cellml_model</span><span class="p">(</span>
     <span class="s2">"path/to/model.cellml"</span><span class="p">,</span>
     <span class="n">observables</span><span class="o">=</span><span class="p">[</span><span class="s2">"sodium_current_i_Na"</span><span class="p">],</span>
 <span class="p">)</span>

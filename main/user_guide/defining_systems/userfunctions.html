@@ -315,7 +315,14 @@ in your equations and whose values are your functions. You can do this
 with both Python-function and equation-string systems. If you give one
 of your functions the same name as a built-in maths function such as
 <code class="docutils literal notranslate"><span class="pre">exp</span></code>, cubie uses yours.</p>
-<p>You can pass either a plain Python function or a CUDA device function.</p>
+<p>You can pass either a plain Python function or a CUDA device function.
+Every example on this page uses these imports and initial values:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
+
+<span class="n">x0_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)</span>
+</pre></div>
+</div>
 <section id="python-functions">
 <h2>Python functions<a class="headerlink" href="#python-functions" title="Link to this heading"></a></h2>
 <p>When you pass a plain Python function, cubie calls it once with symbolic
@@ -326,10 +333,7 @@ and maths operations that cubie accepts when you define a system (see
 <a class="reference internal" href="systems.html"><span class="doc">Creating a System of Differential Equations</span></a>). If you need control flow such as <code class="docutils literal notranslate"><span class="pre">if</span></code> branches on the
 argument values, write a CUDA device function instead (see
 <a class="reference internal" href="#device-functions"><span class="std std-ref">CUDA device functions</span></a>).</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">squared</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">squared</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">x</span> <span class="o">**</span> <span class="mi">2</span>
 
 <span class="n">system</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
@@ -340,7 +344,7 @@ argument values, write a CUDA device function instead (see
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">system</span><span class="p">,</span>
-    <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)},</span>
+    <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">x0_values</span><span class="p">},</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"backwards_euler"</span><span class="p">,</span>
     <span class="n">duration</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
     <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>
@@ -356,9 +360,7 @@ without any help from you.</p>
 <p>Write a CUDA device function with <code class="docutils literal notranslate"><span class="pre">&#64;cuda.jit(device=True)</span></code>, importing
 <code class="docutils literal notranslate"><span class="pre">cuda</span></code> from <code class="docutils literal notranslate"><span class="pre">numba_cuda_mlir</span></code>, the CUDA backend that pip installs
 with cubie. Cubie calls your device function directly from the GPU code.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
 
 <span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">cubed</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
@@ -372,7 +374,7 @@ with cubie. Cubie calls your device function directly from the GPU code.</p>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">system</span><span class="p">,</span>
-    <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)},</span>
+    <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">x0_values</span><span class="p">},</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span>
     <span class="n">duration</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
 <span class="p">)</span>
@@ -399,14 +401,7 @@ followed by <code class="docutils literal notranslate"><span class="pre">n</span
 <li><p>Give each derivative function its own Python name, different from
 every user function and every other derivative.</p></li>
 </ul>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
-
-<span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">cubed</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span>
-
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Reuses cubed from above</span>
 <span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">d_cubed</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
     <span class="k">return</span> <span class="mf">3.0</span> <span class="o">*</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span>
@@ -420,7 +415,7 @@ every user function and every other derivative.</p></li>
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">system</span><span class="p">,</span>
-    <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">10000</span><span class="p">)},</span>
+    <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">x0_values</span><span class="p">},</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"backwards_euler"</span><span class="p">,</span>
     <span class="n">duration</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
     <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>

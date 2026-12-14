@@ -312,6 +312,19 @@
 <p>Cubie manages GPU memory (VRAM) automatically, so you rarely need to
 configure it yourself. You only need the options below when you share a
 GPU with other work or run several solvers side by side.</p>
+<p>Every example on this page uses this Lotka–Volterra system:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">Solver</span><span class="p">,</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">default_memmgr</span>
+
+<span class="n">LV</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    dx = a*x - b*x*y</span>
+<span class="sd">    dy = -c*y + d*x*y</span>
+<span class="sd">    """</span><span class="p">,</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">},</span>
+    <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
+<span class="p">)</span>
+</pre></div>
+</div>
 <section id="default-behaviour">
 <h2>Default Behaviour<a class="headerlink" href="#default-behaviour" title="Link to this heading"></a></h2>
 <p>Between calls to <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.solve" title="cubie.batchsolving.solver.Solver.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve()</span></code></a>, cubie
@@ -335,22 +348,11 @@ it checks how much VRAM is free and splits a batch into chunks only when
 the batch doesn’t fit. If other processes share the GPU and you want to
 cap the share of VRAM a solver may use, you can switch the shared memory
 manager to <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode and set <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
-
-<span class="n">LV</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    dx = a*x - b*x*y</span>
-<span class="sd">    dy = -c*y + d*x*y</span>
-<span class="sd">    """</span><span class="p">,</span>
-    <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">},</span>
-    <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
-<span class="p">)</span>
-
-<span class="n">qb</span><span class="o">.</span><span class="n">default_memmgr</span><span class="o">.</span><span class="n">set_limit_mode</span><span class="p">(</span><span class="s2">"active"</span><span class="p">)</span>
-<span class="n">solver</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">mem_proportion</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">default_memmgr</span><span class="o">.</span><span class="n">set_limit_mode</span><span class="p">(</span><span class="s2">"active"</span><span class="p">)</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">mem_proportion</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>When you call <code class="docutils literal notranslate"><span class="pre">qb.default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>, cubie
+<p>When you call <code class="docutils literal notranslate"><span class="pre">default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>, cubie
 enforces VRAM limits for every solver that uses <code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code>. In
 <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode, when you leave <code class="docutils literal notranslate"><span class="pre">mem_proportion=None</span></code> (the default),
 cubie divides the remaining VRAM equally among every solver that doesn’t
@@ -374,19 +376,8 @@ stream, so cubie executes their GPU work in order. By default, cubie
 places every solver in the <code class="docutils literal notranslate"><span class="pre">&quot;solver&quot;</span></code> group. If you run independent
 solvers that you want to overlap on the GPU, you can give them different
 <code class="docutils literal notranslate"><span class="pre">stream_group</span></code> names:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
-
-<span class="n">LV</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    dx = a*x - b*x*y</span>
-<span class="sd">    dy = -c*y + d*x*y</span>
-<span class="sd">    """</span><span class="p">,</span>
-    <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">},</span>
-    <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">},</span>
-<span class="p">)</span>
-
-<span class="n">solver_a</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">stream_group</span><span class="o">=</span><span class="s2">"group_a"</span><span class="p">)</span>
-<span class="n">solver_b</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">stream_group</span><span class="o">=</span><span class="s2">"group_b"</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">solver_a</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">stream_group</span><span class="o">=</span><span class="s2">"group_a"</span><span class="p">)</span>
+<span class="n">solver_b</span> <span class="o">=</span> <span class="n">Solver</span><span class="p">(</span><span class="n">LV</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"ode45"</span><span class="p">,</span> <span class="n">stream_group</span><span class="o">=</span><span class="s2">"group_b"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>

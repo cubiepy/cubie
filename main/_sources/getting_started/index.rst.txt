@@ -35,15 +35,15 @@ To use Cubie, you need to:
 .. code-block:: python
    :caption: Defining and solving a system of ODEs.
 
-   import cubie as qb
    import numpy as np
+   from cubie import solve_ivp
 
    def lotka_volterra(t, y, p):
        dx = p.a * y.x - p.b * y.x * y.y
        dy = -p.c * y.y + p.d * y.x * y.y
        return [dx, dy]
 
-   result = qb.solve_ivp(
+   result = solve_ivp(
        lotka_volterra,
        y0={"x": np.linspace(1.0, 50.0, 100), "y": np.linspace(1.0, 50.0, 100)},
        parameters={"a": 0.1, "b": 0.02, "c": 0.3, "d": 0.01},

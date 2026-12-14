@@ -9,6 +9,14 @@ of your functions the same name as a built-in maths function such as
 ``exp``, cubie uses yours.
 
 You can pass either a plain Python function or a CUDA device function.
+Every example on this page uses these imports and initial values:
+
+.. code-block:: python
+
+   import numpy as np
+   from cubie import create_ODE_system, solve_ivp
+
+   x0_values = np.linspace(0.5, 2.0, 10000)
 
 Python functions
 ----------------
@@ -24,9 +32,6 @@ argument values, write a CUDA device function instead (see
 
 .. code-block:: python
 
-   import numpy as np
-   from cubie import create_ODE_system, solve_ivp
-
    def squared(x):
        return x ** 2
 
@@ -38,7 +43,7 @@ argument values, write a CUDA device function instead (see
 
    result = solve_ivp(
        system,
-       y0={"x": np.linspace(0.5, 2.0, 10000)},
+       y0={"x": x0_values},
        method="backwards_euler",
        duration=0.5,
        dt=0.01,
@@ -59,9 +64,7 @@ with cubie. Cubie calls your device function directly from the GPU code.
 
 .. code-block:: python
 
-   import numpy as np
    from numba_cuda_mlir import cuda
-   from cubie import create_ODE_system, solve_ivp
 
    @cuda.jit(device=True)
    def cubed(x):
@@ -75,7 +78,7 @@ with cubie. Cubie calls your device function directly from the GPU code.
 
    result = solve_ivp(
        system,
-       y0={"x": np.linspace(0.5, 2.0, 10000)},
+       y0={"x": x0_values},
        method="ode45",
        duration=0.5,
    )
@@ -104,14 +107,7 @@ keys as ``user_functions``:
 
 .. code-block:: python
 
-   import numpy as np
-   from numba_cuda_mlir import cuda
-   from cubie import create_ODE_system, solve_ivp
-
-   @cuda.jit(device=True)
-   def cubed(x):
-       return x * x * x
-
+   # Reuses cubed from above
    @cuda.jit(device=True)
    def d_cubed(x, index):
        return 3.0 * x * x
@@ -125,7 +121,7 @@ keys as ``user_functions``:
 
    result = solve_ivp(
        system,
-       y0={"x": np.linspace(0.5, 2.0, 10000)},
+       y0={"x": x0_values},
        method="backwards_euler",
        duration=0.5,
        dt=0.01,

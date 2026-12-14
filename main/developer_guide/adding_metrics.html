@@ -433,7 +433,7 @@ the device function stays in the solver’s precision.</p>
 <p>This self-contained script registers a <code class="docutils literal notranslate"><span class="pre">&quot;sample_count&quot;</span></code> metric that
 counts how many samples cubie takes in each summary window, then runs it
 on a linear ODE:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._cudasim_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling.summarymetrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">register_metric</span><span class="p">,</span>
@@ -469,8 +469,8 @@ on a linear ODE:</p>
 
         <span class="k">return</span> <span class="n">MetricFuncCache</span><span class="p">(</span><span class="n">update_fn</span><span class="o">=</span><span class="n">update</span><span class="p">,</span> <span class="n">save_fn</span><span class="o">=</span><span class="n">save</span><span class="p">)</span>
 
-<span class="n">system</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span><span class="s2">"dx = 1.0"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">})</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">solve_ivp</span><span class="p">(</span>
+<span class="n">system</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span><span class="s2">"dx = 1.0"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">})</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">system</span><span class="p">,</span>
     <span class="n">duration</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>
     <span class="n">summarise_every</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>
