@@ -677,8 +677,10 @@ class BatchSolverKernel(CUDAFactory):
         return entry
 
     def kernel_is_cached(self) -> bool:
-        """Whether the disk cache holds this configuration's kernel;
-        ``False`` when caching is off."""
+        """Return whether the disk cache holds this kernel.
+
+        Return ``False`` when disk caching is disabled.
+        """
         if self._closed:
             raise RuntimeError(
                 "This solver has been closed and its GPU resources "

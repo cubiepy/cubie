@@ -35,7 +35,10 @@ from cubie._cudasim_extensions import cuda
 VERBOSITY_LEVELS = frozenset(
     {"silent", "default", "verbose", "debug", None, "None"}
 )
-"""Accepted verbosity levels; ``"silent"`` records events, prints nothing."""
+"""Accepted verbosity levels.
+
+``"silent"`` records events without printing.
+"""
 
 RUNTIME_SPANS = ("solve_ivp", "solver_solve")
 """Runtime spans, outermost first. The first one recorded is the total."""
@@ -191,32 +194,35 @@ class CUDAEvent:
 
 
 class TimeLogger:
-    """Callback-based timing system for CuBIE operations.
+    """Callback-based timing system for compilation and solve runs.
 
     Parameters
     ----------
-    verbosity : str or None, default='default'
-        Output verbosity level. Options:
-        - 'default': Aggregate times only
-        - 'verbose': Component-level breakdown
-        - 'debug': All events with start/stop/progress
-        - None or 'None': No-op callbacks with zero overhead
+    verbosity : str or None, default=None
+        Output verbosity level:
+
+        - ``"silent"``: Record host and CUDA events without printing.
+        - ``"default"``: Print aggregate category times.
+        - ``"verbose"``: Print component-level timings and totals.
+        - ``"debug"``: Print all start, stop, and progress events.
+        - ``None`` or ``"None"``: Disable timing with no-op callbacks.
 
     Attributes
     ----------
     verbosity : str or None
-        Current verbosity level
+        Current verbosity level.
     events : list[TimingEvent]
-        Chronological list of all recorded events
-    _active_starts : dict[str, float]
-        Map of event names to their start timestamps (for matching)
+        Chronological list of recorded events.
+    _active_starts : dict[str, tuple[float, bool]]
+        Active event names mapped to ``(start_timestamp, skipped)``.
     _event_registry : dict[str, dict]
-        Registry of event metadata (category, description) by label
+        Registered event metadata keyed by event label.
 
     Notes
     -----
-    A default instance is available as cubie.time_logger.default_timelogger.
-    Use set_verbosity() to configure the global logger level.
+    A shared instance is available as :data:`default_timelogger`.
+    Call :meth:`set_verbosity` on it to change the global verbosity
+    level.
     """
 
     def __init__(self, verbosity: Optional[str] = None) -> None:
@@ -251,13 +257,13 @@ class TimeLogger:
         Raises
         ------
         ValueError
-            If event_name is empty, not registered, or already has an
-            active start.
+            If ``event_name`` is empty or not registered.
 
         Notes
         -----
-        Events must be registered with _register_event before use.
-        No-op when verbosity is None.
+        Events must be registered with :meth:`register_event` before
+        use. Duplicate starts for an already-active event and calls
+        made when ``verbosity`` is ``None`` are no-ops.
         """
         if self.verbosity is None:
             return
@@ -332,13 +338,13 @@ class TimeLogger:
         Raises
         ------
         ValueError
-            If event_name is empty, not registered, or has no active start.
+            If ``event_name`` is empty or not registered.
 
         Notes
         -----
-        Events must be registered with _register_event before use.
-        A matching start_event must be called before stop_event.
-        No-op when verbosity is None.
+        Events must be registered with :meth:`register_event` before
+        use. Calls with no matching active start and calls made when
+        ``verbosity`` is ``None`` are no-ops.
         """
         if self.verbosity is None:
             return
@@ -415,10 +421,10 @@ class TimeLogger:
 
         Notes
         -----
-        Events must be registered with _register_event before use.
-        Progress events don't require matching start/stop.
-        Only printed in debug mode.
-        No-op when verbosity is None.
+        Events must be registered with :meth:`register_event` before
+        use. Progress events do not require matching start and stop
+        calls, print only in ``"debug"`` mode, and are no-ops when
+        ``verbosity`` is ``None``.
         """
         if self.verbosity is None:
             return
@@ -611,13 +617,16 @@ class TimeLogger:
         Notes
         -----
         Verbosity modes:
-        - 'default': One line per category, e.g., "codegen completed in 1.23s"
-        - 'verbose': Inline timing already printed; category summaries at end
-        - 'debug': Individual start/stop already printed; category summaries
 
-        A call made while an outer runtime span is open is skipped.
-        Automatically retrieves CUDA event timings when category='runtime'.
-        Events are cleared after printing to prevent bleeding between calls.
+        - ``"silent"``: Clear recorded events without printing.
+        - ``"default"``: Print one total line per category.
+        - ``"verbose"``: Print category totals after inline timings.
+        - ``"debug"``: Print per-event summaries per category.
+
+        Calls made while an outer runtime span is open are skipped.
+        CUDA event timings are retrieved automatically when ``category``
+        is ``"runtime"`` or ``None``, and events are cleared after
+        printing.
         """
         if self.verbosity is None:
             return
@@ -873,3 +882,4 @@ class TimeLogger:
 # Default global logger instance
 # Use set_verbosity() to configure, or access via cubie.time_logger
 default_timelogger = TimeLogger(verbosity=None)
+"""Shared global :class:`TimeLogger` instance (default ``None``)."""

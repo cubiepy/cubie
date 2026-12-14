@@ -334,7 +334,10 @@ def worth_parallelising(
     max_parallel: int,
     startup_seconds: Optional[float] = None,
 ) -> bool:
-    """Whether spawning workers beats compiling ``misses`` serially.
+    """Return whether spawning workers beats serial compilation.
+
+    Compare the projected parallel compile time (including worker
+    startup) against compiling ``misses`` candidates serially.
 
     Parameters
     ----------

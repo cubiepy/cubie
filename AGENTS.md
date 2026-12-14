@@ -54,6 +54,9 @@ updating a PR.
 ## Lint & build
 - `ruff` (line-length 79, max-doc-length 72, docstring-code-format) and `flake8`. CI's blocking
   gate: `flake8 . --select=E9,F63,F7,F82 --show-source`.
+- **Docs CI gate:** `sphinx-build -W --keep-going ./docs/source ./docs/build` (with `qtpy` and
+  `PyQt6` installed so the GUI API pages build) followed by `python docs/check_api_exports.py`
+  to verify every public `__all__` export appears under `API_reference/`.
 
 ## Code style
 - PEP8: 79-char lines, 71-char comments. Descriptive names, not abbreviations.

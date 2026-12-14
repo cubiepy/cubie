@@ -45,8 +45,7 @@ SHARED_SKEW_BYTES = 4
 """Bytes the kernel adds per run to skew shared-memory bank access."""
 
 LAUNCH_BLOCKSIZES = (32, 64, 128, 256)
-"""Block sizes the automatic launch and occupancy estimates consider
-(protocol choice: the range the launch landscapes timed)."""
+"""Block sizes considered by launch and occupancy estimates."""
 
 
 @frozen
@@ -155,8 +154,10 @@ def register_sub_partitions(hardware: DeviceHardware) -> int:
 def register_limited_threads(
     hardware: DeviceHardware, registers_per_thread: int
 ) -> int:
-    """Return the resident threads per SM the register file allows, with
-    registers allocated per warp from each sub-partition's share."""
+    """Return the register-limited resident threads per SM.
+
+    Allocate registers per warp from each sub-partition's share.
+    """
     unit = REGISTER_ALLOCATION_GRANULARITY
     warp_registers = registers_per_thread * hardware.warp_size
     warp_registers = -(-warp_registers // unit) * unit
@@ -171,8 +172,11 @@ def register_limited_threads(
 def shared_keeps_occupancy(
     hardware: DeviceHardware, bytes_per_run: int, fraction: int = 1
 ) -> bool:
-    """Whether ``bytes_per_run`` of shared memory per thread keeps at
-    least ``1 / fraction`` of the register-limited threads resident."""
+    """Return whether shared memory keeps register-limited occupancy.
+
+    Check whether ``bytes_per_run`` of shared memory per thread keeps
+    at least ``1 / fraction`` of the register-limited threads resident.
+    """
     shared_threads = shared_limited_threads(hardware, bytes_per_run)
     register_threads = register_limited_threads(
         hardware, MAX_REGISTERS_PER_THREAD

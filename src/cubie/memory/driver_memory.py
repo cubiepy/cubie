@@ -104,7 +104,7 @@ def stream_idle(stream: Any) -> bool:
 
 
 def flush_deferred_frees() -> None:
-    """Run Numba's queued frees; each waits for the whole device."""
+    """Run Numba's queued frees, waiting on the device for each free."""
     cuda.current_context().memory_manager.deallocations.clear()
 
 

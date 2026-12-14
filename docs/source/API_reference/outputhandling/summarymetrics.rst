@@ -110,8 +110,7 @@ Combined metric implementations
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Cubie substitutes these internal classes automatically when you request
-their matching individual metrics together so they share buffer space and
-run in one pass. You don't request them directly.
+their matching individual metrics together. You don't request them directly.
 
 .. list-table::
    :header-rows: 1

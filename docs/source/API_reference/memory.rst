@@ -18,23 +18,24 @@ Memory
    memory/stream_groups
    memory/driver_memory
 
-The memory package coordinates GPU allocations across cubie. It exposes the
-package-level :class:`~cubie.memory.mem_manager.MemoryManager` through
-``default_memmgr`` so integrators can request array buffers and register CUDA
-streams without rewriting the coordination code. Device arrays come from
-the device's stream-ordered pool and are reused by later requests that fit;
-pinned host arrays come from Numba's page-locked allocations. Supporting
-modules describe allocation requests, track chunked response metadata, and
-manage stream groups.
+In :mod:`cubie.memory`, cubie coordinates GPU and pinned host allocations
+across the package. Cubie exposes the shared
+:class:`~cubie.memory.mem_manager.MemoryManager` through
+:data:`default_memmgr` so integrators can request array buffers and register
+CUDA streams without repeating allocation logic. Cubie allocates device
+arrays from the device's stream-ordered pool and reuses freed buffers for
+later requests that fit, and allocates pinned host arrays from Numba's
+page-locked blocks. You use the supporting modules here to describe
+allocation requests, inspect chunked responses, and manage stream groups.
 
 Entry point
 -----------
 
-``default_memmgr`` creates :class:`cubie.memory.mem_manager.MemoryManager`
-with stream grouping ready to configure. Typical callers obtain this
-singleton, register their instance identifier, and submit
-:class:`cubie.memory.array_requests.ArrayRequest` objects that describe the
-arrays they need.
+When you import :mod:`cubie.memory`, cubie creates :data:`default_memmgr` as
+a shared :class:`~cubie.memory.mem_manager.MemoryManager` with stream
+grouping ready to configure. You register an instance with it and submit
+:class:`~cubie.memory.array_requests.ArrayRequest` objects describing the
+arrays you need.
 
 Core manager
 ------------
@@ -96,6 +97,6 @@ Driver memory
 Dependencies
 ------------
 
-The package requires :mod:`numba_cuda_mlir.cuda` for kernel launch, stream management,
-and context access, and ``cuda.bindings`` for the stream-ordered device
-pool.
+Cubie uses :mod:`numba_cuda_mlir.cuda` for stream management, context
+access, and page-locked host allocations, and ``cuda.bindings`` for the
+stream-ordered device pool.
