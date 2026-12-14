@@ -26,9 +26,9 @@ Default Behaviour
 Between calls to :meth:`~cubie.batchsolving.solver.Solver.solve`, cubie
 keeps a :class:`~cubie.Solver`'s GPU buffers allocated and reuses them
 for batches of the same size or smaller. When VRAM is tight and you run
-another solver while an earlier solver is idle, cubie frees the idle
+another solver while an earlier one is idle, cubie frees the idle
 solver's completed device buffers and reallocates them the next time you
-run that solver. When you finish with a solver, you can call
+run that solver. When you finish with a solver, call
 :meth:`~cubie.batchsolving.solver.Solver.close` (or use the solver in a
 ``with`` block) to free its GPU and host memory immediately.
 
@@ -42,11 +42,10 @@ VRAM Limits
 -----------
 
 By default, cubie runs its memory manager in ``"passive"`` mode, where
-cubie checks how much VRAM is free and splits a batch into chunks only
-when the batch doesn't fit. If you share the GPU with other processes
-and want to cap how much VRAM cubie allocates to a solver, you can
-switch the shared memory manager to ``"active"`` mode and set
-``mem_proportion``:
+it checks how much VRAM is free and splits a batch into chunks only when
+the batch doesn't fit. If other processes share the GPU and you want to
+cap the share of VRAM a solver may use, you can switch the shared memory
+manager to ``"active"`` mode and set ``mem_proportion``:
 
 .. code-block:: python
 
@@ -54,10 +53,10 @@ switch the shared memory manager to ``"active"`` mode and set
    solver = Solver(LV, algorithm="ode45", mem_proportion=0.7)
 
 When you call ``default_memmgr.set_limit_mode("active")``, cubie
-enforces VRAM limits for every solver registered with
-``default_memmgr``. In ``"active"`` mode, when you leave
-``mem_proportion=None`` (the default), cubie divides the remaining VRAM
-equally among every solver for which you didn't set a proportion.
+enforces VRAM limits for every solver that uses ``default_memmgr``. In
+``"active"`` mode, when you leave ``mem_proportion=None`` (the default),
+cubie divides the remaining VRAM equally among every solver that doesn't
+set its own proportion.
 
 Automatic Chunking
 ------------------

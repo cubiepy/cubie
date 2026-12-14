@@ -445,7 +445,7 @@ Lotka--Volterra system:
    x0_values = np.linspace(5.0, 15.0, 8)
    alpha_values = np.linspace(1.0, 2.0, 8)
 
-To use a different controller, you can pass its name to
+To use a different controller, pass its name to
 :class:`~cubie.batchsolving.solver.Solver` or
 :func:`~cubie.batchsolving.solver.solve_ivp`:
 
@@ -484,10 +484,10 @@ you pass ``auto_size=False`` to time your exact batch instead. Cubie
 ranks reliable candidates by speed ahead of candidates with frequent run
 failures, and shows failure rates in the report. By default, cubie
 applies the winning configuration to your solver in place. If you only
-want the report, you can pass ``apply=False``.
+want the report, pass ``apply=False``.
 
-Because cubie compiles many kernels during calibration, you should allow
-up to half an hour for a larger system.
+Because ``calibrate`` compiles many kernels, allow up to half an hour
+for a larger system.
 
 Once you have settled on an algorithm, you can call
 :meth:`Solver.optimize <cubie.batchsolving.solver.Solver.optimize>` to

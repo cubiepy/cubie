@@ -8,8 +8,7 @@ mathematical models of biological systems. Cubie imports CellML 1.0 and
 Loading a CellML Model
 ----------------------
 
-You can load a model by calling
-:func:`~cubie.odesystems.load_cellml_model` with the path to your
+Call :func:`~cubie.odesystems.load_cellml_model` with the path to your
 ``.cellml`` file:
 
 .. code-block:: python

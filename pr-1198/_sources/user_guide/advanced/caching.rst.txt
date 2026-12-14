@@ -13,7 +13,7 @@ Cubie writes generated system code into a ``generated/`` directory and
 stores compiled GPU kernels inside ``CUDA_cache_<hash>/`` subdirectories
 under each system folder.
 
-To relocate every cache cubie writes at once, you can set the
+To relocate every cache cubie writes at once, set the
 ``CUBIE_CACHE_DIR`` environment variable before starting Python, or call
 :func:`cubie.cache_root.set_cache_root` at runtime. If you call
 ``set_cache_root``, cubie uses that directory instead of
@@ -23,7 +23,7 @@ To relocate every cache cubie writes at once, you can set the
 
    from cubie.cache_root import set_cache_root
 
-   set_cache_root("./cubie_caches")
+   set_cache_root("/data/cubie_caches")
 
 When Recompilation Happens
 --------------------------
@@ -88,4 +88,4 @@ You can clear both caches by deleting the ``generated/`` directory (or
 your custom cache directory), where cubie stores both the generated
 source files and the ``CUDA_cache_*`` kernel subdirectories. If you want
 cubie to skip the kernel cache for a single solver without deleting
-files, you can pass ``cache_enabled=False``.
+files, pass ``cache_enabled=False``.

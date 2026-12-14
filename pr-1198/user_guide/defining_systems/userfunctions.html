@@ -328,11 +328,11 @@ Every example on this page uses these imports and initial values:</p>
 <p>When you pass a plain Python function, cubie calls it once with symbolic
 inputs and substitutes the resulting expression directly into your
 equations. Because cubie turns that expression into GPU code alongside
-the rest of your system, you should write the function using the same
-arithmetic and maths operations that cubie accepts when you define a
-system (see <a class="reference internal" href="systems.html"><span class="doc">Creating a System of Differential Equations</span></a>). If you need control flow such as <code class="docutils literal notranslate"><span class="pre">if</span></code>
-branches on the argument values, you can write a CUDA device function
-instead (see <a class="reference internal" href="#device-functions"><span class="std std-ref">CUDA device functions</span></a>).</p>
+the rest of your system, write the function using the same arithmetic
+and maths operations that cubie accepts when you define a system (see
+<a class="reference internal" href="systems.html"><span class="doc">Creating a System of Differential Equations</span></a>). If you need control flow such as <code class="docutils literal notranslate"><span class="pre">if</span></code> branches on the
+argument values, write a CUDA device function instead (see
+<a class="reference internal" href="#device-functions"><span class="std std-ref">CUDA device functions</span></a>).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">squared</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">x</span> <span class="o">**</span> <span class="mi">2</span>
 
@@ -357,10 +357,9 @@ without any help from you.</p>
 </section>
 <section id="cuda-device-functions">
 <span id="device-functions"></span><h2>CUDA device functions<a class="headerlink" href="#cuda-device-functions" title="Link to this heading"></a></h2>
-<p>You write a CUDA device function with <code class="docutils literal notranslate"><span class="pre">&#64;cuda.jit(device=True)</span></code>,
-importing <code class="docutils literal notranslate"><span class="pre">cuda</span></code> from <code class="docutils literal notranslate"><span class="pre">numba_cuda_mlir</span></code>, the CUDA backend that pip
-installs with cubie. Cubie calls your device function directly from the
-GPU code.</p>
+<p>Write a CUDA device function with <code class="docutils literal notranslate"><span class="pre">&#64;cuda.jit(device=True)</span></code>, importing
+<code class="docutils literal notranslate"><span class="pre">cuda</span></code> from <code class="docutils literal notranslate"><span class="pre">numba_cuda_mlir</span></code>, the CUDA backend that pip installs
+with cubie. Cubie calls your device function directly from the GPU code.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
 
 <span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -390,21 +389,20 @@ solving a DAE, you might also need higher-order derivatives if cubie
 differentiates your algebraic constraints to solve a higher-index DAE.
 If you leave out a derivative cubie needs, cubie raises an error and
 names the orders you must provide.</p>
-<p>You pass your derivatives in <code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code>, using the
-same keys as <code class="docutils literal notranslate"><span class="pre">user_functions</span></code>:</p>
+<p>Pass your derivatives in <code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code>, using the same
+keys as <code class="docutils literal notranslate"><span class="pre">user_functions</span></code>:</p>
 <ul class="simple">
-<li><p>You write each derivative as a CUDA device function too, accepting
-your function’s arguments followed by the 0-based index identifying
-which argument cubie is differentiating.</p></li>
-<li><p>For higher orders, you pass a list of functions, lowest order first,
-where each order-<code class="docutils literal notranslate"><span class="pre">n</span></code> derivative accepts your function’s arguments
+<li><p>Write each derivative as a CUDA device function too. Write the first
+derivative to accept your function’s arguments followed by the 0-based
+index identifying which argument cubie is differentiating.</p></li>
+<li><p>For higher orders, pass a list of functions, lowest order first. Write
+each order-<code class="docutils literal notranslate"><span class="pre">n</span></code> derivative to accept your function’s arguments
 followed by <code class="docutils literal notranslate"><span class="pre">n</span></code> argument indices.</p></li>
-<li><p>You give each derivative function its own Python name, different from
+<li><p>Give each derivative function its own Python name, different from
 every user function and every other derivative.</p></li>
 </ul>
-<p>Reusing <code class="docutils literal notranslate"><span class="pre">cubed</span></code> from above, you can pass its derivative in
-<code class="docutils literal notranslate"><span class="pre">user_function_derivatives</span></code> to solve with an implicit algorithm:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Reuses cubed from above</span>
+<span class="nd">@cuda</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">d_cubed</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
     <span class="k">return</span> <span class="mf">3.0</span> <span class="o">*</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span>
 

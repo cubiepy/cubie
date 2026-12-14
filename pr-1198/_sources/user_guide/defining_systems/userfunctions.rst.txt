@@ -24,11 +24,11 @@ Python functions
 When you pass a plain Python function, cubie calls it once with symbolic
 inputs and substitutes the resulting expression directly into your
 equations. Because cubie turns that expression into GPU code alongside
-the rest of your system, you should write the function using the same
-arithmetic and maths operations that cubie accepts when you define a
-system (see :doc:`systems`). If you need control flow such as ``if``
-branches on the argument values, you can write a CUDA device function
-instead (see :ref:`device-functions`).
+the rest of your system, write the function using the same arithmetic
+and maths operations that cubie accepts when you define a system (see
+:doc:`systems`). If you need control flow such as ``if`` branches on the
+argument values, write a CUDA device function instead (see
+:ref:`device-functions`).
 
 .. code-block:: python
 
@@ -58,10 +58,9 @@ without any help from you.
 CUDA device functions
 ---------------------
 
-You write a CUDA device function with ``@cuda.jit(device=True)``,
-importing ``cuda`` from ``numba_cuda_mlir``, the CUDA backend that pip
-installs with cubie. Cubie calls your device function directly from the
-GPU code.
+Write a CUDA device function with ``@cuda.jit(device=True)``, importing
+``cuda`` from ``numba_cuda_mlir``, the CUDA backend that pip installs
+with cubie. Cubie calls your device function directly from the GPU code.
 
 .. code-block:: python
 
@@ -94,23 +93,21 @@ differentiates your algebraic constraints to solve a higher-index DAE.
 If you leave out a derivative cubie needs, cubie raises an error and
 names the orders you must provide.
 
-You pass your derivatives in ``user_function_derivatives``, using the
-same keys as ``user_functions``:
+Pass your derivatives in ``user_function_derivatives``, using the same
+keys as ``user_functions``:
 
-- You write each derivative as a CUDA device function too, accepting
-  your function's arguments followed by the 0-based index identifying
-  which argument cubie is differentiating.
-- For higher orders, you pass a list of functions, lowest order first,
-  where each order-``n`` derivative accepts your function's arguments
+- Write each derivative as a CUDA device function too. Write the first
+  derivative to accept your function's arguments followed by the 0-based
+  index identifying which argument cubie is differentiating.
+- For higher orders, pass a list of functions, lowest order first. Write
+  each order-``n`` derivative to accept your function's arguments
   followed by ``n`` argument indices.
-- You give each derivative function its own Python name, different from
+- Give each derivative function its own Python name, different from
   every user function and every other derivative.
-
-Reusing ``cubed`` from above, you can pass its derivative in
-``user_function_derivatives`` to solve with an implicit algorithm:
 
 .. code-block:: python
 
+   # Reuses cubed from above
    @cuda.jit(device=True)
    def d_cubed(x, index):
        return 3.0 * x * x

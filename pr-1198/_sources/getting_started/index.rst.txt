@@ -12,16 +12,17 @@ seconds.
 Installation
 ------------
 
-You can install cubie with pip:
+Install cubie with pip:
 
 .. code-block:: bash
 
    pip install cubie[cuda13]
 
 With the ``[cuda13]`` extra, pip installs a CUDA 13 toolkit along with
-cubie. If you already have a CUDA toolkit installed, you can leave the
-extra out and run ``pip install cubie``. You can use ``cubie[cuda12]``
-instead to install a CUDA 12 toolkit.
+cubie. If you
+already have a CUDA toolkit installed, leave the extra out and run
+``pip install cubie``. Use ``cubie[cuda12]`` instead to install a CUDA 12
+toolkit.
 
 Basic Usage
 -----------
@@ -50,9 +51,9 @@ To use Cubie, you need to:
        duration=100.0,
    )
 
-In this example, cubie solves 10,000 different IVPs of the
-Lotka--Volterra equations, one for every combination of the 100 starting
-values of ``x`` and the 100 starting values of ``y``.
+This example solves 10,000 different IVPs of the Lotka-Volterra equations, one for
+every combination of the 100 starting values of ``x`` and the 100 starting
+values of ``y``. 
 
 Coming from another ecosystem? See
 :doc:`Coming from SciPy <coming_from_scipy>` and

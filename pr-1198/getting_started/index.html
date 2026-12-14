@@ -316,14 +316,15 @@ starting point and then watch it do a full night’s work in a couple of
 seconds.</p>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
-<p>You can install cubie with pip:</p>
+<p>Install cubie with pip:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>cubie<span class="o">[</span>cuda13<span class="o">]</span>
 </pre></div>
 </div>
 <p>With the <code class="docutils literal notranslate"><span class="pre">[cuda13]</span></code> extra, pip installs a CUDA 13 toolkit along with
-cubie. If you already have a CUDA toolkit installed, you can leave the
-extra out and run <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">cubie</span></code>. You can use <code class="docutils literal notranslate"><span class="pre">cubie[cuda12]</span></code>
-instead to install a CUDA 12 toolkit.</p>
+cubie. If you
+already have a CUDA toolkit installed, leave the extra out and run
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">cubie</span></code>. Use <code class="docutils literal notranslate"><span class="pre">cubie[cuda12]</span></code> instead to install a CUDA 12
+toolkit.</p>
 </section>
 <section id="basic-usage">
 <h2>Basic Usage<a class="headerlink" href="#basic-usage" title="Link to this heading"></a></h2>
@@ -352,9 +353,9 @@ instead to install a CUDA 12 toolkit.</p>
 </pre></div>
 </div>
 </div>
-<p>In this example, cubie solves 10,000 different IVPs of the
-Lotka–Volterra equations, one for every combination of the 100 starting
-values of <code class="docutils literal notranslate"><span class="pre">x</span></code> and the 100 starting values of <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p>
+<p>This example solves 10,000 different IVPs of the Lotka-Volterra equations, one for
+every combination of the 100 starting values of <code class="docutils literal notranslate"><span class="pre">x</span></code> and the 100 starting
+values of <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p>
 <p>Coming from another ecosystem? See
 <a class="reference internal" href="coming_from_scipy.html"><span class="doc">Coming from SciPy</span></a> and
 <a class="reference internal" href="coming_from_matlab.html"><span class="doc">Coming from MATLAB</span></a> for direct,

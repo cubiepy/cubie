@@ -430,9 +430,9 @@ the device function stays in the solver’s precision.</p>
 </section>
 <section id="complete-example-counting-samples">
 <h2>Complete example: counting samples<a class="headerlink" href="#complete-example-counting-samples" title="Link to this heading"></a></h2>
-<p>In this self-contained script, you register a <code class="docutils literal notranslate"><span class="pre">&quot;sample_count&quot;</span></code> metric
-that counts how many samples cubie takes in each summary window, then
-run it on a linear ODE:</p>
+<p>This self-contained script registers a <code class="docutils literal notranslate"><span class="pre">&quot;sample_count&quot;</span></code> metric that
+counts how many samples cubie takes in each summary window, then runs it
+on a linear ODE:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._cudasim_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie.outputhandling.summarymetrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>

@@ -133,9 +133,9 @@ your functions, so you should always index ``buffer`` and
 Complete example: counting samples
 ----------------------------------
 
-In this self-contained script, you register a ``"sample_count"`` metric
-that counts how many samples cubie takes in each summary window, then
-run it on a linear ODE:
+This self-contained script registers a ``"sample_count"`` metric that
+counts how many samples cubie takes in each summary window, then runs it
+on a linear ODE:
 
 .. code-block:: python
 

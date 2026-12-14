@@ -318,14 +318,14 @@ even in a new Python session.</p>
 <p>Cubie writes generated system code into a <code class="docutils literal notranslate"><span class="pre">generated/</span></code> directory and
 stores compiled GPU kernels inside <code class="docutils literal notranslate"><span class="pre">CUDA_cache_&lt;hash&gt;/</span></code> subdirectories
 under each system folder.</p>
-<p>To relocate every cache cubie writes at once, you can set the
+<p>To relocate every cache cubie writes at once, set the
 <code class="docutils literal notranslate"><span class="pre">CUBIE_CACHE_DIR</span></code> environment variable before starting Python, or call
 <code class="xref py py-func docutils literal notranslate"><span class="pre">cubie.cache_root.set_cache_root()</span></code> at runtime. If you call
 <code class="docutils literal notranslate"><span class="pre">set_cache_root</span></code>, cubie uses that directory instead of
 <code class="docutils literal notranslate"><span class="pre">CUBIE_CACHE_DIR</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.cache_root</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_cache_root</span>
 
-<span class="n">set_cache_root</span><span class="p">(</span><span class="s2">"./cubie_caches"</span><span class="p">)</span>
+<span class="n">set_cache_root</span><span class="p">(</span><span class="s2">"/data/cubie_caches"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -387,7 +387,7 @@ kernel.</p>
 your custom cache directory), where cubie stores both the generated
 source files and the <code class="docutils literal notranslate"><span class="pre">CUDA_cache_*</span></code> kernel subdirectories. If you want
 cubie to skip the kernel cache for a single solver without deleting
-files, you can pass <code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code>.</p>
+files, pass <code class="docutils literal notranslate"><span class="pre">cache_enabled=False</span></code>.</p>
 </section>
 </section>
 
