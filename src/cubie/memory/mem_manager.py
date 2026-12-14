@@ -1,19 +1,23 @@
-"""GPU memory management utilities for coordinating CuBIE allocations.
+"""GPU memory management utilities for coordinating cubie allocations.
 
-This module provides the :class:`MemoryManager` singleton that
-coordinates GPU memory allocation, stream usage, and automatic
-chunking across registered instances.
+Provide :class:`MemoryManager` to coordinate GPU memory allocation,
+CUDA stream usage, and automatic run-axis chunking across registered
+instances.
 
 Published Classes
 -----------------
 :class:`MemoryManager`
-    Singleton interface coordinating GPU memory allocation and stream
-    usage.
+    Process-wide manager coordinating GPU memory allocation, chunking,
+    and stream usage.
 
     >>> mgr = MemoryManager()
 
 :class:`InstanceMemorySettings`
     Per-instance registry entry tracking allocations and hooks.
+
+:exc:`NoCudaDeviceError`
+    Exception raised when a sizing operation requires a CUDA device and
+    none responds.
 
 Published Constants
 -------------------
@@ -34,18 +38,18 @@ Module-Level Functions
 
 Notes
 -----
-Chunking is performed along the run axis to handle batches that
-exceed available GPU memory. The chunking process is automatic and
-coordinated across all instances in a stream group.
+Cubie chunks batches along the run axis when a request exceeds
+available GPU memory, coordinating chunk sizes across all instances of
+an owner in the same stream group.
 
 See Also
 --------
 :class:`~cubie.memory.array_requests.ArrayRequest`
-    Describes a single allocation request.
+    Describe a single allocation request.
 :class:`~cubie.memory.array_requests.ArrayResponse`
-    Reports allocation outcomes including chunking metadata.
+    Report allocation outcomes including chunking metadata.
 :class:`~cubie.memory.stream_groups.StreamGroups`
-    Manages CUDA stream groups used by the memory manager.
+    Manage CUDA stream groups used by the memory manager.
 """
 
 from collections import deque
@@ -114,7 +118,7 @@ HOST_SPILL_FRACTION = 0.8
 """Fraction of total system RAM available to host arrays."""
 
 HOST_OS_RESERVE_BYTES = 512 * 1024**2
-"""Available RAM staging growth leaves to the OS; a chosen margin."""
+"""Available RAM headroom reserved for the OS during staging growth."""
 
 HOST_STAGING_BYTES = 64 * 1024**2
 """Maximum pinned staging bytes used by one host transfer.
@@ -134,7 +138,7 @@ ALLOCATION_GRANULE_BYTES = 32 * 1024**2
 
 
 class NoCudaDeviceError(RuntimeError):
-    """Raised by a sizing decision when no device is available."""
+    """Exception raised when a sizing operation finds no CUDA device."""
 
 
 def _is_no_device_error(error: Exception) -> bool:
@@ -183,8 +187,10 @@ def total_system_ram() -> int:
 
 
 def available_system_ram() -> int:
-    """Return available physical RAM in bytes, including
-    reclaimable page cache on Linux."""
+    """Return available physical RAM in bytes.
+
+    Include reclaimable page cache on Linux.
+    """
     if sys.platform == "win32":
         return int(_memory_status().ullAvailPhys)
     if sys.platform == "linux":
@@ -203,8 +209,8 @@ def host_headroom_bytes() -> int:
 def _remove_spill_file(mapping: Any, path: str) -> None:
     """Close and delete one spill file.
 
-    Runs as a garbage-collection finalizer, where raising is not
-    possible, so a filesystem failure is reported as a warning.
+    Used as a garbage-collection finalizer, so filesystem failures emit
+    a warning instead of raising.
     """
     try:
         mapping.close()
@@ -233,22 +239,17 @@ def c_contiguous_view(
 
 
 def placeholder_invalidate() -> None:
-    """
-    Default invalidate hook placeholder that performs no operations.
-
-    """
+    """Do nothing as the default cache-invalidation hook."""
     pass
 
 
 def placeholder_dataready(response: ArrayResponse) -> None:
-    """
-    Default placeholder data ready hook that performs no operations.
+    """Do nothing as the default allocation-ready hook.
 
     Parameters
     ----------
     response
         Array response object (unused).
-
     """
     pass
 
@@ -256,12 +257,12 @@ def placeholder_dataready(response: ArrayResponse) -> None:
 class _WeakCallable:
     """Callable wrapper that holds bound methods weakly.
 
-    Registered instances supply bound methods as registry hooks; a
-    strong reference to those methods would keep the instance alive
-    for the lifetime of the registry. Bound methods are therefore
-    stored through :class:`weakref.WeakMethod`, while plain functions
-    are stored directly. Calling a wrapper whose referent has been
-    garbage collected is a no-op.
+    Registered instances supply bound methods as registry hooks. A
+    strong reference to those methods would keep the instance alive for
+    the lifetime of the registry, so bound methods are stored through
+    :class:`weakref.WeakMethod` while plain functions are stored
+    directly. Calling a wrapper whose referent has been collected is a
+    no-op.
 
     Parameters
     ----------
@@ -282,7 +283,7 @@ class _WeakCallable:
             self._strong = func
 
     def target(self) -> Optional[Callable]:
-        """Return the wrapped callable, or None once collected."""
+        """Return the wrapped callable, or ``None`` once collected."""
         if self._weak is not None:
             return self._weak()
         return self._strong
@@ -304,18 +305,16 @@ class _WeakCallable:
 
 
 def _ensure_cuda_context() -> None:
-    """
-    Ensure CUDA context is initialized before memory operations.
+    """Ensure a CUDA context is initialised before memory operations.
 
-    This function validates that a CUDA context exists and is functional,
-    triggering initialization if needed. If the context cannot be created
-    or is in a bad state, it raises a clear exception rather than causing
-    a segfault.
+    Validate that a CUDA context exists and is functional, triggering
+    initialisation if needed. Raise a descriptive ``RuntimeError`` when
+    the context cannot be created or is unusable.
 
     Raises
     ------
     RuntimeError
-        If CUDA context cannot be initialized or is not functional.
+        If the CUDA context cannot be initialised or is not functional.
     """
     try:
         # Attempt to access current context - triggers creation if
@@ -341,8 +340,7 @@ def _ensure_cuda_context() -> None:
 # These will be keys to a dict, so must be hashable: eq=False
 @define(eq=False)
 class InstanceMemorySettings:
-    """
-    Memory registry information for a registered instance.
+    """Memory registry entry for a registered instance.
 
     Parameters
     ----------
@@ -351,16 +349,27 @@ class InstanceMemorySettings:
     allocations
         Dictionary of current allocations keyed by label.
     buffers
-        Device buffer behind each device allocation, keyed by label.
+        Flat device buffer behind each device allocation, keyed by
+        label.
     invalidate_hook
-        Function to call when CUDA memory system changes occur.
+        Callable invoked when allocations are invalidated or evicted.
     allocation_ready_hook
-        Function to call when allocations are ready.
+        Callable invoked when allocations are ready.
     cap
-        Maximum allocatable bytes for this instance.
+        Maximum allocatable bytes for this instance, or ``None``.
     instance_ref
-        Weak reference to the registered instance, used to detect
-        and purge entries whose instance has been collected.
+        Weak reference to the registered instance, used to detect and
+        purge entries after garbage collection.
+    last_stream
+        Most recent CUDA stream used for this instance's operations.
+    submitting
+        Whether the owner is currently submitting CUDA work.
+    completion_event
+        CUDA event recorded at the end of the owner's last submission.
+    owner_id
+        Identifier grouping registrations that are evicted together.
+    last_used
+        Logical timestamp of the owner's most recent submission.
 
     Attributes
     ----------
@@ -370,32 +379,33 @@ class InstanceMemorySettings:
         Dictionary of current allocations keyed by array label.
     buffers : dict
         Flat device buffer each device allocation views, keyed by
-        label. A later request that fits reuses it.
+        label. A later same-stream request that fits reuses the buffer.
     invalidate_hook : callable
-        Function to call when CUDA memory system changes.
+        Callable invoked when allocations are invalidated or evicted.
     allocation_ready_hook : callable
-        Function to call when allocations are ready.
+        Callable invoked when allocations are ready.
     cap : int or None
         Maximum allocatable bytes for this instance.
     instance_ref : weakref.ref or None
         Weak reference to the registered instance.
-
-    Properties
-    ----------
-    allocated_bytes : int
-        Bytes held for the instance: device buffers at full size plus
-        other allocations.
+    last_stream : object or None
+        Most recent CUDA stream used for this instance's operations.
+    submitting : bool
+        Whether the owner is currently submitting CUDA work.
+    completion_event : object or None
+        CUDA event recorded at the end of the owner's last submission.
+    owner_id : int or None
+        Identifier grouping registrations that are evicted together.
+    last_used : int
+        Logical timestamp of the owner's most recent submission.
 
     Notes
     -----
-    The allocations dictionary serves both as a "keepalive" reference and a way
-    to calculate total allocated memory. The invalidate_hook is called when the
-    allocator/memory manager changes, requiring arrays and kernels to be
-    re-allocated or redefined.
-
-    Bound-method hooks are stored weakly so the registry never keeps
-    a registered instance alive; once the instance is collected the
-    hooks become no-ops and the entry is purged by the manager.
+    The ``allocations`` dictionary keeps registered arrays alive and
+    supports total memory accounting. Bound-method hooks are stored
+    weakly so the registry never keeps a registered instance alive.
+    Once the instance is collected, its hooks become no-ops and the
+    manager purges the entry.
     """
 
     proportion: float = field(
@@ -441,9 +451,10 @@ class InstanceMemorySettings:
         key
             Label of the allocation to free.
 
-        Notes
-        -----
-        Emits a warning if the key is not found in allocations.
+        Warnings
+        --------
+        UserWarning
+            If ``key`` is not found in ``allocations``.
         """
         self.buffers.pop(key, None)
         if key in self.allocations:
@@ -455,9 +466,10 @@ class InstanceMemorySettings:
             )
 
     def free_all(self) -> None:
-        """Release allocations, then sync their last stream.
+        """Release all allocations and synchronise their last stream.
 
-        The sync returns freed pool memory to the device.
+        Synchronising the last stream returns freed pool memory to the
+        device.
         """
         self.allocations.clear()
         self.buffers.clear()
@@ -466,7 +478,7 @@ class InstanceMemorySettings:
 
     @property
     def allocated_bytes(self) -> int:
-        """Bytes held: device buffers at full size plus other arrays."""
+        """Total bytes held, counting device buffers at full size."""
         total = 0
         for key, arr in self.allocations.items():
             buffer = self.buffers.get(key)
@@ -475,7 +487,7 @@ class InstanceMemorySettings:
 
     @property
     def work_complete(self) -> bool:
-        """Return whether the owner's submitted CUDA work is complete."""
+        """Whether the owner's submitted CUDA work is complete."""
         if self.submitting:
             return False
         if self.completion_event is None:
@@ -485,43 +497,60 @@ class InstanceMemorySettings:
 
 @define
 class MemoryManager:
-    """Singleton interface coordinating GPU memory allocation and
-    stream usage.
+    """Coordinate GPU memory allocation, chunking, and CUDA streams.
 
     Parameters
     ----------
     registry
-        Registry mapping instance identifiers to their memory
-        settings.
+        Registry mapping instance identifiers to their memory settings.
+        Reset to an empty dictionary during initialisation.
     stream_groups
-        Manager for organising instances into stream groups.
+        Manager for organising instances into CUDA stream groups.
+    pinned_max_bytes
+        Cumulative ceiling for pinned host memory in bytes. When
+        ``None``, resolved to ``totalmem`` once a device is probed.
+    allocation_granule_bytes
+        Physical VRAM bytes withheld from chunk sizing to account for
+        the stream-ordered pool's reserve granule. Defaults to
+        ``ALLOCATION_GRANULE_BYTES``.
 
     Attributes
     ----------
     totalmem
-        Total GPU memory in bytes as of the last
-        :meth:`probe_device`, or ``None`` when no device answered.
+        Total GPU memory in bytes as of the last :meth:`probe_device`,
+        or ``None`` when no device answered.
+    registry
+        Mapping from instance identifiers to
+        :class:`InstanceMemorySettings`.
+    stream_groups
+        :class:`~cubie.memory.stream_groups.StreamGroups` instance
+        managing CUDA stream assignments.
+    pinned_max_bytes
+        Cumulative ceiling for pinned host memory in bytes, or ``None``
+        when no device has been probed.
+    allocation_granule_bytes
+        Physical VRAM bytes withheld from chunk sizing.
 
     Notes
     -----
-    The manager accepts :class:`ArrayRequest` objects and returns
-    :class:`ArrayResponse` instances that reference allocated arrays
-    and chunking information. Active mode enforces per-instance VRAM
-    proportions while passive mode mirrors standard allocation
-    behaviour using chunking only when necessary.
+    Accept :class:`~cubie.memory.array_requests.ArrayRequest` objects
+    and deliver :class:`~cubie.memory.array_requests.ArrayResponse`
+    instances referencing allocated arrays and chunking metadata.
+    Active mode enforces per-instance VRAM proportions, while passive
+    mode chunks only when a batch exceeds available VRAM.
 
-    Construction succeeds without a device: the manager stays
-    unsized and every decision needing a byte figure reprobes, then
-    raises :class:`NoCudaDeviceError` if no device answers.
+    Construction succeeds without a CUDA device. Sizing methods probe
+    again when ``totalmem`` is ``None`` and raise
+    :exc:`NoCudaDeviceError` if no device responds.
 
     See Also
     --------
     :class:`~cubie.memory.array_requests.ArrayRequest`
-        Describes a single allocation request.
+        Describe a single allocation request.
     :class:`~cubie.memory.array_requests.ArrayResponse`
-        Reports allocation outcomes.
+        Report allocation outcomes.
     :class:`~cubie.memory.stream_groups.StreamGroups`
-        Manages CUDA stream groups.
+        Manage CUDA stream groups.
     """
 
     # Device-read, never caller-supplied.
@@ -588,16 +617,16 @@ class MemoryManager:
         self.probe_device()
 
     def probe_device(self) -> None:
-        """Read the device's memory size.
+        """Query total device memory and update size attributes.
 
-        An absent device stores its error and leaves the sizes
-        ``None``.
+        When no CUDA device is available, record the probe error and
+        leave ``totalmem`` and ``pinned_max_bytes`` as ``None``.
 
         Raises
         ------
         Exception
-            The probe's own error, when it does not signal an absent
-            device.
+            The underlying probe error when it does not signal an
+            absent CUDA device.
         """
         try:
             _, total = self.get_memory_info()
@@ -613,7 +642,8 @@ class MemoryManager:
             self.pinned_max_bytes = total
 
     def _cap_bytes(self, proportion: float) -> Optional[int]:
-        """Bytes for ``proportion`` of VRAM; ``None`` with no device."""
+        """Return the byte cap for ``proportion`` of VRAM, or ``None``.
+        """
         if self.totalmem is None:
             return None
         return int(proportion * self.totalmem)
@@ -644,34 +674,33 @@ class MemoryManager:
         stream_group: str = "default",
         owner: Optional[object] = None,
     ) -> None:
-        """
-        Register an instance and configure its memory allocation settings.
+        """Register an instance with its memory allocation settings.
 
         Parameters
         ----------
         instance
             Instance to register for memory management.
         proportion
-            Proportion of VRAM to allocate (0.0 to 1.0). When omitted, the
-            instance joins the automatic allocation pool.
+            Fraction of VRAM to reserve (``0.0`` to ``1.0``). When
+            omitted, the instance joins the automatic allocation pool.
         invalidate_cache_hook
-            Function to call when CUDA memory system changes occur.
+            Callable invoked when allocations are invalidated or
+            evicted.
         allocation_ready_hook
-            Function to call when allocations are ready.
+            Callable invoked when allocations are ready.
         stream_group
-            Name of the stream group to assign the instance to.
+            Name of the stream group for the instance.
         owner
-            Eviction unit for this registration. A solver kernel
-            passes itself when registering its input and output array
-            managers, so pressure evicts the whole solver or nothing.
-            Defaults to the instance itself.
+            Eviction unit for this registration. Defaults to
+            ``instance``. Pass a shared parent (such as a solver
+            kernel) when registering related array managers so eviction
+            frees all of them together.
 
         Raises
         ------
         ValueError
-            If instance is already registered or proportion is not
-            between 0 and 1.
-
+            If ``instance`` is already registered or ``proportion`` is
+            not between ``0`` and ``1``.
         """
         self._purge_dead_instances()
         instance_id = id(instance)
@@ -713,26 +742,28 @@ class MemoryManager:
         instance
             Registered instance to update.
         updates_dict
-            Setting names to new values: ``stream_group``,
-            ``mem_proportion`` (``None`` selects the automatic limit)
-            and ``memory_manager`` (this manager only); ``None`` for
-            the other two changes nothing.
+            Mapping of setting names to new values: ``stream_group``,
+            ``mem_proportion`` (``None`` selects the automatic limit),
+            and ``memory_manager`` (must be this manager). Passing
+            ``None`` for ``stream_group`` or ``memory_manager`` makes
+            no change.
         silent
-            Ignore unknown names instead of raising.
+            When ``True``, ignore unknown setting names instead of
+            raising.
         **kwargs
-            Further updates.
+            Additional setting updates.
 
         Returns
         -------
-        Set[str]
-            The recognised names.
+        set of str
+            Recognised setting names.
 
         Raises
         ------
         KeyError
-            Unknown names when not ``silent``.
+            If unknown names are given and ``silent`` is ``False``.
         ValueError
-            A different memory manager.
+            If ``memory_manager`` refers to a different manager.
         """
         updates = {**(updates_dict or {}), **kwargs}
         recognised = set()
@@ -776,32 +807,29 @@ class MemoryManager:
         return self.registry[id(instance)]
 
     def set_limit_mode(self, mode: str) -> None:
-        """
-        Set the memory allocation limiting mode.
+        """Set the memory allocation limiting mode.
 
         Parameters
         ----------
         mode
-            Either ``"passive"`` or ``"active"`` memory management mode.
+            Either ``"passive"`` or ``"active"``.
 
         Raises
         ------
         ValueError
-            If mode is not "passive" or "active".
-
+            If ``mode`` is neither ``"passive"`` nor ``"active"``.
         """
         if mode not in ["passive", "active"]:
             raise ValueError(f"Unknown mode: {mode}")
         self._mode = mode
 
     def get_stream(self, instance: object) -> object:
-        """
-        Get the CUDA stream associated with an instance.
+        """Get the CUDA stream associated with an instance.
 
         Parameters
         ----------
         instance
-            Instance to retrieve the stream for.
+            Registered instance whose stream to return.
 
         Returns
         -------
@@ -811,8 +839,7 @@ class MemoryManager:
         return self.stream_groups.get_stream(instance)
 
     def get_group_stream(self, group: str = "default") -> Union[Stream, int]:
-        """
-        Get the dedicated stream for a named group, creating it if needed.
+        """Get the dedicated stream for a group, creating it if needed.
 
         Parameters
         ----------
@@ -821,16 +848,16 @@ class MemoryManager:
 
         Returns
         -------
-        Stream
-            The group's dedicated CUDA stream. Because each process
+        Stream or int
+            Dedicated CUDA stream for the group. Because each process
             owns its own manager, this stream is private to the
-            process; synchronizing it never orders against the
+            process and synchronising it never orders against the
             device-wide default stream.
         """
         return self.stream_groups.get_group_stream(group)
 
     def change_stream_group(self, instance: object, new_group: str) -> None:
-        """Move the owner's registrations, queued requests and partition.
+        """Move the owner's registrations, requests, and partition.
 
         Parameters
         ----------
@@ -862,19 +889,13 @@ class MemoryManager:
             self._group_chunk_parameters[(new_group, owner_id)] = partition
 
     def reinit_streams(self) -> None:
-        """
-        Reinitialise all streams after a CUDA context reset.
-
-        """
+        """Reinitialise all streams after a CUDA context reset."""
         self.stream_groups.reinit_streams()
         for settings in self.registry.values():
             settings.completion_event = None
 
     def invalidate_all(self) -> None:
-        """
-        Call each invalidate hook and release all allocations.
-
-        """
+        """Release all allocations and call every invalidate hook."""
         self.free_all()
         for registered_instance in self.registry.values():
             registered_instance.invalidate_hook()
@@ -882,24 +903,22 @@ class MemoryManager:
     def set_manual_proportion(
         self, instance: object, proportion: float
     ) -> None:
-        """
-        Set manual allocation proportion for an instance.
+        """Set manual allocation proportion for an instance.
 
-        If instance is currently in the auto-allocation pool, shift it to
-        manual.
+        Move ``instance`` from the automatic allocation pool to the
+        manual pool if it is currently auto-allocated.
 
         Parameters
         ----------
         instance
-            Instance to update proportion for.
+            Registered instance whose proportion to update.
         proportion
-            New proportion between 0 and 1.
+            New proportion between ``0.0`` and ``1.0``.
 
         Raises
         ------
         ValueError
-            If proportion is not between 0 and 1.
-
+            If ``proportion`` is not between ``0.0`` and ``1.0``.
         """
         self._purge_dead_instances()
         instance_id = id(instance)
@@ -914,15 +933,14 @@ class MemoryManager:
     def set_manual_limit_mode(
         self, instance: object, proportion: float
     ) -> None:
-        """
-        Convert an auto-limited instance to manual allocation mode.
+        """Convert an auto-limited instance to manual allocation mode.
 
         Parameters
         ----------
         instance
             Instance to convert to manual mode.
         proportion
-            Memory proportion to assign (0.0 to 1.0).
+            Memory proportion to assign (``0.0`` to ``1.0``).
 
         Notes
         -----
@@ -936,8 +954,7 @@ class MemoryManager:
         self._add_manual_proportion(instance, proportion)
 
     def set_auto_limit_mode(self, instance: object) -> None:
-        """
-        Convert a manual-limited instance to auto allocation mode.
+        """Convert a manual-limited instance to auto allocation mode.
 
         Parameters
         ----------
@@ -957,8 +974,7 @@ class MemoryManager:
         settings.proportion = self._add_auto_proportion(instance)
 
     def proportion(self, instance: object) -> float:
-        """
-        Get the maximum proportion of VRAM allocated to an instance.
+        """Get the maximum proportion of VRAM allocated to an instance.
 
         Parameters
         ----------
@@ -974,7 +990,7 @@ class MemoryManager:
         return self.registry[instance_id].proportion
 
     def manual_proportion(self, instance: object) -> Optional[float]:
-        """Return an instance's reserved proportion; ``None`` if auto.
+        """Return an instance's manual proportion, or ``None`` if auto.
 
         Parameters
         ----------
@@ -992,8 +1008,7 @@ class MemoryManager:
         return self.registry[instance_id].proportion
 
     def cap(self, instance: object) -> Optional[int]:
-        """
-        Get the maximum allocatable bytes for an instance.
+        """Get the maximum allocatable bytes for an instance.
 
         Parameters
         ----------
@@ -1003,7 +1018,8 @@ class MemoryManager:
         Returns
         -------
         int or None
-            Maximum allocatable bytes for this instance.
+            Maximum allocatable bytes for this instance, or ``None``
+            when no device has been sized.
         """
         instance_id = id(instance)
         settings = self.registry.get(instance_id)
@@ -1036,34 +1052,30 @@ class MemoryManager:
     def _add_manual_proportion(
         self, instance: object, proportion: float
     ) -> None:
-        """
-        Add an instance to the manual allocation pool with the specified
-        proportion.
+        """Add an instance to the manual allocation pool.
+
+        Update the instance's proportion and cap, then rebalance the
+        auto pool while enforcing ``MIN_AUTOPOOL_SIZE``.
 
         Parameters
         ----------
         instance
-            Instance to add to manual allocation pool.
+            Instance to add to the manual allocation pool.
         proportion
-            Memory proportion to assign (0.0 to 1.0).
+            Memory proportion to assign (``0.0`` to ``1.0``).
 
         Raises
         ------
         ValueError
-            If manual proportion would exceed total available memory or leave
-            insufficient memory for auto-allocated processes.
+            If the manual proportion would exceed total memory or leave
+            less than ``MIN_AUTOPOOL_SIZE`` when auto-pool instances
+            exist.
 
         Warnings
         --------
         UserWarning
-            If manual proportion leaves less than 5% of memory for auto
-            allocation.
-
-        Notes
-        -----
-        Updates the instance's proportion and cap, then rebalances the auto
-        pool. Enforces minimum auto pool size constraints.
-
+            If the manual proportion leaves less than
+            ``MIN_AUTOPOOL_SIZE`` for automatic allocation.
         """
         instance_id = id(instance)
         new_manual_pool_size = self.manual_pool_proportion + proportion
@@ -1091,13 +1103,15 @@ class MemoryManager:
         self._rebalance_auto_pool()
 
     def _add_auto_proportion(self, instance: object) -> float:
-        """
-        Add an instance to the auto allocation pool with equal share.
+        """Add an instance to the auto pool with an equal VRAM share.
+
+        Split the remaining VRAM equally among all auto-allocated
+        instances and rebalance their caps.
 
         Parameters
         ----------
         instance
-            Instance to add to auto allocation pool.
+            Instance to add to the auto allocation pool.
 
         Returns
         -------
@@ -1107,13 +1121,8 @@ class MemoryManager:
         Raises
         ------
         ValueError
-            If available auto-allocation pool is less than minimum required
-            size.
-
-        Notes
-        -----
-        Splits the non-manually-allocated portion of VRAM equally among all
-        auto-allocated instances. Triggers rebalancing of the auto pool.
+            If the remaining auto-allocation pool does not exceed
+            ``MIN_AUTOPOOL_SIZE``.
         """
         instance_id = id(instance)
         autopool_available = 1.0 - self.manual_pool_proportion
@@ -1141,16 +1150,13 @@ class MemoryManager:
         self._pending_teardowns.append(teardown)
 
     def _purge_dead_instances(self) -> None:
-        """
-        Drop registry entries whose instance has been collected.
+        """Drop registry entries whose instance has been collected.
 
         Registered instances are held weakly. Once an instance is
-        garbage collected, its manual or auto reservation is
-        released, its stream-group membership is removed, and any
-        allocations it still had queued are discarded. Teardowns
-        recorded by GC finalizers run first, here, in normal call
-        context.
-
+        garbage collected, release its manual or auto reservation,
+        remove its stream-group membership, and discard any queued
+        allocations. Run teardowns recorded by GC finalizers first in
+        normal call context.
         """
         while self._pending_teardowns:
             self._pending_teardowns.pop()()
@@ -1241,8 +1247,8 @@ class MemoryManager:
     ) -> int:
         """Free the least-recently-used idle owners.
 
-        Whole owners are evicted, oldest first, until ``required_bytes``
-        are released. Returns the number of bytes actually released.
+        Evict whole owners, oldest first, until ``required_bytes`` are
+        released, and return the number of bytes released.
         """
         excluded_owners = {
             self.registry[instance_id].owner_id
@@ -1279,15 +1285,11 @@ class MemoryManager:
         return released
 
     def _rebalance_auto_pool(self) -> None:
-        """
-        Redistribute available memory equally among auto-allocated instances.
+        """Redistribute VRAM equally among auto-pool instances.
 
-        Notes
-        -----
-        Calculates the available proportion after manual allocations and
-        divides it equally among all instances in the auto pool. Updates
-        both proportion and cap for each auto-allocated instance.
-
+        Divide the proportion remaining after manual allocations
+        equally among all auto-pool instances and update both
+        ``proportion`` and ``cap`` for each.
         """
         available_proportion = 1.0 - self.manual_pool_proportion
         if len(self._auto_pool) == 0:
@@ -1299,30 +1301,24 @@ class MemoryManager:
             self.registry[instance_id].cap = cap
 
     def free(self, array_label: str) -> None:
-        """
-        Free an allocation by label across all instances.
+        """Free an allocation by label across all instances.
 
         Parameters
         ----------
         array_label
             Label of the allocation to free.
-
         """
         for settings in self.registry.values():
             if array_label in settings.allocations:
                 settings.free(array_label)
 
     def free_all(self) -> None:
-        """
-        Free all allocations across all registered instances.
-
-        """
+        """Free all allocations across all registered instances."""
         for settings in self.registry.values():
             settings.free_all()
 
     def _check_requests(self, requests: dict[str, ArrayRequest]) -> None:
-        """
-        Validate that all requests are properly formatted.
+        """Validate that all requests are properly formatted.
 
         Parameters
         ----------
@@ -1332,8 +1328,8 @@ class MemoryManager:
         Raises
         ------
         TypeError
-            If requests is not a dict or contains invalid ArrayRequest objects.
-
+            If ``requests`` is not a dictionary or contains an entry
+            that is not an :class:`ArrayRequest`.
         """
         if not isinstance(requests, dict):
             raise TypeError(
@@ -1367,7 +1363,7 @@ class MemoryManager:
 
     @property
     def pinned_idle_bytes(self) -> int:
-        """Pinned bytes held for reuse by no reachable array."""
+        """Pinned host bytes held in the idle pool for reuse."""
         with self._pinned_lock:
             self._apply_pinned_releases()
             return sum(entry[1] for entry in self._idle_pinned)
@@ -1424,7 +1420,14 @@ class MemoryManager:
             return True
 
     def release_idle_memory(self, keep_recent: bool = True) -> None:
-        """Free stale idle blocks; ``keep_recent=False`` frees all."""
+        """Free stale idle pinned blocks and flush deferred frees.
+
+        Parameters
+        ----------
+        keep_recent
+            When ``True``, keep blocks that became idle since the
+            previous call. When ``False``, free all idle blocks.
+        """
         if keep_recent and not (self._idle_pinned or self._pinned_releases):
             return
         if not self._group_streams_idle():
@@ -1454,9 +1457,9 @@ class MemoryManager:
     ) -> Optional[ndarray]:
         """Allocate one budget-accounted pinned host array.
 
-        Reuses the smallest reusable idle block that fits, else
-        reserves bytes and allocates a block. The block goes idle once
-        the array and every view of it are collected.
+        Reuse the smallest reusable idle block that fits, or reserve
+        bytes and allocate a new block. The block moves to the idle
+        pool once the array and every view of it are collected.
 
         Parameters
         ----------
@@ -1465,14 +1468,14 @@ class MemoryManager:
         dtype
             Data type for the array elements.
         force
-            Reserve even past the budget. A driver failure then
-            propagates instead of returning ``None``.
+            When ``True``, reserve even past the budget and propagate
+            any driver failure instead of returning ``None``.
 
         Returns
         -------
         numpy.ndarray or None
-            The pinned array, or ``None`` when the budget or the
-            driver refuses.
+            Pinned array, or ``None`` when the budget or the driver
+            refuses the allocation.
 
         Raises
         ------
@@ -1510,8 +1513,7 @@ class MemoryManager:
         memory_type: str = "pinned",
         like: Optional[ndarray] = None,
     ) -> ndarray:
-        """
-        Create a C-contiguous host array.
+        """Create a C-contiguous host array.
 
         Parameters
         ----------
@@ -1520,16 +1522,17 @@ class MemoryManager:
         dtype
             Data type for the array elements.
         memory_type
-            ``"pinned"``, ``"host"``, or ``"memmap"``.
+            Backing type: ``"pinned"``, ``"host"``, or ``"memmap"``.
         like
-            Optional source data.
+            Optional source data to copy into the new array.
 
         Returns
         -------
         numpy.ndarray
-            C-contiguous host array; a :class:`numpy.memmap` in the
-            cache root when spilled. A ``"pinned"`` request whose
-            reservation or driver allocation fails lands pageable.
+            C-contiguous host array, or a :class:`numpy.memmap` in the
+            cache root when ``memory_type`` is ``"memmap"``. A
+            ``"pinned"`` request whose reservation or driver allocation
+            fails falls back to a pageable host array.
 
         Raises
         ------
@@ -1564,16 +1567,17 @@ class MemoryManager:
     ) -> str:
         """Pick the backing for a host array of ``nbytes`` bytes.
 
-        Memmap above ``HOST_SPILL_FRACTION`` of RAM, pinned within
-        ``pinned_max_bytes``, else pageable.
+        Select ``"memmap"`` above ``HOST_SPILL_FRACTION`` of RAM,
+        ``"pinned"`` up to ``pinned_max_bytes``, and ``"host"``
+        (pageable) otherwise.
 
         Parameters
         ----------
         nbytes
             Size of the array in bytes.
         allow_pinned
-            Permit the ``"pinned"`` choice; chunked staging passes
-            ``False``.
+            When ``True``, permit the ``"pinned"`` choice. Chunked
+            staging passes ``False``.
 
         Returns
         -------
@@ -1583,8 +1587,8 @@ class MemoryManager:
         Raises
         ------
         NoCudaDeviceError
-            If a pinned choice is reachable but no device answers
-            the probe.
+            If a pinned choice is reachable and no device answers the
+            probe.
         """
         threshold = int(total_system_ram() * HOST_SPILL_FRACTION)
         if nbytes > threshold:
@@ -1631,8 +1635,7 @@ class MemoryManager:
         return cleanup is not None and not cleanup.alive
 
     def get_available_memory(self, group: str) -> int:
-        """
-        Get available memory for an entire stream group.
+        """Get available memory for an entire stream group.
 
         Parameters
         ----------
@@ -1647,7 +1650,8 @@ class MemoryManager:
         Warnings
         --------
         UserWarning
-            If group has used more than 95% of allocated memory.
+            If the group has used more than 95% of its allotted memory
+            in active mode.
 
         Raises
         ------
@@ -1675,21 +1679,19 @@ class MemoryManager:
             return min(headroom, free)
 
     def get_memory_info(self) -> tuple[int, int]:
-        """
-        Get free and total GPU memory information.
+        """Get free and total GPU memory information.
 
         Returns
         -------
         tuple of int
-            (free_memory, total_memory) in bytes. Free memory includes
-            bytes the device pool holds but no array uses.
+            ``(free_memory, total_memory)`` in bytes. Free memory
+            includes idle bytes reserved in the device pool.
         """
         free, total = cuda.current_context().get_memory_info()
         return free + pool_idle_bytes(), total
 
     def get_stream_group(self, instance: object) -> str:
-        """
-        Get the name of the stream group for an instance.
+        """Get the name of the stream group for an instance.
 
         Parameters
         ----------
@@ -1704,8 +1706,7 @@ class MemoryManager:
         return self.stream_groups.get_group(instance)
 
     def is_grouped(self, instance: object) -> bool:
-        """
-        Check if instance is grouped with others in a named stream.
+        """Check whether an instance shares a named stream group.
 
         Parameters
         ----------
@@ -1715,7 +1716,8 @@ class MemoryManager:
         Returns
         -------
         bool
-            True if instance shares a stream group with other instances.
+            ``True`` if ``instance`` belongs to a non-default stream
+            group with at least one other instance.
         """
         group = self.get_stream_group(instance)
         if group == "default":
@@ -1732,21 +1734,20 @@ class MemoryManager:
         stream: "cuda.cudadrv.driver.Stream",
         settings: Optional[InstanceMemorySettings] = None,
     ) -> dict[str, object]:
-        """
-        Allocate multiple arrays based on a dictionary of requests.
+        """Allocate multiple arrays based on a dictionary of requests.
 
         Parameters
         ----------
         requests
             Dictionary mapping labels to array requests.
         instance_id
-            ID of the requesting instance.
+            Identifier of the requesting instance.
         stream
             CUDA stream for the allocations.
         settings
-            Registration to record the allocations in. Passing it
-            avoids a registry lookup that can fail when the client is
-            garbage collected between queueing and allocation.
+            Registration entry in which to record the allocations.
+            Passing it avoids a registry lookup that can fail if the
+            client is collected between queueing and allocation.
 
         Returns
         -------
@@ -1808,30 +1809,29 @@ class MemoryManager:
         memory_type: str,
         stream: "cuda.cudadrv.driver.Stream" = 0,
     ) -> object:
-        """
-        Allocate a single C-contiguous array with specified parameters.
+        """Allocate a single C-contiguous device or pinned array.
 
         Parameters
         ----------
         shape
             Shape of the array to allocate.
         dtype
-            Constructor returning the precision object for the array elements.
+            NumPy scalar constructor or dtype for the array elements.
         memory_type
-            Type of memory: "device" or "pinned".
+            Memory placement: ``"device"`` or ``"pinned"``.
         stream
-            Stream device memory is ordered on; ``0`` uses the
-            default group stream.
+            CUDA stream on which to order device memory allocations.
+            Pass ``0`` to use the default group stream.
 
         Returns
         -------
         object
-            Allocated GPU array.
+            Allocated device or pinned host array.
 
         Raises
         ------
         ValueError
-            If memory_type is not "device" or "pinned".
+            If ``memory_type`` is neither ``"device"`` nor ``"pinned"``.
         """
         _ensure_cuda_context()
         if memory_type == "device":
@@ -1849,13 +1849,12 @@ class MemoryManager:
     def queue_request(
         self, instance: object, requests: dict[str, ArrayRequest]
     ) -> None:
-        """
-        Queue allocation requests for batched stream group processing.
+        """Queue allocation requests for stream group processing.
 
         Parameters
         ----------
         instance
-            The instance making the request.
+            Registered instance making the request.
         requests
             Dictionary mapping labels to array requests.
 
@@ -1863,14 +1862,14 @@ class MemoryManager:
         ------
         ValueError
             If the instance registered without a live invalidate hook.
-            Allocation holders are eviction candidates, so they must
-            be able to drop handles when their buffers are freed.
+            Allocation holders are eviction candidates and must be able
+            to drop handles when their buffers are freed.
 
         Notes
         -----
-        Requests are queued per stream group, allowing multiple components
-        to contribute to a single coordinated allocation that can be
-        optimally chunked together.
+        Requests are queued per stream group so multiple components of
+        one owner can contribute to a single coordinated, chunked
+        allocation.
         """
         self._check_requests(requests)
         instance_id = id(instance)
@@ -1897,18 +1896,20 @@ class MemoryManager:
         to_arrays: list[object],
         stream: Optional[Stream] = None,
     ) -> None:
-        """
-        Copy data to device arrays using the instance's stream.
+        """Copy pinned host arrays to device arrays on a CUDA stream.
 
         Parameters
         ----------
         instance
-            Instance whose stream to use for copying.
+            Registered instance whose stream to use when ``stream`` is
+            ``None``.
         from_arrays
-            Source arrays to copy from.
+            Source pinned host arrays.
         to_arrays
-            Destination device arrays to copy to.
-
+            Destination device arrays.
+        stream
+            CUDA stream for the transfers. Defaults to the stream
+            assigned to ``instance``.
         """
         if stream is None:
             stream = self.get_stream(instance)
@@ -1934,18 +1935,20 @@ class MemoryManager:
         to_arrays: list[object],
         stream: Optional[Stream] = None,
     ) -> None:
-        """
-        Copy data from device arrays using the instance's stream.
+        """Copy device arrays to pinned host arrays on a CUDA stream.
 
         Parameters
         ----------
         instance
-            Instance whose stream to use for copying.
+            Registered instance whose stream to use when ``stream`` is
+            ``None``.
         from_arrays
-            Source device arrays to copy from.
+            Source device arrays.
         to_arrays
-            Destination arrays to copy to.
-
+            Destination pinned host arrays.
+        stream
+            CUDA stream for the transfers. Defaults to the stream
+            assigned to ``instance``.
         """
         if stream is None:
             stream = self.get_stream(instance)
@@ -1965,14 +1968,16 @@ class MemoryManager:
     def sync_stream(
         self, instance: object, stream: Optional[Stream] = None
     ) -> None:
-        """
-        Synchronize the CUDA stream for an instance.
+        """Synchronise the CUDA stream for an instance.
 
         Parameters
         ----------
         instance
-            Instance whose stream to synchronize.
-
+            Registered instance whose stream to synchronise when
+            ``stream`` is ``None``.
+        stream
+            Explicit CUDA stream to synchronise. Defaults to the
+            instance's last used stream, or its group stream.
         """
         if stream is None:
             settings = self.registry.get(id(instance))
@@ -1988,30 +1993,29 @@ class MemoryManager:
         triggering_instance: object,
         stream: Optional[Stream] = None,
     ) -> None:
-        """
-        Process all queued requests for a stream group with coordinated
-        chunking.
+        """Process queued requests for a stream group with chunking.
 
-        Chunking is always performed along the run axis when memory
-        constraints require splitting the batch.
+        Chunk along the run axis when available memory requires
+        splitting the batch.
 
         Parameters
         ----------
         triggering_instance
-            The instance that triggered queue processing.
+            Registered instance triggering queue processing.
+        stream
+            CUDA stream for the allocations. Defaults to the stream
+            assigned to ``triggering_instance``.
 
         Notes
         -----
-        Processes the pending requests of the triggering instance's
-        owner within its stream group, applying coordinated chunking
-        based on available memory, and calls allocation_ready_hook for
-        each of those instances with their results. Requests queued by
-        other owners in the group stay queued until their own owner
-        triggers. The owner's instances with no queued requests
-        receive an empty response carrying the owner's chunk
-        parameters. When nothing of the owner's is queued the call
-        returns at once.
-
+        Process the pending requests of the triggering instance's owner
+        within its stream group, apply coordinated chunking based on
+        available memory, and call ``allocation_ready_hook`` for each
+        of those instances. Requests queued by other owners in the
+        group remain queued until their own owner triggers. Instances
+        of the same owner with no queued requests receive an empty
+        response with the owner's chunk parameters. Return immediately
+        when the owner has no queued requests.
         """
         stream_group = self.get_stream_group(triggering_instance)
 
@@ -2133,40 +2137,43 @@ class MemoryManager:
         axis_length: int,
         stream_group: str,
     ) -> Tuple[int, int]:
-        """
-        Calculate number of chunks and chunk size for a dict of array requests.
+        """Calculate chunk length and chunk count for queued requests.
 
-        Chunking is performed along the run axis only.
+        Chunk along the run axis only.
 
         Parameters
         ----------
         requests
-            Dictionary mapping instance IDs to their array requests.
+            Dictionary mapping instance identifiers to their array
+            request dictionaries.
         axis_length
-            Unchunked length of the chunking axis.
+            Unchunked length of the run axis.
         stream_group
             Name of the stream group making the request.
 
         Returns
         -------
-        int, int
-            Length of chunked axis (``ceil(axis_length / num_chunks)``)
-            and number of chunks needed to fit the request.
+        tuple of int
+            ``(chunk_length, num_chunks)`` where ``chunk_length`` is
+            ``ceil(axis_length / num_chunks)``.
 
         Warnings
         --------
         UserWarning
-            If request exceeds available VRAM by more than 20x.
+            If the request exceeds free VRAM by more than 20x.
 
         Raises
         ------
         NoCudaDeviceError
             If no device answers the probe.
+        ValueError
+            If all requested arrays are unchunkable and exceed
+            available memory, or if a single run cannot fit in VRAM.
 
         Notes
         -----
-        The request is offered ``min((1 - CHUNK_HEADROOM_FRACTION) ×
-        available, free - allocation_granule_bytes)`` bytes.
+        Offer ``min((1 - CHUNK_HEADROOM_FRACTION) * available,
+        free_effective - allocation_granule_bytes)`` bytes for sizing.
         """
         self._require_device()
         free, _ = self.get_memory_info()
@@ -2274,24 +2281,23 @@ class MemoryManager:
         requests: dict[str, ArrayRequest],
         chunk_size: int,
     ) -> dict[str, Tuple[int, ...]]:
-        """
-        Compute per-array chunked shapes based on available memory.
+        """Compute per-array chunked shapes for a chunk length.
 
         Parameters
         ----------
         requests
             Dictionary mapping labels to array requests.
         chunk_size
-            Length of chunked arrays along run axis
+            Length of chunked arrays along the run axis.
 
         Returns
         -------
-        dict[str, tuple[int, ...]]
+        dict of str to tuple of int
             Mapping from array labels to their per-chunk shapes.
 
         Notes
         -----
-        Unchunkable arrays retain their original shape.
+        Unchunkable arrays keep their original shape.
         """
         chunked_shapes = {}
         for key, request in requests.items():
@@ -2325,10 +2331,10 @@ def defer_instance_teardown(
     settings: InstanceMemorySettings,
     cleanups: Tuple[Callable[[], None], ...],
 ) -> None:
-    """Record a collected client's teardown; the GC finalizer target.
+    """Record a collected client's teardown as a GC finalizer target.
 
-    See :meth:`MemoryManager.defer_teardown` for why the callback
-    must not run the teardown itself.
+    See :meth:`MemoryManager.defer_teardown` for why the callback must
+    not run the teardown directly.
     """
     memory_manager.defer_teardown(
         partial(
@@ -2347,7 +2353,7 @@ def run_instance_teardown(
     settings: InstanceMemorySettings,
     cleanups: Tuple[Callable[[], None], ...],
 ) -> None:
-    """Best-effort cleanup for a collected client."""
+    """Perform best-effort cleanup for a collected client."""
     try:
         for cleanup in cleanups:
             cleanup()
@@ -2360,28 +2366,26 @@ def run_instance_teardown(
 def get_portioned_request_size(
     requests: dict[str, dict[str, ArrayRequest]],
 ) -> tuple[int, int]:
-    """
-    Calculate total memory requested for the chunkable and unchunkable
-    portions of the request.
+    """Calculate chunkable and unchunkable byte totals for requests.
 
-    Chunking is performed along the run axis only.
+    Chunking applies along the run axis only.
 
     Parameters
     ----------
     requests
-        Dictionary of array requests to analyze.
+        Nested dictionary mapping instance identifiers to label-keyed
+        :class:`ArrayRequest` mappings.
 
     Returns
     -------
-    int, int
-        chunkable, unchunkable - Total bytes for arrays that can be chunked
-        or not, respectively, along the "run" axis.
+    tuple of int
+        ``(chunkable, unchunkable)`` byte totals for arrays that can or
+        cannot be chunked along the run axis.
 
     Notes
     -----
-    Arrays are chunkable if:
-    - request.unchunkable is False
-    - The array has a "run" axis
+    An array is counted as chunkable when
+    :func:`is_request_chunkable` returns ``True``.
     """
     chunkable = 0
     unchunkable = 0
@@ -2400,27 +2404,24 @@ def get_portioned_request_size(
 
 
 def is_request_chunkable(request) -> bool:
-    """
-    Determine if a single ArrayRequest is chunkable.
-
-    Chunking is always performed along the run axis.
+    """Determine whether a single :class:`ArrayRequest` is chunkable.
 
     Parameters
     ----------
     request
-        The ArrayRequest to evaluate.
+        Array request to evaluate.
 
     Returns
     -------
     bool
-        True if the request is chunkable, False otherwise.
+        ``True`` if the request can be chunked along its run axis,
+        ``False`` otherwise.
 
     Notes
     -----
-    A request is considered chunkable if:
-    - request.unchunkable is False
-    - chunk_axis_index is not None and within bounds
-    - run axis has length > 1 (not a degenerate run axis)
+    A request is chunkable when ``request.unchunkable`` is ``False``,
+    ``chunk_axis_index`` is not ``None`` and within ``request.shape``,
+    and the run axis has length greater than 1.
     """
     if request.unchunkable:
         return False
@@ -2440,22 +2441,21 @@ def replace_with_chunked_size(
     axis_index: int,
     chunked_size: int,
 ) -> Tuple[int, ...]:
-    """
-    Replace the "run" axis in shape with chunked size.
+    """Replace the run axis in ``shape`` with ``chunked_size``.
 
     Parameters
     ----------
     shape
         Original shape of the array.
     axis_index
-        integer index of the run axis in shape
+        Integer index of the run axis in ``shape``.
     chunked_size
-        Length of array after chunking along run axis
+        Length of the array after chunking along the run axis.
 
     Returns
     -------
-    tuple[int, ...]
-        New shape with chunked size along the "run" axis.
+    tuple of int
+        New shape with ``chunked_size`` at ``axis_index``.
     """
     newshape = tuple(
         dim if i != axis_index else chunked_size for i, dim in enumerate(shape)

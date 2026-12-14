@@ -25,9 +25,19 @@ from cubie._cudasim_extensions import cuda, cuda_driver
 
 
 def page_locked_block(nbytes: int) -> Any:
-    """Return ``nbytes`` of page-locked host memory as a buffer.
+    """Allocate ``nbytes`` of page-locked host memory as a buffer.
 
-    Numba frees it once the block is collected.
+    Numba frees the allocation once the returned buffer is collected.
+
+    Parameters
+    ----------
+    nbytes
+        Number of host bytes to allocate.
+
+    Returns
+    -------
+    object
+        Page-locked host memory buffer.
     """
     return cuda.current_context().memhostalloc(nbytes)
 
@@ -40,17 +50,31 @@ def _driver_value(result: Any) -> Any:
 
 
 def stream_ordered_buffer(nbytes: int, stream: Any) -> Any:
-    """Return ``nbytes`` of device memory ordered on ``stream``.
+    """Allocate ``nbytes`` of device memory ordered on ``stream``.
 
-    The bytes come from the device's stream-ordered pool and are
-    freed on ``stream`` once the array and every view of it are
-    collected, so the free never waits for the device. Freed
-    bytes return to the device at the stream's next sync.
+    Draw bytes from the device's stream-ordered pool and free them on
+    ``stream`` once the array and every view of it are collected, so
+    freeing never waits for the device. Freed bytes return to the
+    device at the stream's next synchronisation.
+
+    Parameters
+    ----------
+    nbytes
+        Number of device bytes to allocate.
+    stream
+        CUDA stream on which to order the allocation and its eventual
+        free.
+
+    Returns
+    -------
+    DeviceNDArray
+        Flat 1-D ``uint8`` device buffer backed by stream-ordered
+        memory.
 
     Raises
     ------
     MemoryError
-        If the pool cannot supply ``nbytes``.
+        If the device pool cannot supply ``nbytes``.
     """
     out_of_memory = cuda_driver.CUresult.CUDA_ERROR_OUT_OF_MEMORY
     error, pointer = cuda_driver.cuMemAllocAsync(nbytes, stream.handle)
@@ -78,7 +102,7 @@ def stream_ordered_buffer(nbytes: int, stream: Any) -> Any:
 
 
 def pool_idle_bytes() -> int:
-    """Return bytes the device pool holds but no array uses."""
+    """Return bytes reserved by the device pool that no array uses."""
     attribute = cuda_driver.CUmemPool_attribute
     device = cuda.get_current_device().id
     pool = _driver_value(
@@ -98,20 +122,46 @@ def pool_idle_bytes() -> int:
 
 
 def stream_idle(stream: Any) -> bool:
-    """Return whether all work queued on ``stream`` has finished."""
+    """Return whether all work queued on ``stream`` has finished.
+
+    Parameters
+    ----------
+    stream
+        CUDA stream to query.
+
+    Returns
+    -------
+    bool
+        ``True`` if no work remains queued on ``stream``.
+    """
     error = cuda_driver.cuStreamQuery(stream.handle)[0]
     return error == cuda_driver.CUresult.CUDA_SUCCESS
 
 
 def flush_deferred_frees() -> None:
-    """Run Numba's queued frees, waiting on the device for each free."""
+    """Run Numba's queued frees.
+
+    Each deferred free waits for the whole device.
+    """
     cuda.current_context().memory_manager.deallocations.clear()
 
 
 def is_pinned_array(array: Any) -> bool:
     """Return whether a host array is backed by page-locked memory.
 
-    Asks the driver about the array's first byte.
+    Query the CUDA driver for the memory type of the array's first
+    byte.
+
+    Parameters
+    ----------
+    array
+        Host array to inspect.
+
+    Returns
+    -------
+    bool
+        ``True`` if ``array`` is non-empty and backed by page-locked
+        host memory.
     """
     if array.size == 0:
         return False

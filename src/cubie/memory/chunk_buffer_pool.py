@@ -1,15 +1,15 @@
 """Reusable pinned buffer pool for chunked array transfers.
 
-This module manages allocation and lifecycle of pinned memory buffers
-used for staging data during chunked host-device transfers. Buffers
-are sized for one transfer block and reused across blocks and chunks
-to avoid repeated allocation overhead.
+Manage allocation and lifecycle of pinned host memory buffers used for
+staging data during chunked host-device transfers. Each buffer is sized
+for one transfer block and reused across blocks and chunks to avoid
+repeated allocation overhead.
 
-An idle buffer of a label serves any block that fits in it. Pool
-depth is bounded by ``STAGING_POOL_DEPTH`` per label, RAM headroom,
-and the memory manager's pinned budget; a full pool blocks
-:meth:`ChunkBufferPool.acquire` until a release. The first buffer
-for a label always allocates.
+An idle buffer of a label serves any block that fits in it. Pool depth
+is bounded by ``STAGING_POOL_DEPTH`` per label, RAM headroom, and the
+memory manager's pinned budget. When the pool is full,
+:meth:`ChunkBufferPool.acquire` blocks until another buffer is
+released. The first buffer requested for a label is always allocated.
 
 Published Classes
 -----------------
@@ -31,7 +31,7 @@ Published Classes
 See Also
 --------
 :class:`~cubie.memory.mem_manager.MemoryManager`
-    Coordinates chunked allocations that consume these buffers.
+    Coordinate chunked allocations that consume these buffers.
 :class:`~cubie.batchsolving.arrays.BatchInputArrays.InputArrays`
     Primary consumer for host-to-device staging.
 :class:`~cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays`
@@ -58,7 +58,7 @@ from cubie.memory.mem_manager import (
 def _staging_view(
     array: ndarray, shape: Tuple[int, ...], dtype: np_dtype
 ) -> Optional[ndarray]:
-    """View the start of the allocation; ``None`` if too small."""
+    """Return a view of the buffer prefix, or ``None`` if too small."""
     if array.shape == tuple(shape) and array.dtype == dtype:
         return array
     root = array
@@ -94,21 +94,22 @@ class PinnedBuffer:
 class ChunkBufferPool:
     """Pool of reusable pinned buffers for chunked transfers.
 
-    Manages allocation and lifecycle of pinned memory buffers used
-    for staging data during chunked device transfers. Buffers are
-    sized for one transfer block and reused across blocks and chunks.
+    Manage allocation and lifecycle of pinned memory buffers used to
+    stage data during chunked device transfers. Each buffer is sized
+    for one transfer block and reused across blocks and chunks.
 
     Attributes
     ----------
     _buffers : Dict[str, List[PinnedBuffer]]
-        Pool of buffers organized by array name.
+        Pool of buffers organised by array name.
     _condition : Condition
-        Guards the pool and wakes blocked acquirers on release.
+        Condition variable guarding the pool and waking blocked
+        acquirers on release.
     _next_id : int
         Counter for unique buffer IDs.
     _memory_manager : MemoryManager
-        Manager whose cumulative pinned budget accounts the pool's
-        buffers.
+        Memory manager whose cumulative pinned budget accounts for the
+        pool's buffers.
     """
 
     _buffers: Dict[str, List[PinnedBuffer]] = field(factory=dict)
@@ -127,15 +128,16 @@ class ChunkBufferPool:
     ) -> PinnedBuffer:
         """Acquire a pinned buffer for the given array.
 
-        Reuses an idle buffer of the label that fits, replacing an
-        idle one too small, grows the pool within the depth,
-        RAM-headroom, and pinned-budget bounds, and otherwise blocks
-        until the transfer watcher releases a buffer.
+        Reuse an idle buffer of the label that fits, replacing any idle
+        buffer that is too small. Grow the pool within the depth,
+        RAM-headroom, and pinned-budget bounds, and otherwise block
+        until another buffer is released.
 
         Parameters
         ----------
         array_name
-            Identifier for the array type (e.g., 'state', 'observables').
+            Identifier for the array type (for example, ``"state"`` or
+            ``"observables"``).
         shape
             Required shape for the buffer.
         dtype
@@ -144,7 +146,7 @@ class ChunkBufferPool:
         Returns
         -------
         PinnedBuffer
-            A buffer ready for use, either reused or newly allocated.
+            Buffer ready for use, either reused or newly allocated.
         """
         with self._condition:
             while True:
@@ -206,9 +208,8 @@ class ChunkBufferPool:
     def clear(self) -> None:
         """Clear all buffers from the pool.
 
-        Should be called on cleanup or error to free pinned memory.
-        Wakes any blocked acquirer so it re-evaluates against the
-        emptied pool.
+        Free all pooled pinned buffers on cleanup or error and wake any
+        blocked acquirer so it re-evaluates against the emptied pool.
         """
         with self._condition:
             self._buffers.clear()
@@ -230,13 +231,14 @@ class ChunkBufferPool:
         dtype
             Data type for the buffer elements.
         force
-            Reserve past the manager's pinned budget.
+            When ``True``, reserve memory even past the manager's
+            pinned budget.
 
         Returns
         -------
         PinnedBuffer or None
-            Newly allocated pinned buffer, or ``None`` when the
-            budget refuses the reservation.
+            Newly allocated pinned buffer, or ``None`` when the budget
+            refuses the reservation.
         """
         arr = self._memory_manager.allocate_pinned_array(
             shape, dtype, force=force

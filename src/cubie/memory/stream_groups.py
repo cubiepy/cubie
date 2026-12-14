@@ -1,9 +1,9 @@
 """Stream group management for coordinating CUDA work queues.
 
-This module groups host-side objects and identifiers under shared CUDA
-streams so that related kernels, transfers, and memory operations
-execute together. The default group always exists and receives a fresh
-stream after CUDA context resets.
+Group host-side objects and identifiers under shared CUDA streams so
+that related kernels, transfers, and memory operations execute in
+order. The ``"default"`` group is created on first use and receives a
+fresh stream after CUDA context resets.
 
 Published Classes
 -----------------
@@ -18,8 +18,8 @@ Published Classes
 See Also
 --------
 :class:`~cubie.memory.mem_manager.MemoryManager`
-    Owns a :class:`StreamGroups` instance and delegates stream
-    operations to it.
+    Own a :class:`StreamGroups` instance and delegate stream operations
+    to it.
 """
 
 from typing import Any, Optional, Union
@@ -30,33 +30,34 @@ import attrs.validators as val
 
 @attrs.define
 class StreamGroups:
-    """Container for organizing instances into groups with shared streams.
+    """Container organising instances into groups with shared streams.
 
     Parameters
     ----------
     groups
-        Dictionary mapping group names to lists of instance identifiers. When
-        omitted, an empty mapping is created and populated with the "default"
-        group.
+        Dictionary mapping group names to lists of instance
+        identifiers. Defaults to an empty dictionary, and named groups
+        (including ``"default"``) are created on first use. Passing
+        ``None`` populates ``{"default": []}`` immediately.
     streams
-        Dictionary mapping group names to CUDA streams. When omitted, each
-        group, including "default", receives a dedicated stream from
-        :func:`numba_cuda_mlir.cuda.stream` on first use. No group is
-        ever backed by the device-wide default stream, so work in one
-        process never orders against the CUDA null stream.
+        Dictionary mapping group names to CUDA streams. When omitted,
+        each group receives a dedicated stream from
+        :func:`numba_cuda_mlir.cuda.stream` on first use. No group uses
+        the device-wide default stream, so work in one process never
+        orders against the CUDA null stream.
 
     Attributes
     ----------
     groups
-        Dictionary mapping group names to lists of instance identifiers.
+        Dictionary mapping group names to lists of instance
+        identifiers.
     streams
         Dictionary mapping group names to CUDA streams.
 
     Notes
     -----
-    Each group has an associated CUDA stream that all instances in the group
-    share for coordinated operations. The "default" group is created
-    automatically.
+    All instances in a group share one dedicated CUDA stream for
+    coordinated operations.
     """
 
     groups: Optional[dict[str, list[int]]] = attrs.field(
@@ -68,7 +69,8 @@ class StreamGroups:
     )
 
     def __attrs_post_init__(self) -> None:
-        """Initialize default group and stream if not provided."""
+        """Populate the ``"default"`` group when ``groups`` is ``None``.
+        """
         if self.groups is None:
             self.groups = {"default": []}
 
@@ -105,8 +107,7 @@ class StreamGroups:
         self.groups[group].append(instance_id)
 
     def get_group(self, instance: Any) -> str:
-        """
-        Get the stream group associated with an instance.
+        """Get the stream group associated with an instance.
 
         Parameters
         ----------
@@ -121,7 +122,7 @@ class StreamGroups:
         Raises
         ------
         ValueError
-            If the instance is not in any stream groups.
+            If the instance is not in any stream group.
         """
         if isinstance(instance, int):
             instance_id = instance
@@ -137,8 +138,7 @@ class StreamGroups:
             raise ValueError("Instance not in any stream groups")
 
     def get_group_stream(self, group: str = "default") -> Union[Stream, int]:
-        """
-        Get the dedicated stream for a named group, creating it if needed.
+        """Get the dedicated stream for a group, creating it if needed.
 
         Parameters
         ----------
@@ -147,11 +147,11 @@ class StreamGroups:
 
         Returns
         -------
-        Stream
-            The group's dedicated CUDA stream. A missing group (or a
+        Stream or int
+            Dedicated CUDA stream for the group. A missing group (or a
             group created without a stream) receives a fresh stream
-            from :func:`numba_cuda_mlir.cuda.stream`, never the device-wide
-            default stream.
+            from :func:`numba_cuda_mlir.cuda.stream`, never the
+            device-wide default stream.
         """
         if group not in self.groups:
             self.groups[group] = []
@@ -160,8 +160,7 @@ class StreamGroups:
         return self.streams[group]
 
     def get_stream(self, instance: Any) -> Union[Stream, int]:
-        """
-        Get the CUDA stream associated with an instance.
+        """Get the CUDA stream associated with an instance.
 
         Parameters
         ----------
@@ -172,12 +171,16 @@ class StreamGroups:
         -------
         Stream or int
             CUDA stream associated with the instance's group.
+
+        Raises
+        ------
+        ValueError
+            If the instance is not in any stream group.
         """
         return self.streams[self.get_group(instance)]
 
     def get_instances_in_group(self, group: str) -> list[int]:
-        """
-        Get all instances in a stream group.
+        """Get all instance identifiers in a stream group.
 
         Parameters
         ----------
@@ -187,8 +190,8 @@ class StreamGroups:
         Returns
         -------
         list of int
-            List of instance identifiers associated with the group, or an empty
-            list when the group has not been created.
+            Instance identifiers in the group, or an empty list when
+            the group has not been created.
         """
         if group not in self.groups:
             return []
@@ -205,8 +208,8 @@ class StreamGroups:
 
         Notes
         -----
-        Removing an instance that is in no group is a no-op; the
-        group and its stream are kept for the remaining members.
+        Removing an instance that is in no group is a no-op. The group
+        and its stream remain for the other members.
         """
         if isinstance(instance, int):
             instance_id = instance
@@ -227,10 +230,15 @@ class StreamGroups:
         new_group
             Name of the destination group.
 
+        Raises
+        ------
+        ValueError
+            If the instance is not in any stream group.
+
         Notes
         -----
-        If the new group does not exist, it is created with a new
-        CUDA stream.
+        If the new group does not exist, it is created with a new CUDA
+        stream.
         """
         if isinstance(instance, int):
             instance_id = instance
@@ -246,12 +254,9 @@ class StreamGroups:
         self.groups[new_group].append(instance_id)
 
     def reinit_streams(self) -> None:
-        """Reinitialize all streams after a context reset.
+        """Reinitialise all streams after a context reset.
 
-        Notes
-        -----
-        Called after CUDA context reset to create fresh streams for
-        all groups.
+        Create fresh CUDA streams for all existing groups.
         """
         for group in self.streams:
             self.streams[group] = cuda.stream()

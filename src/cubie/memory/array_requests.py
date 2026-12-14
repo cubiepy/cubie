@@ -1,15 +1,13 @@
 """Structured array allocation requests and responses for GPU memory.
 
-This module defines lightweight data containers that describe array
-allocation requirements and report allocation outcomes. Requests
-capture shape, precision, and memory placement details, while
-responses track allocated buffers and any chunking performed by the
-memory manager.
+Define lightweight containers for array allocation requirements and
+outcomes, including shape, precision, memory placement, allocated
+buffers, and chunking metadata.
 
 Published Classes
 -----------------
 :class:`ArrayRequest`
-    Specification for requesting array allocation.
+    Specification for requesting an array allocation.
 
     >>> from numpy import float64
     >>> req = ArrayRequest(dtype=float64, shape=(100, 4, 1))
@@ -18,7 +16,7 @@ Published Classes
 
 :class:`ArrayResponse`
     Result of an array allocation containing buffers and chunking
-    data.
+    metadata.
 
     >>> resp = ArrayResponse(chunks=2, chunk_length=50)
     >>> resp.chunks
@@ -27,7 +25,7 @@ Published Classes
 See Also
 --------
 :class:`~cubie.memory.mem_manager.MemoryManager`
-    Processes :class:`ArrayRequest` objects and produces
+    Process :class:`ArrayRequest` objects and return
     :class:`ArrayResponse` instances.
 """
 
@@ -43,39 +41,44 @@ from cubie._cudasim_extensions import DeviceNDArrayBase
 
 @attrs.define
 class ArrayRequest:
-    """Specification for requesting array allocation.
+    """Specification for requesting an array allocation.
 
     Parameters
     ----------
-    shape
-        Tuple describing the requested array shape. Defaults to ``(1, 1, 1)``.
     dtype
-        NumPy precision constructor used to produce the allocation. Defaults to
-        :func:`numpy.float64`. Integer status buffers use :func:`numpy.int32`.
+        NumPy scalar constructor for the array elements. Must be
+        :class:`numpy.float64`, :class:`numpy.float32`, or
+        :class:`numpy.int32`.
+    shape
+        Tuple describing the requested array shape. Defaults to
+        ``(1, 1, 1)``.
     memory
-        Memory placement option. Must be ``"device"`` or ``"pinned"``.
+        Memory placement option, either ``"device"`` or ``"pinned"``.
+        Defaults to ``"device"``.
+    chunk_axis_index
+        Index of the axis along which chunking may occur, or ``None``
+        when the array has no run axis. Defaults to ``2``.
     unchunkable
-        Whether the memory manager is allowed to chunk the allocation.
+        When ``True``, disable chunking for this allocation. Defaults
+        to ``False``.
     total_runs
-        Total number of runs for chunking calculations. Defaults to ``1`` for
-        arrays not intended for run-axis chunking (e.g., driver_coefficients).
-        Memory manager extracts this value to determine chunk parameters.
-        Always >= 1.
+        Total number of runs for chunking calculations (at least 1).
+        Defaults to ``1`` for arrays not chunked along the run axis.
 
     Attributes
     ----------
+    dtype
+        NumPy scalar constructor for the array elements.
     shape
         Tuple describing the requested array shape.
-    dtype
-        NumPy precision constructor used to produce the allocation.
     memory
-        Memory placement option.
+        Memory placement option (``"device"`` or ``"pinned"``).
     chunk_axis_index
-        Axis index along which chunking may occur.
+        Axis index along which chunking may occur, or ``None``.
     unchunkable
-        Flag indicating that chunking should be disabled.
+        Whether chunking is disabled for this allocation.
     total_runs
-        Total number of runs for chunking calculations. Always >= 1.
+        Total number of runs for chunking calculations (at least 1).
     """
 
     dtype = attrs.field(
@@ -106,26 +109,27 @@ class ArrayRequest:
 
 @attrs.define
 class ArrayResponse:
-    """Result of an array allocation containing buffers and chunking data.
+    """Result of an array allocation with buffers and chunking data.
 
     Parameters
     ----------
     arr
-        Dictionary mapping array labels to allocated device arrays.
+        Dictionary mapping array labels to allocated arrays.
     chunks
-        Number of chunks the allocation was divided into.
+        Number of chunks into which the batch was divided.
     chunk_length
-        Length of each chunk along the run axis (except possibly last).
+        Length of each chunk along the run axis, except possibly the
+        last chunk.
     chunked_shapes
-        Mapping from array labels to their per-chunk shapes. Empty dict when
-        no chunking occurs.
+        Mapping from array labels to their per-chunk shapes, or an
+        empty dictionary for instances with no queued requests.
 
     Attributes
     ----------
     arr
-        Dictionary mapping array labels to allocated device arrays.
+        Dictionary mapping array labels to allocated arrays.
     chunks
-        Number of chunks the allocation was divided into.
+        Number of chunks into which the batch was divided.
     chunk_length
         Length of each chunk along the run axis.
     chunked_shapes

@@ -1,30 +1,33 @@
-"""
-GPU memory management subsystem for cubie.
+"""GPU memory management subsystem for cubie.
 
-This module provides GPU memory management capabilities including:
-- Stream-ordered device buffers reused by same-size or smaller
-  requests
+Provide GPU memory management, including:
+
+- Stream-ordered device buffers reused by same-size or smaller requests
 - Stream group management for asynchronous CUDA operations
-- Array request/response system for structured memory allocation
-- Manual or automatic allocation of VRAM to different processes
-- Automatic chunking for large allocations that exceed available memory
+- Array request and response containers for coordinated allocation
+- Manual or automatic VRAM limits across registered instances
+- Automatic chunking for batches that exceed available memory
 
 The main components are:
 
-- :class:`MemoryManager`: Singleton interface for managing all memory
-  operations
-- :class:`ArrayRequest`: Specification for array allocation requests
-- :class:`ArrayResponse`: Results of array allocation operations
-- :class:`StreamGroups`: Management of CUDA stream groups for coordination
+- :class:`MemoryManager`: Process-wide manager for GPU allocations,
+  chunking, and CUDA streams
+- :class:`~cubie.memory.array_requests.ArrayRequest`: Specification
+  for an array allocation request
+- :class:`~cubie.memory.array_requests.ArrayResponse`: Result of a
+  coordinated allocation
+- :class:`~cubie.memory.stream_groups.StreamGroups`: Manager for named
+  CUDA stream groups
 
-The default memory manager instance is available as `default_memmgr`.
-Without a device it builds anyway and raises `NoCudaDeviceError` from
-any sizing decision.
+The shared manager instance is :data:`default_memmgr`. Importing this
+package succeeds without a CUDA device, and sizing calls raise
+:class:`NoCudaDeviceError` when no device responds.
 """
 
 from cubie.memory.mem_manager import MemoryManager, NoCudaDeviceError
 
 default_memmgr = MemoryManager()
+"""Default :class:`MemoryManager` instance shared across cubie."""
 
 __all__ = [
     "default_memmgr",
