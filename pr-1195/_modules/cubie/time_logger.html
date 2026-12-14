@@ -1,0 +1,1258 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cubie.time_logger &mdash; cubie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=19f373f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.svg"/>
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=fc03bb3a"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+<meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
+<script src="/cubie/pr-1195/_static/version_switcher.js" data-version="pr-1195" data-versions="/cubie/versions.json" defer></script>
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #141821" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/cubie-lockup-dark.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started/index.html">Getting Started with Cubie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../getting_started/coming_from_scipy.html">Coming from SciPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../getting_started/coming_from_matlab.html">Coming from MATLAB</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../user_guide/index.html">User Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../user_guide/defining_systems/index.html">Defining systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/systems.html">Creating a System of Differential Equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/drivers.html">Drivers (Time-dependent functions)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/userfunctions.html">User functions and derivatives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/defining_systems/cellml.html">CellML Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../user_guide/using_the_solver/index.html">Using the solver</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/using_the_solver/solving.html">Solving ODEs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/using_the_solver/inputs.html">Batch Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/using_the_solver/results.html">Working with Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/using_the_solver/timing.html">Timing Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/using_the_solver/configuration.html">Solver Options</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../user_guide/algorithms_and_tuning/index.html">Algorithms and tuning</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/algorithms_and_tuning/choosing_algorithms.html">Choosing an Algorithm</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../user_guide/advanced/index.html">Advanced</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/advanced/memory.html">GPU Memory Management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../user_guide/advanced/caching.html">Caching and Recompilation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../developer_guide/index.html">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../developer_guide/architecture.html">Architecture Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../developer_guide/adding_algorithms.html">Adding Algorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../developer_guide/codegen.html">Code Generation Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../developer_guide/buffer_registry.html">Buffer Registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../developer_guide/adding_metrics.html">Adding Summary Metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../developer_guide/testing.html">Testing Guide</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../API_reference/index.html">Reference Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/batchsolving/index.html">Batch solving</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solver.html">Solver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_ivp.html">solve_ivp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_result.html">SolveResult</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solve_spec.html">SolveSpec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/solver_settings.html">SolverSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/calibration.html">Calibration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/optimize.html">Optimisation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/comparison.html">Candidate comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_input_handler.html">BatchInputHandler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_config.html">BatchSolverConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/batch_solver_kernel.html">BatchSolverKernel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/system_interface.html">SystemInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/batchsolving/arrays.html">Arrays</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/batchsolving/array_container.html">ArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/batchsolving/base_array_manager.html">BaseArrayManager</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/batchsolving/managed_array.html">ManagedArray</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/batchsolving/input_array_container.html">InputArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/batchsolving/input_arrays.html">InputArrays</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/batchsolving/output_array_container.html">OutputArrayContainer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/batchsolving/active_outputs.html">ActiveOutputs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/batchsolving/output_arrays.html">OutputArrays</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/odesystems/index.html">ODE systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/create_ode_system.html">create_ODE_system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/load_cellml_model.html">load_cellml_model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/symbolic_ode.html">SymbolicODE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/base_ode.html">BaseODE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/ode_data.html">ODEData</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/variables.html">Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/layout.html">SystemLayout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/system_sizes.html">SystemSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/ode_cache.html">ODECache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/solver_helpers.html">Solver helpers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/odesystems/symbolic.html">Symbolic systems</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/specialiser.html">SystemSpecialiser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/structural.html">Structural simplification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/engine.html">Expression engine</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/odefile.html">ODEFile</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/helper_registry.html">Solver-helper roles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/codegen.html">Code generation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/odesystems/symbolic/sym_utils.html">Symbolic utilities</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/integrators/index.html">Integrators</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/single_integrator_run.html">SingleIntegratorRun</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/single_integrator_run_core.html">SingleIntegratorRunCore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/integrator_run_settings.html">IntegratorRunSettings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/cubie_result_codes.html">CUBIE_RESULT_CODES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/dae_initialiser.html">DAEInitialiser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/starting_step.html">StartingStepEstimator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/norms.html">Scaled norms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/stage_predictors.html">Dense stage prediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/algorithms.html">Algorithms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/butcher_tableau.html">ButcherTableau</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/algorithm_defaults.html">AlgorithmDefaults</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/base_step_config.html">BaseStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/base_algorithm_step.html">BaseAlgorithmStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/step_cache.html">StepCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/ode_explicit_step.html">ODEExplicitStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/explicit_step_config.html">ExplicitStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/explicit_euler_step.html">ExplicitEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/ode_implicit_step.html">ODEImplicitStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/implicit_step_config.html">ImplicitStepConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/backwards_euler_step.html">BackwardsEulerStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/backwards_euler_pc_step.html">BackwardsEulerPCStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/crank_nicolson_step.html">CrankNicolsonStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_erk_step.html">ERKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_erk_tableaus.html">ERK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_dirk_step.html">DIRKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_dirk_tableaus.html">DIRK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_firk_step.html">FIRKStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_firk_tableaus.html">FIRK tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_rosenbrock_step.html">GenericRosenbrockWStep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/generic_rosenbrock_tableaus.html">Rosenbrock tableau registry</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/get_algorithm_step.html">get_algorithm_step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/algorithm_facts.html">AlgorithmFacts and algorithm_facts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/algorithms/resolve_algorithm.html">resolve_algorithm and algorithm_is_adaptive</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/loops.html">Loops</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/loops/ivp_loop.html">IVPLoop</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/loops/ode_loop_config.html">ODELoopConfig</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/matrix_free_solvers.html">Matrix-free solvers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/matrix_free_solvers/base_solver.html">MatrixFreeSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/matrix_free_solvers/linear_solver_base.html">LinearSolverBase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/matrix_free_solvers/mr_linear_solver.html">MRLinearSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/matrix_free_solvers/bicgstab_solver.html">BiCGSTABSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/matrix_free_solvers/lu_solver.html">LUSolver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/matrix_free_solvers/newton_krylov.html">NewtonKrylov</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/integrators/step_control.html">Step control</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/get_controller.html">get_controller</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/base_step_controller.html">BaseStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/controller_cache.html">ControllerCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/base_adaptive_step_controller.html">BaseAdaptiveStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/fixed_step_controller.html">FixedStepController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/adaptive_i_controller.html">AdaptiveIController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/adaptive_pi_controller.html">AdaptivePIController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/adaptive_pid_controller.html">AdaptivePIDController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/gustafsson_controller.html">GustafssonController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/base_step_controller_config.html">BaseStepControllerConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/adaptive_step_control_config.html">AdaptiveStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/fixed_step_control_config.html">FixedStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/i_step_control_config.html">IStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/pi_step_control_config.html">PIStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/pid_step_control_config.html">PIDStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/gustafsson_step_control_config.html">GustafssonStepControlConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/integrators/step_control/filter_and_gain_helpers.html">Filter and gain helpers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/outputhandling/index.html">Output handling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/output_functions.html">OutputFunctions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/output_config.html">OutputConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/output_compile_flags.html">OutputCompileFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/array_sizing_class.html">ArraySizingClass</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/output_array_heights.html">OutputArrayHeights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/single_run_output_sizes.html">SingleRunOutputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/batch_input_sizes.html">BatchInputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/batch_output_sizes.html">BatchOutputSizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/output_function_cache.html">OutputFunctionCache</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/device_factories.html">Device function factories</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics.html">Summary metrics</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summary_metrics.html">summary_metrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/register_metric.html">register_metric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/summary_metric.html">SummaryMetric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html">SummaryMetrics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/metric_config.html">MetricConfig</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html">MetricFuncCache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean.html">Mean</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/max.html">Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/min.html">Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/rms.html">RMS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/std.html">Std</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/max_magnitude.html">MaxMagnitude</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/peaks.html">Peaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/negative_peaks.html">NegativePeaks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_max.html">DxdtMax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_min.html">DxdtMin</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_max.html">D2xdt2Max</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_min.html">D2xdt2Min</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/extrema.html">Extrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean_std.html">MeanStd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/std_rms.html">StdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/mean_std_rms.html">MeanStdRms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/dxdt_extrema.html">DxdtExtrema</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../API_reference/outputhandling/summarymetrics/metrics/d2xdt2_extrema.html">D2xdt2Extrema</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/memory.html">Memory</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/memory/default_memmgr.html">default_memmgr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/memory/memory_manager.html">MemoryManager</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/memory/array_request.html">ArrayRequest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/memory/array_response.html">ArrayResponse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/memory/stream_groups.html">StreamGroups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/memory/driver_memory.html">Driver memory</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/backend/index.html">Backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/backend/jit.html">JIT keyword arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/backend/utils.html">Driver and kernel utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/array_interpolator.html">Driver interpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/gui/index.html">GUI Editors</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/states_editor.html">StatesEditor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/pre_parse_editor.html">PreParseEditor</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #141821" >
+  <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+  <a href="../../index.html"><img src="../../_static/cubie-lockup-dark.svg" class="logo" alt="cubie"/></a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">cubie.time_logger</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for cubie.time_logger</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Time logging infrastructure for tracking CuBIE compilation and</span>
+<span class="sd">runtime performance.</span>
+
+<span class="sd">Published Classes</span>
+<span class="sd">-----------------</span>
+<span class="sd">:class:`TimeLogger`</span>
+<span class="sd">    Callback-based timing system with configurable verbosity levels.</span>
+
+<span class="sd">    &gt;&gt;&gt; logger = TimeLogger(verbosity="default")</span>
+<span class="sd">    &gt;&gt;&gt; logger.register_event("build", "compile", "Build step")</span>
+<span class="sd">    &gt;&gt;&gt; logger.start_event("build")</span>
+<span class="sd">    &gt;&gt;&gt; logger.stop_event("build")  # doctest: +SKIP</span>
+
+<span class="sd">:class:`CUDAEvent`</span>
+<span class="sd">    CUDA event pair for GPU timeline timing.</span>
+
+<span class="sd">Module-Level Instances</span>
+<span class="sd">----------------------</span>
+<span class="sd">:data:`default_timelogger`</span>
+<span class="sd">    Global singleton ``TimeLogger`` (default verbosity ``None``).</span>
+
+<span class="sd">See Also</span>
+<span class="sd">--------</span>
+<span class="sd">:mod:`cubie.cubie_cache`</span>
+<span class="sd">    Uses ``default_timelogger`` for compile timing.</span>
+<span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
+<span class="sd">    Creates ``CUDAEvent`` instances for kernel timing.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Any</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">attrs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cubie._cudasim_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span>
+
+<span class="n">VERBOSITY_LEVELS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"silent"</span><span class="p">,</span> <span class="s2">"default"</span><span class="p">,</span> <span class="s2">"verbose"</span><span class="p">,</span> <span class="s2">"debug"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"None"</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="sd">"""Accepted verbosity levels; ``"silent"`` records events, prints nothing."""</span>
+
+<span class="n">RUNTIME_SPANS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"solve_ivp"</span><span class="p">,</span> <span class="s2">"solver_solve"</span><span class="p">)</span>
+<span class="sd">"""Runtime spans, outermost first. The first one recorded is the total."""</span>
+
+<span class="n">RUNTIME_DEVICE_COMPONENTS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">(</span><span class="s2">"h2d_transfer"</span><span class="p">,</span> <span class="s2">"h2d"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"kernel"</span><span class="p">,</span> <span class="s2">"kernel"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"d2h_transfer"</span><span class="p">,</span> <span class="s2">"d2h"</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="sd">"""Device event name prefixes and the labels they print under."""</span>
+
+<span class="n">RUNTIME_DEVICE_SPAN</span> <span class="o">=</span> <span class="s2">"gpu_workload"</span>
+<span class="sd">"""Device event enclosing the per-chunk components."""</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_device_event</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Check whether a runtime event name is timed on the device."""</span>
+    <span class="n">prefixes</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">prefix</span> <span class="k">for</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">RUNTIME_DEVICE_COMPONENTS</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">name</span> <span class="o">==</span> <span class="n">RUNTIME_DEVICE_SPAN</span> <span class="ow">or</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefixes</span><span class="p">)</span>
+
+
+<span class="nd">@attrs</span><span class="o">.</span><span class="n">define</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TimingEvent</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Record of a single timing event.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    name : str</span>
+<span class="sd">        Identifier for the event (e.g., 'dxdt_compilation')</span>
+<span class="sd">    event_type : str</span>
+<span class="sd">        Type of event: 'start', 'stop', or 'progress'</span>
+<span class="sd">    timestamp : float</span>
+<span class="sd">        Wall-clock time from time.perf_counter()</span>
+<span class="sd">    metadata : dict</span>
+<span class="sd">        Optional metadata (file names, sizes, counts, etc.)</span>
+<span class="sd">    """</span>
+
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="n">validator</span><span class="o">=</span><span class="n">attrs</span><span class="o">.</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
+    <span class="n">event_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
+        <span class="n">validator</span><span class="o">=</span><span class="n">attrs</span><span class="o">.</span><span class="n">validators</span><span class="o">.</span><span class="n">in_</span><span class="p">({</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">,</span> <span class="s2">"progress"</span><span class="p">})</span>
+    <span class="p">)</span>
+    <span class="n">timestamp</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
+        <span class="n">validator</span><span class="o">=</span><span class="n">attrs</span><span class="o">.</span><span class="n">validators</span><span class="o">.</span><span class="n">instance_of</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">metadata</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="n">factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CUDAEvent</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""CUDA event pair for timing measurements.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    name : str, default="unnamed_cuda_event"</span>
+<span class="sd">        Event identifier (e.g., "kernel_chunk_0")</span>
+<span class="sd">    timelogger : TimeLogger, optional</span>
+<span class="sd">        TimeLogger instance for registration. If None, uses default_timelogger.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    name : str</span>
+<span class="sd">        Event identifier</span>
+<span class="sd">    _start_event : cuda.event or None</span>
+<span class="sd">        Start event object</span>
+<span class="sd">    _end_event : cuda.event or None</span>
+<span class="sd">        End event object</span>
+<span class="sd">    _verbosity : str or None</span>
+<span class="sd">        TimeLogger verbosity (for no-op when None)</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"unnamed_cuda_event"</span><span class="p">,</span> <span class="n">timelogger</span><span class="o">=</span><span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+
+        <span class="c1"># Get TimeLogger instance for registration and verbosity check</span>
+        <span class="k">if</span> <span class="n">timelogger</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">timelogger</span> <span class="o">=</span> <span class="n">default_timelogger</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_timelogger</span> <span class="o">=</span> <span class="n">timelogger</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_verbosity</span> <span class="o">=</span> <span class="n">timelogger</span><span class="o">.</span><span class="n">verbosity</span>
+
+        <span class="c1"># Skip driver-event allocation when verbosity is None: every record/</span>
+        <span class="c1"># elapsed method is a no-op then, so the batch kernel's 4 events/solve</span>
+        <span class="c1"># would be created and discarded for nothing.</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_verbosity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_start_event</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">event</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_end_event</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">event</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_start_event</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_end_event</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">register</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Register with the logger for the next timing retrieval."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_timelogger</span><span class="o">.</span><span class="n">_register_cuda_event</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">record_start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stream</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Record start timestamp on given stream.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream on which to record event</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        No-op when verbosity is None.</span>
+<span class="sd">        Must be called before record_end().</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_start_event</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">record_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stream</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Record end timestamp on given stream.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        stream</span>
+<span class="sd">            CUDA stream on which to record event</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        No-op when verbosity is None.</span>
+<span class="sd">        Must be called after record_start().</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_end_event</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">elapsed_time_ms</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Calculate elapsed time in milliseconds.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Elapsed time in milliseconds</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        This method must NOT block or synchronize. It should be called</span>
+<span class="sd">        AFTER the stream has been synchronized externally.</span>
+<span class="sd">        Uses cuda.event_elapsed_time(), which returns immediately</span>
+<span class="sd">        post-sync.</span>
+
+<span class="sd">        Returns 0.0 if verbosity is None.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mf">0.0</span>
+        <span class="k">return</span> <span class="n">cuda</span><span class="o">.</span><span class="n">event_elapsed_time</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_start_event</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_end_event</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="TimeLogger">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TimeLogger</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Callback-based timing system for CuBIE operations.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    verbosity : str or None, default='default'</span>
+<span class="sd">        Output verbosity level. Options:</span>
+<span class="sd">        - 'default': Aggregate times only</span>
+<span class="sd">        - 'verbose': Component-level breakdown</span>
+<span class="sd">        - 'debug': All events with start/stop/progress</span>
+<span class="sd">        - None or 'None': No-op callbacks with zero overhead</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    verbosity : str or None</span>
+<span class="sd">        Current verbosity level</span>
+<span class="sd">    events : list[TimingEvent]</span>
+<span class="sd">        Chronological list of all recorded events</span>
+<span class="sd">    _active_starts : dict[str, float]</span>
+<span class="sd">        Map of event names to their start timestamps (for matching)</span>
+<span class="sd">    _event_registry : dict[str, dict]</span>
+<span class="sd">        Registry of event metadata (category, description) by label</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    A default instance is available as cubie.time_logger.default_timelogger.</span>
+<span class="sd">    Use set_verbosity() to configure the global logger level.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">verbosity</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">VERBOSITY_LEVELS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"verbosity must be 'silent', 'default', 'verbose', "</span>
+                <span class="sa">f</span><span class="s2">"'debug', None, or 'None', got '</span><span class="si">{</span><span class="n">verbosity</span><span class="si">}</span><span class="s2">'"</span>
+            <span class="p">)</span>
+        <span class="c1"># Normalize string 'None' to None</span>
+        <span class="k">if</span> <span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"None"</span><span class="p">:</span>
+            <span class="n">verbosity</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">=</span> <span class="n">verbosity</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">TimingEvent</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_active_starts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cuda_events</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># Stores CUDAEvent instances</span>
+
+<div class="viewcode-block" id="TimeLogger.start_event">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger.start_event">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start_event</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">skipped</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Any</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Record the start of a timed operation.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        event_name : str</span>
+<span class="sd">            Unique identifier for this event</span>
+<span class="sd">        skipped : bool, default=False</span>
+<span class="sd">            If True, the event was found in cache and skipped</span>
+<span class="sd">        **metadata : Any</span>
+<span class="sd">            Optional metadata to store with event</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If event_name is empty, not registered, or already has an</span>
+<span class="sd">            active start.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Events must be registered with _register_event before use.</span>
+<span class="sd">        No-op when verbosity is None.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">event_name</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"event_name cannot be empty"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">event_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Event '</span><span class="si">{</span><span class="n">event_name</span><span class="si">}</span><span class="s2">' not registered. "</span>
+                <span class="s2">"Call _register_event() before using this event."</span>
+            <span class="p">)</span>
+
+        <span class="c1"># If a job is logged twice for some reason, skip subsequent starts</span>
+        <span class="c1"># to capture from first start to first return</span>
+        <span class="k">if</span> <span class="n">event_name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_active_starts</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="n">timestamp</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+        <span class="c1"># Add skipped flag to metadata</span>
+        <span class="n">event_metadata</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">metadata</span><span class="p">)</span>
+        <span class="n">event_metadata</span><span class="p">[</span><span class="s2">"skipped"</span><span class="p">]</span> <span class="o">=</span> <span class="n">skipped</span>
+        <span class="n">event</span> <span class="o">=</span> <span class="n">TimingEvent</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">event_name</span><span class="p">,</span>
+            <span class="n">event_type</span><span class="o">=</span><span class="s2">"start"</span><span class="p">,</span>
+            <span class="n">timestamp</span><span class="o">=</span><span class="n">timestamp</span><span class="p">,</span>
+            <span class="n">metadata</span><span class="o">=</span><span class="n">event_metadata</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+        <span class="c1"># Store both timestamp and skipped flag for efficient lookup in stop</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_active_starts</span><span class="p">[</span><span class="n">event_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">timestamp</span><span class="p">,</span> <span class="n">skipped</span><span class="p">)</span>
+
+        <span class="c1"># Get custom start message if registered</span>
+        <span class="n">event_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">event_name</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="n">custom_start</span> <span class="o">=</span> <span class="n">event_info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"start_message"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"debug"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">skipped</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"TIMELOGGER [DEBUG] Started: </span><span class="si">{</span><span class="n">event_name</span><span class="si">}</span><span class="s2">... "</span>
+                    <span class="sa">f</span><span class="s2">"Skipped (found in cache)"</span>
+                <span class="p">)</span>
+            <span class="k">elif</span> <span class="n">custom_start</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"TIMELOGGER [DEBUG] "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">custom_start</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="n">event_name</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TIMELOGGER [DEBUG] Started: </span><span class="si">{</span><span class="n">event_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"verbose"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">skipped</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Starting </span><span class="si">{</span><span class="n">event_name</span><span class="si">}</span><span class="s2">... Skipped (found in cache)"</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">custom_start</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="n">custom_start</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="n">event_name</span><span class="p">),</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Starting </span><span class="si">{</span><span class="n">event_name</span><span class="si">}</span><span class="s2">..."</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"default"</span> <span class="ow">and</span> <span class="n">custom_start</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">custom_start</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="n">event_name</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger.stop_event">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger.stop_event">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop_event</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Record the end of a timed operation.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        event_name : str</span>
+<span class="sd">            Identifier matching a previous start_event call</span>
+<span class="sd">        **metadata : Any</span>
+<span class="sd">            Optional metadata to store with event</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If event_name is empty, not registered, or has no active start.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Events must be registered with _register_event before use.</span>
+<span class="sd">        A matching start_event must be called before stop_event.</span>
+<span class="sd">        No-op when verbosity is None.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">event_name</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"event_name cannot be empty"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">event_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Event '</span><span class="si">{</span><span class="n">event_name</span><span class="si">}</span><span class="s2">' not registered. "</span>
+                <span class="s2">"Call _register_event() before using this event."</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">event_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_active_starts</span><span class="p">:</span>
+            <span class="k">return</span>  <span class="c1"># skip extra stops if called twice</span>
+
+        <span class="n">start_timestamp</span><span class="p">,</span> <span class="n">was_skipped</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_active_starts</span><span class="p">[</span><span class="n">event_name</span><span class="p">]</span>
+        <span class="n">timestamp</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">duration</span> <span class="o">=</span> <span class="n">timestamp</span> <span class="o">-</span> <span class="n">start_timestamp</span>
+        <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">_active_starts</span><span class="p">[</span><span class="n">event_name</span><span class="p">]</span>
+
+        <span class="n">event</span> <span class="o">=</span> <span class="n">TimingEvent</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">event_name</span><span class="p">,</span>
+            <span class="n">event_type</span><span class="o">=</span><span class="s2">"stop"</span><span class="p">,</span>
+            <span class="n">timestamp</span><span class="o">=</span><span class="n">timestamp</span><span class="p">,</span>
+            <span class="n">metadata</span><span class="o">=</span><span class="n">metadata</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+
+        <span class="c1"># Get custom stop message if registered</span>
+        <span class="n">event_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">event_name</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="n">custom_stop</span> <span class="o">=</span> <span class="n">event_info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stop_message"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"debug"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">custom_stop</span><span class="p">:</span>
+                <span class="n">stop_message</span> <span class="o">=</span> <span class="n">custom_stop</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="n">label</span><span class="o">=</span><span class="n">event_name</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span>
+                <span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TIMELOGGER [DEBUG] </span><span class="si">{</span><span class="n">stop_message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"TIMELOGGER [DEBUG] Stopped: </span><span class="si">{</span><span class="n">event_name</span><span class="si">}</span><span class="s2"> "</span>
+                    <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">s)"</span>
+                <span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"verbose"</span><span class="p">:</span>
+            <span class="c1"># Only print completion for non-skipped events</span>
+            <span class="c1"># (skipped events already printed their status in start_event)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">was_skipped</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">custom_stop</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span>
+                        <span class="n">custom_stop</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="n">event_name</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">)</span>
+                    <span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">" completed in </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"default"</span> <span class="ow">and</span> <span class="n">custom_stop</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">custom_stop</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="n">event_name</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger.progress">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger.progress">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">progress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Record a progress update within an operation.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        event_name : str</span>
+<span class="sd">            Identifier for the operation in progress</span>
+<span class="sd">        message : str</span>
+<span class="sd">            Progress message to log</span>
+<span class="sd">        **metadata : Any</span>
+<span class="sd">            Optional metadata to store with event</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If event_name is empty or not registered.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Events must be registered with _register_event before use.</span>
+<span class="sd">        Progress events don't require matching start/stop.</span>
+<span class="sd">        Only printed in debug mode.</span>
+<span class="sd">        No-op when verbosity is None.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">event_name</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"event_name cannot be empty"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">event_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Event '</span><span class="si">{</span><span class="n">event_name</span><span class="si">}</span><span class="s2">' not registered. "</span>
+                <span class="s2">"Call _register_event() before using this event."</span>
+            <span class="p">)</span>
+
+        <span class="n">timestamp</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">metadata_with_msg</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">metadata</span><span class="p">)</span>
+        <span class="n">metadata_with_msg</span><span class="p">[</span><span class="s2">"message"</span><span class="p">]</span> <span class="o">=</span> <span class="n">message</span>
+        <span class="n">event</span> <span class="o">=</span> <span class="n">TimingEvent</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">event_name</span><span class="p">,</span>
+            <span class="n">event_type</span><span class="o">=</span><span class="s2">"progress"</span><span class="p">,</span>
+            <span class="n">timestamp</span><span class="o">=</span><span class="n">timestamp</span><span class="p">,</span>
+            <span class="n">metadata</span><span class="o">=</span><span class="n">metadata_with_msg</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"debug"</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TIMELOGGER [DEBUG] Progress: </span><span class="si">{</span><span class="n">event_name</span><span class="si">}</span><span class="s2"> - </span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger.get_event_duration">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger.get_event_duration">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_event_duration</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Query duration of a completed event.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        event_name : str</span>
+<span class="sd">            Name of event to query</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float or None</span>
+<span class="sd">            Duration in seconds, or None if no matching start/stop pair</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Returns duration of most recent completed event with this name.</span>
+<span class="sd">        """</span>
+        <span class="n">start_time</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">stop_time</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="c1"># Search backwards for most recent pair</span>
+        <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">event_name</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">event_type</span> <span class="o">==</span> <span class="s2">"stop"</span> <span class="ow">and</span> <span class="n">stop_time</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">stop_time</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">timestamp</span>
+                <span class="k">elif</span> <span class="n">event</span><span class="o">.</span><span class="n">event_type</span> <span class="o">==</span> <span class="s2">"start"</span> <span class="ow">and</span> <span class="n">stop_time</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">start_time</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">timestamp</span>
+                    <span class="k">break</span>
+
+        <span class="k">if</span> <span class="n">start_time</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">stop_time</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">stop_time</span> <span class="o">-</span> <span class="n">start_time</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger.get_aggregate_durations">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger.get_aggregate_durations">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_aggregate_durations</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">category</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Aggregate event durations by category or all events.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        category : str, optional</span>
+<span class="sd">            If provided, filter events by their registered category</span>
+<span class="sd">            ('codegen', 'runtime', or 'compile')</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict[str, float]</span>
+<span class="sd">            Mapping of event names to total durations</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Sums all durations for events with the same name.</span>
+<span class="sd">        Uses the event registry to filter by category.</span>
+<span class="sd">        """</span>
+        <span class="n">durations</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">event_starts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="p">:</span>
+            <span class="c1"># Filter by category using registry if requested</span>
+            <span class="k">if</span> <span class="n">category</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">event_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">event_info</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">event_info</span><span class="p">[</span><span class="s2">"category"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">category</span><span class="p">:</span>
+                    <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">event_type</span> <span class="o">==</span> <span class="s2">"start"</span><span class="p">:</span>
+                <span class="n">event_starts</span><span class="p">[</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">timestamp</span>
+            <span class="k">elif</span> <span class="n">event</span><span class="o">.</span><span class="n">event_type</span> <span class="o">==</span> <span class="s2">"stop"</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">event_starts</span><span class="p">:</span>
+                    <span class="n">duration</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">timestamp</span> <span class="o">-</span> <span class="n">event_starts</span><span class="p">[</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
+                    <span class="n">durations</span><span class="p">[</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="n">durations</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">+</span> <span class="n">duration</span>
+                    <span class="p">)</span>
+                    <span class="k">del</span> <span class="n">event_starts</span><span class="p">[</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
+
+        <span class="k">return</span> <span class="n">durations</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger._get_category_durations">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger._get_category_durations">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_category_durations</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cat</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Collect every recorded duration in a category, in seconds.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        cat : str</span>
+<span class="sd">            Category name ('codegen', 'compile', or 'runtime')</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict[str, float]</span>
+<span class="sd">            Event names mapped to durations in seconds, in record order.</span>
+<span class="sd">        """</span>
+        <span class="n">durations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_aggregate_durations</span><span class="p">(</span><span class="n">category</span><span class="o">=</span><span class="n">cat</span><span class="p">)</span>
+
+        <span class="c1"># Add CUDA event durations from metadata</span>
+        <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">event_type</span> <span class="o">==</span> <span class="s2">"stop"</span> <span class="ow">and</span> <span class="s2">"duration_ms"</span> <span class="ow">in</span> <span class="n">event</span><span class="o">.</span><span class="n">metadata</span><span class="p">:</span>
+                <span class="n">event_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">event_info</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">event_info</span><span class="p">[</span><span class="s2">"category"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">cat</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="c1"># Convert ms to seconds for consistency</span>
+                <span class="n">duration_s</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"duration_ms"</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1000.0</span>
+                <span class="n">durations</span><span class="p">[</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">duration_s</span>
+
+        <span class="k">return</span> <span class="n">durations</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger._get_category_total">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger._get_category_total">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_category_total</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cat</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Calculate total duration for a category.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        cat : str</span>
+<span class="sd">            Category name ('codegen', 'compile', or 'runtime')</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Total duration in seconds for the category</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        The runtime total is host time: the outermost recorded span in</span>
+<span class="sd">        ``RUNTIME_SPANS``, or the host events summed when none recorded.</span>
+<span class="sd">        """</span>
+        <span class="n">durations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_category_durations</span><span class="p">(</span><span class="n">cat</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">cat</span> <span class="o">==</span> <span class="s2">"runtime"</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">RUNTIME_SPANS</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">durations</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="n">durations</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+            <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span>
+                <span class="n">duration</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">duration</span> <span class="ow">in</span> <span class="n">durations</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_device_event</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">durations</span><span class="o">.</span><span class="n">values</span><span class="p">())</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger._device_breakdown_line">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger._device_breakdown_line">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_device_breakdown_line</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Render the runtime device components as one line, chunks summed."""</span>
+        <span class="n">durations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_category_durations</span><span class="p">(</span><span class="s2">"runtime"</span><span class="p">)</span>
+
+        <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">RUNTIME_DEVICE_COMPONENTS</span><span class="p">:</span>
+            <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
+                <span class="n">duration</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">duration</span> <span class="ow">in</span> <span class="n">durations</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">total</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1000.0</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">ms </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">parts</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="s2">"  device: "</span> <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger.print_summary">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger.print_summary">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">print_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">category</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Print timing summary for all events or specific category.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        category : str, optional</span>
+<span class="sd">            If provided, print summary only for events in this category</span>
+<span class="sd">            ('codegen', 'runtime', or 'compile'). If None, print all events.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Verbosity modes:</span>
+<span class="sd">        - 'default': One line per category, e.g., "codegen completed in 1.23s"</span>
+<span class="sd">        - 'verbose': Inline timing already printed; category summaries at end</span>
+<span class="sd">        - 'debug': Individual start/stop already printed; category summaries</span>
+
+<span class="sd">        A call made while an outer runtime span is open is skipped.</span>
+<span class="sd">        Automatically retrieves CUDA event timings when category='runtime'.</span>
+<span class="sd">        Events are cleared after printing to prevent bleeding between calls.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_active_starts</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">RUNTIME_SPANS</span><span class="p">):</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"silent"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_clear_events</span><span class="p">()</span>
+            <span class="k">return</span>
+
+        <span class="c1"># Retrieve CUDA event timings when printing runtime summary</span>
+        <span class="k">if</span> <span class="n">category</span> <span class="o">==</span> <span class="s2">"runtime"</span> <span class="ow">or</span> <span class="n">category</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_retrieve_cuda_events</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">category</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">categories_to_print</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"codegen"</span><span class="p">,</span> <span class="s2">"compile"</span><span class="p">,</span> <span class="s2">"runtime"</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">categories_to_print</span> <span class="o">=</span> <span class="p">[</span><span class="n">category</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"default"</span><span class="p">:</span>
+            <span class="c1"># Default mode: print one line per category</span>
+            <span class="k">for</span> <span class="n">cat</span> <span class="ow">in</span> <span class="n">categories_to_print</span><span class="p">:</span>
+                <span class="n">total</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_category_total</span><span class="p">(</span><span class="n">cat</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cat</span><span class="si">}</span><span class="s2"> completed in </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">cat</span> <span class="o">==</span> <span class="s2">"runtime"</span><span class="p">:</span>
+                        <span class="n">device</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_breakdown_line</span><span class="p">()</span>
+                        <span class="k">if</span> <span class="n">device</span><span class="p">:</span>
+                            <span class="nb">print</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"verbose"</span><span class="p">:</span>
+            <span class="c1"># Verbose mode: individual timings printed inline during events</span>
+            <span class="c1"># Now print category summaries at the end</span>
+            <span class="k">for</span> <span class="n">cat</span> <span class="ow">in</span> <span class="n">categories_to_print</span><span class="p">:</span>
+                <span class="n">total</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_category_total</span><span class="p">(</span><span class="n">cat</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">cat</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2"> total: </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">cat</span> <span class="o">==</span> <span class="s2">"runtime"</span><span class="p">:</span>
+                        <span class="n">device</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_breakdown_line</span><span class="p">()</span>
+                        <span class="k">if</span> <span class="n">device</span><span class="p">:</span>
+                            <span class="nb">print</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"debug"</span><span class="p">:</span>
+            <span class="c1"># Debug mode: individual start/stop already printed inline</span>
+            <span class="c1"># Now print category summaries at the end</span>
+            <span class="k">for</span> <span class="n">cat</span> <span class="ow">in</span> <span class="n">categories_to_print</span><span class="p">:</span>
+                <span class="n">events_to_print</span> <span class="o">=</span> <span class="p">[]</span>
+
+                <span class="c1"># Get standard durations from start/stop pairs</span>
+                <span class="n">durations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_aggregate_durations</span><span class="p">(</span><span class="n">category</span><span class="o">=</span><span class="n">cat</span><span class="p">)</span>
+
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">duration</span> <span class="ow">in</span> <span class="n">durations</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                    <span class="n">events_to_print</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">cat</span><span class="p">))</span>
+
+                <span class="c1"># Add CUDA event durations from metadata</span>
+                <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">event_type</span> <span class="o">==</span> <span class="s2">"stop"</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="s2">"duration_ms"</span> <span class="ow">in</span> <span class="n">event</span><span class="o">.</span><span class="n">metadata</span><span class="p">:</span>
+                            <span class="n">event_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                            <span class="k">if</span> <span class="n">event_info</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                                <span class="k">continue</span>
+                            <span class="k">if</span> <span class="n">event_info</span><span class="p">[</span><span class="s2">"category"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">cat</span><span class="p">:</span>
+                                <span class="k">continue</span>
+                            <span class="n">duration_ms</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"duration_ms"</span><span class="p">]</span>
+                            <span class="n">events_to_print</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                                <span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">duration_ms</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">cat</span><span class="p">)</span>
+                            <span class="p">)</span>
+
+                <span class="c1"># Print events for this category</span>
+                <span class="k">if</span> <span class="n">events_to_print</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">TIMELOGGER </span><span class="si">{</span><span class="n">cat</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2"> Summary:"</span><span class="p">)</span>
+                    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">is_cuda</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span>
+                        <span class="n">events_to_print</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="p">):</span>
+                        <span class="k">if</span> <span class="n">is_cuda</span><span class="p">:</span>
+                            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TIMELOGGER   </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">ms"</span><span class="p">)</span>
+                        <span class="k">else</span><span class="p">:</span>
+                            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TIMELOGGER   </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
+
+        <span class="c1"># Clear events after printing to prevent bleeding between calls</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_clear_events</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger.set_verbosity">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger.set_verbosity">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_verbosity</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">verbosity</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set the verbosity level for this logger.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        verbosity : str or None</span>
+<span class="sd">            New verbosity level. Options are 'silent' (record CUDA</span>
+<span class="sd">            events, print nothing), 'default', 'verbose', 'debug',</span>
+<span class="sd">            None, or 'None'.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Changing verbosity does not clear existing events.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">verbosity</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">VERBOSITY_LEVELS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"verbosity must be 'silent', 'default', 'verbose', "</span>
+                <span class="sa">f</span><span class="s2">"'debug', None, or 'None', got '</span><span class="si">{</span><span class="n">verbosity</span><span class="si">}</span><span class="s2">'"</span>
+            <span class="p">)</span>
+        <span class="c1"># Normalize string 'None' to None</span>
+        <span class="k">if</span> <span class="n">verbosity</span> <span class="o">==</span> <span class="s2">"None"</span><span class="p">:</span>
+            <span class="n">verbosity</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="o">=</span> <span class="n">verbosity</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger.register_event">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger.register_event">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">register_event</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">category</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">description</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">start_message</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">stop_message</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Register an event with metadata for tracking and reporting.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        label : str</span>
+<span class="sd">            Event label used in start_event/stop_event calls</span>
+<span class="sd">        category : str</span>
+<span class="sd">            Event category: 'codegen', 'runtime', or 'compile'</span>
+<span class="sd">        description : str</span>
+<span class="sd">            Human-readable description included in printouts</span>
+<span class="sd">        start_message : str, optional</span>
+<span class="sd">            Custom message to print when event starts. Use {label} as</span>
+<span class="sd">            placeholder. If None, uses default format.</span>
+<span class="sd">        stop_message : str, optional</span>
+<span class="sd">            Custom message to print when event stops. Use {label} and</span>
+<span class="sd">            {duration} as placeholders. If None, uses default format.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        This method is called by CUDAFactory subclasses to register</span>
+<span class="sd">        timing events they will track. The category helps organize</span>
+<span class="sd">        timing reports by operation type.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">category</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"codegen"</span><span class="p">,</span> <span class="s2">"runtime"</span><span class="p">,</span> <span class="s2">"compile"</span><span class="p">}:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"category must be 'codegen', 'runtime', or 'compile', "</span>
+                <span class="sa">f</span><span class="s2">"got '</span><span class="si">{</span><span class="n">category</span><span class="si">}</span><span class="s2">'"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">label</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_event_registry</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="s2">"category"</span><span class="p">:</span> <span class="n">category</span><span class="p">,</span>
+                <span class="s2">"description"</span><span class="p">:</span> <span class="n">description</span><span class="p">,</span>
+                <span class="s2">"start_message"</span><span class="p">:</span> <span class="n">start_message</span><span class="p">,</span>
+                <span class="s2">"stop_message"</span><span class="p">:</span> <span class="n">stop_message</span><span class="p">,</span>
+            <span class="p">}</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger.print_message">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger.print_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">print_message</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">min_verbosity</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"verbose"</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Print a message if verbosity level is sufficient.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        message : str</span>
+<span class="sd">            Message to print</span>
+<span class="sd">        min_verbosity : str, default='verbose'</span>
+<span class="sd">            Minimum verbosity level required to print. Options:</span>
+<span class="sd">            'default', 'verbose', 'debug'. Lower levels include higher.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Use this for one-time notifications like cache hit messages.</span>
+<span class="sd">        This method centralizes all printing logic in TimeLogger.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="n">verbosity_levels</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"default"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"verbose"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"debug"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}</span>
+        <span class="n">current_level</span> <span class="o">=</span> <span class="n">verbosity_levels</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">required_level</span> <span class="o">=</span> <span class="n">verbosity_levels</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">min_verbosity</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">current_level</span> <span class="o">&gt;=</span> <span class="n">required_level</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">message</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger._register_cuda_event">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger._register_cuda_event">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_register_cuda_event</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event</span><span class="p">:</span> <span class="s2">"CUDAEvent"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Register a CUDA event for later timing retrieval (internal).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        event : CUDAEvent</span>
+<span class="sd">            CUDA event instance to register</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Called internally by CUDAEvent.__init__().</span>
+<span class="sd">        Events are stored until _retrieve_cuda_events() is called.</span>
+<span class="sd">        No-op when verbosity is None.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="n">event</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cuda_events</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_cuda_events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+
+        <span class="c1"># Register with standard event registry</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">register_event</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"runtime"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"GPU event: </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger._retrieve_cuda_events">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger._retrieve_cuda_events">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_retrieve_cuda_events</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Retrieve timing from all registered CUDA events.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        This method must be called AFTER stream synchronization.</span>
+<span class="sd">        It converts CUDA event timings to TimeLogger events by calling</span>
+<span class="sd">        elapsed_time_ms() on each registered CUDAEvent.</span>
+
+<span class="sd">        The _cuda_events list is cleared after retrieval to avoid</span>
+<span class="sd">        memory growth.</span>
+
+<span class="sd">        No-op when verbosity is None or no events registered.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cuda_events</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="c1"># Process each CUDA event</span>
+        <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cuda_events</span><span class="p">:</span>
+            <span class="c1"># Get elapsed time (returns immediately, no blocking)</span>
+            <span class="n">elapsed_ms</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">elapsed_time_ms</span><span class="p">()</span>
+
+            <span class="c1"># Create a TimingEvent with the duration in metadata</span>
+            <span class="n">timing_event</span> <span class="o">=</span> <span class="n">TimingEvent</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="n">event</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+                <span class="n">event_type</span><span class="o">=</span><span class="s2">"stop"</span><span class="p">,</span>
+                <span class="n">timestamp</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>  <span class="c1"># Not used for CUDA events</span>
+                <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"duration_ms"</span><span class="p">:</span> <span class="n">elapsed_ms</span><span class="p">},</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">timing_event</span><span class="p">)</span>
+
+        <span class="c1"># Clear list after retrieval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cuda_events</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="TimeLogger._clear_events">
+<a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger._clear_events">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_clear_events</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Clear all timing events.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Called automatically after print_summary to prevent event accumulation</span>
+<span class="sd">        across multiple solve calls. Does not clear event registry.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_active_starts</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cuda_events</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span></div>
+</div>
+
+
+
+<span class="c1"># Default global logger instance</span>
+<span class="c1"># Use set_verbosity() to configure, or access via cubie.time_logger</span>
+<span class="n">default_timelogger</span> <span class="o">=</span> <span class="n">TimeLogger</span><span class="p">(</span><span class="n">verbosity</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Chris Cameron.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
