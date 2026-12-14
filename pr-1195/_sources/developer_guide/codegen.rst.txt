@@ -145,13 +145,13 @@ code directly:
   :math:`u`, cubie keeps :math:`a_{ij}` outside :math:`J v` in the
   operator and inside the evaluation point in the residual.
 - **Direct sparse LU:** in ``lu_pivoting.py`` and ``lu_solver.py``,
-  cubie chooses a static pivot ordering that minimises factor fill and
+  cubie chooses a static pivot ordering to minimise factor fill and
   emits straight-line elimination and substitution code, including
   step-start prefactored blocks stored in ``cached_aux``.
 - **Multi-stage FIRK helpers:** for coupled multi-stage methods, cubie
   normalises the Butcher tableau in ``_stage_utils.py`` and renames
-  per-stage intermediates so all stages coexist in one flattened
-  operator, residual or preconditioner, or transforms them into real and
+  per-stage intermediates so cubie can pack all stages into one flattened
+  operator, residual or preconditioner, or transform them into real and
   complex eigenvalue blocks for prefactored direct LU.
 
 Generated File Structure

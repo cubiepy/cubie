@@ -103,5 +103,5 @@ subpackages (see :doc:`/developer_guide/codegen`):
 - :doc:`engine <symbolic/engine>`: where cubie stores expressions as an
   interned DAG IR and runs differentiation, substitution, CSE and CUDA
   printing.
-- ``codegen``: where cubie emits CUDA factory source for ``dxdt``,
-  ``observables`` and implicit solver helpers.
+- :doc:`codegen <symbolic/codegen>`: where cubie emits CUDA factory source
+  for ``dxdt``, ``observables`` and implicit solver helpers.

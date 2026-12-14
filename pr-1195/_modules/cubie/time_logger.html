@@ -340,7 +340,10 @@
 <span class="n">VERBOSITY_LEVELS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"silent"</span><span class="p">,</span> <span class="s2">"default"</span><span class="p">,</span> <span class="s2">"verbose"</span><span class="p">,</span> <span class="s2">"debug"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"None"</span><span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Accepted verbosity levels; ``"silent"`` records events, prints nothing."""</span>
+<span class="sd">"""Accepted verbosity levels.</span>
+
+<span class="sd">``"silent"`` records events without printing.</span>
+<span class="sd">"""</span>
 
 <span class="n">RUNTIME_SPANS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"solve_ivp"</span><span class="p">,</span> <span class="s2">"solver_solve"</span><span class="p">)</span>
 <span class="sd">"""Runtime spans, outermost first. The first one recorded is the total."""</span>
@@ -498,32 +501,35 @@
 <div class="viewcode-block" id="TimeLogger">
 <a class="viewcode-back" href="../../API_reference/time_logger.html#cubie.time_logger.TimeLogger">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">TimeLogger</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Callback-based timing system for CuBIE operations.</span>
+<span class="w">    </span><span class="sd">"""Callback-based timing system for compilation and solve runs.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    verbosity : str or None, default='default'</span>
-<span class="sd">        Output verbosity level. Options:</span>
-<span class="sd">        - 'default': Aggregate times only</span>
-<span class="sd">        - 'verbose': Component-level breakdown</span>
-<span class="sd">        - 'debug': All events with start/stop/progress</span>
-<span class="sd">        - None or 'None': No-op callbacks with zero overhead</span>
+<span class="sd">    verbosity : str or None, default=None</span>
+<span class="sd">        Output verbosity level:</span>
+
+<span class="sd">        - ``"silent"``: Record host and CUDA events without printing.</span>
+<span class="sd">        - ``"default"``: Print aggregate category times.</span>
+<span class="sd">        - ``"verbose"``: Print component-level timings and totals.</span>
+<span class="sd">        - ``"debug"``: Print all start, stop, and progress events.</span>
+<span class="sd">        - ``None`` or ``"None"``: Disable timing with no-op callbacks.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    verbosity : str or None</span>
-<span class="sd">        Current verbosity level</span>
+<span class="sd">        Current verbosity level.</span>
 <span class="sd">    events : list[TimingEvent]</span>
-<span class="sd">        Chronological list of all recorded events</span>
-<span class="sd">    _active_starts : dict[str, float]</span>
-<span class="sd">        Map of event names to their start timestamps (for matching)</span>
+<span class="sd">        Chronological list of recorded events.</span>
+<span class="sd">    _active_starts : dict[str, tuple[float, bool]]</span>
+<span class="sd">        Active event names mapped to ``(start_timestamp, skipped)``.</span>
 <span class="sd">    _event_registry : dict[str, dict]</span>
-<span class="sd">        Registry of event metadata (category, description) by label</span>
+<span class="sd">        Registered event metadata keyed by event label.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    A default instance is available as cubie.time_logger.default_timelogger.</span>
-<span class="sd">    Use set_verbosity() to configure the global logger level.</span>
+<span class="sd">    A shared instance is available as :data:`default_timelogger`.</span>
+<span class="sd">    Call :meth:`set_verbosity` on it to change the global verbosity</span>
+<span class="sd">    level.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">verbosity</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -560,13 +566,13 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If event_name is empty, not registered, or already has an</span>
-<span class="sd">            active start.</span>
+<span class="sd">            If ``event_name`` is empty or not registered.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Events must be registered with _register_event before use.</span>
-<span class="sd">        No-op when verbosity is None.</span>
+<span class="sd">        Events must be registered with :meth:`register_event` before</span>
+<span class="sd">        use. Duplicate starts for an already-active event and calls</span>
+<span class="sd">        made when ``verbosity`` is ``None`` are no-ops.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -644,13 +650,13 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If event_name is empty, not registered, or has no active start.</span>
+<span class="sd">            If ``event_name`` is empty or not registered.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Events must be registered with _register_event before use.</span>
-<span class="sd">        A matching start_event must be called before stop_event.</span>
-<span class="sd">        No-op when verbosity is None.</span>
+<span class="sd">        Events must be registered with :meth:`register_event` before</span>
+<span class="sd">        use. Calls with no matching active start and calls made when</span>
+<span class="sd">        ``verbosity`` is ``None`` are no-ops.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -730,10 +736,10 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Events must be registered with _register_event before use.</span>
-<span class="sd">        Progress events don't require matching start/stop.</span>
-<span class="sd">        Only printed in debug mode.</span>
-<span class="sd">        No-op when verbosity is None.</span>
+<span class="sd">        Events must be registered with :meth:`register_event` before</span>
+<span class="sd">        use. Progress events do not require matching start and stop</span>
+<span class="sd">        calls, print only in ``"debug"`` mode, and are no-ops when</span>
+<span class="sd">        ``verbosity`` is ``None``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -944,13 +950,16 @@
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        Verbosity modes:</span>
-<span class="sd">        - 'default': One line per category, e.g., "codegen completed in 1.23s"</span>
-<span class="sd">        - 'verbose': Inline timing already printed; category summaries at end</span>
-<span class="sd">        - 'debug': Individual start/stop already printed; category summaries</span>
 
-<span class="sd">        A call made while an outer runtime span is open is skipped.</span>
-<span class="sd">        Automatically retrieves CUDA event timings when category='runtime'.</span>
-<span class="sd">        Events are cleared after printing to prevent bleeding between calls.</span>
+<span class="sd">        - ``"silent"``: Clear recorded events without printing.</span>
+<span class="sd">        - ``"default"``: Print one total line per category.</span>
+<span class="sd">        - ``"verbose"``: Print category totals after inline timings.</span>
+<span class="sd">        - ``"debug"``: Print per-event summaries per category.</span>
+
+<span class="sd">        Calls made while an outer runtime span is open are skipped.</span>
+<span class="sd">        CUDA event timings are retrieved automatically when ``category``</span>
+<span class="sd">        is ``"runtime"`` or ``None``, and events are cleared after</span>
+<span class="sd">        printing.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -1226,6 +1235,7 @@
 <span class="c1"># Default global logger instance</span>
 <span class="c1"># Use set_verbosity() to configure, or access via cubie.time_logger</span>
 <span class="n">default_timelogger</span> <span class="o">=</span> <span class="n">TimeLogger</span><span class="p">(</span><span class="n">verbosity</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="sd">"""Shared global :class:`TimeLogger` instance (default ``None``)."""</span>
 </pre></div>
 
            </div>

@@ -229,8 +229,8 @@ Device-resident results
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 In a normal solve, cubie copies the outputs from the GPU to the host
-before it returns. If you feed the outputs straight into more GPU work, pass
-``on_device=True`` to ``Solver.solve`` to skip that copy. You get a
+before it returns. If you feed the outputs straight into more GPU work, you
+can pass ``on_device=True`` to ``Solver.solve`` to skip that copy. You get a
 :class:`~cubie.batchsolving.solveresult.DeviceSolveResult` of device
 arrays instead:
 

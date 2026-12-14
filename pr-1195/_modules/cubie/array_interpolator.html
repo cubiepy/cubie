@@ -308,8 +308,8 @@
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`DriverSamples`</span>
-<span class="sd">    Uniformly sampled driver series with their time base; the</span>
-<span class="sd">    ``drivers`` setting of a Solver.</span>
+<span class="sd">    Uniformly sampled driver series and their time base for the</span>
+<span class="sd">    ``drivers`` setting of a :class:`~cubie.batchsolving.solver.Solver`.</span>
 
 <span class="sd">:class:`ArrayInterpolatorConfig`</span>
 <span class="sd">    Configuration container describing an input-array interpolation</span>
@@ -468,7 +468,8 @@
 <span class="sd">    samples</span>
 <span class="sd">        Dict mapping each driver's name to its 1-D sample array.</span>
 <span class="sd">    time</span>
-<span class="sd">        Uniformly spaced sample times, or give the period instead.</span>
+<span class="sd">        Uniformly spaced sample times. Omit when supplying</span>
+<span class="sd">        ``driver_sample_period``.</span>
 <span class="sd">    driver_sample_period</span>
 <span class="sd">        Spacing between samples.</span>
 <span class="sd">    t0</span>
