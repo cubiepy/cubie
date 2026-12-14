@@ -700,10 +700,10 @@ class Solver(DerivedValues):
         )
 
         if on_device:
-            # Return device results without synchronizing; the caller
-            # orders further work on the returned stream. A summary
-            # would read GPU events that may still be running, so drop
-            # this solve's timing records instead of printing them.
+            # Return without synchronizing so the caller can queue more
+            # work on the returned stream. We cannot print a summary
+            # until the kernel finishes, so drop this solve's timing
+            # records unprinted.
             default_timelogger.stop_event("solver_solve")
             default_timelogger.discard_events()
             return DeviceSolveResult.from_solver(self)

@@ -2964,7 +2964,8 @@ def test_device_solve_returns_while_timing_prints(
     kernel = solver.kernel
     solver.set_verbosity("default")
     try:
-        # The settling time keeps the kernel running after solve returns.
+        # Settle long enough that the kernel is still running when
+        # solve returns.
         result = solver.solve(
             initial_values=simple_initial_values,
             parameters=simple_parameters,

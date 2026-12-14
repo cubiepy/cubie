@@ -860,8 +860,8 @@ class TimeLogger:
     def discard_events(self) -> None:
         """Drop the recorded timing events without reading or printing them.
 
-        Call this method in place of :meth:`print_summary` when the
-        recorded GPU work may still be running.
+        Call this method in place of :meth:`print_summary` when you have
+        not synchronized the streams that you recorded GPU events on.
         """
         self._clear_events()
 
