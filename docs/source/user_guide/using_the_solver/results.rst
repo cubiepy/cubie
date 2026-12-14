@@ -209,9 +209,9 @@ by time (or summary window) first, then variable, then run:
    ``fixed_parameter_values`` for the value of each parameter that cubie
    held constant across the batch.
 
-Cubie overwrites a result's arrays when you call ``solver.solve()`` again on
-the same solver, so if you plan to reuse a solver and keep earlier outputs,
-save a copy such as ``result.state.copy()`` or use ``result.as_numpy``.
+Cubie gives each ``SolveResult`` its own host output arrays for as long as
+you keep that result, so you can call ``solver.solve()`` again on the same
+solver without overwriting earlier outputs.
 
 You can also convert the result:
 
@@ -229,8 +229,8 @@ Device-resident results
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 In a normal solve, cubie copies the outputs from the GPU to the host
-before it returns. If you feed the outputs straight into more GPU work, pass
-``on_device=True`` to ``Solver.solve`` to skip that copy. You get a
+before it returns. If you feed the outputs straight into more GPU work, you
+can pass ``on_device=True`` to ``Solver.solve`` to skip that copy. You get a
 :class:`~cubie.batchsolving.solveresult.DeviceSolveResult` of device
 arrays instead:
 

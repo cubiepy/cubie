@@ -3,8 +3,8 @@
 Published Classes
 -----------------
 :class:`DriverSamples`
-    Uniformly sampled driver series with their time base; the
-    ``drivers`` setting of a Solver.
+    Uniformly sampled driver series and their time base for the
+    ``drivers`` setting of a :class:`~cubie.batchsolving.solver.Solver`.
 
 :class:`ArrayInterpolatorConfig`
     Configuration container describing an input-array interpolation
@@ -161,7 +161,8 @@ class DriverSamples(FrozenSettings):
     samples
         Dict mapping each driver's name to its 1-D sample array.
     time
-        Uniformly spaced sample times, or give the period instead.
+        Uniformly spaced sample times. Omit when supplying
+        ``driver_sample_period``.
     driver_sample_period
         Spacing between samples.
     t0

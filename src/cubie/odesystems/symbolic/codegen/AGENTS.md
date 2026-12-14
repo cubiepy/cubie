@@ -131,11 +131,11 @@ preconditioner factories.
 
 ## Mass matrix and order
 Cubie accepts `M` as `None` (identity) or as the 0/1 diagonal matrix that
-structural simplification produces for torn DAE systems, and converts it into
-per-row boolean flags. For rows with mass 1, cubie emits the plain form, and
-for rows with mass 0, cubie emits the algebraic residual form. You can pass
-`order` to preconditioner factories to set the series truncation degree
-(default `1` for Neumann, `0` for Jacobi and identity).
+cubie produces during structural simplification for torn DAE systems, and
+converts it into per-row boolean flags. For rows with mass 1, cubie emits the
+plain form, and for rows with mass 0, cubie emits the algebraic residual form.
+You can pass `order` to preconditioner factories to set the series truncation
+degree (default `1` for Neumann, `0` for Jacobi and identity).
 
 ## Helper pipeline
 Cubie runs helper generation in four stages: parsed equations, JVP graph, cache

@@ -32,7 +32,8 @@ JIT_FLAG_DEFAULTS: Mapping[str, bool] = MappingProxyType(
         "lto": True,
     }
 )
-"""Default ``cuda.jit`` flags; ``lineinfo`` follows ``lineinfo_default``."""
+"""Default ``cuda.jit`` flags (``lineinfo`` follows
+``lineinfo_default``)."""
 
 
 def _render_jit_kwargs(lineinfo: bool) -> dict[str, Any]:
@@ -48,10 +49,11 @@ def _render_jit_kwargs(lineinfo: bool) -> dict[str, Any]:
     }
 
 
-# Defaults for import-time device functions; factory builds use get_jit_kwargs.
 compile_kwargs: Mapping[str, Any] = MappingProxyType(
     _render_jit_kwargs(lineinfo_default())
 )
+"""Default ``cuda.jit`` keyword arguments for import-time device
+functions. Factory builds use :func:`get_jit_kwargs`."""
 
 
 def get_jit_kwargs(

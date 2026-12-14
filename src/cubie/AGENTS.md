@@ -22,6 +22,7 @@ subpackages.
 | `default_memmgr` | `memory` | Global `MemoryManager` singleton. |
 | `ArrayTypes` | `batchsolving` | Array-type helper exported at package level. |
 | `TimeLogger`, `default_timelogger` | `time_logger` | Timing/verbosity logger and its global singleton. |
+| `DriverSamples` | `array_interpolator` | Sampled time-varying driver container. |
 | `CUBIE_RESULT_CODES` | `result_codes` | Bit-flag status codes for the per-run status word (device→solver). |
 
 `__init__.py` also raises an install hint when numba-cuda-mlir is missing and resolves

@@ -644,11 +644,11 @@ class Solver(DerivedValues):
             ``SolveResult`` holding the solve's output arrays, or
             ``DeviceSolveResult`` when ``on_device`` is ``True``.
             Accessing ``as_numpy``, ``as_numpy_per_summary``, or
-            ``as_pandas`` builds copies in RAM on demand. Cubie
-            overwrites a result's arrays on the next ``solve()`` call
-            on the same solver, so copy any array you want to keep
-            across solves (for example with ``result.state.copy()`` or
-            ``result.as_numpy``).
+            ``as_pandas`` builds copies in RAM on demand. Host arrays
+            on a ``SolveResult`` stay intact for as long as the result
+            is kept. Device arrays on a ``DeviceSolveResult`` are
+            overwritten by the next ``solve()`` call on the same
+            solver.
 
         Notes
         -----
