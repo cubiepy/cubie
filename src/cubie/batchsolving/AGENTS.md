@@ -181,7 +181,10 @@ synchronizes more than that stream (no `cuda.synchronize()`). `SolveResult.strea
 `Solver.solve(on_device=True)` skips the D2H transfers, host output buffers and result
 loan, and returns a `DeviceSolveResult`: the kernel's device output buffers plus
 `kernel.stream`. The handles are views the next `solve()` overwrites. Single-chunk
-only; a chunked run raises `ValueError`. `solve_ivp` has no `on_device`.
+only; a chunked run raises `ValueError`. `solve_ivp` has no `on_device`. Cubie
+prints no timing summary for an on-device solve: `Solver.solve` calls
+`default_timelogger.discard_events()` instead, because the summary reads GPU events
+that may still be running.
 
 Device-array `initial_values`/`parameters` must be 2D with the exact variable count (for
 `parameters`, a row per swept parameter or per parameter) and dtype (`BatchInputHandler._process_device_inputs` raises otherwise) and attach directly

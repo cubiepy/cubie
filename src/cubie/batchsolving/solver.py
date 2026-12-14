@@ -667,7 +667,8 @@ class Solver(DerivedValues):
         When GPU memory is insufficient for the full batch, arrays are
         split along the run axis automatically.
 
-        When ``on_device=True``, return without synchronizing.
+        When ``on_device=True``, return without synchronizing and
+        without printing a timing summary for the solve.
         Synchronize the returned stream before reading the buffer
         contents. The next ``solve()`` call on this solver overwrites
         them. Raises ``ValueError`` if the batch requires chunking.
@@ -700,9 +701,11 @@ class Solver(DerivedValues):
 
         if on_device:
             # Return device results without synchronizing; the caller
-            # orders further work on the returned stream.
+            # orders further work on the returned stream. A summary
+            # would read GPU events that may still be running, so drop
+            # this solve's timing records instead of printing them.
             default_timelogger.stop_event("solver_solve")
-            default_timelogger.print_summary()
+            default_timelogger.discard_events()
             return DeviceSolveResult.from_solver(self)
 
         return self._host_result(nan_error_trajectories)
