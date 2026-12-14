@@ -2957,6 +2957,7 @@ def test_timing_events_kept_while_timing_is_on(
         solver.set_verbosity(None)
 
 
+@pytest.mark.nocudasim
 def test_device_solve_returns_while_timing_prints(
     solver, simple_initial_values, simple_parameters, driver_settings
 ):
