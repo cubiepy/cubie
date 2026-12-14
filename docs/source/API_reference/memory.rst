@@ -18,24 +18,24 @@ Memory
    memory/stream_groups
    memory/driver_memory
 
-In :mod:`cubie.memory`, cubie coordinates GPU and pinned host allocations
-across the package. Cubie exposes the shared
-:class:`~cubie.memory.mem_manager.MemoryManager` through
-:data:`default_memmgr` so integrators can request array buffers and register
-CUDA streams without repeating allocation logic. Cubie allocates device
-arrays from the device's stream-ordered pool and reuses freed buffers for
-later requests that fit, and allocates pinned host arrays from Numba's
-page-locked blocks. You use the supporting modules here to describe
-allocation requests, inspect chunked responses, and manage stream groups.
+In :mod:`cubie.memory`, cubie coordinates GPU memory allocation,
+automatic chunking, and CUDA stream groups. Cubie exposes a shared
+:class:`~cubie.memory.mem_manager.MemoryManager` as
+:data:`default_memmgr` so solvers and array managers can request buffers
+and share CUDA streams. Cubie allocates device arrays from the device's
+stream-ordered pool and reuses existing buffers for later requests that
+fit. It allocates pinned host arrays from Numba's page-locked host
+memory.
 
 Entry point
 -----------
 
-When you import :mod:`cubie.memory`, cubie creates :data:`default_memmgr` as
-a shared :class:`~cubie.memory.mem_manager.MemoryManager` with stream
-grouping ready to configure. You register an instance with it and submit
-:class:`~cubie.memory.array_requests.ArrayRequest` objects describing the
-arrays you need.
+Cubie creates :data:`default_memmgr` as a package-level
+:class:`~cubie.memory.mem_manager.MemoryManager` instance at import
+time. You can register an object with :data:`default_memmgr`, queue
+:class:`~cubie.memory.array_requests.ArrayRequest` objects for the
+arrays you need, and trigger coordinated allocation across a stream
+group.
 
 Core manager
 ------------
@@ -50,8 +50,8 @@ Core manager
      - Default :class:`MemoryManager` instance shared across the
        package.
    * - :doc:`MemoryManager <memory/memory_manager>`
-     - Manager cubie uses for allocation requests and stream
-       registration.
+     - Manager cubie uses for allocation requests, chunking, stream
+       registration, and :exc:`NoCudaDeviceError`.
 
 Array specifications
 --------------------
@@ -63,10 +63,10 @@ Array specifications
    * - Page
      - Description
    * - :doc:`ArrayRequest <memory/array_request>`
-     - Specification of requested buffers, precision factories, and
-       chunking.
+     - Specification for a requested array's shape, dtype, memory
+       placement, and chunking.
    * - :doc:`ArrayResponse <memory/array_response>`
-     - Allocated buffers and metadata returned to callers.
+     - Allocated buffers and chunking metadata returned to callers.
 
 Stream coordination
 -------------------
@@ -78,8 +78,8 @@ Stream coordination
    * - Page
      - Description
    * - :doc:`StreamGroups <memory/stream_groups>`
-     - Manager for assigning host instances to CUDA streams and
-       synchronisation policies.
+     - Manager that assigns registered instances to named CUDA stream
+       groups.
 
 Driver memory
 -------------
