@@ -156,7 +156,7 @@ def register_limited_threads(
 ) -> int:
     """Return the register-limited resident threads per SM.
 
-    Allocates registers per warp from each sub-partition's share.
+    Allocate registers per warp from each sub-partition's share.
     """
     unit = REGISTER_ALLOCATION_GRANULARITY
     warp_registers = registers_per_thread * hardware.warp_size
@@ -174,7 +174,7 @@ def shared_keeps_occupancy(
 ) -> bool:
     """Return whether shared memory keeps register-limited occupancy.
 
-    Checks whether ``bytes_per_run`` of shared memory per thread keeps
+    Check whether ``bytes_per_run`` of shared memory per thread keeps
     at least ``1 / fraction`` of the register-limited threads resident.
     """
     shared_threads = shared_limited_threads(hardware, bytes_per_run)
