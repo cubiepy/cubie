@@ -15,20 +15,20 @@ For each registered device label, cubie returns native `DeviceNDArray` views of
 a flat buffer drawn from the device's stream-ordered pool and freed on the
 owner's stream so freeing never waits for the whole device. For pinned host
 arrays, cubie allocates Numba page-locked blocks and keeps collected blocks for
-reuse by the next request that fits. Supporting modules provide `StreamGroups`
-(CUDA stream grouping), `ArrayRequest` and `ArrayResponse` (allocation
-metadata), `driver_memory` (CUDA driver calls), and `ChunkBufferPool`
-(reusable pinned staging buffers).
+reuse by the next request that fits. In the supporting modules, cubie provides
+`StreamGroups` (CUDA stream grouping), `ArrayRequest` and `ArrayResponse`
+(allocation metadata), `driver_memory` (CUDA driver calls), and
+`ChunkBufferPool` (reusable pinned staging buffers).
 
 ## Key Files
 | File | Description |
 |------|-------------|
-| `__init__.py` | Creates `default_memmgr = MemoryManager()` and re-exports `MemoryManager` and `NoCudaDeviceError`. |
-| `mem_manager.py` | Defines `MemoryManager`, `NoCudaDeviceError`, `InstanceMemorySettings`, `ALL_MEMORY_MANAGER_PARAMETERS`, `MIN_AUTOPOOL_SIZE`, and `c_contiguous_view`. |
-| `array_requests.py` | Defines `ArrayRequest` (shape, dtype, and placement spec) and `ArrayResponse` (allocated arrays and chunk metadata). |
-| `stream_groups.py` | Defines `StreamGroups`, which maps instance ids to named groups backed by dedicated CUDA streams. |
-| `driver_memory.py` | Wraps `cuda_driver` calls: `stream_ordered_buffer`, `pool_idle_bytes`, `stream_idle`, `page_locked_block`, `flush_deferred_frees`, and `is_pinned_array`. |
-| `chunk_buffer_pool.py` | Defines `PinnedBuffer` and `ChunkBufferPool` for reusable pinned staging buffers (not exported from `__init__.py`). |
+| `__init__.py` | Where cubie creates `default_memmgr = MemoryManager()` and re-exports `MemoryManager` and `NoCudaDeviceError`. |
+| `mem_manager.py` | Where cubie defines `MemoryManager`, `NoCudaDeviceError`, `InstanceMemorySettings`, `ALL_MEMORY_MANAGER_PARAMETERS`, `MIN_AUTOPOOL_SIZE`, and `c_contiguous_view`. |
+| `array_requests.py` | Where cubie defines `ArrayRequest` (shape, dtype, and placement spec) and `ArrayResponse` (allocated arrays and chunk metadata). |
+| `stream_groups.py` | Where cubie defines `StreamGroups`, which cubie uses to map instance ids to named groups backed by dedicated CUDA streams. |
+| `driver_memory.py` | Where cubie wraps `cuda_driver` calls: `stream_ordered_buffer`, `pool_idle_bytes`, `stream_idle`, `page_locked_block`, `flush_deferred_frees`, and `is_pinned_array`. |
+| `chunk_buffer_pool.py` | Where cubie defines `PinnedBuffer` and `ChunkBufferPool` for reusable pinned staging buffers (not exported from `__init__.py`). |
 
 ## Registration and pools
 - Call `register(instance, proportion=None, invalidate_cache_hook=…,
@@ -61,7 +61,7 @@ metadata), `driver_memory` (CUDA driver calls), and `ChunkBufferPool`
   device responds. Disk and pageable choices need no device.
 - In `register()`, cubie requests a group stream from `stream_groups`, so a
   driverless process fails there. Cubie converts a proportion to bytes only in
-  `_cap_bytes`. The precompile plugin patches `get_memory_info` after
+  `_cap_bytes`. In the precompile plugin, cubie patches `get_memory_info` after
   `import cubie` and calls `probe_device()` before registering.
 
 ## Deregistration and eviction
@@ -124,19 +124,19 @@ plus the pool's idle bytes. In `allocate_all`, cubie gives each `"device"`
 label a buffer that same-stream requests reuse when they fit, and replaces the
 buffer when a request does not fit or uses a different stream.
 In `allocated_bytes`, cubie counts device buffers at their full size plus any
-other allocated arrays. In `allocate()`, cubie
-returns a fresh `"device"` array or an `allocate_pinned_array` result, and
-raises `ValueError` for any other placement. In `to_device` and `from_device`,
-cubie issues streamed copies between pinned host buffers and native device
-arrays (you must allocate the device arrays through `allocate_queue` first).
+other allocated arrays. In `allocate()`, cubie returns a fresh `"device"` array
+or an `allocate_pinned_array` result, and raises `ValueError` for any other
+placement. In `to_device` and `from_device`, cubie issues streamed copies
+between pinned host buffers and native device arrays (you must allocate the
+device arrays through `allocate_queue` first).
 
 ## Queued and chunked allocation
-- Each participating instance calls `queue_request(instance, {label:
-  ArrayRequest(...)})`, and one instance then calls
-  `allocate_queue(triggering_instance)`. Cubie sizes chunks across the queued
-  requests of the trigger's owner in its stream group and calls each of those
-  instances' `allocation_ready_hook(ArrayResponse)`, leaving other owners'
-  requests queued.
+- For each participating instance, you call `queue_request(instance, {label:
+  ArrayRequest(...)})`, and then call `allocate_queue(triggering_instance)`
+  once. Cubie sizes chunks across the queued requests of the trigger's owner in
+  its stream group and calls each of those instances'
+  `allocation_ready_hook(ArrayResponse)`, leaving other owners' requests
+  queued.
 - Cubie still calls `allocation_ready_hook` for the owner's other instances in
   the group that queued nothing, passing an empty `arr` and the owner's chunk
   parameters. When the owner has nothing queued, cubie calls no hook in
@@ -146,8 +146,8 @@ arrays (you must allocate the device arrays through `allocate_queue` first).
 - In `get_chunk_parameters`, cubie offers `min((1 − CHUNK_HEADROOM_FRACTION) ×
   available, physical free − allocation_granule_bytes)` bytes, sets
   `num_chunks` to what the largest fitting chunk needs, and sets
-  `chunk_length = ceil(runs / num_chunks)`. Tests that fake `get_memory_info`
-  at byte scale pass `allocation_granule_bytes=0`.
+  `chunk_length = ceil(runs / num_chunks)`. In tests that fake
+  `get_memory_info` at byte scale, pass `allocation_granule_bytes=0`.
 - For `ArrayRequest`, pass `dtype` as `float64`, `float32`, or `int32` and
   `memory` as `"device"` or `"pinned"`. `chunk_axis_index` defaults to `2` (the
   run axis of the 3-D output layout), and `total_runs >= 1` supplies the run

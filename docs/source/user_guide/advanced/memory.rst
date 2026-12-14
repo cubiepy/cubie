@@ -17,10 +17,11 @@ run that solver. When you finish with a solver, call
 :meth:`~cubie.batchsolving.solver.Solver.close` (or use the solver in a
 ``with`` block) to free its GPU and host memory immediately.
 
-When you pass your own GPU arrays in a loop with ``on_device=True``,
-write each new batch into the same device arrays with ``copy_to_device``
-instead of allocating new arrays on every iteration. Otherwise, Numba
-waits for all work on the GPU whenever it frees an old device array.
+When you pass your own GPU arrays in a loop with ``on_device=True``, you
+can reuse the same device arrays across iterations with
+``copy_to_device`` instead of allocating new arrays on every iteration.
+Allocating new Numba device arrays in a loop forces Numba to wait for
+all work on the GPU whenever it frees an old array.
 
 VRAM Limits
 -----------
@@ -28,8 +29,8 @@ VRAM Limits
 By default, cubie runs its memory manager in ``"passive"`` mode, where
 it checks how much VRAM is free and splits a batch into chunks only when
 the batch doesn't fit. If other processes share the GPU and you want to
-cap the share of VRAM a solver may use, switch the shared memory manager
-to ``"active"`` mode and set ``mem_proportion``:
+cap the share of VRAM a solver may use, you can switch the shared memory
+manager to ``"active"`` mode and set ``mem_proportion``:
 
 .. code-block:: python
 
@@ -71,7 +72,7 @@ Stream Groups
 Cubie runs every solver in the same ``stream_group`` on a single CUDA
 stream, so cubie executes their GPU work in order. By default, cubie
 places every solver in the ``"solver"`` group. If you run independent
-solvers that you want to overlap on the GPU, give them different
+solvers that you want to overlap on the GPU, you can give them different
 ``stream_group`` names:
 
 .. code-block:: python

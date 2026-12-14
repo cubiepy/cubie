@@ -857,7 +857,7 @@ class MemoryManager:
         return self.stream_groups.get_group_stream(group)
 
     def change_stream_group(self, instance: object, new_group: str) -> None:
-        """Move an owner's registrations, queued requests, and partition.
+        """Move the owner's registrations, requests, and partition.
 
         Parameters
         ----------

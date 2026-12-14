@@ -78,8 +78,8 @@ Stream coordination
    * - Page
      - Description
    * - :doc:`StreamGroups <memory/stream_groups>`
-     - Manager that assigns registered instances to named CUDA stream
-       groups.
+     - Manager cubie uses to assign registered instances to named CUDA
+       stream groups.
 
 Driver memory
 -------------
