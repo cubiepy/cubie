@@ -322,18 +322,19 @@ solver’s completed device buffers and reallocates them the next time you
 run that solver. When you finish with a solver, call
 <a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.close" title="cubie.batchsolving.solver.Solver.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> (or use the solver in a
 <code class="docutils literal notranslate"><span class="pre">with</span></code> block) to free its GPU and host memory immediately.</p>
-<p>When you pass your own GPU arrays in a loop with <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>,
-write each new batch into the same device arrays with <code class="docutils literal notranslate"><span class="pre">copy_to_device</span></code>
-instead of allocating new arrays on every iteration. Otherwise, Numba
-waits for all work on the GPU whenever it frees an old device array.</p>
+<p>When you pass your own GPU arrays in a loop with <code class="docutils literal notranslate"><span class="pre">on_device=True</span></code>, you
+can reuse the same device arrays across iterations with
+<code class="docutils literal notranslate"><span class="pre">copy_to_device</span></code> instead of allocating new arrays on every iteration.
+Allocating new Numba device arrays in a loop forces Numba to wait for
+all work on the GPU whenever it frees an old array.</p>
 </section>
 <section id="vram-limits">
 <h2>VRAM Limits<a class="headerlink" href="#vram-limits" title="Link to this heading"></a></h2>
 <p>By default, cubie runs its memory manager in <code class="docutils literal notranslate"><span class="pre">&quot;passive&quot;</span></code> mode, where
 it checks how much VRAM is free and splits a batch into chunks only when
 the batch doesn’t fit. If other processes share the GPU and you want to
-cap the share of VRAM a solver may use, switch the shared memory manager
-to <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode and set <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code>:</p>
+cap the share of VRAM a solver may use, you can switch the shared memory
+manager to <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code> mode and set <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
 
 <span class="n">LV</span> <span class="o">=</span> <span class="n">qb</span><span class="o">.</span><span class="n">create_ODE_system</span><span class="p">(</span>
@@ -371,7 +372,7 @@ result in a <code class="docutils literal notranslate"><span class="pre">with</s
 <p>Cubie runs every solver in the same <code class="docutils literal notranslate"><span class="pre">stream_group</span></code> on a single CUDA
 stream, so cubie executes their GPU work in order. By default, cubie
 places every solver in the <code class="docutils literal notranslate"><span class="pre">&quot;solver&quot;</span></code> group. If you run independent
-solvers that you want to overlap on the GPU, give them different
+solvers that you want to overlap on the GPU, you can give them different
 <code class="docutils literal notranslate"><span class="pre">stream_group</span></code> names:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">qb</span>
 
