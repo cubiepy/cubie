@@ -305,16 +305,14 @@
   <h1>Source code for cubie.memory.array_requests</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Structured array allocation requests and responses for GPU memory.</span>
 
-<span class="sd">This module defines lightweight data containers that describe array</span>
-<span class="sd">allocation requirements and report allocation outcomes. Requests</span>
-<span class="sd">capture shape, precision, and memory placement details, while</span>
-<span class="sd">responses track allocated buffers and any chunking performed by the</span>
-<span class="sd">memory manager.</span>
+<span class="sd">Define lightweight containers for array allocation requirements and</span>
+<span class="sd">outcomes, including shape, precision, memory placement, allocated</span>
+<span class="sd">buffers, and chunking metadata.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
 <span class="sd">:class:`ArrayRequest`</span>
-<span class="sd">    Specification for requesting array allocation.</span>
+<span class="sd">    Specification for requesting an array allocation.</span>
 
 <span class="sd">    &gt;&gt;&gt; from numpy import float64</span>
 <span class="sd">    &gt;&gt;&gt; req = ArrayRequest(dtype=float64, shape=(100, 4, 1))</span>
@@ -323,7 +321,7 @@
 
 <span class="sd">:class:`ArrayResponse`</span>
 <span class="sd">    Result of an array allocation containing buffers and chunking</span>
-<span class="sd">    data.</span>
+<span class="sd">    metadata.</span>
 
 <span class="sd">    &gt;&gt;&gt; resp = ArrayResponse(chunks=2, chunk_length=50)</span>
 <span class="sd">    &gt;&gt;&gt; resp.chunks</span>
@@ -332,7 +330,7 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.memory.mem_manager.MemoryManager`</span>
-<span class="sd">    Processes :class:`ArrayRequest` objects and produces</span>
+<span class="sd">    Process :class:`ArrayRequest` objects and return</span>
 <span class="sd">    :class:`ArrayResponse` instances.</span>
 <span class="sd">"""</span>
 
@@ -350,39 +348,44 @@
 <a class="viewcode-back" href="../../../API_reference/memory/array_request.html#cubie.memory.array_requests.ArrayRequest">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ArrayRequest</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Specification for requesting array allocation.</span>
+<span class="w">    </span><span class="sd">"""Specification for requesting an array allocation.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    shape</span>
-<span class="sd">        Tuple describing the requested array shape. Defaults to ``(1, 1, 1)``.</span>
 <span class="sd">    dtype</span>
-<span class="sd">        NumPy precision constructor used to produce the allocation. Defaults to</span>
-<span class="sd">        :func:`numpy.float64`. Integer status buffers use :func:`numpy.int32`.</span>
+<span class="sd">        NumPy scalar constructor for the array elements. Must be</span>
+<span class="sd">        :class:`numpy.float64`, :class:`numpy.float32`, or</span>
+<span class="sd">        :class:`numpy.int32`.</span>
+<span class="sd">    shape</span>
+<span class="sd">        Tuple describing the requested array shape. Defaults to</span>
+<span class="sd">        ``(1, 1, 1)``.</span>
 <span class="sd">    memory</span>
-<span class="sd">        Memory placement option. Must be ``"device"`` or ``"pinned"``.</span>
+<span class="sd">        Memory placement option, either ``"device"`` or ``"pinned"``.</span>
+<span class="sd">        Defaults to ``"device"``.</span>
+<span class="sd">    chunk_axis_index</span>
+<span class="sd">        Index of the axis along which chunking may occur, or ``None``</span>
+<span class="sd">        when the array has no run axis. Defaults to ``2``.</span>
 <span class="sd">    unchunkable</span>
-<span class="sd">        Whether the memory manager is allowed to chunk the allocation.</span>
+<span class="sd">        When ``True``, disable chunking for this allocation. Defaults</span>
+<span class="sd">        to ``False``.</span>
 <span class="sd">    total_runs</span>
-<span class="sd">        Total number of runs for chunking calculations. Defaults to ``1`` for</span>
-<span class="sd">        arrays not intended for run-axis chunking (e.g., driver_coefficients).</span>
-<span class="sd">        Memory manager extracts this value to determine chunk parameters.</span>
-<span class="sd">        Always &gt;= 1.</span>
+<span class="sd">        Total number of runs for chunking calculations (at least 1).</span>
+<span class="sd">        Defaults to ``1`` for arrays not chunked along the run axis.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
+<span class="sd">    dtype</span>
+<span class="sd">        NumPy scalar constructor for the array elements.</span>
 <span class="sd">    shape</span>
 <span class="sd">        Tuple describing the requested array shape.</span>
-<span class="sd">    dtype</span>
-<span class="sd">        NumPy precision constructor used to produce the allocation.</span>
 <span class="sd">    memory</span>
-<span class="sd">        Memory placement option.</span>
+<span class="sd">        Memory placement option (``"device"`` or ``"pinned"``).</span>
 <span class="sd">    chunk_axis_index</span>
-<span class="sd">        Axis index along which chunking may occur.</span>
+<span class="sd">        Axis index along which chunking may occur, or ``None``.</span>
 <span class="sd">    unchunkable</span>
-<span class="sd">        Flag indicating that chunking should be disabled.</span>
+<span class="sd">        Whether chunking is disabled for this allocation.</span>
 <span class="sd">    total_runs</span>
-<span class="sd">        Total number of runs for chunking calculations. Always &gt;= 1.</span>
+<span class="sd">        Total number of runs for chunking calculations (at least 1).</span>
 <span class="sd">    """</span>
 
     <span class="n">dtype</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -416,26 +419,27 @@
 <a class="viewcode-back" href="../../../API_reference/memory/array_response.html#cubie.memory.array_requests.ArrayResponse">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ArrayResponse</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Result of an array allocation containing buffers and chunking data.</span>
+<span class="w">    </span><span class="sd">"""Result of an array allocation with buffers and chunking data.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    arr</span>
-<span class="sd">        Dictionary mapping array labels to allocated device arrays.</span>
+<span class="sd">        Dictionary mapping array labels to allocated arrays.</span>
 <span class="sd">    chunks</span>
-<span class="sd">        Number of chunks the allocation was divided into.</span>
+<span class="sd">        Number of chunks into which the batch was divided.</span>
 <span class="sd">    chunk_length</span>
-<span class="sd">        Length of each chunk along the run axis (except possibly last).</span>
+<span class="sd">        Length of each chunk along the run axis, except possibly the</span>
+<span class="sd">        last chunk.</span>
 <span class="sd">    chunked_shapes</span>
-<span class="sd">        Mapping from array labels to their per-chunk shapes. Empty dict when</span>
-<span class="sd">        no chunking occurs.</span>
+<span class="sd">        Mapping from array labels to their per-chunk shapes, or an</span>
+<span class="sd">        empty dictionary for instances with no queued requests.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    arr</span>
-<span class="sd">        Dictionary mapping array labels to allocated device arrays.</span>
+<span class="sd">        Dictionary mapping array labels to allocated arrays.</span>
 <span class="sd">    chunks</span>
-<span class="sd">        Number of chunks the allocation was divided into.</span>
+<span class="sd">        Number of chunks into which the batch was divided.</span>
 <span class="sd">    chunk_length</span>
 <span class="sd">        Length of each chunk along the run axis.</span>
 <span class="sd">    chunked_shapes</span>

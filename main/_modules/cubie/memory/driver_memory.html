@@ -332,9 +332,19 @@
 <div class="viewcode-block" id="page_locked_block">
 <a class="viewcode-back" href="../../../API_reference/memory/driver_memory.html#cubie.memory.driver_memory.page_locked_block">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">page_locked_block</span><span class="p">(</span><span class="n">nbytes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return ``nbytes`` of page-locked host memory as a buffer.</span>
+<span class="w">    </span><span class="sd">"""Allocate ``nbytes`` of page-locked host memory as a buffer.</span>
 
-<span class="sd">    Numba frees it once the block is collected.</span>
+<span class="sd">    Numba frees the allocation once the returned buffer is collected.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    nbytes</span>
+<span class="sd">        Number of host bytes to allocate.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    object</span>
+<span class="sd">        Page-locked host memory buffer.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">cuda</span><span class="o">.</span><span class="n">current_context</span><span class="p">()</span><span class="o">.</span><span class="n">memhostalloc</span><span class="p">(</span><span class="n">nbytes</span><span class="p">)</span></div>
 
@@ -350,17 +360,31 @@
 <div class="viewcode-block" id="stream_ordered_buffer">
 <a class="viewcode-back" href="../../../API_reference/memory/driver_memory.html#cubie.memory.driver_memory.stream_ordered_buffer">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">stream_ordered_buffer</span><span class="p">(</span><span class="n">nbytes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">stream</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return ``nbytes`` of device memory ordered on ``stream``.</span>
+<span class="w">    </span><span class="sd">"""Allocate ``nbytes`` of device memory ordered on ``stream``.</span>
 
-<span class="sd">    The bytes come from the device's stream-ordered pool and are</span>
-<span class="sd">    freed on ``stream`` once the array and every view of it are</span>
-<span class="sd">    collected, so the free never waits for the device. Freed</span>
-<span class="sd">    bytes return to the device at the stream's next sync.</span>
+<span class="sd">    Draw bytes from the device's stream-ordered pool and free them on</span>
+<span class="sd">    ``stream`` once the array and every view of it are collected, so</span>
+<span class="sd">    freeing never waits for the device. Freed bytes return to the</span>
+<span class="sd">    device at the stream's next synchronisation.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    nbytes</span>
+<span class="sd">        Number of device bytes to allocate.</span>
+<span class="sd">    stream</span>
+<span class="sd">        CUDA stream on which to order the allocation and its eventual</span>
+<span class="sd">        free.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    DeviceNDArray</span>
+<span class="sd">        Flat 1-D ``uint8`` device buffer backed by stream-ordered</span>
+<span class="sd">        memory.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    MemoryError</span>
-<span class="sd">        If the pool cannot supply ``nbytes``.</span>
+<span class="sd">        If the device pool cannot supply ``nbytes``.</span>
 <span class="sd">    """</span>
     <span class="n">out_of_memory</span> <span class="o">=</span> <span class="n">cuda_driver</span><span class="o">.</span><span class="n">CUresult</span><span class="o">.</span><span class="n">CUDA_ERROR_OUT_OF_MEMORY</span>
     <span class="n">error</span><span class="p">,</span> <span class="n">pointer</span> <span class="o">=</span> <span class="n">cuda_driver</span><span class="o">.</span><span class="n">cuMemAllocAsync</span><span class="p">(</span><span class="n">nbytes</span><span class="p">,</span> <span class="n">stream</span><span class="o">.</span><span class="n">handle</span><span class="p">)</span>
@@ -391,7 +415,7 @@
 <div class="viewcode-block" id="pool_idle_bytes">
 <a class="viewcode-back" href="../../../API_reference/memory/driver_memory.html#cubie.memory.driver_memory.pool_idle_bytes">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">pool_idle_bytes</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return bytes the device pool holds but no array uses."""</span>
+<span class="w">    </span><span class="sd">"""Return bytes reserved by the device pool that no array uses."""</span>
     <span class="n">attribute</span> <span class="o">=</span> <span class="n">cuda_driver</span><span class="o">.</span><span class="n">CUmemPool_attribute</span>
     <span class="n">device</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">get_current_device</span><span class="p">()</span><span class="o">.</span><span class="n">id</span>
     <span class="n">pool</span> <span class="o">=</span> <span class="n">_driver_value</span><span class="p">(</span>
@@ -414,7 +438,18 @@
 <div class="viewcode-block" id="stream_idle">
 <a class="viewcode-back" href="../../../API_reference/memory/driver_memory.html#cubie.memory.driver_memory.stream_idle">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">stream_idle</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return whether all work queued on ``stream`` has finished."""</span>
+<span class="w">    </span><span class="sd">"""Return whether all work queued on ``stream`` has finished.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    stream</span>
+<span class="sd">        CUDA stream to query.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    bool</span>
+<span class="sd">        ``True`` if no work remains queued on ``stream``.</span>
+<span class="sd">    """</span>
     <span class="n">error</span> <span class="o">=</span> <span class="n">cuda_driver</span><span class="o">.</span><span class="n">cuStreamQuery</span><span class="p">(</span><span class="n">stream</span><span class="o">.</span><span class="n">handle</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">error</span> <span class="o">==</span> <span class="n">cuda_driver</span><span class="o">.</span><span class="n">CUresult</span><span class="o">.</span><span class="n">CUDA_SUCCESS</span></div>
 
@@ -423,7 +458,10 @@
 <div class="viewcode-block" id="flush_deferred_frees">
 <a class="viewcode-back" href="../../../API_reference/memory/driver_memory.html#cubie.memory.driver_memory.flush_deferred_frees">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">flush_deferred_frees</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Run Numba's queued frees, waiting on the device for each free."""</span>
+<span class="w">    </span><span class="sd">"""Run Numba's queued frees.</span>
+
+<span class="sd">    Each deferred free waits for the whole device.</span>
+<span class="sd">    """</span>
     <span class="n">cuda</span><span class="o">.</span><span class="n">current_context</span><span class="p">()</span><span class="o">.</span><span class="n">memory_manager</span><span class="o">.</span><span class="n">deallocations</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span></div>
 
 
@@ -433,7 +471,19 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">is_pinned_array</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return whether a host array is backed by page-locked memory.</span>
 
-<span class="sd">    Asks the driver about the array's first byte.</span>
+<span class="sd">    Query the CUDA driver for the memory type of the array's first</span>
+<span class="sd">    byte.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    array</span>
+<span class="sd">        Host array to inspect.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    bool</span>
+<span class="sd">        ``True`` if ``array`` is non-empty and backed by page-locked</span>
+<span class="sd">        host memory.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">array</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>

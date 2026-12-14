@@ -305,10 +305,10 @@
   <h1>Source code for cubie.memory.stream_groups</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Stream group management for coordinating CUDA work queues.</span>
 
-<span class="sd">This module groups host-side objects and identifiers under shared CUDA</span>
-<span class="sd">streams so that related kernels, transfers, and memory operations</span>
-<span class="sd">execute together. The default group always exists and receives a fresh</span>
-<span class="sd">stream after CUDA context resets.</span>
+<span class="sd">Group host-side objects and identifiers under shared CUDA streams so</span>
+<span class="sd">that related kernels, transfers, and memory operations execute in</span>
+<span class="sd">order. The ``"default"`` group is created on first use and receives a</span>
+<span class="sd">fresh stream after CUDA context resets.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -323,8 +323,8 @@
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.memory.mem_manager.MemoryManager`</span>
-<span class="sd">    Owns a :class:`StreamGroups` instance and delegates stream</span>
-<span class="sd">    operations to it.</span>
+<span class="sd">    Own a :class:`StreamGroups` instance and delegate stream operations</span>
+<span class="sd">    to it.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
@@ -337,33 +337,34 @@
 <a class="viewcode-back" href="../../../API_reference/memory/stream_groups.html#cubie.memory.stream_groups.StreamGroups">[docs]</a>
 <span class="nd">@attrs</span><span class="o">.</span><span class="n">define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">StreamGroups</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Container for organizing instances into groups with shared streams.</span>
+<span class="w">    </span><span class="sd">"""Container organising instances into groups with shared streams.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    groups</span>
-<span class="sd">        Dictionary mapping group names to lists of instance identifiers. When</span>
-<span class="sd">        omitted, an empty mapping is created and populated with the "default"</span>
-<span class="sd">        group.</span>
+<span class="sd">        Dictionary mapping group names to lists of instance</span>
+<span class="sd">        identifiers. Defaults to an empty dictionary, and named groups</span>
+<span class="sd">        (including ``"default"``) are created on first use. Passing</span>
+<span class="sd">        ``None`` populates ``{"default": []}`` immediately.</span>
 <span class="sd">    streams</span>
-<span class="sd">        Dictionary mapping group names to CUDA streams. When omitted, each</span>
-<span class="sd">        group, including "default", receives a dedicated stream from</span>
-<span class="sd">        :func:`numba_cuda_mlir.cuda.stream` on first use. No group is</span>
-<span class="sd">        ever backed by the device-wide default stream, so work in one</span>
-<span class="sd">        process never orders against the CUDA null stream.</span>
+<span class="sd">        Dictionary mapping group names to CUDA streams. When omitted,</span>
+<span class="sd">        each group receives a dedicated stream from</span>
+<span class="sd">        :func:`numba_cuda_mlir.cuda.stream` on first use. No group uses</span>
+<span class="sd">        the device-wide default stream, so work in one process never</span>
+<span class="sd">        orders against the CUDA null stream.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    groups</span>
-<span class="sd">        Dictionary mapping group names to lists of instance identifiers.</span>
+<span class="sd">        Dictionary mapping group names to lists of instance</span>
+<span class="sd">        identifiers.</span>
 <span class="sd">    streams</span>
 <span class="sd">        Dictionary mapping group names to CUDA streams.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Each group has an associated CUDA stream that all instances in the group</span>
-<span class="sd">    share for coordinated operations. The "default" group is created</span>
-<span class="sd">    automatically.</span>
+<span class="sd">    All instances in a group share one dedicated CUDA stream for</span>
+<span class="sd">    coordinated operations.</span>
 <span class="sd">    """</span>
 
     <span class="n">groups</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]]</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -375,7 +376,8 @@
     <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize default group and stream if not provided."""</span>
+<span class="w">        </span><span class="sd">"""Populate the ``"default"`` group when ``groups`` is ``None``.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">groups</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">groups</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"default"</span><span class="p">:</span> <span class="p">[]}</span>
 
@@ -417,8 +419,7 @@
 <div class="viewcode-block" id="StreamGroups.get_group">
 <a class="viewcode-back" href="../../../API_reference/memory/stream_groups.html#cubie.memory.stream_groups.StreamGroups.get_group">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get the stream group associated with an instance.</span>
+<span class="w">        </span><span class="sd">"""Get the stream group associated with an instance.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -433,7 +434,7 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If the instance is not in any stream groups.</span>
+<span class="sd">            If the instance is not in any stream group.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
             <span class="n">instance_id</span> <span class="o">=</span> <span class="n">instance</span>
@@ -452,8 +453,7 @@
 <div class="viewcode-block" id="StreamGroups.get_group_stream">
 <a class="viewcode-back" href="../../../API_reference/memory/stream_groups.html#cubie.memory.stream_groups.StreamGroups.get_group_stream">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_group_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">Stream</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get the dedicated stream for a named group, creating it if needed.</span>
+<span class="w">        </span><span class="sd">"""Get the dedicated stream for a group, creating it if needed.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -462,11 +462,11 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Stream</span>
-<span class="sd">            The group's dedicated CUDA stream. A missing group (or a</span>
+<span class="sd">        Stream or int</span>
+<span class="sd">            Dedicated CUDA stream for the group. A missing group (or a</span>
 <span class="sd">            group created without a stream) receives a fresh stream</span>
-<span class="sd">            from :func:`numba_cuda_mlir.cuda.stream`, never the device-wide</span>
-<span class="sd">            default stream.</span>
+<span class="sd">            from :func:`numba_cuda_mlir.cuda.stream`, never the</span>
+<span class="sd">            device-wide default stream.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">group</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">groups</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">groups</span><span class="p">[</span><span class="n">group</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
@@ -478,8 +478,7 @@
 <div class="viewcode-block" id="StreamGroups.get_stream">
 <a class="viewcode-back" href="../../../API_reference/memory/stream_groups.html#cubie.memory.stream_groups.StreamGroups.get_stream">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_stream</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">Stream</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get the CUDA stream associated with an instance.</span>
+<span class="w">        </span><span class="sd">"""Get the CUDA stream associated with an instance.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -490,6 +489,11 @@
 <span class="sd">        -------</span>
 <span class="sd">        Stream or int</span>
 <span class="sd">            CUDA stream associated with the instance's group.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the instance is not in any stream group.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">streams</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">get_group</span><span class="p">(</span><span class="n">instance</span><span class="p">)]</span></div>
 
@@ -497,8 +501,7 @@
 <div class="viewcode-block" id="StreamGroups.get_instances_in_group">
 <a class="viewcode-back" href="../../../API_reference/memory/stream_groups.html#cubie.memory.stream_groups.StreamGroups.get_instances_in_group">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_instances_in_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get all instances in a stream group.</span>
+<span class="w">        </span><span class="sd">"""Get all instance identifiers in a stream group.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -508,8 +511,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        list of int</span>
-<span class="sd">            List of instance identifiers associated with the group, or an empty</span>
-<span class="sd">            list when the group has not been created.</span>
+<span class="sd">            Instance identifiers in the group, or an empty list when</span>
+<span class="sd">            the group has not been created.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">group</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">groups</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">[]</span>
@@ -529,8 +532,8 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Removing an instance that is in no group is a no-op; the</span>
-<span class="sd">        group and its stream are kept for the remaining members.</span>
+<span class="sd">        Removing an instance that is in no group is a no-op. The group</span>
+<span class="sd">        and its stream remain for the other members.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
             <span class="n">instance_id</span> <span class="o">=</span> <span class="n">instance</span>
@@ -554,10 +557,15 @@
 <span class="sd">        new_group</span>
 <span class="sd">            Name of the destination group.</span>
 
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the instance is not in any stream group.</span>
+
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        If the new group does not exist, it is created with a new</span>
-<span class="sd">        CUDA stream.</span>
+<span class="sd">        If the new group does not exist, it is created with a new CUDA</span>
+<span class="sd">        stream.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
             <span class="n">instance_id</span> <span class="o">=</span> <span class="n">instance</span>
@@ -576,12 +584,9 @@
 <div class="viewcode-block" id="StreamGroups.reinit_streams">
 <a class="viewcode-back" href="../../../API_reference/memory/stream_groups.html#cubie.memory.stream_groups.StreamGroups.reinit_streams">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reinit_streams</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Reinitialize all streams after a context reset.</span>
+<span class="w">        </span><span class="sd">"""Reinitialise all streams after a context reset.</span>
 
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Called after CUDA context reset to create fresh streams for</span>
-<span class="sd">        all groups.</span>
+<span class="sd">        Create fresh CUDA streams for all existing groups.</span>
 <span class="sd">        """</span>
         <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">streams</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">streams</span><span class="p">[</span><span class="n">group</span><span class="p">]</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">stream</span><span class="p">()</span></div>
