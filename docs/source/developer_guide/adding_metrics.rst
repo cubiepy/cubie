@@ -139,7 +139,7 @@ on a linear ODE:
 
 .. code-block:: python
 
-   import cubie as qb
+   from cubie import create_ODE_system, solve_ivp
    from cubie._cudasim_extensions import cuda
    from cubie.outputhandling.summarymetrics import (
        register_metric,
@@ -175,8 +175,8 @@ on a linear ODE:
 
            return MetricFuncCache(update_fn=update, save_fn=save)
 
-   system = qb.create_ODE_system("dx = 1.0", states={"x": 0.0})
-   result = qb.solve_ivp(
+   system = create_ODE_system("dx = 1.0", states={"x": 0.0})
+   result = solve_ivp(
        system,
        duration=10.0,
        summarise_every=5.0,

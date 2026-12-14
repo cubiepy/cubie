@@ -432,9 +432,9 @@ Lotka--Volterra system:
 .. code-block:: python
 
    import numpy as np
-   import cubie as qb
+   from cubie import Solver, create_ODE_system
 
-   LV = qb.create_ODE_system(
+   LV = create_ODE_system(
        """
        dx = alpha * x - beta * x * y
        dy = delta * x * y - gamma * y
@@ -451,7 +451,7 @@ To use a different controller, pass its name to
 
 .. code-block:: python
 
-   solver = qb.Solver(
+   solver = Solver(
        LV,
        algorithm="dormand-prince-54",
        step_controller="gustafsson",
@@ -467,7 +467,7 @@ representative batch with :meth:`Solver.calibrate
 
 .. code-block:: python
 
-   solver = qb.Solver(LV, algorithm="ros3p", atol=1e-6, rtol=1e-6)
+   solver = Solver(LV, algorithm="ros3p", atol=1e-6, rtol=1e-6)
    report = solver.calibrate(
        {"x": x0_values},
        {"alpha": alpha_values},

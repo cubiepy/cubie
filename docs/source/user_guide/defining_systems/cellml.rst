@@ -13,9 +13,9 @@ Call :func:`~cubie.odesystems.load_cellml_model` with the path to your
 
 .. code-block:: python
 
-   import cubie as qb
+   from cubie import load_cellml_model
 
-   system = qb.load_cellml_model(
+   system = load_cellml_model(
        "path/to/model.cellml",
        observables=["sodium_current_i_Na"],
    )
