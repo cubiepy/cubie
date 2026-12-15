@@ -2196,29 +2196,6 @@ apply_float_rounding_parity_lowering()
 
 
 # ------------------------------------------------------------------ #
-# perf-device-array-readonly                                         #
-# ------------------------------------------------------------------ #
-
-
-def apply_device_array_readonly() -> None:
-    """Read a device array's readonly flag without its array interface."""
-    stock = _descriptor._array_readonly
-
-    def array_readonly(arg, ty=None):
-        # Numba checks every array argument on each launch, and it
-        # builds a device array's interface dict only to report it
-        # writable.
-        if isinstance(arg, _descriptor.DeviceNDArrayBase):
-            return False
-        return stock(arg, ty)
-
-    _descriptor._array_readonly = array_readonly
-
-
-apply_device_array_readonly()
-
-
-# ------------------------------------------------------------------ #
 # typing-exception-frame-cycles                                      #
 # ------------------------------------------------------------------ #
 
