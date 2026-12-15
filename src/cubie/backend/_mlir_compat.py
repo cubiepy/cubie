@@ -33,10 +33,16 @@ from numba_cuda_mlir.lowering import math as _lmath
 from numba_cuda_mlir.numba_cuda import types
 from numba_cuda_mlir.numba_cuda import utils as _nb_utils
 from numba_cuda_mlir.numba_cuda.core import (
+    compiler as _nb_core_compiler,
+)
+from numba_cuda_mlir.numba_cuda.core import (
     errors as _nb_errors,
 )
 from numba_cuda_mlir.numba_cuda.core import (
     inline_closurecall as _nb_icc,
+)
+from numba_cuda_mlir.numba_cuda.core import (
+    ir_utils as _nb_ir_utils,
 )
 from numba_cuda_mlir.numba_cuda.core import (
     ssa as _nb_ssa,
@@ -50,6 +56,7 @@ from numba_cuda_mlir.numba_cuda.datamodel import (
 from numba_cuda_mlir.numba_cuda.types import functions as _nb_functions
 from numba_cuda_mlir.numba_cuda.typing import context as _nb_context
 from numba_cuda_mlir.numba_cuda.typing import templates as _nb_templates
+from numba_cuda_mlir.type_defs.float_types import SpecialFloatType
 from numba_cuda_mlir.typing import math as _tmath
 
 # ------------------------------------------------------------------ #
@@ -606,105 +613,87 @@ apply_perf_ssa_restricted_sweeps()
 # ------------------------------------------------------------------ #
 
 
-_PIPELINE_CALLEE_IR_CACHE_ATTR = "_numba_cuda_callee_ir_cache"
+def _compiler_base_init(
+    self,
+    typingctx,
+    targetctx,
+    library,
+    args,
+    return_type,
+    flags,
+    locals,
+    call_conv=None,
+    abi_info=None,
+):
+    # Make sure the environment is reloaded
+    _nb_core_compiler.config.reload_config()
+
+    self.state = _nb_core_compiler.StateDict()
+
+    self.state.typingctx = typingctx
+    self.state.targetctx = _nb_core_compiler._make_subtarget(targetctx, flags)
+    self.state.library = library
+    self.state.args = args
+    self.state.return_type = return_type
+    self.state.flags = flags
+    self.state.locals = locals
+
+    # Results of various steps of the compilation pipeline
+    self.state.bc = None
+    self.state.func_id = None
+    self.state.func_ir = None
+    self.state.lifted = None
+    self.state.lifted_from = None
+    self.state.typemap = None
+    self.state.calltypes = None
+    self.state.type_annotation = None
+    # holds arbitrary inter-pipeline stage meta data
+    self.state.metadata = {}
+    self.state.reload_init = []
+    # hold this for e.g. with_lifting, null out on exit
+    self.state.pipeline = self
+    # InlineWorker.inline_function keeps each callee's untyped IR here for this compilation
+    self.inline_callee_irs = {}
+
+    if call_conv is None:
+        call_conv = _nb_core_compiler.CUDACallConv(self.state.targetctx)
+    if abi_info is None:
+        abi_info = {}
+
+    self.state.call_conv = call_conv
+    self.state.abi_info = abi_info
+
+    self.state.status = _nb_core_compiler._CompileStatus(
+        can_fallback=self.state.flags.enable_pyobject
+    )
 
 
-def _clone_callee_ir(func_ir):
-    """Structural clone of ``func_ir`` for use as an inline callee.
+def _loc_deepcopy(self, memo):
+    return self
 
-    Equivalent in effect to deep-copying the IR blocks, but far
-    cheaper: a fresh single Scope is created (with its redefinition
-    state), every Var is recreated in it, and every statement,
-    expression and mutable container is rebuilt. Immutable leaves are
-    shared: Loc objects, constant/global/freevar payloads, and any
-    non-IR values held in expressions. The clone can be freely
-    relabelled, renamed and spliced by ``inline_ir`` without mutating
-    the source IR.
-    """
-    blocks = func_ir.blocks
-    old_scope = next(iter(blocks.values())).scope
-    new_scope = _nb_icc.ir.Scope(parent=old_scope.parent, loc=old_scope.loc)
-    new_scope.redefined.update(old_scope.redefined)
-    for name, versions in old_scope.var_redefinitions.items():
-        new_scope.var_redefinitions[name] = set(versions)
 
-    varmap = {}
-    for name, var in old_scope.localvars._con.items():
-        varmap[name] = new_scope.define(name, var.loc)
-
-    def clone_value(value):
-        if isinstance(value, _nb_icc.ir.Var):
-            return varmap[value.name]
-        if isinstance(value, _nb_icc.ir.Expr):
-            new_expr = copy.copy(value)
-            new_expr._kws = {
-                key: clone_value(item) for key, item in value._kws.items()
-            }
-            return new_expr
-        if isinstance(value, list):
-            return [clone_value(item) for item in value]
-        if isinstance(value, tuple):
-            return tuple(clone_value(item) for item in value)
-        if isinstance(value, dict):
-            return {key: clone_value(item) for key, item in value.items()}
-        return value
-
-    def clone_stmt(stmt):
-        new_stmt = copy.copy(stmt)
-        for name, value in tuple(new_stmt.__dict__.items()):
-            cloned = clone_value(value)
-            if cloned is not value:
-                new_stmt.__dict__[name] = cloned
-        return new_stmt
-
-    new_blocks = {}
-    for label, block in blocks.items():
-        new_block = _nb_icc.ir.Block(scope=new_scope, loc=block.loc)
-        new_block.body = [clone_stmt(stmt) for stmt in block.body]
-        new_blocks[label] = new_block
-
-    new_ir = copy.copy(func_ir)
-    new_ir.blocks = new_blocks
-    new_ir.block_entry_vars = {}
-    return new_ir
+def _inst_deepcopy(self, memo):
+    new = object.__new__(type(self))
+    memo[id(self)] = new
+    new.__dict__.update(copy.deepcopy(self.__dict__, memo))
+    return new
 
 
 def _inline_worker_inline_ir(
-    self,
-    caller_ir,
-    block,
-    i,
-    callee_ir,
-    callee_freevars,
-    arg_typs=None,
-    preserve_ir=True,
+    self, caller_ir, block, i, callee_ir, callee_freevars, arg_typs=None
 ):
     """Inlines the callee_ir in the caller_ir at statement index i of block
     `block`, callee_freevars are the free variables for the callee_ir. If
     the callee_ir is derived from a function `func` then this is
     `func.__code__.co_freevars`. If `arg_typs` is given and the InlineWorker
     instance was initialized with a typemap and calltypes then they will be
-    appropriately updated based on the arg_typs. If `preserve_ir` is
-    True, the callee_ir object will be copied before mutating, otherwise
-    it will be mutated in place.
+    appropriately updated based on the arg_typs.
     """
-    # Save a reference to the incoming callee_ir
+
+    # Always copy the callee IR, it gets mutated
     callee_ir_original = callee_ir
-
-    # When preserve_ir is True, create a copy of the FunctionIR object
-    # to mutate. Set preserve_ir to False if callee_ir does not persist
-    # between calls to inline_ir.
-    if preserve_ir:
-
-        def copy_ir(the_ir):
-            kernel_copy = the_ir.copy()
-            kernel_copy.blocks = {
-                block_label: copy.deepcopy(block)
-                for block_label, block in the_ir.blocks.items()
-            }
-            return kernel_copy
-
-        callee_ir = copy_ir(callee_ir)
+    callee_ir = callee_ir.copy()
+    callee_ir.blocks = copy.deepcopy(callee_ir_original.blocks)
 
     # check that the contents of the callee IR is something that can be
     # inlined if a validator is present
@@ -817,54 +806,92 @@ def _cached_inline_function(
     """Inlines the function in the caller_ir at statement index i of block
     `block`. If `arg_typs` is given and the InlineWorker instance was
     initialized with a typemap and calltypes then they will be appropriately
-    updated based on the arg_typs.
+    updated based on the arg_typs. It runs the untyped passes over `function`
+    once per compilation and reuses the resulting IR at later call sites.
     """
-    callee_ir = self._fresh_callee_ir(function)
+    callee_irs = self.pipeline.inline_callee_irs
+    if function not in callee_irs:
+        callee_irs[function] = self.run_untyped_passes(function)
     freevars = function.__code__.co_freevars
     return self.inline_ir(
-        caller_ir,
-        block,
-        i,
-        callee_ir,
-        freevars,
-        arg_typs=arg_typs,
-        preserve_ir=False,
+        caller_ir, block, i, callee_irs[function], freevars, arg_typs=arg_typs
     )
 
 
-def _inline_worker_fresh_callee_ir(self, function, enable_ssa=False):
-    """Return callee IR that is safe for ``inline_ir`` to mutate.
-
-    The canonical IR produced by the untyped pipeline for a given
-    function and flags configuration is cached for the current
-    compiler pipeline, and each call site receives a structural
-    clone of it.
+def compile_to_numba_ir(
+    mk_func,
+    glbls,
+    typingctx=None,
+    targetctx=None,
+    arg_typs=None,
+    typemap=None,
+    calltypes=None,
+):
     """
-    # enable_ssa gets modified internally, set here so hit/miss keys match
-    self.flags.enable_ssa = enable_ssa
-    # InlineWorker permits a None pipeline
-    holder = self.pipeline if self.pipeline is not None else self
-    cache = getattr(holder, _nb_icc._PIPELINE_CALLEE_IR_CACHE_ATTR, None)
-    if cache is None:
-        cache = {}
-        setattr(holder, _nb_icc._PIPELINE_CALLEE_IR_CACHE_ATTR, cache)
+    Compile a function or a make_function node to Numba IR.
 
-    key = (function, str(self.flags), enable_ssa)
-    canonical_ir = cache.get(key)
-    if canonical_ir is None:
-        canonical_ir = self.run_untyped_passes(function, enable_ssa)
-        cache[key] = canonical_ir
-    return _nb_icc._clone_callee_ir(canonical_ir)
+    Rename variables and
+    labels to avoid conflict if inlined somewhere else. Perform type inference
+    if typingctx and other typing inputs are available and update typemap and
+    calltypes.
+    """
+    from numba_cuda_mlir.numba_cuda.core import typed_passes
+
+    # mk_func can be actual function or make_function node, or a njit function
+    if hasattr(mk_func, "code"):
+        code = mk_func.code
+    elif hasattr(mk_func, "__code__"):
+        code = mk_func.__code__
+    else:
+        raise NotImplementedError(
+            "function type not recognized {}".format(mk_func)
+        )
+    f_ir = _nb_ir_utils.get_ir_of_code(glbls, code)
+    _nb_ir_utils.remove_dels(f_ir.blocks)
+
+    # relabel by adding an offset
+    f_ir.blocks = _nb_ir_utils.add_offset_to_labels(
+        f_ir.blocks, _nb_ir_utils._the_max_label.next()
+    )
+    max_label = max(f_ir.blocks.keys())
+    _nb_ir_utils._the_max_label.update(max_label)
+
+    # rename all variables to avoid conflict
+    var_table = _nb_ir_utils.get_name_var_table(f_ir.blocks)
+    new_var_dict = {}
+    for name, var in var_table.items():
+        new_var_dict[name] = var.scope.redefine(
+            _nb_ir_utils.mk_unique_var(name), var.loc
+        ).name
+    _nb_ir_utils.replace_var_names(f_ir.blocks, new_var_dict)
+
+    # perform type inference if typingctx is available and update type
+    # data structures typemap and calltypes
+    if typingctx:
+        f_typemap, f_return_type, f_calltypes, _ = (
+            typed_passes.type_inference_stage(
+                typingctx, targetctx, f_ir, arg_typs, None
+            )
+        )
+        # remove argument entries like arg.a from typemap
+        arg_names = [vname for vname in f_typemap if vname.startswith("arg.")]
+        for a in arg_names:
+            f_typemap.pop(a)
+        typemap.update(f_typemap)
+        calltypes.update(f_calltypes)
+    return f_ir
 
 
 def apply_perf_inline_callee_ir_cache() -> None:
-    """Cache callee IR per pipeline and clone it for each call site."""
-    _nb_icc._PIPELINE_CALLEE_IR_CACHE_ATTR = _PIPELINE_CALLEE_IR_CACHE_ATTR
-    _nb_icc._clone_callee_ir = _clone_callee_ir
+    """Cache callee IR per compilation and deep-copy it per call site."""
+    _nb_core_compiler.CompilerBase.__init__ = _compiler_base_init
+    _nb_icc.ir.Loc.__deepcopy__ = _loc_deepcopy
+    _nb_icc.ir.Inst.__deepcopy__ = _inst_deepcopy
     worker = _nb_icc.InlineWorker
     worker.inline_ir = _inline_worker_inline_ir
     worker.inline_function = _cached_inline_function
-    worker._fresh_callee_ir = _inline_worker_fresh_callee_ir
+    _nb_ir_utils.compile_to_numba_ir = compile_to_numba_ir
+    _nb_untyped_passes.compile_to_numba_ir = compile_to_numba_ir
 
 
 apply_perf_inline_callee_ir_cache()
@@ -1202,53 +1229,23 @@ def _inline_worker_init(
 
 
 # perf-inline-callee-ir-cache and inlined-callee-ast-transforms-pr merged.
-def _merged_fresh_callee_ir(self, function, enable_ssa=False, arg_typs=None):
-    """Return callee IR that ``inline_ir`` may mutate.
-
-    Cache the canonical IR of each function, flags configuration and
-    argument types on the current compiler pipeline, and return a
-    structural clone of it for each call site.
-    """
-    # Pin enable_ssa before building the key, because run_untyped_passes
-    # rewrites it.
-    self.flags.enable_ssa = enable_ssa
-    # Store the cache on the worker when it has no pipeline.
-    holder = self.pipeline if self.pipeline is not None else self
-    cache = getattr(holder, _nb_icc._PIPELINE_CALLEE_IR_CACHE_ATTR, None)
-    if cache is None:
-        cache = {}
-        setattr(holder, _nb_icc._PIPELINE_CALLEE_IR_CACHE_ATTR, cache)
-
-    key = (function, str(self.flags), enable_ssa, arg_typs)
-    canonical_ir = cache.get(key)
-    if canonical_ir is None:
-        canonical_ir = self.run_untyped_passes(
-            function, enable_ssa, arg_typs=arg_typs
-        )
-        cache[key] = canonical_ir
-    return _nb_icc._clone_callee_ir(canonical_ir)
-
-
-# perf-inline-callee-ir-cache and inlined-callee-ast-transforms-pr merged.
 def _inline_worker_inline_function(
     self, caller_ir, block, i, function, arg_typs=None
 ):
     """Inline ``function`` into ``caller_ir`` at statement ``i`` of ``block``.
 
     Run the function's untyped passes with ``arg_typs`` as its argument
-    types, or reuse their cached result. If this worker has a typemap and
+    types once per compilation, and reuse the resulting IR at later call
+    sites with the same argument types. If this worker has a typemap and
     calltypes, update them for the inlined function.
     """
-    callee_ir = self._fresh_callee_ir(function, arg_typs=arg_typs)
+    callee_irs = self.pipeline.inline_callee_irs
+    key = (function, arg_typs)
+    if key not in callee_irs:
+        callee_irs[key] = self.run_untyped_passes(function, arg_typs=arg_typs)
     freevars = function.__code__.co_freevars
     return self.inline_ir(
-        caller_ir,
-        block,
-        i,
-        callee_ir,
-        freevars,
-        arg_typs=arg_typs,
-        preserve_ir=False,
+        caller_ir, block, i, callee_irs[key], freevars, arg_typs=arg_typs
     )
 
 
@@ -1779,7 +1776,6 @@ def apply_inlined_callee_ast_transforms() -> None:
     _nb_icc.InlineeNeedsArgTypes = InlineeNeedsArgTypes
     worker = _nb_icc.InlineWorker
     worker.__init__ = _inline_worker_init
-    worker._fresh_callee_ir = _merged_fresh_callee_ir
     worker.inline_function = _inline_worker_inline_function
     worker.type_callee = _inline_worker_type_callee
     worker.transform_inlinee = _inline_worker_transform_inlinee
@@ -1816,33 +1812,19 @@ apply_inlined_callee_ast_transforms()
 # follow-up once either of those merges.
 
 
-def _pipeline_callee_cache(worker):
-    """Return the callee cache of ``worker``'s compiler pipeline.
-
-    Store the cache on the pipeline, or on ``worker`` when it has no
-    pipeline, so that Python frees it when the compilation ends.
-    """
-    holder = worker.pipeline if worker.pipeline is not None else worker
-    cache = getattr(holder, _nb_icc._PIPELINE_CALLEE_IR_CACHE_ATTR, None)
-    if cache is None:
-        cache = {}
-        setattr(holder, _nb_icc._PIPELINE_CALLEE_IR_CACHE_ATTR, cache)
-    return cache
-
-
 def _cached_transform_inlinee(self, function, arg_typs=None):
-    """Transform an inlinee once per pipeline, options and argument types.
+    """Transform an inlinee once per compilation, options and argument types.
 
     Without a configured transform, return ``function`` unchanged.
     Otherwise run the transform once for each key, store its result in
-    the pipeline's callee cache, and return the stored result. Return
+    the compilation's callee cache, and return the stored result. Return
     the same function object for every call site of an inlinee, so
-    that ``_fresh_callee_ir`` finds the inlinee's callee IR in the
+    that ``inline_function`` finds the inlinee's callee IR in the
     cache.
     """
     if self.inlinee_transform is None:
         return function
-    cache = _pipeline_callee_cache(self)
+    cache = self.pipeline.inline_callee_irs
     key = ("transform", function, id(self.targetoptions), arg_typs)
     if key not in cache:
         cache[key] = self.inlinee_transform(
@@ -1864,13 +1846,42 @@ apply_transformed_callee_cache()
 # ------------------------------------------------------------------ #
 
 
-def _math_result_type(*arg_types):
-    """Float type a math function computes in: integers become float64, the widest float wins."""
-    floats = [
-        types.float64 if isinstance(ty, types.Integer) else ty
-        for ty in arg_types
-    ]
-    return max(floats, key=lambda ty: getattr(ty, "bitwidth", 0))
+# The pull request builds on numba-cuda-mlir 507, which the pinned
+# wheel's base lacks, so this section also holds 507's math typing and
+# lowering.
+
+
+def _real_result_type(arg_type):
+    """The type a math function returns for this argument.
+
+    An integer argument gives a float64 result, matching CPython and stock
+    numba-cuda. Declaring the result to be the integer that was passed in
+    truncates the value as soon as it is used in another expression.
+    """
+    return types.float64 if isinstance(arg_type, types.Integer) else arg_type
+
+
+def _binary_real_result_type(lhs, rhs):
+    """The promoted floating-point return type for a binary math function.
+
+    Integer operands map to float64 first, then distinct float operands are
+    promoted to match lowering's ``numpy_implicit_type_promotion`` rule:
+    float32 when the wider operand is 32-bit, otherwise float64.
+    """
+    lhs, rhs = _tmath._real_result_type(lhs), _tmath._real_result_type(rhs)
+    if lhs == rhs:
+        return lhs
+    if isinstance(
+        lhs, (types.Float, _tmath.Bfloat16, _tmath.SpecialFloatType)
+    ) and isinstance(
+        rhs, (types.Float, _tmath.Bfloat16, _tmath.SpecialFloatType)
+    ):
+        return (
+            types.float32
+            if max(lhs.bitwidth, rhs.bitwidth) == 32
+            else types.float64
+        )
+    return types.float64
 
 
 # Exponent types that convert safely to int32
@@ -1884,13 +1895,13 @@ POW_INT32_EXPONENTS = (
 
 
 def _pow_result_type(base, exponent):
-    """A float base raised to an exponent that converts safely to int32 keeps the base type."""
+    """Return the base type when the base is a float and the exponent converts safely to int32."""
     if (
         isinstance(base, types.Float)
         and exponent in _tmath.POW_INT32_EXPONENTS
     ):
         return base
-    return _tmath._math_result_type(base, exponent)
+    return _tmath._binary_real_result_type(base, exponent)
 
 
 def _make_unary_math_template(key, return_type_fn=None):
@@ -1900,7 +1911,7 @@ def _make_unary_math_template(key, return_type_fn=None):
     Args:
         key: The function to register (e.g., math.sin)
         return_type_fn: Optional function to compute return type from arg type.
-                       If None, returns the float type the function computes in.
+                       If None, returns the same type as input.
     """
 
     acceptable = (types.Integer, types.Float, _tmath.Bfloat16)
@@ -1908,8 +1919,12 @@ def _make_unary_math_template(key, return_type_fn=None):
     class UnaryMathTemplate(_tmath.AbstractTemplate):
         def generic(self, args, kws):
             if len(args) == 1 and isinstance(args[0], acceptable):
-                return_fn = return_type_fn or _tmath._math_result_type
-                return _tmath.signature(return_fn(args[0]), args[0])
+                return_type = (
+                    return_type_fn(args[0])
+                    if return_type_fn
+                    else _tmath._real_result_type(args[0])
+                )
+                return _tmath.signature(return_type, args[0])
 
     UnaryMathTemplate.key = key
     func_name = key.__name__
@@ -1920,6 +1935,10 @@ def _make_unary_math_template(key, return_type_fn=None):
     return template
 
 
+def _same_return_type(arg_type):
+    return arg_type
+
+
 def _make_binary_math_template(key, return_type_fn=None):
     """
     Create a typing template for binary math functions.
@@ -1927,7 +1946,7 @@ def _make_binary_math_template(key, return_type_fn=None):
     Args:
         key: The function to register (e.g., math.atan2)
         return_type_fn: Optional function to compute return type from arg types.
-                       If None, returns the float type the function computes in.
+                       If None, returns the type of the first argument.
     """
 
     class BinaryMathTemplate(_tmath.AbstractTemplate):
@@ -1937,10 +1956,13 @@ def _make_binary_math_template(key, return_type_fn=None):
                 and isinstance(args[0], types.Number)
                 and isinstance(args[1], types.Number)
             ):
-                return_fn = return_type_fn or _tmath._math_result_type
-                return _tmath.signature(
-                    return_fn(args[0], args[1]), args[0], args[1]
-                )
+                if return_type_fn:
+                    return_type = return_type_fn(args[0], args[1])
+                else:
+                    return_type = _tmath._binary_real_result_type(
+                        args[0], args[1]
+                    )
+                return _tmath.signature(return_type, args[0], args[1])
 
     BinaryMathTemplate.key = key
     func_name = key.__name__
@@ -1951,11 +1973,14 @@ def _make_binary_math_template(key, return_type_fn=None):
 
 
 def apply_float_rounding_parity_typing() -> None:
-    """Type math functions as returning the float type they compute in."""
-    _tmath._math_result_type = _math_result_type
+    """Type math functions with the pull request's return types."""
+    _tmath.SpecialFloatType = SpecialFloatType
+    _tmath._real_result_type = _real_result_type
+    _tmath._binary_real_result_type = _binary_real_result_type
     _tmath.POW_INT32_EXPONENTS = POW_INT32_EXPONENTS
     _tmath._pow_result_type = _pow_result_type
     _tmath._make_unary_math_template = _make_unary_math_template
+    _tmath._same_return_type = _same_return_type
     _tmath._make_binary_math_template = _make_binary_math_template
     del _tmath._float_to_integer_return_type
 
@@ -1967,11 +1992,12 @@ def apply_float_rounding_parity_typing() -> None:
     _tmath.registry = _tmath.Registry()
     _tmath._math_functions = {}
     try:
-        # Functions that return a float: the input float type, or float64 for integers
+        # Functions that return their argument's type (matching numba-cuda)
+        for func in [math.ceil, math.floor, math.trunc]:
+            _make_unary_math_template(func, _same_return_type)
+
+        # Functions that return the same type as input
         for func in [
-            math.ceil,
-            math.floor,
-            math.trunc,
             math.sin,
             math.cos,
             math.tan,
@@ -2006,7 +2032,7 @@ def apply_float_rounding_parity_typing() -> None:
         for func in [math.isfinite, math.isnan, math.isinf]:
             _make_unary_math_template(func, lambda _: types.boolean)
 
-        # Binary math functions that return a float: the widest input float, or float64 for integers
+        # Binary math functions that return same type as input
         for func in [
             math.atan2,
             math.copysign,
@@ -2024,35 +2050,55 @@ def apply_float_rounding_parity_typing() -> None:
         _tmath._math_functions = math_functions
     for name, template in rebuilt.items():
         math_functions[name].generic = template.generic
-    _lmath.POW_INT32_EXPONENTS = POW_INT32_EXPONENTS
 
 
 apply_float_rounding_parity_typing()
 
 
 def _get_range_object(
-    builder, args, int_type
+    builder,
+    args: list[_lbuiltins.ir.Value],
+    int_type: _lbuiltins.ir.Type,
 ) -> tuple[_lbuiltins.ir.Value, _lbuiltins.ir.Value, _lbuiltins.ir.Value]:
-    """Load the range bounds, creating a missing start or step in the range's integer type."""
-    int_mlir_type = builder.get_mlir_type(int_type)
     match args:
         case [stop]:
+            stop_type = builder.get_mlir_type(stop)
             return (
-                _lbuiltins.int_of(0, ty=int_mlir_type),
-                builder.load_var(stop),
-                _lbuiltins.int_of(1, ty=int_mlir_type),
+                _lbuiltins.int_of(0, ty=int_type),
+                _lbuiltins.int_of(
+                    builder.load_var(stop), ty=stop_type, signed=True
+                ),
+                _lbuiltins.int_of(1, ty=int_type),
             )
         case [start, stop]:
+            start_type = builder.get_mlir_type(start)
+            stop_type = builder.get_mlir_type(stop)
             return (
-                builder.load_var(start),
-                builder.load_var(stop),
-                _lbuiltins.int_of(1, ty=int_mlir_type),
+                _lbuiltins.int_of(
+                    builder.load_var(start), ty=start_type, signed=True
+                ),
+                _lbuiltins.int_of(
+                    builder.load_var(stop), ty=stop_type, signed=True
+                ),
+                _lbuiltins.int_of(1, ty=int_type),
             )
         case [start, stop, step]:
             return (
-                builder.load_var(start),
-                builder.load_var(stop),
-                builder.load_var(step),
+                _lbuiltins.int_of(
+                    builder.load_var(start),
+                    ty=builder.get_mlir_type(start),
+                    signed=True,
+                ),
+                _lbuiltins.int_of(
+                    builder.load_var(stop),
+                    ty=builder.get_mlir_type(stop),
+                    signed=True,
+                ),
+                _lbuiltins.int_of(
+                    builder.load_var(step),
+                    ty=builder.get_mlir_type(step),
+                    signed=True,
+                ),
             )
         case _:
             raise ValueError(f"Invalid arguments for range: {args}")
@@ -2068,8 +2114,10 @@ def _get_range_object(
 )
 def lower_range(builder: _lbuiltins.MLIRLower, target, args, kwargs):
     dtype = builder.get_numba_type(target.name).dtype
-    start, stop, step = _lbuiltins._get_range_object(builder, args, dtype)
     element_type = builder.get_mlir_type(dtype)
+    start, stop, step = _lbuiltins._get_range_object(
+        builder, args, element_type
+    )
     source_types = [builder.get_numba_type(arg.name) for arg in args]
     if len(args) == 1:
         source_types = [dtype, source_types[0], dtype]
@@ -2092,22 +2140,36 @@ def lower_range(builder: _lbuiltins.MLIRLower, target, args, kwargs):
         builder.store_var(target, ro)
 
 
-def _ensure_float(
+def _get_float_domain_of(ty: _lmath.ir.Type) -> _lmath.ir.Type:
+    """The floating-point type a math operand of this type computes in.
+
+    Integers go to f64 whatever their width: an integer carries no precision
+    of its own to preserve, and f64 is what CPython and NumPy compute these
+    in. Picking by width instead would compute math.sqrt(int32) in f32 and
+    return seven correct digits. Floats keep their own type.
+    """
+    match ty:
+        case _lmath.ir.IndexType():
+            return _lmath.T.f64()
+        case _lmath.ir.IntegerType():
+            return _lmath.T.f64()
+        case _lmath.ir.FloatType():
+            return ty
+        case _:
+            raise ValueError(f"Unsupported type: {ty}")
+
+
+def _cast_to_float_of_same_size(
     value: _lmath.ir.Value, source_type: types.Type | None = None
 ) -> _lmath.ir.Value:
-    """Ensure value is floating-point, converting integers to float64."""
-    if isinstance(value.type, _lmath.ir.IntegerType) or isinstance(
-        value.type, _lmath.ir.IndexType
-    ):
-        signed = None
-        if source_type is not None:
-            signed = _lmath.get_conversion_signedness(
-                source_type, types.float64
-            )
-        return _lmath.lowering_utilities.convert(
-            value, _lmath.T.f64(), signed=signed
+    float_type = _lmath._get_float_domain_of(value.type)
+    signed = None
+    if source_type is not None:
+        target_type = (
+            types.float32 if float_type == _lmath.T.f32() else types.float64
         )
-    return value
+        signed = _lmath.get_conversion_signedness(source_type, target_type)
+    return _lmath.lowering_utilities.convert(value, float_type, signed=signed)
 
 
 @_lmath.lower(math.ceil, types.Number)
@@ -2117,10 +2179,10 @@ def math_ceil_cg(mlir_lower, target, args, kwargs):
     )
     value = mlir_lower.load_var(args[0])
     if _lmath._is_integer_type(value.type):
-        # ceil of an integer is the integer itself, as float64
-        result = _lmath._ensure_float(
-            value, mlir_lower.get_numba_type(args[0].name)
-        )
+        # ceil of an integer is that integer, and the declared return type
+        # is already the integer type. Going through a float loses values
+        # the float cannot represent exactly.
+        result = value
     else:
         result = _lmath.math_dialect.ceil(value)
     mlir_lower.store_var(target, result)
@@ -2131,10 +2193,10 @@ def math_floor_cg(mlir_lower, target, args, kwargs):
     assert not kwargs, "math_floor does not accept any keyword arguments"
     value = mlir_lower.load_var(args[0])
     if _lmath._is_integer_type(value.type):
-        # floor of an integer is the integer itself, as float64
-        result = _lmath._ensure_float(
-            value, mlir_lower.get_numba_type(args[0].name)
-        )
+        # floor of an integer is that integer, and the declared return type
+        # is already the integer type. Going through a float loses values
+        # the float cannot represent exactly.
+        result = value
     else:
         result = _lmath.math_dialect.floor(value)
     mlir_lower.store_var(target, result)
@@ -2145,10 +2207,10 @@ def math_trunc_cg(mlir_lower, target, args, kwargs):
     assert not kwargs, "math_trunc does not accept any keyword arguments"
     value = mlir_lower.load_var(args[0])
     if _lmath._is_integer_type(value.type):
-        # trunc of an integer is the integer itself, as float64
-        result = _lmath._ensure_float(
-            value, mlir_lower.get_numba_type(args[0].name)
-        )
+        # trunc of an integer is that integer, and the declared return type
+        # is already the integer type. Going through a float loses values
+        # the float cannot represent exactly.
+        result = value
     else:
         result = _lmath.math_dialect.trunc(value)
     mlir_lower.store_var(target, result)
@@ -2159,25 +2221,24 @@ def math_pow_cg(mlir_lower, target, args, kwargs):
     """math.pow(x, y) - x raised to power y"""
     assert not kwargs, "math_pow does not accept any keyword arguments"
     assert len(args) == 2, "math_pow expects 2 arguments"
-    target_type = mlir_lower.get_numba_type(target.name)
-    float_type = mlir_lower.get_mlir_type(target_type)
-    x = _lmath._load_and_convert_operand(
-        mlir_lower, args[0], target_type, float_type
-    )
-    exponent_type = mlir_lower.get_numba_type(args[1].name)
-    if (
-        isinstance(target_type, types.Float)
-        and exponent_type in _lmath.POW_INT32_EXPONENTS
+    base_type = mlir_lower.get_numba_type(args[0].name)
+    if isinstance(base_type, types.Float) and (
+        mlir_lower.get_numba_type(args[1].name) in _lmath.POW_INT32_EXPONENTS
     ):
+        x = mlir_lower.load_var(args[0])
         y = _lmath._load_and_convert_operand(
             mlir_lower, args[1], types.int32, _lmath.T.i32()
         )
-        result = _lmath.math_dialect.fpowi(x, y)
-    else:
-        y = _lmath._load_and_convert_operand(
-            mlir_lower, args[1], target_type, float_type
-        )
-        result = _lmath.math_dialect.powf(x, y)
+        mlir_lower.store_var(target, _lmath.math_dialect.fpowi(x, y))
+        return
+    x = _lmath._load_as_float(mlir_lower, args[0])
+    y = _lmath._load_as_float(mlir_lower, args[1])
+    unified_type = _lmath.lowering_utilities.numpy_implicit_type_promotion(
+        x.type, y.type
+    )
+    x = _lmath.convert(x, unified_type)
+    y = _lmath.convert(y, unified_type)
+    result = _lmath.math_dialect.powf(x, y)
     mlir_lower.store_var(target, result)
 
 
@@ -2185,7 +2246,10 @@ def apply_float_rounding_parity_lowering() -> None:
     """Install the lowering helpers that the registered lowerings call."""
     _lbuiltins._get_range_object = _get_range_object
     _lbuiltins.lower_range = lower_range
-    _lmath._ensure_float = _ensure_float
+    _lmath.POW_INT32_EXPONENTS = POW_INT32_EXPONENTS
+    _lmath._get_float_domain_of = _get_float_domain_of
+    del _lmath._get_float_of_same_size_as
+    _lmath._cast_to_float_of_same_size = _cast_to_float_of_same_size
     _lmath.math_ceil_cg = math_ceil_cg
     _lmath.math_floor_cg = math_floor_cg
     _lmath.math_trunc_cg = math_trunc_cg
