@@ -174,6 +174,9 @@ class CUDAEvent:
     def elapsed_time_ms(self) -> float:
         """Calculate elapsed time in milliseconds.
 
+        Read the elapsed time via ``cuda.event_elapsed_time`` without
+        blocking or synchronising.
+
         Returns
         -------
         float
@@ -182,9 +185,8 @@ class CUDAEvent:
 
         Notes
         -----
-        Do not call before the stream has been synchronised externally.
-        Read the elapsed time via ``cuda.event_elapsed_time`` without
-        blocking or synchronising.
+        Must be called after the stream has been synchronised
+        externally.
         """
         if self._verbosity is None:
             return 0.0
@@ -451,23 +453,19 @@ class TimeLogger:
             print(f"TIMELOGGER [DEBUG] Progress: {event_name} - {message}")
 
     def get_event_duration(self, event_name: str) -> Optional[float]:
-        """Query duration of a completed event.
+        """Return the duration of the most recent completed event.
 
         Parameters
         ----------
         event_name : str
-            Name of event to query.
+            Name of the event to query.
 
         Returns
         -------
         float or None
-            Duration in seconds, or ``None`` if no matching start/stop
+            Duration in seconds of the most recent completed
+            ``event_name`` pair, or ``None`` if no matching start/stop
             pair exists.
-
-        Notes
-        -----
-        Return the duration of the most recent completed event with
-        this name.
         """
         start_time = None
         stop_time = None
@@ -490,21 +488,20 @@ class TimeLogger:
     ) -> dict[str, float]:
         """Aggregate event durations by category or across all events.
 
+        Sum all completed durations for events with the same name,
+        using the event registry to filter by category.
+
         Parameters
         ----------
         category : str, optional
-            If provided, filter events by their registered category
-            (``"codegen"``, ``"runtime"``, or ``"compile"``).
+            Registered category to filter by (``"codegen"``,
+            ``"runtime"``, or ``"compile"``). When ``None``, all
+            categories are included.
 
         Returns
         -------
         dict[str, float]
-            Mapping of event names to total durations.
-
-        Notes
-        -----
-        Sum all durations for events with the same name, using the
-        event registry to filter by category.
+            Mapping of event names to total durations in seconds.
         """
         durations: dict[str, float] = {}
         event_starts: dict[str, float] = {}
@@ -760,13 +757,13 @@ class TimeLogger:
         description : str
             Human-readable description included in printouts.
         start_message : str, optional
-            Custom message to print when the event starts. Use
-            ``{label}`` as a placeholder. When ``None``, use the
-            default format.
+            Custom message to print when the event starts, using
+            ``{label}`` as a placeholder. Defaults to the standard
+            start format when ``None``.
         stop_message : str, optional
-            Custom message to print when the event stops. Use
-            ``{label}`` and ``{duration}`` as placeholders. When
-            ``None``, use the default format.
+            Custom message to print when the event stops, using
+            ``{label}`` and ``{duration}`` as placeholders. Defaults to
+            the standard stop format when ``None``.
 
         Raises
         ------
@@ -810,7 +807,7 @@ class TimeLogger:
 
         Notes
         -----
-        Use this for one-time notifications such as cache-hit messages.
+        For one-time notifications such as cache-hit messages.
         """
         if self.verbosity is None:
             return
