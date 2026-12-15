@@ -93,8 +93,8 @@ class MeanStdRms(SummaryMetric):
                 Per-variable working slice storing
                 ``[shift, sum_shifted, sum_sq_shifted]``.
             current_index
-                0-based global summary-sample counter; sets the first
-                window's shift on sample ``0``.
+                0-based global summary-sample counter. On sample
+                ``0``, ``update`` sets the first window's shift.
             customisable_variable
                 Metric parameter placeholder (unused).
             """
