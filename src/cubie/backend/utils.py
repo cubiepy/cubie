@@ -361,9 +361,10 @@ def _array_readonly(arg: Any, ty: Any = None) -> bool:
         ``False`` for a device array whose class keeps Numba's own
         array interface, otherwise the stock numba-cuda-mlir answer.
     """
-    # Numba's device-array interface always reports the data as
-    # writable, so skip building its dict on every launch. A class
-    # that overrides the interface can report read-only data.
+    # Numba hard-codes writable data in its own device-array
+    # interface, so skip building that dict on every launch. Use the
+    # stock check for a class that overrides the interface, because
+    # its author can mark the data read-only.
     if (
         getattr(type(arg), "__cuda_array_interface__", None)
         is _device_array_interface
