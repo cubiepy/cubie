@@ -426,42 +426,40 @@ memory growth.</p>
 <dt class="sig sig-object py" id="cubie.time_logger.TimeLogger.get_aggregate_durations">
 <span class="sig-name descname"><span class="pre">get_aggregate_durations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/cubie/time_logger.html#TimeLogger.get_aggregate_durations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.time_logger.TimeLogger.get_aggregate_durations" title="Link to this definition"></a></dt>
 <dd><p>Aggregate event durations by category or across all events.</p>
+<p>Sum all completed durations for events with the same name,
+using the event registry to filter by category.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – If provided, filter events by their registered category
-(<code class="docutils literal notranslate"><span class="pre">&quot;codegen&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;runtime&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;compile&quot;</span></code>).</p>
+<dd class="field-odd"><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Registered category to filter by (<code class="docutils literal notranslate"><span class="pre">&quot;codegen&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;runtime&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;compile&quot;</span></code>). When <code class="docutils literal notranslate"><span class="pre">None</span></code>, all
+categories are included.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Mapping of event names to total durations.</p>
+<dd class="field-even"><p>Mapping of event names to total durations in seconds.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Sum all durations for events with the same name, using the
-event registry to filter by category.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.time_logger.TimeLogger.get_event_duration">
 <span class="sig-name descname"><span class="pre">get_event_duration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/cubie/time_logger.html#TimeLogger.get_event_duration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.time_logger.TimeLogger.get_event_duration" title="Link to this definition"></a></dt>
-<dd><p>Query duration of a completed event.</p>
+<dd><p>Return the duration of the most recent completed event.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>event_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name of event to query.</p>
+<dd class="field-odd"><p><strong>event_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name of the event to query.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Duration in seconds, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no matching start/stop
+<dd class="field-even"><p>Duration in seconds of the most recent completed
+<code class="docutils literal notranslate"><span class="pre">event_name</span></code> pair, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no matching start/stop
 pair exists.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or None</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Return the duration of the most recent completed event with
-this name.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -480,7 +478,7 @@ include messages from lower <code class="docutils literal notranslate"><span cla
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Use this for one-time notifications such as cache-hit messages.</p>
+<p>For one-time notifications such as cache-hit messages.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -542,12 +540,12 @@ calls, print only in <code class="docutils literal notranslate"><span class="pre
 <li><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Event category: <code class="docutils literal notranslate"><span class="pre">&quot;codegen&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;runtime&quot;</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">&quot;compile&quot;</span></code>.</p></li>
 <li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Human-readable description included in printouts.</p></li>
-<li><p><strong>start_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Custom message to print when the event starts. Use
-<code class="docutils literal notranslate"><span class="pre">{label}</span></code> as a placeholder. When <code class="docutils literal notranslate"><span class="pre">None</span></code>, use the
-default format.</p></li>
-<li><p><strong>stop_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Custom message to print when the event stops. Use
-<code class="docutils literal notranslate"><span class="pre">{label}</span></code> and <code class="docutils literal notranslate"><span class="pre">{duration}</span></code> as placeholders. When
-<code class="docutils literal notranslate"><span class="pre">None</span></code>, use the default format.</p></li>
+<li><p><strong>start_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Custom message to print when the event starts, using
+<code class="docutils literal notranslate"><span class="pre">{label}</span></code> as a placeholder. Defaults to the standard
+start format when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>stop_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Custom message to print when the event stops, using
+<code class="docutils literal notranslate"><span class="pre">{label}</span></code> and <code class="docutils literal notranslate"><span class="pre">{duration}</span></code> as placeholders. Defaults to
+the standard stop format when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>

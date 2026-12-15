@@ -32,8 +32,8 @@ Entry point
 
 Cubie creates :data:`default_memmgr` as a package-level
 :class:`~cubie.memory.mem_manager.MemoryManager` instance at import
-time. You can register an object with :data:`default_memmgr`, queue
-:class:`~cubie.memory.array_requests.ArrayRequest` objects for the
+time. You can register an owner's objects with :data:`default_memmgr`,
+queue :class:`~cubie.memory.array_requests.ArrayRequest` objects for the
 arrays you need, and trigger coordinated allocation across that owner's
 registrations in its stream group.
 
