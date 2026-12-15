@@ -177,16 +177,14 @@ class CUDAEvent:
         Returns
         -------
         float
-            Elapsed time in milliseconds
+            Elapsed time in milliseconds, or ``0.0`` when ``verbosity``
+            is ``None``.
 
         Notes
         -----
-        This method must NOT block or synchronize. It should be called
-        AFTER the stream has been synchronized externally.
-        Uses cuda.event_elapsed_time(), which returns immediately
-        post-sync.
-
-        Returns 0.0 if verbosity is None.
+        Do not call before the stream has been synchronised externally.
+        Read the elapsed time via ``cuda.event_elapsed_time`` without
+        blocking or synchronising.
         """
         if self._verbosity is None:
             return 0.0
@@ -458,16 +456,18 @@ class TimeLogger:
         Parameters
         ----------
         event_name : str
-            Name of event to query
+            Name of event to query.
 
         Returns
         -------
         float or None
-            Duration in seconds, or None if no matching start/stop pair
+            Duration in seconds, or ``None`` if no matching start/stop
+            pair exists.
 
         Notes
         -----
-        Returns duration of most recent completed event with this name.
+        Return the duration of the most recent completed event with
+        this name.
         """
         start_time = None
         stop_time = None
@@ -488,23 +488,23 @@ class TimeLogger:
     def get_aggregate_durations(
         self, category: Optional[str] = None
     ) -> dict[str, float]:
-        """Aggregate event durations by category or all events.
+        """Aggregate event durations by category or across all events.
 
         Parameters
         ----------
         category : str, optional
             If provided, filter events by their registered category
-            ('codegen', 'runtime', or 'compile')
+            (``"codegen"``, ``"runtime"``, or ``"compile"``).
 
         Returns
         -------
         dict[str, float]
-            Mapping of event names to total durations
+            Mapping of event names to total durations.
 
         Notes
         -----
-        Sums all durations for events with the same name.
-        Uses the event registry to filter by category.
+        Sum all durations for events with the same name, using the
+        event registry to filter by category.
         """
         durations: dict[str, float] = {}
         event_starts: dict[str, float] = {}
@@ -716,9 +716,14 @@ class TimeLogger:
         Parameters
         ----------
         verbosity : str or None
-            New verbosity level. Options are 'silent' (record CUDA
-            events, print nothing), 'default', 'verbose', 'debug',
-            None, or 'None'.
+            New verbosity level: ``"silent"`` (record host and CUDA
+            events without printing), ``"default"``, ``"verbose"``,
+            ``"debug"``, ``None``, or ``"None"``.
+
+        Raises
+        ------
+        ValueError
+            If ``verbosity`` is not a recognised level.
 
         Notes
         -----
@@ -747,23 +752,33 @@ class TimeLogger:
         Parameters
         ----------
         label : str
-            Event label used in start_event/stop_event calls
+            Event label used in :meth:`start_event` and
+            :meth:`stop_event` calls.
         category : str
-            Event category: 'codegen', 'runtime', or 'compile'
+            Event category: ``"codegen"``, ``"runtime"``, or
+            ``"compile"``.
         description : str
-            Human-readable description included in printouts
+            Human-readable description included in printouts.
         start_message : str, optional
-            Custom message to print when event starts. Use {label} as
-            placeholder. If None, uses default format.
+            Custom message to print when the event starts. Use
+            ``{label}`` as a placeholder. When ``None``, use the
+            default format.
         stop_message : str, optional
-            Custom message to print when event stops. Use {label} and
-            {duration} as placeholders. If None, uses default format.
+            Custom message to print when the event stops. Use
+            ``{label}`` and ``{duration}`` as placeholders. When
+            ``None``, use the default format.
+
+        Raises
+        ------
+        ValueError
+            If ``category`` is not ``"codegen"``, ``"runtime"``, or
+            ``"compile"``.
 
         Notes
         -----
-        This method is called by CUDAFactory subclasses to register
-        timing events they will track. The category helps organize
-        timing reports by operation type.
+        Register each timing event before calling :meth:`start_event`,
+        :meth:`stop_event`, or :meth:`progress` so timings can be
+        grouped by category.
         """
         if category not in {"codegen", "runtime", "compile"}:
             raise ValueError(
@@ -781,20 +796,21 @@ class TimeLogger:
     def print_message(
         self, message: str, min_verbosity: str = "verbose"
     ) -> None:
-        """Print a message if verbosity level is sufficient.
+        """Print a message if the verbosity level is high enough.
 
         Parameters
         ----------
         message : str
-            Message to print
-        min_verbosity : str, default='verbose'
-            Minimum verbosity level required to print. Options:
-            'default', 'verbose', 'debug'. Lower levels include higher.
+            Message to print.
+        min_verbosity : str, default="verbose"
+            Minimum verbosity level required to print: ``"default"``,
+            ``"verbose"``, or ``"debug"``. Higher verbosity levels
+            include messages from lower ``min_verbosity`` thresholds.
+            ``"silent"`` and ``None`` print nothing.
 
         Notes
         -----
-        Use this for one-time notifications like cache hit messages.
-        This method centralizes all printing logic in TimeLogger.
+        Use this for one-time notifications such as cache-hit messages.
         """
         if self.verbosity is None:
             return
