@@ -58,8 +58,8 @@ reuse by the next request that fits. In the supporting modules, cubie provides
   `allocate_pinned_array`, `get_available_memory`, `get_chunk_parameters`, or a
   pinned choice in `choose_host_memory_type`) on an unsized manager, cubie
   probes again and raises `NoCudaDeviceError` chained to the probe error if no
-  device responds. Cubie needs no device for `"memmap"` or pageable `"host"`
-  allocations.
+  device responds. Cubie needs no device to choose `"memmap"` or pageable
+  `"host"` backing in `choose_host_memory_type`.
 - In `register()`, cubie requests a group stream from `stream_groups`, so cubie
   fails there in a driverless process. Cubie converts a proportion to bytes
   only in `_cap_bytes`. In the precompile plugin, cubie patches

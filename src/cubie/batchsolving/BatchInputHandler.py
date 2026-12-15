@@ -69,11 +69,11 @@ intermediate alongside the result.
 Examples
 --------
 >>> import numpy as np
->>> import cubie as qb
+>>> from cubie import create_ODE_system
 >>> from cubie.batchsolving.BatchInputHandler import BatchInputHandler
->>> system = qb.create_ODE_system(
-...    dxdt=["dx = p0 * p1 * y","dy = p1 * x"],
-...    parameters = {'p0': 2.0, 'p1': 1.5}
+>>> system = create_ODE_system(
+...     dxdt=["dx = p0 * p1 * y", "dy = p1 * x"],
+...     parameters={"p0": 2.0, "p1": 1.5},
 ... )
 >>> handler = BatchInputHandler.from_system(system)
 >>> states = {"x": [1.0, 2.0], "y": [0.5, 1.5]}

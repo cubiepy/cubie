@@ -799,6 +799,11 @@ class MemoryManager:
         instance
             Registered instance to look up.
 
+        Returns
+        -------
+        InstanceMemorySettings
+            Memory settings registered for ``instance``.
+
         Raises
         ------
         KeyError
