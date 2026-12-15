@@ -1818,9 +1818,9 @@ def _cached_transform_inlinee(self, function, arg_typs=None):
     Without a configured transform, return ``function`` unchanged.
     Otherwise run the transform once for each key, store its result in
     the compilation's callee cache, and return the stored result. Return
-    the same function object for every call site of an inlinee, so
-    that ``inline_function`` finds the inlinee's callee IR in the
-    cache.
+    the same function object for every call site of an inlinee,
+    because we key the callee IR cache in ``inline_function`` on the
+    function object.
     """
     if self.inlinee_transform is None:
         return function
@@ -1846,9 +1846,9 @@ apply_transformed_callee_cache()
 # ------------------------------------------------------------------ #
 
 
-# The pull request builds on numba-cuda-mlir 507, which the pinned
-# wheel's base lacks, so this section also holds 507's math typing and
-# lowering.
+# We also replace the math typing and lowering that numba-cuda-mlir 507
+# changes, because the pull request builds on 507 and the pinned
+# wheel's base does not include 507.
 
 
 def _real_result_type(arg_type):
