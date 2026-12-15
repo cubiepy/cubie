@@ -374,11 +374,11 @@
 <span class="sd">Examples</span>
 <span class="sd">--------</span>
 <span class="sd">&gt;&gt;&gt; import numpy as np</span>
-<span class="sd">&gt;&gt;&gt; import cubie as qb</span>
+<span class="sd">&gt;&gt;&gt; from cubie import create_ODE_system</span>
 <span class="sd">&gt;&gt;&gt; from cubie.batchsolving.BatchInputHandler import BatchInputHandler</span>
-<span class="sd">&gt;&gt;&gt; system = qb.create_ODE_system(</span>
-<span class="sd">...    dxdt=["dx = p0 * p1 * y","dy = p1 * x"],</span>
-<span class="sd">...    parameters = {'p0': 2.0, 'p1': 1.5}</span>
+<span class="sd">&gt;&gt;&gt; system = create_ODE_system(</span>
+<span class="sd">...     dxdt=["dx = p0 * p1 * y", "dy = p1 * x"],</span>
+<span class="sd">...     parameters={"p0": 2.0, "p1": 1.5},</span>
 <span class="sd">... )</span>
 <span class="sd">&gt;&gt;&gt; handler = BatchInputHandler.from_system(system)</span>
 <span class="sd">&gt;&gt;&gt; states = {"x": [1.0, 2.0], "y": [0.5, 1.5]}</span>
