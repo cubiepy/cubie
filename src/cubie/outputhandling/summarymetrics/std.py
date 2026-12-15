@@ -92,12 +92,14 @@ class Std(SummaryMetric):
                 Per-variable working slice storing
                 ``[shift, sum_shifted, sum_sq_shifted]``.
             current_index
-                0-based global summary-sample counter; sets the initial
-                shift on sample ``0``.
+                0-based global summary-sample counter; sets the first
+                window's shift on sample ``0``.
             customisable_variable
                 Metric parameter placeholder (unused).
             """
-            if current_index == 0:
+            # Take each window's first sample as its shift; save
+            # marks a new window with a negative sum of squares.
+            if current_index == 0 or buffer[2] < precision(0.0):
                 buffer[0] = value  # Store shift value
                 buffer[1] = precision(0.0)    # Reset sum
                 buffer[2] = precision(0.0)    # Reset sum of squares
@@ -137,17 +139,16 @@ class Std(SummaryMetric):
 
             Notes
             -----
-            Stores the window mean in ``buffer[0]`` as the shift for
-            the next window and zeroes ``buffer[1]`` and ``buffer[2]``.
+            Zeroes ``buffer[1]`` and sets ``buffer[2]`` to ``-1`` so
+            that ``update`` takes the next sample as the shift for
+            the next window.
             """
             mean_shifted = buffer[1] / summarise_every
             mean_of_squares_shifted = buffer[2] / summarise_every
             variance = mean_of_squares_shifted - (mean_shifted * mean_shifted)
             output_array[0] = sqrt(variance)
-            mean = buffer[0] + mean_shifted
-            buffer[0] = mean
             buffer[1] = precision(0.0)
-            buffer[2] = precision(0.0)
+            buffer[2] = precision(-1.0)
 
         # no cover: end
         return MetricFuncCache(update_fn=update, save_fn=save)
