@@ -1223,14 +1223,14 @@ DEVICE_WEIGHT_TRANSCENDENTAL = 16
 DEVICE_CALL_WEIGHTS: Dict[str, int] = {
     name: 1
     for name in (
-        "abs",
+        "Abs",
         "fabs",
-        "min",
-        "max",
+        "Min",
+        "Max",
         "fmin",
         "fmax",
         "floor",
-        "ceil",
+        "ceiling",
         "trunc",
         "round",
         "copysign",
