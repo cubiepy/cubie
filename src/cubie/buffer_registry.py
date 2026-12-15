@@ -389,12 +389,14 @@ class BufferGroup:
     def layout_aliases(self) -> None:
         """Process all aliased entries and assign to appropriate layouts.
 
-        For each entry with aliases is not None:
-        - If parent is shared with available space: overlap within parent
-        - Else fallback based on entry's own type:
-          - is_shared: allocate in _shared_layout
-          - is_persistent_local: allocate in _persistent_layout
-          - is_local: add to local pile (processed at end)
+        For each entry with ``aliases`` set:
+
+        - If parent is shared with available space: overlap within parent.
+        - Otherwise fall back based on the entry's own type:
+
+          - ``is_shared``: allocate in ``_shared_layout``.
+          - ``is_persistent_local``: allocate in ``_persistent_layout``.
+          - ``is_local``: add to local pile (processed at end).
 
         An alias never overlaps persistent storage: a persistent entry
         on either side, or a parent range flagged protected under the
@@ -1129,7 +1131,7 @@ class BufferRegistry:
     def declared_elements(self, parent: object) -> int:
         """Return per-thread elements with every buffer treated as local.
 
-        Sums the sizes of all buffers registered on the parent and its
+        Sum the sizes of all buffers registered on the parent and its
         children, including aliases.
 
         Parameters

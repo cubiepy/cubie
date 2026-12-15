@@ -26,7 +26,8 @@ builds the following ownership hierarchy::
 
 You interact with cubie through :class:`~cubie.batchsolving.solver.Solver`,
 where cubie resolves your settings, builds input grids, and returns results.
-Every CUDA-generating component underneath subclasses ``CUDAFactory``.
+Every CUDA-generating component underneath subclasses
+:class:`~cubie.CUDAFactory.CUDAFactory`.
 
 The CUDAFactory Lifecycle
 -------------------------

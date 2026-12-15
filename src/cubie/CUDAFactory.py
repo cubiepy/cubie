@@ -308,13 +308,15 @@ def build_config(
 
     Notes
     -----
-    The helper:
-    - Merges required and optional kwargs
-    - Applies prefix transformation if instance_label is provided and
-      config_class has get_prefixed_attributes
-    - Converts field names to aliases for underscore-prefixed attrs fields
-    - Filters to only valid fields (ignores extra keys)
-    - Lets attrs handle defaults for unspecified optional parameters
+    The helper performs these steps:
+
+    - Merges required and optional kwargs.
+    - Applies prefix transformation when ``instance_label`` is provided
+      and ``config_class`` defines ``get_prefixed_attributes``.
+    - Converts field names to aliases for underscore-prefixed attrs
+      fields.
+    - Filters to valid fields and ignores extra keys.
+    - Lets attrs supply defaults for unspecified optional parameters.
     """
     if not has(config_class):
         raise TypeError(f"{config_class.__name__} is not an attrs class")

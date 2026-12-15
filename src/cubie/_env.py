@@ -170,8 +170,8 @@ _active_block_schedule = "source"
 def block_schedule_default() -> str:
     """Return the configured ``CUBIE_BLOCK_SCHEDULE`` policy.
 
-    Defaults to ``"anchor_dfs"`` when unset. Values ``"off"``,
-    ``"none"``, and ``"0"`` normalise to ``"source"``.
+    Default to ``"anchor_dfs"`` when unset, and normalise ``"off"``,
+    ``"none"``, and ``"0"`` to ``"source"``.
     """
     raw = os.environ.get("CUBIE_BLOCK_SCHEDULE")
     if raw is None or not raw.strip():

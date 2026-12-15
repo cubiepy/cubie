@@ -1,6 +1,6 @@
 """File-based caching infrastructure for cubie compiled kernels.
 
-Provides cache classes that persist compiled CUDA kernels to disk,
+Provide cache classes that persist compiled CUDA kernels to disk,
 enabling faster startup on subsequent runs with identical settings.
 Cache files are stored in
 ``<cache root>/<system_name>/CUDA_cache_{system_hash[:8]}`` under the
@@ -153,7 +153,7 @@ _BACKEND_ABI_DISTRIBUTIONS = (
 """Distributions whose versions define the artifact ABI.
 
 Each tuple lists alternatives for one component. The first installed
-distribution supplies the version, and raising occurs when none is
+distribution supplies the version. Raises ``RuntimeError`` if none is
 installed.
 """
 
@@ -295,7 +295,7 @@ class CUBIECacheLocator(_CacheLocator):
 class CUBIECacheImpl(CacheImpl):
     """Serialization logic for cubie compiled kernels.
 
-    Delegates serialization to the backend's compile-result methods
+    Delegate serialization to the backend's compile-result methods
     while using the cubie-specific cache locator for file paths.
 
     Parameters
@@ -347,7 +347,7 @@ class CUBIECacheImpl(CacheImpl):
 class CUBIECache(CUDACache):
     """File-based cache for cubie compiled kernels.
 
-    Coordinates loading and saving of cached kernels, incorporating
+    Coordinate loading and saving of cached kernels, incorporating
     ODE system hash and compile settings hash into cache keys.
 
     Parameters

@@ -586,7 +586,7 @@ class ArrayInterpolator(CUDAFactory):
         ):
             """Build a device function that writes driver derivatives.
 
-            Writes each driver derivative into the drivers buffer after
+            Write each driver derivative into the drivers buffer after
             the drivers.
 
             Parameters

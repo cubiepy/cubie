@@ -42,7 +42,7 @@ Optional Dependencies
 GPU Requirements
 ~~~~~~~~~~~~~~~~
 
-You need an NVIDIA GPU with compute capability 6.0 or higher and an up-to-date NVIDIA driver.
+Cubie requires an NVIDIA GPU with compute capability 6.0 or higher and an up-to-date NVIDIA driver.
 
 .. toctree::
    :hidden:

@@ -50,16 +50,15 @@ in parallel on the GPU.
 
 Key changes:
 
-- Python indexing: in Python, you use square brackets and count from 0
-  instead of 1, so you write ``y[0]`` where you would write ``y(1)`` in
-  MATLAB.
+- Python indexing: Python uses square brackets and counts from 0 instead of
+  1, so you write ``y[0]`` where MATLAB has ``y(1)``.
 - Parameters as arguments: cubie can't capture variables from your script
   the way a MATLAB anonymous function does. Instead, you add each parameter
   as an argument of your function and pass its values in ``parameters=``
   when you call ``solve_ivp``. Cubie runs once for each value in the array.
-- Return a list: return the derivatives as a Python list, ``[dy1, dy2]``,
-  or a tuple, instead of a column vector. Cubie does not accept a NumPy
-  array here.
+- Return a list: your function should return the derivatives as a Python
+  list, ``[dy1, dy2]``, or a tuple, instead of a column vector. Cubie does
+  not accept a NumPy array here.
 - Time: instead of a time span, you give the total integration time as
   ``duration``, a start time as ``t0`` if it isn't 0, and the time between
   saved points as ``save_every``. Without ``save_every``, cubie saves only
