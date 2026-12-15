@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -320,7 +323,7 @@ stores compiled GPU kernels inside <code class="docutils literal notranslate"><s
 under each system folder.</p>
 <p>To relocate every cache cubie writes at once, set the
 <code class="docutils literal notranslate"><span class="pre">CUBIE_CACHE_DIR</span></code> environment variable before starting Python, or call
-<code class="xref py py-func docutils literal notranslate"><span class="pre">cubie.cache_root.set_cache_root()</span></code> at runtime. If you call
+<a class="reference internal" href="../../API_reference/cache_root.html#cubie.cache_root.set_cache_root" title="cubie.cache_root.set_cache_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">cubie.cache_root.set_cache_root()</span></code></a> at runtime. If you call
 <code class="docutils literal notranslate"><span class="pre">set_cache_root</span></code>, cubie uses that directory instead of
 <code class="docutils literal notranslate"><span class="pre">CUBIE_CACHE_DIR</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.cache_root</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_cache_root</span>

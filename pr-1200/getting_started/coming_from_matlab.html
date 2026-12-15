@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -356,16 +359,15 @@ in parallel on the GPU.</p>
 </div>
 <p>Key changes:</p>
 <ul class="simple">
-<li><p>Python indexing: in Python, you use square brackets and count from 0
-instead of 1, so you write <code class="docutils literal notranslate"><span class="pre">y[0]</span></code> where you would write <code class="docutils literal notranslate"><span class="pre">y(1)</span></code> in
-MATLAB.</p></li>
+<li><p>Python indexing: Python uses square brackets and counts from 0 instead of
+1, so you write <code class="docutils literal notranslate"><span class="pre">y[0]</span></code> where MATLAB has <code class="docutils literal notranslate"><span class="pre">y(1)</span></code>.</p></li>
 <li><p>Parameters as arguments: cubie can’t capture variables from your script
 the way a MATLAB anonymous function does. Instead, you add each parameter
 as an argument of your function and pass its values in <code class="docutils literal notranslate"><span class="pre">parameters=</span></code>
 when you call <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code>. Cubie runs once for each value in the array.</p></li>
-<li><p>Return a list: return the derivatives as a Python list, <code class="docutils literal notranslate"><span class="pre">[dy1,</span> <span class="pre">dy2]</span></code>,
-or a tuple, instead of a column vector. Cubie does not accept a NumPy
-array here.</p></li>
+<li><p>Return a list: your function should return the derivatives as a Python
+list, <code class="docutils literal notranslate"><span class="pre">[dy1,</span> <span class="pre">dy2]</span></code>, or a tuple, instead of a column vector. Cubie does
+not accept a NumPy array here.</p></li>
 <li><p>Time: instead of a time span, you give the total integration time as
 <code class="docutils literal notranslate"><span class="pre">duration</span></code>, a start time as <code class="docutils literal notranslate"><span class="pre">t0</span></code> if it isn’t 0, and the time between
 saved points as <code class="docutils literal notranslate"><span class="pre">save_every</span></code>. Without <code class="docutils literal notranslate"><span class="pre">save_every</span></code>, cubie saves only

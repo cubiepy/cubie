@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -331,7 +334,8 @@ builds the following ownership hierarchy:</p>
 </div>
 <p>You interact with cubie through <a class="reference internal" href="../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>,
 where cubie resolves your settings, builds input grids, and returns results.
-Every CUDA-generating component underneath subclasses <code class="docutils literal notranslate"><span class="pre">CUDAFactory</span></code>.</p>
+Every CUDA-generating component underneath subclasses
+<a class="reference internal" href="../API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory" title="cubie.CUDAFactory.CUDAFactory"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code></a>.</p>
 </section>
 <section id="the-cudafactory-lifecycle">
 <h2>The CUDAFactory Lifecycle<a class="headerlink" href="#the-cudafactory-lifecycle" title="Link to this heading"></a></h2>

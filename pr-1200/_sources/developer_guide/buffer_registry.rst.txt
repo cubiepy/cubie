@@ -1,7 +1,7 @@
 Buffer Registry
 ===============
 
-Cubie centralises device buffer layout through ``cubie.buffer_registry``.
+Cubie centralises device buffer layout through :mod:`~cubie.buffer_registry`.
 In each CUDA-generating component, you register the shared and local buffers
 you need, and cubie computes a combined layout to allocate once at kernel
 launch time.

@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -390,8 +393,9 @@ values, cubie runs every combination of the supplied values by default
 results won’t match unless you use the same tolerances. Even when the
 tolerances match, you’ll see small differences from numerical precision
 (<code class="docutils literal notranslate"><span class="pre">float32</span></code> vs <code class="docutils literal notranslate"><span class="pre">float64</span></code>) and how GPUs and CPUs round floating-point
-arithmetic. If you compare both solutions against a tighter-tolerance
-reference, you’ll see that cubie and SciPy reach the same accuracy.</p>
+arithmetic. If you compare each solution to a tighter-tolerance
+reference, you’ll see that cubie’s and SciPy’s results are <em>equally
+accurate</em>.</p>
 </div>
 </section>
 <section id="what-your-function-can-contain">
@@ -403,8 +407,8 @@ only use arithmetic, maths functions such as <code class="docutils literal notra
 use:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">while</span></code> loops or list comprehensions.</p></li>
-<li><p>NumPy array functions such as <code class="docutils literal notranslate"><span class="pre">np.array</span></code> or <code class="docutils literal notranslate"><span class="pre">np.zeros</span></code>. Return the
-derivatives as a list or a tuple instead.</p></li>
+<li><p>NumPy array functions such as <code class="docutils literal notranslate"><span class="pre">np.array</span></code> or <code class="docutils literal notranslate"><span class="pre">np.zeros</span></code>. Your
+function should return the derivatives as a list or a tuple.</p></li>
 <li><p>Variables defined outside your function. Instead, you add them as
 arguments and pass their values in <code class="docutils literal notranslate"><span class="pre">parameters=</span></code>.</p></li>
 <li><p>Anything that isn’t maths, such as printing or reading files.</p></li>

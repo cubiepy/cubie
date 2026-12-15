@@ -84,8 +84,9 @@ Key changes:
    results won't match unless you use the same tolerances. Even when the
    tolerances match, you'll see small differences from numerical precision
    (``float32`` vs ``float64``) and how GPUs and CPUs round floating-point
-   arithmetic. If you compare both solutions against a tighter-tolerance
-   reference, you'll see that cubie and SciPy reach the same accuracy.
+   arithmetic. If you compare each solution to a tighter-tolerance
+   reference, you'll see that cubie's and SciPy's results are *equally
+   accurate*.
 
 What your function can contain
 ------------------------------
@@ -97,8 +98,8 @@ only use arithmetic, maths functions such as ``np.sin`` or ``math.exp``,
 use:
 
 - ``while`` loops or list comprehensions.
-- NumPy array functions such as ``np.array`` or ``np.zeros``. Return the
-  derivatives as a list or a tuple instead.
+- NumPy array functions such as ``np.array`` or ``np.zeros``. Your
+  function should return the derivatives as a list or a tuple.
 - Variables defined outside your function. Instead, you add them as
   arguments and pass their values in ``parameters=``.
 - Anything that isn't maths, such as printing or reading files.

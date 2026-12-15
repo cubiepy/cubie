@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gui/states_editor.html">StatesEditor</a></li>
@@ -312,6 +315,59 @@
 <p>Cubie organises its <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie</span></code> API into subpackages, with
 <code class="xref py py-class docutils literal notranslate"><span class="pre">cubie.batchsolving.Solver</span></code> as the main entry point for launching
 batch runs.</p>
+<section id="top-level-exports">
+<h2>Top-level exports<a class="headerlink" href="#top-level-exports" title="Link to this heading"></a></h2>
+<p>You can import these 12 convenience names directly from <code class="docutils literal notranslate"><span class="pre">cubie</span></code>:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Page</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a></p></td>
+<td><p>Reusable batch ODE and DAE solver.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a></p></td>
+<td><p>One-call batch integration entry point.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="odesystems/create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a></p></td>
+<td><p>Build a symbolic ODE or DAE system from Python or equations.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="odesystems/load_cellml_model.html#cubie.odesystems.load_cellml_model" title="cubie.odesystems.load_cellml_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_cellml_model()</span></code></a></p></td>
+<td><p>Load a CellML 1.0 or 1.1 model into a symbolic ODE system.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a></p></td>
+<td><p>Symbolic ODE and DAE system container.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="array_interpolator.html#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code></a></p></td>
+<td><p>Sampled time-varying driver series container.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="batchsolving/index.html#cubie.batchsolving.ArrayTypes" title="cubie.batchsolving.ArrayTypes"><code class="xref py py-data docutils literal notranslate"><span class="pre">ArrayTypes</span></code></a></p></td>
+<td><p>Type alias for host and device array types accepted by solvers.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="outputhandling/summary_metrics.html#cubie.outputhandling.summarymetrics.summary_metrics" title="cubie.outputhandling.summarymetrics.summary_metrics"><code class="xref py py-data docutils literal notranslate"><span class="pre">summary_metrics</span></code></a></p></td>
+<td><p>Shared registry of built-in and custom summary metrics.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="memory/default_memmgr.html#cubie.memory.default_memmgr" title="cubie.memory.default_memmgr"><code class="xref py py-data docutils literal notranslate"><span class="pre">default_memmgr</span></code></a></p></td>
+<td><p>Process-wide GPU memory manager instance.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="time_logger.html#cubie.time_logger.TimeLogger" title="cubie.time_logger.TimeLogger"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimeLogger</span></code></a></p></td>
+<td><p>Callback-based compilation and runtime timing logger.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="time_logger.html#cubie.time_logger.default_timelogger" title="cubie.time_logger.default_timelogger"><code class="xref py py-data docutils literal notranslate"><span class="pre">default_timelogger</span></code></a></p></td>
+<td><p>Shared process-wide timing logger instance.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="integrators/cubie_result_codes.html#cubie.result_codes.CUBIE_RESULT_CODES" title="cubie.result_codes.CUBIE_RESULT_CODES"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUBIE_RESULT_CODES</span></code></a></p></td>
+<td><p>Per-run status bit flags decoded on the host.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="modules">
 <h2>Modules<a class="headerlink" href="#modules" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
@@ -362,7 +418,23 @@ kernel resource inspection.</p></td>
 (<a class="reference internal" href="time_logger.html#cubie.time_logger.TimeLogger" title="cubie.time_logger.TimeLogger"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimeLogger</span></code></a>,
 <a class="reference internal" href="time_logger.html#cubie.time_logger.default_timelogger" title="cubie.time_logger.default_timelogger"><code class="xref py py-data docutils literal notranslate"><span class="pre">default_timelogger</span></code></a>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gui/index.html"><span class="doc">GUI Editors</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="cache_root.html"><span class="doc">Cache root</span></a></p></td>
+<td><p>Shared on-disk cache root helpers
+(<a class="reference internal" href="cache_root.html#cubie.cache_root.get_cache_root" title="cubie.cache_root.get_cache_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_cache_root()</span></code></a>,
+<a class="reference internal" href="cache_root.html#cubie.cache_root.set_cache_root" title="cubie.cache_root.set_cache_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_cache_root()</span></code></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="cuda_factory.html"><span class="doc">CUDA factories</span></a></p></td>
+<td><p>Cached-compilation base classes
+(<a class="reference internal" href="cuda_factory.html#cubie.CUDAFactory.CUDAFactory" title="cubie.CUDAFactory.CUDAFactory"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code></a>,
+<a class="reference internal" href="cuda_factory.html#cubie.CUDAFactory.CUDAFactoryConfig" title="cubie.CUDAFactory.CUDAFactoryConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactoryConfig</span></code></a>,
+<a class="reference internal" href="cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactory" title="cubie.CUDAFactory.MultipleInstanceCUDAFactory"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultipleInstanceCUDAFactory</span></code></a>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="buffer_registry.html"><span class="doc">Buffer registry</span></a></p></td>
+<td><p>Shared and local device buffer layout and allocator generation
+(<a class="reference internal" href="buffer_registry.html#cubie.buffer_registry.buffer_registry" title="cubie.buffer_registry.buffer_registry"><code class="xref py py-data docutils literal notranslate"><span class="pre">buffer_registry</span></code></a>,
+<a class="reference internal" href="buffer_registry.html#cubie.buffer_registry.CUDABuffer" title="cubie.buffer_registry.CUDABuffer"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUDABuffer</span></code></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gui/index.html"><span class="doc">GUI Editors</span></a></p></td>
 <td><p>Optional Qt-based editors for ODE system parameters, states, and
 pre-parse dictionaries.</p></td>
 </tr>

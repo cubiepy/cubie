@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -307,12 +310,13 @@
              
   <section id="getting-started-with-cubie">
 <h1>Getting Started with Cubie<a class="headerlink" href="#getting-started-with-cubie" title="Link to this heading"></a></h1>
-<p>Cubie is a GPU-accelerated numerical integration engine with a wide range of
-integration algorithms. You can run cubie on Windows and Linux with an NVIDIA
-GPU, and its interface closely follows SciPy and MATLAB. If you want fine
-control, you can tune algorithm details or supply your own Butcher tableau.
-Otherwise, you give cubie a system and starting values and watch it finish a
-full night’s batch of solves in seconds.</p>
+<p>Cubie is a fast numerical integration engine with a large set of
+integration algorithms. It works on Windows and Linux (MacOS untested) and
+is as close to a drop-in replacement of SciPy/MATLAB as seems possible. For
+advanced users, it allows customisation down to minute algorithm details
+and BYO-tableaux. For everyone else, you just give it a problem and a
+starting point and then watch it do a full night’s work in a couple of
+seconds.</p>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
 <p>Install cubie with pip:</p>
@@ -326,10 +330,10 @@ toolkit.</p>
 </section>
 <section id="basic-usage">
 <h2>Basic Usage<a class="headerlink" href="#basic-usage" title="Link to this heading"></a></h2>
-<p>To use cubie, you:</p>
+<p>To use cubie, you need to:</p>
 <ol class="arabic simple">
-<li><p>Define a system of ODEs.</p></li>
-<li><p>Solve it from starting states and parameters.</p></li>
+<li><p>Define a system of ODEs</p></li>
+<li><p>Solve it from some starting states and parameters</p></li>
 </ol>
 <div class="literal-block-wrapper docutils container" id="id1">
 <div class="code-block-caption"><span class="caption-text">Defining and solving a system of ODEs.</span><a class="headerlink" href="#id1" title="Link to this code"></a></div>
@@ -351,9 +355,9 @@ toolkit.</p>
 </pre></div>
 </div>
 </div>
-<p>Here cubie solves 10,000 initial value problems of the Lotka-Volterra
-equations, one for every combination of the 100 starting values of <code class="docutils literal notranslate"><span class="pre">x</span></code> and
-the 100 starting values of <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p>
+<p>Here cubie solves 10,000 different IVPs of the Lotka-Volterra equations,
+one for every combination of the 100 starting values of <code class="docutils literal notranslate"><span class="pre">x</span></code> and the 100
+starting values of <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p>
 <p>Coming from another ecosystem? See
 <a class="reference internal" href="coming_from_scipy.html"><span class="doc">Coming from SciPy</span></a> and
 <a class="reference internal" href="coming_from_matlab.html"><span class="doc">Coming from MATLAB</span></a> for direct,
