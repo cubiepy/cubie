@@ -23,6 +23,7 @@ from struct import unpack_from
 from typing import Any, Optional, Tuple
 
 from attrs import frozen
+from numba_cuda_mlir import descriptor as _descriptor
 
 from cubie._cudasim_extensions import cuda, cuda_driver
 
@@ -336,6 +337,42 @@ def compile_kernel_specialization(dispatcher: Any, args: Tuple) -> Tuple:
         max_shared_memory_per_block(),
     )
     return signature
+
+
+_stock_array_readonly = _descriptor._array_readonly
+_device_array_interface = (
+    _descriptor.DeviceNDArrayBase.__cuda_array_interface__
+)
+
+
+def _array_readonly(arg: Any, ty: Any = None) -> bool:
+    """Return whether a launch argument is a read-only array.
+
+    Parameters
+    ----------
+    arg
+        Launch argument.
+    ty
+        Numba type of ``arg``, if known.
+
+    Returns
+    -------
+    bool
+        ``False`` for a device array whose class keeps Numba's own
+        array interface, otherwise the stock numba-cuda-mlir answer.
+    """
+    # Numba's device-array interface always reports the data as
+    # writable, so skip building its dict on every launch. A class
+    # that overrides the interface can report read-only data.
+    if (
+        getattr(type(arg), "__cuda_array_interface__", None)
+        is _device_array_interface
+    ):
+        return False
+    return _stock_array_readonly(arg, ty)
+
+
+_descriptor._array_readonly = _array_readonly
 
 
 __all__ = [
