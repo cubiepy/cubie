@@ -15,7 +15,7 @@ Published Classes
     Base class for cache containers holding compiled device functions.
 
 :class:`CUDAFactory`
-    Abstract factory base; manages compile settings and cache
+    Abstract factory base managing compile settings and cache
     invalidation.
 
 :class:`MultipleInstanceCUDAFactoryConfig`
@@ -33,10 +33,10 @@ replacement snapshot through the config's pure :meth:`update`, swaps it
 in, and invalidates the factory's build cache when any field — semantic
 or ``eq=False`` derived — actually changed. ``values_hash`` is a pure
 derivation of the snapshot's semantic fields through the canonical
-serializer in :mod:`cubie._serialize`; invalidation and hashing are
+serializer in :mod:`cubie._serialize`. Invalidation and hashing are
 deliberately different predicates, because a replaced ``eq=False``
-device callable must rebuild the consumer while its semantic identity
-is carried by the owning child factory's ``config_hash``.
+device callable must rebuild the consumer while the owning child
+factory's ``config_hash`` captures its semantic identity.
 
 See Also
 --------
@@ -156,7 +156,7 @@ def _init_field_map(cls: type) -> Dict[str, Attribute]:
 
 
 def declared_default(fld: Attribute) -> Any:
-    """Return the field's declared default; ``NOTHING`` when required."""
+    """Return the field's declared default, or ``NOTHING`` if required."""
     default = fld.default
     if isinstance(default, Factory):
         return default.factory()
@@ -208,7 +208,7 @@ def _keeps_value(fld: Attribute, current: Any, value: Any) -> bool:
 
 @frozen
 class FrozenSettings:
-    """Frozen attrs settings; :meth:`update` derives a replacement."""
+    """Frozen attrs settings base whose :meth:`update` derives a copy."""
 
     def update(
         self, updates_dict: dict = None, **kwargs
@@ -218,7 +218,7 @@ class FrozenSettings:
         Parameters
         ----------
         updates_dict
-            Init names to new values; unknown keys are ignored.
+            Mapping of init names to new values. Unknown keys are ignored.
         **kwargs
             Additional settings to update.
 
@@ -585,8 +585,8 @@ class _CubieConfigBase(FrozenSettings):
         Returns
         -------
         tuple[_CubieConfigBase, set[str], set[str]]
-            replacement: A new snapshot carrying the updates, or
-            ``self`` when nothing changed.
+            replacement: A new snapshot with the updates, or ``self``
+            when nothing changed.
             recognized: Names of settings that matched known fields.
             changed: Names of settings whose values differ in the
             replacement.
@@ -667,13 +667,12 @@ class _CubieConfigBase(FrozenSettings):
 
     @property
     def cache_dict(self):
-        """Return a dict of all attrs fields without eq=False, for saving
-        and loading complete state."""
+        """Dictionary of equality-participating fields for serialisation."""
         return asdict(self, recurse=True, filter=attribute_is_hashable)
 
     @property
     def init_kwargs(self) -> Dict[str, Any]:
-        """Return the init fields by init name, minus device-function slots."""
+        """Init fields keyed by init name, excluding device-function slots."""
         kwargs = {}
         for fld in fields(type(self)):
             value = getattr(self, fld.name)
@@ -742,12 +741,12 @@ class CUDAFactoryConfig(_CubieConfigBase):
 
     @property
     def lineinfo(self) -> bool:
-        """Return the lineinfo flag from the jit compile flags."""
+        """Lineinfo flag from the jit compile flags."""
         return self.jit_flags.lineinfo
 
     @property
     def numba_precision(self) -> type:
-        """Return the Numba dtype associated with ``precision``."""
+        """Numba dtype associated with ``precision``."""
 
         return from_dtype(np_dtype(self.precision))
 
@@ -788,11 +787,11 @@ def _same_inputs(stored: Tuple[Any, ...], inputs: Tuple[Any, ...]) -> bool:
 
 
 class DerivedValues:
-    """Give a class values that are recomputed only when their inputs
-    change.
+    """Mixin for values recomputed only when their inputs change.
 
     :class:`CUDAFactory` and :class:`~cubie.batchsolving.solver.Solver`
-    inherit it. Subclasses call :meth:`_derived` from a property.
+    inherit this mixin. Subclasses call :meth:`_derived` from a
+    property.
     """
 
     def _derived(
@@ -812,8 +811,8 @@ class DerivedValues:
         name
             Name of the derived value, unique within the object.
         inputs
-            What the value is computed from. Numbers and strings match
-            the stored inputs by value; every other object matches only
+            Values used to compute the result. Numbers and strings match
+            the stored inputs by value. Every other object matches only
             if it is the same object, so pass objects that are replaced,
             never modified, when they change.
         compute
@@ -852,51 +851,54 @@ class CUDAFactory(DerivedValues, ABC):
 
     Notes
     -----
-    There is potential for a cache mismatch when doing the following:
+    Storing a device function across a settings update defeats cache
+    invalidation:
 
-    ```python
-    device_function = self.device_function  # calls build if settings updated
-    self.update_compile_settings(new_setting=value)  # updates settings but
-    does not rebuild
+    .. code-block:: python
 
-    device_function(argument_derived_from_new_setting)  # this will use the
-    old device function, not the new one
-    ```
+        device_function = self.device_function
+        self.update_compile_settings(new_setting=value)
+        device_function(arg)  # Uses the stale compiled function
 
-    The lesson is: Always use CUDAFactory.device_function at the point of
-    use, otherwise you'll defeat the cache invalidation logic.
+    Read ``self.device_function`` at the point of use so lazy rebuilds
+    run when needed.
 
-    If your build function returns multiple cached items, create a cache
-    class decorated with @attrs.define. For example:
-    ```python
-    @attrs.define
-    class MyCache:
-        device_function: callable
-        other_output: int
-    ```
-    Then, in your build method, return an instance of this class:
-    ```python
-    def build(self):
-        return MyCache(device_function=my_device_function, other_output=42)
-    ```
+    When :meth:`build` returns multiple cached items, define a
+    :class:`CUDADispatcherCache` subclass with ``@attrs.define``:
 
-    The current cache validity can be checked using the `cache_valid` property,
-    which will return True if the cache
-    is valid and False otherwise.
+    .. code-block:: python
+
+        @attrs.define
+        class MyCache(CUDADispatcherCache):
+            device_function: callable
+            other_output: int
+
+    Return an instance of that class from :meth:`build`:
+
+    .. code-block:: python
+
+        def build(self):
+            return MyCache(
+                device_function=my_device_function,
+                other_output=42,
+            )
+
+    Inspect :attr:`cache_valid` to check whether cached outputs are up
+    to date.
     """
 
     settings_keys: Optional[frozenset] = None
-    """Loose keys the factory accepts; ``None`` accepts every field."""
+    """Loose keys accepted by the factory, or ``None`` for every field."""
 
     def __init__(self):
-        """Initialize the CUDA factory."""
+        """Initialise the CUDA factory."""
         self._compile_settings = None
         self._cache_valid = True
         self._cache = None
 
     @property
     def settings_dict(self) -> Dict[str, Any]:
-        """Return the children's settings under this factory's own."""
+        """Children's settings merged under this factory's own settings."""
         settings = {}
         for child in self._iter_child_factories():
             settings.update(child.settings_dict)
@@ -953,34 +955,17 @@ class CUDAFactory(DerivedValues, ABC):
 
     @property
     def device_function(self):
-        """Return the compiled CUDA device function.
-
-        Returns
-        -------
-        callable
-            Compiled CUDA device function.
-        """
+        """Compiled CUDA device function."""
         return self.get_cached_output("device_function")
 
     @property
     def compile_settings(self):
-        """Return the current compile-settings snapshot."""
+        """Current compile-settings snapshot."""
         return self._compile_settings
 
     @property
     def jit_kwargs(self) -> dict:
-        """Return ``cuda.jit`` keyword arguments for this factory.
-
-        Renders the compile settings' :class:`JITFlags` through
-        :func:`cubie.backend.jit.get_jit_kwargs` — the single route
-        by which jit arguments reach ``@cuda.jit`` decorators in
-        ``build()`` implementations.
-
-        Returns
-        -------
-        dict
-            Keyword arguments to splat into ``cuda.jit``.
-        """
+        """``cuda.jit`` keyword arguments rendered from :class:`JITFlags`."""
         return get_jit_kwargs(self.compile_settings.jit_flags)
 
     def update_compile_settings(
@@ -1055,7 +1040,8 @@ class CUDAFactory(DerivedValues, ABC):
         Parameters
         ----------
         updates_dict
-            Setting names to new values; a dict value is a group.
+            Mapping of setting names to new values. Dict values are
+            unpacked as groups.
         silent
             Ignore unrecognised names instead of raising.
         **kwargs
@@ -1087,12 +1073,14 @@ class CUDAFactory(DerivedValues, ABC):
         return recognised | groups
 
     def _update(self, updates: Dict[str, Any], silent: bool) -> Set[str]:
-        """Apply the merged updates; subclasses add their children.
+        """Apply the merged updates.
+
+        Subclasses override this method to update child factories.
 
         Parameters
         ----------
         updates
-            Setting names to new values; a private, flat copy.
+            Private, flat copy mapping setting names to new values.
         silent
             Whether :meth:`update` ignores unrecognised names.
 
@@ -1149,7 +1137,7 @@ class CUDAFactory(DerivedValues, ABC):
 
     @property
     def products(self) -> Dict[str, Any]:
-        """Return the build's outputs by cache field name."""
+        """Build outputs keyed by cache field name."""
         if not self.cache_valid:
             self._build()
         cache = self._cache
@@ -1160,10 +1148,7 @@ class CUDAFactory(DerivedValues, ABC):
 
     @property
     def config_hash(self):
-        """Returns the hash of the current compile settings of the factory.
-        If the factory has child factories, their hashes will be combined
-        with this factory's own hash through the canonical serializer.
-        """
+        """Canonical hash of compile settings and child factories."""
         own_hash = self.compile_settings.values_hash
         child_hashes = tuple(
             child_factory.config_hash
@@ -1214,57 +1199,40 @@ class CUDAFactory(DerivedValues, ABC):
 
     @property
     def precision(self) -> type:
-        """Return the precision dtype used by compiled device functions."""
+        """Precision dtype used by compiled device functions."""
         return self.compile_settings.precision
 
     @property
     def numba_precision(self) -> type:
-        """Return the Numba dtype used by compiled device functions."""
-
+        """Numba dtype used by compiled device functions."""
         return self.compile_settings.numba_precision
 
     @property
     def shared_buffer_size(self) -> int:
-        """Return total shared memory elements registered for this factory.
-
-        Returns
-        -------
-        int
-            Total shared memory elements from buffer_registry.
-        """
+        """Total shared memory elements registered for this factory."""
         return buffer_registry.shared_buffer_size(self)
 
     @property
     def local_buffer_size(self) -> int:
-        """Return total local memory elements registered for this factory.
-
-        Returns
-        -------
-        int
-            Total local memory elements from buffer_registry.
-        """
+        """Total local memory elements registered for this factory."""
         return buffer_registry.local_buffer_size(self)
 
     @property
     def persistent_local_buffer_size(self) -> int:
-        """Return total persistent local elements registered for this factory.
-
-        Returns
-        -------
-        int
-            Total persistent local elements from buffer_registry.
-        """
+        """Total persistent local elements registered for this factory."""
         return buffer_registry.persistent_local_buffer_size(self)
 
 
 @frozen
 class MultipleInstanceCUDAFactoryConfig(CUDAFactoryConfig):
-    """Extends CUDAFactoryConfig for instances which have multiple
-    concurrent configurations - e.g. a newton and krylov solver. Provides a
-    set of prefixed keys for non-shared parameters, for example `newton_atol`
-    or `krylov_atol`. Performs the substitution internally on update,
-    however requires non-prefixed keys for init. See `build_config` for a
-    utility function that initialises this class from prefixed keys.
+    """Compile settings for components with prefixed parameter keys.
+
+    Extends :class:`CUDAFactoryConfig` for components that coexist under
+    distinct labels (such as Newton and Krylov solvers), mapping
+    prefixed keys like ``newton_atol`` or ``krylov_atol`` internally on
+    update while accepting unprefixed keys at construction. See
+    :func:`build_config` for constructing an instance from prefixed
+    keys.
     """
 
     instance_label: str = field(default="", repr=False, eq=False)
@@ -1282,10 +1250,10 @@ class MultipleInstanceCUDAFactoryConfig(CUDAFactoryConfig):
         Parameters
         ----------
         aliases
-            If True, return field aliases instead of names. Use this when
-            using the prefixed attributes for initialization, as it provides
-            the non-underscored names which the generated __init__ function
-            accepts.
+            When ``True``, return field aliases instead of internal
+            names, providing the non-underscored names accepted by
+            ``__init__``.
+
         Returns
         -------
         set[str]
@@ -1308,13 +1276,7 @@ class MultipleInstanceCUDAFactoryConfig(CUDAFactoryConfig):
 
     @property
     def prefix(self) -> str:
-        """Return the prefix string for this instance.
-
-        Returns
-        -------
-        str
-            The instance_label value (prefix without trailing underscore).
-        """
+        """Instance label prefix without trailing underscore."""
         return self.instance_label
 
     def prefixed(self, name: str) -> str:
@@ -1420,21 +1382,20 @@ class MultipleInstanceCUDAFactory(CUDAFactory):
         self,
         instance_label: str,
     ) -> None:
-        """Initialize with instance label for prefix mapping and arguments
-        for config.
+        """Initialise the factory with an instance label for prefixing.
 
         Parameters
         ----------
         instance_label : str
-            Prefix for external configuration keys. Should NOT
-            include trailing underscore (added automatically).
+            Prefix for external configuration keys, without a trailing
+            underscore (added automatically).
         """
         self._instance_label = instance_label
         super().__init__()
 
     @property
     def instance_label(self) -> str:
-        """Return the instance label for this factory."""
+        """Instance label for this factory."""
         return self._instance_label
 
     def prefixed(self, name: str) -> str:
@@ -1443,7 +1404,7 @@ class MultipleInstanceCUDAFactory(CUDAFactory):
 
     @property
     def products(self) -> Dict[str, Any]:
-        """Return the build's outputs keyed by the instance label."""
+        """Build outputs keyed by the instance label."""
         return {
             self.prefixed(name): value
             for name, value in super().products.items()
@@ -1451,7 +1412,7 @@ class MultipleInstanceCUDAFactory(CUDAFactory):
 
     @property
     def settings_dict(self) -> Dict[str, Any]:
-        """Return the settings with the prefixed fields keyed by label."""
+        """Settings dictionary with prefixed fields keyed by label."""
         prefixed = self.compile_settings.prefixed_attributes
         return {
             (self.prefixed(key) if key in prefixed else key): value

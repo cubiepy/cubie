@@ -11,15 +11,6 @@ Published Types
 
 Published Functions
 -------------------
-:func:`build_config`
-    Construct an attrs config instance from required and optional kwargs.
-
-    >>> import numpy as np
-    >>> from cubie.CUDAFactory import CUDAFactoryConfig
-    >>> cfg = build_config(CUDAFactoryConfig, {"precision": np.float64})
-    >>> cfg.precision
-    <class 'numpy.float64'>
-
 :func:`merge_kwargs_into_settings`
     Filter kwargs against an allowlist and merge with user settings.
 
@@ -436,11 +427,10 @@ def device_function_field(prefixed: bool = False, **kwargs):
 
 
 def float_array_validator(instance, attribute, value):
-    """Validate that a value is a NumPy np_floating-point array with finite
-    values.
+    """Validate that a value is a finite NumPy floating-point array.
 
-    Raises a TypeError if the value is not a NumPy ndarray of floats, and a
-    ValueError if any elements are NaN or infinite.
+    Raise ``TypeError`` if the value is not a NumPy float ``ndarray``
+    and ``ValueError`` if any element is NaN or infinite.
     """
     if not isinstance(value, ndarray):
         raise TypeError(
@@ -458,7 +448,7 @@ def float_array_validator(instance, attribute, value):
 def nonnegative_float_array_validator(instance, attribute, value):
     """Validate a finite float array with no negative elements.
 
-    Applies :func:`float_array_validator`, then raises a ValueError if
+    Apply :func:`float_array_validator`, then raise ``ValueError`` if
     any element is negative. Used for tolerance arrays, where negative
     values would corrupt the scaled error norm.
     """
@@ -608,23 +598,18 @@ def opt_gttype_validator(dtype, min_):
 
 
 def opt_getype_validator(dtype, min_):
-    """Optional validator that accepts None or values greater than or equal to
-    min.
-    """
+    """Return an optional validator for ``None`` or values >= ``min_``."""
     return validators.optional(getype_validator(dtype, min_))
 
 
 def ensure_nonzero_size(
     value: Union[int, Tuple[int, ...]],
 ) -> Union[int, Tuple[int, ...]]:
-    """
-    Replace zero-size shapes with minimal placeholder shapes for safe
-    allocation.
+    """Replace zero-size shapes with size-1 placeholders for CUDA.
 
-    When creating CUDA local arrays, zero-sized dimensions cause errors. This
-    function converts shapes containing any zero (or None) to minimal size-1
-    placeholder shapes. If ANY dimension is zero, the entire shape becomes
-    all 1s, creating a minimal memory footprint for inactive arrays.
+    When creating CUDA local arrays, zero-sized dimensions cause errors.
+    Convert shapes containing any zero or ``None`` to minimal size-1
+    placeholder shapes of the same length.
 
     Parameters
     ----------

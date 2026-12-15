@@ -104,7 +104,8 @@ class InterpolatorCache(CUDADispatcherCache):
     coefficients
         Host ``(num_segments, num_inputs, order + 1)`` table.
     coefficients_shape
-        That table's layout.
+        Shape ``(num_segments, num_inputs, order + 1)`` of
+        ``coefficients``.
     """
 
     drivers_fn: Optional[Callable] = field(default=None)
@@ -261,7 +262,7 @@ class DriverSamples(FrozenSettings):
         )
 
     def _cubie_canonical_(self) -> Tuple[Any, ...]:
-        """Identity: names, time base and sample count."""
+        """Return canonical identity of names, time base, and count."""
         return (
             self.names,
             self.t0,
@@ -285,7 +286,7 @@ class DriverSamples(FrozenSettings):
         Raises
         ------
         ValueError
-            ``names`` differ from the sampled drivers.
+            If ``names`` do not match the sampled drivers.
         """
         names = tuple(names)
         if len(names) != len(self.names):
@@ -324,10 +325,11 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
         Whether the vector should repeat or provide zero values
         outside of the sampled range.
     boundary_condition : {"natural", "periodic", "clamped", "not-a-knot"}
-        Boundary condition for the spline interpolation; ``None``
-        selects ``"periodic"`` when wrapping, else ``"clamped"``.
+        Boundary condition for the spline interpolation. When ``None``,
+        selects ``"periodic"`` if ``wrap`` is ``True`` and
+        ``"clamped"`` otherwise.
     drivers : DriverSamples, optional
-        The sampled drivers; ``None`` interpolates nothing.
+        Sampled drivers, or ``None`` to interpolate nothing.
     n_drivers : int
         Length of the system's drivers buffer, which holds the drivers
         followed by the driver derivatives the equations read. The
@@ -440,14 +442,14 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
 
     @property
     def boundary_condition(self) -> str:
-        """The boundary condition; derived from ``wrap`` when not given."""
+        """Boundary condition, derived from ``wrap`` when unset."""
         if self._boundary_condition is None:
             return "periodic" if self.wrap else "clamped"
         return self._boundary_condition
 
     @property
     def input_array(self) -> FloatArray:
-        """Sample columns ``(num_samples, num_inputs)``; empty with none."""
+        """Sample columns ``(num_samples, num_inputs)``, empty if none."""
         if self.drivers is None:
             return empty((0, 0))
         return self.drivers.input_array
@@ -459,7 +461,7 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
 
     @property
     def num_inputs(self) -> int:
-        """Number of sampled drivers; zero with no samples."""
+        """Number of sampled drivers, or 0 when no samples are set."""
         return int(self.input_array.shape[1])
 
     @property
@@ -476,8 +478,7 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
 
 
 class ArrayInterpolator(CUDAFactory):
-    """Factory emitting CUDA device functions for interpolating array-driven
-    forcing terms."""
+    """Factory emitting CUDA device functions for driver interpolation."""
 
     def __init__(
         self,
@@ -486,14 +487,14 @@ class ArrayInterpolator(CUDAFactory):
         memory_manager: "MemoryManager" = default_memmgr,
         **settings: Any,
     ) -> None:
-        """Initialize the array interpolator factory.
+        """Initialise the array interpolator factory.
 
         Parameters
         ----------
         precision : PrecisionDType
             Numerical precision for coefficients and evaluation.
         drivers : DriverSamples, optional
-            The sampled drivers; ``None`` interpolates nothing.
+            Sampled drivers, or ``None`` to interpolate nothing.
         memory_manager : MemoryManager
             Manager whose policy sizes the pinned coefficients buffer.
         **settings
@@ -543,7 +544,8 @@ class ArrayInterpolator(CUDAFactory):
         Returns
         -------
         InterpolatorCache
-            Coefficients and evaluators; evaluators ``None`` without inputs.
+            Coefficients and evaluators, with evaluators set to
+            ``None`` when there are no inputs.
         """
         coefficients = self._compute_coefficients()
         if self.num_inputs == 0:
@@ -582,8 +584,10 @@ class ArrayInterpolator(CUDAFactory):
         def derivative_filler(
             coefficient_index, factor, is_leading_power, is_lower_power
         ):
-            """Return a device function that writes each driver
-            derivative into the drivers buffer after the drivers.
+            """Build a device function that writes driver derivatives.
+
+            Writes each driver derivative into the drivers buffer after
+            the drivers.
 
             Parameters
             ----------
@@ -639,8 +643,7 @@ class ArrayInterpolator(CUDAFactory):
         # no cover: start
         @cuda.jit(device=True, inline=True, **jit_kwargs)
         def locate(time):
-            """Return the segment, the position in it and whether
-            ``time`` lies inside the samples."""
+            """Return the segment, position, and in-range flag for ``time``."""
             time = precision(time)
             scaled = (time - evaluation_start) * inv_resolution
             scaled_floor = precision(math.floor(scaled))
@@ -734,12 +737,12 @@ class ArrayInterpolator(CUDAFactory):
 
     @property
     def drivers_fn(self) -> Optional[Callable]:
-        """Device function evaluating all inputs; ``None`` without inputs."""
+        """Device function evaluating all inputs, or ``None`` if empty."""
         return self.get_cached_output("drivers_fn")
 
     @property
     def driver_derivative_fn(self) -> Optional[Callable]:
-        """Driver time-derivative device function; ``None`` without inputs."""
+        """Driver time-derivative device function, or ``None`` if empty."""
         return self.get_cached_output("driver_derivative_fn")
 
     @property
@@ -925,7 +928,7 @@ class ArrayInterpolator(CUDAFactory):
         -------
         numpy.ndarray
             Fresh pinned ``(num_segments, num_inputs, order + 1)``
-            array; zero-sized with no inputs.
+            array, or a zero-sized array when there are no inputs.
 
         Raises
         ------
@@ -1111,12 +1114,11 @@ class ArrayInterpolator(CUDAFactory):
         periods. Its order-``k`` time derivative is a polynomial in
         ``s`` whose coefficient of ``s**q`` is
         ``c_(q+k) * (q+k)!/q! / period**k``, for ``q`` from 0 up to
-        ``order - k``. We evaluate it by Horner's rule, starting at the
-        leading power ``order - k`` and working down to ``s**0``. We
-        loop over every power from ``order`` down, so the loop unrolls
-        to the same shape for every derivative, and use the flags to
-        start the sum at the leading power and to skip the powers above
-        it.
+        ``order - k``. Evaluate it by Horner's rule, starting at the
+        leading power ``order - k`` and working down to ``s**0``. The
+        loop iterates over every power from ``order`` down so it
+        unrolls to the same shape for every derivative, using the flags
+        to start the sum at the leading power and skip higher powers.
 
         Parameters
         ----------
@@ -1165,7 +1167,7 @@ class ArrayInterpolator(CUDAFactory):
 
     @property
     def num_inputs(self) -> int:
-        """Return the number of sampled drivers."""
+        """Number of sampled drivers."""
         return self.compile_settings.num_inputs
 
     @property
@@ -1175,35 +1177,35 @@ class ArrayInterpolator(CUDAFactory):
 
     @property
     def input_array(self) -> FloatArray:
-        """Return the normalised, read-only input array."""
+        """Normalised, read-only input array."""
         return self.compile_settings.input_array
 
     @property
     def order(self) -> int:
-        """Return the interpolating polynomial order."""
+        """Interpolating polynomial order."""
         return self.compile_settings.order
 
     @property
     def wrap(self) -> bool:
-        """Return whether the input should wrap past the final sample."""
+        """Whether the input wraps past the final sample."""
         return self.compile_settings.wrap
 
     @property
     def boundary_condition(self) -> Optional[str]:
-        """Return the spline boundary condition to enforce, if any."""
+        """Spline boundary condition to enforce, if any."""
         return self.compile_settings.boundary_condition
 
     @property
     def num_segments(self) -> int:
-        """Return the number of polynomial segments."""
+        """Number of polynomial segments."""
         return self.compile_settings.num_segments
 
     @property
     def t0(self) -> float:
-        """Return the start time of the input samples."""
+        """Start time of the input samples."""
         return self.compile_settings.t0
 
     @property
     def driver_sample_period(self) -> float:
-        """Return the sample spacing."""
+        """Sample spacing."""
         return self.compile_settings.driver_sample_period

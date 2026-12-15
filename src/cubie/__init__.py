@@ -1,6 +1,4 @@
-"""
-cubie: CUDA Batch Integration Engine
-"""
+"""cubie: CUDA Batch Integration Engine."""
 
 from importlib.metadata import version
 from importlib.util import find_spec

@@ -2,8 +2,8 @@
 
 Environment variables provide process-wide defaults for behaviour that can
 also be controlled per-solver through arguments. Explicit arguments always
-take precedence over environment values; environment values take precedence
-over built-in defaults.
+take precedence over environment values, and environment values take
+precedence over built-in defaults.
 
 Values are read lazily at the point of use (factory construction or module
 import), so setting a variable after the relevant object has been created
@@ -35,7 +35,7 @@ Recognised Variables
 ``CUBIE_CACHE_DIR``
     Root directory for all on-disk caches (generated source, CellML
     parse results, compiled kernels). Overridden by an explicit
-    :func:`cubie.cache_root.set_cache_root` call; defaults to
+    :func:`cubie.cache_root.set_cache_root` call, and defaults to
     ``<current working directory>/generated`` when unset.
 ``CUBIE_KERNEL_CACHE_DIR``
     Directory for compiled-kernel caches only, leaving generated source
@@ -43,18 +43,18 @@ Recognised Variables
     ``cache_dir`` argument. CI sets this to relocate kernel caches into
     a portable artifact.
 ``CUBIE_MAX_CACHE_ENTRIES``
-    Per-system LRU limit for compiled-kernel cache entries; zero
-    disables eviction. Overridden by an explicit ``max_cache_entries``
-    argument. Default 0.
+    Per-system LRU limit for compiled-kernel cache entries (zero
+    disables eviction). Overridden by an explicit ``max_cache_entries``
+    argument. Default is 0.
 ``CUBIE_OPERATION_ORDERING``
     Default codegen operation-ordering policy (``liveness_auto``
-    when unset). Read once at ``import cubie``; explicit
+    when unset). Read once at ``import cubie``. Explicit
     ``operation_ordering`` arguments always win.
 ``CUBIE_BLOCK_SCHEDULE``
     Ordering policy for cubie's typed-IR block scheduler on the MLIR
-    backend (``anchor_dfs`` default; ``source``/``off`` skip
-    registration). Read once at ``import cubie``; the active policy
-    folds into the compiled-kernel cache fingerprint.
+    backend (``anchor_dfs`` by default, while ``source`` or ``off``
+    skip registration). Read once at ``import cubie``. The active
+    policy folds into the compiled-kernel cache fingerprint.
 ``CUBIE_BLOCK_SCHEDULE_DUMP`` / ``CUBIE_BLOCK_SCHEDULE_ORDER``
     Scheduler diagnostics: gzip graph-dump path and JSON
     order-injection path (see
@@ -105,7 +105,7 @@ def env_bool(name: str, default: bool = False) -> bool:
 def lineinfo_default() -> bool:
     """Return the default ``lineinfo`` compile setting.
 
-    Reads ``CUBIE_LINEINFO`` from the environment; explicit
+    Read ``CUBIE_LINEINFO`` from the environment. Explicit
     ``Solver(lineinfo=...)`` arguments override this value.
     """
     return env_bool("CUBIE_LINEINFO", False)
@@ -114,7 +114,7 @@ def lineinfo_default() -> bool:
 def cache_dir_default() -> Optional[str]:
     """Return the environment-supplied on-disk cache root, if any.
 
-    Reads ``CUBIE_CACHE_DIR`` from the environment; an explicit
+    Read ``CUBIE_CACHE_DIR`` from the environment. An explicit
     :func:`cubie.cache_root.set_cache_root` call overrides this value.
     Empty and whitespace-only values are treated as unset.
 
@@ -139,7 +139,7 @@ def kernel_cache_dir_default() -> Optional[str]:
 
 
 def max_cache_entries_default() -> int:
-    """Return the non-negative kernel-cache limit; zero disables eviction."""
+    """Return the non-negative kernel-cache limit (0 disables eviction)."""
     raw = os.environ.get("CUBIE_MAX_CACHE_ENTRIES")
     if raw is None or not raw.strip():
         return 0
@@ -157,7 +157,7 @@ def max_cache_entries_default() -> int:
 
 
 def operation_ordering_default() -> str:
-    """Return ``CUBIE_OPERATION_ORDERING``, ``liveness_auto`` unset."""
+    """Return ``CUBIE_OPERATION_ORDERING``, or ``"liveness_auto"``."""
     raw = os.environ.get("CUBIE_OPERATION_ORDERING")
     if raw is None or not raw.strip():
         return "liveness_auto"
@@ -168,8 +168,11 @@ _active_block_schedule = "source"
 
 
 def block_schedule_default() -> str:
-    """Return ``CUBIE_BLOCK_SCHEDULE`` (default ``anchor_dfs``;
-    ``off``/``none`` normalise to ``source``)."""
+    """Return the configured ``CUBIE_BLOCK_SCHEDULE`` policy.
+
+    Defaults to ``"anchor_dfs"`` when unset. Values ``"off"``,
+    ``"none"``, and ``"0"`` normalise to ``"source"``.
+    """
     raw = os.environ.get("CUBIE_BLOCK_SCHEDULE")
     if raw is None or not raw.strip():
         return "anchor_dfs"
@@ -180,12 +183,11 @@ def block_schedule_default() -> str:
 
 
 def set_active_block_schedule(policy: str) -> None:
-    """Record the registered scheduler policy for the cache
-    fingerprint."""
+    """Record the registered scheduler policy for cache fingerprinting."""
     global _active_block_schedule
     _active_block_schedule = policy
 
 
 def active_block_schedule() -> str:
-    """Return the active scheduler policy (``source`` = none)."""
+    """Return the active scheduler policy (``"source"`` means none)."""
     return _active_block_schedule

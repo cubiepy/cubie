@@ -1,13 +1,12 @@
 Getting Started with Cubie
 ==========================
 
-cubie is a fast numerical integration engine with a large set of
-integration algorithms. It works on Windows and Linux (MacOS untested) and
-is as close to a drop-in replacement of SciPy/MATLAB as seems possible. For
-advanced users, it allows customisation down to minute algorithm details
-and BYO-tableaux. For everyone else, you just give it a problem and a
-starting point and then watch it do a full night's work in a couple of
-seconds.
+Cubie is a GPU-accelerated numerical integration engine with a wide range of
+integration algorithms. You can run cubie on Windows and Linux with an NVIDIA
+GPU, and its interface closely follows SciPy and MATLAB. If you want fine
+control, you can tune algorithm details or supply your own Butcher tableau.
+Otherwise, you give cubie a system and starting values and watch it finish a
+full night's batch of solves in seconds.
 
 Installation
 ------------
@@ -18,19 +17,18 @@ Install cubie with pip:
 
    pip install cubie[cuda13]
 
-With the ``[cuda13]`` extra, pip installs a CUDA 13 toolkit along with
-cubie. If you
-already have a CUDA toolkit installed, leave the extra out and run
+With the ``[cuda13]`` extra, pip installs a CUDA 13 toolkit along with cubie.
+If you already have a CUDA toolkit installed, leave the extra out and run
 ``pip install cubie``. Use ``cubie[cuda12]`` instead to install a CUDA 12
 toolkit.
 
 Basic Usage
 -----------
 
-To use Cubie, you need to:
+To use cubie, you:
 
-1. Define a system of ODEs
-2. Solve it from some starting states and parameters
+1. Define a system of ODEs.
+2. Solve it from starting states and parameters.
 
 .. code-block:: python
    :caption: Defining and solving a system of ODEs.
@@ -51,9 +49,9 @@ To use Cubie, you need to:
        duration=100.0,
    )
 
-This example solves 10,000 different IVPs of the Lotka-Volterra equations, one for
-every combination of the 100 starting values of ``x`` and the 100 starting
-values of ``y``. 
+Here cubie solves 10,000 initial value problems of the Lotka-Volterra
+equations, one for every combination of the 100 starting values of ``x`` and
+the 100 starting values of ``y``.
 
 Coming from another ecosystem? See
 :doc:`Coming from SciPy <coming_from_scipy>` and

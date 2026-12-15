@@ -26,7 +26,7 @@ class CUBIE_RESULT_CODES(IntFlag):
     Members
     -------
     SUCCESS
-        No error; step accepted / current step kept.
+        No error. The step is accepted and kept.
     MAX_NEWTON_ITERATIONS_EXCEEDED
         Newton iteration did not converge within its iteration budget.
     MAX_LINEAR_ITERATIONS_EXCEEDED
@@ -47,8 +47,8 @@ class CUBIE_RESULT_CODES(IntFlag):
         Newton iteration diverged: an update above tolerance grew more
         than twofold or the update norm was not finite.
     DAE_INITIALISATION_FAILED
-        The consistent-initialisation solve at ``t0`` did not converge;
-        the run ended at the ``t0`` save with the uncorrected values.
+        Consistent-initialisation solve at ``t0`` did not converge.
+        The run ended at the ``t0`` save with the uncorrected values.
     """
 
     SUCCESS = 0

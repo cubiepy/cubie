@@ -1,5 +1,4 @@
-"""Time logging infrastructure for tracking CuBIE compilation and
-runtime performance.
+"""Time logging infrastructure for cubie compilation and runtime timing.
 
 Published Classes
 -----------------
@@ -845,16 +844,15 @@ class TimeLogger:
     def _retrieve_cuda_events(self) -> None:
         """Retrieve timing from all registered CUDA events.
 
+        Convert CUDA event timings to :class:`TimingEvent` entries by
+        calling :meth:`CUDAEvent.elapsed_time_ms` on each registered
+        :class:`CUDAEvent`, then clear ``_cuda_events`` to avoid memory
+        growth. No-op when ``verbosity`` is ``None`` or no events are
+        registered.
+
         Notes
         -----
-        This method must be called AFTER stream synchronization.
-        It converts CUDA event timings to TimeLogger events by calling
-        elapsed_time_ms() on each registered CUDAEvent.
-
-        The _cuda_events list is cleared after retrieval to avoid
-        memory growth.
-
-        No-op when verbosity is None or no events registered.
+        Must be called after stream synchronisation.
         """
         if self.verbosity is None:
             return

@@ -22,28 +22,31 @@ Published Objects
 Simulator Extensions
 --------------------
 - ``cuda.jit`` ignores GPU-only options.
-- ``activemask`` reports all lanes; ``all_sync``/``any_sync`` return
-  the thread's predicate; ``syncwarp`` does nothing; ``stwt`` stores.
+- ``activemask`` reports all lanes, ``all_sync`` and ``any_sync``
+  return the thread's predicate, ``syncwarp`` does nothing, and
+  ``stwt`` stores.
 - ``cuda.experimental.consteval`` returns its argument.
-- Streams have a null ``handle``; ``cuda.cudadrv.driver.Stream`` is
-  the stream class.
-- Events record the host time; ``query`` reports complete and
-  ``cuda.event_elapsed_time`` returns the milliseconds between two.
-- ``DeviceNDArrayBase``/``DeviceNDArray``/``MappedNDArray`` are the
-  simulator's device array, which also builds from a shape, strides,
-  dtype and ``gpu_data``; ``cuda.MemoryPointer`` wraps host bytes.
-- Driver ``host_to_device``/``device_to_host`` copy flat bytes.
-- The device reports the attributes cubie's launch sizing reads; the
-  context reports 1 GiB free of 8 GiB, one resident block per SM and
-  an empty deallocation queue.
-- ``memhostalloc`` returns a host buffer that is not an array, as
-  the driver's is.
-- Kernels report ``targetoptions``; ``compile_for`` gives a kernel
-  one empty-signature overload, and kernels report zero registers and
-  local memory.
-- Local and shared arrays take a Numba type in ``view``.
-- :data:`cuda_driver` allocates host bytes, reports every stream idle,
-  an empty pool and no page-locked memory.
+- Streams expose a null ``handle``, and ``cuda.cudadrv.driver.Stream``
+  is the stream class.
+- Events record the host time, ``query`` reports complete, and
+  ``cuda.event_elapsed_time`` returns the milliseconds between two
+  events.
+- ``DeviceNDArrayBase``, ``DeviceNDArray``, and ``MappedNDArray`` alias
+  the simulator's device array (which also builds from a shape,
+  strides, dtype, and ``gpu_data``), and ``cuda.MemoryPointer`` wraps
+  host bytes.
+- Driver ``host_to_device`` and ``device_to_host`` copy flat bytes.
+- The device reports the attributes cubie's launch sizing reads, and
+  the context reports 1 GiB free of 8 GiB, one resident block per SM,
+  and an empty deallocation queue.
+- ``memhostalloc`` returns a host buffer that is not an array, matching
+  the driver.
+- Kernels report ``targetoptions`` plus zero registers and local
+  memory, and ``compile_for`` gives a kernel one empty-signature
+  overload.
+- Local and shared arrays accept a Numba type in ``view``.
+- :data:`cuda_driver` allocates host bytes and reports every stream
+  idle, an empty pool, and no page-locked memory.
 """
 
 from collections import defaultdict
@@ -191,7 +194,7 @@ class _MemoryPointer:
 
 
 class _Event:
-    """Event that records the host time; simulated work is complete."""
+    """Simulated CUDA event recording host time with immediate completion."""
 
     def __init__(self, timing=True):
         self.time = None

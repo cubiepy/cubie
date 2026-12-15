@@ -114,18 +114,19 @@ Running Out of GPU Memory
 -------------------------
 
 Cubie splits large batches into chunks automatically, so out-of-memory
-errors usually happen when another process is sharing the GPU or when
-old :class:`~cubie.batchsolving.solver.Solver` instances are still
-holding buffers.
+errors usually happen when another process is sharing the GPU or when you
+still have older :class:`~cubie.batchsolving.solver.Solver` instances open
+that have not released their GPU memory.
 
 - Call :meth:`~cubie.batchsolving.solver.Solver.close` (or use
   ``with Solver(...) as solver:``) when you finish with a solver to
   release its GPU memory immediately.
 - Switch the shared memory manager to active limiting
-  (``cubie.default_memmgr.set_limit_mode("active")``) and lower
-  ``mem_proportion`` (for example, ``mem_proportion=0.5``) if other
-  processes share the GPU. Active mode applies to every solver sharing
-  ``default_memmgr`` (see :doc:`/user_guide/advanced/memory`).
+  (``default_memmgr.set_limit_mode("active")`` after importing
+  ``default_memmgr`` from ``cubie``) and lower ``mem_proportion`` (for
+  example, ``mem_proportion=0.5``) if other processes share the GPU. When
+  you enable active mode, cubie enforces that limit across every solver
+  sharing ``default_memmgr`` (see :doc:`/user_guide/advanced/memory`).
 - Reduce the output size per run with ``save_variables``, a larger
   ``save_every``, or summary metrics instead of full trajectories (see
   :doc:`/user_guide/using_the_solver/results`).
