@@ -328,7 +328,7 @@ def topological_sort(
         )
     else:
         chosen = kahn
-    if operation_ordering == operation_ordering_default():
+    if operation_ordering == "liveness_auto":
         kahn_peak, _ = _liveness_cost(kahn, dep_map, consumers)
         if kahn_peak > _RESCHEDULE_PEAK_THRESHOLD:
             alternatives = [
