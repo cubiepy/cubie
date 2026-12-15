@@ -22,6 +22,7 @@ from typing import Any, Callable, Dict
 
 from numba_cuda_mlir import ast_transforms as _ast_transforms
 from numba_cuda_mlir import descriptor as _descriptor
+from numba_cuda_mlir import lowering_utilities as _lu
 from numba_cuda_mlir import mlir_compiler as _mlir_compiler
 from numba_cuda_mlir import mlir_lowering as _ml
 from numba_cuda_mlir import models as _models
@@ -2257,6 +2258,79 @@ def apply_float_rounding_parity_lowering() -> None:
 
 
 apply_float_rounding_parity_lowering()
+
+
+# ------------------------------------------------------------------ #
+# range-count-up                                                     #
+# ------------------------------------------------------------------ #
+
+
+def _range_object_get_iterator(self, lower):
+    iterator = _lu.RangeObject.from_value(self._value, signed=self._signed)
+    with lower.alloca_insertion_point():
+        iterator._index_memref = _lu.memref.alloca(
+            _lu.T.memref(1, _lu.T.i64()), [], []
+        )
+        iterator._iter_memref = _lu.memref.alloca(
+            _lu.T.memref(1, self._value.type.body[0]), [], []
+        )
+    _lu.memref.store(
+        _lu.int_of(0, ty=_lu.T.i64()),
+        iterator._index_memref,
+        [_lu.index_of(0)],
+    )
+    _lu.memref.store(self.start, iterator._iter_memref, [_lu.index_of(0)])
+    return iterator
+
+
+def _range_object_count(self) -> _lu.ir.Value:
+    return _lu.llvm.extractvalue(_lu.T.i64(), self._value, [3])
+
+
+def _range_object_index(self) -> _lu.ir.Value:
+    return _lu.memref.load(self._index_memref, [_lu.index_of(0)])
+
+
+def _range_object_next(self) -> "_lu.IterResult":
+    """
+    Compute (value, is_valid) and update internal state.
+    """
+    one = _lu.int_of(1, _lu.T.i64())
+
+    current_index = self.index
+    count = self.count
+    is_valid = _lu.arith.cmpi(
+        predicate=_lu.arith.CmpIPredicate.ult, lhs=current_index, rhs=count
+    )
+    current_value = self.iter
+
+    # Compute updated state (predicated without control flow)
+    next_index = _lu.arith.addi(lhs=current_index, rhs=one)
+    next_value = _lu.arith.addi(lhs=current_value, rhs=self.step)
+    updated_index = _lu.arith.select(
+        condition=is_valid, true_value=next_index, false_value=current_index
+    )
+    updated_iter = _lu.arith.select(
+        condition=is_valid, true_value=next_value, false_value=current_value
+    )
+
+    # Store updates
+    _lu.memref.store(updated_index, self._index_memref, [_lu.index_of(0)])
+    _lu.memref.store(updated_iter, self._iter_memref, [_lu.index_of(0)])
+
+    return _lu.IterResult(current_value, is_valid)
+
+
+def apply_range_count_up() -> None:
+    """Count range iterators up from zero to the range's trip count."""
+    range_object = _lu.RangeObject
+    range_object.get_iterator = _range_object_get_iterator
+    range_object.count = property(_range_object_count)
+    range_object.index = property(_range_object_index)
+    range_object.next = _range_object_next
+
+
+apply_range_count_up()
 
 
 # ------------------------------------------------------------------ #
