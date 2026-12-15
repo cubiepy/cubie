@@ -595,7 +595,7 @@ def test_get_size_callable_raises_param_zero():
     """_get_size raises when a callable size has param == 0."""
     reg = _make_registry_with_callable(np.float32)
     reg._params["sized"] = 0
-    with pytest.raises(ValueError, match=r"sized\[5\]"):
+    with pytest.raises(ValueError, match="'sized'"):
         reg._get_size("sized", reg._buffer_sizes)
 
 
