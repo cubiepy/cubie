@@ -1037,6 +1037,7 @@ class TestOrderingAndPruning:
         # Transcendental calls weigh 16, cheap calls weigh 1.
         assert count_device_ops(call("exp", x)) == 16
         assert count_device_ops(call("fabs", x)) == 1
+        assert count_device_ops(call("Abs", x)) == 1
         assert count_device_ops(call("sqrt", x)) == 8
         # Small integer powers print as multiplication chains.
         assert count_device_ops(pow_(x, num(2))) == 1
