@@ -331,6 +331,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">attrs</span><span class="w"> </span><span class="kn">import</span> <span class="n">frozen</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numba_cuda_mlir</span><span class="w"> </span><span class="kn">import</span> <span class="n">descriptor</span> <span class="k">as</span> <span class="n">_descriptor</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._cudasim_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span><span class="p">,</span> <span class="n">cuda_driver</span>
 
@@ -680,6 +681,43 @@
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">signature</span></div>
 
+
+
+<span class="n">_stock_array_readonly</span> <span class="o">=</span> <span class="n">_descriptor</span><span class="o">.</span><span class="n">_array_readonly</span>
+<span class="n">_device_array_interface</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">_descriptor</span><span class="o">.</span><span class="n">DeviceNDArrayBase</span><span class="o">.</span><span class="n">__cuda_array_interface__</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_array_readonly</span><span class="p">(</span><span class="n">arg</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ty</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return whether a launch argument is a read-only array.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    arg</span>
+<span class="sd">        Launch argument.</span>
+<span class="sd">    ty</span>
+<span class="sd">        Numba type of ``arg``, if known.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    bool</span>
+<span class="sd">        ``False`` for a device array whose class keeps Numba's own</span>
+<span class="sd">        array interface, otherwise the stock numba-cuda-mlir answer.</span>
+<span class="sd">    """</span>
+    <span class="c1"># Numba hard-codes writable data in its own device-array</span>
+    <span class="c1"># interface, so skip building that dict on every launch. Use the</span>
+    <span class="c1"># stock check for a class that overrides the interface, because</span>
+    <span class="c1"># its author can mark the data read-only.</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="nb">getattr</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">arg</span><span class="p">),</span> <span class="s2">"__cuda_array_interface__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="ow">is</span> <span class="n">_device_array_interface</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="n">_stock_array_readonly</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="n">ty</span><span class="p">)</span>
+
+
+<span class="n">_descriptor</span><span class="o">.</span><span class="n">_array_readonly</span> <span class="o">=</span> <span class="n">_array_readonly</span>
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
