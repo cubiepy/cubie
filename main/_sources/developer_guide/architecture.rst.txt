@@ -1,7 +1,7 @@
 Architecture Overview
 =====================
 
-This page describes cubie's internal design patterns so you can add new
+Here you'll find cubie's internal design patterns so you can add new
 algorithms, metrics, or other components cleanly.
 
 Component Ownership Tree
@@ -24,9 +24,9 @@ builds the following ownership hierarchy::
            ├── DAEInitialiser  (CUDAFactory)
            └── StartingStepEstimator  (CUDAFactory)
 
-:class:`~cubie.batchsolving.solver.Solver` is the plain Python entry
-point that resolves user settings, builds input grids and returns
-results. Every CUDA-generating component beneath it subclasses
+You interact with cubie through :class:`~cubie.batchsolving.solver.Solver`,
+where cubie resolves your settings, builds input grids, and returns results.
+Every CUDA-generating component underneath subclasses
 :class:`~cubie.CUDAFactory.CUDAFactory`.
 
 The CUDAFactory Lifecycle
@@ -35,16 +35,16 @@ The CUDAFactory Lifecycle
 When you implement a CUDA-generating component, follow this four-step
 lifecycle:
 
-1. **Configuration.** Define an ``attrs``-based config class
-   (subclassing ``CUDAFactoryConfig``) that holds compile-time settings,
-   and register it with ``setup_compile_settings()``.
+1. **Configuration.** Define a frozen ``attrs`` config class (subclassing
+   ``CUDAFactoryConfig``) that holds compile-time settings, and register it
+   with ``setup_compile_settings()``.
 
 2. **Build.** Override ``build()`` to generate and return the compiled
-   device functions (or cache object).
+   device functions inside a ``CUDADispatcherCache`` subclass.
 
 3. **Cache.** Read compiled functions through cached properties (such as
    ``device_function`` or ``kernel``) rather than calling ``build()``
-   yourself; the base factory caches the build result automatically.
+   yourself. Cubie caches the build result automatically.
 
 4. **Invalidation.** When you call ``update_compile_settings()`` with
    changed values, cubie invalidates the cache so the next property
@@ -53,16 +53,16 @@ lifecycle:
 .. important::
 
    Never call ``build()`` directly. Always access compiled functions
-   through cached properties (such as ``device_function``), which handle
-   caching.
+   through cached properties (such as ``device_function``), so cubie
+   handles caching for you.
 
 Config Hashing and Change Detection
 -----------------------------------
 
-``_CubieConfigBase`` exposes ``values_hash`` (a hex digest of the
-compile-critical fields) and ``values_tuple`` for comparison. When you
-call ``update()``, cubie returns the names of recognised fields and
-invalidates the build cache only when a compile-critical value actually
+Cubie hashes compile-critical config fields into a hex digest
+(``values_hash``) and compares post-conversion field values to detect
+changes. When you call ``update()``, cubie returns the names of recognised
+fields and invalidates the build cache only when a compile-critical value
 changes.
 
 ``MultipleInstanceCUDAFactory``
@@ -70,8 +70,8 @@ changes.
 
 When a component appears more than once in the tree (for example,
 several linear solvers inside one step), subclass
-``MultipleInstanceCUDAFactory`` so each instance gets a distinct prefix
-and its buffers and settings don't collide.
+``MultipleInstanceCUDAFactory`` so cubie gives each instance a distinct
+prefix and keeps its buffers and settings separate.
 
 Attrs Conventions
 -----------------

@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -308,7 +311,7 @@
              
   <section id="testing-guide">
 <h1>Testing Guide<a class="headerlink" href="#testing-guide" title="Link to this heading"></a></h1>
-<p>CuBIE uses <code class="docutils literal notranslate"><span class="pre">pytest</span></code> with several custom markers and conventions.</p>
+<p>Cubie uses <code class="docutils literal notranslate"><span class="pre">pytest</span></code> with custom markers and shared fixtures.</p>
 <section id="running-tests">
 <h2>Running Tests<a class="headerlink" href="#running-tests" title="Link to this heading"></a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Full suite (requires CUDA GPU)</span>
@@ -329,30 +332,27 @@ python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> <
 <section id="test-markers">
 <h2>Test Markers<a class="headerlink" href="#test-markers" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">nocudasim</span></code></dt><dd><p>Test requires a real GPU; skip in CUDASIM mode.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">nocudasim</span></code></dt><dd><p>Marks a test that requires a real GPU. Skip these tests in CUDASIM mode.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slow</span></code></dt><dd><p>Long-running test; useful with <code class="docutils literal notranslate"><span class="pre">-m</span> <span class="pre">&quot;not</span> <span class="pre">slow&quot;</span></code> for quick
-iterations.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">slow</span></code></dt><dd><p>Marks a long-running test. Pass <code class="docutils literal notranslate"><span class="pre">-m</span> <span class="pre">&quot;not</span> <span class="pre">slow&quot;</span></code> for quicker runs.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">sim_only</span></code></dt><dd><p>Test only runs in CUDASIM mode.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">sim_only</span></code></dt><dd><p>Marks a test that runs only in CUDASIM mode.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">specific_algos</span></code></dt><dd><p>Test targets a specific algorithm and may be skipped in broad
-sweeps.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">specific_algos</span></code></dt><dd><p>Marks a test targeting a specific algorithm, skipped during broad sweeps.</p>
 </dd>
 </dl>
 </section>
 <section id="cudasim-mode">
 <h2>CUDASIM Mode<a class="headerlink" href="#cudasim-mode" title="Link to this heading"></a></h2>
-<p>Setting <code class="docutils literal notranslate"><span class="pre">NUMBA_ENABLE_CUDASIM=1</span></code> before import runs cubie in a
-simulated CUDA environment on the CPU.  CI pipelines without GPUs use
-this mode.  CUDASIM is
-single-threaded and much slower than GPU execution, so keep CUDASIM-
-compatible tests lightweight.</p>
+<p>When you set <code class="docutils literal notranslate"><span class="pre">NUMBA_ENABLE_CUDASIM=1</span></code> before importing cubie, cubie runs
+in a simulated CUDA environment on the CPU. CI pipelines without GPUs use
+this mode. Because CUDASIM runs single-threaded and much more slowly than a
+GPU, keep CUDASIM-compatible tests lightweight.</p>
 </section>
 <section id="fixture-patterns">
 <h2>Fixture Patterns<a class="headerlink" href="#fixture-patterns" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">tests/conftest.py</span></code> provides shared fixtures for ODE systems, solver
-instances, and common parameter sets.  Prefer using these fixtures over
+<p>In <code class="docutils literal notranslate"><span class="pre">tests/conftest.py</span></code>, cubie provides shared fixtures for ODE systems,
+solver instances, and common parameter sets. Use these fixtures instead of
 constructing test objects manually.</p>
 <p>Key fixtures include pre-built ODE systems (Lotka–Volterra, van der Pol,
 linear test systems) and solver factories parameterised by algorithm.</p>

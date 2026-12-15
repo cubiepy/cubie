@@ -1,10 +1,10 @@
 Developer Guide
 ===============
 
-This section is for contributors and users who want to extend CuBIE with
-new algorithms, metrics, or other components. It assumes familiarity with
-the :doc:`User Guide </user_guide/index>` and a working knowledge of
-Python, NumPy, and CUDA concepts.
+Use this section when you want to extend cubie with new algorithms,
+metrics, or other components. Before reading further, make sure you are
+comfortable with the :doc:`User Manual </user_guide/index>` and have a
+working knowledge of Python, NumPy, and CUDA.
 
 .. toctree::
    :maxdepth: 1

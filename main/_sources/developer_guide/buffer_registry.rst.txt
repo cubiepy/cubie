@@ -1,44 +1,44 @@
 Buffer Registry
 ===============
 
-CuBIE centralises GPU memory management through the
-:mod:`~cubie.buffer_registry` module.  Every CUDA-generating component
-registers its memory requirements, and the registry computes a layout
-that is allocated once at kernel launch time.
+Cubie centralises device buffer layout through :mod:`~cubie.buffer_registry`.
+In each CUDA-generating component, you register the shared and local buffers
+you need, and cubie computes a combined layout to allocate once at kernel
+launch time.
 
 ``CUDABuffer`` Descriptors
 --------------------------
 
-Each buffer is described by a ``CUDABuffer``:
+You describe each buffer with a ``CUDABuffer``:
 
 ``name``
-   Unique identifier (scoped to its parent component).
+   Unique identifier scoped to the buffer's parent component.
 
 ``size``
    Number of elements.
 
 ``location``
    ``"shared"`` (on-chip, fast, limited to ~48 KB per block) or
-   ``"local"`` (per-thread, in registers/L1).
+   ``"local"`` (per-thread, in registers or L1).
 
 ``persistent``
-   If ``True``, the buffer survives across steps (e.g. state arrays).
-   Non-persistent buffers can be aliased.
+   When ``True``, cubie preserves the buffer across steps (for example,
+   state arrays). You can alias non-persistent buffers.
 
 ``aliases``
-   Name of another buffer that this one can share storage with, provided
-   their lifetimes do not overlap.
+   Name of another buffer that can share storage with this buffer when their
+   lifetimes do not overlap.
 
 ``dtype``
-   Element type of the buffer. Defaults to the parent's run
-   precision; buffers that differ (e.g. ``np.int32`` iteration
-   counters) pass an explicit dtype and receive their shared or
-   persistent slice as a view of that type.
+   Element type of the buffer. Cubie defaults to the parent's run precision.
+   For buffers with another element type (such as ``np.int32`` iteration
+   counters), pass an explicit ``dtype`` so cubie returns a typed view of
+   the underlying slice.
 
 Registering Buffers
 -------------------
 
-Components register buffers in their ``build()`` method:
+Register your component's buffers in ``register_buffers()``:
 
 .. code-block:: python
 
@@ -54,42 +54,45 @@ Components register buffers in their ``build()`` method:
 Allocators
 ----------
 
-After all components have registered, the registry computes offsets and
+Once you have registered all buffers, cubie computes their offsets and
 produces allocator callables:
 
-``get_allocator(name, parent)``
-   Returns a function that, given a base pointer and thread index,
-   returns a typed array slice for the named buffer.
+``get_allocator(name, parent, zero=False)``
+   Returns a device callable ``(shared, persistent) -> array`` that slices
+   the named buffer from the parent's memory or allocates a local array.
 
 ``get_toplevel_allocators(kernel)``
-   Returns ``(shared_allocator, local_allocator)`` for the top-level
-   kernel launch.
+   Returns ``(alloc_shared, alloc_persistent)`` zero-argument device
+   callables for the top-level kernel launch.
 
-``get_child_allocators(parent, child)``
-   Delegates a region of the parent's allocation to a child component.
+``get_child_allocators(parent, child, name=None, aliases=None)``
+   Registers the child's shared and persistent footprints on the parent and
+   returns ``(alloc_shared, alloc_persistent)`` callables slicing the
+   parent's regions.
 
 Shared Memory Budget
 --------------------
 
-Shared memory is limited (~48 KB default, configurable up to 100 KB on
-some architectures).  When the total exceeds the budget, CuBIE reduces
+Shared memory is limited (~48 KB by default, configurable up to 100 KB on
+some GPUs). When your component's total exceeds the budget, cubie reduces
 the block size (fewer threads per block) to fit.
 
-Aliasing buffers with non-overlapping lifetimes is the main tool for
-reducing shared memory pressure.  For example, intermediate stage vectors
-that are only needed during the step computation can alias the output
-writeback buffer.
+You can alias buffers with non-overlapping lifetimes to reduce shared memory
+pressure. For example, you can alias intermediate stage vectors needed only
+during a step against the output writeback buffer.
 
 Layout Queries
 --------------
 
 ``buffer_registry.shared_buffer_size(parent)``
-   Total shared memory bytes for a component and its children.
+   Total shared memory elements (in the parent's precision) for a component
+   and its children.
 
 ``buffer_registry.local_buffer_size(parent)``
-   Total local memory bytes (non-persistent).
+   Total non-persistent local memory elements.
 
 ``buffer_registry.persistent_local_buffer_size(parent)``
-   Total local memory bytes (persistent).
+   Total persistent local memory elements (in the parent's precision).
 
-Use these to verify that your component's memory footprint is reasonable.
+Use these queries to check that your component's memory footprint is
+reasonable.

@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../gui/states_editor.html">StatesEditor</a></li>
@@ -309,6 +312,9 @@
              
   <section id="cubie-result-codes">
 <h1>CUBIE_RESULT_CODES<a class="headerlink" href="#cubie-result-codes" title="Link to this heading"></a></h1>
+<p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.result_codes</span></code>, cubie defines the per-run status bit flags
+recorded on each solve and provides <a class="reference internal" href="#cubie.result_codes.decode_status_codes" title="cubie.result_codes.decode_status_codes"><code class="xref py py-func docutils literal notranslate"><span class="pre">decode_status_codes()</span></code></a> to decode
+them on the host.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.result_codes.CUBIE_RESULT_CODES">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.result_codes.</span></span><span class="sig-name descname"><span class="pre">CUBIE_RESULT_CODES</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/result_codes.html#CUBIE_RESULT_CODES"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.result_codes.CUBIE_RESULT_CODES" title="Link to this definition"></a></dt>
@@ -317,7 +323,7 @@
 <section id="members">
 <h2>Members<a class="headerlink" href="#members" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt>SUCCESS</dt><dd><p>No error; step accepted / current step kept.</p>
+<dt>SUCCESS</dt><dd><p>No error. The step is accepted and kept.</p>
 </dd>
 <dt>MAX_NEWTON_ITERATIONS_EXCEEDED</dt><dd><p>Newton iteration did not converge within its iteration budget.</p>
 </dd>
@@ -338,8 +344,8 @@ zero) before converging.</p>
 <dt>NEWTON_DIVERGENCE</dt><dd><p>Newton iteration diverged: an update above tolerance grew more
 than twofold or the update norm was not finite.</p>
 </dd>
-<dt>DAE_INITIALISATION_FAILED</dt><dd><p>The consistent-initialisation solve at <code class="docutils literal notranslate"><span class="pre">t0</span></code> did not converge;
-the run ended at the <code class="docutils literal notranslate"><span class="pre">t0</span></code> save with the uncorrected values.</p>
+<dt>DAE_INITIALISATION_FAILED</dt><dd><p>Consistent-initialisation solve at <code class="docutils literal notranslate"><span class="pre">t0</span></code> did not converge.
+The run ended at the <code class="docutils literal notranslate"><span class="pre">t0</span></code> save with the uncorrected values.</p>
 </dd>
 </dl>
 <dl class="py attribute">

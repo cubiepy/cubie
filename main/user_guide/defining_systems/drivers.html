@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -309,15 +312,16 @@
              
   <section id="drivers-time-dependent-functions">
 <h1>Drivers (Time-dependent functions)<a class="headerlink" href="#drivers-time-dependent-functions" title="Link to this heading"></a></h1>
-<p>In some models, rates of change can be functions of time. This makes the ODE system “non-autonomous” - an “autonomous”
-system is one where time isn’t explicitly included in the equations. The trick that mathematicians use to handle this is
-to add an extra state variable that changes at a constant rate - effectively, a clock. In Cubie, we skip the middle-state
-and just allow you to use the symbol <cite>t</cite> in your equations, and it will be automatically evaluated with time as the
-integration proceeds. If you can neatly express your variable as a function of time, this is the cleanest way to get a
-forcing term into your problem. As an example, we’ll follow a self-actuated atomic force microscopy cantilever being shaken
-by a piezoelectric actuator under its base. In the real experiment, we measure how much the cantilever bends as a result,
-and feed some function of that measured signal back into the cantilever’s actuator, a heater which causes it to bend.
-That system could be modelled in Cubie like this:</p>
+<p>When your rates of change depend directly on time, you can write <code class="docutils literal notranslate"><span class="pre">t</span></code> in
+your equations and cubie evaluates it as the integration advances. You do
+not need to add an extra clock state variable. When you can express a
+forcing term in closed form, writing <code class="docutils literal notranslate"><span class="pre">t</span></code> directly is the cleanest way to
+drive your system.</p>
+<p>For example, consider a self-actuated atomic force microscopy cantilever
+driven by a piezoelectric actuator under its base. You measure how much the
+cantilever bends and feed a filtered copy of that signal back into a heater
+on the cantilever so it bends in response. You can model and sweep that
+system in cubie like this:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ivp</span>
 
@@ -356,25 +360,21 @@ That system could be modelled in Cubie like this:</p>
 </div>
 <p>Here <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">v</span></code> are the cantilever’s deflection and velocity, <code class="docutils literal notranslate"><span class="pre">T</span></code> is
 the heater’s temperature, <code class="docutils literal notranslate"><span class="pre">u</span></code> is the filtered control signal sent to the
-heater, and <code class="docutils literal notranslate"><span class="pre">h</span></code> is a high-pass-filtered copy of the deflection that
-the controller feeds back. The piezo reference and the control signal are
-both clipped to <code class="docutils literal notranslate"><span class="pre">±clip</span></code>, like the hardware. We sweep the
-controller’s gain <code class="docutils literal notranslate"><span class="pre">a</span></code> and offset <code class="docutils literal notranslate"><span class="pre">b</span></code> over 200 values each, so cubie
-solves all 40,000 combinations.</p>
-<p><code class="docutils literal notranslate"><span class="pre">t</span></code> appears in the system the same way you’d write it in math, and cubie does the
-rest of the work. This is an easy way to set up and parametrize a forcing term, and see how your system responds to different versions of
-it.</p>
-<section id="measured-arbitrary-values">
-<h2>Measured/Arbitrary Values<a class="headerlink" href="#measured-arbitrary-values" title="Link to this heading"></a></h2>
-<p>Sometimes, your forcing function might not be easily expressed as a function of time. You might have some measured data
-that you want to test, you might want to use a random signal, or you might just want to throw some numbers in and see what
-comes out. If your integrator is fixed-step and you can supply the value of the forcing term at each time step, this is
-straightforward in theory - just pick a value for each time step, and use that. It’s a bit limiting to only use fixed-step
-algorithms, and if you’re running a long-duration simulation at a high time resolution, you might need to store a lot of
-time points. To give a bit more flexibility, Cubie can accept an array of forcing values and the time points to which they
-correspond, and will interpolate between them to get the value at any time point. This allows you to use adaptive-step
-algorithms, and also means you don’t need to store the value at every time point if your forcing function is smooth. Here’s
-an example of how to do this:</p>
+heater, and <code class="docutils literal notranslate"><span class="pre">h</span></code> is a high-pass-filtered copy of the deflection fed back to
+the controller. Both the piezo reference and the control signal are clipped
+to <code class="docutils literal notranslate"><span class="pre">±clip</span></code> to match the hardware. By supplying 200 values each for the
+controller gain <code class="docutils literal notranslate"><span class="pre">a</span></code> and offset <code class="docutils literal notranslate"><span class="pre">b</span></code>, you ask cubie to solve all 40,000
+combinations in one batch.</p>
+<p>You write <code class="docutils literal notranslate"><span class="pre">t</span></code> in your equations just as you would in maths, and cubie
+evaluates it at every step. This gives you a simple way to parameterise a
+forcing term and sweep how your system responds to it.</p>
+<section id="measured-and-arbitrary-signals">
+<h2>Measured and Arbitrary Signals<a class="headerlink" href="#measured-and-arbitrary-signals" title="Link to this heading"></a></h2>
+<p>When you cannot write your forcing term in closed form—for example, when you
+want to drive a model with measured data or a random signal—you can pass
+sampled arrays instead. Cubie fits a spline to your samples and interpolates
+between them at any time point, so you can use adaptive-step methods and
+store only as many samples as you need to capture a smooth signal:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">DriverSamples</span><span class="p">,</span> <span class="n">solve_ivp</span>
 
@@ -395,41 +395,41 @@ an example of how to do this:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Read your driver by name from the argument after the parameters, here
-<code class="docutils literal notranslate"><span class="pre">d</span></code>. Keep the parameter argument <code class="docutils literal notranslate"><span class="pre">p</span></code> in your function even if your
-system has no parameters. Then pass your samples as <code class="docutils literal notranslate"><span class="pre">drivers=</span></code> when you
-solve. If you build the system yourself with <code class="docutils literal notranslate"><span class="pre">create_ODE_system</span></code>, list
-the driver names there as well, with <code class="docutils literal notranslate"><span class="pre">drivers=[&quot;drive_signal&quot;]</span></code>.</p>
-<p>Sampled forcing data is defined using a <code class="docutils literal notranslate"><span class="pre">DriverSamples</span></code> object.
-It takes a <code class="docutils literal notranslate"><span class="pre">dict</span></code> of <code class="docutils literal notranslate"><span class="pre">&quot;[driver</span> <span class="pre">name]&quot;:</span> <span class="pre">[sampled</span> <span class="pre">data]</span></code> pairs, with
-either the sample time vector given as <code class="docutils literal notranslate"><span class="pre">time</span></code>, or a starting time
-and sample spacing given as <code class="docutils literal notranslate"><span class="pre">t0</span></code> and <code class="docutils literal notranslate"><span class="pre">driver_sample_period</span></code>.</p>
+<p>Read your driver by name from the argument after the parameters, here <code class="docutils literal notranslate"><span class="pre">d</span></code>.
+Keep the parameter argument <code class="docutils literal notranslate"><span class="pre">p</span></code> in your function even if your system has
+no parameters. Then pass your samples as <code class="docutils literal notranslate"><span class="pre">drivers=</span></code> when you solve. If you
+build the system yourself with <code class="docutils literal notranslate"><span class="pre">create_ODE_system</span></code>, list the driver names
+there as well with <code class="docutils literal notranslate"><span class="pre">drivers=[&quot;drive_signal&quot;]</span></code>.</p>
+<p>You package sampled forcing data in a
+<a class="reference internal" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code></a> object. Pass a <code class="docutils literal notranslate"><span class="pre">dict</span></code>
+mapping each driver name to its sampled array, together with either a sample
+time vector (<code class="docutils literal notranslate"><span class="pre">time</span></code>) or a start time and sample spacing (<code class="docutils literal notranslate"><span class="pre">t0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">driver_sample_period</span></code>).</p>
 </section>
 <section id="interpolation-options">
 <h2>Interpolation Options<a class="headerlink" href="#interpolation-options" title="Link to this heading"></a></h2>
-<p>Three further solver settings control how CuBIE interpolates between
-your samples:</p>
+<p>You can control how cubie interpolates between your samples with three
+solver settings:</p>
 <dl class="simple">
-<dt><strong>order</strong> (default <code class="docutils literal notranslate"><span class="pre">3</span></code>)</dt><dd><p>Polynomial degree of the spline fitted over each sample segment.
-The default cubic is smooth enough for most signals.</p>
+<dt><strong>order</strong> (default <code class="docutils literal notranslate"><span class="pre">3</span></code>)</dt><dd><p>Polynomial degree of the spline cubie fits over each sample segment. The
+default cubic spline is smooth enough for most signals.</p>
 </dd>
-<dt><strong>wrap</strong> (default <code class="docutils literal notranslate"><span class="pre">True</span></code>)</dt><dd><p>What happens outside the sampled time range.  With <code class="docutils literal notranslate"><span class="pre">wrap=True</span></code>
-the signal repeats periodically — useful for periodic forcing.
-With <code class="docutils literal notranslate"><span class="pre">wrap=False</span></code> the signal is zero outside the sampled range;
-CuBIE adds a smooth spline segment from the last data point down to
-zero (and up from zero to the first point) so there is no
-discontinuous jump.</p>
+<dt><strong>wrap</strong> (default <code class="docutils literal notranslate"><span class="pre">True</span></code>)</dt><dd><p>Controls how cubie evaluates the driver outside the sampled time range.
+With <code class="docutils literal notranslate"><span class="pre">wrap=True</span></code>, cubie repeats the signal periodically, which works
+well for periodic forcing. With <code class="docutils literal notranslate"><span class="pre">wrap=False</span></code>, cubie returns zero
+outside the sampled range and adds a smooth spline segment from the last
+sample down to zero (and up from zero to the first sample) so the forcing
+does not jump discontinuously.</p>
 </dd>
 <dt><strong>boundary_condition</strong></dt><dd><p>End-point condition for the spline fit: one of <code class="docutils literal notranslate"><span class="pre">&quot;natural&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;not-a-knot&quot;</span></code> (the scipy
-<code class="docutils literal notranslate"><span class="pre">CubicSpline</span></code> conventions).  If you don’t set it, CuBIE picks
-<code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">wrap=True</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code> when
-<code class="docutils literal notranslate"><span class="pre">wrap=False</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;not-a-knot&quot;</span></code> (matching SciPy’s
+<code class="docutils literal notranslate"><span class="pre">CubicSpline</span></code> conventions). If you don’t set it, cubie picks
+<code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">wrap=True</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">wrap=False</span></code>.</p>
 </dd>
 </dl>
-<p>Pass these settings to <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code> along with <code class="docutils literal notranslate"><span class="pre">drivers=</span></code>. In this solve
-we reuse <code class="docutils literal notranslate"><span class="pre">driven</span></code> and <code class="docutils literal notranslate"><span class="pre">drive</span></code> from the example above, and run past the
-end of the samples with wrapping turned off:</p>
+<p>Pass these settings to <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code> alongside <code class="docutils literal notranslate"><span class="pre">drivers=</span></code>. Here you reuse
+<code class="docutils literal notranslate"><span class="pre">driven</span></code> and <code class="docutils literal notranslate"><span class="pre">drive</span></code> from the example above and run past the end of the
+samples with wrapping turned off:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">driven</span><span class="p">,</span>
     <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span>

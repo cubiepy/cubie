@@ -268,6 +268,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -303,8 +306,7 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.time_logger</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Time logging infrastructure for tracking CuBIE compilation and</span>
-<span class="sd">runtime performance.</span>
+<span></span><span class="sd">"""Time logging infrastructure for cubie compilation and runtime timing.</span>
 
 <span class="sd">Published Classes</span>
 <span class="sd">-----------------</span>
@@ -1193,16 +1195,15 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_retrieve_cuda_events</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Retrieve timing from all registered CUDA events.</span>
 
+<span class="sd">        Convert CUDA event timings to :class:`TimingEvent` entries by</span>
+<span class="sd">        calling :meth:`CUDAEvent.elapsed_time_ms` on each registered</span>
+<span class="sd">        :class:`CUDAEvent`, then clear ``_cuda_events`` to avoid memory</span>
+<span class="sd">        growth. No-op when ``verbosity`` is ``None`` or no events are</span>
+<span class="sd">        registered.</span>
+
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        This method must be called AFTER stream synchronization.</span>
-<span class="sd">        It converts CUDA event timings to TimeLogger events by calling</span>
-<span class="sd">        elapsed_time_ms() on each registered CUDAEvent.</span>
-
-<span class="sd">        The _cuda_events list is cleared after retrieval to avoid</span>
-<span class="sd">        memory growth.</span>
-
-<span class="sd">        No-op when verbosity is None or no events registered.</span>
+<span class="sd">        Must be called after stream synchronisation.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>

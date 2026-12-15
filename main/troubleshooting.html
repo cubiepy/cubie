@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -416,18 +419,19 @@ values are already consistent.</p></li>
 <section id="running-out-of-gpu-memory">
 <h2>Running Out of GPU Memory<a class="headerlink" href="#running-out-of-gpu-memory" title="Link to this heading"></a></h2>
 <p>Cubie splits large batches into chunks automatically, so out-of-memory
-errors usually happen when another process is sharing the GPU or when
-old <a class="reference internal" href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> instances are still
-holding buffers.</p>
+errors usually happen when another process is sharing the GPU or when you
+still have older <a class="reference internal" href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> instances open
+that have not released their GPU memory.</p>
 <ul class="simple">
 <li><p>Call <a class="reference internal" href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.close" title="cubie.batchsolving.solver.Solver.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> (or use
 <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">Solver(...)</span> <span class="pre">as</span> <span class="pre">solver:</span></code>) when you finish with a solver to
 release its GPU memory immediately.</p></li>
 <li><p>Switch the shared memory manager to active limiting
-(<code class="docutils literal notranslate"><span class="pre">cubie.default_memmgr.set_limit_mode(&quot;active&quot;)</span></code>) and lower
-<code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code> (for example, <code class="docutils literal notranslate"><span class="pre">mem_proportion=0.5</span></code>) if other
-processes share the GPU. Active mode applies to every solver sharing
-<code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code> (see <a class="reference internal" href="user_guide/advanced/memory.html"><span class="doc">GPU Memory Management</span></a>).</p></li>
+(<code class="docutils literal notranslate"><span class="pre">default_memmgr.set_limit_mode(&quot;active&quot;)</span></code> after importing
+<code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code> from <code class="docutils literal notranslate"><span class="pre">cubie</span></code>) and lower <code class="docutils literal notranslate"><span class="pre">mem_proportion</span></code> (for
+example, <code class="docutils literal notranslate"><span class="pre">mem_proportion=0.5</span></code>) if other processes share the GPU. When
+you enable active mode, cubie enforces that limit across every solver
+sharing <code class="docutils literal notranslate"><span class="pre">default_memmgr</span></code> (see <a class="reference internal" href="user_guide/advanced/memory.html"><span class="doc">GPU Memory Management</span></a>).</p></li>
 <li><p>Reduce the output size per run with <code class="docutils literal notranslate"><span class="pre">save_variables</span></code>, a larger
 <code class="docutils literal notranslate"><span class="pre">save_every</span></code>, or summary metrics instead of full trajectories (see
 <a class="reference internal" href="user_guide/using_the_solver/results.html"><span class="doc">Working with Results</span></a>).</p></li>

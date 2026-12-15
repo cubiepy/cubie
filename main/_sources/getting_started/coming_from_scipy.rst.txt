@@ -11,9 +11,10 @@ Porting a loop of solves
 
 Cubie directly replaces a loop of ``solve_ivp`` calls. You pass all of the
 input values to one solve call, and cubie solves every run in parallel on
-the GPU. You can usually use the same function in both libraries. SciPy passes the
-values in ``args=`` to your function's extra arguments in order; cubie
-passes them by matching their name to a key in ``parameters=``.
+the GPU. You can usually use the same function in both libraries. SciPy
+passes the values in ``args=`` to your function's extra arguments in order.
+Cubie passes them by matching each argument's name to a key in
+``parameters=``.
 
 .. code-block:: python
    :caption: SciPy
@@ -83,8 +84,9 @@ Key changes:
    results won't match unless you use the same tolerances. Even when the
    tolerances match, you'll see small differences from numerical precision
    (``float32`` vs ``float64``) and how GPUs and CPUs round floating-point
-   arithmetic. Comparing each solution to a tighter-tolerance reference will
-   show that cubie's and SciPy's results are *equally accurate*.
+   arithmetic. If you compare each solution to a tighter-tolerance
+   reference, you'll see that cubie's and SciPy's results are *equally
+   accurate*.
 
 What your function can contain
 ------------------------------
@@ -112,7 +114,7 @@ SciPy ``method=``     cubie ``method=``
 ``RK23``              ``"ode23"`` (also ``"rk23"``)
 ``DOP853``            ``"dop853"``
 ``Radau``             ``"radau"``
-``BDF``, ``LSODA``    no direct equivalent; pick a stiff method from
+``BDF``, ``LSODA``    no direct equivalent. Pick a stiff method from
                       :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`
 ===================== ==============================================
 

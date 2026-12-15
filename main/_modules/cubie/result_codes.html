@@ -268,6 +268,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -333,7 +336,7 @@
 <span class="sd">    Members</span>
 <span class="sd">    -------</span>
 <span class="sd">    SUCCESS</span>
-<span class="sd">        No error; step accepted / current step kept.</span>
+<span class="sd">        No error. The step is accepted and kept.</span>
 <span class="sd">    MAX_NEWTON_ITERATIONS_EXCEEDED</span>
 <span class="sd">        Newton iteration did not converge within its iteration budget.</span>
 <span class="sd">    MAX_LINEAR_ITERATIONS_EXCEEDED</span>
@@ -354,8 +357,8 @@
 <span class="sd">        Newton iteration diverged: an update above tolerance grew more</span>
 <span class="sd">        than twofold or the update norm was not finite.</span>
 <span class="sd">    DAE_INITIALISATION_FAILED</span>
-<span class="sd">        The consistent-initialisation solve at ``t0`` did not converge;</span>
-<span class="sd">        the run ended at the ``t0`` save with the uncorrected values.</span>
+<span class="sd">        Consistent-initialisation solve at ``t0`` did not converge.</span>
+<span class="sd">        The run ended at the ``t0`` save with the uncorrected values.</span>
 <span class="sd">    """</span>
 
     <span class="n">SUCCESS</span> <span class="o">=</span> <span class="mi">0</span>

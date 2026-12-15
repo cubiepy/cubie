@@ -88,7 +88,7 @@ MATLAB                cubie ``method=``
 ``ode23s``            ``"ode23s"``
 ``ode23t``            ``"ode23t"``
 ``ode89``             ``"dop853"`` (closest high-order explicit)
-``ode15s``            no direct equivalent; pick a stiff method from
+``ode15s``            no direct equivalent. Pick a stiff method from
                       :doc:`/user_guide/algorithms_and_tuning/choosing_algorithms`
 ===================== ==============================================
 

@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -307,7 +310,7 @@
              
   <section id="getting-started-with-cubie">
 <h1>Getting Started with Cubie<a class="headerlink" href="#getting-started-with-cubie" title="Link to this heading"></a></h1>
-<p>cubie is a fast numerical integration engine with a large set of
+<p>Cubie is a fast numerical integration engine with a large set of
 integration algorithms. It works on Windows and Linux (MacOS untested) and
 is as close to a drop-in replacement of SciPy/MATLAB as seems possible. For
 advanced users, it allows customisation down to minute algorithm details
@@ -320,15 +323,14 @@ seconds.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>cubie<span class="o">[</span>cuda13<span class="o">]</span>
 </pre></div>
 </div>
-<p>With the <code class="docutils literal notranslate"><span class="pre">[cuda13]</span></code> extra, pip installs a CUDA 13 toolkit along with
-cubie. If you
-already have a CUDA toolkit installed, leave the extra out and run
+<p>With the <code class="docutils literal notranslate"><span class="pre">[cuda13]</span></code> extra, pip installs a CUDA 13 toolkit along with cubie.
+If you already have a CUDA toolkit installed, leave the extra out and run
 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">cubie</span></code>. Use <code class="docutils literal notranslate"><span class="pre">cubie[cuda12]</span></code> instead to install a CUDA 12
 toolkit.</p>
 </section>
 <section id="basic-usage">
 <h2>Basic Usage<a class="headerlink" href="#basic-usage" title="Link to this heading"></a></h2>
-<p>To use Cubie, you need to:</p>
+<p>To use cubie, you need to:</p>
 <ol class="arabic simple">
 <li><p>Define a system of ODEs</p></li>
 <li><p>Solve it from some starting states and parameters</p></li>
@@ -353,9 +355,9 @@ toolkit.</p>
 </pre></div>
 </div>
 </div>
-<p>This example solves 10,000 different IVPs of the Lotka-Volterra equations, one for
-every combination of the 100 starting values of <code class="docutils literal notranslate"><span class="pre">x</span></code> and the 100 starting
-values of <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p>
+<p>Here cubie solves 10,000 different IVPs of the Lotka-Volterra equations,
+one for every combination of the 100 starting values of <code class="docutils literal notranslate"><span class="pre">x</span></code> and the 100
+starting values of <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p>
 <p>Coming from another ecosystem? See
 <a class="reference internal" href="coming_from_scipy.html"><span class="doc">Coming from SciPy</span></a> and
 <a class="reference internal" href="coming_from_matlab.html"><span class="doc">Coming from MATLAB</span></a> for direct,

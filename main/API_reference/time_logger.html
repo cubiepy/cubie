@@ -21,7 +21,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="GUI Editors" href="gui/index.html" />
+    <link rel="next" title="Cache root" href="cache_root.html" />
     <link rel="prev" title="Driver interpolation" href="array_interpolator.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/version_switcher.js" data-version="main" data-versions="/cubie/versions.json" defer></script>
@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gui/states_editor.html">StatesEditor</a></li>
@@ -413,13 +416,13 @@ No-op when verbosity is None.</p>
 <dt class="sig sig-object py" id="cubie.time_logger.TimeLogger._retrieve_cuda_events">
 <span class="sig-name descname"><span class="pre">_retrieve_cuda_events</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/cubie/time_logger.html#TimeLogger._retrieve_cuda_events"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.time_logger.TimeLogger._retrieve_cuda_events" title="Link to this definition"></a></dt>
 <dd><p>Retrieve timing from all registered CUDA events.</p>
+<p>Convert CUDA event timings to <code class="xref py py-class docutils literal notranslate"><span class="pre">TimingEvent</span></code> entries by
+calling <code class="xref py py-meth docutils literal notranslate"><span class="pre">CUDAEvent.elapsed_time_ms()</span></code> on each registered
+<code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAEvent</span></code>, then clear <code class="docutils literal notranslate"><span class="pre">_cuda_events</span></code> to avoid memory
+growth. No-op when <code class="docutils literal notranslate"><span class="pre">verbosity</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code> or no events are
+registered.</p>
 <p class="rubric">Notes</p>
-<p>This method must be called AFTER stream synchronization.
-It converts CUDA event timings to TimeLogger events by calling
-elapsed_time_ms() on each registered CUDAEvent.</p>
-<p>The _cuda_events list is cleared after retrieval to avoid
-memory growth.</p>
-<p>No-op when verbosity is None or no events registered.</p>
+<p>Must be called after stream synchronisation.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -635,7 +638,7 @@ use. Calls with no matching active start and calls made when
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="array_interpolator.html" class="btn btn-neutral float-left" title="Driver interpolation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="gui/index.html" class="btn btn-neutral float-right" title="GUI Editors" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="cache_root.html" class="btn btn-neutral float-right" title="Cache root" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

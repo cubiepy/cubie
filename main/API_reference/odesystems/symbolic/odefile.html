@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../gui/states_editor.html">StatesEditor</a></li>
@@ -316,7 +319,7 @@
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Cache generated CUDA factory source on disk for one system.</p>
 <p>Writes one Python module per specialised system identity under the
-cache root from <code class="xref py py-func docutils literal notranslate"><span class="pre">cubie.cache_root.get_cache_root()</span></code>, appends
+cache root from <a class="reference internal" href="../../cache_root.html#cubie.cache_root.get_cache_root" title="cubie.cache_root.get_cache_root"><code class="xref py py-func docutils literal notranslate"><span class="pre">cubie.cache_root.get_cache_root()</span></code></a>, appends
 each requested factory function to that module, and reloads cached
 factories through <code class="docutils literal notranslate"><span class="pre">importlib</span></code>.</p>
 <dl class="py method">

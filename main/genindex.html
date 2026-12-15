@@ -268,6 +268,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -339,6 +342,10 @@
       <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.BatchInputHandler.__init__">__init__() (cubie.batchsolving.BatchInputHandler.BatchInputHandler method)</a>
 
       <ul>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.__init__">(cubie.CUDAFactory.CUDAFactory method)</a>
+</li>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactory.__init__">(cubie.CUDAFactory.MultipleInstanceCUDAFactory method)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.__init__">(cubie.integrators.algorithms.BackwardsEulerStep method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.__init__">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
@@ -456,6 +463,8 @@
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._auto_defaults">_auto_defaults() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory._build">_build() (cubie.CUDAFactory.CUDAFactory method)</a>
+</li>
       <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.BatchInputHandler._build_arrays">_build_arrays() (cubie.batchsolving.BatchInputHandler.BatchInputHandler method)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep._build_inexact_helpers">_build_inexact_helpers() (cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep method)</a>
@@ -511,6 +520,8 @@
 </li>
       </ul></li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._default_launch">_default_launch() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.DerivedValues._derived">_derived() (cubie.CUDAFactory.DerivedValues method)</a>
 </li>
       <li><a href="API_reference/time_logger.html#cubie.time_logger.TimeLogger._device_breakdown_line">_device_breakdown_line() (cubie.time_logger.TimeLogger method)</a>
 </li>
@@ -582,6 +593,8 @@
 </li>
       <li><a href="API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore._initialiser_inputs">_initialiser_inputs() (cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore method)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory._invalidate_cache">_invalidate_cache() (cubie.CUDAFactory.CUDAFactory method)</a>
+</li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager._invalidate_hook">_invalidate_hook() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 
       <ul>
@@ -591,6 +604,8 @@
       <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.BatchInputHandler._is_1d_or_none">_is_1d_or_none() (cubie.batchsolving.BatchInputHandler.BatchInputHandler method)</a>
 </li>
       <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.BatchInputHandler._is_right_sized_array">_is_right_sized_array() (cubie.batchsolving.BatchInputHandler.BatchInputHandler method)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory._iter_child_factories">_iter_child_factories() (cubie.CUDAFactory.CUDAFactory method)</a>
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._kernel_launch_args">_kernel_launch_args() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 </li>
@@ -735,6 +750,8 @@
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._update">_update() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 
       <ul>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory._update">(cubie.CUDAFactory.CUDAFactory method)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep._update">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
 </li>
         <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser._update">(cubie.integrators.dae_initialiser.DAEInitialiser method)</a>
@@ -864,12 +881,14 @@
 </li>
       <li><a href="API_reference/integrators/algorithms/algorithm_facts.html#cubie.integrators.algorithms.AlgorithmFacts">AlgorithmFacts (class in cubie.integrators.algorithms)</a>
 </li>
-      <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.all_input_labels">all_input_labels (cubie.batchsolving.SystemInterface.SystemInterface property)</a>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.CUDABuffer.aligned_offset">aligned_offset() (cubie.buffer_registry.CUDABuffer method)</a>
 </li>
-      <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.loops.ode_loop.ALL_LOOP_SETTINGS">ALL_LOOP_SETTINGS (in module cubie.integrators.loops.ode_loop)</a>
+      <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.all_input_labels">all_input_labels (cubie.batchsolving.SystemInterface.SystemInterface property)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.loops.ode_loop.ALL_LOOP_SETTINGS">ALL_LOOP_SETTINGS (in module cubie.integrators.loops.ode_loop)</a>
+</li>
       <li><a href="API_reference/outputhandling/output_functions.html#cubie.outputhandling.output_functions.ALL_OUTPUT_FUNCTION_PARAMETERS">ALL_OUTPUT_FUNCTION_PARAMETERS (in module cubie.outputhandling.output_functions)</a>
 </li>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.all_output_labels">all_output_labels (cubie.batchsolving.SystemInterface.SystemInterface property)</a>
@@ -1028,6 +1047,8 @@
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.buffer_offsets">buffer_offsets() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.buffer_registry">buffer_registry (in module cubie.buffer_registry)</a>
+</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.buffer_sizes">buffer_sizes() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       <li><a href="API_reference/outputhandling/output_config.html#cubie.outputhandling.OutputConfig.buffer_sizes_dict">buffer_sizes_dict (cubie.outputhandling.OutputConfig property)</a>
@@ -1036,11 +1057,17 @@
         <li><a href="API_reference/outputhandling/output_functions.html#cubie.outputhandling.OutputFunctions.buffer_sizes_dict">(cubie.outputhandling.OutputFunctions property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup">BufferGroup (class in cubie.buffer_registry)</a>
+</li>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.adapter.BufferMaps">BufferMaps (class in cubie.odesystems.symbolic.engine.adapter)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry">BufferRegistry (class in cubie.buffer_registry)</a>
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.build">build() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
 
       <ul>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.build">(cubie.CUDAFactory.CUDAFactory method)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.build">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
 </li>
         <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser.build">(cubie.integrators.dae_initialiser.DAEInitialiser method)</a>
@@ -1126,6 +1153,10 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.CUDABuffer.build_allocator">build_allocator() (cubie.buffer_registry.CUDABuffer method)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.build_config">build_config() (in module cubie.CUDAFactory)</a>
+</li>
       <li><a href="API_reference/integrators/step_control/base_adaptive_step_controller.html#cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController.build_controller">build_controller() (cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController method)</a>
 
       <ul>
@@ -1149,6 +1180,8 @@
 </li>
       </ul></li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.build_kernel">build_kernel() (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel method)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.build_layouts">build_layouts() (cubie.buffer_registry.BufferGroup method)</a>
 </li>
       <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser.build_solver_helpers">build_solver_helpers() (cubie.integrators.dae_initialiser.DAEInitialiser method)</a>
 </li>
@@ -1191,6 +1224,8 @@
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.cache_dir">cache_dir (cubie.batchsolving.solver.Solver property)</a>
 </li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.cache_enabled">cache_enabled (cubie.batchsolving.solver.Solver property)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.cache_valid">cache_valid (cubie.CUDAFactory.CUDAFactory property)</a>
 </li>
       <li><a href="API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.HelperVariant.cached">cached (cubie.odesystems.solver_helpers.HelperVariant property)</a>
 </li>
@@ -1246,6 +1281,12 @@
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.chunks">(cubie.batchsolving.solver.Solver property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.clear_layout">clear_layout() (cubie.buffer_registry.BufferRegistry method)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.clear_own">clear_own() (cubie.buffer_registry.BufferRegistry method)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.clear_parent">clear_parent() (cubie.buffer_registry.BufferRegistry method)</a>
+</li>
       <li><a href="API_reference/batchsolving/solve_result.html#cubie.batchsolving.solveresult.SolveResult.cleave_time">cleave_time() (cubie.batchsolving.solveresult.SolveResult static method)</a>
 </li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.close">close() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
@@ -1302,6 +1343,8 @@
 </li>
       <li><a href="API_reference/backend/jit.html#cubie.backend.jit.compile_kwargs">compile_kwargs (in module cubie.backend.jit)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.compile_settings">compile_settings (cubie.CUDAFactory.CUDAFactory property)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.compile_step">compile_step() (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
 
       <ul>
@@ -1324,6 +1367,8 @@
 </li>
       <li><a href="API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.concurrent_runs">concurrent_runs() (cubie.batchsolving.comparison.ComparisonRunner method)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.config_hash">config_hash (cubie.CUDAFactory.CUDAFactory property)</a>
+</li>
       <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.CorrectionNorm.config_type">config_type (cubie.integrators.norms.CorrectionNorm attribute)</a>
 
       <ul>
@@ -1338,14 +1383,14 @@
       </ul></li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.controller_default_settings">controller_default_settings (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/step_control/filter_and_gain_helpers.html#cubie.integrators.step_control.base_step_controller.CONTROLLER_GAIN_NAMES">CONTROLLER_GAIN_NAMES (in module cubie.integrators.step_control.base_step_controller)</a>
 </li>
       <li><a href="API_reference/integrators/step_control/filter_and_gain_helpers.html#cubie.integrators.step_control.base_step_controller.CONTROLLER_GAIN_PARAMETERS">CONTROLLER_GAIN_PARAMETERS (in module cubie.integrators.step_control.base_step_controller)</a>
 </li>
       <li><a href="API_reference/integrators/step_control/controller_cache.html#cubie.integrators.step_control.base_step_controller.ControllerCache">ControllerCache (class in cubie.integrators.step_control.base_step_controller)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.ConversionError">ConversionError</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.convert_assignments">convert_assignments() (in module cubie.odesystems.symbolic.engine)</a>
@@ -1355,6 +1400,8 @@
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.copy">copy() (cubie.batchsolving.solver.Solver method)</a>
 
       <ul>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.copy">(cubie.CUDAFactory.CUDAFactory method)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/algorithm_defaults.html#cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults.copy">(cubie.integrators.algorithms.base_algorithm_step.AlgorithmDefaults method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.copy">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
@@ -1405,6 +1452,27 @@
 
       <ul>
         <li><a href="API_reference/backend/utils.html#module-cubie.backend.utils">module</a>
+</li>
+      </ul></li>
+      <li>
+    cubie.buffer_registry
+
+      <ul>
+        <li><a href="API_reference/buffer_registry.html#module-cubie.buffer_registry">module</a>
+</li>
+      </ul></li>
+      <li>
+    cubie.cache_root
+
+      <ul>
+        <li><a href="API_reference/cache_root.html#module-cubie.cache_root">module</a>
+</li>
+      </ul></li>
+      <li>
+    cubie.CUDAFactory
+
+      <ul>
+        <li><a href="API_reference/cuda_factory.html#module-cubie.CUDAFactory">module</a>
 </li>
       </ul></li>
       <li>
@@ -1541,6 +1609,14 @@
 </li>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.CUDA_FUNCTIONS">CUDA_FUNCTIONS (in module cubie.odesystems.symbolic.engine)</a>
 </li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.CUDABuffer">CUDABuffer (class in cubie.buffer_registry)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDADispatcherCache">CUDADispatcherCache (class in cubie.CUDAFactory)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory">CUDAFactory (class in cubie.CUDAFactory)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactoryConfig">CUDAFactoryConfig (class in cubie.CUDAFactory)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -1579,6 +1655,10 @@
         <li><a href="API_reference/integrators/step_control/base_adaptive_step_controller.html#cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController.deadband_min">(cubie.integrators.step_control.adaptive_step_controller.BaseAdaptiveStepController property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.declared_elements">declared_elements() (cubie.buffer_registry.BufferRegistry method)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.declared_local_elements">declared_local_elements() (cubie.buffer_registry.BufferRegistry method)</a>
+</li>
       <li><a href="API_reference/integrators/cubie_result_codes.html#cubie.result_codes.decode_status_codes">decode_status_codes() (in module cubie.result_codes)</a>
 </li>
       <li><a href="API_reference/integrators/step_control/adaptive_step_control_config.html#cubie.integrators.step_control.adaptive_step_controller.DEFAULT_DT_MAX">DEFAULT_DT_MAX (in module cubie.integrators.step_control.adaptive_step_controller)</a>
@@ -1629,6 +1709,8 @@
 </li>
       <li><a href="API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.derivative_of">derivative_of() (cubie.odesystems.symbolic.structural.StructuralState method)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.DerivedValues">DerivedValues (class in cubie.CUDAFactory)</a>
+</li>
       <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.device_driver_coefficients">device_driver_coefficients (cubie.batchsolving.arrays.BatchInputArrays.InputArrays property)</a>
 
       <ul>
@@ -1644,6 +1726,8 @@
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.device_function">device_function (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
 
       <ul>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.device_function">(cubie.CUDAFactory.CUDAFactory property)</a>
+</li>
         <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser.device_function">(cubie.integrators.dae_initialiser.DAEInitialiser property)</a>
 </li>
         <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.loops.ode_loop.IVPLoop.device_function">(cubie.integrators.loops.ode_loop.IVPLoop property)</a>
@@ -1699,6 +1783,8 @@
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.device_observables">(cubie.batchsolving.solver.Solver property)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.device_parameters">device_parameters (cubie.batchsolving.arrays.BatchInputArrays.InputArrays property)</a>
 
       <ul>
@@ -1707,8 +1793,6 @@
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.device_parameters">(cubie.batchsolving.solver.Solver property)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.device_state">device_state (cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays property)</a>
 
       <ul>
@@ -1967,6 +2051,8 @@
         <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep.family_defaults">(cubie.integrators.algorithms.GenericRosenbrockWStep class method)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.JITFlags.fastmath">fastmath (cubie.CUDAFactory.JITFlags property)</a>
+</li>
       <li><a href="API_reference/integrators/step_control/filter_and_gain_helpers.html#cubie.integrators.step_control.base_step_controller.FILTER_COEFFICIENT_PRESETS">FILTER_COEFFICIENT_PRESETS (in module cubie.integrators.step_control.base_step_controller)</a>
 </li>
       <li><a href="API_reference/integrators/step_control/filter_and_gain_helpers.html#cubie.integrators.step_control.base_step_controller.filter_coefficients_to_gains">filter_coefficients_to_gains() (in module cubie.integrators.step_control.base_step_controller)</a>
@@ -2075,6 +2161,8 @@
 </li>
       <li><a href="API_reference/batchsolving/optimize.html#cubie.batchsolving.optimize.LaunchResult.from_timing">from_timing() (cubie.batchsolving.optimize.LaunchResult class method)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.FrozenSettings">FrozenSettings (class in cubie.CUDAFactory)</a>
+</li>
       <li><a href="API_reference/odesystems/symbolic/odefile.html#cubie.odesystems.symbolic.odefile.ODEFile.function_is_cached">function_is_cached() (cubie.odesystems.symbolic.odefile.ODEFile method)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/specialiser.html#cubie.odesystems.symbolic.specialiser.SystemSpecialiser.functions">functions (cubie.odesystems.symbolic.specialiser.SystemSpecialiser property)</a>
@@ -2159,8 +2247,6 @@
 </li>
       <li><a href="API_reference/odesystems/symbolic/codegen.html#cubie.odesystems.symbolic.codegen.dxdt.generate_observables_lines">generate_observables_lines() (in module cubie.odesystems.symbolic.codegen.dxdt)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/odesystems/symbolic/codegen.html#cubie.odesystems.symbolic.codegen.linear_operators.generate_prepare_jac_code">generate_prepare_jac_code() (in module cubie.odesystems.symbolic.codegen.linear_operators)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/codegen.html#cubie.odesystems.symbolic.codegen.nonlinear_residuals.generate_residual_code">generate_residual_code() (in module cubie.odesystems.symbolic.codegen.nonlinear_residuals)</a>
@@ -2169,6 +2255,8 @@
 </li>
       <li><a href="API_reference/odesystems/symbolic/codegen.html#cubie.odesystems.symbolic.codegen.time_derivative.generate_time_derivative_lines">generate_time_derivative_lines() (in module cubie.odesystems.symbolic.codegen.time_derivative)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/integrators/algorithms/generic_rosenbrock_step.html#cubie.integrators.algorithms.GenericRosenbrockWStep">GenericRosenbrockWStep (class in cubie.integrators.algorithms)</a>
 </li>
       <li><a href="API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.geometry">geometry() (cubie.batchsolving.comparison.ComparisonRunner method)</a>
@@ -2177,9 +2265,23 @@
 </li>
       <li><a href="API_reference/integrators/algorithms/get_algorithm_step.html#cubie.integrators.algorithms.get_algorithm_step">get_algorithm_step() (in module cubie.integrators.algorithms)</a>
 </li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.get_allocator">get_allocator() (cubie.buffer_registry.BufferGroup method)</a>
+
+      <ul>
+        <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.get_allocator">(cubie.buffer_registry.BufferRegistry method)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.get_array">get_array() (cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer method)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.get_available_memory">get_available_memory() (cubie.memory.mem_manager.MemoryManager method)</a>
+</li>
+      <li><a href="API_reference/cache_root.html#cubie.cache_root.get_cache_root">get_cache_root() (in module cubie.cache_root)</a>
+</li>
+      <li><a href="API_reference/cache_root.html#cubie.cache_root.get_cache_root_override">get_cache_root_override() (in module cubie.cache_root)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.get_cached_output">get_cached_output() (cubie.CUDAFactory.CUDAFactory method)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.get_child_allocators">get_child_allocators() (cubie.buffer_registry.BufferRegistry method)</a>
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.get_chunk_parameters">get_chunk_parameters() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
@@ -2215,6 +2317,8 @@
 </li>
       <li><a href="API_reference/odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.get_parameters_info">get_parameters_info() (cubie.odesystems.SymbolicODE method)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig.get_prefixed_attributes">get_prefixed_attributes() (cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig class method)</a>
+</li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.get_registration">get_registration() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
       <li><a href="API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.get_solver_helper">get_solver_helper() (cubie.odesystems.BaseODE method)</a>
@@ -2240,6 +2344,8 @@
 </li>
       </ul></li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.get_stream_group">get_stream_group() (cubie.memory.mem_manager.MemoryManager method)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.get_toplevel_allocators">get_toplevel_allocators() (cubie.buffer_registry.BufferRegistry method)</a>
 </li>
       <li><a href="API_reference/integrators/step_control/gustafsson_controller.html#cubie.integrators.step_control.GustafssonController">GustafssonController (class in cubie.integrators.step_control)</a>
 </li>
@@ -2357,6 +2463,8 @@
 </li>
       <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays">InputArrays (class in cubie.batchsolving.arrays.BatchInputArrays)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactory.instance_label">instance_label (cubie.CUDAFactory.MultipleInstanceCUDAFactory property)</a>
+</li>
       <li><a href="API_reference/backend/utils.html#cubie.backend.utils.INSTRUCTION_CACHE_BYTES">INSTRUCTION_CACHE_BYTES (in module cubie.backend.utils)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.int_value">int_value() (in module cubie.odesystems.symbolic.engine)</a>
@@ -2380,6 +2488,8 @@
 </li>
       </ul></li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.invalidate_all">invalidate_all() (cubie.memory.mem_manager.MemoryManager method)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.invalidate_layouts">invalidate_layouts() (cubie.buffer_registry.BufferGroup method)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.InvalidSystemError">InvalidSystemError</a>
 </li>
@@ -2429,6 +2539,8 @@
         <li><a href="API_reference/integrators/algorithms/ode_implicit_step.html#cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep.is_implicit">(cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.CUDABuffer.is_local">is_local (cubie.buffer_registry.CUDABuffer property)</a>
+</li>
       <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.is_multistage">is_multistage (cubie.integrators.algorithms.BackwardsEulerStep property)</a>
 
       <ul>
@@ -2455,7 +2567,11 @@
       </ul></li>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.is_one">is_one() (in module cubie.odesystems.symbolic.engine)</a>
 </li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.CUDABuffer.is_persistent_local">is_persistent_local (cubie.buffer_registry.CUDABuffer property)</a>
+</li>
       <li><a href="API_reference/memory/driver_memory.html#cubie.memory.driver_memory.is_pinned_array">is_pinned_array() (in module cubie.memory.driver_memory)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.CUDABuffer.is_shared">is_shared (cubie.buffer_registry.CUDABuffer property)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/structural.html#cubie.odesystems.symbolic.structural.StructuralState.is_unused_var">is_unused_var() (cubie.odesystems.symbolic.structural.StructuralState method)</a>
 </li>
@@ -2464,6 +2580,8 @@
       <li><a href="API_reference/integrators/step_control/i_step_control_config.html#cubie.integrators.step_control.adaptive_I_controller.IStepControlConfig">IStepControlConfig (class in cubie.integrators.step_control.adaptive_I_controller)</a>
 </li>
       <li><a href="API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.FloatLineEdit.isValid">isValid() (cubie.gui.parameters_editor.FloatLineEdit method)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.CUDABuffer.itemsize">itemsize (cubie.buffer_registry.CUDABuffer property)</a>
 </li>
       <li><a href="API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.iter_managed_arrays">iter_managed_arrays() (cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer method)</a>
 </li>
@@ -2495,9 +2613,13 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/odesystems/symbolic/helper_registry.html#cubie.odesystems.symbolic.helper_registry.JacobiPreconditioner">JacobiPreconditioner (class in cubie.odesystems.symbolic.helper_registry)</a>
 </li>
+      <li><a href="API_reference/backend/jit.html#cubie.backend.jit.JIT_FLAG_DEFAULTS">JIT_FLAG_DEFAULTS (in module cubie.backend.jit)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="API_reference/backend/jit.html#cubie.backend.jit.JIT_FLAG_DEFAULTS">JIT_FLAG_DEFAULTS (in module cubie.backend.jit)</a>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.jit_kwargs">jit_kwargs (cubie.CUDAFactory.CUDAFactory property)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.JITFlags">JITFlags (class in cubie.CUDAFactory)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -2591,6 +2713,8 @@
         <li><a href="API_reference/odesystems/symbolic/specialiser.html#cubie.odesystems.symbolic.specialiser.SystemSpecialiser.layout">(cubie.odesystems.symbolic.specialiser.SystemSpecialiser property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.layout_aliases">layout_aliases() (cubie.buffer_registry.BufferGroup method)</a>
+</li>
       <li><a href="API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole.legal_variants">legal_variants() (cubie.odesystems.solver_helpers.SolverHelperRole class method)</a>
 
       <ul>
@@ -2639,6 +2763,8 @@
 </li>
       <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverCache">LinearSolverCache (class in cubie.integrators.matrix_free_solvers.linear_solver_base)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactoryConfig.lineinfo">lineinfo (cubie.CUDAFactory.CUDAFactoryConfig property)</a>
+</li>
       <li><a href="API_reference/odesystems/load_cellml_model.html#cubie.odesystems.load_cellml_model">load_cellml_model() (in module cubie.odesystems)</a>
 </li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.loan_host_arrays">loan_host_arrays() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
@@ -2647,7 +2773,17 @@
 </li>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.local">local() (in module cubie.odesystems.symbolic.engine)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.local_buffer_size">local_buffer_size (cubie.CUDAFactory.CUDAFactory property)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.local_buffer_size">local_buffer_size() (cubie.buffer_registry.BufferGroup method)</a>
+
+      <ul>
+        <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.local_buffer_size">(cubie.buffer_registry.BufferRegistry method)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.local_elements">local_elements (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep property)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.local_sizes">local_sizes (cubie.buffer_registry.BufferGroup property)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/helper_registry.html#cubie.odesystems.symbolic.helper_registry.LuPrepareBlocks">LuPrepareBlocks (class in cubie.odesystems.symbolic.helper_registry)</a>
 </li>
@@ -2749,14 +2885,14 @@
       </ul></li>
       <li><a href="API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.memory_type">memory_type (cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager">MemoryManager (class in cubie.memory.mem_manager)</a>
 </li>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.merge_variable_inputs">merge_variable_inputs() (cubie.batchsolving.SystemInterface.SystemInterface method)</a>
 </li>
       <li><a href="API_reference/batchsolving/system_interface.html#cubie.batchsolving.SystemInterface.SystemInterface.merge_variable_labels_and_idxs">merge_variable_labels_and_idxs() (cubie.batchsolving.SystemInterface.SystemInterface method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/metric_config.html#cubie.outputhandling.summarymetrics.metrics.MetricConfig">MetricConfig (class in cubie.outputhandling.summarymetrics.metrics)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/metric_func_cache.html#cubie.outputhandling.summarymetrics.metrics.MetricFuncCache">MetricFuncCache (class in cubie.outputhandling.summarymetrics.metrics)</a>
@@ -2782,6 +2918,12 @@
         <li><a href="API_reference/backend/jit.html#module-cubie.backend.jit">cubie.backend.jit</a>
 </li>
         <li><a href="API_reference/backend/utils.html#module-cubie.backend.utils">cubie.backend.utils</a>
+</li>
+        <li><a href="API_reference/buffer_registry.html#module-cubie.buffer_registry">cubie.buffer_registry</a>
+</li>
+        <li><a href="API_reference/cache_root.html#module-cubie.cache_root">cubie.cache_root</a>
+</li>
+        <li><a href="API_reference/cuda_factory.html#module-cubie.CUDAFactory">cubie.CUDAFactory</a>
 </li>
         <li><a href="API_reference/integrators/loops.html#module-cubie.integrators.loops">cubie.integrators.loops</a>
 </li>
@@ -2829,6 +2971,10 @@
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.Mul">Mul (class in cubie.odesystems.symbolic.engine)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.mul">mul() (in module cubie.odesystems.symbolic.engine)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactory">MultipleInstanceCUDAFactory (class in cubie.CUDAFactory)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig">MultipleInstanceCUDAFactoryConfig (class in cubie.CUDAFactory)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -2885,6 +3031,8 @@
       <li><a href="API_reference/odesystems/symbolic/codegen.html#cubie.odesystems.symbolic.codegen.lu_pivoting.natural_ordering">natural_ordering() (in module cubie.odesystems.symbolic.codegen.lu_pivoting)</a>
 </li>
       <li><a href="API_reference/batchsolving/managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.needs_chunked_transfer">needs_chunked_transfer (cubie.batchsolving.arrays.BaseArrayManager.ManagedArray property)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.CUDABuffer.needs_view">needs_view (cubie.buffer_registry.CUDABuffer property)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.neg">neg() (in module cubie.odesystems.symbolic.engine)</a>
 </li>
@@ -2948,6 +3096,12 @@
 </li>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.adapter.SystemIR.non_observable_equations">non_observable_equations() (cubie.odesystems.symbolic.engine.adapter.SystemIR method)</a>
 </li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.nonaliased_elements">nonaliased_elements() (cubie.buffer_registry.BufferGroup method)</a>
+
+      <ul>
+        <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.nonaliased_elements">(cubie.buffer_registry.BufferRegistry method)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/outputhandling/array_sizing_class.html#cubie.outputhandling.output_sizes.ArraySizingClass.nonzero">nonzero (cubie.outputhandling.output_sizes.ArraySizingClass property)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/helper_registry.html#cubie.odesystems.symbolic.helper_registry.NoPreconditioner">NoPreconditioner (class in cubie.odesystems.symbolic.helper_registry)</a>
@@ -2984,6 +3138,12 @@
 </li>
       <li><a href="API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.num_states">num_states (cubie.odesystems.BaseODE property)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.numba_precision">numba_precision (cubie.CUDAFactory.CUDAFactory property)</a>
+
+      <ul>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactoryConfig.numba_precision">(cubie.CUDAFactory.CUDAFactoryConfig property)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -3226,6 +3386,10 @@
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.params">params() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.CUDABuffer.parent_elements">parent_elements (cubie.buffer_registry.CUDABuffer property)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.CUDABuffer.parent_itemsize">parent_itemsize (cubie.buffer_registry.CUDABuffer property)</a>
+</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.parse_string_for_params">parse_string_for_params() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/peaks.html#cubie.outputhandling.summarymetrics.peaks.Peaks">Peaks (class in cubie.outputhandling.summarymetrics.peaks)</a>
@@ -3246,6 +3410,16 @@
         <li><a href="API_reference/integrators/algorithms/generic_erk_step.html#cubie.integrators.algorithms.ERKStep.performance_defaults">(cubie.integrators.algorithms.ERKStep method)</a>
 </li>
         <li><a href="API_reference/integrators/algorithms/generic_firk_step.html#cubie.integrators.algorithms.FIRKStep.performance_defaults">(cubie.integrators.algorithms.FIRKStep method)</a>
+</li>
+      </ul></li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.persistent_layout">persistent_layout (cubie.buffer_registry.BufferGroup property)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.persistent_local_buffer_size">persistent_local_buffer_size (cubie.CUDAFactory.CUDAFactory property)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.persistent_local_buffer_size">persistent_local_buffer_size() (cubie.buffer_registry.BufferGroup method)</a>
+
+      <ul>
+        <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.persistent_local_buffer_size">(cubie.buffer_registry.BufferRegistry method)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.persistent_local_elements">persistent_local_elements (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
@@ -3281,6 +3455,8 @@
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.precision">precision (cubie.batchsolving.solver.Solver property)</a>
 
       <ul>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.precision">(cubie.CUDAFactory.CUDAFactory property)</a>
+</li>
         <li><a href="API_reference/integrators/norms.html#cubie.integrators.norms.ScaledNorm.precision">(cubie.integrators.norms.ScaledNorm property)</a>
 </li>
       </ul></li>
@@ -3302,6 +3478,14 @@
 </li>
       <li><a href="API_reference/integrators/algorithms/generic_dirk_tableaus.html#cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau.prediction_source_stages">prediction_source_stages (cubie.integrators.algorithms.generic_dirk_tableaus.DIRKTableau property)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig.prefix">prefix (cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig property)</a>
+</li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactory.prefixed">prefixed() (cubie.CUDAFactory.MultipleInstanceCUDAFactory method)</a>
+
+      <ul>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig.prefixed">(cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig method)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.prepare_grid_arrays">prepare_grid_arrays() (cubie.batchsolving.solver.Solver method)</a>
 </li>
       <li><a href="API_reference/odesystems/solver_helpers.html#cubie.odesystems.solver_helpers.SolverHelperRole.prepare_request_kwargs">prepare_request_kwargs() (cubie.odesystems.solver_helpers.SolverHelperRole class method)</a>
@@ -3330,6 +3514,12 @@
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.probe_device">probe_device() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.products">products (cubie.CUDAFactory.CUDAFactory property)</a>
+
+      <ul>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactory.products">(cubie.CUDAFactory.MultipleInstanceCUDAFactory property)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/time_logger.html#cubie.time_logger.TimeLogger.progress">progress() (cubie.time_logger.TimeLogger method)</a>
 </li>
       <li><a href="API_reference/integrators/step_control/filter_and_gain_helpers.html#cubie.integrators.step_control.base_step_controller.promoted_gain_controller">promoted_gain_controller() (in module cubie.integrators.step_control.base_step_controller)</a>
@@ -3344,6 +3534,8 @@
         <li><a href="API_reference/integrators/step_control/adaptive_pid_controller.html#cubie.integrators.step_control.AdaptivePIDController.proportional_gain">(cubie.integrators.step_control.AdaptivePIDController property)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.protected_shared_ranges">protected_shared_ranges() (cubie.buffer_registry.BufferGroup method)</a>
+</li>
       <li><a href="API_reference/odesystems/symbolic/engine.html#cubie.odesystems.symbolic.engine.prune_unused">prune_unused() (in module cubie.odesystems.symbolic.engine)</a>
 </li>
       <li><a href="API_reference/odesystems/symbolic/sym_utils.html#cubie.odesystems.symbolic.sym_utils.prune_unused_assignments">prune_unused_assignments() (in module cubie.odesystems.symbolic.sym_utils)</a>
@@ -3374,8 +3566,14 @@
 </li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.reclaim_or_release_loan">reclaim_or_release_loan() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 </li>
-      <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.register">register() (cubie.memory.mem_manager.MemoryManager method)</a>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.register">register() (cubie.buffer_registry.BufferGroup method)</a>
+
+      <ul>
+        <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.register">(cubie.buffer_registry.BufferRegistry method)</a>
 </li>
+        <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.register">(cubie.memory.mem_manager.MemoryManager method)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/backend/utils.html#cubie.backend.utils.REGISTER_ALLOCATION_GRANULARITY">REGISTER_ALLOCATION_GRANULARITY (in module cubie.backend.utils)</a>
 </li>
       <li><a href="API_reference/integrators/algorithms/backwards_euler_step.html#cubie.integrators.algorithms.BackwardsEulerStep.register_buffers">register_buffers() (cubie.integrators.algorithms.BackwardsEulerStep method)</a>
@@ -3416,6 +3614,8 @@
         <li><a href="API_reference/integrators/step_control/base_step_controller.html#cubie.integrators.step_control.base_step_controller.BaseStepController.register_buffers">(cubie.integrators.step_control.base_step_controller.BaseStepController method)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.register_child">register_child() (cubie.buffer_registry.BufferRegistry method)</a>
+</li>
       <li><a href="API_reference/time_logger.html#cubie.time_logger.TimeLogger.register_event">register_event() (cubie.time_logger.TimeLogger method)</a>
 </li>
       <li><a href="API_reference/backend/utils.html#cubie.backend.utils.register_limited_threads">register_limited_threads() (in module cubie.backend.utils)</a>
@@ -3452,6 +3652,10 @@
 </li>
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.release_instance">release_instance() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.relocatable_buffer_names">relocatable_buffer_names() (cubie.buffer_registry.BufferRegistry method)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.relocatable_names">relocatable_names() (cubie.buffer_registry.BufferGroup method)</a>
+</li>
       <li><a href="API_reference/memory/stream_groups.html#cubie.memory.stream_groups.StreamGroups.remove_instance">remove_instance() (cubie.memory.stream_groups.StreamGroups method)</a>
 </li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.request_allocation">request_allocation() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
@@ -3464,6 +3668,8 @@
         <li><a href="API_reference/batchsolving/input_arrays.html#cubie.batchsolving.arrays.BatchInputArrays.InputArrays.reset">(cubie.batchsolving.arrays.BatchInputArrays.InputArrays method)</a>
 </li>
         <li><a href="API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.reset">(cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays method)</a>
+</li>
+        <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.reset">(cubie.buffer_registry.BufferRegistry method)</a>
 </li>
       </ul></li>
       <li><a href="API_reference/batchsolving/optimize.html#cubie.batchsolving.optimize.resident_blocks_within_l2">resident_blocks_within_l2() (in module cubie.batchsolving.optimize)</a>
@@ -3680,6 +3886,8 @@
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.set_cache_dir">(cubie.batchsolving.solver.Solver method)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/cache_root.html#cubie.cache_root.set_cache_root">set_cache_root() (in module cubie.cache_root)</a>
+</li>
       <li><a href="API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.set_default_parameters">set_default_parameters() (cubie.odesystems.BaseODE method)</a>
 </li>
       <li><a href="API_reference/odesystems/base_ode.html#cubie.odesystems.BaseODE.set_initial_values">set_initial_values() (cubie.odesystems.BaseODE method)</a>
@@ -3691,6 +3899,8 @@
       <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.set_manual_proportion">set_manual_proportion() (cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
       <li><a href="API_reference/batchsolving/array_container.html#cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer.set_memory_type">set_memory_type() (cubie.batchsolving.arrays.BaseArrayManager.ArrayContainer method)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.set_parent_dtype">set_parent_dtype() (cubie.buffer_registry.BufferGroup method)</a>
 </li>
       <li><a href="API_reference/batchsolving/batch_input_handler.html#cubie.batchsolving.BatchInputHandler.BatchInputHandler.set_swept_parameters">set_swept_parameters() (cubie.batchsolving.BatchInputHandler.BatchInputHandler method)</a>
 
@@ -3711,6 +3921,10 @@
       <ul>
         <li><a href="API_reference/batchsolving/calibration.html#cubie.batchsolving.calibration.CandidateSpec.settings_dict">(cubie.batchsolving.calibration.CandidateSpec property)</a>
 </li>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.settings_dict">(cubie.CUDAFactory.CUDAFactory property)</a>
+</li>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactory.settings_dict">(cubie.CUDAFactory.MultipleInstanceCUDAFactory property)</a>
+</li>
         <li><a href="API_reference/integrators/matrix_free_solvers/linear_solver_base.html#cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase.settings_dict">(cubie.integrators.matrix_free_solvers.linear_solver_base.LinearSolverBase property)</a>
 </li>
         <li><a href="API_reference/integrators/single_integrator_run_core.html#cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore.settings_dict">(cubie.integrators.SingleIntegratorRunCore.SingleIntegratorRunCore property)</a>
@@ -3721,6 +3935,8 @@
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.settings_keys">settings_keys (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel attribute)</a>
 
       <ul>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.settings_keys">(cubie.CUDAFactory.CUDAFactory attribute)</a>
+</li>
         <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.settings_keys">(cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep attribute)</a>
 </li>
         <li><a href="API_reference/integrators/dae_initialiser.html#cubie.integrators.dae_initialiser.DAEInitialiser.settings_keys">(cubie.integrators.dae_initialiser.DAEInitialiser attribute)</a>
@@ -3736,16 +3952,28 @@
         <li><a href="API_reference/outputhandling/output_functions.html#cubie.outputhandling.OutputFunctions.settings_keys">(cubie.outputhandling.OutputFunctions attribute)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.setup_compile_settings">setup_compile_settings() (cubie.CUDAFactory.CUDAFactory method)</a>
+</li>
       <li><a href="API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.FloatLineEdit.setValue">setValue() (cubie.gui.parameters_editor.FloatLineEdit method)</a>
 </li>
       <li><a href="API_reference/batchsolving/managed_array.html#cubie.batchsolving.arrays.BaseArrayManager.ManagedArray.shape">shape (cubie.batchsolving.arrays.BaseArrayManager.ManagedArray property)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.shared_buffer_size">shared_buffer_size (cubie.CUDAFactory.CUDAFactory property)</a>
+</li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.shared_buffer_size">shared_buffer_size() (cubie.buffer_registry.BufferGroup method)</a>
+
+      <ul>
+        <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.shared_buffer_size">(cubie.buffer_registry.BufferRegistry method)</a>
+</li>
+      </ul></li>
       <li><a href="API_reference/integrators/algorithms/base_algorithm_step.html#cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep.shared_keeps_occupancy">shared_keeps_occupancy() (cubie.integrators.algorithms.base_algorithm_step.BaseAlgorithmStep method)</a>
 
       <ul>
         <li><a href="API_reference/backend/utils.html#cubie.backend.utils.shared_keeps_occupancy">(in module cubie.backend.utils)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.shared_layout">shared_layout (cubie.buffer_registry.BufferGroup property)</a>
+</li>
       <li><a href="API_reference/backend/utils.html#cubie.backend.utils.shared_limited_threads">shared_limited_threads() (in module cubie.backend.utils)</a>
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.shared_memory_bytes">shared_memory_bytes (cubie.batchsolving.BatchSolverKernel.BatchSolverKernel property)</a>
@@ -4374,6 +4602,8 @@
 </li>
       <li><a href="API_reference/odesystems/variables.html#cubie.odesystems.variables.VariableSet.units">units (cubie.odesystems.variables.VariableSet property)</a>
 </li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.UnrollFlags">UnrollFlags (class in cubie.CUDAFactory)</a>
+</li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update">update() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 
       <ul>
@@ -4383,11 +4613,27 @@
 </li>
         <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update">(cubie.batchsolving.solver.Solver method)</a>
 </li>
+        <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.update">(cubie.buffer_registry.BufferRegistry method)</a>
+</li>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.update">(cubie.CUDAFactory.CUDAFactory method)</a>
+</li>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.FrozenSettings.update">(cubie.CUDAFactory.FrozenSettings method)</a>
+</li>
+        <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig.update">(cubie.CUDAFactory.MultipleInstanceCUDAFactoryConfig method)</a>
+</li>
         <li><a href="API_reference/memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager.update">(cubie.memory.mem_manager.MemoryManager method)</a>
 </li>
         <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update">(cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       </ul></li>
+      <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup.update_buffer">update_buffer() (cubie.buffer_registry.BufferGroup method)</a>
+
+      <ul>
+        <li><a href="API_reference/buffer_registry.html#cubie.buffer_registry.BufferRegistry.update_buffer">(cubie.buffer_registry.BufferRegistry method)</a>
+</li>
+      </ul></li>
+      <li><a href="API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.update_compile_settings">update_compile_settings() (cubie.CUDAFactory.CUDAFactory method)</a>
+</li>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metric.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetric.update_fn">update_fn (cubie.outputhandling.summarymetrics.metrics.SummaryMetric property)</a>
 </li>
       <li><a href="API_reference/batchsolving/batch_solver_kernel.html#cubie.batchsolving.BatchSolverKernel.RunParams.update_from_allocation">update_from_allocation() (cubie.batchsolving.BatchSolverKernel.RunParams method)</a>
@@ -4398,14 +4644,14 @@
         <li><a href="API_reference/batchsolving/output_arrays.html#cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays.update_from_solver">(cubie.batchsolving.arrays.BatchOutputArrays.OutputArrays method)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/outputhandling/summarymetrics/metrics/summary_metrics.html#cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update_functions">update_functions() (cubie.outputhandling.summarymetrics.metrics.SummaryMetrics method)</a>
 </li>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update_host_arrays">update_host_arrays() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 </li>
       <li><a href="API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver.update_memory_settings">update_memory_settings() (cubie.batchsolving.solver.Solver method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="API_reference/batchsolving/base_array_manager.html#cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager.update_sizes">update_sizes() (cubie.batchsolving.arrays.BaseArrayManager.BaseArrayManager method)</a>
 </li>
       <li><a href="API_reference/integrators/loops/ivp_loop.html#cubie.integrators.loops.ode_loop.IVPLoop.update_summaries_fn">update_summaries_fn (cubie.integrators.loops.ode_loop.IVPLoop property)</a>

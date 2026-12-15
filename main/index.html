@@ -270,6 +270,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -306,12 +309,11 @@
              
   <section id="cubie-documentation">
 <h1>Cubie documentation<a class="headerlink" href="#cubie-documentation" title="Link to this heading"></a></h1>
-<p><cite>cubie</cite> provides GPU-accelerated tools for integrating large batches of initial
-value problems. The source code is available on <a class="reference external" href="https://github.com/cubiepy/cubie">GitHub</a>. If you’re just getting started, check out
+<p>Cubie provides GPU-accelerated tools for integrating large batches of initial
+value problems. You can browse the source code on <a class="reference external" href="https://github.com/cubiepy/cubie">GitHub</a>. If you’re just getting started, check out
 <a class="reference internal" href="getting_started/index.html"><span class="doc">Getting Started</span></a> and the rest of the
-<a class="reference internal" href="user_guide/index.html"><span class="doc">User Manual</span></a>. If you need specific details about a
-function or class, the <a class="reference internal" href="API_reference/index.html"><span class="doc">Reference Manual</span></a> is the
-place to go.</p>
+<a class="reference internal" href="user_guide/index.html"><span class="doc">User Manual</span></a>. If you need details about a specific
+function or class, go to the <a class="reference internal" href="API_reference/index.html"><span class="doc">Reference Manual</span></a>.</p>
 <section id="features">
 <h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -339,13 +341,14 @@ place to go.</p>
 <h2>Optional Dependencies<a class="headerlink" href="#optional-dependencies" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Pandas: For DataFrame output support</p></li>
-<li><p>Matplotlib: For plotting support. Only used to plot an interpolated driver function for sanity-checks (see
-<a class="reference internal" href="user_guide/defining_systems/drivers.html"><span class="doc">Drivers</span></a>), but generally useful for visualizing results.</p></li>
+<li><p>Matplotlib: For plotting an interpolated driver as a sanity check (see
+<a class="reference internal" href="user_guide/defining_systems/drivers.html"><span class="doc">Drivers</span></a>), and generally useful
+for visualising your results.</p></li>
 <li><p>qtpy with a Qt binding: For the CellML variable editor (<code class="docutils literal notranslate"><span class="pre">show_gui</span></code>).</p></li>
 </ul>
 <section id="gpu-requirements">
 <h3>GPU Requirements<a class="headerlink" href="#gpu-requirements" title="Link to this heading"></a></h3>
-<p>cubie requires an NVIDIA GPU with compute capability 6.0 or higher and an up-to-date NVIDIA driver.</p>
+<p>Cubie requires an NVIDIA GPU with compute capability 6.0 or higher and an up-to-date NVIDIA driver.</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>

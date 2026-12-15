@@ -271,6 +271,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/array_interpolator.html">Driver interpolation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/time_logger.html">Time logging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cache_root.html">Cache root</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/cuda_factory.html">CUDA factories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../API_reference/buffer_registry.html">Buffer registry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../API_reference/gui/index.html">GUI Editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../API_reference/gui/states_editor.html">StatesEditor</a></li>
@@ -308,37 +311,37 @@
              
   <section id="buffer-registry">
 <h1>Buffer Registry<a class="headerlink" href="#buffer-registry" title="Link to this heading"></a></h1>
-<p>CuBIE centralises GPU memory management through the
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">buffer_registry</span></code> module.  Every CUDA-generating component
-registers its memory requirements, and the registry computes a layout
-that is allocated once at kernel launch time.</p>
+<p>Cubie centralises device buffer layout through <a class="reference internal" href="../API_reference/buffer_registry.html#module-cubie.buffer_registry" title="cubie.buffer_registry"><code class="xref py py-mod docutils literal notranslate"><span class="pre">buffer_registry</span></code></a>.
+In each CUDA-generating component, you register the shared and local buffers
+you need, and cubie computes a combined layout to allocate once at kernel
+launch time.</p>
 <section id="cudabuffer-descriptors">
 <h2><code class="docutils literal notranslate"><span class="pre">CUDABuffer</span></code> Descriptors<a class="headerlink" href="#cudabuffer-descriptors" title="Link to this heading"></a></h2>
-<p>Each buffer is described by a <code class="docutils literal notranslate"><span class="pre">CUDABuffer</span></code>:</p>
+<p>You describe each buffer with a <code class="docutils literal notranslate"><span class="pre">CUDABuffer</span></code>:</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">name</span></code></dt><dd><p>Unique identifier (scoped to its parent component).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">name</span></code></dt><dd><p>Unique identifier scoped to the buffer’s parent component.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">size</span></code></dt><dd><p>Number of elements.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">location</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code> (on-chip, fast, limited to ~48 KB per block) or
-<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> (per-thread, in registers/L1).</p>
+<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> (per-thread, in registers or L1).</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">persistent</span></code></dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">True</span></code>, the buffer survives across steps (e.g. state arrays).
-Non-persistent buffers can be aliased.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">persistent</span></code></dt><dd><p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie preserves the buffer across steps (for example,
+state arrays). You can alias non-persistent buffers.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">aliases</span></code></dt><dd><p>Name of another buffer that this one can share storage with, provided
-their lifetimes do not overlap.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">aliases</span></code></dt><dd><p>Name of another buffer that can share storage with this buffer when their
+lifetimes do not overlap.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">dtype</span></code></dt><dd><p>Element type of the buffer. Defaults to the parent’s run
-precision; buffers that differ (e.g. <code class="docutils literal notranslate"><span class="pre">np.int32</span></code> iteration
-counters) pass an explicit dtype and receive their shared or
-persistent slice as a view of that type.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">dtype</span></code></dt><dd><p>Element type of the buffer. Cubie defaults to the parent’s run precision.
+For buffers with another element type (such as <code class="docutils literal notranslate"><span class="pre">np.int32</span></code> iteration
+counters), pass an explicit <code class="docutils literal notranslate"><span class="pre">dtype</span></code> so cubie returns a typed view of
+the underlying slice.</p>
 </dd>
 </dl>
 </section>
 <section id="registering-buffers">
 <h2>Registering Buffers<a class="headerlink" href="#registering-buffers" title="Link to this heading"></a></h2>
-<p>Components register buffers in their <code class="docutils literal notranslate"><span class="pre">build()</span></code> method:</p>
+<p>Register your component’s buffers in <code class="docutils literal notranslate"><span class="pre">register_buffers()</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.buffer_registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">buffer_registry</span>
 
 <span class="n">buffer_registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span>
@@ -352,40 +355,43 @@ persistent slice as a view of that type.</p>
 </section>
 <section id="allocators">
 <h2>Allocators<a class="headerlink" href="#allocators" title="Link to this heading"></a></h2>
-<p>After all components have registered, the registry computes offsets and
+<p>Once you have registered all buffers, cubie computes their offsets and
 produces allocator callables:</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">get_allocator(name,</span> <span class="pre">parent)</span></code></dt><dd><p>Returns a function that, given a base pointer and thread index,
-returns a typed array slice for the named buffer.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">get_allocator(name,</span> <span class="pre">parent,</span> <span class="pre">zero=False)</span></code></dt><dd><p>Returns a device callable <code class="docutils literal notranslate"><span class="pre">(shared,</span> <span class="pre">persistent)</span> <span class="pre">-&gt;</span> <span class="pre">array</span></code> that slices
+the named buffer from the parent’s memory or allocates a local array.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">get_toplevel_allocators(kernel)</span></code></dt><dd><p>Returns <code class="docutils literal notranslate"><span class="pre">(shared_allocator,</span> <span class="pre">local_allocator)</span></code> for the top-level
-kernel launch.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">get_toplevel_allocators(kernel)</span></code></dt><dd><p>Returns <code class="docutils literal notranslate"><span class="pre">(alloc_shared,</span> <span class="pre">alloc_persistent)</span></code> zero-argument device
+callables for the top-level kernel launch.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">get_child_allocators(parent,</span> <span class="pre">child)</span></code></dt><dd><p>Delegates a region of the parent’s allocation to a child component.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">get_child_allocators(parent,</span> <span class="pre">child,</span> <span class="pre">name=None,</span> <span class="pre">aliases=None)</span></code></dt><dd><p>Registers the child’s shared and persistent footprints on the parent and
+returns <code class="docutils literal notranslate"><span class="pre">(alloc_shared,</span> <span class="pre">alloc_persistent)</span></code> callables slicing the
+parent’s regions.</p>
 </dd>
 </dl>
 </section>
 <section id="shared-memory-budget">
 <h2>Shared Memory Budget<a class="headerlink" href="#shared-memory-budget" title="Link to this heading"></a></h2>
-<p>Shared memory is limited (~48 KB default, configurable up to 100 KB on
-some architectures).  When the total exceeds the budget, CuBIE reduces
+<p>Shared memory is limited (~48 KB by default, configurable up to 100 KB on
+some GPUs). When your component’s total exceeds the budget, cubie reduces
 the block size (fewer threads per block) to fit.</p>
-<p>Aliasing buffers with non-overlapping lifetimes is the main tool for
-reducing shared memory pressure.  For example, intermediate stage vectors
-that are only needed during the step computation can alias the output
-writeback buffer.</p>
+<p>You can alias buffers with non-overlapping lifetimes to reduce shared memory
+pressure. For example, you can alias intermediate stage vectors needed only
+during a step against the output writeback buffer.</p>
 </section>
 <section id="layout-queries">
 <h2>Layout Queries<a class="headerlink" href="#layout-queries" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">buffer_registry.shared_buffer_size(parent)</span></code></dt><dd><p>Total shared memory bytes for a component and its children.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">buffer_registry.shared_buffer_size(parent)</span></code></dt><dd><p>Total shared memory elements (in the parent’s precision) for a component
+and its children.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">buffer_registry.local_buffer_size(parent)</span></code></dt><dd><p>Total local memory bytes (non-persistent).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">buffer_registry.local_buffer_size(parent)</span></code></dt><dd><p>Total non-persistent local memory elements.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">buffer_registry.persistent_local_buffer_size(parent)</span></code></dt><dd><p>Total local memory bytes (persistent).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">buffer_registry.persistent_local_buffer_size(parent)</span></code></dt><dd><p>Total persistent local memory elements (in the parent’s precision).</p>
 </dd>
 </dl>
-<p>Use these to verify that your component’s memory footprint is reasonable.</p>
+<p>Use these queries to check that your component’s memory footprint is
+reasonable.</p>
 </section>
 </section>
 

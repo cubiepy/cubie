@@ -1,15 +1,17 @@
 Drivers (Time-dependent functions)
 ==================================
 
-In some models, rates of change can be functions of time. This makes the ODE system "non-autonomous" - an "autonomous"
-system is one where time isn't explicitly included in the equations. The trick that mathematicians use to handle this is
-to add an extra state variable that changes at a constant rate - effectively, a clock. In Cubie, we skip the middle-state
-and just allow you to use the symbol `t` in your equations, and it will be automatically evaluated with time as the
-integration proceeds. If you can neatly express your variable as a function of time, this is the cleanest way to get a
-forcing term into your problem. As an example, we'll follow a self-actuated atomic force microscopy cantilever being shaken
-by a piezoelectric actuator under its base. In the real experiment, we measure how much the cantilever bends as a result,
-and feed some function of that measured signal back into the cantilever's actuator, a heater which causes it to bend.
-That system could be modelled in Cubie like this:
+When your rates of change depend directly on time, you can write ``t`` in
+your equations and cubie evaluates it as the integration advances. You do
+not need to add an extra clock state variable. When you can express a
+forcing term in closed form, writing ``t`` directly is the cleanest way to
+drive your system.
+
+For example, consider a self-actuated atomic force microscopy cantilever
+driven by a piezoelectric actuator under its base. You measure how much the
+cantilever bends and feed a filtered copy of that signal back into a heater
+on the cantilever so it bends in response. You can model and sweep that
+system in cubie like this:
 
 .. code-block:: python
 
@@ -50,28 +52,24 @@ That system could be modelled in Cubie like this:
 
 Here ``x`` and ``v`` are the cantilever's deflection and velocity, ``T`` is
 the heater's temperature, ``u`` is the filtered control signal sent to the
-heater, and ``h`` is a high-pass-filtered copy of the deflection that
-the controller feeds back. The piezo reference and the control signal are
-both clipped to ``±clip``, like the hardware. We sweep the
-controller's gain ``a`` and offset ``b`` over 200 values each, so cubie
-solves all 40,000 combinations.
+heater, and ``h`` is a high-pass-filtered copy of the deflection fed back to
+the controller. Both the piezo reference and the control signal are clipped
+to ``±clip`` to match the hardware. By supplying 200 values each for the
+controller gain ``a`` and offset ``b``, you ask cubie to solve all 40,000
+combinations in one batch.
 
-``t`` appears in the system the same way you'd write it in math, and cubie does the
-rest of the work. This is an easy way to set up and parametrize a forcing term, and see how your system responds to different versions of
-it.
+You write ``t`` in your equations just as you would in maths, and cubie
+evaluates it at every step. This gives you a simple way to parameterise a
+forcing term and sweep how your system responds to it.
 
-Measured/Arbitrary Values
--------------------------
+Measured and Arbitrary Signals
+------------------------------
 
-Sometimes, your forcing function might not be easily expressed as a function of time. You might have some measured data
-that you want to test, you might want to use a random signal, or you might just want to throw some numbers in and see what
-comes out. If your integrator is fixed-step and you can supply the value of the forcing term at each time step, this is
-straightforward in theory - just pick a value for each time step, and use that. It's a bit limiting to only use fixed-step
-algorithms, and if you're running a long-duration simulation at a high time resolution, you might need to store a lot of
-time points. To give a bit more flexibility, Cubie can accept an array of forcing values and the time points to which they
-correspond, and will interpolate between them to get the value at any time point. This allows you to use adaptive-step
-algorithms, and also means you don't need to store the value at every time point if your forcing function is smooth. Here's
-an example of how to do this:
+When you cannot write your forcing term in closed form—for example, when you
+want to drive a model with measured data or a random signal—you can pass
+sampled arrays instead. Cubie fits a spline to your samples and interpolates
+between them at any time point, so you can use adaptive-step methods and
+store only as many samples as you need to capture a smooth signal:
 
 .. code-block:: python
 
@@ -94,45 +92,45 @@ an example of how to do this:
         duration=1.0,
     )
 
-Read your driver by name from the argument after the parameters, here
-``d``. Keep the parameter argument ``p`` in your function even if your
-system has no parameters. Then pass your samples as ``drivers=`` when you
-solve. If you build the system yourself with ``create_ODE_system``, list
-the driver names there as well, with ``drivers=["drive_signal"]``.
+Read your driver by name from the argument after the parameters, here ``d``.
+Keep the parameter argument ``p`` in your function even if your system has
+no parameters. Then pass your samples as ``drivers=`` when you solve. If you
+build the system yourself with ``create_ODE_system``, list the driver names
+there as well with ``drivers=["drive_signal"]``.
 
-Sampled forcing data is defined using a ``DriverSamples`` object.
-It takes a ``dict`` of ``"[driver name]": [sampled data]`` pairs, with
-either the sample time vector given as ``time``, or a starting time
-and sample spacing given as ``t0`` and ``driver_sample_period``.
+You package sampled forcing data in a
+:class:`~cubie.array_interpolator.DriverSamples` object. Pass a ``dict``
+mapping each driver name to its sampled array, together with either a sample
+time vector (``time``) or a start time and sample spacing (``t0`` and
+``driver_sample_period``).
 
 Interpolation Options
 ---------------------
 
-Three further solver settings control how CuBIE interpolates between
-your samples:
+You can control how cubie interpolates between your samples with three
+solver settings:
 
 **order** (default ``3``)
-   Polynomial degree of the spline fitted over each sample segment.
-   The default cubic is smooth enough for most signals.
+   Polynomial degree of the spline cubie fits over each sample segment. The
+   default cubic spline is smooth enough for most signals.
 
 **wrap** (default ``True``)
-   What happens outside the sampled time range.  With ``wrap=True``
-   the signal repeats periodically — useful for periodic forcing.
-   With ``wrap=False`` the signal is zero outside the sampled range;
-   CuBIE adds a smooth spline segment from the last data point down to
-   zero (and up from zero to the first point) so there is no
-   discontinuous jump.
+   Controls how cubie evaluates the driver outside the sampled time range.
+   With ``wrap=True``, cubie repeats the signal periodically, which works
+   well for periodic forcing. With ``wrap=False``, cubie returns zero
+   outside the sampled range and adds a smooth spline segment from the last
+   sample down to zero (and up from zero to the first sample) so the forcing
+   does not jump discontinuously.
 
 **boundary_condition**
    End-point condition for the spline fit: one of ``"natural"``,
-   ``"periodic"``, ``"clamped"``, or ``"not-a-knot"`` (the scipy
-   ``CubicSpline`` conventions).  If you don't set it, CuBIE picks
-   ``"periodic"`` when ``wrap=True`` and ``"clamped"`` when
-   ``wrap=False``.
+   ``"periodic"``, ``"clamped"``, or ``"not-a-knot"`` (matching SciPy's
+   ``CubicSpline`` conventions). If you don't set it, cubie picks
+   ``"periodic"`` when ``wrap=True`` and ``"clamped"`` when ``wrap=False``.
 
-Pass these settings to ``solve_ivp`` along with ``drivers=``. In this solve
-we reuse ``driven`` and ``drive`` from the example above, and run past the
-end of the samples with wrapping turned off:
+Pass these settings to ``solve_ivp`` alongside ``drivers=``. Here you reuse
+``driven`` and ``drive`` from the example above and run past the end of the
+samples with wrapping turned off:
 
 .. code-block:: python
 
