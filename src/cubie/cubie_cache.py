@@ -1,6 +1,6 @@
-"""File-based caching infrastructure for CuBIE compiled kernels.
+"""File-based caching infrastructure for cubie compiled kernels.
 
-Provides cache classes that persist compiled CUDA kernels to disk,
+Provide cache classes that persist compiled CUDA kernels to disk,
 enabling faster startup on subsequent runs with identical settings.
 Cache files are stored in
 ``<cache root>/<system_name>/CUDA_cache_{system_hash[:8]}`` under the
@@ -152,24 +152,24 @@ _BACKEND_ABI_DISTRIBUTIONS = (
 )
 """Distributions whose versions define the artifact ABI.
 
-Each tuple lists alternatives for one component; the first installed
-one supplies the version, and none installed raises.
+Each tuple lists alternatives for one component. The first installed
+distribution supplies the version. Raises ``RuntimeError`` if none is
+installed.
 """
 
 
 def _abi_fingerprint_entries() -> list:
     """List the minimal ABI/toolchain inputs for artifact compatibility.
 
-    Contains only inputs that can change the stored artifact's ABI or
+    Include only inputs that can change the stored artifact's ABI or
     code-generation compatibility: the cache schema version, the
     Python implementation ABI tag, the active typed-IR block-schedule
     policy, and the backend/compiler package versions that own the
-    serialization format. Workspace
-    paths, host identity, unrelated installed packages, and arbitrary
-    environment state are deliberately absent.
-    Target code-generation capability (compute capability and toolkit
-    magic) is carried per-overload by the backend's
-    ``codegen.magic_tuple()`` inside each index key.
+    serialization format. Workspace paths, host identity, unrelated
+    installed packages, and arbitrary environment state are
+    deliberately absent. Target code-generation capability (compute
+    capability and toolkit magic) is stored per overload by the
+    backend's ``codegen.magic_tuple()`` inside each index key.
     """
     abi_tag = implementation.cache_tag
     if not abi_tag:
@@ -208,10 +208,11 @@ def toolchain_fingerprint() -> str:
 
 
 class CUBIECacheLocator(_CacheLocator):
-    """Locate cache files in CuBIE's generated directory structure.
+    """Locate cache files in cubie's generated directory structure.
 
-    Directs cache files to ``generated/<system_name>/CUDA_cache/`` instead
-    of the default ``__pycache__`` location used by numba.
+    Direct cache files to
+    ``<cache_root>/<system_name>/CUDA_cache_<hash>/`` instead of the
+    default ``__pycache__`` location used by Numba.
 
     Parameters
     ----------
@@ -261,8 +262,9 @@ class CUBIECacheLocator(_CacheLocator):
         Returns
         -------
         str
-            The system hash combined with the environment hash, so a
-            change to any installed package invalidates the cache.
+            The system hash combined with :func:`toolchain_fingerprint`,
+            invalidating the cache when the system definition or minimal
+            ABI fingerprint changes.
         """
         return f"{self._system_hash}-{toolchain_fingerprint()}"
 
@@ -278,12 +280,12 @@ class CUBIECacheLocator(_CacheLocator):
 
     @classmethod
     def from_function(cls, py_func, py_file):
-        """Not used - CuBIE creates locators directly.
+        """Raise ``NotImplementedError`` because locators are built directly.
 
         Raises
         ------
         NotImplementedError
-            This locator does not use the from_function pattern.
+            This locator does not use the ``from_function`` pattern.
         """
         raise NotImplementedError(
             "CUBIECacheLocator requires explicit system info"
@@ -291,10 +293,10 @@ class CUBIECacheLocator(_CacheLocator):
 
 
 class CUBIECacheImpl(CacheImpl):
-    """Serialization logic for CuBIE compiled kernels.
+    """Serialization logic for cubie compiled kernels.
 
-    Delegates serialization to the backend's compile-result methods
-    while using the CuBIE-specific cache locator for file paths.
+    Delegate serialization to the backend's compile-result methods
+    while using the cubie-specific cache locator for file paths.
 
     Parameters
     ----------
@@ -330,12 +332,12 @@ class CUBIECacheImpl(CacheImpl):
 
     @property
     def locator(self) -> CUBIECacheLocator:
-        """Return the cache locator instance."""
+        """Cache locator instance."""
         return self._locator
 
     @property
     def filename_base(self) -> str:
-        """Return base filename for cache files."""
+        """Base filename for cache files."""
         system_name = self._locator._system_name
         disambiguator = self._locator.get_disambiguator()
         self._filename_base = f"{system_name}-{disambiguator}"
@@ -343,9 +345,9 @@ class CUBIECacheImpl(CacheImpl):
 
 
 class CUBIECache(CUDACache):
-    """File-based cache for CuBIE compiled kernels.
+    """File-based cache for cubie compiled kernels.
 
-    Coordinates loading and saving of cached kernels, incorporating
+    Coordinate loading and saving of cached kernels, incorporating
     ODE system hash and compile settings hash into cache keys.
 
     Parameters
@@ -379,10 +381,12 @@ class CUBIECache(CUDACache):
         max_entries: Optional[int] = None,
         custom_cache_dir: Optional[Path] = None,
     ) -> None:
-        """Initialize CUBIECache with system and compile info.
+        """Initialise CUBIECache with system and compile info.
 
-        Note: Does not call inherited init using __super__(), absorbs the
-        responsibilities directly due to  a different set of config parameters.
+        Notes
+        -----
+        Bypasses ``super().__init__()`` because this cache takes
+        explicit system metadata rather than a Python function.
         """
 
         self._system_name = system_name
@@ -427,7 +431,7 @@ class CUBIECache(CUDACache):
         )
 
     def holds_kernel(self) -> bool:
-        """Whether the index holds this system, config and source hash."""
+        """Return whether the index holds this system, config, and source."""
         identity = (
             self._system_hash,
             self._compile_settings_hash,
@@ -539,7 +543,7 @@ class CUBIECache(CUDACache):
 
     @property
     def cache_path(self) -> Path:
-        """Return the cache directory path."""
+        """Cache directory path."""
         return Path(self._cache_path)
 
 

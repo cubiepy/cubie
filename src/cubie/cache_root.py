@@ -71,8 +71,8 @@ def set_cache_root(path: Optional[Union[str, Path]]) -> None:
     ----------
     path
         New root directory for generated source, CellML parse, and
-        compiled-kernel caches. Pass ``None`` to restore the default
-        ``<cwd>/generated`` behaviour.
+        compiled-kernel caches. Pass ``None`` to clear the override
+        and fall back to ``CUBIE_CACHE_DIR`` or ``<cwd>/generated``.
     """
     global _cache_root_override
     _cache_root_override = None if path is None else Path(path)

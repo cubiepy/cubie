@@ -1,7 +1,7 @@
 Testing Guide
 =============
 
-CuBIE uses ``pytest`` with several custom markers and conventions.
+Cubie uses ``pytest`` with custom markers and shared fixtures.
 
 Running Tests
 -------------
@@ -25,33 +25,30 @@ Test Markers
 ------------
 
 ``nocudasim``
-   Test requires a real GPU; skip in CUDASIM mode.
+   Marks a test that requires a real GPU. Skip these tests in CUDASIM mode.
 
 ``slow``
-   Long-running test; useful with ``-m "not slow"`` for quick
-   iterations.
+   Marks a long-running test. Pass ``-m "not slow"`` for quicker runs.
 
 ``sim_only``
-   Test only runs in CUDASIM mode.
+   Marks a test that runs only in CUDASIM mode.
 
 ``specific_algos``
-   Test targets a specific algorithm and may be skipped in broad
-   sweeps.
+   Marks a test targeting a specific algorithm, skipped during broad sweeps.
 
 CUDASIM Mode
 ------------
 
-Setting ``NUMBA_ENABLE_CUDASIM=1`` before import runs cubie in a
-simulated CUDA environment on the CPU.  CI pipelines without GPUs use
-this mode.  CUDASIM is
-single-threaded and much slower than GPU execution, so keep CUDASIM-
-compatible tests lightweight.
+When you set ``NUMBA_ENABLE_CUDASIM=1`` before importing cubie, cubie runs
+in a simulated CUDA environment on the CPU. CI pipelines without GPUs use
+this mode. Because CUDASIM runs single-threaded and much more slowly than a
+GPU, keep CUDASIM-compatible tests lightweight.
 
 Fixture Patterns
 ----------------
 
-``tests/conftest.py`` provides shared fixtures for ODE systems, solver
-instances, and common parameter sets.  Prefer using these fixtures over
+In ``tests/conftest.py``, cubie provides shared fixtures for ODE systems,
+solver instances, and common parameter sets. Use these fixtures instead of
 constructing test objects manually.
 
 Key fixtures include pre-built ODE systems (Lotka--Volterra, van der Pol,

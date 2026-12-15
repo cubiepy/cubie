@@ -1,13 +1,12 @@
 Cubie documentation
 ===================
 
-`cubie` provides GPU-accelerated tools for integrating large batches of initial
-value problems. The source code is available on `GitHub
+Cubie provides GPU-accelerated tools for integrating large batches of initial
+value problems. You can browse the source code on `GitHub
 <https://github.com/cubiepy/cubie>`__. If you're just getting started, check out
 :doc:`Getting Started <getting_started/index>` and the rest of the
-:doc:`User Manual <user_guide/index>`. If you need specific details about a
-function or class, the :doc:`Reference Manual <API_reference/index>` is the
-place to go.
+:doc:`User Manual <user_guide/index>`. If you need details about a specific
+function or class, go to the :doc:`Reference Manual <API_reference/index>`.
 
 Features
 --------
@@ -35,14 +34,15 @@ Optional Dependencies
 ---------------------
 
 * Pandas: For DataFrame output support
-* Matplotlib: For plotting support. Only used to plot an interpolated driver function for sanity-checks (see
-  :doc:`Drivers </user_guide/defining_systems/drivers>`), but generally useful for visualizing results.
+* Matplotlib: For plotting an interpolated driver as a sanity check (see
+  :doc:`Drivers </user_guide/defining_systems/drivers>`), and generally useful
+  for visualising your results.
 * qtpy with a Qt binding: For the CellML variable editor (``show_gui``).
 
 GPU Requirements
 ~~~~~~~~~~~~~~~~
 
-cubie requires an NVIDIA GPU with compute capability 6.0 or higher and an up-to-date NVIDIA driver.
+Cubie requires an NVIDIA GPU with compute capability 6.0 or higher and an up-to-date NVIDIA driver.
 
 .. toctree::
    :hidden:

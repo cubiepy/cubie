@@ -63,7 +63,7 @@ class CUDABuffer:
         memory arrays. Stored by the owning group at registration.
     protected : tuple of (int, int)
         Ranges of this window, in parent elements, holding persistent
-        storage; set on child roll-up entries.
+        storage. Set on child roll-up entries.
     """
 
     name: str = field(validator=attrsval_instance_of(str))
@@ -93,37 +93,37 @@ class CUDABuffer:
 
     @property
     def is_shared(self) -> bool:
-        """Return True if buffer uses shared memory."""
+        """Whether this buffer uses shared memory."""
         return self.location == "shared"
 
     @property
     def is_persistent_local(self) -> bool:
-        """Return True if buffer uses persistent local memory."""
+        """Whether this buffer uses persistent local memory."""
         return self.location == 'local' and self.persistent
 
     @property
     def is_local(self) -> bool:
-        """Return True if buffer uses local (non-persistent) memory."""
+        """Whether this buffer uses non-persistent local memory."""
         return self.location == "local" and not self.persistent
 
     @property
     def itemsize(self) -> int:
-        """Return the bytes per element of this buffer's dtype."""
+        """Bytes per element of this buffer's dtype."""
         return np_dtype(self.dtype).itemsize
 
     @property
     def parent_itemsize(self) -> int:
-        """Return the bytes per element of the parent's dtype."""
+        """Bytes per element of the parent's dtype."""
         return np_dtype(self.parent_dtype).itemsize
 
     @property
     def needs_view(self) -> bool:
-        """Return True when this buffer's dtype differs from the parent's."""
+        """Whether this buffer's dtype differs from the parent's."""
         return np_dtype(self.dtype) != np_dtype(self.parent_dtype)
 
     @property
     def parent_elements(self) -> int:
-        """Return the number of parent elements this buffer requires.
+        """Number of parent elements this buffer requires.
 
         When the parent's dtype has a different itemsize, the buffer
         occupies enough parent elements to cover its bytes.
@@ -193,8 +193,8 @@ class CUDABuffer:
         Notes
         -----
         Shared and persistent slices index parent memory typed at the
-        parent's dtype; when this buffer's dtype differs, the slice is
-        reinterpreted with ``view`` so the returned array carries the
+        parent's dtype. When this buffer's dtype differs, the slice is
+        reinterpreted with ``view`` so the returned array has the
         registered dtype.
 
         When a buffer aliases another buffer and aliasing succeeds, both
@@ -389,12 +389,14 @@ class BufferGroup:
     def layout_aliases(self) -> None:
         """Process all aliased entries and assign to appropriate layouts.
 
-        For each entry with aliases is not None:
-        - If parent is shared with available space: overlap within parent
-        - Else fallback based on entry's own type:
-          - is_shared: allocate in _shared_layout
-          - is_persistent_local: allocate in _persistent_layout
-          - is_local: add to local pile (processed at end)
+        For each entry with ``aliases`` set:
+
+        - If parent is shared with available space: overlap within parent.
+        - Otherwise fall back based on the entry's own type:
+
+          - ``is_shared``: allocate in ``_shared_layout``.
+          - ``is_persistent_local``: allocate in ``_persistent_layout``.
+          - ``is_local``: add to local pile (processed at end).
 
         An alias never overlaps persistent storage: a persistent entry
         on either side, or a parent range flagged protected under the
@@ -594,39 +596,21 @@ class BufferGroup:
 
     @property
     def shared_layout(self) -> Dict[str, slice]:
-        """Return shared memory layout.
-
-        Returns
-        -------
-        Dict[str, slice]
-            Mapping of buffer names to shared memory slices.
-        """
+        """Mapping of buffer names to shared memory slices."""
         if self._shared_layout is None:
             self.build_layouts()
         return self._shared_layout
 
     @property
     def persistent_layout(self) -> Dict[str, slice]:
-        """Return persistent local memory layout.
-
-        Returns
-        -------
-        Dict[str, slice]
-            Mapping of buffer names to persistent local slices.
-        """
+        """Mapping of buffer names to persistent local slices."""
         if self._persistent_layout is None:
             self.build_layouts()
         return self._persistent_layout
 
     @property
     def local_sizes(self) -> Dict[str, int]:
-        """Return local buffer sizes.
-
-        Returns
-        -------
-        Dict[str, int]
-            Mapping of buffer names to local array sizes.
-        """
+        """Mapping of buffer names to local array sizes."""
         if self._local_sizes is None:
             self.build_layouts()
         return self._local_sizes
@@ -814,8 +798,8 @@ class BufferRegistry:
             Name of buffer to alias (must exist in same context).
         dtype
             NumPy element type of the buffer. Defaults to the
-            parent's ``precision``; pass a dtype only for buffers
-            that differ from it (e.g. ``np_int32`` counters).
+            parent's ``precision``. Pass a dtype only for buffers
+            that differ from it (for example, ``np_int32`` counters).
         protected
             Ranges of the window, in parent elements, holding
             persistent storage.
@@ -834,7 +818,7 @@ class BufferRegistry:
         Notes
         -----
         Registering a name that already exists for the parent silently
-        replaces the entry; parents refresh child buffer sizes by
+        replaces the entry. Parents refresh child buffer sizes by
         re-registering after children have built.
         """
         if parent not in self._groups:
@@ -862,7 +846,7 @@ class BufferRegistry:
         **kwargs
             Properties to update (size, location, persistent, aliases).
 
-         Returns
+        Returns
         -------
         bool, bool
             Whether the buffer was recognized and updated, respectively.
@@ -1145,8 +1129,10 @@ class BufferRegistry:
         return plain_local(group) + group.persistent_local_buffer_size()
 
     def declared_elements(self, parent: object) -> int:
-        """Return the elements per thread of every buffer of the parent
-        and its children as plain local arrays, aliases included.
+        """Return per-thread elements with every buffer treated as local.
+
+        Sum the sizes of all buffers registered on the parent and its
+        children, including aliases.
 
         Parameters
         ----------
@@ -1237,7 +1223,7 @@ class BufferRegistry:
             provided, uses 'child_{id(child)}' as the base name.
         aliases
             Optional shared entry the child's shared window overlaps.
-            Callers must keep the two children's lifetimes disjoint;
+            Callers must keep the two children's lifetimes disjoint, and
             persistent storage on either side is never overlapped.
 
         Returns
@@ -1306,8 +1292,8 @@ class BufferRegistry:
             Optional base name for the buffer registrations. If not provided,
             uses 'child_{id}' as the base name.
         aliases
-            Optional shared entry the child's shared window overlaps;
-            see :meth:`register_child`.
+            Optional shared entry the child's shared window overlaps.
+            See :meth:`register_child`.
 
         Returns
         -------
@@ -1343,9 +1329,10 @@ class BufferRegistry:
         Returns
         -------
         Tuple[Callable, Callable]
-            (alloc_shared, alloc_persistent) device functions where:
-            - alloc_shared: () -> shared memory array
-            - alloc_persistent: (shared) -> persistent local array
+            ``(alloc_shared, alloc_persistent)`` device functions where:
+
+            - ``alloc_shared``: ``() -> shared memory array``
+            - ``alloc_persistent``: ``() -> persistent local array``
         """
 
         persistent_size = max(1, kernel.persistent_local_elements)
