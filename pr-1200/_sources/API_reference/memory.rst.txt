@@ -32,10 +32,10 @@ Entry point
 
 Cubie creates :data:`default_memmgr` as a package-level
 :class:`~cubie.memory.mem_manager.MemoryManager` instance at import
-time. You can register an object with :data:`default_memmgr`, queue
-:class:`~cubie.memory.array_requests.ArrayRequest` objects for the
-arrays you need, and trigger coordinated allocation across a stream
-group.
+time. You can register an owner's objects with :data:`default_memmgr`,
+queue :class:`~cubie.memory.array_requests.ArrayRequest` objects for the
+arrays you need, and trigger coordinated allocation across that owner's
+registrations in its stream group.
 
 Core manager
 ------------
@@ -50,8 +50,8 @@ Core manager
      - Default :class:`MemoryManager` instance shared across the
        package.
    * - :doc:`MemoryManager <memory/memory_manager>`
-     - Manager cubie uses for allocation requests, chunking, stream
-       registration, and :exc:`NoCudaDeviceError`.
+     - Manager cubie uses for allocation requests, chunking, and stream
+       registration, along with :exc:`NoCudaDeviceError`.
 
 Array specifications
 --------------------

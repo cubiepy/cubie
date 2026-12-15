@@ -328,10 +328,10 @@ memory.</p>
 <h2>Entry point<a class="headerlink" href="#entry-point" title="Link to this heading"></a></h2>
 <p>Cubie creates <a class="reference internal" href="memory/default_memmgr.html#cubie.memory.default_memmgr" title="cubie.memory.default_memmgr"><code class="xref py py-data docutils literal notranslate"><span class="pre">default_memmgr</span></code></a> as a package-level
 <a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code></a> instance at import
-time. You can register an object with <a class="reference internal" href="memory/default_memmgr.html#cubie.memory.default_memmgr" title="cubie.memory.default_memmgr"><code class="xref py py-data docutils literal notranslate"><span class="pre">default_memmgr</span></code></a>, queue
-<a class="reference internal" href="memory/array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a> objects for the
-arrays you need, and trigger coordinated allocation across a stream
-group.</p>
+time. You can register an owner’s objects with <a class="reference internal" href="memory/default_memmgr.html#cubie.memory.default_memmgr" title="cubie.memory.default_memmgr"><code class="xref py py-data docutils literal notranslate"><span class="pre">default_memmgr</span></code></a>,
+queue <a class="reference internal" href="memory/array_request.html#cubie.memory.array_requests.ArrayRequest" title="cubie.memory.array_requests.ArrayRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayRequest</span></code></a> objects for the
+arrays you need, and trigger coordinated allocation across that owner’s
+registrations in its stream group.</p>
 </section>
 <section id="core-manager">
 <h2>Core manager<a class="headerlink" href="#core-manager" title="Link to this heading"></a></h2>
@@ -351,8 +351,8 @@ group.</p>
 package.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="memory/memory_manager.html"><span class="doc">MemoryManager</span></a></p></td>
-<td><p>Manager cubie uses for allocation requests, chunking, stream
-registration, and <code class="xref py py-exc docutils literal notranslate"><span class="pre">NoCudaDeviceError</span></code>.</p></td>
+<td><p>Manager cubie uses for allocation requests, chunking, and stream
+registration, along with <code class="xref py py-exc docutils literal notranslate"><span class="pre">NoCudaDeviceError</span></code>.</p></td>
 </tr>
 </tbody>
 </table>

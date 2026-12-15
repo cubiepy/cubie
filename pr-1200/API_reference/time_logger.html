@@ -416,72 +416,72 @@ No-op when verbosity is None.</p>
 <dt class="sig sig-object py" id="cubie.time_logger.TimeLogger._retrieve_cuda_events">
 <span class="sig-name descname"><span class="pre">_retrieve_cuda_events</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/cubie/time_logger.html#TimeLogger._retrieve_cuda_events"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.time_logger.TimeLogger._retrieve_cuda_events" title="Link to this definition"></a></dt>
 <dd><p>Retrieve timing from all registered CUDA events.</p>
-<p class="rubric">Notes</p>
-<p>Call this method after stream synchronization. Convert CUDA
-event timings to <code class="xref py py-class docutils literal notranslate"><span class="pre">TimingEvent</span></code> entries by calling
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">CUDAEvent.elapsed_time_ms()</span></code> on each registered
+<p>Convert CUDA event timings to <code class="xref py py-class docutils literal notranslate"><span class="pre">TimingEvent</span></code> entries by
+calling <code class="xref py py-meth docutils literal notranslate"><span class="pre">CUDAEvent.elapsed_time_ms()</span></code> on each registered
 <code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAEvent</span></code>, then clear <code class="docutils literal notranslate"><span class="pre">_cuda_events</span></code> to avoid memory
 growth. No-op when <code class="docutils literal notranslate"><span class="pre">verbosity</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code> or no events are
 registered.</p>
+<p class="rubric">Notes</p>
+<p>Must be called after stream synchronisation.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.time_logger.TimeLogger.get_aggregate_durations">
 <span class="sig-name descname"><span class="pre">get_aggregate_durations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/cubie/time_logger.html#TimeLogger.get_aggregate_durations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.time_logger.TimeLogger.get_aggregate_durations" title="Link to this definition"></a></dt>
-<dd><p>Aggregate event durations by category or all events.</p>
+<dd><p>Aggregate event durations by category or across all events.</p>
+<p>Sum all completed durations for events with the same name,
+using the event registry to filter by category.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – If provided, filter events by their registered category
-(‘codegen’, ‘runtime’, or ‘compile’)</p>
+<dd class="field-odd"><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Registered category to filter by (<code class="docutils literal notranslate"><span class="pre">&quot;codegen&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;runtime&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;compile&quot;</span></code>). When <code class="docutils literal notranslate"><span class="pre">None</span></code>, all
+categories are included.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Mapping of event names to total durations</p>
+<dd class="field-even"><p>Mapping of event names to total durations in seconds.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Sum all durations for events with the same name and filter by
-category through the event registry.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.time_logger.TimeLogger.get_event_duration">
 <span class="sig-name descname"><span class="pre">get_event_duration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/cubie/time_logger.html#TimeLogger.get_event_duration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.time_logger.TimeLogger.get_event_duration" title="Link to this definition"></a></dt>
-<dd><p>Query duration of a completed event.</p>
+<dd><p>Return the duration of the most recent completed event.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>event_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name of event to query</p>
+<dd class="field-odd"><p><strong>event_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name of the event to query.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Duration in seconds, or None if no matching start/stop pair</p>
+<dd class="field-even"><p>Duration in seconds of the most recent completed
+<code class="docutils literal notranslate"><span class="pre">event_name</span></code> pair, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no matching start/stop
+pair exists.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or None</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Return the duration of the most recent completed event with
-this name.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.time_logger.TimeLogger.print_message">
 <span class="sig-name descname"><span class="pre">print_message</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_verbosity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'verbose'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/cubie/time_logger.html#TimeLogger.print_message"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.time_logger.TimeLogger.print_message" title="Link to this definition"></a></dt>
-<dd><p>Print a message if verbosity level is sufficient.</p>
+<dd><p>Print a message if the verbosity level is high enough.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Message to print</p></li>
-<li><p><strong>min_verbosity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default='verbose'</em>) – Minimum verbosity level required to print. Options:
-‘default’, ‘verbose’, ‘debug’. Lower levels include higher.</p></li>
+<li><p><strong>message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Message to print.</p></li>
+<li><p><strong>min_verbosity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=&quot;verbose&quot;</em>) – Minimum verbosity level required to print: <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code>. Higher verbosity levels
+include messages from lower <code class="docutils literal notranslate"><span class="pre">min_verbosity</span></code> thresholds.
+<code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">None</span></code> print nothing.</p></li>
 </ul>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Use this for one-time notifications like cache hit messages.
-This method centralizes all printing logic in TimeLogger.</p>
+<p>For one-time notifications such as cache-hit messages.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -538,23 +538,28 @@ calls, print only in <code class="docutils literal notranslate"><span class="pre
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Event label used in start_event/stop_event calls</p></li>
-<li><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Event category: ‘codegen’, ‘runtime’, or ‘compile’</p></li>
-<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Human-readable description included in printouts</p></li>
-<li><p><strong>start_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Custom message to print when event starts. Use {label} as
-placeholder. If None, uses default format.</p></li>
-<li><p><strong>stop_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Custom message to print when event stops. Use {label} and
-{duration} as placeholders. If None, uses default format.</p></li>
+<li><p><strong>label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Event label used in <a class="reference internal" href="#cubie.time_logger.TimeLogger.start_event" title="cubie.time_logger.TimeLogger.start_event"><code class="xref py py-meth docutils literal notranslate"><span class="pre">start_event()</span></code></a> and
+<a class="reference internal" href="#cubie.time_logger.TimeLogger.stop_event" title="cubie.time_logger.TimeLogger.stop_event"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stop_event()</span></code></a> calls.</p></li>
+<li><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Event category: <code class="docutils literal notranslate"><span class="pre">&quot;codegen&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;runtime&quot;</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">&quot;compile&quot;</span></code>.</p></li>
+<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Human-readable description included in printouts.</p></li>
+<li><p><strong>start_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Custom message to print when the event starts, using
+<code class="docutils literal notranslate"><span class="pre">{label}</span></code> as a placeholder. Defaults to the standard
+start format when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>stop_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Custom message to print when the event stops, using
+<code class="docutils literal notranslate"><span class="pre">{label}</span></code> and <code class="docutils literal notranslate"><span class="pre">{duration}</span></code> as placeholders. Defaults to
+the standard stop format when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">category</span></code> is not <code class="docutils literal notranslate"><span class="pre">'codegen'</span></code>, <code class="docutils literal notranslate"><span class="pre">'runtime'</span></code>, or
-    <code class="docutils literal notranslate"><span class="pre">'compile'</span></code>.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">category</span></code> is not <code class="docutils literal notranslate"><span class="pre">&quot;codegen&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;runtime&quot;</span></code>, or
+    <code class="docutils literal notranslate"><span class="pre">&quot;compile&quot;</span></code>.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p><a class="reference internal" href="cuda_factory.html#cubie.CUDAFactory.CUDAFactory" title="cubie.CUDAFactory.CUDAFactory"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code></a> subclasses call this
-method to register the timing events they track.</p>
+<p>Register each timing event before calling <a class="reference internal" href="#cubie.time_logger.TimeLogger.start_event" title="cubie.time_logger.TimeLogger.start_event"><code class="xref py py-meth docutils literal notranslate"><span class="pre">start_event()</span></code></a>,
+<a class="reference internal" href="#cubie.time_logger.TimeLogger.stop_event" title="cubie.time_logger.TimeLogger.stop_event"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stop_event()</span></code></a>, or <a class="reference internal" href="#cubie.time_logger.TimeLogger.progress" title="cubie.time_logger.TimeLogger.progress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">progress()</span></code></a> so timings can be
+grouped by category.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -563,9 +568,9 @@ method to register the timing events they track.</p>
 <dd><p>Set the verbosity level for this logger.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>verbosity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – New verbosity level. Options are ‘silent’ (record CUDA
-events, print nothing), ‘default’, ‘verbose’, ‘debug’,
-None, or ‘None’.</p>
+<dd class="field-odd"><p><strong>verbosity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – New verbosity level: <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code> (record host and CUDA
+events without printing), <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;None&quot;</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">verbosity</span></code> is not a recognised level.</p>
