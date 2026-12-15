@@ -123,9 +123,12 @@ function Assert-CudaAtLeast13 {
     # cubie's matrix includes a cuda13 leg, whose pip wheels require a driver
     # that exposes CUDA >= 13. Fail the bake loudly if the resolved GRID
     # driver is older, rather than shipping an AMI that silently breaks
-    # cuda13 jobs.
+    # cuda13 jobs. nvidia-smi labels the field "CUDA UMD Version"
+    # in newer drivers (621.40) and "CUDA Version" in older ones (596.86).
     $smiOutput = & $NvidiaSmiPath
-    $match = $smiOutput | Select-String -Pattern 'CUDA Version:\s*(\d+)\.(\d+)' | Select-Object -First 1
+    $match = $smiOutput |
+        Select-String -Pattern 'CUDA (?:UMD )?Version:\s*(\d+)\.(\d+)' |
+        Select-Object -First 1
     if (-not $match) {
         throw "Could not parse CUDA version from nvidia-smi output."
     }
