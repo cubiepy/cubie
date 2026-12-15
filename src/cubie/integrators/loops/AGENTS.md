@@ -55,8 +55,10 @@ as scratch space before the first step overwrites them.
 
 ## Output scheduling
 When `settling_time == 0.0`, `loop_fn` writes the initial `t0` save via
-`save_state_fn`, advances `next_save` and `next_update_summary` past `t0`, and
-resets the summary buffers via `save_summaries_fn` when `summarise` is true.
+`save_state_fn` and advances `next_save` past `t0`. When `summarise` is true,
+`loop_fn` resets the summary buffers via `save_summaries_fn` and sets
+`next_update_summary` one `sample_summaries_every` past
+`t0 + settling_time` for any settling time.
 
 During stepping, `loop_fn` tracks a `next_*` event time for each enabled output
 stream and clamps each step so it does not overshoot the next due event:

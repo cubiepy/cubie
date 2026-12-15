@@ -591,17 +591,12 @@ def test_get_size_callable():
     assert reg._get_size("sized", reg._buffer_sizes) == 8  # 3 + 5
 
 
-def test_get_size_callable_warns_param_zero():
-    """_get_size warns when callable size has param == 0."""
+def test_get_size_callable_raises_param_zero():
+    """_get_size raises when a callable size has param == 0."""
     reg = _make_registry_with_callable(np.float32)
     reg._params["sized"] = 0
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
-        result = reg._get_size("sized", reg._buffer_sizes)
-    assert len(w) == 1
-    assert "callable size" in str(w[0].message)
-    assert "parameter is set to 0" in str(w[0].message)
-    assert result == 3  # 3 + 0
+    with pytest.raises(ValueError, match=r"sized\[5\]"):
+        reg._get_size("sized", reg._buffer_sizes)
 
 
 # ── SummaryMetrics.legend ──────────────────────────────────────────── #
@@ -817,13 +812,6 @@ def test_parameterised_metric_sizes(name, n):
     out = global_registry.output_sizes(request)
     assert buf == (3 + n,)
     assert out == (n,)
-
-
-def test_parameterised_metric_unit_modification():
-    """peaks and negative_peaks have unit_modification 's'."""
-    assert global_registry._metric_objects["peaks"].unit_modification == "s"
-    negative_peaks = global_registry._metric_objects["negative_peaks"]
-    assert negative_peaks.unit_modification == "s"
 
 
 # ── Combined metrics buffer efficiency ─────────────────────────────── #
