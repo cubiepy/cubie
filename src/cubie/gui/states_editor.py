@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 
 
 class StatesEditor(QDialog):
-    """Modal Qt dialog for editing default initial states on a SymbolicODE.
+    """Modal Qt dialog for editing initial states on a SymbolicODE.
 
     Display each state's name, current default initial value, and unit
     in a sorted table. Clicking OK applies the edited initial values to
@@ -47,10 +47,10 @@ class StatesEditor(QDialog):
 
     Notes
     -----
-    Instantiate this dialog inside an existing Qt application, or call
+    Requires an active ``QApplication``. Cubie creates a
+    ``QApplication`` automatically when you call
     :func:`show_states_editor` or
-    :meth:`~cubie.odesystems.symbolic.SymbolicODE.states_gui` to create
-    one automatically.
+    :meth:`~cubie.odesystems.symbolic.SymbolicODE.states_gui`.
 
     Examples
     --------
@@ -115,7 +115,7 @@ class StatesEditor(QDialog):
         layout.addLayout(button_layout)
 
     def _populate_table(self) -> None:
-        """Fill the table with state names, initial values, and units."""
+        """Fill the table with state names, values, and units."""
         states = self._ode.get_states_info()
 
         states.sort(key=lambda x: x['name'])

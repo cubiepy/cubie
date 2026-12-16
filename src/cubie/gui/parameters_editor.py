@@ -204,10 +204,10 @@ class ParametersEditor(QDialog):
 
     Notes
     -----
-    Instantiate this dialog inside an existing Qt application, or call
+    Requires an active ``QApplication``. Cubie creates a
+    ``QApplication`` automatically when you call
     :func:`show_parameters_editor` or
-    :meth:`~cubie.odesystems.symbolic.SymbolicODE.parameters_gui` to
-    create one automatically.
+    :meth:`~cubie.odesystems.symbolic.SymbolicODE.parameters_gui`.
 
     Examples
     --------
@@ -301,8 +301,9 @@ class PreParseEditor(QDialog):
 
     Notes
     -----
-    Instantiate this dialog inside an existing Qt application, or call
-    :func:`edit_pre_parse_dicts` to create one automatically.
+    Requires an active ``QApplication``. Cubie creates a
+    ``QApplication`` automatically when you call
+    :func:`edit_pre_parse_dicts`.
 
     See Also
     --------

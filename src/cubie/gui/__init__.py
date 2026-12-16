@@ -4,7 +4,7 @@
 Provide interactive dialogs for viewing and editing default parameters
 and initial state values on a
 :class:`~cubie.odesystems.symbolic.SymbolicODE`, as well as pre-build
-dictionary editing used by CellML import. Require ``qtpy`` with one of
+dictionary editing used by CellML import. Requires ``qtpy`` with one of
 PyQt6, PyQt5, PySide6, or PySide2.
 
 See Also
