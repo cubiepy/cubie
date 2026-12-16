@@ -901,10 +901,10 @@ compiler may regroup and fold chains of adds and multiplies.</p></li>
 <dt class="sig sig-object py" id="cubie.CUDAFactory.build_config">
 <span class="sig-prename descclassname"><span class="pre">cubie.CUDAFactory.</span></span><span class="sig-name descname"><span class="pre">build_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config_class</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">required</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance_label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">optional</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></span><a class="reference internal" href="../_modules/cubie/CUDAFactory.html#build_config"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.CUDAFactory.build_config" title="Link to this definition"></a></dt>
 <dd><p>Build attrs config instance from required and optional parameters.</p>
-<p>Merge required parameters with optional overrides and pass them to
-the attrs config class constructor. The config class itself defines
-defaults for optional fields; this function filters and routes
-keyword arguments, including loose keys for nested settings.</p>
+<p>Merge required parameters with optional overrides, filter and
+route keyword arguments (including loose keys for nested
+settings), and pass them to <code class="docutils literal notranslate"><span class="pre">config_class</span></code>, leaving unspecified
+optional fields at their class defaults.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -955,18 +955,12 @@ Extra keys not in the config class signature are ignored.</p></li>
 </pre></div>
 </div>
 <p class="rubric">Notes</p>
-<p>Steps performed:</p>
-<ul class="simple">
-<li><p>Merge required and optional keyword arguments.</p></li>
-<li><p>Apply prefix transformation when <code class="docutils literal notranslate"><span class="pre">instance_label</span></code> is provided
-and <code class="docutils literal notranslate"><span class="pre">config_class</span></code> defines <code class="docutils literal notranslate"><span class="pre">get_prefixed_attributes</span></code>.</p></li>
-<li><p>Convert field names to aliases for underscore-prefixed attrs
-fields.</p></li>
-<li><p>Filter to valid fields, ignoring extra keys, and let attrs
-supply defaults for unspecified optional parameters.</p></li>
-<li><p>Forward remaining loose keys (such as <code class="docutils literal notranslate"><span class="pre">unroll_*</span></code> and
-<code class="docutils literal notranslate"><span class="pre">lineinfo</span></code>) to nested <a class="reference internal" href="#cubie.CUDAFactory.FrozenSettings" title="cubie.CUDAFactory.FrozenSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">FrozenSettings</span></code></a> fields.</p></li>
-</ul>
+<p>Prefix transformation runs when <code class="docutils literal notranslate"><span class="pre">instance_label</span></code> is provided and
+<code class="docutils literal notranslate"><span class="pre">config_class</span></code> defines <code class="docutils literal notranslate"><span class="pre">get_prefixed_attributes</span></code>.
+Underscore-prefixed attrs field names map to their init aliases,
+unrecognised top-level keys forward to nested
+<a class="reference internal" href="#cubie.CUDAFactory.FrozenSettings" title="cubie.CUDAFactory.FrozenSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">FrozenSettings</span></code></a> fields (such as <code class="docutils literal notranslate"><span class="pre">unroll_*</span></code> and
+<code class="docutils literal notranslate"><span class="pre">lineinfo</span></code>), and any remaining extra keys are ignored.</p>
 </dd></dl>
 
 </section>

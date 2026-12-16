@@ -92,17 +92,17 @@ store only as many samples as you need to capture a smooth signal:
         duration=1.0,
     )
 
-You read your driver by name from the argument after the parameters, here
-``d``, keeping the parameter argument ``p`` even if your system has no
-parameters. You pass your samples as ``drivers=`` when you solve. If you
+Read your driver by name from the argument after the parameters, here ``d``.
+Keep the parameter argument ``p`` in your function even if your system has
+no parameters. Then pass your samples as ``drivers=`` when you solve. If you
 build the system yourself with ``create_ODE_system``, list the driver names
 there as well with ``drivers=["drive_signal"]``.
 
 You package sampled forcing data in a
-:class:`~cubie.array_interpolator.DriverSamples` object by giving it a
-``dict`` that maps each driver name to its sampled array, together with
-either a sample time vector (``time``) or a start time and sample spacing
-(``t0`` and ``driver_sample_period``).
+:class:`~cubie.array_interpolator.DriverSamples` object. Pass a ``dict``
+mapping each driver name to its sampled array, together with either a sample
+time vector (``time``) or a start time and sample spacing (``t0`` and
+``driver_sample_period``).
 
 Interpolation Options
 ---------------------
@@ -129,9 +129,9 @@ solver settings:
    ``CubicSpline`` conventions). If you don't set it, cubie picks
    ``"periodic"`` when ``wrap=True`` and ``"clamped"`` when ``wrap=False``.
 
-You pass these settings to ``solve_ivp`` alongside ``drivers=``. Here you
-reuse ``driven`` and ``drive`` from the example above and run past the end
-of the samples with wrapping turned off:
+Pass these settings to ``solve_ivp`` alongside ``drivers=``. Here you reuse
+``driven`` and ``drive`` from the example above and run past the end of the
+samples with wrapping turned off:
 
 .. code-block:: python
 

@@ -323,8 +323,8 @@ launch time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">size</span></code></dt><dd><p>Number of elements.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">location</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code> (on-chip, fast, limited to ~48 KB per block) or
-<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> (per-thread, in registers or L1).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">location</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code> (fast on-chip memory shared across a block, capped per
+block by the GPU) or <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> (per-thread, in registers or L1).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">persistent</span></code></dt><dd><p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie preserves the buffer across steps (for example,
 state arrays). You can alias non-persistent buffers.</p>
@@ -373,10 +373,10 @@ slicing the parent’s regions.</p>
 </section>
 <section id="shared-memory-budget">
 <h2>Shared Memory Budget<a class="headerlink" href="#shared-memory-budget" title="Link to this heading"></a></h2>
-<p>Shared memory is limited (~48 KB by default, or up to the GPU’s opt-in
-dynamic shared limit, around 100 KB on recent NVIDIA GPUs). When a block’s
-total exceeds the device limit, cubie reduces the block size (fewer
-threads per block) to fit.</p>
+<p>Shared memory per block is capped by the GPU’s dynamic shared-memory limit
+(cubie opts each kernel in to the device maximum automatically). When your
+buffers use more shared memory per thread, cubie launches fewer threads per
+block to fit within that limit.</p>
 <p>You can alias buffers with non-overlapping lifetimes to reduce shared memory
 pressure. For example, you can alias intermediate stage vectors needed only
 during a step against the output writeback buffer.</p>

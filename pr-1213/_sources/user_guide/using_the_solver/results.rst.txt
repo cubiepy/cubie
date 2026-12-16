@@ -178,10 +178,7 @@ Cubie returns each output in the ``SolveResult`` as a NumPy array, indexed
 by time (or summary window) first, then variable, then run:
 
 ``state`` and ``observables``
-   The state and observable trajectories. When you include ``"time"`` in
-   ``output_types``, cubie appends the saved time points as the last
-   variable column of ``state``; use ``time_domain_array`` if you want the
-   states without the time column.
+   The state and observable trajectories.
 
 ``time_domain_array``
    The states followed by the observables, in one array. You can read

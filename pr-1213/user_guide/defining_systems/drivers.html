@@ -395,16 +395,16 @@ store only as many samples as you need to capture a smooth signal:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>You read your driver by name from the argument after the parameters, here
-<code class="docutils literal notranslate"><span class="pre">d</span></code>, keeping the parameter argument <code class="docutils literal notranslate"><span class="pre">p</span></code> even if your system has no
-parameters. You pass your samples as <code class="docutils literal notranslate"><span class="pre">drivers=</span></code> when you solve. If you
+<p>Read your driver by name from the argument after the parameters, here <code class="docutils literal notranslate"><span class="pre">d</span></code>.
+Keep the parameter argument <code class="docutils literal notranslate"><span class="pre">p</span></code> in your function even if your system has
+no parameters. Then pass your samples as <code class="docutils literal notranslate"><span class="pre">drivers=</span></code> when you solve. If you
 build the system yourself with <code class="docutils literal notranslate"><span class="pre">create_ODE_system</span></code>, list the driver names
 there as well with <code class="docutils literal notranslate"><span class="pre">drivers=[&quot;drive_signal&quot;]</span></code>.</p>
 <p>You package sampled forcing data in a
-<a class="reference internal" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code></a> object by giving it a
-<code class="docutils literal notranslate"><span class="pre">dict</span></code> that maps each driver name to its sampled array, together with
-either a sample time vector (<code class="docutils literal notranslate"><span class="pre">time</span></code>) or a start time and sample spacing
-(<code class="docutils literal notranslate"><span class="pre">t0</span></code> and <code class="docutils literal notranslate"><span class="pre">driver_sample_period</span></code>).</p>
+<a class="reference internal" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code></a> object. Pass a <code class="docutils literal notranslate"><span class="pre">dict</span></code>
+mapping each driver name to its sampled array, together with either a sample
+time vector (<code class="docutils literal notranslate"><span class="pre">time</span></code>) or a start time and sample spacing (<code class="docutils literal notranslate"><span class="pre">t0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">driver_sample_period</span></code>).</p>
 </section>
 <section id="interpolation-options">
 <h2>Interpolation Options<a class="headerlink" href="#interpolation-options" title="Link to this heading"></a></h2>
@@ -428,9 +428,9 @@ discontinuously.</p>
 <code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">wrap=True</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code> when <code class="docutils literal notranslate"><span class="pre">wrap=False</span></code>.</p>
 </dd>
 </dl>
-<p>You pass these settings to <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code> alongside <code class="docutils literal notranslate"><span class="pre">drivers=</span></code>. Here you
-reuse <code class="docutils literal notranslate"><span class="pre">driven</span></code> and <code class="docutils literal notranslate"><span class="pre">drive</span></code> from the example above and run past the end
-of the samples with wrapping turned off:</p>
+<p>Pass these settings to <code class="docutils literal notranslate"><span class="pre">solve_ivp</span></code> alongside <code class="docutils literal notranslate"><span class="pre">drivers=</span></code>. Here you reuse
+<code class="docutils literal notranslate"><span class="pre">driven</span></code> and <code class="docutils literal notranslate"><span class="pre">drive</span></code> from the example above and run past the end of the
+samples with wrapping turned off:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span>
     <span class="n">driven</span><span class="p">,</span>
     <span class="n">y0</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span>

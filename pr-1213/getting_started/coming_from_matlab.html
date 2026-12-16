@@ -352,8 +352,8 @@ in parallel on the GPU.</p>
     <span class="n">atol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span>
     <span class="n">output_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">],</span>
 <span class="p">)</span>
-<span class="n">t</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">time</span>               <span class="c1"># read run i's time points as t[:, i]</span>
-<span class="n">y</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">time_domain_array</span>  <span class="c1"># read run i as y[:, :, i], like results{i}</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">time</span>    <span class="c1"># read run i's time points as t[:, i]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">state</span>   <span class="c1"># read run i as y[:, :, i], like results{i}</span>
 </pre></div>
 </div>
 </div>

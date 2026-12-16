@@ -575,10 +575,10 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build attrs config instance from required and optional parameters.</span>
 
-<span class="sd">    Merge required parameters with optional overrides and pass them to</span>
-<span class="sd">    the attrs config class constructor. The config class itself defines</span>
-<span class="sd">    defaults for optional fields; this function filters and routes</span>
-<span class="sd">    keyword arguments, including loose keys for nested settings.</span>
+<span class="sd">    Merge required parameters with optional overrides, filter and</span>
+<span class="sd">    route keyword arguments (including loose keys for nested</span>
+<span class="sd">    settings), and pass them to ``config_class``, leaving unspecified</span>
+<span class="sd">    optional fields at their class defaults.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -633,17 +633,12 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Steps performed:</span>
-
-<span class="sd">    - Merge required and optional keyword arguments.</span>
-<span class="sd">    - Apply prefix transformation when ``instance_label`` is provided</span>
-<span class="sd">      and ``config_class`` defines ``get_prefixed_attributes``.</span>
-<span class="sd">    - Convert field names to aliases for underscore-prefixed attrs</span>
-<span class="sd">      fields.</span>
-<span class="sd">    - Filter to valid fields, ignoring extra keys, and let attrs</span>
-<span class="sd">      supply defaults for unspecified optional parameters.</span>
-<span class="sd">    - Forward remaining loose keys (such as ``unroll_*`` and</span>
-<span class="sd">      ``lineinfo``) to nested :class:`FrozenSettings` fields.</span>
+<span class="sd">    Prefix transformation runs when ``instance_label`` is provided and</span>
+<span class="sd">    ``config_class`` defines ``get_prefixed_attributes``.</span>
+<span class="sd">    Underscore-prefixed attrs field names map to their init aliases,</span>
+<span class="sd">    unrecognised top-level keys forward to nested</span>
+<span class="sd">    :class:`FrozenSettings` fields (such as ``unroll_*`` and</span>
+<span class="sd">    ``lineinfo``), and any remaining extra keys are ignored.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">has</span><span class="p">(</span><span class="n">config_class</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">config_class</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> is not an attrs class"</span><span class="p">)</span>

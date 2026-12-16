@@ -368,7 +368,7 @@ handles caching for you.</p>
 changes. When you call <code class="docutils literal notranslate"><span class="pre">update()</span></code> or <code class="docutils literal notranslate"><span class="pre">update_compile_settings()</span></code> on
 a factory, cubie returns the names of recognised fields and invalidates
 the build cache whenever any field changes, including <code class="docutils literal notranslate"><span class="pre">eq=False</span></code>
-device-function slots that do not enter <code class="docutils literal notranslate"><span class="pre">values_hash</span></code>.</p>
+device-function slots that cubie excludes from <code class="docutils literal notranslate"><span class="pre">values_hash</span></code>.</p>
 </section>
 <section id="multipleinstancecudafactory">
 <h2><code class="docutils literal notranslate"><span class="pre">MultipleInstanceCUDAFactory</span></code><a class="headerlink" href="#multipleinstancecudafactory" title="Link to this heading"></a></h2>
