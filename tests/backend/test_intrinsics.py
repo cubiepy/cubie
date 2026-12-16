@@ -1,4 +1,5 @@
 """Tests for cubie device intrinsics and the unroll_if pass."""
+
 import ast
 
 import numpy as np
@@ -111,7 +112,9 @@ def test_unroll_if_pass_resolves_closure_flags():
     assert loops == ["_cubie_unroll(range(width))"]
     assert "consteval" not in unrolled_src
     assert "unroll_if" not in unrolled_src
-    assert unrolled.__globals__["_cubie_unroll"] is ncm_cuda.unroll
+    assert (
+        unrolled.__globals__["_cubie_unroll"] is ncm_cuda.experimental.unroll
+    )
 
     _, plain_src, loops = _transformed_loops(make(False))
     assert loops == ["range(width)"]
