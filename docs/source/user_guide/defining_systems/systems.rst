@@ -93,7 +93,9 @@ a returned dict, or names them ``y0``, ``y1`` and so on when you index
 ``p.a``, without listing it in ``parameters``, cubie adds it as a
 parameter. Whenever you leave out default values—either by omitting a
 variable or by passing names instead of a dict—cubie defaults those values
-to ``0``.
+to ``0``. If you have ``qtpy`` and a Qt binding installed, you can also
+inspect and edit a system's default parameters or initial states
+interactively by calling ``LV.parameters_gui()`` or ``LV.states_gui()``.
 
 You may want to record intermediate values that aren't states. To do this,
 declare them in ``observables``:
