@@ -606,7 +606,7 @@ def tol_converter(
 
 
 def opt_gttype_validator(dtype, min_):
-    """Return a validator for values > ``min_`` or ``None``."""
+    """Return a validator for ``None`` or values above ``min_``."""
     return validators.optional(gttype_validator(dtype, min_))
 
 
@@ -713,10 +713,10 @@ def mass_equal(left, right) -> bool:
 def unpack_dict_values(updates_dict: dict) -> Tuple[dict, Set[str]]:
     """Unpack dict values into flat key-value pairs.
 
-    When an update() method receives parameters grouped in dicts, this
-    utility flattens them before distributing to sub-components. The
-    original dict keys are tracked separately so they can be marked as
-    recognized even though they don't correspond to actual parameters.
+    Flatten parameter dictionaries before distributing them to
+    sub-components, tracking the original dict keys separately so they
+    can be marked as recognized even though they do not correspond to
+    actual parameters.
 
     Parameters
     ----------
@@ -750,9 +750,9 @@ def unpack_dict_values(updates_dict: dict) -> Tuple[dict, Set[str]]:
     tracked in the unpacked set. Regular key-value pairs are preserved
     as-is.
 
-    Unpack only one level deep; nested dicts within dict values are
-    not recursively unpacked. This allows each level of the update chain
-    to handle its own unpacking.
+    Unpack only one level deep. Nested dicts within dict values are
+    not recursively unpacked. This allows each level of the update
+    chain to handle its own unpacking.
 
     Raises
     ------

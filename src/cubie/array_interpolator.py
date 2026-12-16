@@ -164,13 +164,13 @@ class DriverSamples(FrozenSettings):
     samples
         Dict mapping each driver's name to its 1-D sample array.
     time
-        Uniformly spaced sample times. Omit when supplying
+        Uniformly spaced sample times. Mutually exclusive with
         ``driver_sample_period``.
     driver_sample_period
         Spacing between samples.
     t0
-        Time of the first sample, set to ``0.0`` when not given. Omit
-        when supplying ``time``.
+        Time of the first sample, set to ``0.0`` when not given.
+        Mutually exclusive with ``time``.
 
     Attributes
     ----------

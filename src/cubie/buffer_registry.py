@@ -558,6 +558,8 @@ class BufferGroup:
     def update_buffer(self, name: str, **kwargs: object) -> Tuple[bool, bool]:
         """Update an existing buffer's properties.
 
+        Ignore updates for unregistered buffers.
+
         Parameters
         ----------
         name
@@ -569,10 +571,6 @@ class BufferGroup:
         -------
         bool, bool
             Whether the buffer was recognized and updated, respectively.
-
-        Notes
-        -----
-        Ignore updates for buffers not registered.
         """
         recognized = False
         changed = False
@@ -837,6 +835,8 @@ class BufferRegistry:
     ) -> Tuple[bool, bool]:
         """Update an existing buffer's properties.
 
+        Ignore updates for parents with no registered group.
+
         Parameters
         ----------
         name
@@ -850,10 +850,6 @@ class BufferRegistry:
         -------
         bool, bool
             Whether the buffer was recognized and updated, respectively.
-
-        Notes
-        -----
-        Ignore updates for parents with no registered group.
         """
         if parent not in self._groups:
             return False, False

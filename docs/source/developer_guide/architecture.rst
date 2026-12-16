@@ -64,7 +64,7 @@ Cubie hashes compile-critical config fields into a hex digest
 changes. When you call ``update()`` or ``update_compile_settings()`` on
 a factory, cubie returns the names of recognised fields and invalidates
 the build cache whenever any field changes, including ``eq=False``
-device-function slots that do not enter ``values_hash``.
+device-function slots that cubie excludes from ``values_hash``.
 
 ``MultipleInstanceCUDAFactory``
 -------------------------------

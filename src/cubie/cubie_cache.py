@@ -385,8 +385,8 @@ class CUBIECache(CUDACache):
 
         Notes
         -----
-        Bypass ``super().__init__()`` because this cache takes explicit
-        system metadata rather than a Python function.
+        ``super().__init__()`` is not called because this cache takes
+        explicit system metadata rather than a Python function.
         """
 
         self._system_name = system_name

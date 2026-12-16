@@ -259,10 +259,10 @@ def build_config(
 ) -> Any:
     """Build attrs config instance from required and optional parameters.
 
-    Merge required parameters with optional overrides and pass them to
-    the attrs config class constructor. The config class itself defines
-    defaults for optional fields; this function filters and routes
-    keyword arguments, including loose keys for nested settings.
+    Merge required parameters with optional overrides, filter and
+    route keyword arguments (including loose keys for nested
+    settings), and pass them to ``config_class``, leaving unspecified
+    optional fields at their class defaults.
 
     Parameters
     ----------
@@ -317,17 +317,12 @@ def build_config(
 
     Notes
     -----
-    Steps performed:
-
-    - Merge required and optional keyword arguments.
-    - Apply prefix transformation when ``instance_label`` is provided
-      and ``config_class`` defines ``get_prefixed_attributes``.
-    - Convert field names to aliases for underscore-prefixed attrs
-      fields.
-    - Filter to valid fields, ignoring extra keys, and let attrs
-      supply defaults for unspecified optional parameters.
-    - Forward remaining loose keys (such as ``unroll_*`` and
-      ``lineinfo``) to nested :class:`FrozenSettings` fields.
+    Prefix transformation runs when ``instance_label`` is provided and
+    ``config_class`` defines ``get_prefixed_attributes``.
+    Underscore-prefixed attrs field names map to their init aliases,
+    unrecognised top-level keys forward to nested
+    :class:`FrozenSettings` fields (such as ``unroll_*`` and
+    ``lineinfo``), and any remaining extra keys are ignored.
     """
     if not has(config_class):
         raise TypeError(f"{config_class.__name__} is not an attrs class")

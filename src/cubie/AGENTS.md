@@ -189,10 +189,11 @@ these conventions.
   `*_buffer_size` properties. Use `'local'` or `'shared'` for `location`.
 - When you call `get_child_allocators`, cubie calls
   `register_child(parent, child, name)` to record the ownership edge so
-  cubie cascades `clear_parent` through it when you swap a component. Both
-  accept `aliases=` naming a shared entry that the child's window overlaps,
-  and you must repeat `aliases=` on every re-registration. When an alias
-  touches persistent storage, cubie gives it its own allocation instead.
+  cubie cascades `clear_parent` through it when you swap a component. You
+  can pass `aliases=` to either call to name a shared entry that the
+  child's buffers can share, and you must repeat `aliases=` on every
+  re-registration. If you alias a buffer against persistent storage, cubie
+  gives it its own allocation instead.
 - Cubie defaults a buffer's `dtype` to the parent's precision. For other
   element types (such as `np_int32` counters), pass `dtype=` so cubie returns
   the slice as a `view` of the parent array.

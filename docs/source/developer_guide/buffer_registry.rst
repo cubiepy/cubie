@@ -18,8 +18,8 @@ You describe each buffer with a ``CUDABuffer``:
    Number of elements.
 
 ``location``
-   ``"shared"`` (on-chip, fast, limited to ~48 KB per block) or
-   ``"local"`` (per-thread, in registers or L1).
+   ``"shared"`` (fast on-chip memory shared across a block, capped per
+   block by the GPU) or ``"local"`` (per-thread, in registers or L1).
 
 ``persistent``
    When ``True``, cubie preserves the buffer across steps (for example,
@@ -74,10 +74,10 @@ produces allocator callables:
 Shared Memory Budget
 --------------------
 
-Shared memory is limited (~48 KB by default, or up to the GPU's opt-in
-dynamic shared limit, around 100 KB on recent NVIDIA GPUs). When a block's
-total exceeds the device limit, cubie reduces the block size (fewer
-threads per block) to fit.
+Shared memory per block is capped by the GPU's dynamic shared-memory limit
+(cubie opts each kernel in to the device maximum automatically). When your
+buffers use more shared memory per thread, cubie launches fewer threads per
+block to fit within that limit.
 
 You can alias buffers with non-overlapping lifetimes to reduce shared memory
 pressure. For example, you can alias intermediate stage vectors needed only
