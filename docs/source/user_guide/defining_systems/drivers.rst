@@ -115,12 +115,13 @@ solver settings:
    default cubic spline is smooth enough for most signals.
 
 **wrap** (default ``True``)
-   Controls how cubie evaluates the driver outside the sampled time range.
-   With ``wrap=True``, cubie repeats the signal periodically, which works
-   well for periodic forcing. With ``wrap=False``, cubie returns zero
-   outside the sampled range and adds a smooth spline segment from the last
-   sample down to zero (and up from zero to the first sample) so the forcing
-   does not jump discontinuously.
+   How cubie evaluates the driver outside the sampled time range. With
+   ``wrap=True``, cubie repeats the signal periodically, which works well
+   for periodic forcing. With ``wrap=False`` and the default clamped
+   boundary condition, cubie returns zero outside the sampled range and
+   adds a smooth spline segment from the last sample down to zero (and up
+   from zero to the first sample) so the forcing does not jump
+   discontinuously.
 
 **boundary_condition**
    End-point condition for the spline fit: one of ``"natural"``,
@@ -144,3 +145,9 @@ samples with wrapping turned off:
         method="ode45",
         duration=2.0,
     )
+
+If you have Matplotlib installed and want to inspect the fitted spline
+against your samples before solving, you can construct a
+:class:`~cubie.Solver` with your drivers and call
+``solver.driver_interpolator.plot_interpolated(eval_times)`` with a 1-D
+array of query times.

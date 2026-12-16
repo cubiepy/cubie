@@ -99,7 +99,7 @@ _package_source_hashes: Dict[str, str] = {}
 
 
 def package_source_hash(package_dir: Optional[Path] = None) -> str:
-    """Content hash of every Python source file under a package.
+    """Return the content hash of every Python file under a package.
 
     Both cache layers fold this digest into their keys so that any
     edit to the installed cubie source invalidates compiled kernels
@@ -416,7 +416,20 @@ def is_device_validator(instance, attribute, value):
 
 
 def device_function_field(prefixed: bool = False, **kwargs):
-    """Device-function field: unhashed, identity-compared, label-prefixed."""
+    """Return an unhashed, identity-compared device-function field.
+
+    Parameters
+    ----------
+    prefixed
+        Whether the field uses the owning instance's label prefix.
+    **kwargs
+        Additional keyword arguments forwarded to :func:`attrs.field`.
+
+    Returns
+    -------
+    attrs.Attribute
+        Field excluded from equality and hashing, compared by identity.
+    """
     return field(
         default=None,
         eq=False,
@@ -593,7 +606,7 @@ def tol_converter(
 
 
 def opt_gttype_validator(dtype, min_):
-    """Optional validator that accepts None or values greater than min."""
+    """Return a validator for ``None`` or values above ``min_``."""
     return validators.optional(gttype_validator(dtype, min_))
 
 
@@ -700,10 +713,10 @@ def mass_equal(left, right) -> bool:
 def unpack_dict_values(updates_dict: dict) -> Tuple[dict, Set[str]]:
     """Unpack dict values into flat key-value pairs.
 
-    When an update() method receives parameters grouped in dicts, this
-    utility flattens them before distributing to sub-components. The
-    original dict keys are tracked separately so they can be marked as
-    recognized even though they don't correspond to actual parameters.
+    Flatten parameter dictionaries before distributing them to
+    sub-components, tracking the original dict keys separately so they
+    can be marked as recognized even though they do not correspond to
+    actual parameters.
 
     Parameters
     ----------
@@ -737,9 +750,9 @@ def unpack_dict_values(updates_dict: dict) -> Tuple[dict, Set[str]]:
     tracked in the unpacked set. Regular key-value pairs are preserved
     as-is.
 
-    Only unpacks one level deep - nested dicts within dict values are
-    not recursively unpacked. This allows each level of the update chain
-    to handle its own unpacking.
+    Unpack only one level deep. Nested dicts within dict values are
+    not recursively unpacked. This allows each level of the update
+    chain to handle its own unpacking.
 
     Raises
     ------

@@ -32,7 +32,7 @@ You can import these 12 convenience names directly from ``cubie``:
    :header-rows: 1
    :widths: 35 65
 
-   * - Page
+   * - Symbol
      - Description
    * - :class:`~cubie.batchsolving.solver.Solver`
      - Reusable batch ODE and DAE solver.

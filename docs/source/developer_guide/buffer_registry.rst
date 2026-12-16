@@ -18,8 +18,8 @@ You describe each buffer with a ``CUDABuffer``:
    Number of elements.
 
 ``location``
-   ``"shared"`` (on-chip, fast, limited to ~48 KB per block) or
-   ``"local"`` (per-thread, in registers or L1).
+   ``"shared"`` (fast on-chip memory shared across a block, capped per
+   block by the GPU) or ``"local"`` (per-thread, in registers or L1).
 
 ``persistent``
    When ``True``, cubie preserves the buffer across steps (for example,
@@ -58,24 +58,26 @@ Once you have registered all buffers, cubie computes their offsets and
 produces allocator callables:
 
 ``get_allocator(name, parent, zero=False)``
-   Returns a device callable ``(shared, persistent) -> array`` that slices
-   the named buffer from the parent's memory or allocates a local array.
+   Cubie returns a device callable ``(shared, persistent) -> array`` that
+   slices the named buffer from the parent's memory or allocates a local
+   array.
 
 ``get_toplevel_allocators(kernel)``
-   Returns ``(alloc_shared, alloc_persistent)`` zero-argument device
+   Cubie returns ``(alloc_shared, alloc_persistent)`` zero-argument device
    callables for the top-level kernel launch.
 
 ``get_child_allocators(parent, child, name=None, aliases=None)``
-   Registers the child's shared and persistent footprints on the parent and
-   returns ``(alloc_shared, alloc_persistent)`` callables slicing the
-   parent's regions.
+   Cubie registers the child's shared and persistent footprints on the
+   parent and returns ``(alloc_shared, alloc_persistent)`` callables
+   slicing the parent's regions.
 
 Shared Memory Budget
 --------------------
 
-Shared memory is limited (~48 KB by default, configurable up to 100 KB on
-some GPUs). When your component's total exceeds the budget, cubie reduces
-the block size (fewer threads per block) to fit.
+Shared memory per block is capped by the GPU's dynamic shared-memory limit
+(cubie opts each kernel in to the device maximum automatically). When your
+buffers use more shared memory per thread, cubie launches fewer threads per
+block to fit within that limit.
 
 You can alias buffers with non-overlapping lifetimes to reduce shared memory
 pressure. For example, you can alias intermediate stage vectors needed only

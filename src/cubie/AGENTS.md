@@ -35,7 +35,7 @@ missing and resolves `__version__` through
 | File | Description |
 |------|-------------|
 | `__init__.py` | Package entry point where cubie checks that `numba-cuda-mlir` is installed, imports `backend/_mlir_compat` and `backend/_mlir_cubie_extensions`, star-imports subpackages, and defines `__all__` and `__version__`. |
-| `CUDAFactory.py` | Core cached-compilation framework where cubie defines `DerivedValues` (the `_derived` memo inherited by `CUDAFactory` and `Solver`), `CUDAFactory` (ABC exposing `jit_kwargs` for `@cuda.jit`, `update` which merges, flattens groups, and raises, and `_update` as the subclass hook), `FrozenSettings` (frozen attrs base whose `update(updates)` returns `(replacement, recognised, changed)` after running converters and validators on the replacement), `values_differ`, `build_config` (builds a config from a settings mapping, routing loose keys such as `unroll_*` and `lineinfo` to nested `FrozenSettings` fields), `nested_config_fields`, `JITFlags` (defaults from `backend.jit.JIT_FLAG_DEFAULTS`), `UnrollFlags`, `UnrollChoice`, `unroll_flag_converter`, `ALL_UNROLL_PARAMETERS`, `CUDAFactoryConfig`, `_CubieConfigBase`, `CUDADispatcherCache`, and the `MultipleInstance*` variants. In `CUDAFactory.settings_dict`, cubie merges every `config_hash` child factory's `settings_dict`, overlays the config's `init_kwargs`, and filters by `settings_keys` (`None` keeps every key). Override `settings_dict` when a factory derives values so you return them only as given. In `copy()`, cubie calls `type(self)(**settings_dict)`, so override `copy()` on factories that take a system. Cubie derives all config hashes from `_serialize`. |
+| `CUDAFactory.py` | Core cached-compilation framework where cubie defines `DerivedValues` (the `_derived` memo inherited by `CUDAFactory` and `Solver`), `CUDAFactory` (ABC exposing `jit_kwargs` for `@cuda.jit`, `update` which merges, flattens groups, and raises, and `_update` as the subclass hook), `FrozenSettings` (frozen attrs base whose `update(updates)` returns `(replacement, recognised, changed)` after running converters and validators on the replacement), `values_differ`, `build_config` (builds a config from a settings mapping, routing loose keys such as `unroll_*` and `lineinfo` to nested `FrozenSettings` fields), `nested_config_fields`, `JITFlags` (defaults from `backend.jit.JIT_FLAG_DEFAULTS`), `UnrollFlags`, `UnrollChoice`, `unroll_flag_converter`, `ALL_UNROLL_PARAMETERS`, `CUDAFactoryConfig`, `_CubieConfigBase`, `CUDADispatcherCache`, and the `MultipleInstance*` variants. In `CUDAFactory.settings_dict`, cubie merges every direct child factory's `settings_dict`, overlays the config's `init_kwargs`, and filters by `settings_keys` (`None` keeps every key). Override `settings_dict` when a factory derives values so you return them only as given. In `copy()`, cubie calls `type(self)(**settings_dict)`, so override `copy()` on factories that take a system. Cubie derives all config hashes from `_serialize`. |
 | `_serialize.py` | Versioned typed canonical serializer where cubie defines `canonical_bytes` and `canonical_digest` with explicit type tags and length prefixes over the compile-setting value domain (unsupported values raise with no `str()` fallback). Cubie derives every semantic identity (`values_hash`, `config_hash`, helper source and member hashes, swept and fixed parameters) from this serializer, prefixing every digest with `SCHEMA_VERSION`. Implement `_cubie_canonical_()` on custom value objects so cubie can hash them. |
 | `_env.py` | `CUBIE_*` environment-variable registry where cubie defines `env_bool`, `lineinfo_default` (`CUBIE_LINEINFO`), `cache_dir_default` (`CUBIE_CACHE_DIR`), `kernel_cache_dir_default` (`CUBIE_KERNEL_CACHE_DIR`), `max_cache_entries_default` (`CUBIE_MAX_CACHE_ENTRIES`), `operation_ordering_default` (`CUBIE_OPERATION_ORDERING`, the codegen ordering-policy default used by every `operation_ordering` signature default), and `block_schedule_default`, `active_block_schedule`, and `set_active_block_schedule` (`CUBIE_BLOCK_SCHEDULE`, the typed-IR scheduler policy, defaulting to `anchor_dfs`). Cubie folds the active block schedule into the kernel-cache fingerprint. Cubie treats environment values as defaults so explicit solver arguments always win. |
 | `cache_root.py` | Single source of truth for the on-disk cache root where cubie defines `get_cache_root`, `set_cache_root`, and `get_cache_root_override` with precedence `set_cache_root` override, then `CUBIE_CACHE_DIR`, then `<cwd>/generated`. Cubie resolves the codegen, CellML parse, and compiled-kernel caches through this module. |
@@ -160,7 +160,7 @@ these conventions.
 - Cubie resolves all settings at `Solver`: in
   `batchsolving/solver_settings.py`, cubie records the settings you gave
   (`None` means not given), in `batchsolving/resolve_defaults.py`, cubie
-  resolves the rest, and `Solver` passes the effective settings as one flat
+  resolves the rest, and cubie passes the effective settings as one flat
   dict down `update`. Factories resolve no defaults themselves. When you pass
   `None` to a config's `update` or `build_config`, cubie sets the field's
   declared default. In `build_config`, cubie folds loose nested keys
@@ -189,10 +189,11 @@ these conventions.
   `*_buffer_size` properties. Use `'local'` or `'shared'` for `location`.
 - When you call `get_child_allocators`, cubie calls
   `register_child(parent, child, name)` to record the ownership edge so
-  `clear_parent` cascades through it when you swap a component. Both accept
-  `aliases=` naming a shared entry that the child's window overlaps, and you
-  must repeat `aliases=` on every re-registration. When an alias touches
-  persistent storage, cubie gives it its own allocation instead.
+  cubie cascades `clear_parent` through it when you swap a component. You
+  can pass `aliases=` to either call to name a shared entry that the
+  child's buffers can share, and you must repeat `aliases=` on every
+  re-registration. If you alias a buffer against persistent storage, cubie
+  gives it its own allocation instead.
 - Cubie defaults a buffer's `dtype` to the parent's precision. For other
   element types (such as `np_int32` counters), pass `dtype=` so cubie returns
   the slice as a `view` of the parent array.

@@ -61,9 +61,10 @@ Config Hashing and Change Detection
 
 Cubie hashes compile-critical config fields into a hex digest
 (``values_hash``) and compares post-conversion field values to detect
-changes. When you call ``update()``, cubie returns the names of recognised
-fields and invalidates the build cache only when a compile-critical value
-changes.
+changes. When you call ``update()`` or ``update_compile_settings()`` on
+a factory, cubie returns the names of recognised fields and invalidates
+the build cache whenever any field changes, including ``eq=False``
+device-function slots that cubie excludes from ``values_hash``.
 
 ``MultipleInstanceCUDAFactory``
 -------------------------------
