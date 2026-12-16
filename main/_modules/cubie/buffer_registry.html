@@ -478,9 +478,9 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compile CUDA device function for buffer allocation.</span>
 
-<span class="sd">        Generates an inlined device function that allocates this buffer</span>
-<span class="sd">        from the appropriate memory region based on which slice parameters</span>
-<span class="sd">        are provided.</span>
+<span class="sd">        Generate an inlined device function that allocates this buffer</span>
+<span class="sd">        from the appropriate memory region based on which slice</span>
+<span class="sd">        parameters are provided.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -562,7 +562,7 @@
 <a class="viewcode-back" href="../../API_reference/buffer_registry.html#cubie.buffer_registry.BufferGroup">[docs]</a>
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">BufferGroup</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Groups all buffer entries for a single parent object.</span>
+<span class="w">    </span><span class="sd">"""Container for all buffer entries of a single parent object.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -642,7 +642,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">build_layouts</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Build all buffer layouts in deterministic order.</span>
 
-<span class="sd">        Orchestrates layout building to ensure consistent results</span>
+<span class="sd">        Orchestrate layout building to ensure consistent results</span>
 <span class="sd">        regardless of which property is accessed first:</span>
 
 <span class="sd">        1. Build non-aliased shared buffers into _shared_layout</span>
@@ -703,7 +703,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">protected_shared_ranges</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the shared-layout ranges holding persistent storage.</span>
 
-<span class="sd">        Covers this group's persistent shared entries and the</span>
+<span class="sd">        Include this group's persistent shared entries and the</span>
 <span class="sd">        protected ranges of its child roll-ups, in this group's</span>
 <span class="sd">        shared coordinates.</span>
 <span class="sd">        """</span>
@@ -897,6 +897,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">update_buffer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Update an existing buffer's properties.</span>
 
+<span class="sd">        Ignore updates for unregistered buffers.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        name</span>
@@ -908,10 +910,6 @@
 <span class="sd">        -------</span>
 <span class="sd">        bool, bool</span>
 <span class="sd">            Whether the buffer was recognized and updated, respectively.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Silently ignores updates for buffers not registered.</span>
 <span class="sd">        """</span>
         <span class="n">recognized</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="n">changed</span> <span class="o">=</span> <span class="kc">False</span>
@@ -1005,7 +1003,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">relocatable_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return buffer names registered directly on this group.</span>
 
-<span class="sd">        Excludes the ``{child}_shared`` and ``{child}_persistent``</span>
+<span class="sd">        Exclude the ``{child}_shared`` and ``{child}_persistent``</span>
 <span class="sd">        roll-up entries created by</span>
 <span class="sd">        :meth:`BufferRegistry.register_child`, leaving only buffers</span>
 <span class="sd">        whose location is set through a ``{name}_location`` setting.</span>
@@ -1045,8 +1043,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Generate CUDA device function for buffer allocation.</span>
 
-<span class="sd">        Retrieves the pre-computed memory slice for this buffer from the</span>
-<span class="sd">        appropriate layout (shared, persistent, or local) and generates</span>
+<span class="sd">        Retrieve the pre-computed memory slice for this buffer from the</span>
+<span class="sd">        appropriate layout (shared, persistent, or local) and generate</span>
 <span class="sd">        an allocator that uses that slice.</span>
 
 <span class="sd">        Parameters</span>
@@ -1120,7 +1118,7 @@
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    _groups : WeakKeyDictionary</span>
-<span class="sd">        Maps parent instances to their buffer groups. Parents are</span>
+<span class="sd">        Mapping of parent instances to their buffer groups. Parents are</span>
 <span class="sd">        held weakly: a group disappears with its parent, so dead</span>
 <span class="sd">        components do not accumulate in the registry across a</span>
 <span class="sd">        session.</span>
@@ -1203,6 +1201,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Update an existing buffer's properties.</span>
 
+<span class="sd">        Ignore updates for parents with no registered group.</span>
+
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        name</span>
@@ -1216,10 +1216,6 @@
 <span class="sd">        -------</span>
 <span class="sd">        bool, bool</span>
 <span class="sd">            Whether the buffer was recognized and updated, respectively.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Silently ignores updates for parents with no registered group.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">parent</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_groups</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span>
@@ -1268,11 +1264,11 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">clear_parent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parent</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Remove a parent's buffer registrations and its children's.</span>
 
-<span class="sd">        Cascades through the children recorded by</span>
-<span class="sd">        :meth:`register_child`, so clearing a component also</span>
-<span class="sd">        clears every component whose buffers it hosts (e.g. an</span>
-<span class="sd">        implicit step's nonlinear solver and that solver's inner</span>
-<span class="sd">        linear solver). Unknown parents are ignored.</span>
+<span class="sd">        Cascade through the children recorded by</span>
+<span class="sd">        :meth:`register_child`, so clearing a component also clears</span>
+<span class="sd">        every component whose buffers it hosts (e.g. an implicit step's</span>
+<span class="sd">        nonlinear solver and that solver's inner linear solver). Ignore</span>
+<span class="sd">        unknown parents.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1308,9 +1304,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Update buffer locations from keyword arguments.</span>
 
-<span class="sd">        For each key of the form '[buffer_name]_location', finds the</span>
-<span class="sd">        corresponding buffer and updates its location. Mirrors the pattern</span>
-<span class="sd">        of CUDAFactory.update_compile_settings().</span>
+<span class="sd">        For each key of the form ``[buffer_name]_location``, find the</span>
+<span class="sd">        corresponding buffer and update its location.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1444,9 +1439,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">relocatable_buffer_names</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parent</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return buffer names registered directly on a parent.</span>
 
-<span class="sd">        Excludes child roll-up entries, leaving the buffers whose</span>
-<span class="sd">        location is set through a ``{name}_location`` setting.</span>
-<span class="sd">        Parents with no registered group return an empty tuple.</span>
+<span class="sd">        Exclude child roll-up entries, leaving the buffers whose</span>
+<span class="sd">        location is set through a ``{name}_location`` setting. Return</span>
+<span class="sd">        an empty tuple for parents with no registered group.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1498,10 +1493,10 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">declared_local_elements</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parent</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the declared per-thread local footprint in elements.</span>
 
-<span class="sd">        Sums plain-local buffer sizes across the parent and every</span>
-<span class="sd">        child recorded by :meth:`register_child`, recursively, plus</span>
-<span class="sd">        the parent's persistent-local total (children's persistent</span>
-<span class="sd">        totals already roll up into the parent's child entries).</span>
+<span class="sd">        Sum plain-local buffer sizes across the parent and every child</span>
+<span class="sd">        recorded by :meth:`register_child`, recursively, plus the</span>
+<span class="sd">        parent's persistent-local total (children's persistent totals</span>
+<span class="sd">        already roll up into the parent's child entries).</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1612,9 +1607,9 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Register a child's buffer footprint with its parent.</span>
 
-<span class="sd">        Registers '{name}_shared' and '{name}_persistent' entries in</span>
+<span class="sd">        Register ``{name}_shared`` and ``{name}_persistent`` entries in</span>
 <span class="sd">        the parent's group, sized from the child's current buffer</span>
-<span class="sd">        registrations, and records the parent-to-child ownership edge</span>
+<span class="sd">        registrations, and record the parent-to-child ownership edge</span>
 <span class="sd">        that :meth:`clear_parent` cascades through. Idempotent:</span>
 <span class="sd">        repeated calls with the same name refresh the entry sizes and</span>
 <span class="sd">        replace the recorded child.</span>
@@ -1689,8 +1684,8 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Register child buffers and return shared and persistent allocators.</span>
 
-<span class="sd">        Delegates registration and ownership recording to</span>
-<span class="sd">        :meth:`register_child`, then returns allocators that provide</span>
+<span class="sd">        Delegate registration and ownership recording to</span>
+<span class="sd">        :meth:`register_child`, then return allocators that provide</span>
 <span class="sd">        slices into the parent's shared and persistent memory regions.</span>
 
 <span class="sd">        Parameters</span>
@@ -1730,9 +1725,11 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Create allocators for top-level kernel shared and persistent memory.</span>
 
-<span class="sd">        Returns a tuple of two device functions for use in CUDA kernels:</span>
-<span class="sd">        - A shared memory allocator that returns cuda.shared.array(0, ...)</span>
-<span class="sd">        - A persistent local allocator that returns cuda.local.array</span>
+<span class="sd">        Return a tuple of two device functions for use in CUDA kernels:</span>
+
+<span class="sd">        - Shared memory allocator returning</span>
+<span class="sd">          ``cuda.shared.array(0, ...)``</span>
+<span class="sd">        - Persistent local allocator returning ``cuda.local.array``</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1772,6 +1769,7 @@
 
 <span class="c1"># Module-level singleton instance</span>
 <span class="n">buffer_registry</span> <span class="o">=</span> <span class="n">BufferRegistry</span><span class="p">()</span>
+<span class="sd">"""Shared package-wide :class:`BufferRegistry` instance."""</span>
 </pre></div>
 
            </div>

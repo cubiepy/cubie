@@ -314,12 +314,12 @@
 <p>Cubie uses <code class="docutils literal notranslate"><span class="pre">pytest</span></code> with custom markers and shared fixtures.</p>
 <section id="running-tests">
 <h2>Running Tests<a class="headerlink" href="#running-tests" title="Link to this heading"></a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Full suite (requires CUDA GPU)</span>
-python<span class="w"> </span>-m<span class="w"> </span>pytest
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Real GPU suite</span>
+python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not specific_algos and not sim_only"</span>
 
 <span class="c1"># CPU-only tests (CUDASIM mode)</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">NUMBA_ENABLE_CUDASIM</span><span class="o">=</span><span class="m">1</span>
-python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not nocudasim"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not nocudasim and not specific_algos"</span>
 
 <span class="c1"># Specific module</span>
 python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/integrators/

@@ -414,12 +414,13 @@ solver settings:</p>
 <dt><strong>order</strong> (default <code class="docutils literal notranslate"><span class="pre">3</span></code>)</dt><dd><p>Polynomial degree of the spline cubie fits over each sample segment. The
 default cubic spline is smooth enough for most signals.</p>
 </dd>
-<dt><strong>wrap</strong> (default <code class="docutils literal notranslate"><span class="pre">True</span></code>)</dt><dd><p>Controls how cubie evaluates the driver outside the sampled time range.
-With <code class="docutils literal notranslate"><span class="pre">wrap=True</span></code>, cubie repeats the signal periodically, which works
-well for periodic forcing. With <code class="docutils literal notranslate"><span class="pre">wrap=False</span></code>, cubie returns zero
-outside the sampled range and adds a smooth spline segment from the last
-sample down to zero (and up from zero to the first sample) so the forcing
-does not jump discontinuously.</p>
+<dt><strong>wrap</strong> (default <code class="docutils literal notranslate"><span class="pre">True</span></code>)</dt><dd><p>How cubie evaluates the driver outside the sampled time range. With
+<code class="docutils literal notranslate"><span class="pre">wrap=True</span></code>, cubie repeats the signal periodically, which works well
+for periodic forcing. With <code class="docutils literal notranslate"><span class="pre">wrap=False</span></code> and the default clamped
+boundary condition, cubie returns zero outside the sampled range and
+adds a smooth spline segment from the last sample down to zero (and up
+from zero to the first sample) so the forcing does not jump
+discontinuously.</p>
 </dd>
 <dt><strong>boundary_condition</strong></dt><dd><p>End-point condition for the spline fit: one of <code class="docutils literal notranslate"><span class="pre">&quot;natural&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;not-a-knot&quot;</span></code> (matching SciPy’s
@@ -442,6 +443,11 @@ samples with wrapping turned off:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
+<p>If you have Matplotlib installed and want to inspect the fitted spline
+against your samples before solving, you can construct a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> with your drivers and call
+<code class="docutils literal notranslate"><span class="pre">solver.driver_interpolator.plot_interpolated(eval_times)</span></code> with a 1-D
+array of query times.</p>
 </section>
 </section>
 

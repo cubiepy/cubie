@@ -431,9 +431,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_config_field_map</span><span class="p">(</span><span class="bp">cls</span><span class="p">:</span> <span class="nb">type</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Attribute</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return the name-and-alias lookup table for a config class.</span>
 
-<span class="sd">    Also validates, once per class, that no equality-participating</span>
-<span class="sd">    field is a plain ``dict`` — compile-critical mappings must be</span>
-<span class="sd">    wrapped in their own attrs class.</span>
+<span class="sd">    Validate, once per class, that no equality-participating field is</span>
+<span class="sd">    a plain ``dict`` — compile-critical mappings must be wrapped in</span>
+<span class="sd">    their own attrs class.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_origin</span>
 
@@ -575,9 +575,10 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build attrs config instance from required and optional parameters.</span>
 
-<span class="sd">    Merges required parameters with optional overrides and passes them to the</span>
-<span class="sd">    attrs config class constructor. The config class itself defines defaults</span>
-<span class="sd">    for optional fields - this function simply filters and routes kwargs.</span>
+<span class="sd">    Merge required parameters with optional overrides, filter and</span>
+<span class="sd">    route keyword arguments (including loose keys for nested</span>
+<span class="sd">    settings), and pass them to ``config_class``, leaving unspecified</span>
+<span class="sd">    optional fields at their class defaults.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -608,6 +609,10 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.integrators.algorithms.generic_dirk import (</span>
+<span class="sd">    ...     DIRKStepConfig,</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.integrators.norms import ScaledNormConfig</span>
 <span class="sd">    &gt;&gt;&gt; # Without instance_label</span>
 <span class="sd">    &gt;&gt;&gt; config = build_config(</span>
 <span class="sd">    ...     DIRKStepConfig,</span>
@@ -617,22 +622,23 @@
 <span class="sd">    &gt;&gt;&gt; # With instance_label (prefix transformation)</span>
 <span class="sd">    &gt;&gt;&gt; config = build_config(</span>
 <span class="sd">    ...     ScaledNormConfig,</span>
-<span class="sd">    ...     required={"precision": np.float32, "n_states": 3},</span>
+<span class="sd">    ...     required={</span>
+<span class="sd">    ...         "precision": np.float32,</span>
+<span class="sd">    ...         "n_states": 3,</span>
+<span class="sd">    ...         "solver_width": 3,</span>
+<span class="sd">    ...     },</span>
 <span class="sd">    ...     instance_label="krylov",</span>
 <span class="sd">    ...     krylov_atol=1e-6,  # Transformed to atol</span>
 <span class="sd">    ... )</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The helper performs these steps:</span>
-
-<span class="sd">    - Merges required and optional kwargs.</span>
-<span class="sd">    - Applies prefix transformation when ``instance_label`` is provided</span>
-<span class="sd">      and ``config_class`` defines ``get_prefixed_attributes``.</span>
-<span class="sd">    - Converts field names to aliases for underscore-prefixed attrs</span>
-<span class="sd">      fields.</span>
-<span class="sd">    - Filters to valid fields and ignores extra keys.</span>
-<span class="sd">    - Lets attrs supply defaults for unspecified optional parameters.</span>
+<span class="sd">    Prefix transformation runs when ``instance_label`` is provided and</span>
+<span class="sd">    ``config_class`` defines ``get_prefixed_attributes``.</span>
+<span class="sd">    Underscore-prefixed attrs field names map to their init aliases,</span>
+<span class="sd">    unrecognised top-level keys forward to nested</span>
+<span class="sd">    :class:`FrozenSettings` fields (such as ``unroll_*`` and</span>
+<span class="sd">    ``lineinfo``), and any remaining extra keys are ignored.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">has</span><span class="p">(</span><span class="n">config_class</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">config_class</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> is not an attrs class"</span><span class="p">)</span>
@@ -778,7 +784,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">fastmath</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the set of enabled LLVM fast-math flag names."""</span>
+<span class="w">        </span><span class="sd">"""Set of enabled LLVM fast-math flag names."""</span>
         <span class="n">enabled</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"nsz"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">nsz</span><span class="p">,</span>
             <span class="s2">"contract"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">contract</span><span class="p">,</span>
@@ -1184,7 +1190,7 @@
 <span class="sd">    _compile_settings : attrs class or None</span>
 <span class="sd">        Current compile-settings snapshot.</span>
 <span class="sd">    _cache_valid : bool</span>
-<span class="sd">        Indicates whether cached outputs are valid.</span>
+<span class="sd">        Whether cached outputs are valid.</span>
 <span class="sd">    _cache : attrs class or None</span>
 <span class="sd">        Container for cached outputs (CUDADispatcherCache subclass).</span>
 
@@ -1264,14 +1270,15 @@
 <a class="viewcode-back" href="../../API_reference/cuda_factory.html#cubie.CUDAFactory.CUDAFactory.build">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Build and return the CUDA device function.</span>
+<span class="w">        </span><span class="sd">"""Build and return cached CUDA device functions.</span>
 
-<span class="sd">        This method must be overridden by subclasses.</span>
+<span class="sd">        Override this method in subclasses to compile device functions</span>
+<span class="sd">        and return them in a :class:`CUDADispatcherCache` subclass.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        callable or attrs class</span>
-<span class="sd">            Compiled CUDA function or container of cached outputs.</span>
+<span class="sd">        CUDADispatcherCache</span>
+<span class="sd">            Container of compiled device functions and build outputs.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="kc">None</span></div>
 
@@ -1343,7 +1350,7 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        set[str]</span>
-<span class="sd">            Names of settings that were successfully updated.</span>
+<span class="sd">            Names of recognised settings.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1551,10 +1558,10 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_iter_child_factories</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Yield direct attribute values that are CUDAFactory instances.</span>
 
-<span class="sd">        Only inspects immediate attributes (no nested attrs/dicts/iterables).</span>
-<span class="sd">        Each child is yielded once (uniqueness by id). Attributes are sorted</span>
-<span class="sd">        alphabetically by name for deterministic ordering. Names in</span>
-<span class="sd">        :attr:`_excluded_child_factories` are skipped.</span>
+<span class="sd">        Inspect only immediate attributes (no nested attrs, dicts, or</span>
+<span class="sd">        iterables). Yield each child once (uniqueness by id), sorted</span>
+<span class="sd">        alphabetically by attribute name for deterministic ordering.</span>
+<span class="sd">        Skip names listed in :attr:`_excluded_child_factories`.</span>
 <span class="sd">        """</span>
         <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="n">excluded</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_excluded_child_factories</span>

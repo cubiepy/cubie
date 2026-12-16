@@ -322,9 +322,11 @@
 <span class="sd">    CUDAFactory that computes spline coefficients from sampled driver</span>
 <span class="sd">    arrays and compiles CUDA device functions for on-device evaluation.</span>
 
-<span class="sd">    &gt;&gt;&gt; from numpy import float64, linspace, sin</span>
+<span class="sd">    &gt;&gt;&gt; from numpy import float64, linspace, pi, sin</span>
 <span class="sd">    &gt;&gt;&gt; times = linspace(0, 1, 11)</span>
-<span class="sd">    &gt;&gt;&gt; drivers = DriverSamples({"driver_0": sin(times)}, time=times)</span>
+<span class="sd">    &gt;&gt;&gt; drivers = DriverSamples(</span>
+<span class="sd">    ...     {"driver_0": sin(2 * pi * times)}, time=times</span>
+<span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; interp = ArrayInterpolator(precision=float64, drivers=drivers)</span>
 <span class="sd">    &gt;&gt;&gt; interp.num_inputs</span>
 <span class="sd">    1</span>
@@ -333,9 +335,9 @@
 <span class="sd">--------</span>
 <span class="sd">:class:`~cubie.CUDAFactory.CUDAFactory`</span>
 <span class="sd">    Parent factory class.</span>
-<span class="sd">:class:`~cubie.batchsolving.solver.Solver`</span>
-<span class="sd">    Primary consumer that owns an ArrayInterpolator as</span>
-<span class="sd">    ``driver_interpolator``.</span>
+<span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
+<span class="sd">    Primary consumer that owns an :class:`ArrayInterpolator` as</span>
+<span class="sd">    ``driver_interpolator`` (exposed on :class:`~cubie.Solver`).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
@@ -472,12 +474,13 @@
 <span class="sd">    samples</span>
 <span class="sd">        Dict mapping each driver's name to its 1-D sample array.</span>
 <span class="sd">    time</span>
-<span class="sd">        Uniformly spaced sample times. Omit when supplying</span>
+<span class="sd">        Uniformly spaced sample times. Mutually exclusive with</span>
 <span class="sd">        ``driver_sample_period``.</span>
 <span class="sd">    driver_sample_period</span>
 <span class="sd">        Spacing between samples.</span>
 <span class="sd">    t0</span>
 <span class="sd">        Time of the first sample, set to ``0.0`` when not given.</span>
+<span class="sd">        Mutually exclusive with ``time``.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -1098,7 +1101,7 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            Raised when ``eval_times`` is not one-dimensional.</span>
+<span class="sd">            If ``eval_times`` is not one-dimensional.</span>
 <span class="sd">        """</span>
 
         <span class="n">times</span> <span class="o">=</span> <span class="n">asarray</span><span class="p">(</span><span class="n">eval_times</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span>
@@ -1166,9 +1169,9 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ImportError</span>
-<span class="sd">            Raised when :mod:`matplotlib` is not installed.</span>
+<span class="sd">            If :mod:`matplotlib` is not installed.</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            Raised when ``eval_times`` is not one-dimensional.</span>
+<span class="sd">            If ``eval_times`` is not one-dimensional.</span>
 <span class="sd">        """</span>
 
         <span class="k">try</span><span class="p">:</span>
@@ -1253,7 +1256,7 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            Raised when the constraints do not form a square system.</span>
+<span class="sd">            If the constraints do not form a square system.</span>
 <span class="sd">        """</span>
         <span class="n">boundary_condition</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundary_condition</span>
 
@@ -1512,7 +1515,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">boundary_condition</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Spline boundary condition to enforce, if any."""</span>
+<span class="w">        </span><span class="sd">"""Active spline boundary condition."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">boundary_condition</span>
 
     <span class="nd">@property</span>

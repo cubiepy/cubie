@@ -323,8 +323,8 @@ launch time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">size</span></code></dt><dd><p>Number of elements.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">location</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code> (on-chip, fast, limited to ~48 KB per block) or
-<code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> (per-thread, in registers or L1).</p>
+<dt><code class="docutils literal notranslate"><span class="pre">location</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;shared&quot;</span></code> (fast on-chip memory shared across a block, capped per
+block by the GPU) or <code class="docutils literal notranslate"><span class="pre">&quot;local&quot;</span></code> (per-thread, in registers or L1).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">persistent</span></code></dt><dd><p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, cubie preserves the buffer across steps (for example,
 state arrays). You can alias non-persistent buffers.</p>
@@ -358,23 +358,25 @@ the underlying slice.</p>
 <p>Once you have registered all buffers, cubie computes their offsets and
 produces allocator callables:</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">get_allocator(name,</span> <span class="pre">parent,</span> <span class="pre">zero=False)</span></code></dt><dd><p>Returns a device callable <code class="docutils literal notranslate"><span class="pre">(shared,</span> <span class="pre">persistent)</span> <span class="pre">-&gt;</span> <span class="pre">array</span></code> that slices
-the named buffer from the parent’s memory or allocates a local array.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">get_allocator(name,</span> <span class="pre">parent,</span> <span class="pre">zero=False)</span></code></dt><dd><p>Cubie returns a device callable <code class="docutils literal notranslate"><span class="pre">(shared,</span> <span class="pre">persistent)</span> <span class="pre">-&gt;</span> <span class="pre">array</span></code> that
+slices the named buffer from the parent’s memory or allocates a local
+array.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">get_toplevel_allocators(kernel)</span></code></dt><dd><p>Returns <code class="docutils literal notranslate"><span class="pre">(alloc_shared,</span> <span class="pre">alloc_persistent)</span></code> zero-argument device
+<dt><code class="docutils literal notranslate"><span class="pre">get_toplevel_allocators(kernel)</span></code></dt><dd><p>Cubie returns <code class="docutils literal notranslate"><span class="pre">(alloc_shared,</span> <span class="pre">alloc_persistent)</span></code> zero-argument device
 callables for the top-level kernel launch.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">get_child_allocators(parent,</span> <span class="pre">child,</span> <span class="pre">name=None,</span> <span class="pre">aliases=None)</span></code></dt><dd><p>Registers the child’s shared and persistent footprints on the parent and
-returns <code class="docutils literal notranslate"><span class="pre">(alloc_shared,</span> <span class="pre">alloc_persistent)</span></code> callables slicing the
-parent’s regions.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">get_child_allocators(parent,</span> <span class="pre">child,</span> <span class="pre">name=None,</span> <span class="pre">aliases=None)</span></code></dt><dd><p>Cubie registers the child’s shared and persistent footprints on the
+parent and returns <code class="docutils literal notranslate"><span class="pre">(alloc_shared,</span> <span class="pre">alloc_persistent)</span></code> callables
+slicing the parent’s regions.</p>
 </dd>
 </dl>
 </section>
 <section id="shared-memory-budget">
 <h2>Shared Memory Budget<a class="headerlink" href="#shared-memory-budget" title="Link to this heading"></a></h2>
-<p>Shared memory is limited (~48 KB by default, configurable up to 100 KB on
-some GPUs). When your component’s total exceeds the budget, cubie reduces
-the block size (fewer threads per block) to fit.</p>
+<p>Shared memory per block is capped by the GPU’s dynamic shared-memory limit
+(cubie opts each kernel in to the device maximum automatically). When your
+buffers use more shared memory per thread, cubie launches fewer threads per
+block to fit within that limit.</p>
 <p>You can alias buffers with non-overlapping lifetimes to reduce shared memory
 pressure. For example, you can alias intermediate stage vectors needed only
 during a step against the output writeback buffer.</p>

@@ -365,9 +365,10 @@ handles caching for you.</p>
 <h2>Config Hashing and Change Detection<a class="headerlink" href="#config-hashing-and-change-detection" title="Link to this heading"></a></h2>
 <p>Cubie hashes compile-critical config fields into a hex digest
 (<code class="docutils literal notranslate"><span class="pre">values_hash</span></code>) and compares post-conversion field values to detect
-changes. When you call <code class="docutils literal notranslate"><span class="pre">update()</span></code>, cubie returns the names of recognised
-fields and invalidates the build cache only when a compile-critical value
-changes.</p>
+changes. When you call <code class="docutils literal notranslate"><span class="pre">update()</span></code> or <code class="docutils literal notranslate"><span class="pre">update_compile_settings()</span></code> on
+a factory, cubie returns the names of recognised fields and invalidates
+the build cache whenever any field changes, including <code class="docutils literal notranslate"><span class="pre">eq=False</span></code>
+device-function slots that cubie excludes from <code class="docutils literal notranslate"><span class="pre">values_hash</span></code>.</p>
 </section>
 <section id="multipleinstancecudafactory">
 <h2><code class="docutils literal notranslate"><span class="pre">MultipleInstanceCUDAFactory</span></code><a class="headerlink" href="#multipleinstancecudafactory" title="Link to this heading"></a></h2>
