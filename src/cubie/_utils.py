@@ -99,7 +99,7 @@ _package_source_hashes: Dict[str, str] = {}
 
 
 def package_source_hash(package_dir: Optional[Path] = None) -> str:
-    """Content hash of every Python source file under a package.
+    """Return the content hash of every Python file under a package.
 
     Both cache layers fold this digest into their keys so that any
     edit to the installed cubie source invalidates compiled kernels
@@ -416,7 +416,20 @@ def is_device_validator(instance, attribute, value):
 
 
 def device_function_field(prefixed: bool = False, **kwargs):
-    """Device-function field: unhashed, identity-compared, label-prefixed."""
+    """Return an unhashed, identity-compared device-function field.
+
+    Parameters
+    ----------
+    prefixed
+        Whether the field uses the owning instance's label prefix.
+    **kwargs
+        Additional keyword arguments forwarded to :func:`attrs.field`.
+
+    Returns
+    -------
+    attrs.Attribute
+        Field excluded from equality and hashing, compared by identity.
+    """
     return field(
         default=None,
         eq=False,
@@ -593,7 +606,7 @@ def tol_converter(
 
 
 def opt_gttype_validator(dtype, min_):
-    """Optional validator that accepts None or values greater than min."""
+    """Return a validator for values > ``min_`` or ``None``."""
     return validators.optional(gttype_validator(dtype, min_))
 
 
@@ -737,7 +750,7 @@ def unpack_dict_values(updates_dict: dict) -> Tuple[dict, Set[str]]:
     tracked in the unpacked set. Regular key-value pairs are preserved
     as-is.
 
-    Only unpacks one level deep - nested dicts within dict values are
+    Unpack only one level deep; nested dicts within dict values are
     not recursively unpacked. This allows each level of the update chain
     to handle its own unpacking.
 

@@ -893,4 +893,4 @@ class TimeLogger:
 # Default global logger instance
 # Use set_verbosity() to configure, or access via cubie.time_logger
 default_timelogger = TimeLogger(verbosity=None)
-"""Shared global :class:`TimeLogger` instance (default ``None``)."""
+"""Shared global :class:`TimeLogger` instance (verbosity ``None``)."""

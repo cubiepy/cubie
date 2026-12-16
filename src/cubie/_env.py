@@ -24,6 +24,16 @@ Published Functions
     (``CUBIE_KERNEL_CACHE_DIR``).
 :func:`max_cache_entries_default`
     Default kernel-cache LRU limit (``CUBIE_MAX_CACHE_ENTRIES``).
+:func:`operation_ordering_default`
+    Default codegen operation-ordering policy
+    (``CUBIE_OPERATION_ORDERING``).
+:func:`block_schedule_default`
+    Configured typed-IR block-scheduler policy
+    (``CUBIE_BLOCK_SCHEDULE``).
+:func:`set_active_block_schedule`
+    Record the active typed-IR block-scheduler policy.
+:func:`active_block_schedule`
+    Return the active typed-IR block-scheduler policy.
 
 Recognised Variables
 --------------------

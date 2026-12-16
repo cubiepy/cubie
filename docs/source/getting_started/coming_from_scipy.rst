@@ -56,7 +56,7 @@ Cubie passes them by matching each argument's name to a key in
        output_types=["state", "time"],
    )
    t = result.time
-   y = result.state
+   y = result.time_domain_array
 
 Key changes:
 

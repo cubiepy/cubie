@@ -8,12 +8,12 @@ Running Tests
 
 .. code-block:: bash
 
-   # Full suite (requires CUDA GPU)
-   python -m pytest
+   # Real GPU suite
+   python -m pytest -m "not specific_algos and not sim_only"
 
    # CPU-only tests (CUDASIM mode)
    export NUMBA_ENABLE_CUDASIM=1
-   python -m pytest -m "not nocudasim"
+   python -m pytest -m "not nocudasim and not specific_algos"
 
    # Specific module
    python -m pytest tests/integrators/

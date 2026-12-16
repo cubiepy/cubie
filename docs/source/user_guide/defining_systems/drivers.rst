@@ -92,17 +92,17 @@ store only as many samples as you need to capture a smooth signal:
         duration=1.0,
     )
 
-Read your driver by name from the argument after the parameters, here ``d``.
-Keep the parameter argument ``p`` in your function even if your system has
-no parameters. Then pass your samples as ``drivers=`` when you solve. If you
+You read your driver by name from the argument after the parameters, here
+``d``, keeping the parameter argument ``p`` even if your system has no
+parameters. You pass your samples as ``drivers=`` when you solve. If you
 build the system yourself with ``create_ODE_system``, list the driver names
 there as well with ``drivers=["drive_signal"]``.
 
 You package sampled forcing data in a
-:class:`~cubie.array_interpolator.DriverSamples` object. Pass a ``dict``
-mapping each driver name to its sampled array, together with either a sample
-time vector (``time``) or a start time and sample spacing (``t0`` and
-``driver_sample_period``).
+:class:`~cubie.array_interpolator.DriverSamples` object by giving it a
+``dict`` that maps each driver name to its sampled array, together with
+either a sample time vector (``time``) or a start time and sample spacing
+(``t0`` and ``driver_sample_period``).
 
 Interpolation Options
 ---------------------
@@ -115,12 +115,13 @@ solver settings:
    default cubic spline is smooth enough for most signals.
 
 **wrap** (default ``True``)
-   Controls how cubie evaluates the driver outside the sampled time range.
-   With ``wrap=True``, cubie repeats the signal periodically, which works
-   well for periodic forcing. With ``wrap=False``, cubie returns zero
-   outside the sampled range and adds a smooth spline segment from the last
-   sample down to zero (and up from zero to the first sample) so the forcing
-   does not jump discontinuously.
+   How cubie evaluates the driver outside the sampled time range. With
+   ``wrap=True``, cubie repeats the signal periodically, which works well
+   for periodic forcing. With ``wrap=False`` and the default clamped
+   boundary condition, cubie returns zero outside the sampled range and
+   adds a smooth spline segment from the last sample down to zero (and up
+   from zero to the first sample) so the forcing does not jump
+   discontinuously.
 
 **boundary_condition**
    End-point condition for the spline fit: one of ``"natural"``,
@@ -128,9 +129,9 @@ solver settings:
    ``CubicSpline`` conventions). If you don't set it, cubie picks
    ``"periodic"`` when ``wrap=True`` and ``"clamped"`` when ``wrap=False``.
 
-Pass these settings to ``solve_ivp`` alongside ``drivers=``. Here you reuse
-``driven`` and ``drive`` from the example above and run past the end of the
-samples with wrapping turned off:
+You pass these settings to ``solve_ivp`` alongside ``drivers=``. Here you
+reuse ``driven`` and ``drive`` from the example above and run past the end
+of the samples with wrapping turned off:
 
 .. code-block:: python
 
@@ -144,3 +145,9 @@ samples with wrapping turned off:
         method="ode45",
         duration=2.0,
     )
+
+If you have Matplotlib installed and want to inspect the fitted spline
+against your samples before solving, you can construct a
+:class:`~cubie.Solver` with your drivers and call
+``solver.driver_interpolator.plot_interpolated(eval_times)`` with a 1-D
+array of query times.

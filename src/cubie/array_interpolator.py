@@ -14,9 +14,11 @@ Published Classes
     CUDAFactory that computes spline coefficients from sampled driver
     arrays and compiles CUDA device functions for on-device evaluation.
 
-    >>> from numpy import float64, linspace, sin
+    >>> from numpy import float64, linspace, pi, sin
     >>> times = linspace(0, 1, 11)
-    >>> drivers = DriverSamples({"driver_0": sin(times)}, time=times)
+    >>> drivers = DriverSamples(
+    ...     {"driver_0": sin(2 * pi * times)}, time=times
+    ... )
     >>> interp = ArrayInterpolator(precision=float64, drivers=drivers)
     >>> interp.num_inputs
     1
@@ -25,9 +27,9 @@ See Also
 --------
 :class:`~cubie.CUDAFactory.CUDAFactory`
     Parent factory class.
-:class:`~cubie.batchsolving.solver.Solver`
-    Primary consumer that owns an ArrayInterpolator as
-    ``driver_interpolator``.
+:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
+    Primary consumer that owns an :class:`ArrayInterpolator` as
+    ``driver_interpolator`` (exposed on :class:`~cubie.Solver`).
 """
 
 import math
@@ -167,7 +169,8 @@ class DriverSamples(FrozenSettings):
     driver_sample_period
         Spacing between samples.
     t0
-        Time of the first sample, set to ``0.0`` when not given.
+        Time of the first sample, set to ``0.0`` when not given. Omit
+        when supplying ``time``.
 
     Attributes
     ----------
@@ -778,7 +781,7 @@ class ArrayInterpolator(CUDAFactory):
         Raises
         ------
         ValueError
-            Raised when ``eval_times`` is not one-dimensional.
+            If ``eval_times`` is not one-dimensional.
         """
 
         times = asarray(eval_times, dtype=self.precision)
@@ -846,9 +849,9 @@ class ArrayInterpolator(CUDAFactory):
         Raises
         ------
         ImportError
-            Raised when :mod:`matplotlib` is not installed.
+            If :mod:`matplotlib` is not installed.
         ValueError
-            Raised when ``eval_times`` is not one-dimensional.
+            If ``eval_times`` is not one-dimensional.
         """
 
         try:
@@ -933,7 +936,7 @@ class ArrayInterpolator(CUDAFactory):
         Raises
         ------
         ValueError
-            Raised when the constraints do not form a square system.
+            If the constraints do not form a square system.
         """
         boundary_condition = self.boundary_condition
 
@@ -1192,7 +1195,7 @@ class ArrayInterpolator(CUDAFactory):
 
     @property
     def boundary_condition(self) -> Optional[str]:
-        """Spline boundary condition to enforce, if any."""
+        """Active spline boundary condition."""
         return self.compile_settings.boundary_condition
 
     @property

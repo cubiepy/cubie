@@ -114,9 +114,8 @@ Running Out of GPU Memory
 -------------------------
 
 Cubie splits large batches into chunks automatically, so out-of-memory
-errors usually happen when another process is sharing the GPU or when you
-still have older :class:`~cubie.batchsolving.solver.Solver` instances open
-that have not released their GPU memory.
+errors usually happen when another process is sharing the GPU or when
+older :class:`~cubie.batchsolving.solver.Solver` instances are still open.
 
 - Call :meth:`~cubie.batchsolving.solver.Solver.close` (or use
   ``with Solver(...) as solver:``) when you finish with a solver to

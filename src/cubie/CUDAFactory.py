@@ -123,9 +123,9 @@ def attribute_is_hashable(attribute: Attribute, value: Any) -> bool:
 def _config_field_map(cls: type) -> Dict[str, Attribute]:
     """Return the name-and-alias lookup table for a config class.
 
-    Also validates, once per class, that no equality-participating
-    field is a plain ``dict`` — compile-critical mappings must be
-    wrapped in their own attrs class.
+    Validate, once per class, that no equality-participating field is
+    a plain ``dict`` — compile-critical mappings must be wrapped in
+    their own attrs class.
     """
     from typing import get_origin
 
@@ -259,9 +259,10 @@ def build_config(
 ) -> Any:
     """Build attrs config instance from required and optional parameters.
 
-    Merges required parameters with optional overrides and passes them to the
-    attrs config class constructor. The config class itself defines defaults
-    for optional fields - this function simply filters and routes kwargs.
+    Merge required parameters with optional overrides and pass them to
+    the attrs config class constructor. The config class itself defines
+    defaults for optional fields; this function filters and routes
+    keyword arguments, including loose keys for nested settings.
 
     Parameters
     ----------
@@ -292,6 +293,10 @@ def build_config(
     Examples
     --------
     >>> import numpy as np
+    >>> from cubie.integrators.algorithms.generic_dirk import (
+    ...     DIRKStepConfig,
+    ... )
+    >>> from cubie.integrators.norms import ScaledNormConfig
     >>> # Without instance_label
     >>> config = build_config(
     ...     DIRKStepConfig,
@@ -301,22 +306,28 @@ def build_config(
     >>> # With instance_label (prefix transformation)
     >>> config = build_config(
     ...     ScaledNormConfig,
-    ...     required={"precision": np.float32, "n_states": 3},
+    ...     required={
+    ...         "precision": np.float32,
+    ...         "n_states": 3,
+    ...         "solver_width": 3,
+    ...     },
     ...     instance_label="krylov",
     ...     krylov_atol=1e-6,  # Transformed to atol
     ... )
 
     Notes
     -----
-    The helper performs these steps:
+    Steps performed:
 
-    - Merges required and optional kwargs.
-    - Applies prefix transformation when ``instance_label`` is provided
+    - Merge required and optional keyword arguments.
+    - Apply prefix transformation when ``instance_label`` is provided
       and ``config_class`` defines ``get_prefixed_attributes``.
-    - Converts field names to aliases for underscore-prefixed attrs
+    - Convert field names to aliases for underscore-prefixed attrs
       fields.
-    - Filters to valid fields and ignores extra keys.
-    - Lets attrs supply defaults for unspecified optional parameters.
+    - Filter to valid fields, ignoring extra keys, and let attrs
+      supply defaults for unspecified optional parameters.
+    - Forward remaining loose keys (such as ``unroll_*`` and
+      ``lineinfo``) to nested :class:`FrozenSettings` fields.
     """
     if not has(config_class):
         raise TypeError(f"{config_class.__name__} is not an attrs class")
@@ -459,7 +470,7 @@ class JITFlags(FrozenSettings):
 
     @property
     def fastmath(self) -> set:
-        """Return the set of enabled LLVM fast-math flag names."""
+        """Set of enabled LLVM fast-math flag names."""
         enabled = {
             "nsz": self.nsz,
             "contract": self.contract,
@@ -847,7 +858,7 @@ class CUDAFactory(DerivedValues, ABC):
     _compile_settings : attrs class or None
         Current compile-settings snapshot.
     _cache_valid : bool
-        Indicates whether cached outputs are valid.
+        Whether cached outputs are valid.
     _cache : attrs class or None
         Container for cached outputs (CUDADispatcherCache subclass).
 
@@ -919,14 +930,15 @@ class CUDAFactory(DerivedValues, ABC):
 
     @abstractmethod
     def build(self):
-        """Build and return the CUDA device function.
+        """Build and return cached CUDA device functions.
 
-        This method must be overridden by subclasses.
+        Override this method in subclasses to compile device functions
+        and return them in a :class:`CUDADispatcherCache` subclass.
 
         Returns
         -------
-        callable or attrs class
-            Compiled CUDA function or container of cached outputs.
+        CUDADispatcherCache
+            Container of compiled device functions and build outputs.
         """
         return None
 
@@ -992,7 +1004,7 @@ class CUDAFactory(DerivedValues, ABC):
         Returns
         -------
         set[str]
-            Names of settings that were successfully updated.
+            Names of recognised settings.
 
         Raises
         ------
@@ -1182,10 +1194,10 @@ class CUDAFactory(DerivedValues, ABC):
     def _iter_child_factories(self):
         """Yield direct attribute values that are CUDAFactory instances.
 
-        Only inspects immediate attributes (no nested attrs/dicts/iterables).
-        Each child is yielded once (uniqueness by id). Attributes are sorted
-        alphabetically by name for deterministic ordering. Names in
-        :attr:`_excluded_child_factories` are skipped.
+        Inspect only immediate attributes (no nested attrs, dicts, or
+        iterables). Yield each child once (uniqueness by id), sorted
+        alphabetically by attribute name for deterministic ordering.
+        Skip names listed in :attr:`_excluded_child_factories`.
         """
         seen = set()
         excluded = self._excluded_child_factories

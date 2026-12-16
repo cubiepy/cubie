@@ -163,9 +163,9 @@ class CUDABuffer:
     ) -> Callable:
         """Compile CUDA device function for buffer allocation.
 
-        Generates an inlined device function that allocates this buffer
-        from the appropriate memory region based on which slice parameters
-        are provided.
+        Generate an inlined device function that allocates this buffer
+        from the appropriate memory region based on which slice
+        parameters are provided.
 
         Parameters
         ----------
@@ -243,7 +243,7 @@ class CUDABuffer:
 
 @define
 class BufferGroup:
-    """Groups all buffer entries for a single parent object.
+    """Container for all buffer entries of a single parent object.
 
     Attributes
     ----------
@@ -315,7 +315,7 @@ class BufferGroup:
     def build_layouts(self) -> None:
         """Build all buffer layouts in deterministic order.
 
-        Orchestrates layout building to ensure consistent results
+        Orchestrate layout building to ensure consistent results
         regardless of which property is accessed first:
 
         1. Build non-aliased shared buffers into _shared_layout
@@ -373,7 +373,7 @@ class BufferGroup:
     def protected_shared_ranges(self) -> Tuple[Tuple[int, int], ...]:
         """Return the shared-layout ranges holding persistent storage.
 
-        Covers this group's persistent shared entries and the
+        Include this group's persistent shared entries and the
         protected ranges of its child roll-ups, in this group's
         shared coordinates.
         """
@@ -572,7 +572,7 @@ class BufferGroup:
 
         Notes
         -----
-        Silently ignores updates for buffers not registered.
+        Ignore updates for buffers not registered.
         """
         recognized = False
         changed = False
@@ -654,7 +654,7 @@ class BufferGroup:
     def relocatable_names(self) -> Tuple[str, ...]:
         """Return buffer names registered directly on this group.
 
-        Excludes the ``{child}_shared`` and ``{child}_persistent``
+        Exclude the ``{child}_shared`` and ``{child}_persistent``
         roll-up entries created by
         :meth:`BufferRegistry.register_child`, leaving only buffers
         whose location is set through a ``{name}_location`` setting.
@@ -688,8 +688,8 @@ class BufferGroup:
     ) -> Callable:
         """Generate CUDA device function for buffer allocation.
 
-        Retrieves the pre-computed memory slice for this buffer from the
-        appropriate layout (shared, persistent, or local) and generates
+        Retrieve the pre-computed memory slice for this buffer from the
+        appropriate layout (shared, persistent, or local) and generate
         an allocator that uses that slice.
 
         Parameters
@@ -759,7 +759,7 @@ class BufferRegistry:
     Attributes
     ----------
     _groups : WeakKeyDictionary
-        Maps parent instances to their buffer groups. Parents are
+        Mapping of parent instances to their buffer groups. Parents are
         held weakly: a group disappears with its parent, so dead
         components do not accumulate in the registry across a
         session.
@@ -853,7 +853,7 @@ class BufferRegistry:
 
         Notes
         -----
-        Silently ignores updates for parents with no registered group.
+        Ignore updates for parents with no registered group.
         """
         if parent not in self._groups:
             return False, False
@@ -893,11 +893,11 @@ class BufferRegistry:
     def clear_parent(self, parent: object) -> None:
         """Remove a parent's buffer registrations and its children's.
 
-        Cascades through the children recorded by
-        :meth:`register_child`, so clearing a component also
-        clears every component whose buffers it hosts (e.g. an
-        implicit step's nonlinear solver and that solver's inner
-        linear solver). Unknown parents are ignored.
+        Cascade through the children recorded by
+        :meth:`register_child`, so clearing a component also clears
+        every component whose buffers it hosts (e.g. an implicit step's
+        nonlinear solver and that solver's inner linear solver). Ignore
+        unknown parents.
 
         Parameters
         ----------
@@ -927,9 +927,8 @@ class BufferRegistry:
     ) -> Set[str]:
         """Update buffer locations from keyword arguments.
 
-        For each key of the form '[buffer_name]_location', finds the
-        corresponding buffer and updates its location. Mirrors the pattern
-        of CUDAFactory.update_compile_settings().
+        For each key of the form ``[buffer_name]_location``, find the
+        corresponding buffer and update its location.
 
         Parameters
         ----------
@@ -1051,9 +1050,9 @@ class BufferRegistry:
     def relocatable_buffer_names(self, parent: object) -> Tuple[str, ...]:
         """Return buffer names registered directly on a parent.
 
-        Excludes child roll-up entries, leaving the buffers whose
-        location is set through a ``{name}_location`` setting.
-        Parents with no registered group return an empty tuple.
+        Exclude child roll-up entries, leaving the buffers whose
+        location is set through a ``{name}_location`` setting. Return
+        an empty tuple for parents with no registered group.
 
         Parameters
         ----------
@@ -1099,10 +1098,10 @@ class BufferRegistry:
     def declared_local_elements(self, parent: object) -> int:
         """Return the declared per-thread local footprint in elements.
 
-        Sums plain-local buffer sizes across the parent and every
-        child recorded by :meth:`register_child`, recursively, plus
-        the parent's persistent-local total (children's persistent
-        totals already roll up into the parent's child entries).
+        Sum plain-local buffer sizes across the parent and every child
+        recorded by :meth:`register_child`, recursively, plus the
+        parent's persistent-local total (children's persistent totals
+        already roll up into the parent's child entries).
 
         Parameters
         ----------
@@ -1204,9 +1203,9 @@ class BufferRegistry:
     ) -> Tuple[str, str]:
         """Register a child's buffer footprint with its parent.
 
-        Registers '{name}_shared' and '{name}_persistent' entries in
+        Register ``{name}_shared`` and ``{name}_persistent`` entries in
         the parent's group, sized from the child's current buffer
-        registrations, and records the parent-to-child ownership edge
+        registrations, and record the parent-to-child ownership edge
         that :meth:`clear_parent` cascades through. Idempotent:
         repeated calls with the same name refresh the entry sizes and
         replace the recorded child.
@@ -1278,8 +1277,8 @@ class BufferRegistry:
     ) -> Tuple[Callable, Callable]:
         """Register child buffers and return shared and persistent allocators.
 
-        Delegates registration and ownership recording to
-        :meth:`register_child`, then returns allocators that provide
+        Delegate registration and ownership recording to
+        :meth:`register_child`, then return allocators that provide
         slices into the parent's shared and persistent memory regions.
 
         Parameters
@@ -1316,9 +1315,11 @@ class BufferRegistry:
     ) -> Tuple[Callable, Callable]:
         """Create allocators for top-level kernel shared and persistent memory.
 
-        Returns a tuple of two device functions for use in CUDA kernels:
-        - A shared memory allocator that returns cuda.shared.array(0, ...)
-        - A persistent local allocator that returns cuda.local.array
+        Return a tuple of two device functions for use in CUDA kernels:
+
+        - Shared memory allocator returning
+          ``cuda.shared.array(0, ...)``
+        - Persistent local allocator returning ``cuda.local.array``
 
         Parameters
         ----------
@@ -1356,3 +1357,4 @@ class BufferRegistry:
 
 # Module-level singleton instance
 buffer_registry = BufferRegistry()
+"""Shared package-wide :class:`BufferRegistry` instance."""

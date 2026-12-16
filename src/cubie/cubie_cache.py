@@ -385,8 +385,8 @@ class CUBIECache(CUDACache):
 
         Notes
         -----
-        Bypasses ``super().__init__()`` because this cache takes
-        explicit system metadata rather than a Python function.
+        Bypass ``super().__init__()`` because this cache takes explicit
+        system metadata rather than a Python function.
         """
 
         self._system_name = system_name
@@ -476,10 +476,10 @@ class CUBIECache(CUDACache):
         return result
 
     def enforce_cache_limit(self) -> None:
-        """Evict oldest cache entries if count exceeds max_entries.
+        """Evict oldest cache entries if count exceeds ``max_entries``.
 
-        Uses filesystem mtime for LRU ordering. Evicts .nbi/.nbc
-        file pairs together.
+        Use filesystem mtime for LRU ordering and evict ``.nbi`` and
+        ``.nbc`` file pairs together.
         """
         if self._max_entries == 0:
             return  # Eviction disabled
