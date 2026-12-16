@@ -339,7 +339,7 @@
 <div class="viewcode-block" id="StatesEditor">
 <a class="viewcode-back" href="../../../API_reference/gui/states_editor.html#cubie.gui.states_editor.StatesEditor">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">StatesEditor</span><span class="p">(</span><span class="n">QDialog</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Modal Qt dialog for editing default initial states on a SymbolicODE.</span>
+<span class="w">    </span><span class="sd">"""Modal Qt dialog for editing initial states on a SymbolicODE.</span>
 
 <span class="sd">    Display each state's name, current default initial value, and unit</span>
 <span class="sd">    in a sorted table. Clicking OK applies the edited initial values to</span>
@@ -357,10 +357,10 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Instantiate this dialog inside an existing Qt application, or call</span>
+<span class="sd">    Requires an active ``QApplication``. Cubie creates a</span>
+<span class="sd">    ``QApplication`` automatically when you call</span>
 <span class="sd">    :func:`show_states_editor` or</span>
-<span class="sd">    :meth:`~cubie.odesystems.symbolic.SymbolicODE.states_gui` to create</span>
-<span class="sd">    one automatically.</span>
+<span class="sd">    :meth:`~cubie.odesystems.symbolic.SymbolicODE.states_gui`.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -430,7 +430,7 @@
 <div class="viewcode-block" id="StatesEditor._populate_table">
 <a class="viewcode-back" href="../../../API_reference/gui/states_editor.html#cubie.gui.states_editor.StatesEditor._populate_table">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_populate_table</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Fill the table with state names, initial values, and units."""</span>
+<span class="w">        </span><span class="sd">"""Fill the table with state names, values, and units."""</span>
         <span class="n">states</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ode</span><span class="o">.</span><span class="n">get_states_info</span><span class="p">()</span>
 
         <span class="n">states</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s1">'name'</span><span class="p">])</span>

@@ -535,10 +535,10 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Instantiate this dialog inside an existing Qt application, or call</span>
+<span class="sd">    Requires an active ``QApplication``. Cubie creates a</span>
+<span class="sd">    ``QApplication`` automatically when you call</span>
 <span class="sd">    :func:`show_parameters_editor` or</span>
-<span class="sd">    :meth:`~cubie.odesystems.symbolic.SymbolicODE.parameters_gui` to</span>
-<span class="sd">    create one automatically.</span>
+<span class="sd">    :meth:`~cubie.odesystems.symbolic.SymbolicODE.parameters_gui`.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -638,8 +638,9 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Instantiate this dialog inside an existing Qt application, or call</span>
-<span class="sd">    :func:`edit_pre_parse_dicts` to create one automatically.</span>
+<span class="sd">    Requires an active ``QApplication``. Cubie creates a</span>
+<span class="sd">    ``QApplication`` automatically when you call</span>
+<span class="sd">    :func:`edit_pre_parse_dicts`.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
