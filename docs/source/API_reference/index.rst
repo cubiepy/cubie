@@ -110,6 +110,6 @@ Modules
      - Shared and local device buffer layout and allocator generation
        (:data:`~cubie.buffer_registry.buffer_registry`,
        :class:`~cubie.buffer_registry.CUDABuffer`).
-   * - :doc:`GUI Editors <gui/index>`
-     - Optional Qt-based editors for ODE system parameters, states, and
-       pre-parse dictionaries.
+   * - :doc:`GUI editors <gui/index>`
+     - Optional Qt editors for inspecting and editing ODE system parameters
+       and initial states.

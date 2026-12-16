@@ -37,7 +37,9 @@ Optional Dependencies
 * Matplotlib: For plotting an interpolated driver as a sanity check (see
   :doc:`Drivers </user_guide/defining_systems/drivers>`), and generally useful
   for visualising your results.
-* qtpy with a Qt binding: For the CellML variable editor (``show_gui``).
+* qtpy with a Qt binding: For the interactive parameter and initial-state
+  editors (:doc:`GUI editors </API_reference/gui/index>`) and the CellML
+  setup editor (``show_gui=True``).
 
 GPU Requirements
 ~~~~~~~~~~~~~~~~

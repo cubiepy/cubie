@@ -1,31 +1,16 @@
 # no cover: start
-"""Qt GUI for editing initial state values in a SymbolicODE.
+"""Qt dialog and helper for editing ODE system initial states.
 
-Table-based editor for viewing and modifying initial state values
-in a :class:`~cubie.odesystems.symbolic.SymbolicODE`.
-
-Published Classes
------------------
-:class:`StatesEditor`
-    Modal dialog for editing initial state values on a live
-    ``SymbolicODE``.
-
-    >>> editor = StatesEditor(ode)
-    >>> editor.exec()
-
-Module-Level Functions
-----------------------
-:func:`show_states_editor`
-    Convenience wrapper to display a :class:`StatesEditor`.
-
-    >>> show_states_editor(ode)
+Provide :class:`StatesEditor` and :func:`show_states_editor` for
+viewing and editing default initial state values on a
+:class:`~cubie.odesystems.symbolic.SymbolicODE`.
 
 See Also
 --------
 :mod:`cubie.gui.parameters_editor`
-    Companion editor for parameters.
+    Companion dialogs and helpers for parameter values.
 :class:`~cubie.odesystems.symbolic.SymbolicODE`
-    ODE system class consumed by the editor.
+    ODE system class edited by :class:`StatesEditor`.
 """
 
 from typing import TYPE_CHECKING, Optional
@@ -44,21 +29,40 @@ if TYPE_CHECKING:
 
 
 class StatesEditor(QDialog):
-    """Dialog for editing initial state values in a SymbolicODE.
+    """Modal Qt dialog for editing initial states on a SymbolicODE.
+
+    Display each state's name, current default initial value, and unit
+    in a sorted table. Clicking OK applies the edited initial values to
+    ``ode`` and closes the dialog, or warns if any entry is invalid or
+    cannot be applied. Closing the dialog without clicking OK leaves
+    ``ode`` unchanged.
 
     Parameters
     ----------
     ode
-        The SymbolicODE instance to edit.
+        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to
+        edit.
     parent
         Optional parent widget.
 
-    Example
-    -------
-    >>> from cubie.odesystems.symbolic import load_cellml_model
-    >>> ode = load_cellml_model("model.cellml")
+    Notes
+    -----
+    Requires an active ``QApplication``. Cubie creates a
+    ``QApplication`` automatically when you call
+    :func:`show_states_editor` or
+    :meth:`~cubie.odesystems.symbolic.SymbolicODE.states_gui`.
+
+    Examples
+    --------
+    >>> from qtpy.QtWidgets import QApplication
+    >>> from cubie import create_ODE_system
+    >>> from cubie.gui import StatesEditor
+    >>> ode = create_ODE_system(
+    ...     "dx = -k * x", states={"x": 1.0}, parameters={"k": 0.5}
+    ... )
+    >>> app = QApplication.instance() or QApplication([])
     >>> editor = StatesEditor(ode)
-    >>> editor.exec()  # Modal dialog
+    >>> editor.exec()  # doctest: +SKIP
     """
 
     def __init__(
@@ -74,7 +78,7 @@ class StatesEditor(QDialog):
         self._populate_table()
 
     def _setup_ui(self) -> None:
-        """Set up the dialog UI."""
+        """Build the dialog layout, table widget, and OK button."""
         self.setWindowTitle("Initial States Editor")
         self.setMinimumSize(500, 400)
 
@@ -111,7 +115,7 @@ class StatesEditor(QDialog):
         layout.addLayout(button_layout)
 
     def _populate_table(self) -> None:
-        """Populate the table with state variables."""
+        """Fill the table with state names, values, and units."""
         states = self._ode.get_states_info()
 
         states.sort(key=lambda x: x['name'])
@@ -136,7 +140,7 @@ class StatesEditor(QDialog):
             self._table.setItem(row, 2, unit_item)
 
     def _on_ok(self) -> None:
-        """Apply all changes and close the dialog."""
+        """Save edited initial values to the system and accept."""
         invalid_edits = [
             name for name, edit in self._value_edits.items()
             if not edit.isValid()
@@ -169,25 +173,35 @@ def show_states_editor(
     ode: "SymbolicODE",
     blocking: bool = True,
 ) -> Optional[StatesEditor]:
-    """Show the initial states editor dialog.
+    """Display :class:`StatesEditor` for a symbolic ODE system.
+
+    Create a ``QApplication`` when none is running and show a
+    :class:`StatesEditor` bound to ``ode``.
 
     Parameters
     ----------
     ode
-        The SymbolicODE instance to edit.
+        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to
+        edit.
     blocking
-        If True, block until the dialog is closed. If False, return
-        the dialog instance immediately.
+        When ``True`` (default), wait until the dialog closes and
+        return ``None``. When ``False``, show the dialog without
+        blocking and return the dialog instance.
 
     Returns
     -------
     StatesEditor or None
-        The dialog instance if non-blocking, None if blocking.
+        Open dialog instance when ``blocking`` is ``False``, or
+        ``None`` when ``blocking`` is ``True``.
 
     Examples
     --------
-    >>> show_states_editor(ode)          # blocking
-    >>> editor = show_states_editor(ode, blocking=False)
+    >>> from cubie import create_ODE_system
+    >>> from cubie.gui.states_editor import show_states_editor
+    >>> ode = create_ODE_system(
+    ...     "dx = -k * x", states={"x": 1.0}, parameters={"k": 0.5}
+    ... )
+    >>> show_states_editor(ode)  # doctest: +SKIP
     """
     app = QApplication.instance()
     created_app = False
