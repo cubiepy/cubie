@@ -274,7 +274,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/cache_root.html">Cache root</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/cuda_factory.html">CUDA factories</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../API_reference/buffer_registry.html">Buffer registry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../API_reference/gui/index.html">GUI Editors</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../API_reference/gui/index.html">GUI editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/states_editor.html">StatesEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../API_reference/gui/pre_parse_editor.html">PreParseEditor</a></li>
@@ -399,7 +399,9 @@ a returned dict, or names them <code class="docutils literal notranslate"><span 
 <code class="docutils literal notranslate"><span class="pre">p.a</span></code>, without listing it in <code class="docutils literal notranslate"><span class="pre">parameters</span></code>, cubie adds it as a
 parameter. Whenever you leave out default values—either by omitting a
 variable or by passing names instead of a dict—cubie defaults those values
-to <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
+to <code class="docutils literal notranslate"><span class="pre">0</span></code>. If you have <code class="docutils literal notranslate"><span class="pre">qtpy</span></code> and a Qt binding installed, you can also
+inspect and edit a system’s default parameters or initial states
+interactively by calling <code class="docutils literal notranslate"><span class="pre">LV.parameters_gui()</span></code> or <code class="docutils literal notranslate"><span class="pre">LV.states_gui()</span></code>.</p>
 <p>You may want to record intermediate values that aren’t states. To do this,
 declare them in <code class="docutils literal notranslate"><span class="pre">observables</span></code>:</p>
 <div class="literal-block-wrapper docutils container" id="id3">

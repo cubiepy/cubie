@@ -271,7 +271,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/cache_root.html">Cache root</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/cuda_factory.html">CUDA factories</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/buffer_registry.html">Buffer registry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/pre_parse_editor.html">PreParseEditor</a></li>
@@ -307,33 +307,18 @@
              
   <h1>Source code for cubie.gui.states_editor</h1><div class="highlight"><pre>
 <span></span><span class="c1"># no cover: start</span>
-<span class="sd">"""Qt GUI for editing initial state values in a SymbolicODE.</span>
+<span class="sd">"""Qt dialog and helper for editing ODE system initial states.</span>
 
-<span class="sd">Table-based editor for viewing and modifying initial state values</span>
-<span class="sd">in a :class:`~cubie.odesystems.symbolic.SymbolicODE`.</span>
-
-<span class="sd">Published Classes</span>
-<span class="sd">-----------------</span>
-<span class="sd">:class:`StatesEditor`</span>
-<span class="sd">    Modal dialog for editing initial state values on a live</span>
-<span class="sd">    ``SymbolicODE``.</span>
-
-<span class="sd">    &gt;&gt;&gt; editor = StatesEditor(ode)</span>
-<span class="sd">    &gt;&gt;&gt; editor.exec()</span>
-
-<span class="sd">Module-Level Functions</span>
-<span class="sd">----------------------</span>
-<span class="sd">:func:`show_states_editor`</span>
-<span class="sd">    Convenience wrapper to display a :class:`StatesEditor`.</span>
-
-<span class="sd">    &gt;&gt;&gt; show_states_editor(ode)</span>
+<span class="sd">Provide :class:`StatesEditor` and :func:`show_states_editor` for</span>
+<span class="sd">viewing and editing default initial state values on a</span>
+<span class="sd">:class:`~cubie.odesystems.symbolic.SymbolicODE`.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:mod:`cubie.gui.parameters_editor`</span>
-<span class="sd">    Companion editor for parameters.</span>
+<span class="sd">    Companion dialogs and helpers for parameter values.</span>
 <span class="sd">:class:`~cubie.odesystems.symbolic.SymbolicODE`</span>
-<span class="sd">    ODE system class consumed by the editor.</span>
+<span class="sd">    ODE system class edited by :class:`StatesEditor`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Optional</span>
@@ -354,21 +339,40 @@
 <div class="viewcode-block" id="StatesEditor">
 <a class="viewcode-back" href="../../../API_reference/gui/states_editor.html#cubie.gui.states_editor.StatesEditor">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">StatesEditor</span><span class="p">(</span><span class="n">QDialog</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Dialog for editing initial state values in a SymbolicODE.</span>
+<span class="w">    </span><span class="sd">"""Modal Qt dialog for editing initial states on a SymbolicODE.</span>
+
+<span class="sd">    Display each state's name, current default initial value, and unit</span>
+<span class="sd">    in a sorted table. Clicking OK applies the edited initial values to</span>
+<span class="sd">    ``ode`` and closes the dialog, or warns if any entry is invalid or</span>
+<span class="sd">    cannot be applied. Closing the dialog without clicking OK leaves</span>
+<span class="sd">    ``ode`` unchanged.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ode</span>
-<span class="sd">        The SymbolicODE instance to edit.</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to</span>
+<span class="sd">        edit.</span>
 <span class="sd">    parent</span>
 <span class="sd">        Optional parent widget.</span>
 
-<span class="sd">    Example</span>
-<span class="sd">    -------</span>
-<span class="sd">    &gt;&gt;&gt; from cubie.odesystems.symbolic import load_cellml_model</span>
-<span class="sd">    &gt;&gt;&gt; ode = load_cellml_model("model.cellml")</span>
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Requires an active ``QApplication``. Cubie creates a</span>
+<span class="sd">    ``QApplication`` automatically when you call</span>
+<span class="sd">    :func:`show_states_editor` or</span>
+<span class="sd">    :meth:`~cubie.odesystems.symbolic.SymbolicODE.states_gui`.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from qtpy.QtWidgets import QApplication</span>
+<span class="sd">    &gt;&gt;&gt; from cubie import create_ODE_system</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.gui import StatesEditor</span>
+<span class="sd">    &gt;&gt;&gt; ode = create_ODE_system(</span>
+<span class="sd">    ...     "dx = -k * x", states={"x": 1.0}, parameters={"k": 0.5}</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; app = QApplication.instance() or QApplication([])</span>
 <span class="sd">    &gt;&gt;&gt; editor = StatesEditor(ode)</span>
-<span class="sd">    &gt;&gt;&gt; editor.exec()  # Modal dialog</span>
+<span class="sd">    &gt;&gt;&gt; editor.exec()  # doctest: +SKIP</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -386,7 +390,7 @@
 <div class="viewcode-block" id="StatesEditor._setup_ui">
 <a class="viewcode-back" href="../../../API_reference/gui/states_editor.html#cubie.gui.states_editor.StatesEditor._setup_ui">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_setup_ui</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set up the dialog UI."""</span>
+<span class="w">        </span><span class="sd">"""Build the dialog layout, table widget, and OK button."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">setWindowTitle</span><span class="p">(</span><span class="s2">"Initial States Editor"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">setMinimumSize</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
 
@@ -426,7 +430,7 @@
 <div class="viewcode-block" id="StatesEditor._populate_table">
 <a class="viewcode-back" href="../../../API_reference/gui/states_editor.html#cubie.gui.states_editor.StatesEditor._populate_table">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_populate_table</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Populate the table with state variables."""</span>
+<span class="w">        </span><span class="sd">"""Fill the table with state names, values, and units."""</span>
         <span class="n">states</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ode</span><span class="o">.</span><span class="n">get_states_info</span><span class="p">()</span>
 
         <span class="n">states</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s1">'name'</span><span class="p">])</span>
@@ -454,7 +458,7 @@
 <div class="viewcode-block" id="StatesEditor._on_ok">
 <a class="viewcode-back" href="../../../API_reference/gui/states_editor.html#cubie.gui.states_editor.StatesEditor._on_ok">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_on_ok</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Apply all changes and close the dialog."""</span>
+<span class="w">        </span><span class="sd">"""Save edited initial values to the system and accept."""</span>
         <span class="n">invalid_edits</span> <span class="o">=</span> <span class="p">[</span>
             <span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">edit</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_value_edits</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">edit</span><span class="o">.</span><span class="n">isValid</span><span class="p">()</span>
@@ -491,25 +495,35 @@
     <span class="n">ode</span><span class="p">:</span> <span class="s2">"SymbolicODE"</span><span class="p">,</span>
     <span class="n">blocking</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">StatesEditor</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Show the initial states editor dialog.</span>
+<span class="w">    </span><span class="sd">"""Display :class:`StatesEditor` for a symbolic ODE system.</span>
+
+<span class="sd">    Create a ``QApplication`` when none is running and show a</span>
+<span class="sd">    :class:`StatesEditor` bound to ``ode``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ode</span>
-<span class="sd">        The SymbolicODE instance to edit.</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to</span>
+<span class="sd">        edit.</span>
 <span class="sd">    blocking</span>
-<span class="sd">        If True, block until the dialog is closed. If False, return</span>
-<span class="sd">        the dialog instance immediately.</span>
+<span class="sd">        When ``True`` (default), wait until the dialog closes and</span>
+<span class="sd">        return ``None``. When ``False``, show the dialog without</span>
+<span class="sd">        blocking and return the dialog instance.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    StatesEditor or None</span>
-<span class="sd">        The dialog instance if non-blocking, None if blocking.</span>
+<span class="sd">        Open dialog instance when ``blocking`` is ``False``, or</span>
+<span class="sd">        ``None`` when ``blocking`` is ``True``.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; show_states_editor(ode)          # blocking</span>
-<span class="sd">    &gt;&gt;&gt; editor = show_states_editor(ode, blocking=False)</span>
+<span class="sd">    &gt;&gt;&gt; from cubie import create_ODE_system</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.gui.states_editor import show_states_editor</span>
+<span class="sd">    &gt;&gt;&gt; ode = create_ODE_system(</span>
+<span class="sd">    ...     "dx = -k * x", states={"x": 1.0}, parameters={"k": 0.5}</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; show_states_editor(ode)  # doctest: +SKIP</span>
 <span class="sd">    """</span>
     <span class="n">app</span> <span class="o">=</span> <span class="n">QApplication</span><span class="o">.</span><span class="n">instance</span><span class="p">()</span>
     <span class="n">created_app</span> <span class="o">=</span> <span class="kc">False</span>

@@ -271,7 +271,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/cache_root.html">Cache root</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/cuda_factory.html">CUDA factories</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../API_reference/buffer_registry.html">Buffer registry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI Editors</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../API_reference/gui/index.html">GUI editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/states_editor.html">StatesEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../API_reference/gui/pre_parse_editor.html">PreParseEditor</a></li>
@@ -307,49 +307,21 @@
              
   <h1>Source code for cubie.gui.parameters_editor</h1><div class="highlight"><pre>
 <span></span><span class="c1"># no cover: start</span>
-<span class="sd">"""Qt GUI for editing parameter values in a SymbolicODE.</span>
+<span class="sd">"""Qt dialogs and helpers for editing ODE system parameters.</span>
 
-<span class="sd">Table-based editors for viewing and modifying the parameters of a</span>
-<span class="sd">:class:`~cubie.odesystems.symbolic.SymbolicODE`.</span>
-
-<span class="sd">Published Classes</span>
-<span class="sd">-----------------</span>
-<span class="sd">:class:`FloatLineEdit`</span>
-<span class="sd">    Line edit widget with forgiving float validation.</span>
-
-<span class="sd">    &gt;&gt;&gt; edit = FloatLineEdit(1.5e-3)</span>
-<span class="sd">    &gt;&gt;&gt; edit.value()</span>
-<span class="sd">    0.0015</span>
-
-<span class="sd">:class:`ParametersEditor`</span>
-<span class="sd">    Modal dialog for editing parameter values on a live</span>
-<span class="sd">    ``SymbolicODE``.</span>
-
-<span class="sd">    &gt;&gt;&gt; editor = ParametersEditor(ode)</span>
-<span class="sd">    &gt;&gt;&gt; editor.exec()</span>
-
-<span class="sd">:class:`PreParseEditor`</span>
-<span class="sd">    Modal dialog for editing parameter and initial values before</span>
-<span class="sd">    parsing (operates on raw dictionaries).</span>
-
-<span class="sd">Module-Level Functions</span>
-<span class="sd">----------------------</span>
-<span class="sd">:func:`edit_pre_parse_dicts`</span>
-<span class="sd">    Show a :class:`PreParseEditor` and return the modified dicts.</span>
-
-<span class="sd">    &gt;&gt;&gt; params, inits = edit_pre_parse_dicts({"k": 1.0}, {"x": 0.0})</span>
-
-<span class="sd">:func:`show_parameters_editor`</span>
-<span class="sd">    Convenience wrapper to display a :class:`ParametersEditor`.</span>
-
-<span class="sd">    &gt;&gt;&gt; show_parameters_editor(ode)</span>
+<span class="sd">Provide :class:`ParametersEditor` and :func:`show_parameters_editor`</span>
+<span class="sd">for editing default parameters on a</span>
+<span class="sd">:class:`~cubie.odesystems.symbolic.SymbolicODE`,</span>
+<span class="sd">:class:`PreParseEditor` and :func:`edit_pre_parse_dicts` for editing</span>
+<span class="sd">parameter and initial-state dictionaries before building a system,</span>
+<span class="sd">and :class:`FloatLineEdit` for numeric table cells.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:mod:`cubie.gui.states_editor`</span>
-<span class="sd">    Companion editor for initial state values.</span>
+<span class="sd">    Companion dialog and helper for initial state values.</span>
 <span class="sd">:class:`~cubie.odesystems.symbolic.SymbolicODE`</span>
-<span class="sd">    ODE system class consumed by the editors.</span>
+<span class="sd">    ODE system class edited by :class:`ParametersEditor`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Optional</span>
@@ -368,16 +340,17 @@
 <div class="viewcode-block" id="FloatLineEdit">
 <a class="viewcode-back" href="../../../API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.FloatLineEdit">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FloatLineEdit</span><span class="p">(</span><span class="n">QLineEdit</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Line edit with forgiving float validation.</span>
+<span class="w">    </span><span class="sd">"""Single-line numeric input widget with forgiving float parsing.</span>
 
-<span class="sd">    Accepts standard floats, scientific notation (``1e-5``), and</span>
-<span class="sd">    Fortran-style ``d`` exponents (``1.5d3``).  Invalid input is</span>
-<span class="sd">    highlighted with a red background.</span>
+<span class="sd">    Accept standard decimal numbers, scientific notation (``1e-5``),</span>
+<span class="sd">    Fortran-style ``d`` exponents (``1.5d3``), and blank input (parsed</span>
+<span class="sd">    as ``0.0``). Highlight invalid text with a light red background</span>
+<span class="sd">    when editing finishes.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    value</span>
-<span class="sd">        Initial numeric value.</span>
+<span class="sd">        Initial numeric value displayed in the field.</span>
 <span class="sd">    parent</span>
 <span class="sd">        Optional parent widget.</span>
 <span class="sd">    """</span>
@@ -392,7 +365,7 @@
 <div class="viewcode-block" id="FloatLineEdit._format_value">
 <a class="viewcode-back" href="../../../API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.FloatLineEdit._format_value">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_format_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Format value for display."""</span>
+<span class="w">        </span><span class="sd">"""Format a numeric value for display in the text field."""</span>
         <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-4</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mf">1e6</span><span class="p">:</span>
             <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.6e</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2">"</span></div>
@@ -401,7 +374,7 @@
 <div class="viewcode-block" id="FloatLineEdit._on_editing_finished">
 <a class="viewcode-back" href="../../../API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.FloatLineEdit._on_editing_finished">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_on_editing_finished</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Validate and update value when editing finishes."""</span>
+<span class="w">        </span><span class="sd">"""Validate the current text and update the stored float."""</span>
         <span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_float</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
@@ -416,12 +389,26 @@
 <div class="viewcode-block" id="FloatLineEdit._parse_float">
 <a class="viewcode-back" href="../../../API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.FloatLineEdit._parse_float">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_parse_float</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Parse text to float with forgiving validation.</span>
+<span class="w">        </span><span class="sd">"""Parse text into a float with forgiving formatting rules.</span>
 
-<span class="sd">        Accepts:</span>
-<span class="sd">        - Standard floats: 1.5, -2.3, .5</span>
-<span class="sd">        - Scientific: 1e-5, 1.5E+10</span>
-<span class="sd">        - Leading/trailing whitespace</span>
+<span class="sd">        Accept standard decimals, scientific notation, Fortran-style</span>
+<span class="sd">        ``d`` exponents, surrounding whitespace, and empty strings</span>
+<span class="sd">        (returned as ``0.0``).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        text</span>
+<span class="sd">            Raw text from the line edit.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Parsed numeric value.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If ``text`` cannot be parsed as a floating-point number.</span>
 <span class="sd">        """</span>
         <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="p">:</span>
@@ -435,14 +422,27 @@
 <div class="viewcode-block" id="FloatLineEdit.value">
 <a class="viewcode-back" href="../../../API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.FloatLineEdit.value">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">value</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the current value."""</span>
+<span class="w">        </span><span class="sd">"""Return the last valid floating-point value.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Stored numeric value. Remains at the previous valid value</span>
+<span class="sd">            while the field contains invalid text.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_value</span></div>
 
 
 <div class="viewcode-block" id="FloatLineEdit.setValue">
 <a class="viewcode-back" href="../../../API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.FloatLineEdit.setValue">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">setValue</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set the value."""</span>
+<span class="w">        </span><span class="sd">"""Set the numeric value and clear any invalid-input highlight.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        value</span>
+<span class="sd">            New numeric value to store and display.</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_value</span> <span class="o">=</span> <span class="n">value</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">setText</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_format_value</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_valid</span> <span class="o">=</span> <span class="kc">True</span>
@@ -452,14 +452,21 @@
 <div class="viewcode-block" id="FloatLineEdit.isValid">
 <a class="viewcode-back" href="../../../API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.FloatLineEdit.isValid">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">isValid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return whether the current text is valid."""</span>
+<span class="w">        </span><span class="sd">"""Return whether the most recent edit parsed as a valid float.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        bool</span>
+<span class="sd">            ``True`` when the stored value matches a valid parse of the</span>
+<span class="sd">            field text, or ``False`` after an invalid edit.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_valid</span></div>
 </div>
 
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_value_table</span><span class="p">(</span><span class="n">parent_layout</span><span class="p">:</span> <span class="n">QVBoxLayout</span><span class="p">,</span> <span class="n">value_header</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Add a Name/value/Unit table to ``parent_layout``."""</span>
+<span class="w">    </span><span class="sd">"""Add a three-column Name/value/Unit table to ``parent_layout``."""</span>
     <span class="n">table</span> <span class="o">=</span> <span class="n">QTableWidget</span><span class="p">()</span>
     <span class="n">table</span><span class="o">.</span><span class="n">setColumnCount</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
     <span class="n">table</span><span class="o">.</span><span class="n">setHorizontalHeaderLabels</span><span class="p">([</span><span class="s2">"Name"</span><span class="p">,</span> <span class="n">value_header</span><span class="p">,</span> <span class="s2">"Unit"</span><span class="p">])</span>
@@ -510,21 +517,40 @@
 <div class="viewcode-block" id="ParametersEditor">
 <a class="viewcode-back" href="../../../API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.ParametersEditor">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ParametersEditor</span><span class="p">(</span><span class="n">QDialog</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Dialog for editing parameter values in a SymbolicODE.</span>
+<span class="w">    </span><span class="sd">"""Modal Qt dialog for editing default parameters on a SymbolicODE.</span>
+
+<span class="sd">    Display each parameter's name, current default value, and unit in a</span>
+<span class="sd">    sorted table. Clicking OK updates changed defaults on ``ode`` and</span>
+<span class="sd">    closes the dialog, or warns if any entry is invalid or cannot be</span>
+<span class="sd">    applied. Closing the dialog without clicking OK leaves ``ode``</span>
+<span class="sd">    unchanged.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ode</span>
-<span class="sd">        The SymbolicODE instance to edit.</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to</span>
+<span class="sd">        edit.</span>
 <span class="sd">    parent</span>
 <span class="sd">        Optional parent widget.</span>
 
-<span class="sd">    Example</span>
-<span class="sd">    -------</span>
-<span class="sd">    &gt;&gt;&gt; from cubie.odesystems.symbolic import load_cellml_model</span>
-<span class="sd">    &gt;&gt;&gt; ode = load_cellml_model("model.cellml")</span>
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Requires an active ``QApplication``. Cubie creates a</span>
+<span class="sd">    ``QApplication`` automatically when you call</span>
+<span class="sd">    :func:`show_parameters_editor` or</span>
+<span class="sd">    :meth:`~cubie.odesystems.symbolic.SymbolicODE.parameters_gui`.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from qtpy.QtWidgets import QApplication</span>
+<span class="sd">    &gt;&gt;&gt; from cubie import create_ODE_system</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.gui import ParametersEditor</span>
+<span class="sd">    &gt;&gt;&gt; ode = create_ODE_system(</span>
+<span class="sd">    ...     "dx = -k * x", states={"x": 1.0}, parameters={"k": 0.5}</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; app = QApplication.instance() or QApplication([])</span>
 <span class="sd">    &gt;&gt;&gt; editor = ParametersEditor(ode)</span>
-<span class="sd">    &gt;&gt;&gt; editor.exec()  # Modal dialog</span>
+<span class="sd">    &gt;&gt;&gt; editor.exec()  # doctest: +SKIP</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -556,7 +582,7 @@
 <div class="viewcode-block" id="ParametersEditor._on_ok">
 <a class="viewcode-back" href="../../../API_reference/gui/parameters_editor.html#cubie.gui.parameters_editor.ParametersEditor._on_ok">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_on_ok</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set the edited values as defaults and close the dialog."""</span>
+<span class="w">        </span><span class="sd">"""Save changed defaults to the system and accept the dialog."""</span>
         <span class="n">invalid</span> <span class="o">=</span> <span class="n">_invalid_names</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_value_edits</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">invalid</span><span class="p">:</span>
             <span class="n">QMessageBox</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
@@ -589,24 +615,37 @@
 <div class="viewcode-block" id="PreParseEditor">
 <a class="viewcode-back" href="../../../API_reference/gui/pre_parse_editor.html#cubie.gui.parameters_editor.PreParseEditor">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">PreParseEditor</span><span class="p">(</span><span class="n">QDialog</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Dialog for editing parameter and initial values before parsing.</span>
+<span class="w">    </span><span class="sd">"""Modal Qt dialog for editing parameter and state value dicts.</span>
 
-<span class="sd">    Operates on raw dictionaries rather than a constructed SymbolicODE,</span>
-<span class="sd">    so the edited values feed ``parse_system()`` and the codegen cache</span>
-<span class="sd">    key.</span>
+<span class="sd">    Display separate sorted tables for parameter values and initial</span>
+<span class="sd">    state values before a system is built. Clicking OK validates every</span>
+<span class="sd">    entry, stores the edited values in :attr:`result_parameters` and</span>
+<span class="sd">    :attr:`result_initial_values`, and sets :attr:`accepted` to</span>
+<span class="sd">    ``True``. Clicking Cancel leaves the stored dictionaries unchanged.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    parameters_dict</span>
-<span class="sd">        ``{name: value}`` for parameters.</span>
+<span class="sd">        Mapping from parameter name to numeric value.</span>
 <span class="sd">    initial_values</span>
-<span class="sd">        ``{name: value}`` for state initial values.</span>
+<span class="sd">        Mapping from state name to initial numeric value.</span>
 <span class="sd">    parameter_units</span>
-<span class="sd">        ``{name: unit_str}`` for parameter units.</span>
+<span class="sd">        Optional mapping from parameter name to display unit string.</span>
 <span class="sd">    state_units</span>
-<span class="sd">        ``{name: unit_str}`` for state units.</span>
+<span class="sd">        Optional mapping from state name to display unit string.</span>
 <span class="sd">    parent</span>
 <span class="sd">        Optional parent widget.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Requires an active ``QApplication``. Cubie creates a</span>
+<span class="sd">    ``QApplication`` automatically when you call</span>
+<span class="sd">    :func:`edit_pre_parse_dicts`.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    edit_pre_parse_dicts</span>
+<span class="sd">        Launch this dialog and return the edited dictionaries.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -650,23 +689,23 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">accepted</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Whether the user clicked OK."""</span>
+<span class="w">        </span><span class="sd">"""Whether the dialog was accepted by clicking OK."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accepted</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">result_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Parameters dict after user edits."""</span>
+<span class="w">        </span><span class="sd">"""Copy of the parameter dictionary, updated after OK."""</span>
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">result_initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Initial values dict after user edits."""</span>
+<span class="w">        </span><span class="sd">"""Copy of the initial-value dictionary, updated after OK."""</span>
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_initial_values</span><span class="p">)</span>
 
 <div class="viewcode-block" id="PreParseEditor._on_ok">
 <a class="viewcode-back" href="../../../API_reference/gui/pre_parse_editor.html#cubie.gui.parameters_editor.PreParseEditor._on_ok">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_on_ok</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Collect edits into result dicts and accept."""</span>
+<span class="w">        </span><span class="sd">"""Validate entries, store edited dictionaries, and accept."""</span>
         <span class="n">invalid</span> <span class="o">=</span> <span class="n">_invalid_names</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_value_edits</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state_edits</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">invalid</span><span class="p">:</span>
             <span class="n">QMessageBox</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
@@ -694,28 +733,35 @@
     <span class="n">parameter_units</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">state_units</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">"""Show the pre-parse editor and return modified dicts.</span>
+<span class="w">    </span><span class="sd">"""Open :class:`PreParseEditor` and return the edited dictionaries.</span>
+
+<span class="sd">    Create a temporary ``QApplication`` when none is running, display</span>
+<span class="sd">    the modal dialog, and return the edited dictionaries when the user</span>
+<span class="sd">    clicks OK or the original dictionaries when the user cancels.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    parameters_dict</span>
-<span class="sd">        ``{name: value}`` parameters.</span>
+<span class="sd">        Mapping from parameter name to numeric value.</span>
 <span class="sd">    initial_values</span>
-<span class="sd">        ``{name: value}`` state initial values.</span>
+<span class="sd">        Mapping from state name to initial numeric value.</span>
 <span class="sd">    parameter_units</span>
-<span class="sd">        Optional ``{name: unit}`` for parameters.</span>
+<span class="sd">        Optional mapping from parameter name to display unit string.</span>
 <span class="sd">    state_units</span>
-<span class="sd">        Optional ``{name: unit}`` for states.</span>
+<span class="sd">        Optional mapping from state name to display unit string.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    tuple of (dict, dict)</span>
-<span class="sd">        ``(parameters_dict, initial_values)`` after user edits. If</span>
-<span class="sd">        the user cancels, the original dicts are returned unchanged.</span>
+<span class="sd">    tuple of (dict[str, float], dict[str, float])</span>
+<span class="sd">        ``(parameters_dict, initial_values)`` after clicking OK, or the</span>
+<span class="sd">        original input dictionaries unchanged on cancel.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; params, inits = edit_pre_parse_dicts({"k": 1.0}, {"x": 0.0})</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.gui.parameters_editor import edit_pre_parse_dicts</span>
+<span class="sd">    &gt;&gt;&gt; params, inits = edit_pre_parse_dicts(  # doctest: +SKIP</span>
+<span class="sd">    ...     {"k": 1.0}, {"x": 0.0}</span>
+<span class="sd">    ... )</span>
 <span class="sd">    """</span>
     <span class="n">app</span> <span class="o">=</span> <span class="n">QApplication</span><span class="o">.</span><span class="n">instance</span><span class="p">()</span>
     <span class="n">created_app</span> <span class="o">=</span> <span class="kc">False</span>
@@ -743,25 +789,35 @@
     <span class="n">ode</span><span class="p">:</span> <span class="s2">"SymbolicODE"</span><span class="p">,</span>
     <span class="n">blocking</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ParametersEditor</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Show the parameters editor dialog.</span>
+<span class="w">    </span><span class="sd">"""Display :class:`ParametersEditor` for a symbolic ODE system.</span>
+
+<span class="sd">    Create a ``QApplication`` when none is running and show a</span>
+<span class="sd">    :class:`ParametersEditor` bound to ``ode``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ode</span>
-<span class="sd">        The SymbolicODE instance to edit.</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to</span>
+<span class="sd">        edit.</span>
 <span class="sd">    blocking</span>
-<span class="sd">        If True, block until the dialog is closed. If False, return</span>
-<span class="sd">        the dialog instance immediately.</span>
+<span class="sd">        When ``True`` (default), wait until the dialog closes and</span>
+<span class="sd">        return ``None``. When ``False``, show the dialog without</span>
+<span class="sd">        blocking and return the dialog instance.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    ParametersEditor or None</span>
-<span class="sd">        The dialog instance if non-blocking, None if blocking.</span>
+<span class="sd">        Open dialog instance when ``blocking`` is ``False``, or</span>
+<span class="sd">        ``None`` when ``blocking`` is ``True``.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; show_parameters_editor(ode)          # blocking</span>
-<span class="sd">    &gt;&gt;&gt; editor = show_parameters_editor(ode, blocking=False)</span>
+<span class="sd">    &gt;&gt;&gt; from cubie import create_ODE_system</span>
+<span class="sd">    &gt;&gt;&gt; from cubie.gui.parameters_editor import show_parameters_editor</span>
+<span class="sd">    &gt;&gt;&gt; ode = create_ODE_system(</span>
+<span class="sd">    ...     "dx = -k * x", states={"x": 1.0}, parameters={"k": 0.5}</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; show_parameters_editor(ode)  # doctest: +SKIP</span>
 <span class="sd">    """</span>
     <span class="n">app</span> <span class="o">=</span> <span class="n">QApplication</span><span class="o">.</span><span class="n">instance</span><span class="p">()</span>
     <span class="n">created_app</span> <span class="o">=</span> <span class="kc">False</span>

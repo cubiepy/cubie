@@ -22,7 +22,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="StatesEditor" href="states_editor.html" />
-    <link rel="prev" title="GUI Editors" href="index.html" /> 
+    <link rel="prev" title="GUI editors" href="index.html" /> 
 <meta name="google-site-verification" content="Fpgkmgu5X-0RRG9UUYo4erbY0wd7VmLIQU4UZv_YaXc" />
 <script src="/cubie/version_switcher.js" data-version="main" data-versions="/cubie/versions.json" defer></script>
 </head>
@@ -274,7 +274,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../cache_root.html">Cache root</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cuda_factory.html">CUDA factories</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../buffer_registry.html">Buffer registry</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="index.html">GUI Editors</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">GUI editors</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="states_editor.html">StatesEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pre_parse_editor.html">PreParseEditor</a></li>
@@ -299,7 +299,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Reference Manual</a></li>
-          <li class="breadcrumb-item"><a href="index.html">GUI Editors</a></li>
+          <li class="breadcrumb-item"><a href="index.html">GUI editors</a></li>
       <li class="breadcrumb-item active">ParametersEditor</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/API_reference/gui/parameters_editor.rst.txt" rel="nofollow"> View page source</a>
@@ -312,18 +312,23 @@
              
   <section id="parameterseditor">
 <h1>ParametersEditor<a class="headerlink" href="#parameterseditor" title="Link to this heading"></a></h1>
+<p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.gui.parameters_editor</span></code>, cubie provides a modal Qt dialog and
+launch helper for editing default parameter values on a built
+<code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code>, together with the numeric
+cell editor <a class="reference internal" href="#cubie.gui.parameters_editor.FloatLineEdit" title="cubie.gui.parameters_editor.FloatLineEdit"><code class="xref py py-class docutils literal notranslate"><span class="pre">FloatLineEdit</span></code></a>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.FloatLineEdit">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.gui.parameters_editor.</span></span><span class="sig-name descname"><span class="pre">FloatLineEdit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/gui/parameters_editor.html#FloatLineEdit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.parameters_editor.FloatLineEdit" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">QLineEdit</span></code></p>
-<p>Line edit with forgiving float validation.</p>
-<p>Accepts standard floats, scientific notation (<code class="docutils literal notranslate"><span class="pre">1e-5</span></code>), and
-Fortran-style <code class="docutils literal notranslate"><span class="pre">d</span></code> exponents (<code class="docutils literal notranslate"><span class="pre">1.5d3</span></code>).  Invalid input is
-highlighted with a red background.</p>
+<p>Single-line numeric input widget with forgiving float parsing.</p>
+<p>Accept standard decimal numbers, scientific notation (<code class="docutils literal notranslate"><span class="pre">1e-5</span></code>),
+Fortran-style <code class="docutils literal notranslate"><span class="pre">d</span></code> exponents (<code class="docutils literal notranslate"><span class="pre">1.5d3</span></code>), and blank input (parsed
+as <code class="docutils literal notranslate"><span class="pre">0.0</span></code>). Highlight invalid text with a light red background
+when editing finishes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>value</strong> – Initial numeric value.</p></li>
+<li><p><strong>value</strong> – Initial numeric value displayed in the field.</p></li>
 <li><p><strong>parent</strong> – Optional parent widget.</p></li>
 </ul>
 </dd>
@@ -331,41 +336,77 @@ highlighted with a red background.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.FloatLineEdit._format_value">
 <span class="sig-name descname"><span class="pre">_format_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/parameters_editor.html#FloatLineEdit._format_value"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.parameters_editor.FloatLineEdit._format_value" title="Link to this definition"></a></dt>
-<dd><p>Format value for display.</p>
+<dd><p>Format a numeric value for display in the text field.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.FloatLineEdit._on_editing_finished">
 <span class="sig-name descname"><span class="pre">_on_editing_finished</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/parameters_editor.html#FloatLineEdit._on_editing_finished"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.parameters_editor.FloatLineEdit._on_editing_finished" title="Link to this definition"></a></dt>
-<dd><p>Validate and update value when editing finishes.</p>
+<dd><p>Validate the current text and update the stored float.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.FloatLineEdit._parse_float">
 <span class="sig-name descname"><span class="pre">_parse_float</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/parameters_editor.html#FloatLineEdit._parse_float"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.parameters_editor.FloatLineEdit._parse_float" title="Link to this definition"></a></dt>
-<dd><p>Parse text to float with forgiving validation.</p>
-<p>Accepts:
-- Standard floats: 1.5, -2.3, .5
-- Scientific: 1e-5, 1.5E+10
-- Leading/trailing whitespace</p>
+<dd><p>Parse text into a float with forgiving formatting rules.</p>
+<p>Accept standard decimals, scientific notation, Fortran-style
+<code class="docutils literal notranslate"><span class="pre">d</span></code> exponents, surrounding whitespace, and empty strings
+(returned as <code class="docutils literal notranslate"><span class="pre">0.0</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>text</strong> – Raw text from the line edit.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Parsed numeric value.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">text</span></code> cannot be parsed as a floating-point number.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.FloatLineEdit.isValid">
 <span class="sig-name descname"><span class="pre">isValid</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/parameters_editor.html#FloatLineEdit.isValid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.parameters_editor.FloatLineEdit.isValid" title="Link to this definition"></a></dt>
-<dd><p>Return whether the current text is valid.</p>
+<dd><p>Return whether the most recent edit parsed as a valid float.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when the stored value matches a valid parse of the
+field text, or <code class="docutils literal notranslate"><span class="pre">False</span></code> after an invalid edit.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.FloatLineEdit.setValue">
 <span class="sig-name descname"><span class="pre">setValue</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/parameters_editor.html#FloatLineEdit.setValue"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.parameters_editor.FloatLineEdit.setValue" title="Link to this definition"></a></dt>
-<dd><p>Set the value.</p>
+<dd><p>Set the numeric value and clear any invalid-input highlight.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – New numeric value to store and display.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.FloatLineEdit.value">
 <span class="sig-name descname"><span class="pre">value</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/parameters_editor.html#FloatLineEdit.value"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.parameters_editor.FloatLineEdit.value" title="Link to this definition"></a></dt>
-<dd><p>Return the current value.</p>
+<dd><p>Return the last valid floating-point value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Stored numeric value. Remains at the previous valid value
+while the field contains invalid text.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -374,26 +415,42 @@ highlighted with a red background.</p>
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.ParametersEditor">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.gui.parameters_editor.</span></span><span class="sig-name descname"><span class="pre">ParametersEditor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><span class="pre">SymbolicODE</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/gui/parameters_editor.html#ParametersEditor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.parameters_editor.ParametersEditor" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">QDialog</span></code></p>
-<p>Dialog for editing parameter values in a SymbolicODE.</p>
+<p>Modal Qt dialog for editing default parameters on a SymbolicODE.</p>
+<p>Display each parameter’s name, current default value, and unit in a
+sorted table. Clicking OK updates changed defaults on <code class="docutils literal notranslate"><span class="pre">ode</span></code> and
+closes the dialog, or warns if any entry is invalid or cannot be
+applied. Closing the dialog without clicking OK leaves <code class="docutils literal notranslate"><span class="pre">ode</span></code>
+unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ode</strong> – The SymbolicODE instance to edit.</p></li>
+<li><p><strong>ode</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code> instance to
+edit.</p></li>
 <li><p><strong>parent</strong> – Optional parent widget.</p></li>
 </ul>
 </dd>
 </dl>
-<p class="rubric">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.odesystems.symbolic</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_cellml_model</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">ode</span> <span class="o">=</span> <span class="n">load_cellml_model</span><span class="p">(</span><span class="s2">"model.cellml"</span><span class="p">)</span>
+<p class="rubric">Notes</p>
+<p>Requires an active <code class="docutils literal notranslate"><span class="pre">QApplication</span></code>. Cubie creates a
+<code class="docutils literal notranslate"><span class="pre">QApplication</span></code> automatically when you call
+<a class="reference internal" href="#cubie.gui.parameters_editor.show_parameters_editor" title="cubie.gui.parameters_editor.show_parameters_editor"><code class="xref py py-func docutils literal notranslate"><span class="pre">show_parameters_editor()</span></code></a> or
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">parameters_gui()</span></code>.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qtpy.QtWidgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">QApplication</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.gui</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParametersEditor</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ode</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s2">"dx = -k * x"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">},</span> <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"k"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">app</span> <span class="o">=</span> <span class="n">QApplication</span><span class="o">.</span><span class="n">instance</span><span class="p">()</span> <span class="ow">or</span> <span class="n">QApplication</span><span class="p">([])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">editor</span> <span class="o">=</span> <span class="n">ParametersEditor</span><span class="p">(</span><span class="n">ode</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">editor</span><span class="o">.</span><span class="n">exec</span><span class="p">()</span>  <span class="c1"># Modal dialog</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">editor</span><span class="o">.</span><span class="n">exec</span><span class="p">()</span>
 </pre></div>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.ParametersEditor._on_ok">
 <span class="sig-name descname"><span class="pre">_on_ok</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/parameters_editor.html#ParametersEditor._on_ok"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.parameters_editor.ParametersEditor._on_ok" title="Link to this definition"></a></dt>
-<dd><p>Set the edited values as defaults and close the dialog.</p>
+<dd><p>Save changed defaults to the system and accept the dialog.</p>
 </dd></dl>
 
 </dd></dl>
@@ -401,25 +458,34 @@ highlighted with a red background.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.show_parameters_editor">
 <span class="sig-prename descclassname"><span class="pre">cubie.gui.parameters_editor.</span></span><span class="sig-name descname"><span class="pre">show_parameters_editor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><span class="pre">SymbolicODE</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">blocking</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.gui.parameters_editor.ParametersEditor" title="cubie.gui.parameters_editor.ParametersEditor"><span class="pre">ParametersEditor</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/parameters_editor.html#show_parameters_editor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.parameters_editor.show_parameters_editor" title="Link to this definition"></a></dt>
-<dd><p>Show the parameters editor dialog.</p>
+<dd><p>Display <a class="reference internal" href="#cubie.gui.parameters_editor.ParametersEditor" title="cubie.gui.parameters_editor.ParametersEditor"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParametersEditor</span></code></a> for a symbolic ODE system.</p>
+<p>Create a <code class="docutils literal notranslate"><span class="pre">QApplication</span></code> when none is running and show a
+<a class="reference internal" href="#cubie.gui.parameters_editor.ParametersEditor" title="cubie.gui.parameters_editor.ParametersEditor"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParametersEditor</span></code></a> bound to <code class="docutils literal notranslate"><span class="pre">ode</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ode</strong> – The SymbolicODE instance to edit.</p></li>
-<li><p><strong>blocking</strong> – If True, block until the dialog is closed. If False, return
-the dialog instance immediately.</p></li>
+<li><p><strong>ode</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code> instance to
+edit.</p></li>
+<li><p><strong>blocking</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), wait until the dialog closes and
+return <code class="docutils literal notranslate"><span class="pre">None</span></code>. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, show the dialog without
+blocking and return the dialog instance.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The dialog instance if non-blocking, None if blocking.</p>
+<dd class="field-even"><p>Open dialog instance when <code class="docutils literal notranslate"><span class="pre">blocking</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">None</span></code> when <code class="docutils literal notranslate"><span class="pre">blocking</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#cubie.gui.parameters_editor.ParametersEditor" title="cubie.gui.parameters_editor.ParametersEditor">ParametersEditor</a> or None</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">show_parameters_editor</span><span class="p">(</span><span class="n">ode</span><span class="p">)</span>          <span class="c1"># blocking</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">editor</span> <span class="o">=</span> <span class="n">show_parameters_editor</span><span class="p">(</span><span class="n">ode</span><span class="p">,</span> <span class="n">blocking</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.gui.parameters_editor</span><span class="w"> </span><span class="kn">import</span> <span class="n">show_parameters_editor</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ode</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s2">"dx = -k * x"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">},</span> <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"k"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">show_parameters_editor</span><span class="p">(</span><span class="n">ode</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -430,7 +496,7 @@ the dialog instance immediately.</p></li>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="index.html" class="btn btn-neutral float-left" title="GUI Editors" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="index.html" class="btn btn-neutral float-left" title="GUI editors" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="states_editor.html" class="btn btn-neutral float-right" title="StatesEditor" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

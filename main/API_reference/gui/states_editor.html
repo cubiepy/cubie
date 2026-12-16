@@ -274,7 +274,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../cache_root.html">Cache root</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cuda_factory.html">CUDA factories</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../buffer_registry.html">Buffer registry</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="index.html">GUI Editors</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">GUI editors</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">StatesEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pre_parse_editor.html">PreParseEditor</a></li>
@@ -299,7 +299,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Reference Manual</a></li>
-          <li class="breadcrumb-item"><a href="index.html">GUI Editors</a></li>
+          <li class="breadcrumb-item"><a href="index.html">GUI editors</a></li>
       <li class="breadcrumb-item active">StatesEditor</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/API_reference/gui/states_editor.rst.txt" rel="nofollow"> View page source</a>
@@ -312,42 +312,61 @@
              
   <section id="stateseditor">
 <h1>StatesEditor<a class="headerlink" href="#stateseditor" title="Link to this heading"></a></h1>
+<p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.gui.states_editor</span></code>, cubie provides a modal Qt dialog and
+launch helper for editing default initial state values on a built
+<code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.gui.states_editor.StatesEditor">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.gui.states_editor.</span></span><span class="sig-name descname"><span class="pre">StatesEditor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><span class="pre">SymbolicODE</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/gui/states_editor.html#StatesEditor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.states_editor.StatesEditor" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">QDialog</span></code></p>
-<p>Dialog for editing initial state values in a SymbolicODE.</p>
+<p>Modal Qt dialog for editing initial states on a SymbolicODE.</p>
+<p>Display each state’s name, current default initial value, and unit
+in a sorted table. Clicking OK applies the edited initial values to
+<code class="docutils literal notranslate"><span class="pre">ode</span></code> and closes the dialog, or warns if any entry is invalid or
+cannot be applied. Closing the dialog without clicking OK leaves
+<code class="docutils literal notranslate"><span class="pre">ode</span></code> unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ode</strong> – The SymbolicODE instance to edit.</p></li>
+<li><p><strong>ode</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code> instance to
+edit.</p></li>
 <li><p><strong>parent</strong> – Optional parent widget.</p></li>
 </ul>
 </dd>
 </dl>
-<p class="rubric">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.odesystems.symbolic</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_cellml_model</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">ode</span> <span class="o">=</span> <span class="n">load_cellml_model</span><span class="p">(</span><span class="s2">"model.cellml"</span><span class="p">)</span>
+<p class="rubric">Notes</p>
+<p>Requires an active <code class="docutils literal notranslate"><span class="pre">QApplication</span></code>. Cubie creates a
+<code class="docutils literal notranslate"><span class="pre">QApplication</span></code> automatically when you call
+<a class="reference internal" href="#cubie.gui.states_editor.show_states_editor" title="cubie.gui.states_editor.show_states_editor"><code class="xref py py-func docutils literal notranslate"><span class="pre">show_states_editor()</span></code></a> or
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">states_gui()</span></code>.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qtpy.QtWidgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">QApplication</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.gui</span><span class="w"> </span><span class="kn">import</span> <span class="n">StatesEditor</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ode</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s2">"dx = -k * x"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">},</span> <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"k"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">app</span> <span class="o">=</span> <span class="n">QApplication</span><span class="o">.</span><span class="n">instance</span><span class="p">()</span> <span class="ow">or</span> <span class="n">QApplication</span><span class="p">([])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">editor</span> <span class="o">=</span> <span class="n">StatesEditor</span><span class="p">(</span><span class="n">ode</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">editor</span><span class="o">.</span><span class="n">exec</span><span class="p">()</span>  <span class="c1"># Modal dialog</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">editor</span><span class="o">.</span><span class="n">exec</span><span class="p">()</span>
 </pre></div>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.gui.states_editor.StatesEditor._on_ok">
 <span class="sig-name descname"><span class="pre">_on_ok</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/states_editor.html#StatesEditor._on_ok"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.states_editor.StatesEditor._on_ok" title="Link to this definition"></a></dt>
-<dd><p>Apply all changes and close the dialog.</p>
+<dd><p>Save edited initial values to the system and accept.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.gui.states_editor.StatesEditor._populate_table">
 <span class="sig-name descname"><span class="pre">_populate_table</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/states_editor.html#StatesEditor._populate_table"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.states_editor.StatesEditor._populate_table" title="Link to this definition"></a></dt>
-<dd><p>Populate the table with state variables.</p>
+<dd><p>Fill the table with state names, values, and units.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.gui.states_editor.StatesEditor._setup_ui">
 <span class="sig-name descname"><span class="pre">_setup_ui</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/states_editor.html#StatesEditor._setup_ui"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.states_editor.StatesEditor._setup_ui" title="Link to this definition"></a></dt>
-<dd><p>Set up the dialog UI.</p>
+<dd><p>Build the dialog layout, table widget, and OK button.</p>
 </dd></dl>
 
 </dd></dl>
@@ -355,25 +374,34 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.gui.states_editor.show_states_editor">
 <span class="sig-prename descclassname"><span class="pre">cubie.gui.states_editor.</span></span><span class="sig-name descname"><span class="pre">show_states_editor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><span class="pre">SymbolicODE</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">blocking</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.gui.states_editor.StatesEditor" title="cubie.gui.states_editor.StatesEditor"><span class="pre">StatesEditor</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/gui/states_editor.html#show_states_editor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.states_editor.show_states_editor" title="Link to this definition"></a></dt>
-<dd><p>Show the initial states editor dialog.</p>
+<dd><p>Display <a class="reference internal" href="#cubie.gui.states_editor.StatesEditor" title="cubie.gui.states_editor.StatesEditor"><code class="xref py py-class docutils literal notranslate"><span class="pre">StatesEditor</span></code></a> for a symbolic ODE system.</p>
+<p>Create a <code class="docutils literal notranslate"><span class="pre">QApplication</span></code> when none is running and show a
+<a class="reference internal" href="#cubie.gui.states_editor.StatesEditor" title="cubie.gui.states_editor.StatesEditor"><code class="xref py py-class docutils literal notranslate"><span class="pre">StatesEditor</span></code></a> bound to <code class="docutils literal notranslate"><span class="pre">ode</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ode</strong> – The SymbolicODE instance to edit.</p></li>
-<li><p><strong>blocking</strong> – If True, block until the dialog is closed. If False, return
-the dialog instance immediately.</p></li>
+<li><p><strong>ode</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code> instance to
+edit.</p></li>
+<li><p><strong>blocking</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), wait until the dialog closes and
+return <code class="docutils literal notranslate"><span class="pre">None</span></code>. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, show the dialog without
+blocking and return the dialog instance.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The dialog instance if non-blocking, None if blocking.</p>
+<dd class="field-even"><p>Open dialog instance when <code class="docutils literal notranslate"><span class="pre">blocking</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">None</span></code> when <code class="docutils literal notranslate"><span class="pre">blocking</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#cubie.gui.states_editor.StatesEditor" title="cubie.gui.states_editor.StatesEditor">StatesEditor</a> or None</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">show_states_editor</span><span class="p">(</span><span class="n">ode</span><span class="p">)</span>          <span class="c1"># blocking</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">editor</span> <span class="o">=</span> <span class="n">show_states_editor</span><span class="p">(</span><span class="n">ode</span><span class="p">,</span> <span class="n">blocking</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie.gui.states_editor</span><span class="w"> </span><span class="kn">import</span> <span class="n">show_states_editor</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ode</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s2">"dx = -k * x"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">},</span> <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"k"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">show_states_editor</span><span class="p">(</span><span class="n">ode</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>

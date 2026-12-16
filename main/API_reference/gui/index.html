@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GUI Editors &mdash; cubie</title>
+  <title>GUI editors &mdash; cubie</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=19f373f8" />
@@ -274,7 +274,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../cache_root.html">Cache root</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cuda_factory.html">CUDA factories</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../buffer_registry.html">Buffer registry</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">GUI Editors</a><ul>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">GUI editors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="parameters_editor.html">ParametersEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="states_editor.html">StatesEditor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pre_parse_editor.html">PreParseEditor</a></li>
@@ -299,7 +299,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Reference Manual</a></li>
-      <li class="breadcrumb-item active">GUI Editors</li>
+      <li class="breadcrumb-item active">GUI editors</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/API_reference/gui/index.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -310,11 +310,24 @@
            <div itemprop="articleBody">
              
   <section id="gui-editors">
-<h1>GUI Editors<a class="headerlink" href="#gui-editors" title="Link to this heading"></a></h1>
+<h1>GUI editors<a class="headerlink" href="#gui-editors" title="Link to this heading"></a></h1>
+<section id="cubie-gui">
+<h2><code class="docutils literal notranslate"><span class="pre">cubie.gui</span></code><a class="headerlink" href="#cubie-gui" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 </div>
-<p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.gui</span></code>, cubie provides optional Qt-based editors for managing
-ODE system parameters and initial states before and after construction.</p>
+<p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.gui</span></code>, cubie provides optional Qt editors for inspecting and
+editing ODE system parameters and initial states. You need <code class="docutils literal notranslate"><span class="pre">qtpy</span></code> and a Qt
+binding (PyQt6, PyQt5, PySide6, or PySide2) installed to use them.</p>
+<p>For most scripts, call
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">parameters_gui()</span></code> or
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">states_gui()</span></code> on your system, or
+pass <code class="docutils literal notranslate"><span class="pre">show_gui=True</span></code> to <a class="reference internal" href="../odesystems/load_cellml_model.html#cubie.odesystems.load_cellml_model" title="cubie.odesystems.load_cellml_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_cellml_model()</span></code></a>. Use
+the classes and helpers below when you want to embed or launch the dialogs
+directly. You use <a class="reference internal" href="parameters_editor.html"><span class="doc">ParametersEditor</span></a> and
+<a class="reference internal" href="states_editor.html"><span class="doc">StatesEditor</span></a> to edit defaults on a system you have
+already built, and <a class="reference internal" href="pre_parse_editor.html"><span class="doc">PreParseEditor</span></a> to edit
+parameter and initial-state dictionaries before cubie builds the system.</p>
+</section>
 <section id="editors">
 <h2>Editors<a class="headerlink" href="#editors" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
@@ -329,14 +342,15 @@ ODE system parameters and initial states before and after construction.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="parameters_editor.html"><span class="doc">ParametersEditor</span></a></p></td>
-<td><p>Qt editor widget and helper for editing ODE system parameters.</p></td>
+<td><p>Qt dialog and helper for editing default parameters on an ODE system.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="states_editor.html"><span class="doc">StatesEditor</span></a></p></td>
-<td><p>Qt editor widget and helper for editing ODE system initial states.</p></td>
+<td><p>Qt dialog and helper for editing default initial states on an ODE
+system.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pre_parse_editor.html"><span class="doc">PreParseEditor</span></a></p></td>
-<td><p>Qt editor widget and helper for editing pre-parse value
-dictionaries.</p></td>
+<td><p>Qt dialog and helper for editing parameter and initial-state
+dictionaries before building a system.</p></td>
 </tr>
 </tbody>
 </table>
