@@ -877,6 +877,14 @@ class TimeLogger:
         # Clear list after retrieval
         self._cuda_events.clear()
 
+    def discard_events(self) -> None:
+        """Drop the recorded timing events without reading or printing them.
+
+        Call this method in place of :meth:`print_summary` when you have
+        not synchronized the streams that you recorded GPU events on.
+        """
+        self._clear_events()
+
     def _clear_events(self) -> None:
         """Clear all timing events.
 

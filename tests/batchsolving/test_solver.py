@@ -2957,6 +2957,32 @@ def test_timing_events_kept_while_timing_is_on(
         solver.set_verbosity(None)
 
 
+@pytest.mark.nocudasim
+def test_device_solve_returns_while_timing_prints(
+    solver, simple_initial_values, simple_parameters, driver_settings
+):
+    """A device solve under a printing level returns before the kernel ends."""
+    kernel = solver.kernel
+    solver.set_verbosity("default")
+    try:
+        # Settle long enough that the kernel is still running when
+        # solve returns.
+        result = solver.solve(
+            initial_values=simple_initial_values,
+            parameters=simple_parameters,
+            drivers=driver_settings,
+            duration=0.05,
+            settling_time=100.0,
+            grid_type="combinatorial",
+            on_device=True,
+        )
+        assert isinstance(result, DeviceSolveResult)
+        result.stream.synchronize()
+        assert kernel._cuda_events[1].elapsed_time_ms() > 0.0
+    finally:
+        solver.set_verbosity(None)
+
+
 # ── Driver coefficient uploads ───────────────────────────── #
 
 
