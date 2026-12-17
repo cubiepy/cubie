@@ -306,25 +306,30 @@
            <div itemprop="articleBody">
              
   <h1>Source code for cubie.backend.utils</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Driver and compiled-kernel queries.</span>
+<span></span><span class="sd">"""Driver, occupancy, and compiled-kernel queries.</span>
 
 <span class="sd">Published Objects</span>
 <span class="sd">-----------------</span>
 <span class="sd">:func:`compile_kernel_specialization`</span>
-<span class="sd">    Compile a launch's specialization and raise its dynamic shared</span>
-<span class="sd">    limit to the opt-in maximum.</span>
+<span class="sd">    Compile a launch specialization and raise its dynamic</span>
+<span class="sd">    shared-memory limit to the opt-in maximum.</span>
 <span class="sd">:class:`DeviceHardware` / :func:`device_hardware`</span>
-<span class="sd">    Driver-reported quantities of the current device.</span>
+<span class="sd">    Hardware limits and cache capacities of the active CUDA device.</span>
 <span class="sd">:class:`KernelResources` / :func:`kernel_resources`</span>
-<span class="sd">    Register, local-memory and SASS size of a compiled kernel.</span>
+<span class="sd">    Register, local-memory, and SASS size of a compiled kernel.</span>
 <span class="sd">:func:`active_blocks_per_multiprocessor`</span>
-<span class="sd">    Resident blocks per SM at a launch geometry.</span>
+<span class="sd">    Resident blocks per SM for a compiled kernel and launch geometry.</span>
+<span class="sd">:func:`register_sub_partitions`</span>
+<span class="sd">    Number of register-file sub-partitions per SM.</span>
 <span class="sd">:func:`register_limited_threads` / :func:`shared_limited_threads`</span>
-<span class="sd">    Resident threads per SM under the register or shared-memory limit.</span>
+<span class="sd">    Maximum resident threads per SM under the register or</span>
+<span class="sd">    shared-memory limit.</span>
 <span class="sd">:func:`shared_keeps_occupancy`</span>
-<span class="sd">    Whether a shared buffer keeps the register-limited thread count.</span>
+<span class="sd">    Whether shared-memory usage preserves register-limited occupancy.</span>
 <span class="sd">:func:`max_shared_memory_per_block`</span>
-<span class="sd">    Opt-in dynamic shared-memory limit per block.</span>
+<span class="sd">    Opt-in dynamic shared-memory limit per block in bytes.</span>
+<span class="sd">:func:`sass_bytes_from_cubin`</span>
+<span class="sd">    Combined size of ``.text.*`` sections in an ELF cubin.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">struct</span><span class="w"> </span><span class="kn">import</span> <span class="n">unpack_from</span>
@@ -336,57 +341,63 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._cudasim_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda</span><span class="p">,</span> <span class="n">cuda_driver</span>
 
 <span class="n">SASS_INSTRUCTION_BYTES</span> <span class="o">=</span> <span class="mi">16</span>
-<span class="sd">"""Bytes per SASS instruction."""</span>
+<span class="sd">"""Size of a single SASS machine instruction in bytes."""</span>
 
 <span class="n">INSTRUCTION_CACHE_BYTES</span> <span class="o">=</span> <span class="p">{(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">):</span> <span class="mi">65536</span><span class="p">,</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">):</span> <span class="mi">131072</span><span class="p">}</span>
-<span class="sd">"""Measured instruction-cache capacity by compute capability."""</span>
+<span class="sd">"""Estimated instruction-cache capacity in bytes, keyed by</span>
+<span class="sd">``(major, minor)`` compute capability."""</span>
 
 <span class="n">DEFAULT_INSTRUCTION_CACHE_BYTES</span> <span class="o">=</span> <span class="mi">131072</span>
-<span class="sd">"""Capacity assumed for an unmeasured compute capability."""</span>
+<span class="sd">"""Fallback instruction-cache capacity in bytes for compute</span>
+<span class="sd">capabilities not listed in :data:`INSTRUCTION_CACHE_BYTES`."""</span>
 
 <span class="n">MAX_REGISTERS_PER_THREAD</span> <span class="o">=</span> <span class="mi">255</span>
-<span class="sd">"""Registers a thread can address (hardware: the ISA operand limit)."""</span>
+<span class="sd">"""Maximum number of 32-bit registers addressable by one thread."""</span>
 
 <span class="n">REGISTER_ALLOCATION_GRANULARITY</span> <span class="o">=</span> <span class="mi">256</span>
-<span class="sd">"""Per-warp register allocation unit (hardware: ``cuda_occupancy.h``)."""</span>
+<span class="sd">"""Hardware register allocation granularity in registers per warp."""</span>
 
 <span class="n">SHARED_SKEW_BYTES</span> <span class="o">=</span> <span class="mi">4</span>
-<span class="sd">"""Bytes the kernel adds per run to skew shared-memory bank access."""</span>
+<span class="sd">"""Extra bytes per run added to shared-memory layouts to reduce bank</span>
+<span class="sd">conflicts."""</span>
 
 <span class="n">LAUNCH_BLOCKSIZES</span> <span class="o">=</span> <span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">256</span><span class="p">)</span>
-<span class="sd">"""Block sizes considered by launch and occupancy estimates."""</span>
+<span class="sd">"""Candidate thread-block sizes evaluated by launch and occupancy</span>
+<span class="sd">estimates."""</span>
 
 
 <div class="viewcode-block" id="DeviceHardware">
 <a class="viewcode-back" href="../../../API_reference/backend/utils.html#cubie.backend.utils.DeviceHardware">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">DeviceHardware</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Driver-reported quantities of the current device.</span>
+<span class="w">    </span><span class="sd">"""Hardware limits and cache capacities of the active CUDA device.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    compute_capability</span>
-<span class="sd">        ``(major, minor)``.</span>
-<span class="sd">    multiprocessor_count</span>
-<span class="sd">        SMs on the device.</span>
-<span class="sd">    l2_cache_bytes</span>
-<span class="sd">        L2 size in bytes.</span>
-<span class="sd">    shared_memory_per_multiprocessor</span>
-<span class="sd">        Shared memory per SM in bytes.</span>
-<span class="sd">    reserved_shared_memory_per_block</span>
-<span class="sd">        Driver reserve per resident block in bytes.</span>
-<span class="sd">    max_dynamic_shared_memory_per_block</span>
-<span class="sd">        Opt-in dynamic shared limit per block in bytes.</span>
-<span class="sd">    instruction_cache_bytes</span>
-<span class="sd">        Instruction-cache capacity from :data:`INSTRUCTION_CACHE_BYTES`.</span>
-<span class="sd">    registers_per_multiprocessor</span>
-<span class="sd">        32-bit registers per SM.</span>
-<span class="sd">    max_threads_per_multiprocessor</span>
-<span class="sd">        Resident thread limit per SM.</span>
-<span class="sd">    max_blocks_per_multiprocessor</span>
-<span class="sd">        Resident block limit per SM.</span>
-<span class="sd">    warp_size</span>
-<span class="sd">        Threads per warp.</span>
+<span class="sd">    compute_capability : tuple[int, int]</span>
+<span class="sd">        CUDA compute capability as ``(major, minor)``.</span>
+<span class="sd">    multiprocessor_count : int</span>
+<span class="sd">        Number of streaming multiprocessors (SMs) on the device.</span>
+<span class="sd">    l2_cache_bytes : int</span>
+<span class="sd">        L2 cache capacity in bytes.</span>
+<span class="sd">    shared_memory_per_multiprocessor : int</span>
+<span class="sd">        Total shared memory per SM in bytes.</span>
+<span class="sd">    reserved_shared_memory_per_block : int</span>
+<span class="sd">        Driver-reserved shared memory per resident block in bytes.</span>
+<span class="sd">    max_dynamic_shared_memory_per_block : int</span>
+<span class="sd">        Opt-in maximum dynamic shared memory per block in bytes.</span>
+<span class="sd">    instruction_cache_bytes : int</span>
+<span class="sd">        Estimated instruction-cache capacity in bytes from</span>
+<span class="sd">        :data:`INSTRUCTION_CACHE_BYTES` (or</span>
+<span class="sd">        :data:`DEFAULT_INSTRUCTION_CACHE_BYTES`).</span>
+<span class="sd">    registers_per_multiprocessor : int</span>
+<span class="sd">        Number of 32-bit registers per SM.</span>
+<span class="sd">    max_threads_per_multiprocessor : int</span>
+<span class="sd">        Maximum number of resident threads per SM.</span>
+<span class="sd">    max_blocks_per_multiprocessor : int</span>
+<span class="sd">        Maximum number of resident blocks per SM.</span>
+<span class="sd">    warp_size : int</span>
+<span class="sd">        Number of threads per warp.</span>
 <span class="sd">    """</span>
 
     <span class="n">compute_capability</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
@@ -407,16 +418,17 @@
 <a class="viewcode-back" href="../../../API_reference/backend/utils.html#cubie.backend.utils.KernelResources">[docs]</a>
 <span class="nd">@frozen</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">KernelResources</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Per-thread resources of a compiled kernel.</span>
+<span class="w">    </span><span class="sd">"""Register, local-memory, and SASS sizes of a compiled kernel.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    registers_per_thread</span>
-<span class="sd">        Registers allocated per thread.</span>
-<span class="sd">    local_bytes_per_thread</span>
-<span class="sd">        Local-memory frame per thread in bytes.</span>
-<span class="sd">    sass_bytes</span>
-<span class="sd">        Machine-code size of the kernel's ``.text`` sections.</span>
+<span class="sd">    registers_per_thread : int</span>
+<span class="sd">        Number of 32-bit registers allocated per thread.</span>
+<span class="sd">    local_bytes_per_thread : int</span>
+<span class="sd">        Per-thread local-memory frame size in bytes.</span>
+<span class="sd">    sass_bytes : int</span>
+<span class="sd">        Combined size in bytes of the kernel's ``.text.*`` ELF</span>
+<span class="sd">        sections.</span>
 <span class="sd">    """</span>
 
     <span class="n">registers_per_thread</span><span class="p">:</span> <span class="nb">int</span>
@@ -428,7 +440,14 @@
 <div class="viewcode-block" id="device_hardware">
 <a class="viewcode-back" href="../../../API_reference/backend/utils.html#cubie.backend.utils.device_hardware">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">device_hardware</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">DeviceHardware</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the current device's quantities."""</span>
+<span class="w">    </span><span class="sd">"""Query hardware limits and cache capacities of the current device.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    DeviceHardware</span>
+<span class="sd">        Hardware limits and cache capacities for the active CUDA</span>
+<span class="sd">        device.</span>
+<span class="sd">    """</span>
     <span class="n">device</span> <span class="o">=</span> <span class="n">cuda</span><span class="o">.</span><span class="n">get_current_device</span><span class="p">()</span>
     <span class="n">major</span><span class="p">,</span> <span class="n">minor</span> <span class="o">=</span> <span class="n">device</span><span class="o">.</span><span class="n">compute_capability</span>
     <span class="n">capability</span> <span class="o">=</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">major</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">minor</span><span class="p">))</span>
@@ -465,7 +484,19 @@
 <div class="viewcode-block" id="register_sub_partitions">
 <a class="viewcode-back" href="../../../API_reference/backend/utils.html#cubie.backend.utils.register_sub_partitions">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">register_sub_partitions</span><span class="p">(</span><span class="n">hardware</span><span class="p">:</span> <span class="n">DeviceHardware</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the sub-partitions an SM's register file is split into."""</span>
+<span class="w">    </span><span class="sd">"""Return the number of register-file sub-partitions per SM.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    hardware : DeviceHardware</span>
+<span class="sd">        Device hardware record.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    int</span>
+<span class="sd">        Number of register-file sub-partitions per SM (2 for compute</span>
+<span class="sd">        capability 6.0, 4 otherwise).</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">hardware</span><span class="o">.</span><span class="n">compute_capability</span> <span class="o">==</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span>
         <span class="k">return</span> <span class="mi">2</span>
     <span class="k">return</span> <span class="mi">4</span></div>
@@ -477,9 +508,24 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">register_limited_threads</span><span class="p">(</span>
     <span class="n">hardware</span><span class="p">:</span> <span class="n">DeviceHardware</span><span class="p">,</span> <span class="n">registers_per_thread</span><span class="p">:</span> <span class="nb">int</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the register-limited resident threads per SM.</span>
+<span class="w">    </span><span class="sd">"""Return maximum resident threads per SM under a register budget.</span>
 
-<span class="sd">    Allocate registers per warp from each sub-partition's share.</span>
+<span class="sd">    Round per-warp register usage up to</span>
+<span class="sd">    :data:`REGISTER_ALLOCATION_GRANULARITY` and allocate warps from</span>
+<span class="sd">    each register-file sub-partition.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    hardware : DeviceHardware</span>
+<span class="sd">        Device hardware record.</span>
+<span class="sd">    registers_per_thread : int</span>
+<span class="sd">        Number of 32-bit registers used by each thread.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    int</span>
+<span class="sd">        Maximum resident threads per SM allowed by register capacity,</span>
+<span class="sd">        capped at ``hardware.max_threads_per_multiprocessor``.</span>
 <span class="sd">    """</span>
     <span class="n">unit</span> <span class="o">=</span> <span class="n">REGISTER_ALLOCATION_GRANULARITY</span>
     <span class="n">warp_registers</span> <span class="o">=</span> <span class="n">registers_per_thread</span> <span class="o">*</span> <span class="n">hardware</span><span class="o">.</span><span class="n">warp_size</span>
@@ -501,7 +547,25 @@
 <span class="w">    </span><span class="sd">"""Return whether shared memory keeps register-limited occupancy.</span>
 
 <span class="sd">    Check whether ``bytes_per_run`` of shared memory per thread keeps</span>
-<span class="sd">    at least ``1 / fraction`` of the register-limited threads resident.</span>
+<span class="sd">    at least ``1 / fraction`` of the resident threads available at</span>
+<span class="sd">    :data:`MAX_REGISTERS_PER_THREAD`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    hardware : DeviceHardware</span>
+<span class="sd">        Device hardware record.</span>
+<span class="sd">    bytes_per_run : int</span>
+<span class="sd">        Dynamic shared memory used per thread (run) in bytes.</span>
+<span class="sd">    fraction : int, optional</span>
+<span class="sd">        Reciprocal occupancy target (default ``1`` requires full</span>
+<span class="sd">        register-limited occupancy).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    bool</span>
+<span class="sd">        ``True`` when ``fraction * shared_limited_threads(...)`` is at</span>
+<span class="sd">        least ``register_limited_threads(hardware,</span>
+<span class="sd">        MAX_REGISTERS_PER_THREAD)``.</span>
 <span class="sd">    """</span>
     <span class="n">shared_threads</span> <span class="o">=</span> <span class="n">shared_limited_threads</span><span class="p">(</span><span class="n">hardware</span><span class="p">,</span> <span class="n">bytes_per_run</span><span class="p">)</span>
     <span class="n">register_threads</span> <span class="o">=</span> <span class="n">register_limited_threads</span><span class="p">(</span>
@@ -516,7 +580,25 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">shared_limited_threads</span><span class="p">(</span>
     <span class="n">hardware</span><span class="p">:</span> <span class="n">DeviceHardware</span><span class="p">,</span> <span class="n">bytes_per_run</span><span class="p">:</span> <span class="nb">int</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the most resident threads per SM ``bytes_per_run`` allows."""</span>
+<span class="w">    </span><span class="sd">"""Return maximum resident threads per SM for a shared-memory size.</span>
+
+<span class="sd">    Evaluate each block size in :data:`LAUNCH_BLOCKSIZES` against</span>
+<span class="sd">    per-block opt-in dynamic shared memory, per-SM shared memory</span>
+<span class="sd">    (including the driver reserve), and per-SM thread and block limits.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    hardware : DeviceHardware</span>
+<span class="sd">        Device hardware record.</span>
+<span class="sd">    bytes_per_run : int</span>
+<span class="sd">        Dynamic shared memory used per thread (run) in bytes.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    int</span>
+<span class="sd">        Highest resident thread count per SM across</span>
+<span class="sd">        :data:`LAUNCH_BLOCKSIZES`, or ``0`` if no block size fits.</span>
+<span class="sd">    """</span>
     <span class="n">best</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">blocksize</span> <span class="ow">in</span> <span class="n">LAUNCH_BLOCKSIZES</span><span class="p">:</span>
         <span class="n">dynamic_bytes</span> <span class="o">=</span> <span class="n">bytes_per_run</span> <span class="o">*</span> <span class="n">blocksize</span>
@@ -538,7 +620,14 @@
 <div class="viewcode-block" id="max_shared_memory_per_block">
 <a class="viewcode-back" href="../../../API_reference/backend/utils.html#cubie.backend.utils.max_shared_memory_per_block">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">max_shared_memory_per_block</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the opt-in dynamic shared-memory limit per block in bytes."""</span>
+<span class="w">    </span><span class="sd">"""Return the opt-in dynamic shared-memory limit per block in bytes.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    int</span>
+<span class="sd">        Maximum dynamic shared memory per block on the current CUDA</span>
+<span class="sd">        device, in bytes.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">device_hardware</span><span class="p">()</span><span class="o">.</span><span class="n">max_dynamic_shared_memory_per_block</span></div>
 
 
@@ -546,6 +635,21 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_compiled_kernel</span><span class="p">(</span>
     <span class="n">dispatcher</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">signature</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the compiled kernel definition for a dispatcher overload.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dispatcher : Any</span>
+<span class="sd">        Compiled kernel dispatcher.</span>
+<span class="sd">    signature : tuple, optional</span>
+<span class="sd">        Argument-type signature of the overload. Defaults to the single</span>
+<span class="sd">        compiled overload on ``dispatcher`` when ``None``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Any</span>
+<span class="sd">        Compiled kernel definition from ``dispatcher.overloads``.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">signature</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="p">(</span><span class="n">signature</span><span class="p">,)</span> <span class="o">=</span> <span class="n">dispatcher</span><span class="o">.</span><span class="n">overloads</span>
     <span class="k">return</span> <span class="n">dispatcher</span><span class="o">.</span><span class="n">overloads</span><span class="p">[</span><span class="n">signature</span><span class="p">]</span>
@@ -554,7 +658,21 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_compiled_kernel_function</span><span class="p">(</span>
     <span class="n">dispatcher</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">signature</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the driver function of a compiled specialization."""</span>
+<span class="w">    </span><span class="sd">"""Return the CUDA driver function of a compiled specialization.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dispatcher : Any</span>
+<span class="sd">        Compiled kernel dispatcher.</span>
+<span class="sd">    signature : tuple, optional</span>
+<span class="sd">        Argument-type signature of the overload. Defaults to the single</span>
+<span class="sd">        compiled overload on ``dispatcher`` when ``None``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Any</span>
+<span class="sd">        Loaded CUDA driver function handle.</span>
+<span class="sd">    """</span>
     <span class="n">kernel</span> <span class="o">=</span> <span class="n">_compiled_kernel</span><span class="p">(</span><span class="n">dispatcher</span><span class="p">,</span> <span class="n">signature</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">kernel</span><span class="o">.</span><span class="n">_codelibrary</span><span class="o">.</span><span class="n">get_cufunc</span><span class="p">()</span>
 
@@ -562,7 +680,21 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_compiled_cubin</span><span class="p">(</span>
     <span class="n">dispatcher</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">signature</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the cubin of a compiled specialization."""</span>
+<span class="w">    </span><span class="sd">"""Return the ELF cubin image of a compiled specialization.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dispatcher : Any</span>
+<span class="sd">        Compiled kernel dispatcher.</span>
+<span class="sd">    signature : tuple, optional</span>
+<span class="sd">        Argument-type signature of the overload. Defaults to the single</span>
+<span class="sd">        compiled overload on ``dispatcher`` when ``None``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    bytes</span>
+<span class="sd">        Raw ELF cubin image bytes.</span>
+<span class="sd">    """</span>
     <span class="n">definition</span> <span class="o">=</span> <span class="n">_compiled_kernel</span><span class="p">(</span><span class="n">dispatcher</span><span class="p">,</span> <span class="n">signature</span><span class="p">)</span>
     <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">definition</span><span class="o">.</span><span class="n">_codelibrary</span><span class="o">.</span><span class="n">_cubin</span><span class="p">)</span>
 
@@ -570,7 +702,24 @@
 <div class="viewcode-block" id="sass_bytes_from_cubin">
 <a class="viewcode-back" href="../../../API_reference/backend/utils.html#cubie.backend.utils.sass_bytes_from_cubin">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">sass_bytes_from_cubin</span><span class="p">(</span><span class="n">cubin</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the summed size of the ``.text`` sections of an ELF cubin."""</span>
+<span class="w">    </span><span class="sd">"""Return the combined size of ``.text.*`` sections in an ELF cubin.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    cubin : bytes</span>
+<span class="sd">        Raw ELF cubin image bytes.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    int</span>
+<span class="sd">        Total size in bytes of all sections whose name starts with</span>
+<span class="sd">        ``.text.``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``cubin`` does not start with the ELF magic header.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">cubin</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">!=</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\x7f</span><span class="s2">ELF"</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"cubin is not an ELF image"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">cubin</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
@@ -606,7 +755,22 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">kernel_resources</span><span class="p">(</span>
     <span class="n">dispatcher</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">signature</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">KernelResources</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the register, local-memory and SASS size of a compiled kernel."""</span>
+<span class="w">    </span><span class="sd">"""Return register, local-memory, and SASS sizes of a kernel.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dispatcher : Any</span>
+<span class="sd">        Compiled kernel dispatcher.</span>
+<span class="sd">    signature : tuple, optional</span>
+<span class="sd">        Argument-type signature of the specialization. Defaults to the</span>
+<span class="sd">        single compiled overload on ``dispatcher`` when ``None``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    KernelResources</span>
+<span class="sd">        Per-thread register count, per-thread local-memory frame size,</span>
+<span class="sd">        and total SASS machine-code size in bytes.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">signature</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="p">(</span><span class="n">signature</span><span class="p">,)</span> <span class="o">=</span> <span class="n">dispatcher</span><span class="o">.</span><span class="n">overloads</span>
     <span class="n">registers</span> <span class="o">=</span> <span class="n">dispatcher</span><span class="o">.</span><span class="n">get_regs_per_thread</span><span class="p">()[</span><span class="n">signature</span><span class="p">]</span>
@@ -622,7 +786,25 @@
     <span class="n">dispatcher</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">blocksize</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">dynamic_shared</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="n">signature</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the driver's resident blocks per SM at a launch geometry."""</span>
+<span class="w">    </span><span class="sd">"""Return resident blocks per SM reported by the CUDA driver.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dispatcher : Any</span>
+<span class="sd">        Compiled kernel dispatcher.</span>
+<span class="sd">    blocksize : int</span>
+<span class="sd">        Number of threads per block.</span>
+<span class="sd">    dynamic_shared : int</span>
+<span class="sd">        Dynamic shared memory requested per block in bytes.</span>
+<span class="sd">    signature : tuple, optional</span>
+<span class="sd">        Argument-type signature of the specialization. Defaults to the</span>
+<span class="sd">        single compiled overload on ``dispatcher`` when ``None``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    int</span>
+<span class="sd">        Active blocks per SM at the given launch geometry.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="nb">int</span><span class="p">(</span>
         <span class="n">cuda</span><span class="o">.</span><span class="n">current_context</span><span class="p">()</span><span class="o">.</span><span class="n">get_active_blocks_per_multiprocessor</span><span class="p">(</span>
             <span class="n">_compiled_kernel_function</span><span class="p">(</span><span class="n">dispatcher</span><span class="p">,</span> <span class="n">signature</span><span class="p">),</span>
@@ -634,7 +816,22 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_set_function_attribute</span><span class="p">(</span><span class="n">cufunc</span><span class="p">,</span> <span class="n">attribute</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Set one driver attribute on a loaded kernel function."""</span>
+<span class="w">    </span><span class="sd">"""Set one driver attribute on a loaded kernel function.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    cufunc : Any</span>
+<span class="sd">        Loaded CUDA driver function handle.</span>
+<span class="sd">    attribute : Any</span>
+<span class="sd">        CUDA function attribute enum value.</span>
+<span class="sd">    value : int</span>
+<span class="sd">        Integer attribute value to set.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    RuntimeError</span>
+<span class="sd">        If ``cuFuncSetAttribute`` returns a non-success status code.</span>
+<span class="sd">    """</span>
     <span class="p">(</span><span class="n">err</span><span class="p">,)</span> <span class="o">=</span> <span class="n">cuda_driver</span><span class="o">.</span><span class="n">cuFuncSetAttribute</span><span class="p">(</span>
         <span class="n">cufunc</span><span class="o">.</span><span class="n">handle</span><span class="p">,</span> <span class="n">attribute</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
     <span class="p">)</span>
@@ -672,7 +869,24 @@
 <div class="viewcode-block" id="compile_kernel_specialization">
 <a class="viewcode-back" href="../../../API_reference/backend/utils.html#cubie.backend.utils.compile_kernel_specialization">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">compile_kernel_specialization</span><span class="p">(</span><span class="n">dispatcher</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Compile the launch specialization and return its signature."""</span>
+<span class="w">    </span><span class="sd">"""Compile a specialization and raise its dynamic shared limit.</span>
+
+<span class="sd">    Compile ``dispatcher`` for the types of ``args``, then set its</span>
+<span class="sd">    ``CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES`` attribute to</span>
+<span class="sd">    :func:`max_shared_memory_per_block`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dispatcher : Any</span>
+<span class="sd">        Kernel dispatcher to compile.</span>
+<span class="sd">    args : tuple</span>
+<span class="sd">        Sample kernel arguments defining the specialization.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple</span>
+<span class="sd">        Argument-type tuple of the compiled specialization.</span>
+<span class="sd">    """</span>
     <span class="n">signature</span> <span class="o">=</span> <span class="n">_compile</span><span class="p">(</span><span class="n">dispatcher</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span>
     <span class="n">_set_function_attribute</span><span class="p">(</span>
         <span class="n">_compiled_kernel_function</span><span class="p">(</span><span class="n">dispatcher</span><span class="p">,</span> <span class="n">signature</span><span class="p">),</span>
@@ -702,8 +916,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    bool</span>
-<span class="sd">        ``False`` for a device array whose class keeps Numba's own</span>
-<span class="sd">        array interface, otherwise the stock numba-cuda-mlir answer.</span>
+<span class="sd">        ``False`` for a device array with Numba's default array</span>
+<span class="sd">        interface, otherwise the stock ``numba-cuda-mlir`` answer.</span>
 <span class="sd">    """</span>
     <span class="c1"># Numba hard-codes writable data in its own device-array</span>
     <span class="c1"># interface, so skip building that dict on every launch. Use the</span>

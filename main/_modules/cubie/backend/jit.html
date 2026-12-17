@@ -311,11 +311,12 @@
 <span class="sd">Published Objects</span>
 <span class="sd">-----------------</span>
 <span class="sd">:data:`JIT_FLAG_DEFAULTS`</span>
-<span class="sd">    Default jit flags except ``lineinfo``.</span>
+<span class="sd">    Default ``cuda.jit`` fast-math and LTO flags.</span>
 <span class="sd">:data:`compile_kwargs`</span>
-<span class="sd">    Kwargs for import-time ``@cuda.jit`` decorators.</span>
+<span class="sd">    Keyword arguments for import-time ``@cuda.jit`` decorators.</span>
 <span class="sd">:func:`get_jit_kwargs`</span>
-<span class="sd">    Render a ``JITFlags`` to ``cuda.jit`` kwargs.</span>
+<span class="sd">    Build ``cuda.jit`` keyword arguments from a</span>
+<span class="sd">    :class:`~cubie.CUDAFactory.JITFlags` instance.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
@@ -324,7 +325,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie._env</span><span class="w"> </span><span class="kn">import</span> <span class="n">lineinfo_default</span>
 
 
-<span class="c1"># MLIR jit options carried by every compile.</span>
+<span class="c1"># MLIR JIT options included in every compile.</span>
 <span class="n">_BACKEND_JIT_OPTIONS</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"experimental_ast_transforms"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
 <span class="p">)</span>
@@ -340,12 +341,27 @@
         <span class="s2">"lto"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
-<span class="sd">"""Default ``cuda.jit`` flags (``lineinfo`` follows</span>
-<span class="sd">``lineinfo_default``)."""</span>
+<span class="sd">"""Default ``cuda.jit`` fast-math and LTO flags.</span>
+
+<span class="sd">Excludes ``lineinfo``, which defaults from the ``CUBIE_LINEINFO``</span>
+<span class="sd">environment variable.</span>
+<span class="sd">"""</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_render_jit_kwargs</span><span class="p">(</span><span class="n">lineinfo</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Return the default jit kwargs with ``lineinfo`` set."""</span>
+<span class="w">    </span><span class="sd">"""Return default ``cuda.jit`` keyword arguments for ``lineinfo``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    lineinfo : bool</span>
+<span class="sd">        Whether to include source-line information in compiled kernels.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict[str, Any]</span>
+<span class="sd">        Keyword arguments containing ``fastmath``, ``lineinfo``,</span>
+<span class="sd">        ``lto``, and ``experimental_ast_transforms``.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="p">{</span>
         <span class="s2">"fastmath"</span><span class="p">:</span> <span class="p">{</span>
             <span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">on</span> <span class="ow">in</span> <span class="n">JIT_FLAG_DEFAULTS</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
@@ -361,7 +377,12 @@
     <span class="n">_render_jit_kwargs</span><span class="p">(</span><span class="n">lineinfo_default</span><span class="p">())</span>
 <span class="p">)</span>
 <span class="sd">"""Default ``cuda.jit`` keyword arguments for import-time device</span>
-<span class="sd">functions. Factory builds use :func:`get_jit_kwargs`."""</span>
+<span class="sd">functions.</span>
+
+<span class="sd">Per-build factory compilations read</span>
+<span class="sd">:attr:`~cubie.CUDAFactory.CUDAFactory.jit_kwargs` (or call</span>
+<span class="sd">:func:`get_jit_kwargs`).</span>
+<span class="sd">"""</span>
 
 
 <div class="viewcode-block" id="get_jit_kwargs">
@@ -373,16 +394,17 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    jit_flags</span>
-<span class="sd">        A ``JITFlags`` (any object with ``fastmath``, ``lineinfo`` and</span>
-<span class="sd">        ``lto``), a bool as ``lineinfo`` over the defaults, or ``None``</span>
-<span class="sd">        for the defaults.</span>
+<span class="sd">    jit_flags : JITFlags or bool or None, optional</span>
+<span class="sd">        A :class:`~cubie.CUDAFactory.JITFlags` instance (or any object</span>
+<span class="sd">        exposing ``fastmath``, ``lineinfo``, and ``lto`` attributes), a</span>
+<span class="sd">        ``bool`` to override ``lineinfo`` on top of the defaults, or</span>
+<span class="sd">        ``None`` to use the defaults.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    dict</span>
-<span class="sd">        ``fastmath``, ``lineinfo``, ``lto`` and</span>
-<span class="sd">        ``experimental_ast_transforms`` keyword arguments.</span>
+<span class="sd">    dict[str, Any]</span>
+<span class="sd">        Keyword arguments containing ``fastmath``, ``lineinfo``,</span>
+<span class="sd">        ``lto``, and ``experimental_ast_transforms``.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">jit_flags</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">_render_jit_kwargs</span><span class="p">(</span><span class="n">lineinfo_default</span><span class="p">())</span>

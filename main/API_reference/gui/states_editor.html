@@ -314,7 +314,7 @@
 <h1>StatesEditor<a class="headerlink" href="#stateseditor" title="Link to this heading"></a></h1>
 <p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.gui.states_editor</span></code>, cubie provides a modal Qt dialog and
 launch helper for editing default initial state values on a built
-<code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code>.</p>
+<a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.gui.states_editor.StatesEditor">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.gui.states_editor.</span></span><span class="sig-name descname"><span class="pre">StatesEditor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><span class="pre">SymbolicODE</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">QWidget</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/gui/states_editor.html#StatesEditor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.gui.states_editor.StatesEditor" title="Link to this definition"></a></dt>
@@ -328,7 +328,7 @@ cannot be applied. Closing the dialog without clicking OK leaves
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ode</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code> instance to
+<li><p><strong>ode</strong> – <a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> instance to
 edit.</p></li>
 <li><p><strong>parent</strong> – Optional parent widget.</p></li>
 </ul>
@@ -338,7 +338,7 @@ edit.</p></li>
 <p>Requires an active <code class="docutils literal notranslate"><span class="pre">QApplication</span></code>. Cubie creates a
 <code class="docutils literal notranslate"><span class="pre">QApplication</span></code> automatically when you call
 <a class="reference internal" href="#cubie.gui.states_editor.show_states_editor" title="cubie.gui.states_editor.show_states_editor"><code class="xref py py-func docutils literal notranslate"><span class="pre">show_states_editor()</span></code></a> or
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">states_gui()</span></code>.</p>
+<a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.states_gui" title="cubie.odesystems.SymbolicODE.states_gui"><code class="xref py py-meth docutils literal notranslate"><span class="pre">states_gui()</span></code></a>.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qtpy.QtWidgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">QApplication</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span>
@@ -380,7 +380,7 @@ edit.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ode</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code> instance to
+<li><p><strong>ode</strong> – <a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> instance to
 edit.</p></li>
 <li><p><strong>blocking</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), wait until the dialog closes and
 return <code class="docutils literal notranslate"><span class="pre">None</span></code>. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, show the dialog without

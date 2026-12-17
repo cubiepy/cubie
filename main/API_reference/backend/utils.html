@@ -321,21 +321,23 @@ resource usage.</p>
 <dt class="sig sig-object py" id="cubie.backend.utils.DeviceHardware">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">DeviceHardware</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">compute_capability</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">multiprocessor_count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">l2_cache_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">shared_memory_per_multiprocessor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">reserved_shared_memory_per_block</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_dynamic_shared_memory_per_block</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">instruction_cache_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">registers_per_multiprocessor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_threads_per_multiprocessor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_blocks_per_multiprocessor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">warp_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#DeviceHardware"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.DeviceHardware" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Driver-reported quantities of the current device.</p>
+<p>Hardware limits and cache capacities of the active CUDA device.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>compute_capability</strong> (<em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">(major,</span> <span class="pre">minor)</span></code>.</p></li>
-<li><p><strong>multiprocessor_count</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – SMs on the device.</p></li>
-<li><p><strong>l2_cache_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – L2 size in bytes.</p></li>
-<li><p><strong>shared_memory_per_multiprocessor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Shared memory per SM in bytes.</p></li>
-<li><p><strong>reserved_shared_memory_per_block</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Driver reserve per resident block in bytes.</p></li>
-<li><p><strong>max_dynamic_shared_memory_per_block</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Opt-in dynamic shared limit per block in bytes.</p></li>
-<li><p><strong>instruction_cache_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Instruction-cache capacity from <a class="reference internal" href="#cubie.backend.utils.INSTRUCTION_CACHE_BYTES" title="cubie.backend.utils.INSTRUCTION_CACHE_BYTES"><code class="xref py py-data docutils literal notranslate"><span class="pre">INSTRUCTION_CACHE_BYTES</span></code></a>.</p></li>
-<li><p><strong>registers_per_multiprocessor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 32-bit registers per SM.</p></li>
-<li><p><strong>max_threads_per_multiprocessor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Resident thread limit per SM.</p></li>
-<li><p><strong>max_blocks_per_multiprocessor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Resident block limit per SM.</p></li>
-<li><p><strong>warp_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Threads per warp.</p></li>
+<li><p><strong>compute_capability</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>) – CUDA compute capability as <code class="docutils literal notranslate"><span class="pre">(major,</span> <span class="pre">minor)</span></code>.</p></li>
+<li><p><strong>multiprocessor_count</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of streaming multiprocessors (SMs) on the device.</p></li>
+<li><p><strong>l2_cache_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – L2 cache capacity in bytes.</p></li>
+<li><p><strong>shared_memory_per_multiprocessor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Total shared memory per SM in bytes.</p></li>
+<li><p><strong>reserved_shared_memory_per_block</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Driver-reserved shared memory per resident block in bytes.</p></li>
+<li><p><strong>max_dynamic_shared_memory_per_block</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Opt-in maximum dynamic shared memory per block in bytes.</p></li>
+<li><p><strong>instruction_cache_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Estimated instruction-cache capacity in bytes from
+<a class="reference internal" href="#cubie.backend.utils.INSTRUCTION_CACHE_BYTES" title="cubie.backend.utils.INSTRUCTION_CACHE_BYTES"><code class="xref py py-data docutils literal notranslate"><span class="pre">INSTRUCTION_CACHE_BYTES</span></code></a> (or
+<a class="reference internal" href="#cubie.backend.utils.DEFAULT_INSTRUCTION_CACHE_BYTES" title="cubie.backend.utils.DEFAULT_INSTRUCTION_CACHE_BYTES"><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_INSTRUCTION_CACHE_BYTES</span></code></a>).</p></li>
+<li><p><strong>registers_per_multiprocessor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of 32-bit registers per SM.</p></li>
+<li><p><strong>max_threads_per_multiprocessor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Maximum number of resident threads per SM.</p></li>
+<li><p><strong>max_blocks_per_multiprocessor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Maximum number of resident blocks per SM.</p></li>
+<li><p><strong>warp_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of threads per warp.</p></li>
 </ul>
 </dd>
 </dl>
@@ -345,13 +347,14 @@ resource usage.</p>
 <dt class="sig sig-object py" id="cubie.backend.utils.KernelResources">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">KernelResources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">registers_per_thread</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_bytes_per_thread</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">sass_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#KernelResources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.KernelResources" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Per-thread resources of a compiled kernel.</p>
+<p>Register, local-memory, and SASS sizes of a compiled kernel.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>registers_per_thread</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Registers allocated per thread.</p></li>
-<li><p><strong>local_bytes_per_thread</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Local-memory frame per thread in bytes.</p></li>
-<li><p><strong>sass_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Machine-code size of the kernel’s <code class="docutils literal notranslate"><span class="pre">.text</span></code> sections.</p></li>
+<li><p><strong>registers_per_thread</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of 32-bit registers allocated per thread.</p></li>
+<li><p><strong>local_bytes_per_thread</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Per-thread local-memory frame size in bytes.</p></li>
+<li><p><strong>sass_bytes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Combined size in bytes of the kernel’s <code class="docutils literal notranslate"><span class="pre">.text.*</span></code> ELF
+sections.</p></li>
 </ul>
 </dd>
 </dl>
@@ -363,20 +366,58 @@ resource usage.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.backend.utils.device_hardware">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">device_hardware</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware"><span class="pre">DeviceHardware</span></a></span></span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#device_hardware"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.device_hardware" title="Link to this definition"></a></dt>
-<dd><p>Return the current device’s quantities.</p>
+<dd><p>Query hardware limits and cache capacities of the current device.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Hardware limits and cache capacities for the active CUDA
+device.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware">DeviceHardware</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.backend.utils.register_sub_partitions">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">register_sub_partitions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hardware</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware"><span class="pre">DeviceHardware</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#register_sub_partitions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.register_sub_partitions" title="Link to this definition"></a></dt>
-<dd><p>Return the sub-partitions an SM’s register file is split into.</p>
+<dd><p>Return the number of register-file sub-partitions per SM.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>hardware</strong> (<a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware"><em>DeviceHardware</em></a>) – Device hardware record.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of register-file sub-partitions per SM (2 for compute
+capability 6.0, 4 otherwise).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.backend.utils.register_limited_threads">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">register_limited_threads</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hardware</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware"><span class="pre">DeviceHardware</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">registers_per_thread</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#register_limited_threads"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.register_limited_threads" title="Link to this definition"></a></dt>
-<dd><p>Return the register-limited resident threads per SM.</p>
-<p>Allocate registers per warp from each sub-partition’s share.</p>
+<dd><p>Return maximum resident threads per SM under a register budget.</p>
+<p>Round per-warp register usage up to
+<a class="reference internal" href="#cubie.backend.utils.REGISTER_ALLOCATION_GRANULARITY" title="cubie.backend.utils.REGISTER_ALLOCATION_GRANULARITY"><code class="xref py py-data docutils literal notranslate"><span class="pre">REGISTER_ALLOCATION_GRANULARITY</span></code></a> and allocate warps from
+each register-file sub-partition.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hardware</strong> (<a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware"><em>DeviceHardware</em></a>) – Device hardware record.</p></li>
+<li><p><strong>registers_per_thread</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of 32-bit registers used by each thread.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Maximum resident threads per SM allowed by register capacity,
+capped at <code class="docutils literal notranslate"><span class="pre">hardware.max_threads_per_multiprocessor</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -384,43 +425,154 @@ resource usage.</p>
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">shared_keeps_occupancy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hardware</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware"><span class="pre">DeviceHardware</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">bytes_per_run</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">fraction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#shared_keeps_occupancy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.shared_keeps_occupancy" title="Link to this definition"></a></dt>
 <dd><p>Return whether shared memory keeps register-limited occupancy.</p>
 <p>Check whether <code class="docutils literal notranslate"><span class="pre">bytes_per_run</span></code> of shared memory per thread keeps
-at least <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">fraction</span></code> of the register-limited threads resident.</p>
+at least <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">fraction</span></code> of the resident threads available at
+<a class="reference internal" href="#cubie.backend.utils.MAX_REGISTERS_PER_THREAD" title="cubie.backend.utils.MAX_REGISTERS_PER_THREAD"><code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_REGISTERS_PER_THREAD</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hardware</strong> (<a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware"><em>DeviceHardware</em></a>) – Device hardware record.</p></li>
+<li><p><strong>bytes_per_run</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Dynamic shared memory used per thread (run) in bytes.</p></li>
+<li><p><strong>fraction</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Reciprocal occupancy target (default <code class="docutils literal notranslate"><span class="pre">1</span></code> requires full
+register-limited occupancy).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when <code class="docutils literal notranslate"><span class="pre">fraction</span> <span class="pre">*</span> <span class="pre">shared_limited_threads(...)</span></code> is at
+least <code class="docutils literal notranslate"><span class="pre">register_limited_threads(hardware,</span>
+<span class="pre">MAX_REGISTERS_PER_THREAD)</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.backend.utils.shared_limited_threads">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">shared_limited_threads</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hardware</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware"><span class="pre">DeviceHardware</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">bytes_per_run</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#shared_limited_threads"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.shared_limited_threads" title="Link to this definition"></a></dt>
-<dd><p>Return the most resident threads per SM <code class="docutils literal notranslate"><span class="pre">bytes_per_run</span></code> allows.</p>
+<dd><p>Return maximum resident threads per SM for a shared-memory size.</p>
+<p>Evaluate each block size in <a class="reference internal" href="#cubie.backend.utils.LAUNCH_BLOCKSIZES" title="cubie.backend.utils.LAUNCH_BLOCKSIZES"><code class="xref py py-data docutils literal notranslate"><span class="pre">LAUNCH_BLOCKSIZES</span></code></a> against
+per-block opt-in dynamic shared memory, per-SM shared memory
+(including the driver reserve), and per-SM thread and block limits.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hardware</strong> (<a class="reference internal" href="#cubie.backend.utils.DeviceHardware" title="cubie.backend.utils.DeviceHardware"><em>DeviceHardware</em></a>) – Device hardware record.</p></li>
+<li><p><strong>bytes_per_run</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Dynamic shared memory used per thread (run) in bytes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Highest resident thread count per SM across
+<a class="reference internal" href="#cubie.backend.utils.LAUNCH_BLOCKSIZES" title="cubie.backend.utils.LAUNCH_BLOCKSIZES"><code class="xref py py-data docutils literal notranslate"><span class="pre">LAUNCH_BLOCKSIZES</span></code></a>, or <code class="docutils literal notranslate"><span class="pre">0</span></code> if no block size fits.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.backend.utils.max_shared_memory_per_block">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">max_shared_memory_per_block</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#max_shared_memory_per_block"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.max_shared_memory_per_block" title="Link to this definition"></a></dt>
 <dd><p>Return the opt-in dynamic shared-memory limit per block in bytes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Maximum dynamic shared memory per block on the current CUDA
+device, in bytes.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.backend.utils.sass_bytes_from_cubin">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">sass_bytes_from_cubin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cubin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><span class="pre">bytes</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#sass_bytes_from_cubin"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.sass_bytes_from_cubin" title="Link to this definition"></a></dt>
-<dd><p>Return the summed size of the <code class="docutils literal notranslate"><span class="pre">.text</span></code> sections of an ELF cubin.</p>
+<dd><p>Return the combined size of <code class="docutils literal notranslate"><span class="pre">.text.*</span></code> sections in an ELF cubin.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>cubin</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><em>bytes</em></a>) – Raw ELF cubin image bytes.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Total size in bytes of all sections whose name starts with
+<code class="docutils literal notranslate"><span class="pre">.text.</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">cubin</span></code> does not start with the ELF magic header.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.backend.utils.kernel_resources">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">kernel_resources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dispatcher</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">signature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cubie.backend.utils.KernelResources" title="cubie.backend.utils.KernelResources"><span class="pre">KernelResources</span></a></span></span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#kernel_resources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.kernel_resources" title="Link to this definition"></a></dt>
-<dd><p>Return the register, local-memory and SASS size of a compiled kernel.</p>
+<dd><p>Return register, local-memory, and SASS sizes of a kernel.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dispatcher</strong> (<em>Any</em>) – Compiled kernel dispatcher.</p></li>
+<li><p><strong>signature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>, </em><em>optional</em>) – Argument-type signature of the specialization. Defaults to the
+single compiled overload on <code class="docutils literal notranslate"><span class="pre">dispatcher</span></code> when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Per-thread register count, per-thread local-memory frame size,
+and total SASS machine-code size in bytes.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#cubie.backend.utils.KernelResources" title="cubie.backend.utils.KernelResources">KernelResources</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.backend.utils.active_blocks_per_multiprocessor">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">active_blocks_per_multiprocessor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dispatcher</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">blocksize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">dynamic_shared</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">signature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#active_blocks_per_multiprocessor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.active_blocks_per_multiprocessor" title="Link to this definition"></a></dt>
-<dd><p>Return the driver’s resident blocks per SM at a launch geometry.</p>
+<dd><p>Return resident blocks per SM reported by the CUDA driver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dispatcher</strong> (<em>Any</em>) – Compiled kernel dispatcher.</p></li>
+<li><p><strong>blocksize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of threads per block.</p></li>
+<li><p><strong>dynamic_shared</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Dynamic shared memory requested per block in bytes.</p></li>
+<li><p><strong>signature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>, </em><em>optional</em>) – Argument-type signature of the specialization. Defaults to the
+single compiled overload on <code class="docutils literal notranslate"><span class="pre">dispatcher</span></code> when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Active blocks per SM at the given launch geometry.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cubie.backend.utils.compile_kernel_specialization">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">compile_kernel_specialization</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dispatcher</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a></span></span><a class="reference internal" href="../../_modules/cubie/backend/utils.html#compile_kernel_specialization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.backend.utils.compile_kernel_specialization" title="Link to this definition"></a></dt>
-<dd><p>Compile the launch specialization and return its signature.</p>
+<dd><p>Compile a specialization and raise its dynamic shared limit.</p>
+<p>Compile <code class="docutils literal notranslate"><span class="pre">dispatcher</span></code> for the types of <code class="docutils literal notranslate"><span class="pre">args</span></code>, then set its
+<code class="docutils literal notranslate"><span class="pre">CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES</span></code> attribute to
+<a class="reference internal" href="#cubie.backend.utils.max_shared_memory_per_block" title="cubie.backend.utils.max_shared_memory_per_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">max_shared_memory_per_block()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dispatcher</strong> (<em>Any</em>) – Kernel dispatcher to compile.</p></li>
+<li><p><strong>args</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>) – Sample kernel arguments defining the specialization.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Argument-type tuple of the compiled specialization.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -429,53 +581,47 @@ at least <code class="docutils literal notranslate"><span class="pre">1</span> <
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.backend.utils.SASS_INSTRUCTION_BYTES">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">SASS_INSTRUCTION_BYTES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">16</span></span><a class="headerlink" href="#cubie.backend.utils.SASS_INSTRUCTION_BYTES" title="Link to this definition"></a></dt>
-<dd><p>Bytes per SASS instruction.</p>
+<dd><p>Size of a single SASS machine instruction in bytes.</p>
 </dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.backend.utils.INSTRUCTION_CACHE_BYTES">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">INSTRUCTION_CACHE_BYTES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{(7,</span> <span class="pre">5):</span> <span class="pre">65536,</span> <span class="pre">(8,</span> <span class="pre">9):</span> <span class="pre">131072}</span></span><a class="headerlink" href="#cubie.backend.utils.INSTRUCTION_CACHE_BYTES" title="Link to this definition"></a></dt>
-<dd><p>Measured instruction-cache capacity by compute capability.</p>
+<dd><p>Estimated instruction-cache capacity in bytes, keyed by
+<code class="docutils literal notranslate"><span class="pre">(major,</span> <span class="pre">minor)</span></code> compute capability.</p>
 </dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.backend.utils.DEFAULT_INSTRUCTION_CACHE_BYTES">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_INSTRUCTION_CACHE_BYTES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">131072</span></span><a class="headerlink" href="#cubie.backend.utils.DEFAULT_INSTRUCTION_CACHE_BYTES" title="Link to this definition"></a></dt>
-<dd><p>Capacity assumed for an unmeasured compute capability.</p>
+<dd><p>Fallback instruction-cache capacity in bytes for compute
+capabilities not listed in <a class="reference internal" href="#cubie.backend.utils.INSTRUCTION_CACHE_BYTES" title="cubie.backend.utils.INSTRUCTION_CACHE_BYTES"><code class="xref py py-data docutils literal notranslate"><span class="pre">INSTRUCTION_CACHE_BYTES</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.backend.utils.MAX_REGISTERS_PER_THREAD">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">MAX_REGISTERS_PER_THREAD</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">255</span></span><a class="headerlink" href="#cubie.backend.utils.MAX_REGISTERS_PER_THREAD" title="Link to this definition"></a></dt>
-<dd><p>the ISA operand limit).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Registers a thread can address (hardware</p>
-</dd>
-</dl>
+<dd><p>Maximum number of 32-bit registers addressable by one thread.</p>
 </dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.backend.utils.REGISTER_ALLOCATION_GRANULARITY">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">REGISTER_ALLOCATION_GRANULARITY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">256</span></span><a class="headerlink" href="#cubie.backend.utils.REGISTER_ALLOCATION_GRANULARITY" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">cuda_occupancy.h</span></code>).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Per-warp register allocation unit (hardware</p>
-</dd>
-</dl>
+<dd><p>Hardware register allocation granularity in registers per warp.</p>
 </dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.backend.utils.SHARED_SKEW_BYTES">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">SHARED_SKEW_BYTES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#cubie.backend.utils.SHARED_SKEW_BYTES" title="Link to this definition"></a></dt>
-<dd><p>Bytes the kernel adds per run to skew shared-memory bank access.</p>
+<dd><p>Extra bytes per run added to shared-memory layouts to reduce bank
+conflicts.</p>
 </dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="cubie.backend.utils.LAUNCH_BLOCKSIZES">
 <span class="sig-prename descclassname"><span class="pre">cubie.backend.utils.</span></span><span class="sig-name descname"><span class="pre">LAUNCH_BLOCKSIZES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(32,</span> <span class="pre">64,</span> <span class="pre">128,</span> <span class="pre">256)</span></span><a class="headerlink" href="#cubie.backend.utils.LAUNCH_BLOCKSIZES" title="Link to this definition"></a></dt>
-<dd><p>Block sizes considered by launch and occupancy estimates.</p>
+<dd><p>Candidate thread-block sizes evaluated by launch and occupancy
+estimates.</p>
 </dd></dl>
 
 </section>
