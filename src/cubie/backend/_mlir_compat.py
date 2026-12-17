@@ -1,12 +1,12 @@
-"""Patch numba-cuda-mlir with the open pull requests cubie uses.
+"""Patch ``numba-cuda-mlir`` with the open pull requests cubie uses.
 
-Each pull-request section replaces the functions, methods and classes
-that its pull request changes with their source as merged onto the
+Each pull-request section replaces the functions, methods, and classes
+changed by that pull request with their source as merged onto the
 upstream base of the pinned ``cubie-numba-cuda-mlir`` wheel. Defining
-a decorated lowering registers it again for its signatures, so it
-replaces the stock lowering. The remaining sections hold cubie's own
-patches. Importing the module applies every section and registers
-cubie's typed-IR block scheduler.
+a decorated lowering registers it again for its signatures, replacing
+the stock lowering. The remaining sections hold cubie's own patches.
+Importing this module applies every section and registers cubie's
+typed-IR block scheduler.
 
 Modified numba-cuda-mlir source: (c) NVIDIA CORPORATION; Apache 2.0.
 """
@@ -2140,8 +2140,11 @@ apply_typing_exception_frame_cycles()
 def register_typed_block_scheduler() -> None:
     """Register cubie's typed-IR block scheduler with the backend.
 
-    No-ops when ``CUBIE_BLOCK_SCHEDULE`` is ``source``. The registered
-    policy folds into the kernel-cache fingerprint.
+    Skip registration when ``CUBIE_BLOCK_SCHEDULE`` is ``"source"``.
+
+    Notes
+    -----
+    Cubie folds the active policy into the kernel-cache fingerprint.
     """
     from cubie._env import (
         block_schedule_default,

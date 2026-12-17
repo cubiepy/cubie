@@ -50,7 +50,7 @@ missing and resolves `__version__` through
 ## Subdirectories
 | Directory | Purpose |
 |-----------|---------|
-| `backend/` | `numba-cuda-mlir` compatibility shims, `cuda.jit` keyword arguments, cubie device intrinsics (`narrow_f64`, `unroll_if`) and their lowering, and the typed-IR block scheduler (see `backend/AGENTS.md`). |
+| `backend/` | `numba-cuda-mlir` compatibility shims, `cuda.jit` keyword arguments, hardware and kernel resource queries, cubie device intrinsics (`narrow_f64`, `unroll_if`) and their lowering, and the typed-IR block scheduler (see `backend/AGENTS.md`). |
 | `batchsolving/` | High-level batch integration API: `Solver`, `solve_ivp`, `BatchSolverKernel`, grid building, system interface, result containers, and host/device array managers (see `batchsolving/AGENTS.md`). |
 | `integrators/` | Numerical integration components: `SingleIntegratorRun`, algorithm step factories, step controllers, matrix-free solvers, and CUDA loop builders (see `integrators/AGENTS.md`). |
 | `memory/` | GPU memory subsystem: `MemoryManager` singleton (`default_memmgr`), array request/response containers, stream groups, and reused stream-ordered device and pinned allocations (see `memory/AGENTS.md`). |

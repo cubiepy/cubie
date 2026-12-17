@@ -1,4 +1,4 @@
-"""The ``unroll_if`` AST pass: closure flags become loop-unroll hints."""
+"""Rewrite ``unroll_if`` loops into unroll hints or plain loops."""
 
 import ast
 
@@ -20,7 +20,7 @@ def _is_consteval_call(node):
 
 
 def _is_unroll_if_call(node):
-    """Return whether ``node`` is a two- or three-argument unroll_if call."""
+    """Return whether ``node`` calls ``unroll_if`` with 2-3 inputs."""
     if not isinstance(node, ast.Call) or len(node.args) not in (2, 3):
         return False
     func = node.func
@@ -47,12 +47,13 @@ def _unroll_hint():
 
 
 class _StripConstevalOf(ast.NodeTransformer):
-    """Replace ``consteval(expr)`` by ``expr`` when ``expr`` reads a name."""
+    """Strip ``consteval(expr)`` when ``expr`` reads a target name."""
 
     def __init__(self, names):
         self.names = names
 
     def visit_Call(self, node):
+        """Strip ``consteval`` around expressions reading targets."""
         node = self.generic_visit(node)
         if _is_consteval_call(node):
             used = {
@@ -76,6 +77,7 @@ class _UnrollIf(ast.NodeTransformer):
 
     @property
     def env(self):
+        """Closure and global bindings for ``self.func``."""
         if self._env is None:
             self._env = get_function_context(self.func)
         return self._env
@@ -103,7 +105,7 @@ class _UnrollIf(ast.NodeTransformer):
         return getattr(value, attr) if attr is not None else value
 
     def _hint(self, args):
-        """Return ``(unroll, count)`` for one unroll_if argument list."""
+        """Return ``(unroll, count)`` for an ``unroll_if`` call."""
         # CUDAFactory imports after the backend patches.
         from cubie.CUDAFactory import unroll_flag_converter
 
@@ -121,6 +123,7 @@ class _UnrollIf(ast.NodeTransformer):
         return unroll, count
 
     def visit_For(self, node):
+        """Rewrite ``for ... in unroll_if(...)`` headers in place."""
         rewritten = False
         if _is_unroll_if_call(node.iter):
             args = node.iter.args
@@ -151,13 +154,15 @@ class _UnrollIf(ast.NodeTransformer):
 
 
 class _UnrollIfPass(ASTTransformPass):
-    """Pipeline pass resolving unroll_if loops ahead of consteval."""
+    """AST pass resolving ``unroll_if`` loops ahead of ``consteval``."""
 
     @property
     def name(self) -> str:
+        """Pass name registered in the AST transform pipeline."""
         return "UnrollIf"
 
     def transform(self, tree, context):
+        """Rewrite ``unroll_if`` loops in ``tree`` in place."""
         rewriter = _UnrollIf(context.func)
         tree = rewriter.visit(tree)
         ast.fix_missing_locations(tree)
@@ -167,7 +172,7 @@ class _UnrollIfPass(ASTTransformPass):
 
 
 def _patch_unroll_if() -> None:
-    """Run the unroll_if pass ahead of the wheel's consteval pass."""
+    """Patch the default AST pipeline to run ``_UnrollIfPass`` first."""
     stock_create_default_pipeline = _ast_transforms.create_default_pipeline
 
     def create_default_pipeline():

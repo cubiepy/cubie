@@ -1,17 +1,19 @@
 """Intra-block statement scheduling of typed Numba IR (MLIR backend).
 
-``TypedBlockScheduler`` registers through
-``numba_cuda_mlir.extending.register_typed_planner`` and reorders
-each basic block of the fully inlined typed IR under a dependency
-DAG (flow edges, name chains, per-element memory chains, effect
-barriers, Del pins). Policies (see
-:mod:`cubie.backend._block_schedule_policies`): ``source``,
-``anchor_dfs`` (default), ``dfs``, ``liveness``,
-``longlived_dfs``, ``inject``.
-Knobs: ``CUBIE_BLOCK_SCHEDULE`` (policy),
-``CUBIE_BLOCK_SCHEDULE_DUMP`` (gzip graph dump),
-``CUBIE_BLOCK_SCHEDULE_ORDER`` (JSON orders for ``inject``).
-Import only via ``cubie.backend._mlir_compat``.
+Provide :class:`TypedBlockScheduler`, registered through
+``numba_cuda_mlir.extending.register_typed_planner`` to reorder each
+basic block of the fully inlined typed IR under a dependency DAG (flow
+edges, name chains, per-element memory chains, effect barriers, and
+``Del`` pins). Supported policies (see
+:mod:`cubie.backend._block_schedule_policies`) are ``"source"``,
+``"anchor_dfs"`` (default), ``"dfs"``, ``"liveness"``,
+``"longlived_dfs"``, and ``"inject"``.
+
+Set ``CUBIE_BLOCK_SCHEDULE`` to choose the active policy,
+``CUBIE_BLOCK_SCHEDULE_DUMP`` to write a gzipped graph dump of large
+blocks, and ``CUBIE_BLOCK_SCHEDULE_ORDER`` to provide JSON per-block
+orders for the ``"inject"`` policy. Import this module only through
+:mod:`cubie.backend._mlir_compat`.
 """
 
 import gzip
@@ -94,6 +96,7 @@ _BARRIER_STATEMENT_TYPES = tuple(
 
 
 def _expr_op(statement):
+    """Return the ``ir.Expr`` op name of an assignment, or ``None``."""
     if isinstance(statement, ir.Assign) and isinstance(
         statement.value, ir.Expr
     ):
@@ -110,6 +113,7 @@ class TypedBlockScheduler(TypedWholeFunctionPlanner):
     cache_safe = True
 
     def run(self) -> bool:
+        """Reorder statements inside each block of ``func_ir``."""
         policy = self.state.metadata.get(
             "typed_block_scheduler_policy", type(self).policy
         )
@@ -286,7 +290,7 @@ class TypedBlockScheduler(TypedWholeFunctionPlanner):
     # -- liveness ------------------------------------------------------
 
     def _block_live_out(self, func_ir):
-        """Names referenced by any other block or a terminator."""
+        """Return names used by any other block or a terminator."""
 
         blocks_referencing = {}
         block_names = {}
@@ -317,7 +321,7 @@ class TypedBlockScheduler(TypedWholeFunctionPlanner):
     # -- statement classification --------------------------------------
 
     def _resolve_callee(self, func_ir, expr):
-        """Return the Python object a call targets, or None."""
+        """Return the Python object a call targets, or ``None``."""
 
         attributes = []
         value = expr.func
@@ -345,7 +349,7 @@ class TypedBlockScheduler(TypedWholeFunctionPlanner):
         return None
 
     def _call_is_pure(self, func_ir, typemap, expr):
-        """Whether a call expression is safe to reorder freely."""
+        """Return whether a call can be reordered freely."""
 
         for argument in expr.list_vars():
             if argument is expr.func:
