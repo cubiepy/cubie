@@ -323,10 +323,6 @@
 <span class="sd">    arrays and compiles CUDA device functions for on-device evaluation.</span>
 
 <span class="sd">    &gt;&gt;&gt; from numpy import float64, linspace, pi, sin</span>
-<span class="sd">    &gt;&gt;&gt; from cubie.array_interpolator import (</span>
-<span class="sd">    ...     ArrayInterpolator,</span>
-<span class="sd">    ...     DriverSamples,</span>
-<span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; times = linspace(0, 1, 11)</span>
 <span class="sd">    &gt;&gt;&gt; drivers = DriverSamples(</span>
 <span class="sd">    ...     {"driver_0": sin(2 * pi * times)}, time=times</span>
@@ -341,8 +337,7 @@
 <span class="sd">    Parent factory class.</span>
 <span class="sd">:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`</span>
 <span class="sd">    Primary consumer that owns an :class:`ArrayInterpolator` as</span>
-<span class="sd">    ``driver_interpolator`` (exposed on</span>
-<span class="sd">    :class:`~cubie.batchsolving.solver.Solver`).</span>
+<span class="sd">    ``driver_interpolator`` (exposed on :class:`~cubie.Solver`).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
@@ -805,26 +800,9 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">drivers</span><span class="o">.</span><span class="n">driver_sample_period</span>
 
 
-<div class="viewcode-block" id="ArrayInterpolator">
-<a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ArrayInterpolator</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Factory emitting CUDA device functions for driver interpolation.</span>
+<span class="w">    </span><span class="sd">"""Factory emitting CUDA device functions for driver interpolation."""</span>
 
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    precision : PrecisionDType</span>
-<span class="sd">        Numerical precision for coefficients and evaluation.</span>
-<span class="sd">    drivers : DriverSamples, optional</span>
-<span class="sd">        Sampled drivers, or ``None`` to interpolate nothing.</span>
-<span class="sd">    memory_manager : MemoryManager</span>
-<span class="sd">        Memory manager used to allocate the pinned coefficients buffer.</span>
-<span class="sd">    **settings</span>
-<span class="sd">        ``order``, ``wrap``, ``boundary_condition``, the unroll and</span>
-<span class="sd">        jit flags, and the system inputs from :meth:`system_inputs`.</span>
-<span class="sd">    """</span>
-
-<div class="viewcode-block" id="ArrayInterpolator.__init__">
-<a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">precision</span><span class="p">:</span> <span class="n">PrecisionDType</span><span class="p">,</span>
@@ -832,7 +810,21 @@
         <span class="n">memory_manager</span><span class="p">:</span> <span class="s2">"MemoryManager"</span> <span class="o">=</span> <span class="n">default_memmgr</span><span class="p">,</span>
         <span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the array interpolator."""</span>
+<span class="w">        </span><span class="sd">"""Initialise the array interpolator factory.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        precision : PrecisionDType</span>
+<span class="sd">            Numerical precision for coefficients and evaluation.</span>
+<span class="sd">        drivers : DriverSamples, optional</span>
+<span class="sd">            Sampled drivers, or ``None`` to interpolate nothing.</span>
+<span class="sd">        memory_manager : MemoryManager</span>
+<span class="sd">            Manager whose policy sizes the pinned coefficients buffer.</span>
+<span class="sd">        **settings</span>
+<span class="sd">            ``order``, ``wrap``, ``boundary_condition``, the unroll and</span>
+<span class="sd">            jit flags, and the system inputs from</span>
+<span class="sd">            :meth:`system_inputs`.</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">setup_compile_settings</span><span class="p">(</span>
             <span class="n">build_config</span><span class="p">(</span>
@@ -841,11 +833,8 @@
                 <span class="o">**</span><span class="n">settings</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span> <span class="o">=</span> <span class="n">memory_manager</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_memory_manager</span> <span class="o">=</span> <span class="n">memory_manager</span>
 
-
-<div class="viewcode-block" id="ArrayInterpolator.system_inputs">
-<a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator.system_inputs">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">system_inputs</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">system</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return interpolator settings from a system object.</span>
@@ -853,8 +842,7 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        system</span>
-<span class="sd">            ODE system providing precision, driver count, and</span>
-<span class="sd">            driver-derivative layout.</span>
+<span class="sd">            The ODE system whose drivers buffer the evaluators fill.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -868,14 +856,11 @@
             <span class="n">n_drivers</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">drivers</span><span class="p">,</span>
             <span class="n">n_driver_derivatives</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">driver_derivatives</span><span class="p">,</span>
             <span class="n">driver_derivatives</span><span class="o">=</span><span class="n">system</span><span class="o">.</span><span class="n">driver_derivatives</span><span class="p">,</span>
-        <span class="p">)</span></div>
-
+        <span class="p">)</span>
 
     <span class="c1"># ---------------------------------------------------------------------- #</span>
     <span class="c1"># Evaluation function machinery</span>
     <span class="c1"># ---------------------------------------------------------------------- #</span>
-<div class="viewcode-block" id="ArrayInterpolator.build">
-<a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator.build">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InterpolatorCache</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compute the coefficient table and compile its device evaluators.</span>
 
@@ -1071,8 +1056,7 @@
             <span class="n">coefficients</span><span class="o">=</span><span class="n">coefficients</span><span class="p">,</span>
             <span class="n">coefficients_shape</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">coefficients_shape</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="k">return</span> <span class="n">cache</span></div>
-
+        <span class="k">return</span> <span class="n">cache</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">drivers_fn</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]:</span>
@@ -1097,8 +1081,6 @@
     <span class="c1"># ---------------------------------------------------------------------- #</span>
     <span class="c1"># Inspection interface</span>
     <span class="c1"># ---------------------------------------------------------------------- #</span>
-<div class="viewcode-block" id="ArrayInterpolator.get_interpolated">
-<a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator.get_interpolated">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_interpolated</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">eval_times</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">floating</span><span class="p">],</span>
@@ -1165,11 +1147,8 @@
             <span class="n">out_device</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">stream</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
-        <span class="k">return</span> <span class="n">out_device</span><span class="o">.</span><span class="n">copy_to_host</span><span class="p">()[:,</span> <span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_inputs</span><span class="p">]</span></div>
+        <span class="k">return</span> <span class="n">out_device</span><span class="o">.</span><span class="n">copy_to_host</span><span class="p">()[:,</span> <span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_inputs</span><span class="p">]</span>
 
-
-<div class="viewcode-block" id="ArrayInterpolator.plot_interpolated">
-<a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator.plot_interpolated">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_interpolated</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">eval_times</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">floating</span><span class="p">],</span>
@@ -1259,15 +1238,12 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_inputs</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
         <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-        <span class="k">return</span> <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span></div>
-
+        <span class="k">return</span> <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span>
 
     <span class="c1"># ---------------------------------------------------------------------- #</span>
     <span class="c1"># Spline coefficient generation</span>
     <span class="c1"># ---------------------------------------------------------------------- #</span>
 
-<div class="viewcode-block" id="ArrayInterpolator._compute_coefficients">
-<a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator._compute_coefficients">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_compute_coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return spline coefficients respecting the requested boundary.</span>
 
@@ -1449,11 +1425,8 @@
             <span class="n">coefficients</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">precision</span><span class="p">,</span> <span class="s2">"pinned"</span>
         <span class="p">)</span>
         <span class="n">buffer</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">coefficients</span>
-        <span class="k">return</span> <span class="n">buffer</span></div>
+        <span class="k">return</span> <span class="n">buffer</span>
 
-
-<div class="viewcode-block" id="ArrayInterpolator._derivative_horner_terms">
-<a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator._derivative_horner_terms">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_derivative_horner_terms</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">extra_order</span><span class="p">:</span> <span class="nb">int</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
@@ -1509,8 +1482,7 @@
                     <span class="n">factor</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">q</span><span class="p">]</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">perm</span><span class="p">(</span><span class="n">q</span> <span class="o">+</span> <span class="n">k</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="o">*</span> <span class="n">inv_period</span><span class="o">**</span><span class="n">k</span>
                 <span class="n">is_leading_power</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">q</span><span class="p">]</span> <span class="o">=</span> <span class="n">q</span> <span class="o">==</span> <span class="n">order</span> <span class="o">-</span> <span class="n">k</span>
                 <span class="n">is_lower_power</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">q</span><span class="p">]</span> <span class="o">=</span> <span class="n">q</span> <span class="o">&lt;</span> <span class="n">order</span> <span class="o">-</span> <span class="n">k</span>
-        <span class="k">return</span> <span class="n">coefficient_index</span><span class="p">,</span> <span class="n">factor</span><span class="p">,</span> <span class="n">is_leading_power</span><span class="p">,</span> <span class="n">is_lower_power</span></div>
-
+        <span class="k">return</span> <span class="n">coefficient_index</span><span class="p">,</span> <span class="n">factor</span><span class="p">,</span> <span class="n">is_leading_power</span><span class="p">,</span> <span class="n">is_lower_power</span>
 
     <span class="c1"># ---------------------------------------------------------------------- #</span>
     <span class="c1"># Getters and pass-through</span>
@@ -1559,8 +1531,7 @@
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">driver_sample_period</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Sample spacing."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">driver_sample_period</span></div>
-
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">compile_settings</span><span class="o">.</span><span class="n">driver_sample_period</span>
 </pre></div>
 
            </div>

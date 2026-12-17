@@ -416,12 +416,11 @@ default cubic spline is smooth enough for most signals.</p>
 </dd>
 <dt><strong>wrap</strong> (default <code class="docutils literal notranslate"><span class="pre">True</span></code>)</dt><dd><p>How cubie evaluates the driver outside the sampled time range. With
 <code class="docutils literal notranslate"><span class="pre">wrap=True</span></code>, cubie repeats the signal periodically, which works well
-for periodic forcing. With <code class="docutils literal notranslate"><span class="pre">wrap=False</span></code> and the default <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code>
-boundary condition, cubie adds a smooth spline segment one sample
-period before the first sample and after the last sample, and returns
-zero beyond those ramps so the forcing does not jump discontinuously.
-With any other boundary condition, cubie returns zero immediately
-outside the sampled range.</p>
+for periodic forcing. With <code class="docutils literal notranslate"><span class="pre">wrap=False</span></code> and the default clamped
+boundary condition, cubie returns zero outside the sampled range and
+adds a smooth spline segment from the last sample down to zero (and up
+from zero to the first sample) so the forcing does not jump
+discontinuously.</p>
 </dd>
 <dt><strong>boundary_condition</strong></dt><dd><p>End-point condition for the spline fit: one of <code class="docutils literal notranslate"><span class="pre">&quot;natural&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;periodic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;clamped&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;not-a-knot&quot;</span></code> (matching SciPy’s
@@ -445,11 +444,10 @@ samples with wrapping turned off:</p>
 </pre></div>
 </div>
 <p>If you have Matplotlib installed and want to inspect the fitted spline
-against your samples before solving, build the system with
-<a class="reference internal" href="../../API_reference/odesystems/create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a>, construct a
-<a class="reference internal" href="../../API_reference/batchsolving/solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a> with your drivers, and call
-<a class="reference internal" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator.plot_interpolated" title="cubie.array_interpolator.ArrayInterpolator.plot_interpolated"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solver.driver_interpolator.plot_interpolated(eval_times)</span></code></a>
-with a 1-D array of query times.</p>
+against your samples before solving, you can construct a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code> with your drivers and call
+<code class="docutils literal notranslate"><span class="pre">solver.driver_interpolator.plot_interpolated(eval_times)</span></code> with a 1-D
+array of query times.</p>
 </section>
 </section>
 

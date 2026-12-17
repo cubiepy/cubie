@@ -20,8 +20,8 @@ editing ODE system parameters and initial states. You need ``qtpy`` and a Qt
 binding (PyQt6, PyQt5, PySide6, or PySide2) installed to use them.
 
 For most scripts, call
-:meth:`~cubie.odesystems.SymbolicODE.parameters_gui` or
-:meth:`~cubie.odesystems.SymbolicODE.states_gui` on your system, or
+:meth:`~cubie.odesystems.symbolic.SymbolicODE.parameters_gui` or
+:meth:`~cubie.odesystems.symbolic.SymbolicODE.states_gui` on your system, or
 pass ``show_gui=True`` to :func:`~cubie.odesystems.load_cellml_model`. Use
 the classes and helpers below when you want to embed or launch the dialogs
 directly. You use :doc:`ParametersEditor <parameters_editor>` and

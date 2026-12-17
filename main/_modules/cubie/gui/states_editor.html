@@ -311,13 +311,13 @@
 
 <span class="sd">Provide :class:`StatesEditor` and :func:`show_states_editor` for</span>
 <span class="sd">viewing and editing default initial state values on a</span>
-<span class="sd">:class:`~cubie.odesystems.SymbolicODE`.</span>
+<span class="sd">:class:`~cubie.odesystems.symbolic.SymbolicODE`.</span>
 
 <span class="sd">See Also</span>
 <span class="sd">--------</span>
 <span class="sd">:mod:`cubie.gui.parameters_editor`</span>
 <span class="sd">    Companion dialogs and helpers for parameter values.</span>
-<span class="sd">:class:`~cubie.odesystems.SymbolicODE`</span>
+<span class="sd">:class:`~cubie.odesystems.symbolic.SymbolicODE`</span>
 <span class="sd">    ODE system class edited by :class:`StatesEditor`.</span>
 <span class="sd">"""</span>
 
@@ -350,7 +350,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ode</span>
-<span class="sd">        :class:`~cubie.odesystems.SymbolicODE` instance to</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to</span>
 <span class="sd">        edit.</span>
 <span class="sd">    parent</span>
 <span class="sd">        Optional parent widget.</span>
@@ -360,7 +360,7 @@
 <span class="sd">    Requires an active ``QApplication``. Cubie creates a</span>
 <span class="sd">    ``QApplication`` automatically when you call</span>
 <span class="sd">    :func:`show_states_editor` or</span>
-<span class="sd">    :meth:`~cubie.odesystems.SymbolicODE.states_gui`.</span>
+<span class="sd">    :meth:`~cubie.odesystems.symbolic.SymbolicODE.states_gui`.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -503,7 +503,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ode</span>
-<span class="sd">        :class:`~cubie.odesystems.SymbolicODE` instance to</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to</span>
 <span class="sd">        edit.</span>
 <span class="sd">    blocking</span>
 <span class="sd">        When ``True`` (default), wait until the dialog closes and</span>

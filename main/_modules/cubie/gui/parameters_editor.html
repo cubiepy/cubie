@@ -311,7 +311,7 @@
 
 <span class="sd">Provide :class:`ParametersEditor` and :func:`show_parameters_editor`</span>
 <span class="sd">for editing default parameters on a</span>
-<span class="sd">:class:`~cubie.odesystems.SymbolicODE`,</span>
+<span class="sd">:class:`~cubie.odesystems.symbolic.SymbolicODE`,</span>
 <span class="sd">:class:`PreParseEditor` and :func:`edit_pre_parse_dicts` for editing</span>
 <span class="sd">parameter and initial-state dictionaries before building a system,</span>
 <span class="sd">and :class:`FloatLineEdit` for numeric table cells.</span>
@@ -320,7 +320,7 @@
 <span class="sd">--------</span>
 <span class="sd">:mod:`cubie.gui.states_editor`</span>
 <span class="sd">    Companion dialog and helper for initial state values.</span>
-<span class="sd">:class:`~cubie.odesystems.SymbolicODE`</span>
+<span class="sd">:class:`~cubie.odesystems.symbolic.SymbolicODE`</span>
 <span class="sd">    ODE system class edited by :class:`ParametersEditor`.</span>
 <span class="sd">"""</span>
 
@@ -528,7 +528,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ode</span>
-<span class="sd">        :class:`~cubie.odesystems.SymbolicODE` instance to</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to</span>
 <span class="sd">        edit.</span>
 <span class="sd">    parent</span>
 <span class="sd">        Optional parent widget.</span>
@@ -538,7 +538,7 @@
 <span class="sd">    Requires an active ``QApplication``. Cubie creates a</span>
 <span class="sd">    ``QApplication`` automatically when you call</span>
 <span class="sd">    :func:`show_parameters_editor` or</span>
-<span class="sd">    :meth:`~cubie.odesystems.SymbolicODE.parameters_gui`.</span>
+<span class="sd">    :meth:`~cubie.odesystems.symbolic.SymbolicODE.parameters_gui`.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -797,7 +797,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ode</span>
-<span class="sd">        :class:`~cubie.odesystems.SymbolicODE` instance to</span>
+<span class="sd">        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to</span>
 <span class="sd">        edit.</span>
 <span class="sd">    blocking</span>
 <span class="sd">        When ``True`` (default), wait until the dialog closes and</span>
