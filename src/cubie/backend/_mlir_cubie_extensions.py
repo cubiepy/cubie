@@ -1,11 +1,11 @@
-"""Rewrite ``unroll_if`` loops into ``cuda.unroll`` or plain loops."""
+"""Rewrite ``unroll_if`` loops into unroll hints or plain loops."""
 
 import ast
 
 from numba_cuda_mlir import ast_transforms as _ast_transforms
-from numba_cuda_mlir import cuda as _ncm_cuda
 from numba_cuda_mlir.ast_transforms import ASTTransformPass
 from numba_cuda_mlir.ast_transforms.common import get_function_context
+from numba_cuda_mlir.cuda import experimental as _ncm_experimental
 
 
 def _is_consteval_call(node):
@@ -31,17 +31,17 @@ def _is_unroll_if_call(node):
 
 
 _UNROLL_HINT_NAME = "_cubie_unroll"
-"""Global bound to the wheel's ``cuda.unroll`` in rewritten code."""
+"""Global bound to the wheel's ``cuda.experimental.unroll``."""
 
 
 def _unroll_hint():
-    """Return the wheel's ``cuda.unroll`` loop-hint function."""
-    unroll = getattr(_ncm_cuda, "unroll", None)
+    """Return the wheel's ``cuda.experimental.unroll`` loop hint."""
+    unroll = getattr(_ncm_experimental, "unroll", None)
     if unroll is None:
         raise RuntimeError(
-            "unroll_if loops need cuda.unroll (the llvm.loop.unroll "
-            "hint) from cubie-numba-cuda-mlir; the installed wheel "
-            "lacks it"
+            "unroll_if loops need cuda.experimental.unroll (the "
+            "llvm.loop.unroll hint) from cubie-numba-cuda-mlir; the "
+            "installed wheel lacks it"
         )
     return unroll
 

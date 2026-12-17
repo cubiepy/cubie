@@ -5,7 +5,7 @@ StatesEditor
 
 In :mod:`cubie.gui.states_editor`, cubie provides a modal Qt dialog and
 launch helper for editing default initial state values on a built
-:class:`~cubie.odesystems.symbolic.SymbolicODE`.
+:class:`~cubie.odesystems.SymbolicODE`.
 
 .. autoclass:: StatesEditor
    :members:

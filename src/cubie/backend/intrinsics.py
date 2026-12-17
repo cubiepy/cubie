@@ -7,8 +7,8 @@ Published Objects
 :func:`unroll_if`
     Control loop unrolling in device code. The AST pass in
     :mod:`cubie.backend._mlir_cubie_extensions` rewrites calls into
-    ``cuda.unroll`` hints or plain loops based on ``flag`` and
-    ``count``.
+    ``cuda.experimental.unroll`` hints or plain loops based on
+    ``flag`` and ``count``.
 :data:`UnrollFlag`
     Type alias for an ``(unroll, count)`` loop-unrolling flag pair.
 """
@@ -79,8 +79,8 @@ def unroll_if(iterable, flag, count=None):
     """Return ``iterable`` unchanged at runtime.
 
     During CUDA compilation, the ``unroll_if`` AST pass rewrites calls
-    to this helper into ``cuda.unroll`` hints or plain loops based on
-    ``flag`` and ``count``.
+    to this helper into ``cuda.experimental.unroll`` hints or plain
+    loops based on ``flag`` and ``count``.
 
     Parameters
     ----------

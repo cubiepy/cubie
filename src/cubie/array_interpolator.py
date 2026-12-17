@@ -15,6 +15,10 @@ Published Classes
     arrays and compiles CUDA device functions for on-device evaluation.
 
     >>> from numpy import float64, linspace, pi, sin
+    >>> from cubie.array_interpolator import (
+    ...     ArrayInterpolator,
+    ...     DriverSamples,
+    ... )
     >>> times = linspace(0, 1, 11)
     >>> drivers = DriverSamples(
     ...     {"driver_0": sin(2 * pi * times)}, time=times
@@ -29,7 +33,8 @@ See Also
     Parent factory class.
 :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
     Primary consumer that owns an :class:`ArrayInterpolator` as
-    ``driver_interpolator`` (exposed on :class:`~cubie.Solver`).
+    ``driver_interpolator`` (exposed on
+    :class:`~cubie.batchsolving.solver.Solver`).
 """
 
 import math
@@ -481,7 +486,20 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
 
 
 class ArrayInterpolator(CUDAFactory):
-    """Factory emitting CUDA device functions for driver interpolation."""
+    """Factory emitting CUDA device functions for driver interpolation.
+
+    Parameters
+    ----------
+    precision : PrecisionDType
+        Numerical precision for coefficients and evaluation.
+    drivers : DriverSamples, optional
+        Sampled drivers, or ``None`` to interpolate nothing.
+    memory_manager : MemoryManager
+        Memory manager used to allocate the pinned coefficients buffer.
+    **settings
+        ``order``, ``wrap``, ``boundary_condition``, the unroll and
+        jit flags, and the system inputs from :meth:`system_inputs`.
+    """
 
     def __init__(
         self,
@@ -490,21 +508,7 @@ class ArrayInterpolator(CUDAFactory):
         memory_manager: "MemoryManager" = default_memmgr,
         **settings: Any,
     ) -> None:
-        """Initialise the array interpolator factory.
-
-        Parameters
-        ----------
-        precision : PrecisionDType
-            Numerical precision for coefficients and evaluation.
-        drivers : DriverSamples, optional
-            Sampled drivers, or ``None`` to interpolate nothing.
-        memory_manager : MemoryManager
-            Manager whose policy sizes the pinned coefficients buffer.
-        **settings
-            ``order``, ``wrap``, ``boundary_condition``, the unroll and
-            jit flags, and the system inputs from
-            :meth:`system_inputs`.
-        """
+        """Initialise the array interpolator."""
         super().__init__()
         self.setup_compile_settings(
             build_config(
@@ -522,7 +526,8 @@ class ArrayInterpolator(CUDAFactory):
         Parameters
         ----------
         system
-            The ODE system whose drivers buffer the evaluators fill.
+            ODE system providing precision, driver count, and
+            driver-derivative layout.
 
         Returns
         -------
