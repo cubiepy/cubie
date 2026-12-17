@@ -190,15 +190,11 @@ def _storage_primitive_model_get_stack_slot_type(self):
 
 
 def _storage_primitive_model_as_stack_slot(self, builder, value):
-    from numba_cuda_mlir.lowering_utilities import convert
-
-    return convert(value, self.get_value_type())
+    return value
 
 
 def _storage_primitive_model_from_stack_slot(self, builder, value):
-    from numba_cuda_mlir.lowering_utilities import convert
-
-    return convert(value, self.get_value_type())
+    return value
 
 
 def _allocate_stack_slot_for_type(self, var_type):
@@ -1803,7 +1799,6 @@ POW_INT32_EXPONENTS = (
 
 
 def _pow_result_type(base, exponent):
-    """Return the base type when the base is a float and the exponent converts safely to int32."""
     if (
         isinstance(base, types.Float)
         and exponent in _tmath.POW_INT32_EXPONENTS
@@ -1812,15 +1807,10 @@ def _pow_result_type(base, exponent):
     return _tmath._binary_real_result_type(base, exponent)
 
 
-def _same_return_type(arg_type):
-    return arg_type
-
-
 def apply_float_rounding_parity_typing() -> None:
     """Type math functions with the pull request's return types."""
     _tmath.POW_INT32_EXPONENTS = POW_INT32_EXPONENTS
     _tmath._pow_result_type = _pow_result_type
-    _tmath._same_return_type = _same_return_type
     del _tmath._float_to_integer_return_type
 
     # Build the changed math templates against a scratch registry and
@@ -1833,7 +1823,7 @@ def apply_float_rounding_parity_typing() -> None:
     try:
         # Functions that return their argument's type (matching numba-cuda)
         for func in [math.ceil, math.floor, math.trunc]:
-            _tmath._make_unary_math_template(func, _same_return_type)
+            _tmath._make_unary_math_template(func, lambda arg_type: arg_type)
 
         _tmath._make_binary_math_template(math.pow, _pow_result_type)
         rebuilt = _tmath._math_functions
