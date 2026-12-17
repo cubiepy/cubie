@@ -3,11 +3,12 @@
 Published Objects
 -----------------
 :data:`JIT_FLAG_DEFAULTS`
-    Default jit flags except ``lineinfo``.
+    Default ``cuda.jit`` fast-math and LTO flags.
 :data:`compile_kwargs`
-    Kwargs for import-time ``@cuda.jit`` decorators.
+    Keyword arguments for import-time ``@cuda.jit`` decorators.
 :func:`get_jit_kwargs`
-    Render a ``JITFlags`` to ``cuda.jit`` kwargs.
+    Build ``cuda.jit`` keyword arguments from a
+    :class:`~cubie.CUDAFactory.JITFlags` instance.
 """
 
 from types import MappingProxyType
@@ -16,7 +17,7 @@ from typing import Any, Mapping, Optional, Union
 from cubie._env import lineinfo_default
 
 
-# MLIR jit options carried by every compile.
+# MLIR JIT options included in every compile.
 _BACKEND_JIT_OPTIONS: Mapping[str, Any] = MappingProxyType(
     {"experimental_ast_transforms": True}
 )
@@ -32,12 +33,27 @@ JIT_FLAG_DEFAULTS: Mapping[str, bool] = MappingProxyType(
         "lto": True,
     }
 )
-"""Default ``cuda.jit`` flags (``lineinfo`` follows
-``lineinfo_default``)."""
+"""Default ``cuda.jit`` fast-math and LTO flags.
+
+Excludes ``lineinfo``, which defaults from the ``CUBIE_LINEINFO``
+environment variable.
+"""
 
 
 def _render_jit_kwargs(lineinfo: bool) -> dict[str, Any]:
-    """Return the default jit kwargs with ``lineinfo`` set."""
+    """Return default ``cuda.jit`` keyword arguments for ``lineinfo``.
+
+    Parameters
+    ----------
+    lineinfo : bool
+        Whether to include source-line information in compiled kernels.
+
+    Returns
+    -------
+    dict[str, Any]
+        Keyword arguments containing ``fastmath``, ``lineinfo``,
+        ``lto``, and ``experimental_ast_transforms``.
+    """
     return {
         "fastmath": {
             name for name, on in JIT_FLAG_DEFAULTS.items()
@@ -53,7 +69,12 @@ compile_kwargs: Mapping[str, Any] = MappingProxyType(
     _render_jit_kwargs(lineinfo_default())
 )
 """Default ``cuda.jit`` keyword arguments for import-time device
-functions. Factory builds use :func:`get_jit_kwargs`."""
+functions.
+
+Use :func:`get_jit_kwargs` (or
+:attr:`~cubie.CUDAFactory.CUDAFactory.jit_kwargs`) for per-build
+factory compilations.
+"""
 
 
 def get_jit_kwargs(
@@ -63,16 +84,17 @@ def get_jit_kwargs(
 
     Parameters
     ----------
-    jit_flags
-        A ``JITFlags`` (any object with ``fastmath``, ``lineinfo`` and
-        ``lto``), a bool as ``lineinfo`` over the defaults, or ``None``
-        for the defaults.
+    jit_flags : JITFlags or bool or None, optional
+        A :class:`~cubie.CUDAFactory.JITFlags` instance (or any object
+        exposing ``fastmath``, ``lineinfo``, and ``lto`` attributes), a
+        ``bool`` to override ``lineinfo`` on top of the defaults, or
+        ``None`` to use the defaults.
 
     Returns
     -------
-    dict
-        ``fastmath``, ``lineinfo``, ``lto`` and
-        ``experimental_ast_transforms`` keyword arguments.
+    dict[str, Any]
+        Keyword arguments containing ``fastmath``, ``lineinfo``,
+        ``lto``, and ``experimental_ast_transforms``.
     """
     if jit_flags is None:
         return _render_jit_kwargs(lineinfo_default())

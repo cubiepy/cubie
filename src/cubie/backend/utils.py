@@ -1,22 +1,27 @@
-"""Driver and compiled-kernel queries.
+"""Driver, occupancy, and compiled-kernel queries.
 
 Published Objects
 -----------------
 :func:`compile_kernel_specialization`
-    Compile a launch's specialization and raise its dynamic shared
-    limit to the opt-in maximum.
+    Compile a launch specialization and raise its dynamic
+    shared-memory limit to the opt-in maximum.
 :class:`DeviceHardware` / :func:`device_hardware`
-    Driver-reported quantities of the current device.
+    Hardware limits and cache capacities of the active CUDA device.
 :class:`KernelResources` / :func:`kernel_resources`
-    Register, local-memory and SASS size of a compiled kernel.
+    Register, local-memory, and SASS size of a compiled kernel.
 :func:`active_blocks_per_multiprocessor`
-    Resident blocks per SM at a launch geometry.
+    Resident blocks per SM for a compiled kernel and launch geometry.
+:func:`register_sub_partitions`
+    Number of register-file sub-partitions per SM.
 :func:`register_limited_threads` / :func:`shared_limited_threads`
-    Resident threads per SM under the register or shared-memory limit.
+    Maximum resident threads per SM under the register or
+    shared-memory limit.
 :func:`shared_keeps_occupancy`
-    Whether a shared buffer keeps the register-limited thread count.
+    Whether shared-memory usage preserves register-limited occupancy.
 :func:`max_shared_memory_per_block`
-    Opt-in dynamic shared-memory limit per block.
+    Opt-in dynamic shared-memory limit per block in bytes.
+:func:`sass_bytes_from_cubin`
+    Combined size of ``.text.*`` sections in an ELF cubin.
 """
 
 from struct import unpack_from
@@ -28,55 +33,61 @@ from numba_cuda_mlir import descriptor as _descriptor
 from cubie._cudasim_extensions import cuda, cuda_driver
 
 SASS_INSTRUCTION_BYTES = 16
-"""Bytes per SASS instruction."""
+"""Size of a single SASS machine instruction in bytes."""
 
 INSTRUCTION_CACHE_BYTES = {(7, 5): 65536, (8, 9): 131072}
-"""Measured instruction-cache capacity by compute capability."""
+"""Estimated instruction-cache capacity in bytes, keyed by
+``(major, minor)`` compute capability."""
 
 DEFAULT_INSTRUCTION_CACHE_BYTES = 131072
-"""Capacity assumed for an unmeasured compute capability."""
+"""Fallback instruction-cache capacity in bytes for compute
+capabilities not listed in :data:`INSTRUCTION_CACHE_BYTES`."""
 
 MAX_REGISTERS_PER_THREAD = 255
-"""Registers a thread can address (hardware: the ISA operand limit)."""
+"""Maximum number of 32-bit registers addressable by one thread."""
 
 REGISTER_ALLOCATION_GRANULARITY = 256
-"""Per-warp register allocation unit (hardware: ``cuda_occupancy.h``)."""
+"""Hardware register allocation granularity in registers per warp."""
 
 SHARED_SKEW_BYTES = 4
-"""Bytes the kernel adds per run to skew shared-memory bank access."""
+"""Extra bytes per run added to shared-memory layouts to reduce bank
+conflicts."""
 
 LAUNCH_BLOCKSIZES = (32, 64, 128, 256)
-"""Block sizes considered by launch and occupancy estimates."""
+"""Candidate thread-block sizes evaluated by launch and occupancy
+estimates."""
 
 
 @frozen
 class DeviceHardware:
-    """Driver-reported quantities of the current device.
+    """Hardware limits and cache capacities of the active CUDA device.
 
     Attributes
     ----------
-    compute_capability
-        ``(major, minor)``.
-    multiprocessor_count
-        SMs on the device.
-    l2_cache_bytes
-        L2 size in bytes.
-    shared_memory_per_multiprocessor
-        Shared memory per SM in bytes.
-    reserved_shared_memory_per_block
-        Driver reserve per resident block in bytes.
-    max_dynamic_shared_memory_per_block
-        Opt-in dynamic shared limit per block in bytes.
-    instruction_cache_bytes
-        Instruction-cache capacity from :data:`INSTRUCTION_CACHE_BYTES`.
-    registers_per_multiprocessor
-        32-bit registers per SM.
-    max_threads_per_multiprocessor
-        Resident thread limit per SM.
-    max_blocks_per_multiprocessor
-        Resident block limit per SM.
-    warp_size
-        Threads per warp.
+    compute_capability : tuple[int, int]
+        CUDA compute capability as ``(major, minor)``.
+    multiprocessor_count : int
+        Number of streaming multiprocessors (SMs) on the device.
+    l2_cache_bytes : int
+        L2 cache capacity in bytes.
+    shared_memory_per_multiprocessor : int
+        Total shared memory per SM in bytes.
+    reserved_shared_memory_per_block : int
+        Driver-reserved shared memory per resident block in bytes.
+    max_dynamic_shared_memory_per_block : int
+        Opt-in maximum dynamic shared memory per block in bytes.
+    instruction_cache_bytes : int
+        Estimated instruction-cache capacity in bytes from
+        :data:`INSTRUCTION_CACHE_BYTES` (or
+        :data:`DEFAULT_INSTRUCTION_CACHE_BYTES`).
+    registers_per_multiprocessor : int
+        Number of 32-bit registers per SM.
+    max_threads_per_multiprocessor : int
+        Maximum number of resident threads per SM.
+    max_blocks_per_multiprocessor : int
+        Maximum number of resident blocks per SM.
+    warp_size : int
+        Number of threads per warp.
     """
 
     compute_capability: Tuple[int, int]
@@ -94,16 +105,17 @@ class DeviceHardware:
 
 @frozen
 class KernelResources:
-    """Per-thread resources of a compiled kernel.
+    """Register, local-memory, and SASS sizes of a compiled kernel.
 
     Attributes
     ----------
-    registers_per_thread
-        Registers allocated per thread.
-    local_bytes_per_thread
-        Local-memory frame per thread in bytes.
-    sass_bytes
-        Machine-code size of the kernel's ``.text`` sections.
+    registers_per_thread : int
+        Number of 32-bit registers allocated per thread.
+    local_bytes_per_thread : int
+        Per-thread local-memory frame size in bytes.
+    sass_bytes : int
+        Combined size in bytes of the kernel's ``.text.*`` ELF
+        sections.
     """
 
     registers_per_thread: int
@@ -112,7 +124,14 @@ class KernelResources:
 
 
 def device_hardware() -> DeviceHardware:
-    """Return the current device's quantities."""
+    """Query hardware limits and cache capacities of the current device.
+
+    Returns
+    -------
+    DeviceHardware
+        Hardware limits and cache capacities for the active CUDA
+        device.
+    """
     device = cuda.get_current_device()
     major, minor = device.compute_capability
     capability = (int(major), int(minor))
@@ -146,7 +165,19 @@ def device_hardware() -> DeviceHardware:
 
 
 def register_sub_partitions(hardware: DeviceHardware) -> int:
-    """Return the sub-partitions an SM's register file is split into."""
+    """Return the number of register-file sub-partitions per SM.
+
+    Parameters
+    ----------
+    hardware : DeviceHardware
+        Device hardware record.
+
+    Returns
+    -------
+    int
+        Number of register-file sub-partitions per SM (2 for compute
+        capability 6.0, 4 otherwise).
+    """
     if hardware.compute_capability == (6, 0):
         return 2
     return 4
@@ -155,9 +186,24 @@ def register_sub_partitions(hardware: DeviceHardware) -> int:
 def register_limited_threads(
     hardware: DeviceHardware, registers_per_thread: int
 ) -> int:
-    """Return the register-limited resident threads per SM.
+    """Return maximum resident threads per SM under a register budget.
 
-    Allocate registers per warp from each sub-partition's share.
+    Round per-warp register usage up to
+    :data:`REGISTER_ALLOCATION_GRANULARITY` and allocate warps from
+    each register-file sub-partition.
+
+    Parameters
+    ----------
+    hardware : DeviceHardware
+        Device hardware record.
+    registers_per_thread : int
+        Number of 32-bit registers used by each thread.
+
+    Returns
+    -------
+    int
+        Maximum resident threads per SM allowed by register capacity,
+        capped at ``hardware.max_threads_per_multiprocessor``.
     """
     unit = REGISTER_ALLOCATION_GRANULARITY
     warp_registers = registers_per_thread * hardware.warp_size
@@ -176,7 +222,25 @@ def shared_keeps_occupancy(
     """Return whether shared memory keeps register-limited occupancy.
 
     Check whether ``bytes_per_run`` of shared memory per thread keeps
-    at least ``1 / fraction`` of the register-limited threads resident.
+    at least ``1 / fraction`` of the resident threads available at
+    :data:`MAX_REGISTERS_PER_THREAD`.
+
+    Parameters
+    ----------
+    hardware : DeviceHardware
+        Device hardware record.
+    bytes_per_run : int
+        Dynamic shared memory used per thread (run) in bytes.
+    fraction : int, optional
+        Reciprocal occupancy target (default ``1`` requires full
+        register-limited occupancy).
+
+    Returns
+    -------
+    bool
+        ``True`` when ``fraction * shared_limited_threads(...)`` is at
+        least ``register_limited_threads(hardware,
+        MAX_REGISTERS_PER_THREAD)``.
     """
     shared_threads = shared_limited_threads(hardware, bytes_per_run)
     register_threads = register_limited_threads(
@@ -188,7 +252,25 @@ def shared_keeps_occupancy(
 def shared_limited_threads(
     hardware: DeviceHardware, bytes_per_run: int
 ) -> int:
-    """Return the most resident threads per SM ``bytes_per_run`` allows."""
+    """Return maximum resident threads per SM for a shared-memory size.
+
+    Evaluate each block size in :data:`LAUNCH_BLOCKSIZES` against
+    per-block opt-in dynamic shared memory, per-SM shared memory
+    (including the driver reserve), and per-SM thread and block limits.
+
+    Parameters
+    ----------
+    hardware : DeviceHardware
+        Device hardware record.
+    bytes_per_run : int
+        Dynamic shared memory used per thread (run) in bytes.
+
+    Returns
+    -------
+    int
+        Highest resident thread count per SM across
+        :data:`LAUNCH_BLOCKSIZES`, or ``0`` if no block size fits.
+    """
     best = 0
     for blocksize in LAUNCH_BLOCKSIZES:
         dynamic_bytes = bytes_per_run * blocksize
@@ -207,13 +289,35 @@ def shared_limited_threads(
 
 
 def max_shared_memory_per_block() -> int:
-    """Return the opt-in dynamic shared-memory limit per block in bytes."""
+    """Return the opt-in dynamic shared-memory limit per block in bytes.
+
+    Returns
+    -------
+    int
+        Maximum dynamic shared memory per block on the current CUDA
+        device, in bytes.
+    """
     return device_hardware().max_dynamic_shared_memory_per_block
 
 
 def _compiled_kernel(
     dispatcher: Any, signature: Optional[Tuple] = None
 ) -> Any:
+    """Return the compiled kernel definition for a dispatcher overload.
+
+    Parameters
+    ----------
+    dispatcher : Any
+        Compiled kernel dispatcher.
+    signature : tuple, optional
+        Argument-type signature of the overload. When ``None``, use the
+        single compiled overload on ``dispatcher``.
+
+    Returns
+    -------
+    Any
+        Compiled kernel definition from ``dispatcher.overloads``.
+    """
     if signature is None:
         (signature,) = dispatcher.overloads
     return dispatcher.overloads[signature]
@@ -222,7 +326,21 @@ def _compiled_kernel(
 def _compiled_kernel_function(
     dispatcher: Any, signature: Optional[Tuple] = None
 ) -> Any:
-    """Return the driver function of a compiled specialization."""
+    """Return the CUDA driver function of a compiled specialization.
+
+    Parameters
+    ----------
+    dispatcher : Any
+        Compiled kernel dispatcher.
+    signature : tuple, optional
+        Argument-type signature of the overload. When ``None``, use the
+        single compiled overload on ``dispatcher``.
+
+    Returns
+    -------
+    Any
+        Loaded CUDA driver function handle.
+    """
     kernel = _compiled_kernel(dispatcher, signature)
     return kernel._codelibrary.get_cufunc()
 
@@ -230,13 +348,44 @@ def _compiled_kernel_function(
 def _compiled_cubin(
     dispatcher: Any, signature: Optional[Tuple] = None
 ) -> bytes:
-    """Return the cubin of a compiled specialization."""
+    """Return the ELF cubin image of a compiled specialization.
+
+    Parameters
+    ----------
+    dispatcher : Any
+        Compiled kernel dispatcher.
+    signature : tuple, optional
+        Argument-type signature of the overload. When ``None``, use the
+        single compiled overload on ``dispatcher``.
+
+    Returns
+    -------
+    bytes
+        Raw ELF cubin image bytes.
+    """
     definition = _compiled_kernel(dispatcher, signature)
     return bytes(definition._codelibrary._cubin)
 
 
 def sass_bytes_from_cubin(cubin: bytes) -> int:
-    """Return the summed size of the ``.text`` sections of an ELF cubin."""
+    """Return the combined size of ``.text.*`` sections in an ELF cubin.
+
+    Parameters
+    ----------
+    cubin : bytes
+        Raw ELF cubin image bytes.
+
+    Returns
+    -------
+    int
+        Total size in bytes of all sections whose name starts with
+        ``.text.``.
+
+    Raises
+    ------
+    ValueError
+        If ``cubin`` does not start with the ELF magic header.
+    """
     if cubin[:4] != b"\x7fELF":
         raise ValueError("cubin is not an ELF image")
     if cubin[4] == 2:
@@ -269,7 +418,22 @@ def sass_bytes_from_cubin(cubin: bytes) -> int:
 def kernel_resources(
     dispatcher: Any, signature: Optional[Tuple] = None
 ) -> KernelResources:
-    """Return the register, local-memory and SASS size of a compiled kernel."""
+    """Return register, local-memory, and SASS sizes of a kernel.
+
+    Parameters
+    ----------
+    dispatcher : Any
+        Compiled kernel dispatcher.
+    signature : tuple, optional
+        Argument-type signature of the specialization. When ``None``,
+        use the single compiled overload on ``dispatcher``.
+
+    Returns
+    -------
+    KernelResources
+        Per-thread register count, per-thread local-memory frame size,
+        and total SASS machine-code size in bytes.
+    """
     if signature is None:
         (signature,) = dispatcher.overloads
     registers = dispatcher.get_regs_per_thread()[signature]
@@ -282,7 +446,25 @@ def active_blocks_per_multiprocessor(
     dispatcher: Any, blocksize: int, dynamic_shared: int,
     signature: Optional[Tuple] = None,
 ) -> int:
-    """Return the driver's resident blocks per SM at a launch geometry."""
+    """Return resident blocks per SM reported by the CUDA driver.
+
+    Parameters
+    ----------
+    dispatcher : Any
+        Compiled kernel dispatcher.
+    blocksize : int
+        Number of threads per block.
+    dynamic_shared : int
+        Dynamic shared memory requested per block in bytes.
+    signature : tuple, optional
+        Argument-type signature of the specialization. When ``None``,
+        use the single compiled overload on ``dispatcher``.
+
+    Returns
+    -------
+    int
+        Active blocks per SM at the given launch geometry.
+    """
     return int(
         cuda.current_context().get_active_blocks_per_multiprocessor(
             _compiled_kernel_function(dispatcher, signature),
@@ -293,7 +475,22 @@ def active_blocks_per_multiprocessor(
 
 
 def _set_function_attribute(cufunc, attribute, value) -> None:
-    """Set one driver attribute on a loaded kernel function."""
+    """Set one driver attribute on a loaded kernel function.
+
+    Parameters
+    ----------
+    cufunc : Any
+        Loaded CUDA driver function handle.
+    attribute : Any
+        CUDA function attribute enum value.
+    value : int
+        Integer attribute value to set.
+
+    Raises
+    ------
+    RuntimeError
+        If ``cuFuncSetAttribute`` returns a non-success status code.
+    """
     (err,) = cuda_driver.cuFuncSetAttribute(
         cufunc.handle, attribute, int(value)
     )
@@ -329,7 +526,24 @@ _MAX_DYNAMIC_SHARED_ATTRIBUTE = (
 
 
 def compile_kernel_specialization(dispatcher: Any, args: Tuple) -> Tuple:
-    """Compile the launch specialization and return its signature."""
+    """Compile a specialization and raise its dynamic shared limit.
+
+    Compile ``dispatcher`` for the types of ``args``, then set its
+    ``CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES`` attribute to
+    :func:`max_shared_memory_per_block`.
+
+    Parameters
+    ----------
+    dispatcher : Any
+        Kernel dispatcher to compile.
+    args : tuple
+        Sample kernel arguments defining the specialization.
+
+    Returns
+    -------
+    tuple
+        Argument-type tuple of the compiled specialization.
+    """
     signature = _compile(dispatcher, args)
     _set_function_attribute(
         _compiled_kernel_function(dispatcher, signature),
@@ -358,8 +572,8 @@ def _array_readonly(arg: Any, ty: Any = None) -> bool:
     Returns
     -------
     bool
-        ``False`` for a device array whose class keeps Numba's own
-        array interface, otherwise the stock numba-cuda-mlir answer.
+        ``False`` for a device array with Numba's default array
+        interface, otherwise the stock ``numba-cuda-mlir`` answer.
     """
     # Numba hard-codes writable data in its own device-array
     # interface, so skip building that dict on every launch. Use the

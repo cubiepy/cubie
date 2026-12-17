@@ -1,9 +1,10 @@
 """Ordering policies for the typed-IR block scheduler.
 
-Pure graph computations over :class:`ScheduleNode` records; the
-backend-facing pass in :mod:`cubie.backend._typed_block_scheduler`
-builds the DAG and delegates ordering here. ``Del`` nodes splice
-back after their last emitted predecessor.
+Implement pure graph scheduling policies over :class:`ScheduleNode`
+records without importing the CUDA backend.
+:class:`~cubie.backend._typed_block_scheduler.TypedBlockScheduler`
+builds the dependency DAG and calls :func:`order_nodes` to reorder each
+basic block.
 """
 
 import heapq
@@ -26,9 +27,27 @@ BLOCK_SCHEDULE_POLICIES = (
 
 
 class ScheduleNode:
-    """One schedulable statement: index, IR statement class name,
-    def/use name sets, dependency edges, and an optional
-    ``(kind, root, index)`` memory classification."""
+    """Schedulable statement record in a block dependency DAG.
+
+    Attributes
+    ----------
+    index : int
+        Original statement index within the movable slice of a block.
+    statement_kind : str
+        Name of the Numba IR statement class (such as ``"Assign"`` or
+        ``"Del"``).
+    defs : set[str]
+        Variable names defined by the statement.
+    uses : set[str]
+        Variable names read by the statement.
+    successors : set[int]
+        Indices of nodes that must execute after this node.
+    predecessors : set[int]
+        Indices of nodes that must execute before this node.
+    memory : tuple or None
+        Optional ``(kind, root, index)`` memory classification used to
+        order array accesses and barriers.
+    """
 
     __slots__ = (
         "index",
@@ -64,7 +83,26 @@ class ScheduleNode:
 
 
 def modeled_peak(nodes, order, scalar_names, live_out):
-    """Peak live scalar count over an order; live-out names never die."""
+    """Return the peak live scalar count across ``order``.
+
+    Variables in ``live_out`` remain live until the end of the block.
+
+    Parameters
+    ----------
+    nodes : Sequence[ScheduleNode]
+        Dependency-graph nodes indexed by original statement position.
+    order : Iterable[int]
+        Candidate ordering of node indices.
+    scalar_names : Container[str]
+        Variable names counted toward scalar liveness.
+    live_out : Container[str]
+        Variable names that stay live past the end of the block.
+
+    Returns
+    -------
+    int
+        Maximum number of simultaneously live scalars along ``order``.
+    """
 
     order = list(order)
     defined = set()
@@ -100,17 +138,36 @@ def modeled_peak(nodes, order, scalar_names, live_out):
 
 
 def order_nodes(nodes, policy, live_out):
-    """Order the DAG under ``policy``; ``None`` when unschedulable
-    (caller keeps source order)."""
+    """Order the dependency DAG under ``policy``.
+
+    Parameters
+    ----------
+    nodes : Sequence[ScheduleNode]
+        Dependency-graph nodes for one basic block.
+    policy : str
+        Scheduling policy name (such as ``"anchor_dfs"``, ``"dfs"``,
+        ``"longlived_dfs"``, or ``"liveness"``).
+    live_out : set[str] or frozenset[str]
+        Variable names that stay live past the end of the block.
+
+    Returns
+    -------
+    list[int] or None
+        Ordered node indices, or ``None`` when the graph cannot be
+        scheduled and the caller should keep source order.
+    """
     if policy == "liveness":
         return _order_liveness(nodes, live_out)
     return _order_dfs(nodes, live_out, policy)
 
 
 def _order_dfs(nodes, live_out, policy):
-    """Predecessor postorder. ``anchor_dfs`` roots stores, barriers,
-    and terminals in source order; ``dfs`` roots terminals only;
-    ``longlived_dfs`` visits live-out-defining roots first."""
+    """Order nodes in predecessor postorder.
+
+    Under ``"anchor_dfs"``, root stores, barriers, and terminals in
+    source order. Under ``"dfs"``, root terminals only. Under
+    ``"longlived_dfs"``, visit roots defining ``live_out`` names first.
+    """
 
     def is_del(index):
         return nodes[index].is_del
@@ -176,7 +233,7 @@ def _order_dfs(nodes, live_out, policy):
 
 
 def _splice_dels(nodes, order):
-    """Insert each Del directly after its last emitted predecessor."""
+    """Insert each ``Del`` after its last emitted predecessor."""
 
     position = {index: pos for pos, index in enumerate(order)}
     insertions = {}
@@ -202,8 +259,12 @@ def _splice_dels(nodes, order):
 
 
 def _order_liveness(nodes, live_out):
-    """Greedy list schedule: best opened-minus-closed balance first,
-    original position as tie-break; stale heap entries re-score."""
+    """Order nodes with a greedy liveness list schedule.
+
+    Select the ready node with the lowest opened-minus-closed scalar
+    delta, breaking ties by original position and re-scoring stale heap
+    entries on pop.
+    """
 
     # Count only non-Del uses; Dels chase their last use.
     remaining_uses = {}
