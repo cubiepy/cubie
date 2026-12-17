@@ -423,11 +423,10 @@ def _jit_flag_field(name: str):
 class JITFlags(FrozenSettings):
     """Per-factory ``cuda.jit`` compile flags.
 
-    Every managed jit option travels the same path: stored on the
-    factory's compile settings (hashed into the config, so a change
-    triggers a rebuild), then rendered to decorator keyword arguments
-    by :func:`~cubie.backend.jit.get_jit_kwargs`. New jit options are
-    added here as new fields.
+    Stored on a factory's compile settings (hashed into the config so
+    changes trigger a rebuild) and rendered to decorator keyword
+    arguments by :func:`~cubie.backend.jit.get_jit_kwargs`. Add new JIT
+    options here as fields.
 
     Attributes
     ----------
@@ -983,10 +982,9 @@ class CUDAFactory(DerivedValues, ABC):
     ) -> Set[str]:
         """Update compile settings with new values.
 
-        This is the sole write boundary for compile settings: it
-        derives a replacement snapshot through the config's pure
-        :meth:`FrozenSettings.update`, swaps it in, and invalidates the
-        build cache when any field changed.
+        Derive a replacement snapshot through
+        :meth:`FrozenSettings.update`, swap it in, and invalidate the
+        build cache when any field changes.
 
         Parameters
         ----------
@@ -1009,6 +1007,10 @@ class CUDAFactory(DerivedValues, ABC):
         KeyError
             If an unrecognised parameter is supplied and ``silent`` is
             ``False``.
+
+        Notes
+        -----
+        Sole write boundary for compile settings.
         """
         if updates_dict is None:
             updates_dict = {}
