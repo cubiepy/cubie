@@ -310,8 +310,8 @@ def _compiled_kernel(
     dispatcher : Any
         Compiled kernel dispatcher.
     signature : tuple, optional
-        Argument-type signature of the overload. When ``None``, use the
-        single compiled overload on ``dispatcher``.
+        Argument-type signature of the overload. Defaults to the single
+        compiled overload on ``dispatcher`` when ``None``.
 
     Returns
     -------
@@ -333,8 +333,8 @@ def _compiled_kernel_function(
     dispatcher : Any
         Compiled kernel dispatcher.
     signature : tuple, optional
-        Argument-type signature of the overload. When ``None``, use the
-        single compiled overload on ``dispatcher``.
+        Argument-type signature of the overload. Defaults to the single
+        compiled overload on ``dispatcher`` when ``None``.
 
     Returns
     -------
@@ -355,8 +355,8 @@ def _compiled_cubin(
     dispatcher : Any
         Compiled kernel dispatcher.
     signature : tuple, optional
-        Argument-type signature of the overload. When ``None``, use the
-        single compiled overload on ``dispatcher``.
+        Argument-type signature of the overload. Defaults to the single
+        compiled overload on ``dispatcher`` when ``None``.
 
     Returns
     -------
@@ -425,8 +425,8 @@ def kernel_resources(
     dispatcher : Any
         Compiled kernel dispatcher.
     signature : tuple, optional
-        Argument-type signature of the specialization. When ``None``,
-        use the single compiled overload on ``dispatcher``.
+        Argument-type signature of the specialization. Defaults to the
+        single compiled overload on ``dispatcher`` when ``None``.
 
     Returns
     -------
@@ -457,8 +457,8 @@ def active_blocks_per_multiprocessor(
     dynamic_shared : int
         Dynamic shared memory requested per block in bytes.
     signature : tuple, optional
-        Argument-type signature of the specialization. When ``None``,
-        use the single compiled overload on ``dispatcher``.
+        Argument-type signature of the specialization. Defaults to the
+        single compiled overload on ``dispatcher`` when ``None``.
 
     Returns
     -------

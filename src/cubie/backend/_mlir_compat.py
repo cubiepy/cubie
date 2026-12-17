@@ -2312,6 +2312,9 @@ def register_typed_block_scheduler() -> None:
     """Register cubie's typed-IR block scheduler with the backend.
 
     Skip registration when ``CUBIE_BLOCK_SCHEDULE`` is ``"source"``.
+
+    Notes
+    -----
     Cubie folds the active policy into the kernel-cache fingerprint.
     """
     from cubie._env import (

@@ -20,7 +20,7 @@ def _is_consteval_call(node):
 
 
 def _is_unroll_if_call(node):
-    """Return whether ``node`` is a two- or three-argument unroll_if call."""
+    """Return whether ``node`` calls ``unroll_if`` with 2-3 inputs."""
     if not isinstance(node, ast.Call) or len(node.args) not in (2, 3):
         return False
     func = node.func
@@ -31,7 +31,7 @@ def _is_unroll_if_call(node):
 
 
 _UNROLL_HINT_NAME = "_cubie_unroll"
-"""Global bound to the wheel's ``cuda.unroll`` in rewritten functions."""
+"""Global bound to the wheel's ``cuda.unroll`` in rewritten code."""
 
 
 def _unroll_hint():
@@ -47,7 +47,7 @@ def _unroll_hint():
 
 
 class _StripConstevalOf(ast.NodeTransformer):
-    """Replace ``consteval(expr)`` by ``expr`` when ``expr`` reads a name."""
+    """Strip ``consteval(expr)`` when ``expr`` reads a target name."""
 
     def __init__(self, names):
         self.names = names
@@ -105,7 +105,7 @@ class _UnrollIf(ast.NodeTransformer):
         return getattr(value, attr) if attr is not None else value
 
     def _hint(self, args):
-        """Return ``(unroll, count)`` for one unroll_if argument list."""
+        """Return ``(unroll, count)`` for an ``unroll_if`` call."""
         # CUDAFactory imports after the backend patches.
         from cubie.CUDAFactory import unroll_flag_converter
 
@@ -162,7 +162,7 @@ class _UnrollIfPass(ASTTransformPass):
         return "UnrollIf"
 
     def transform(self, tree, context):
-        """Rewrite ``unroll_if`` calls in ``tree`` from closure flags."""
+        """Rewrite ``unroll_if`` loops in ``tree`` in place."""
         rewriter = _UnrollIf(context.func)
         tree = rewriter.visit(tree)
         ast.fix_missing_locations(tree)

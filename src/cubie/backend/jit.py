@@ -71,9 +71,9 @@ compile_kwargs: Mapping[str, Any] = MappingProxyType(
 """Default ``cuda.jit`` keyword arguments for import-time device
 functions.
 
-Use :func:`get_jit_kwargs` (or
-:attr:`~cubie.CUDAFactory.CUDAFactory.jit_kwargs`) for per-build
-factory compilations.
+Per-build factory compilations read
+:attr:`~cubie.CUDAFactory.CUDAFactory.jit_kwargs` (or call
+:func:`get_jit_kwargs`).
 """
 
 

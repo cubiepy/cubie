@@ -1,6 +1,6 @@
 """Intra-block statement scheduling of typed Numba IR (MLIR backend).
 
-Provide :class:`TypedBlockScheduler`, which cubie registers through
+Provide :class:`TypedBlockScheduler`, registered through
 ``numba_cuda_mlir.extending.register_typed_planner`` to reorder each
 basic block of the fully inlined typed IR under a dependency DAG (flow
 edges, name chains, per-element memory chains, effect barriers, and
