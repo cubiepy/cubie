@@ -614,8 +614,8 @@ class SymbolicODE(BaseODE):
 
         Notes
         -----
-        You need an installed Qt binding (PyQt6, PyQt5, PySide6 or
-        PySide2) to open this dialog.
+        You need ``qtpy`` and an installed Qt binding (PyQt6, PyQt5,
+        PySide6, or PySide2) to open this dialog.
 
         Examples
         --------
@@ -642,8 +642,8 @@ class SymbolicODE(BaseODE):
 
         Notes
         -----
-        You need an installed Qt binding (PyQt6, PyQt5, PySide6 or
-        PySide2) to open this dialog.
+        You need ``qtpy`` and an installed Qt binding (PyQt6, PyQt5,
+        PySide6, or PySide2) to open this dialog.
 
         Examples
         --------

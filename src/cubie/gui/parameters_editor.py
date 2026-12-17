@@ -3,7 +3,7 @@
 
 Provide :class:`ParametersEditor` and :func:`show_parameters_editor`
 for editing default parameters on a
-:class:`~cubie.odesystems.symbolic.SymbolicODE`,
+:class:`~cubie.odesystems.SymbolicODE`,
 :class:`PreParseEditor` and :func:`edit_pre_parse_dicts` for editing
 parameter and initial-state dictionaries before building a system,
 and :class:`FloatLineEdit` for numeric table cells.
@@ -12,7 +12,7 @@ See Also
 --------
 :mod:`cubie.gui.states_editor`
     Companion dialog and helper for initial state values.
-:class:`~cubie.odesystems.symbolic.SymbolicODE`
+:class:`~cubie.odesystems.SymbolicODE`
     ODE system class edited by :class:`ParametersEditor`.
 """
 
@@ -197,7 +197,7 @@ class ParametersEditor(QDialog):
     Parameters
     ----------
     ode
-        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to
+        :class:`~cubie.odesystems.SymbolicODE` instance to
         edit.
     parent
         Optional parent widget.
@@ -207,7 +207,7 @@ class ParametersEditor(QDialog):
     Requires an active ``QApplication``. Cubie creates a
     ``QApplication`` automatically when you call
     :func:`show_parameters_editor` or
-    :meth:`~cubie.odesystems.symbolic.SymbolicODE.parameters_gui`.
+    :meth:`~cubie.odesystems.SymbolicODE.parameters_gui`.
 
     Examples
     --------
@@ -451,7 +451,7 @@ def show_parameters_editor(
     Parameters
     ----------
     ode
-        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to
+        :class:`~cubie.odesystems.SymbolicODE` instance to
         edit.
     blocking
         When ``True`` (default), wait until the dialog closes and

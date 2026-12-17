@@ -3,13 +3,13 @@
 
 Provide :class:`StatesEditor` and :func:`show_states_editor` for
 viewing and editing default initial state values on a
-:class:`~cubie.odesystems.symbolic.SymbolicODE`.
+:class:`~cubie.odesystems.SymbolicODE`.
 
 See Also
 --------
 :mod:`cubie.gui.parameters_editor`
     Companion dialogs and helpers for parameter values.
-:class:`~cubie.odesystems.symbolic.SymbolicODE`
+:class:`~cubie.odesystems.SymbolicODE`
     ODE system class edited by :class:`StatesEditor`.
 """
 
@@ -40,7 +40,7 @@ class StatesEditor(QDialog):
     Parameters
     ----------
     ode
-        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to
+        :class:`~cubie.odesystems.SymbolicODE` instance to
         edit.
     parent
         Optional parent widget.
@@ -50,7 +50,7 @@ class StatesEditor(QDialog):
     Requires an active ``QApplication``. Cubie creates a
     ``QApplication`` automatically when you call
     :func:`show_states_editor` or
-    :meth:`~cubie.odesystems.symbolic.SymbolicODE.states_gui`.
+    :meth:`~cubie.odesystems.SymbolicODE.states_gui`.
 
     Examples
     --------
@@ -181,7 +181,7 @@ def show_states_editor(
     Parameters
     ----------
     ode
-        :class:`~cubie.odesystems.symbolic.SymbolicODE` instance to
+        :class:`~cubie.odesystems.SymbolicODE` instance to
         edit.
     blocking
         When ``True`` (default), wait until the dialog closes and

@@ -15,6 +15,10 @@ Published Classes
     arrays and compiles CUDA device functions for on-device evaluation.
 
     >>> from numpy import float64, linspace, pi, sin
+    >>> from cubie.array_interpolator import (
+    ...     ArrayInterpolator,
+    ...     DriverSamples,
+    ... )
     >>> times = linspace(0, 1, 11)
     >>> drivers = DriverSamples(
     ...     {"driver_0": sin(2 * pi * times)}, time=times
@@ -29,7 +33,8 @@ See Also
     Parent factory class.
 :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
     Primary consumer that owns an :class:`ArrayInterpolator` as
-    ``driver_interpolator`` (exposed on :class:`~cubie.Solver`).
+    ``driver_interpolator`` (exposed on
+    :class:`~cubie.batchsolving.solver.Solver`).
 """
 
 import math

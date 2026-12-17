@@ -293,6 +293,7 @@ def build_config(
     Examples
     --------
     >>> import numpy as np
+    >>> from cubie.CUDAFactory import build_config
     >>> from cubie.integrators.algorithms.generic_dirk import (
     ...     DIRKStepConfig,
     ... )
@@ -425,8 +426,8 @@ class JITFlags(FrozenSettings):
     Every managed jit option travels the same path: stored on the
     factory's compile settings (hashed into the config, so a change
     triggers a rebuild), then rendered to decorator keyword arguments
-    by :func:`get_jit_kwargs`. New jit options are added here as new
-    fields.
+    by :func:`~cubie.backend.jit.get_jit_kwargs`. New jit options are
+    added here as new fields.
 
     Attributes
     ----------
@@ -984,8 +985,8 @@ class CUDAFactory(DerivedValues, ABC):
 
         This is the sole write boundary for compile settings: it
         derives a replacement snapshot through the config's pure
-        :meth:`update`, swaps it in, and invalidates the build cache
-        when any field changed.
+        :meth:`FrozenSettings.update`, swaps it in, and invalidates the
+        build cache when any field changed.
 
         Parameters
         ----------
