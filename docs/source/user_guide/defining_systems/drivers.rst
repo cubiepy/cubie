@@ -117,11 +117,12 @@ solver settings:
 **wrap** (default ``True``)
    How cubie evaluates the driver outside the sampled time range. With
    ``wrap=True``, cubie repeats the signal periodically, which works well
-   for periodic forcing. With ``wrap=False``, cubie returns zero outside
-   the sampled range. With the default ``"clamped"`` boundary condition,
-   cubie also adds a smooth spline segment from zero up to the first
-   sample and from the last sample down to zero so the forcing does not
-   jump discontinuously.
+   for periodic forcing. With ``wrap=False`` and the default ``"clamped"``
+   boundary condition, cubie adds a smooth spline segment one sample
+   period before the first sample and after the last sample, and returns
+   zero beyond those ramps so the forcing does not jump discontinuously.
+   With any other boundary condition, cubie returns zero immediately
+   outside the sampled range.
 
 **boundary_condition**
    End-point condition for the spline fit: one of ``"natural"``,
