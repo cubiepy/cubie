@@ -808,7 +808,20 @@
 <div class="viewcode-block" id="ArrayInterpolator">
 <a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ArrayInterpolator</span><span class="p">(</span><span class="n">CUDAFactory</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Factory emitting CUDA device functions for driver interpolation."""</span>
+<span class="w">    </span><span class="sd">"""Factory emitting CUDA device functions for driver interpolation.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    precision : PrecisionDType</span>
+<span class="sd">        Numerical precision for coefficients and evaluation.</span>
+<span class="sd">    drivers : DriverSamples, optional</span>
+<span class="sd">        Sampled drivers, or ``None`` to interpolate nothing.</span>
+<span class="sd">    memory_manager : MemoryManager</span>
+<span class="sd">        Memory manager used to allocate the pinned coefficients buffer.</span>
+<span class="sd">    **settings</span>
+<span class="sd">        ``order``, ``wrap``, ``boundary_condition``, the unroll and</span>
+<span class="sd">        jit flags, and the system inputs from :meth:`system_inputs`.</span>
+<span class="sd">    """</span>
 
 <div class="viewcode-block" id="ArrayInterpolator.__init__">
 <a class="viewcode-back" href="../../API_reference/array_interpolator.html#cubie.array_interpolator.ArrayInterpolator.__init__">[docs]</a>
@@ -819,21 +832,7 @@
         <span class="n">memory_manager</span><span class="p">:</span> <span class="s2">"MemoryManager"</span> <span class="o">=</span> <span class="n">default_memmgr</span><span class="p">,</span>
         <span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialise the array interpolator factory.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        precision : PrecisionDType</span>
-<span class="sd">            Numerical precision for coefficients and evaluation.</span>
-<span class="sd">        drivers : DriverSamples, optional</span>
-<span class="sd">            Sampled drivers, or ``None`` to interpolate nothing.</span>
-<span class="sd">        memory_manager : MemoryManager</span>
-<span class="sd">            Manager whose policy sizes the pinned coefficients buffer.</span>
-<span class="sd">        **settings</span>
-<span class="sd">            ``order``, ``wrap``, ``boundary_condition``, the unroll and</span>
-<span class="sd">            jit flags, and the system inputs from</span>
-<span class="sd">            :meth:`system_inputs`.</span>
-<span class="sd">        """</span>
+<span class="w">        </span><span class="sd">"""Initialise the array interpolator."""</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">setup_compile_settings</span><span class="p">(</span>
             <span class="n">build_config</span><span class="p">(</span>
@@ -854,7 +853,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        system</span>
-<span class="sd">            The ODE system whose drivers buffer the evaluators fill.</span>
+<span class="sd">            ODE system providing precision, driver count, and</span>
+<span class="sd">            driver-derivative layout.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

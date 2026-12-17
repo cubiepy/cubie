@@ -742,11 +742,10 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">JITFlags</span><span class="p">(</span><span class="n">FrozenSettings</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Per-factory ``cuda.jit`` compile flags.</span>
 
-<span class="sd">    Every managed jit option travels the same path: stored on the</span>
-<span class="sd">    factory's compile settings (hashed into the config, so a change</span>
-<span class="sd">    triggers a rebuild), then rendered to decorator keyword arguments</span>
-<span class="sd">    by :func:`~cubie.backend.jit.get_jit_kwargs`. New jit options are</span>
-<span class="sd">    added here as new fields.</span>
+<span class="sd">    Stored on a factory's compile settings (hashed into the config so</span>
+<span class="sd">    changes trigger a rebuild) and rendered to decorator keyword</span>
+<span class="sd">    arguments by :func:`~cubie.backend.jit.get_jit_kwargs`. Add new JIT</span>
+<span class="sd">    options here as fields.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -1334,10 +1333,9 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Update compile settings with new values.</span>
 
-<span class="sd">        This is the sole write boundary for compile settings: it</span>
-<span class="sd">        derives a replacement snapshot through the config's pure</span>
-<span class="sd">        :meth:`FrozenSettings.update`, swaps it in, and invalidates the</span>
-<span class="sd">        build cache when any field changed.</span>
+<span class="sd">        Derive a replacement snapshot through</span>
+<span class="sd">        :meth:`FrozenSettings.update`, swap it in, and invalidate the</span>
+<span class="sd">        build cache when any field changes.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1360,6 +1358,10 @@
 <span class="sd">        KeyError</span>
 <span class="sd">            If an unrecognised parameter is supplied and ``silent`` is</span>
 <span class="sd">            ``False``.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Sole write boundary for compile settings.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">updates_dict</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">updates_dict</span> <span class="o">=</span> <span class="p">{}</span>
