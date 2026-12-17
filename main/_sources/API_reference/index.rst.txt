@@ -20,8 +20,8 @@ Reference Manual
    gui/index
 
 Cubie organises its :mod:`cubie` API into subpackages, with
-:class:`cubie.batchsolving.Solver` as the main entry point for launching
-batch runs.
+:class:`~cubie.batchsolving.solver.Solver` as the main entry point for
+launching batch runs.
 
 Top-level exports
 -----------------
@@ -91,8 +91,9 @@ Modules
      - CUDA JIT keyword defaults, device hardware queries, and compiled
        kernel resource inspection.
    * - :doc:`Driver interpolation <array_interpolator>`
-     - Sampled time-varying driver container
-       (:class:`~cubie.array_interpolator.DriverSamples`).
+     - Sampled time-varying driver container and spline interpolator
+       (:class:`~cubie.array_interpolator.DriverSamples`,
+       :class:`~cubie.array_interpolator.ArrayInterpolator`).
    * - :doc:`Time logging <time_logger>`
      - Compilation and runtime timing logger
        (:class:`~cubie.time_logger.TimeLogger`,
