@@ -313,7 +313,8 @@
 <span id="driver-interpolation"></span><h1>Driver interpolation<a class="headerlink" href="#module-cubie.array_interpolator" title="Link to this heading"></a></h1>
 <p>In <a class="reference internal" href="#module-cubie.array_interpolator" title="cubie.array_interpolator"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.array_interpolator</span></code></a>, cubie holds sampled forcing series and
 builds device evaluators for time-varying drivers. You pass sampled forcing
-data to a solver with <a class="reference internal" href="#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code></a>.</p>
+data to a solver with <a class="reference internal" href="#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><code class="xref py py-class docutils literal notranslate"><span class="pre">DriverSamples</span></code></a>, and inspect fitted splines on
+a solver through its <a class="reference internal" href="#cubie.array_interpolator.ArrayInterpolator" title="cubie.array_interpolator.ArrayInterpolator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayInterpolator</span></code></a>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.array_interpolator.DriverSamples">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.array_interpolator.</span></span><span class="sig-name descname"><span class="pre">DriverSamples</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">samples</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">driver_sample_period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#DriverSamples"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.DriverSamples" title="Link to this definition"></a></dt>
@@ -370,6 +371,242 @@ Mutually exclusive with <code class="docutils literal notranslate"><span class="
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">names</span></code> do not match the sampled drivers.</p>
 </dd>
 </dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cubie.array_interpolator.</span></span><span class="sig-name descname"><span class="pre">ArrayInterpolator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">precision:</span> <span class="pre">type[~numpy.float16]</span> <span class="pre">|</span> <span class="pre">type[~numpy.float32]</span> <span class="pre">|</span> <span class="pre">type[~numpy.float64]</span> <span class="pre">|</span> <span class="pre">~numpy.dtype[~numpy.float16]</span> <span class="pre">|</span> <span class="pre">~numpy.dtype[~numpy.float32]</span> <span class="pre">|</span> <span class="pre">~numpy.dtype[~numpy.float64],</span> <span class="pre">drivers:</span> <span class="pre">~cubie.array_interpolator.DriverSamples</span> <span class="pre">|</span> <span class="pre">None</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">memory_manager:</span> <span class="pre">MemoryManager</span> <span class="pre">=</span> <span class="pre">MemoryManager(totalmem=8589934592,</span> <span class="pre">registry={},</span> <span class="pre">stream_groups=StreamGroups(groups={},</span> <span class="pre">streams={}),</span> <span class="pre">_mode='passive',</span> <span class="pre">_auto_pool=[],</span> <span class="pre">_manual_pool=[],</span> <span class="pre">_queued_allocations={},</span> <span class="pre">_group_chunk_parameters={},</span> <span class="pre">_usage_clock=0,</span> <span class="pre">_pending_teardowns=[],</span> <span class="pre">pinned_max_bytes=8589934592,</span> <span class="pre">allocation_granule_bytes=33554432,</span> <span class="pre">_pinned_lock=&lt;unlocked</span> <span class="pre">_thread.lock</span> <span class="pre">object&gt;,</span> <span class="pre">_pinned_live_bytes=0,</span> <span class="pre">_pinned_releases=deque([]),</span> <span class="pre">_idle_pinned=[],</span> <span class="pre">_pinned_generation=0,</span> <span class="pre">_device_probe_error=None),</span> <span class="pre">**settings:</span> <span class="pre">~typing.Any</span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#ArrayInterpolator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="cuda_factory.html#cubie.CUDAFactory.CUDAFactory" title="cubie.CUDAFactory.CUDAFactory"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAFactory</span></code></a></p>
+<p>Factory emitting CUDA device functions for driver interpolation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Numerical precision for coefficients and evaluation.</p></li>
+<li><p><strong>drivers</strong> (<a class="reference internal" href="#cubie.array_interpolator.DriverSamples" title="cubie.array_interpolator.DriverSamples"><em>DriverSamples</em></a><em>, </em><em>optional</em>) – Sampled drivers, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to interpolate nothing.</p></li>
+<li><p><strong>memory_manager</strong> (<a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><em>MemoryManager</em></a>) – Memory manager used to allocate the pinned coefficients buffer.</p></li>
+<li><p><strong>**settings</strong> – <code class="docutils literal notranslate"><span class="pre">order</span></code>, <code class="docutils literal notranslate"><span class="pre">wrap</span></code>, <code class="docutils literal notranslate"><span class="pre">boundary_condition</span></code>, the unroll and
+jit flags, and the system inputs from <a class="reference internal" href="#cubie.array_interpolator.ArrayInterpolator.system_inputs" title="cubie.array_interpolator.ArrayInterpolator.system_inputs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">system_inputs()</span></code></a>.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">precision:</span> <span class="pre">type[~numpy.float16]</span> <span class="pre">|</span> <span class="pre">type[~numpy.float32]</span> <span class="pre">|</span> <span class="pre">type[~numpy.float64]</span> <span class="pre">|</span> <span class="pre">~numpy.dtype[~numpy.float16]</span> <span class="pre">|</span> <span class="pre">~numpy.dtype[~numpy.float32]</span> <span class="pre">|</span> <span class="pre">~numpy.dtype[~numpy.float64],</span> <span class="pre">drivers:</span> <span class="pre">~cubie.array_interpolator.DriverSamples</span> <span class="pre">|</span> <span class="pre">None</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">memory_manager:</span> <span class="pre">MemoryManager</span> <span class="pre">=</span> <span class="pre">MemoryManager(totalmem=8589934592,</span> <span class="pre">registry={},</span> <span class="pre">stream_groups=StreamGroups(groups={},</span> <span class="pre">streams={}),</span> <span class="pre">_mode='passive',</span> <span class="pre">_auto_pool=[],</span> <span class="pre">_manual_pool=[],</span> <span class="pre">_queued_allocations={},</span> <span class="pre">_group_chunk_parameters={},</span> <span class="pre">_usage_clock=0,</span> <span class="pre">_pending_teardowns=[],</span> <span class="pre">pinned_max_bytes=8589934592,</span> <span class="pre">allocation_granule_bytes=33554432,</span> <span class="pre">_pinned_lock=&lt;unlocked</span> <span class="pre">_thread.lock</span> <span class="pre">object&gt;,</span> <span class="pre">_pinned_live_bytes=0,</span> <span class="pre">_pinned_releases=deque([]),</span> <span class="pre">_idle_pinned=[],</span> <span class="pre">_pinned_generation=0,</span> <span class="pre">_device_probe_error=None),</span> <span class="pre">**settings:</span> <span class="pre">~typing.Any</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#ArrayInterpolator.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.__init__" title="Link to this definition"></a></dt>
+<dd><p>Initialise the array interpolator.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator._compute_coefficients">
+<span class="sig-name descname"><span class="pre">_compute_coefficients</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#ArrayInterpolator._compute_coefficients"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator._compute_coefficients" title="Link to this definition"></a></dt>
+<dd><p>Return spline coefficients respecting the requested boundary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Fresh pinned <code class="docutils literal notranslate"><span class="pre">(num_segments,</span> <span class="pre">num_inputs,</span> <span class="pre">order</span> <span class="pre">+</span> <span class="pre">1)</span></code>
+array, or a zero-sized array when there are no inputs.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the constraints do not form a square system.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator._derivative_horner_terms">
+<span class="sig-name descname"><span class="pre">_derivative_horner_terms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">extra_order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#ArrayInterpolator._derivative_horner_terms"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator._derivative_horner_terms" title="Link to this definition"></a></dt>
+<dd><p>Return the Horner’s-rule terms of each driver derivative.</p>
+<p>On one segment, a driver is the polynomial <code class="docutils literal notranslate"><span class="pre">sum_j</span> <span class="pre">c_j</span> <span class="pre">s**j</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">s</span></code> is the position in the segment measured in sample
+periods. Its order-<code class="docutils literal notranslate"><span class="pre">k</span></code> time derivative is a polynomial in
+<code class="docutils literal notranslate"><span class="pre">s</span></code> whose coefficient of <code class="docutils literal notranslate"><span class="pre">s**q</span></code> is
+<code class="docutils literal notranslate"><span class="pre">c_(q+k)</span> <span class="pre">*</span> <span class="pre">(q+k)!/q!</span> <span class="pre">/</span> <span class="pre">period**k</span></code>, for <code class="docutils literal notranslate"><span class="pre">q</span></code> from 0 up to
+<code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">-</span> <span class="pre">k</span></code>. Evaluate it by Horner’s rule, starting at the
+leading power <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">-</span> <span class="pre">k</span></code> and working down to <code class="docutils literal notranslate"><span class="pre">s**0</span></code>. The
+loop iterates over every power from <code class="docutils literal notranslate"><span class="pre">order</span></code> down so it
+unrolls to the same shape for every derivative, using the flags
+to start the sum at the leading power and skip higher powers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>extra_order</strong> – Added to every derivative’s order: 0 evaluates the
+driver derivatives, 1 their time derivatives.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><em>coefficient_index</em> – An int32 array of shape <code class="docutils literal notranslate"><span class="pre">(derivatives,</span> <span class="pre">order</span> <span class="pre">+</span> <span class="pre">1)</span></code> giving
+the spline coefficient that power <code class="docutils literal notranslate"><span class="pre">q</span></code> of each derivative
+reads.</p></li>
+<li><p><em>factor</em> – An array of the same shape holding the factor
+<code class="docutils literal notranslate"><span class="pre">(q+k)!/q!</span> <span class="pre">/</span> <span class="pre">period**k</span></code> that multiplies that coefficient.</p></li>
+<li><p><em>is_leading_power</em> – A boolean array of the same shape, true at the power where
+Horner’s rule starts.</p></li>
+<li><p><em>is_lower_power</em> – A boolean array of the same shape, true at the powers below
+the leading one.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.boundary_condition">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_condition</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.boundary_condition" title="Link to this definition"></a></dt>
+<dd><p>Active spline boundary condition.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.build">
+<span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">InterpolatorCache</span></span></span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#ArrayInterpolator.build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.build" title="Link to this definition"></a></dt>
+<dd><p>Compute the coefficient table and compile its device evaluators.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Coefficients and evaluators, with evaluators set to
+<code class="docutils literal notranslate"><span class="pre">None</span></code> when there are no inputs.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>InterpolatorCache</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.coefficients">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.coefficients" title="Link to this definition"></a></dt>
+<dd><p>Host coefficient table matching the compiled evaluators.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.coefficients_shape">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">coefficients_shape</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.coefficients_shape" title="Link to this definition"></a></dt>
+<dd><p>Exact coefficient layout captured by the device evaluators.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.driver_derivative_fn">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">driver_derivative_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.driver_derivative_fn" title="Link to this definition"></a></dt>
+<dd><p>Driver time-derivative device function, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if empty.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.driver_sample_period">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">driver_sample_period</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.driver_sample_period" title="Link to this definition"></a></dt>
+<dd><p>Sample spacing.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.drivers_fn">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">drivers_fn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.drivers_fn" title="Link to this definition"></a></dt>
+<dd><p>Device function evaluating all inputs, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if empty.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.get_interpolated">
+<span class="sig-name descname"><span class="pre">get_interpolated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eval_times</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#ArrayInterpolator.get_interpolated"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.get_interpolated" title="Link to this definition"></a></dt>
+<dd><p>Evaluate the interpolated drivers on the device.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>eval_times</strong> – One-dimensional array of query times.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Interpolated driver values with shape <code class="docutils literal notranslate"><span class="pre">(len(eval_times),</span>
+<span class="pre">num_inputs)</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">eval_times</span></code> is not one-dimensional.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.input_array">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">input_array</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.input_array" title="Link to this definition"></a></dt>
+<dd><p>Normalised, read-only input array.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.num_inputs">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_inputs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.num_inputs" title="Link to this definition"></a></dt>
+<dd><p>Number of sampled drivers.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.num_samples">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_samples</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.num_samples" title="Link to this definition"></a></dt>
+<dd><p>Number of samples available for interpolation.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.num_segments">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_segments</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.num_segments" title="Link to this definition"></a></dt>
+<dd><p>Number of polynomial segments.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.order">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.order" title="Link to this definition"></a></dt>
+<dd><p>Interpolating polynomial order.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.plot_interpolated">
+<span class="sig-name descname"><span class="pre">plot_interpolated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eval_times</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#ArrayInterpolator.plot_interpolated"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.plot_interpolated" title="Link to this definition"></a></dt>
+<dd><p>Plot interpolated drivers against the sampled input data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>eval_times</strong> – One-dimensional array of times at which to evaluate the
+interpolated drivers.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matplotlib figure and axes containing the plot.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If <code class="xref py py-mod docutils literal notranslate"><span class="pre">matplotlib</span></code> is not installed.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">eval_times</span></code> is not one-dimensional.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.system_inputs">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">system_inputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/cubie/array_interpolator.html#ArrayInterpolator.system_inputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.system_inputs" title="Link to this definition"></a></dt>
+<dd><p>Return interpolator settings from a system object.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>system</strong> – ODE system providing precision, driver count, and
+driver-derivative layout.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The precision, the drivers-buffer length, the number of
+driver derivatives, and the driver index and order of each
+derivative.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.t0">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">t0</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.t0" title="Link to this definition"></a></dt>
+<dd><p>Start time of the input samples.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cubie.array_interpolator.ArrayInterpolator.wrap">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">wrap</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cubie.array_interpolator.ArrayInterpolator.wrap" title="Link to this definition"></a></dt>
+<dd><p>Whether the input wraps past the final sample.</p>
 </dd></dl>
 
 </dd></dl>

@@ -314,7 +314,7 @@
 <h1>ParametersEditor<a class="headerlink" href="#parameterseditor" title="Link to this heading"></a></h1>
 <p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.gui.parameters_editor</span></code>, cubie provides a modal Qt dialog and
 launch helper for editing default parameter values on a built
-<code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code>, together with the numeric
+<a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a>, together with the numeric
 cell editor <a class="reference internal" href="#cubie.gui.parameters_editor.FloatLineEdit" title="cubie.gui.parameters_editor.FloatLineEdit"><code class="xref py py-class docutils literal notranslate"><span class="pre">FloatLineEdit</span></code></a>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="cubie.gui.parameters_editor.FloatLineEdit">
@@ -424,7 +424,7 @@ unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ode</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code> instance to
+<li><p><strong>ode</strong> – <a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> instance to
 edit.</p></li>
 <li><p><strong>parent</strong> – Optional parent widget.</p></li>
 </ul>
@@ -434,7 +434,7 @@ edit.</p></li>
 <p>Requires an active <code class="docutils literal notranslate"><span class="pre">QApplication</span></code>. Cubie creates a
 <code class="docutils literal notranslate"><span class="pre">QApplication</span></code> automatically when you call
 <a class="reference internal" href="#cubie.gui.parameters_editor.show_parameters_editor" title="cubie.gui.parameters_editor.show_parameters_editor"><code class="xref py py-func docutils literal notranslate"><span class="pre">show_parameters_editor()</span></code></a> or
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">parameters_gui()</span></code>.</p>
+<a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE.parameters_gui" title="cubie.odesystems.SymbolicODE.parameters_gui"><code class="xref py py-meth docutils literal notranslate"><span class="pre">parameters_gui()</span></code></a>.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qtpy.QtWidgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">QApplication</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span>
@@ -464,7 +464,7 @@ edit.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ode</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code> instance to
+<li><p><strong>ode</strong> – <a class="reference internal" href="../odesystems/symbolic_ode.html#cubie.odesystems.SymbolicODE" title="cubie.odesystems.SymbolicODE"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymbolicODE</span></code></a> instance to
 edit.</p></li>
 <li><p><strong>blocking</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), wait until the dialog closes and
 return <code class="docutils literal notranslate"><span class="pre">None</span></code>. When <code class="docutils literal notranslate"><span class="pre">False</span></code>, show the dialog without
