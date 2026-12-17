@@ -557,7 +557,7 @@ class Solver(DerivedValues):
 
     @property
     def driver_interpolator(self) -> ArrayInterpolator:
-        """Return the solver's driver interpolator."""
+        """Driver interpolator for this solver."""
         return self.kernel.driver_interpolator
 
     def solve(
