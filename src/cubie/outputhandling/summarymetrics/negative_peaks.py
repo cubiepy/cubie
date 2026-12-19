@@ -57,7 +57,7 @@ class NegativePeaks(SummaryMetric):
             precision=precision,
             buffer_size=lambda n: 3 + n,
             output_size=lambda n: n,
-            unit_modification="s",
+            unit_modification="[sample]",
         )
 
     def build(self) -> MetricFuncCache:
@@ -112,19 +112,19 @@ class NegativePeaks(SummaryMetric):
             sample before it.
             """
             npeaks = customisable_variable
-            prev = buffer[0]
-            prev_prev = buffer[1]
+            # Fill both history slots with the first sample, so we
+            # record no trough until we have seen a different earlier
+            # sample.
+            first_sample = current_index == int32(0)
+            prev = cuda.selp(first_sample, value, buffer[0])
+            prev_prev = cuda.selp(first_sample, value, buffer[1])
             if use_int_view:
                 int_slots = buffer[2:].view(np_int32)
             else:
                 int_slots = buffer[2:]
             peak_counter = int32(int_slots[0])
 
-            if (
-                (current_index >= int32(2))
-                and (peak_counter < npeaks)
-                and (prev_prev != precision(0.0))
-            ):
+            if peak_counter < npeaks:
                 if prev < value and prev_prev > prev:
                     int_slots[1 + peak_counter] = current_index - int32(1)
                     int_slots[0] = peak_counter + int32(1)

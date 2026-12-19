@@ -101,6 +101,9 @@ metric_test_output_cases = (
             "d2xdt2_max",
             "d2xdt2_min",
         ],
+        # Settle first so this case checks the summary reset after
+        # settling.
+        "warmup": 0.1,
         },
         {  # no combos
             "output_types": [

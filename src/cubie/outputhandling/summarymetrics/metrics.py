@@ -619,22 +619,19 @@ class SummaryMetrics:
         int
             Resolved size for the metric.
 
-        Warnings
-        --------
-        UserWarning
-            Issued when a callable size is evaluated with parameter
-            ``0``.
+        Raises
+        ------
+        ValueError
+            If you request a metric with a callable size and a
+            parameter below 1.
         """
         size = size_dict.get(metric_name)
         if callable(size):
             param = self._params.get(metric_name)
-            if param == 0:
-                warn(
-                    f"Metric '{metric_name}' has a callable size "
-                    f"but parameter is set to 0. This results in a size"
-                    "of 0, which is likely not what you want",
-                    UserWarning,
-                    stacklevel=2,
+            if param < 1:
+                raise ValueError(
+                    f"Metric '{metric_name}' needs a positive integer "
+                    f"parameter, such as '{metric_name}[5]'."
                 )
             return size(param)
 

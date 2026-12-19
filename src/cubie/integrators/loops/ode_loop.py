@@ -676,20 +676,13 @@ class IVPLoop(CUDAFactory):
                     t_prec,
                 )
 
-            # Set next save for `settling_time`, or save first value if
-            # starting at t0
+            # Save the first value at t0 when there is no settling time.
             if settling_time == 0.0:
                 # Save at t0, then advance to the first interval save.
                 if save_regularly:
                     next_save = precision(next_save + save_every)
                     if fixed_mode:
                         next_save64 = float64(next_save)
-                if summarise:
-                    next_update_summary = precision(
-                        sample_summaries_every + next_update_summary
-                    )
-                    if fixed_mode:
-                        next_summary64 = float64(next_update_summary)
 
                 save_state(
                     state_buffer,
@@ -704,18 +697,24 @@ class IVPLoop(CUDAFactory):
                 )
                 save_idx += int32(1)
 
-                # Zero the summary accumulators before stepping
-                # (divisor unused).
-                if summarise:
-                    statesumm_idx = summary_idx * summarise_state_bool
-                    obsumm_idx = summary_idx * summarise_obs_bool
-                    save_summaries(
-                        state_summary_buffer,
-                        observable_summary_buffer,
-                        state_summaries_output[statesumm_idx, :],
-                        observable_summaries_output[obsumm_idx, :],
-                        int32(1),
-                    )
+            # Schedule the first summary sample one interval after
+            # t0 + settling_time, and reset the accumulators before
+            # stepping. save_summaries ignores the divisor here.
+            if summarise:
+                next_update_summary = precision(
+                    sample_summaries_every + next_update_summary
+                )
+                if fixed_mode:
+                    next_summary64 = float64(next_update_summary)
+                statesumm_idx = summary_idx * summarise_state_bool
+                obsumm_idx = summary_idx * summarise_obs_bool
+                save_summaries(
+                    state_summary_buffer,
+                    observable_summary_buffer,
+                    state_summaries_output[statesumm_idx, :],
+                    observable_summaries_output[obsumm_idx, :],
+                    int32(1),
+                )
 
             status = int32(success | init_status)
             iteration_status = int32(0)
