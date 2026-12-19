@@ -17,6 +17,7 @@ import copy
 import inspect
 import math
 import operator
+import warnings
 from typing import Any, Callable, Dict
 
 from numba_cuda_mlir import ast_transforms as _ast_transforms
@@ -25,12 +26,14 @@ from numba_cuda_mlir import lowering_utilities as _lu
 from numba_cuda_mlir import mlir_compiler as _mlir_compiler
 from numba_cuda_mlir import mlir_lowering as _ml
 from numba_cuda_mlir import models as _models
+from numba_cuda_mlir import numbair_transforms as _numbair_transforms
 from numba_cuda_mlir.ast_transforms import common as _ast_common
 from numba_cuda_mlir.ast_transforms import consteval as _ast_consteval
 from numba_cuda_mlir.cuda import experimental as _cuda_experimental
 from numba_cuda_mlir.extending import register_typed_planner
 from numba_cuda_mlir.lowering import builtins as _lbuiltins
 from numba_cuda_mlir.lowering import math as _lmath
+from numba_cuda_mlir.lowering_utilities import context as _lu_context
 from numba_cuda_mlir.numba_cuda import types
 from numba_cuda_mlir.numba_cuda import utils as _nb_utils
 from numba_cuda_mlir.numba_cuda.core import (
@@ -44,6 +47,9 @@ from numba_cuda_mlir.numba_cuda.core import (
 )
 from numba_cuda_mlir.numba_cuda.core import (
     ir_utils as _nb_ir_utils,
+)
+from numba_cuda_mlir.numba_cuda.core import (
+    typed_passes as _nb_typed_passes,
 )
 from numba_cuda_mlir.numba_cuda.core import (
     untyped_passes as _nb_untyped_passes,
@@ -822,11 +828,7 @@ def _consteval_is_consteval_call(cls, node: ast.expr) -> bool:
 
 
 def reads_parameters(func: Callable) -> bool:
-    """Return whether a consteval in ``func`` names one of its parameters.
-
-    We look inside ``consteval(...)`` arguments and ``with consteval():``
-    bodies, because the consteval pass reads parameter types nowhere else.
-    """
+    """Return whether a consteval in ``func`` reads one of its parameters."""
     tree = _ast_consteval.get_function_ast(func)
     if tree is None:
         return False
@@ -856,8 +858,8 @@ def transform_inline_callee(
 ) -> Callable | None:
     """Apply AST transforms to an inlinee under the caller's options and its call's argument types.
 
-    Without ``argtypes`` we return None if a consteval in the inlinee names one
-    of its parameters, because the transform then needs the argument types.
+    Return None if a consteval in the inlinee reads one of its parameters and no ``argtypes`` are
+    given, because the transform then needs the argument types.
     """
     if not targetoptions.get("experimental_ast_transforms", False):
         return pyfunc
@@ -1067,10 +1069,144 @@ def get_compiler_class(
     return MLIRCompiler
 
 
-# While InlineInlinables partially types a caller, it stores a function here.
-# MLIRDispatcher.get_call_template asks that function for a call's signature,
-# which it gets by typing the callee's transformed IR instead of compiling the
-# callee. Type inference has no other way to pass this through to call typing.
+def compile_mlir(pyfunc, return_type, args, targetoptions: Dict[str, Any]):
+    from numba_cuda_mlir.install_registry import register_lowering
+    from numba_cuda_mlir.tools import resolve_gpu_target
+
+    register_lowering()
+    launch_config_tracker = targetoptions.pop(
+        _mlir_compiler._LAUNCH_CONFIG_TRACKER_OPTION, None
+    )
+    gpu_target = resolve_gpu_target(targetoptions)
+    targetoptions["chip"] = gpu_target["chip"]
+
+    # Apply AST transforms at compile time with argtypes available
+    # This allows consteval to access argument types and target options
+    pyfunc, transformed_source = _mlir_compiler.apply_ast_transforms(
+        pyfunc, targetoptions, args
+    )
+
+    typingctx = _mlir_compiler.mlir_target.typing_context
+    targetctx = _mlir_compiler.mlir_target.target_context
+
+    # Do not compile to native code
+    flags = _mlir_compiler.CUDAFlags()
+    flags.compute_capability = gpu_target["arch_specific_cc"]
+    flags.no_compile = True
+    flags.no_cpython_wrapper = True
+    flags.no_cfunc_wrapper = True
+
+    from numba_cuda_mlir.memory_management.config import is_nrt_enabled
+
+    flags.nrt = is_nrt_enabled()
+
+    flags.auto_parallel = _mlir_compiler.ParallelOptions(
+        targetoptions.get("parallel", False)
+    )
+    flags.nvvm_options = {}
+    is_lto = (
+        targetoptions.get("lto", False)
+        or targetoptions.get("_compile_output") == "ltoir"
+    )
+    if is_lto:
+        flags.nvvm_options["gen-lto"] = None
+
+    # Both debug and lineinfo turn on debug information in the compiled code,
+    # but we keep them separate arguments in case we later want to overload
+    # some other behavior on the debug flag. In particular, -opt=3 is not
+    # supported with debug enabled, and enabling only lineinfo should not
+    # affect the error model.
+    flags.dbg_directives_only = targetoptions.get("lineinfo", False)
+    flags.debuginfo = (
+        targetoptions.get("debug", False) or flags.dbg_directives_only
+    )
+
+    if flags.debuginfo:
+        try:
+            inspect.getsource(pyfunc)
+        except OSError:
+            warnings.warn(
+                _mlir_compiler.NumbaDebugInfoWarning(
+                    f"Could not find source for function: {pyfunc}. "
+                    "Debug line information may be inaccurate."
+                )
+            )
+
+    # Debug kernels get the Python error model, which raises on numerical
+    # errors such as division by zero; everything else gets the NumPy model,
+    # which leaves the hardware result alone. Keyed on ``debug`` rather than
+    # ``flags.debuginfo`` so that ``lineinfo`` stays free of error checks, per
+    # the comment above.
+    flags.error_model = (
+        "python" if targetoptions.get("debug", False) else "numpy"
+    )
+
+    # Run compilation pipeline
+    from numba_cuda_mlir.numba_cuda.core.target_extension import (
+        target_override,
+    )
+    from numba_cuda_mlir.lowering_utilities import context as mlir_ctx
+    from numba_cuda_mlir._mlir import ir as mlir_ir
+
+    flags.lto = is_lto
+
+    options_token = mlir_ctx.set_compilation_options(targetoptions)
+    inlined_token = mlir_ctx._inlined_overloads.set({})
+    try:
+        with (
+            target_override("numba_cuda_mlir"),
+            mlir_ctx.get_context(),
+            mlir_ir.Location.unknown(),
+        ):
+            cres = _mlir_compiler.compiler.compile_extra(
+                typingctx=typingctx,
+                targetctx=targetctx,
+                func=pyfunc,
+                args=args,
+                return_type=return_type,
+                flags=flags,
+                locals={},
+                pipeline_class=_mlir_compiler.get_compiler_class(
+                    targetoptions, launch_config_tracker
+                ),
+            )
+    finally:
+        mlir_ctx._inlined_overloads.reset(inlined_token)
+        mlir_ctx._compilation_options.reset(options_token)
+
+    cres.metadata.pop(_mlir_compiler._LAUNCH_CONFIG_TRACKER_METADATA_KEY, None)
+    cres.metadata["targetoptions"] = targetoptions
+    cres.metadata.setdefault("gpu_target", gpu_target)
+    cres.metadata["transformed_source"] = transformed_source
+
+    return cres
+
+
+def _lower_to_mlir(self):
+    with _lu_context.get_context(), self.mlir_loc:
+        self._mlir_module = _ml.ir.Module.create()
+        self.setup_func_op()
+        self.lower_function_body()
+        self.lower_capi_thunks()
+        needs_nrt = self._function_needs_nrt()
+        if needs_nrt:
+            self._emit_nrt_function_bodies()
+        self._materialize_deferred_dbg_declare_attrs()
+        assert self.metadata
+        self.metadata["mlir_module"] = self.mlir_module
+        self.metadata["_mlir_has_debug_info"] = self._di_subprogram is not None
+        if self._mlir_gpu_module is not None:
+            self.metadata["linker"] = self._create_resolved_linker()
+        self.metadata["needs_nrt"] = needs_nrt
+        self.metadata["nrt_inline"] = needs_nrt
+        if self._setup_callbacks or self._teardown_callbacks:
+            self.metadata["setup_callbacks"] = self._setup_callbacks
+            self.metadata["teardown_callbacks"] = self._teardown_callbacks
+
+
+_inlined_overloads = contextvars.ContextVar("inlined_overloads", default=None)
+
+# InlineInlinables sets this while it partially types a caller.
 inlinee_typer = contextvars.ContextVar("inlinee_typer", default=None)
 
 
@@ -1101,7 +1237,8 @@ def _inline_worker_init(
     is a function taking Numba IR and validating it for use when inlining
     (this is optional and really to just provide better error messages about
     things which the inliner cannot handle like yield in closure).
-    inlinee_transform(func, targetoptions, argtypes) runs on chosen inlinees.
+    inlinee_transform(function, targetoptions, argtypes) transforms each
+    function before it is inlined.
     """
 
     def check(arg, name):
@@ -1150,12 +1287,12 @@ def _inline_worker_init(
 def _inline_worker_inline_function(
     self, caller_ir, block, i, function, arg_typs=None
 ):
-    """Inline ``function`` into ``caller_ir`` at statement ``i`` of ``block``.
-
-    Run the function's untyped passes with ``arg_typs`` as its argument
-    types once per compilation, and reuse the resulting IR at later call
-    sites with the same argument types. If this worker has a typemap and
-    calltypes, update them for the inlined function.
+    """Inlines the function in the caller_ir at statement index i of block
+    `block`. If `arg_typs` is given and the InlineWorker instance was
+    initialized with a typemap and calltypes then they will be appropriately
+    updated based on the arg_typs. It runs the untyped passes over `function`
+    once per compilation and argument types, and reuses the resulting IR at
+    later call sites.
     """
     callee_irs = self.pipeline.inline_callee_irs
     key = (function, arg_typs)
@@ -1168,13 +1305,7 @@ def _inline_worker_inline_function(
 
 
 def _inline_worker_type_callee(self, function, arg_typs):
-    """Run the untyped passes over a callee in SSA form and type it for arg_typs.
-
-    Returns
-    -------
-    tuple
-        The callee's IR and its ``type_inference_stage`` results.
-    """
+    """Return the callee's IR in SSA form and its type inference results for ``arg_typs``."""
     from numba_cuda_mlir.numba_cuda.core.typed_passes import (
         type_inference_stage,
     )
@@ -1189,13 +1320,9 @@ def _inline_worker_type_callee(self, function, arg_typs):
 
 
 def _inline_worker_transform_inlinee(self, function, arg_typs=None):
-    """Transform an inlinee with the compiling function's inlinee transform.
+    """Return ``function`` transformed by ``inlinee_transform``, or unchanged if there is none.
 
-    Without a configured transform we return ``function`` unchanged. Otherwise
-    we return what the transform returns: ``function`` itself when there is
-    nothing to change, a new function when there is, or None when ``arg_typs``
-    is None and the transform needs the call's argument types. InlineInlinables
-    then types the call and calls this again with them.
+    Return None if the transform needs ``arg_typs`` and none were given.
     """
     if self.inlinee_transform is None:
         return function
@@ -1212,11 +1339,7 @@ def _inline_worker_run_untyped_passes(
     Disable SSA transformation by default, since the call site won't be in
     SSA form and self.inline_ir depends on this being the case.
 
-    Without `arg_typs` we type every argument as pyobject. The untyped
-    passes need argument types only to lift loops into object mode, so the
-    placeholder serves any inline that does not need the call's types.
-    InlineInlinables also reads pyobject arguments as the sign that it is
-    running inside such an inline.
+    Without ``arg_typs``, every argument is typed as pyobject.
     """
     from numba_cuda_mlir.numba_cuda.core.compiler import (
         StateDict,
@@ -1241,11 +1364,10 @@ def _inline_worker_run_untyped_passes(
     state.type_annotation = None
     state.status = _CompileStatus(False)
     state.return_type = None
-    state.metadata = {}
-    if self.targetoptions is not None:
-        state.metadata["targetoptions"] = self.targetoptions
-    if self.inlinee_transform is not None:
-        state.metadata["inlinee_transform"] = self.inlinee_transform
+    state.metadata = {
+        "targetoptions": self.targetoptions,
+        "inlinee_transform": self.inlinee_transform,
+    }
 
     ExtractByteCode().run_pass(state)
     if arg_typs is not None:
@@ -1262,6 +1384,69 @@ def _inline_worker_run_untyped_passes(
     return state.func_ir
 
 
+def _inline_info_of(template, args):
+    """Return the typed IR of the overload at ``args`` that this compile built for inlining."""
+    from numba_cuda_mlir.lowering_utilities.context import _inlined_overloads
+
+    inlined = _inlined_overloads.get()
+    if inlined is None:
+        return template._inline_overloads[args]["iinfo"]
+    return inlined[template._overload_func, args]
+
+
+def _inline_overloads_run_inliner(
+    self,
+    state,
+    inline_type,
+    sig,
+    template,
+    arg_typs,
+    expr,
+    i,
+    impl,
+    block,
+    work_list,
+    is_method,
+    inline_worker,
+):
+    do_inline = True
+    if not inline_type.is_always_inline:
+        from numba_cuda_mlir.numba_cuda.typing.templates import _inline_info
+
+        caller_inline_info = _inline_info(
+            state.func_ir, state.typemap, state.calltypes, sig
+        )
+
+        # must be a cost-model function, run the function
+        iinfo = _nb_typed_passes._inline_info_of(template, arg_typs)
+        if inline_type.has_cost_model:
+            do_inline = inline_type.value(expr, caller_inline_info, iinfo)
+        else:
+            assert "unreachable"
+
+    if do_inline:
+        if is_method:
+            if not self._add_method_self_arg(state, expr):
+                return False
+        arg_typs = template._inline_overloads[arg_typs]["folded_args"]
+        iinfo = _nb_typed_passes._inline_info_of(template, arg_typs)
+        freevars = iinfo.func_ir.func_id.func.__code__.co_freevars
+        _, _, _, new_blocks = inline_worker.inline_ir(
+            state.func_ir,
+            block,
+            i,
+            iinfo.func_ir,
+            freevars,
+            arg_typs=arg_typs,
+        )
+        if work_list is not None:
+            for blk in new_blocks:
+                work_list.append(blk)
+        return True
+    else:
+        return False
+
+
 def _inline_inlinables_run_pass(self, state):
     """Run inlining of inlinables"""
     if self._DEBUG:
@@ -1276,11 +1461,9 @@ def _inline_inlinables_run_pass(self, state):
         state.pipeline,
         state.flags,
         validator=_nb_untyped_passes.inline_closurecall.callee_ir_validator,
-        targetoptions=state.metadata.get("targetoptions"),
-        inlinee_transform=state.metadata.get("inlinee_transform"),
+        targetoptions=state.metadata["targetoptions"],
+        inlinee_transform=state.metadata["inlinee_transform"],
     )
-    # We type the caller at most once in this run, in _call_argtypes.
-    state.typemap = None
 
     modified = False
     # use a work list, look for call sites via `ir.Expr.op == call` and
@@ -1331,11 +1514,7 @@ def _inline_inlinables_run_pass(self, state):
 
 
 def _inline_inlinables_callee(self, func_ir, expr):
-    """Return the object that a call expression calls.
-
-    We return False when the call has no definition we can follow, or when
-    it calls a closure, which another pass inlines.
-    """
+    """Return a call expression's callee, or False if it has no definition or is a closure."""
     # try and get a definition for the call, this isn't always possible as
     # it might be a eval(str)/part generated awaiting update etc. (parfors)
     try:
@@ -1366,10 +1545,21 @@ def _inline_inlinables_callee(self, func_ir, expr):
 def _inline_inlinables_do_work(
     self, state, work_list, block, i, expr, inline_worker
 ):
+    val = self._inlinee(state.func_ir, expr)
+    if val is None:
+        return False
+    new_blocks = self._inline(state, block, i, expr, val, inline_worker)
+    for blk in new_blocks:
+        work_list.append(blk)
+    return True
+
+
+def _inline_inlinables_inlinee(self, func_ir, expr):
+    """Return the dispatcher that this pass inlines at a call, or None."""
     from numba_cuda_mlir.numba_cuda.compiler import run_frontend
     from numba_cuda_mlir.numba_cuda.core.options import InlineOptions
 
-    val = self._callee(state.func_ir, expr)
+    val = self._callee(func_ir, expr)
 
     # if something was found...
     if val:
@@ -1392,33 +1582,18 @@ def _inline_inlinables_do_work(
                         # yes, it has a cost model, use it to determine
                         # whether to do the inline
                         py_func_ir = run_frontend(pyfunc)
-                        do_inline = inline_type(
-                            expr, state.func_ir, py_func_ir
-                        )
-                    # if do_inline is True then inline!
+                        do_inline = inline_type(expr, func_ir, py_func_ir)
                     if do_inline:
-                        new_blocks = self._inline(
-                            state, block, i, expr, val, inline_worker
-                        )
-                        if work_list is not None:
-                            for blk in new_blocks:
-                                work_list.append(blk)
-                        return True
-    return False
+                        return val
+    return None
 
 
 def _inline_inlinables_inline(
     self, state, block, i, expr, dispatcher, inline_worker
 ):
-    """Inline a call, transforming the callee for the call's argument types when it needs them.
-
-    We first inline the callee without argument types. The transform returns
-    None if a consteval in the callee names one of its parameters, and the
-    callee's untyped run raises InlineeNeedsArgTypes if a callee nested in it
-    does. Both happen before we change the caller's IR, so we can then type
-    the call and inline the callee for those types.
-    """
+    """Inline a call, and type the call first if the callee needs its argument types."""
     function = inline_worker.transform_inlinee(dispatcher.py_func)
+    # None, or InlineeNeedsArgTypes from a nested callee, means the callee needs argument types.
     if function is not None:
         try:
             return inline_worker.inline_function(
@@ -1427,7 +1602,7 @@ def _inline_inlinables_inline(
         except _nb_untyped_passes.inline_closurecall.InlineeNeedsArgTypes:
             pass
     if any(isinstance(argtype, types.PyObject) for argtype in state.args):
-        # This is the untyped run of an enclosing inlinee, so its caller types the call.
+        # Pyobject arguments mark an enclosing inlinee's untyped run, so the caller types it.
         raise _nb_untyped_passes.inline_closurecall.InlineeNeedsArgTypes(
             dispatcher.py_func.__name__
         )
@@ -1442,20 +1617,24 @@ def _inline_inlinables_inline(
 def _inline_inlinables_call_argtypes(
     self, state, expr, dispatcher, inline_worker
 ):
-    """Fold the call's argument types, as a call would, from a partial typing of the caller.
-
-    We type the caller once per run of this pass and reuse the types for
-    every later call. That is safe because inlining renames only the callee's
-    variables, and the call arguments are the caller's own variables.
-    """
+    """Return the callee's argument types at this call, from a partial typing of the caller."""
     from numba_cuda_mlir.numba_cuda.core.typed_passes import (
         PartialTypeInference,
     )
 
+    # Type the caller once per run of this pass.
     if state.typemap is None:
-        token = _nb_untyped_passes.inline_closurecall.inlinee_typer.set(
-            self._inlinee_typer(state, inline_worker)
+        calls = (
+            call
+            for block in state.func_ir.blocks.values()
+            for call in block.find_exprs("call")
         )
+        callees = {
+            _nb_untyped_passes.guard(self._inlinee, state.func_ir, call)
+            for call in calls
+        } - {None}
+        typer = _nb_untyped_passes._InlineeTyper(callees, inline_worker)
+        token = _nb_untyped_passes.inline_closurecall.inlinee_typer.set(typer)
         try:
             PartialTypeInference().run_pass(state)
         finally:
@@ -1467,8 +1646,8 @@ def _inline_inlinables_call_argtypes(
         name: typemap.get(var.name, types.unknown) for name, var in expr.kws
     }
     if types.unknown in argtypes or types.unknown in kwtypes.values():
-        for error in state.typing_errors or ():
-            raise error
+        if state.typing_errors:
+            raise state.typing_errors[0]
         raise _nb_untyped_passes.errors.TypingError(
             f"Cannot determine the argument types of the call to {dispatcher.py_func.__name__}",
             loc=expr.loc,
@@ -1476,57 +1655,48 @@ def _inline_inlinables_call_argtypes(
     try:
         _, folded = dispatcher._compiler.fold_argument_types(argtypes, kwtypes)
     except _nb_untyped_passes.errors.ArgumentBindingError as e:
-        # The dispatcher cannot see the call, so raise the error again at its location.
+        # fold_argument_types has no location, so raise its error at the call.
         raise _nb_untyped_passes.errors.ArgumentBindingError(
             e.msg, loc=expr.loc
         )
     return tuple(folded)
 
 
-def _inline_inlinables_inlinee_typer(self, state, inline_worker):
-    """Return a function that types a call to one of the caller's callees from its transformed IR.
+class _InlineeTyper:
+    """Type calls to the callees that InlineInlinables inlines, from their transformed IR."""
 
-    The function returns None for any other dispatcher, so that an overload
-    template still compiles its implementation. It also returns None for a
-    callee it is already typing, so that a recursive callee is compiled.
-    """
-    from numba_cuda_mlir.numba_cuda.typing.templates import Signature
+    def __init__(self, callees, inline_worker):
+        self.callees = callees
+        self.inline_worker = inline_worker
+        self.signatures = {}
 
-    calls = (
-        call
-        for block in state.func_ir.blocks.values()
-        for call in block.find_exprs("call")
-    )
-    callees = {
-        callee
-        for callee in (
-            _nb_untyped_passes.guard(self._callee, state.func_ir, call)
-            for call in calls
-        )
-        if hasattr(callee, "py_func")
-    }
-    typing = set()
-    signatures = {}
+    def signature(self, dispatcher, argtypes):
+        """Return the call's signature typed from the callee's IR, or None for a callee this pass
+        doesn't inline.
+        """
+        from numba_cuda_mlir.numba_cuda.typing.templates import Signature
 
-    def type_inlinee(dispatcher, argtypes):
-        if dispatcher not in callees or dispatcher in typing:
+        if dispatcher not in self.callees:
             return None
-        if (dispatcher, argtypes) in signatures:
-            return signatures[dispatcher, argtypes]
-        typing.add(dispatcher)
-        try:
-            function = inline_worker.transform_inlinee(
+        if (dispatcher, argtypes) not in self.signatures:
+            function = self.inline_worker.transform_inlinee(
                 dispatcher.py_func, argtypes
             )
-            _, results = inline_worker.type_callee(function, argtypes)
-        finally:
-            typing.discard(dispatcher)
-        signatures[dispatcher, argtypes] = Signature(
-            results.return_type, argtypes, None
-        )
-        return signatures[dispatcher, argtypes]
+            _, results = self.inline_worker.type_callee(function, argtypes)
+            self.signatures[dispatcher, argtypes] = Signature(
+                results.return_type, argtypes, None
+            )
+        return self.signatures[dispatcher, argtypes]
 
-    return type_inlinee
+
+def _numba_cuda_mlir_inline_inlinables_inlinee(self, func_ir, expr):
+    """Return the inlinee, unless it's self-recursive."""
+    val = super(
+        _numbair_transforms.NumbaCudaMlirInlineInlinables, self
+    )._inlinee(func_ir, expr)
+    if val is not None and self._is_self_recursive(val.py_func):
+        return None
+    return val
 
 
 def _dispatcher_get_call_template(self, args, kws):
@@ -1537,7 +1707,9 @@ def _dispatcher_get_call_template(self, args, kws):
     kws = {}
     typer = _descriptor.inlinee_typer.get()
     try:
-        signature = None if typer is None else typer(self, tuple(args))
+        signature = (
+            None if typer is None else typer.signature(self, tuple(args))
+        )
     except _descriptor.errors.ForceLiteralArg as e:
 
         def folded(args, kws):
@@ -1580,6 +1752,7 @@ def _overload_template_generic(self, args, kws):
         from numba_cuda_mlir.numba_cuda.core.inline_closurecall import (
             InlineWorker,
         )
+        from numba_cuda_mlir.lowering_utilities import context as mlir_context
 
         fcomp = disp._compiler
         flags = Flags()
@@ -1592,6 +1765,7 @@ def _overload_template_generic(self, args, kws):
         # spoof a compiler pipline like the one that will be in use
         tyctx = fcomp.targetdescr.typing_context
         tgctx = fcomp.targetdescr.target_context
+        targetoptions = mlir_context.get_compilation_options()
 
         compiler_inst = fcomp.pipeline_class(
             tyctx,
@@ -1602,6 +1776,7 @@ def _overload_template_generic(self, args, kws):
             flags,
             None,
         )
+        inlinee_transform = compiler_inst.state.metadata["inlinee_transform"]
         inline_worker = InlineWorker(
             tyctx,
             tgctx,
@@ -1609,6 +1784,8 @@ def _overload_template_generic(self, args, kws):
             compiler_inst,
             flags,
             None,
+            targetoptions=targetoptions,
+            inlinee_transform=inlinee_transform,
         )
 
         # If the inlinee contains something to trigger literal arg dispatch
@@ -1621,8 +1798,11 @@ def _overload_template_generic(self, args, kws):
         # situations that will succeed. For context see #5887.
         resolve = disp_type.dispatcher.get_call_template
         template, pysig, folded_args, kws = resolve(new_args, kws)
-        ir, (typemap, return_type, calltypes, _) = inline_worker.type_callee(
+        function = inline_worker.transform_inlinee(
             disp_type.dispatcher.py_func, folded_args
+        )
+        ir, (typemap, return_type, calltypes, _) = inline_worker.type_callee(
+            function, folded_args
         )
         ir = PreLowerStripPhis()._strip_phi_nodes(ir)
         ir._definitions = (
@@ -1655,6 +1835,11 @@ def _overload_template_generic(self, args, kws):
             "folded_args": folded_args,
             "iinfo": iinfo,
         }
+        # Store a copy of the kernel's info, as a device function compiled during
+        # typing can overwrite it.
+        inlined = mlir_context._inlined_overloads.get()
+        if inlined is not None:
+            inlined[self._overload_func, sig.args] = iinfo
     else:
         sig = disp_type.get_call_type(self.context, new_args, kws)
         if sig is None:  # can't resolve for this target
@@ -1671,8 +1856,9 @@ def _overload_template_generic(self, args, kws):
 
 
 def apply_inlined_callee_ast_transforms() -> None:
-    """Transform inlined callees under the calling kernel's options and,
-    when a consteval reads a parameter, its call's argument types."""
+    """Transform inlined callees and overloads under the calling kernel's
+    options and, when a consteval reads a parameter, the call's argument
+    types."""
     _cuda_experimental.consteval.__doc__ = """
     Evaluate an expression at compile time, or mark a block for compile-time
     execution.
@@ -1692,10 +1878,8 @@ def apply_inlined_callee_ast_transforms() -> None:
             config = load_config()
             N = config["block_size"]
 
-    An inlined device function (``inline=True``) takes the calling kernel's
-    options, not its own: the kernel decides whether it is transformed, and
-    ``current_target_options()`` inside it returns the kernel's options. Its
-    parameter names resolve to the types of the arguments at the call site.
+    A parameter's name evaluates to the parameter's type, because its value
+    isn't known at compile time.
     """
     _ast_consteval.get_function_ast = _ast_common.get_function_ast
     _ast_consteval.ConstevalTransformer._is_consteval_call = (
@@ -1711,8 +1895,13 @@ def apply_inlined_callee_ast_transforms() -> None:
     _ast_common.recompile_function = recompile_function
     _ast_transforms.recompile_function = recompile_function
 
+    _lu_context._inlined_overloads = _inlined_overloads
+
     _mlir_compiler.transform_inline_callee = transform_inline_callee
     _mlir_compiler.get_compiler_class = get_compiler_class
+    _mlir_compiler.compile_mlir = compile_mlir
+
+    _ml.MLIRLower.lower_to_mlir = _lower_to_mlir
 
     _nb_icc.inlinee_typer = inlinee_typer
     _nb_icc.InlineeNeedsArgTypes = InlineeNeedsArgTypes
@@ -1723,13 +1912,23 @@ def apply_inlined_callee_ast_transforms() -> None:
     worker.transform_inlinee = _inline_worker_transform_inlinee
     worker.run_untyped_passes = _inline_worker_run_untyped_passes
 
+    _nb_typed_passes._inline_info_of = _inline_info_of
+    _nb_typed_passes.InlineOverloads._run_inliner = (
+        _inline_overloads_run_inliner
+    )
+
     passes = _nb_untyped_passes.InlineInlinables
     passes.run_pass = _inline_inlinables_run_pass
     passes._callee = _inline_inlinables_callee
     passes._do_work = _inline_inlinables_do_work
+    passes._inlinee = _inline_inlinables_inlinee
     passes._inline = _inline_inlinables_inline
     passes._call_argtypes = _inline_inlinables_call_argtypes
-    passes._inlinee_typer = _inline_inlinables_inlinee_typer
+    _nb_untyped_passes._InlineeTyper = _InlineeTyper
+
+    mlir_passes = _numbair_transforms.NumbaCudaMlirInlineInlinables
+    del mlir_passes._do_work
+    mlir_passes._inlinee = _numba_cuda_mlir_inline_inlinables_inlinee
 
     _descriptor.inlinee_typer = inlinee_typer
     _descriptor.MLIRDispatcher.get_call_template = (
