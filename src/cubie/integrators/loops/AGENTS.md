@@ -24,9 +24,10 @@ intervals, boolean control-flow constants, and device-function references.
 `IVPLoop` registers the following buffers in run precision: `state`,
 `proposed_state`, `parameters`, `drivers`, `proposed_drivers`, `observables`,
 `proposed_observables`, `error`, `state_summary`, `observable_summary`, and
-`dt` (size 1). It also registers three `np_int32` buffers: `counters` (per-save
-iteration counts), `accept_step` (size 1), and `proposed_counters` (size 2, for
-Newton and Krylov counts). The step controller writes the next step size to
+`dt` (size 1). It also registers four `np_int32` buffers: `counters` (per-save
+iteration counts), `accept_step` (size 1), `proposed_counters` (size 2, for
+Newton and Krylov counts), and `save_row` (size 1, the index of the next output
+row). The step controller writes the next step size to
 `dt[0]` and its accept flag to `accept_step[0]`.
 
 `SingleIntegratorRunCore` registers the algorithm step, controller,
@@ -54,18 +55,49 @@ After the `t0` save, `loop_fn` sets the initial step size from
 as scratch space before the first step overwrites them.
 
 ## Output scheduling
-When `settling_time == 0.0`, `loop_fn` writes the initial `t0` save via
-`save_state_fn`, advances `next_save` and `next_update_summary` past `t0`, and
-resets the summary buffers via `save_summaries_fn` when `summarise` is true.
+`loop_fn` places every scheduled event a whole number of intervals after the
+output start, `t0 + settling_time`. It keeps the interval count of each schedule
+as a float (`save_intervals`, `sample_intervals`) and computes each event time
+with `event_time` as `output_start + intervals * interval` in the run precision,
+capped at `t_end`. For the last event of a schedule, `event_time` also returns
+`t_end` from the representable time just before it.
+`SingleIntegratorRun.regular_event_count` counts the events of a schedule, and
+`loop_fn` stops the schedule at that count.
+
+`save_intervals` is also the number of rows written, and `loop_fn` compares it
+with `save_count`, which the kernel passes as a float. `loop_fn` holds the
+integer row index in the `save_row` buffer and reads it only when it saves, so
+that `save_intervals` is the only save counter in a register across a step. The
+adaptive Radau kernel of `benchmarks/ab_gate.py` keeps 12 resident blocks per SM
+at 80 registers on an RTX 4070 SUPER and has none to spare.
+
+Before stepping, `loop_fn` resets the summary buffers via `save_summaries_fn`
+when `summarise` is true and schedules the first summary sample one interval
+after the output start, so that every summary window ends on a sample. When
+`settling_time == 0.0`, it writes the first output row at `t0` via
+`save_state_fn`. When `settling_time > 0`, it schedules the first output row at
+the output start.
 
 During stepping, `loop_fn` tracks a `next_*` event time for each enabled output
-stream and clamps each step so it does not overshoot the next due event:
+stream and clamps each step so it does not overshoot the next due event. An
+event is due when an unclamped step would end at its time, later, or on the
+representable time just before it, so `loop_fn` takes no extra step of one ulp
+to reach an event. `due_slack` is the fraction of a time that `loop_fn` adds to
+reach the next representable time. On a clamped step, `loop_fn` lands on the
+earliest due event and fires only the events at that time or the next
+representable one. On an unclamped step, it fires every due event.
 - `save_every`: when a step reaches `next_save`, `loop_fn` calls `save_state_fn`
-  to write state, observables, and per-save counters to the next row, then
-  advances `next_save` by `save_every`.
+  to write state, observables, and per-save counters to the next row, then sets
+  `next_save` to the next row's time. It stamps the row with the later of the
+  step's end time and the scheduled time.
+- `save_last`: `loop_fn` writes the first row at the output start and the second
+  at `t_end`. When summaries are compiled, the host's `save_count` of 1
+  schedules the first row as a save event. Otherwise `loop_fn` steps to the
+  output start as if it were `t_end`, writes the row on that `at_end` step, and
+  then sets `t_end` to the end of the run (`retarget_end`).
 - `sample_summaries_every`: when a step reaches `next_update_summary`, `loop_fn`
-  calls `update_summaries_fn` to accumulate one sample, then advances
-  `next_update_summary` by `sample_summaries_every`.
+  calls `update_summaries_fn` to accumulate one sample, then sets
+  `next_update_summary` to the next sample's time.
 - `summarise_every`: `ODELoopConfig` computes `samples_per_summary =
   round(summarise_every / sample_summaries_every)`. Every `samples_per_summary`
   samples, `loop_fn` calls `save_summaries_fn` to flush the window to the next
@@ -75,9 +107,7 @@ stream and clamps each step so it does not overshoot the next due event:
   the sample count.
 
 `loop_fn` writes outputs only on accepted steps (`do_save &= accept`, and the
-same for summaries). It enables the regular grids when `save_regularly` or
-`summarise` is true. Otherwise it applies only `save_last`. `at_end` marks the
-step that lands on `t_end`.
+same for summaries). `at_end` marks the step that lands on `t_end`.
 
 ## Loop behaviour
 - `loop_fn` exits its `while True` loop when `all_sync(mask, finished)` is true,
@@ -101,8 +131,7 @@ step that lands on `t_end`.
   `next_event = min(next_save, next_update_summary, t_end)`, and resumes
   `dt_raw` after the boundary. It passes `truncated = (dt_eff != dt_raw)` to the
   controller. On a clamped step, `loop_fn` commits the `float64` event time in
-  fixed mode and `t + float64(dt_eff)` in adaptive mode, and clamps `next_save`
-  and `next_update_summary` to `t_end` when advancing them.
+  fixed mode and `t + float64(dt_eff)` in adaptive mode.
 
 ## Config
 - When `summarise_regularly` is true, `ODELoopConfig.samples_per_summary` checks
@@ -127,11 +156,11 @@ step that lands on `t_end`.
 - `cubie.result_codes` (`CUBIE_RESULT_CODES`)
 - `cubie._utils` (`PrecisionDType`, `device_function_field`, `getype_validator`,
   `opt_gttype_validator`)
-- `cubie._cudasim_extensions` (`cuda`, `fmin`)
+- `cubie._cudasim_extensions` (`cuda`, `fmax`, `fmin`)
 - `cubie.backend.intrinsics` (`narrow_f64`, `unroll_if`)
 - `cubie.outputhandling.output_config` (`OutputCompileFlags`)
 
 ### External
 - `numba_cuda_mlir.types` (`boolean as bool_`, `float32`, `float64`, `int32`)
-- `numpy` (`int32 as np_int32`, for the integer-typed buffers)
+- `numpy` (`int32 as np_int32`, for the integer-typed buffers; `finfo`)
 - `attrs`

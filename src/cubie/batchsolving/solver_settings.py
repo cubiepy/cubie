@@ -158,6 +158,7 @@ class SolverSettings(_CubieConfigBase):
     proposed_drivers_location: Optional[str] = None
     proposed_observables_location: Optional[str] = None
     proposed_state_location: Optional[str] = None
+    save_row_location: Optional[str] = None
     state_location: Optional[str] = None
     state_summary_location: Optional[str] = None
 
