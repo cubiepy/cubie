@@ -13,21 +13,21 @@ Step 1: Define the system
 -------------------------
 
 You can pass either a plain Python function or a string of equations to
-:func:`~cubie.odesystems.create_ODE_system`. The
-function form will feel familiar if you have used
-``scipy.integrate.solve_ivp``: your function takes time, a state
-container, and a container of named parameters, and returns the
-derivatives in state order. You can access states and parameters by
-attribute (``y.x``), by name (``y["x"]``), or by index (``y[0]``):
+:func:`~cubie.odesystems.create_ODE_system`. If you have used
+``scipy.integrate.solve_ivp``, you can write the same signature here:
+your function takes time ``t``, the state vector ``y``, and parameter
+arguments, and returns the derivatives in state order (see
+:doc:`/user_guide/defining_systems/systems` if you prefer named state
+and parameter containers):
 
 .. code-block:: python
 
    import numpy as np
    from cubie import create_ODE_system, solve_ivp
 
-   def lotka_volterra(t, y, p):
-       dx = p.a * y.x - p.b * y.x * y.y
-       dy = -p.c * y.y + p.d * y.x * y.y
+   def lotka_volterra(t, y, a, b, c, d):
+       dx = a * y[0] - b * y[0] * y[1]
+       dy = -c * y[1] + d * y[0] * y[1]
        return [dx, dy]
 
    LV = create_ODE_system(
@@ -55,19 +55,15 @@ the model already exists as equations on paper. Anything of the form
 
 Passing ``parameters`` and ``states`` to
 :func:`~cubie.odesystems.create_ODE_system` is optional. Cubie infers
-parameters and states from your equations or function, defaulting any
-omitted values to ``0.0``. You can pass dictionaries here to store
-default parameter values and initial conditions on the system, and
-supply or override them in :func:`~cubie.batchsolving.solver.solve_ivp`
-with ``parameters`` and ``y0``.
+both from your function or equations, naming positional states ``y0``,
+``y1``, ... when you omit ``states`` and defaulting any omitted values
+to ``0.0``. When you pass dictionaries, you give the states readable
+names and store default initial conditions and parameter values on the
+system. You can supply or override any of those values in
+:func:`~cubie.batchsolving.solver.solve_ivp` with ``y0`` and
+``parameters``.
 
-- ``states`` are the variables cubie integrates. Cubie infers them from
-  ``dx = ...`` in equation strings. When you write a Python function,
-  cubie also infers them automatically if you return a dictionary or
-  index ``y[0]``, ``y[1]``. You only need to pass ``states`` when you
-  read states by name (such as ``y.x``) and return a list or tuple
-  (``return [dx, dy]``), so cubie knows which state each returned
-  derivative belongs to.
+- ``states`` are the variables cubie integrates.
 - ``parameters`` are the non-state values in the model. Alongside
   initial values, you can batch over them so cubie runs one integration
   for each set of parameters and initial conditions.
