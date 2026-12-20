@@ -46,8 +46,8 @@ class MRLinearSolverConfig(IterativeLinearSolverConfig):
 
     Parameters
     ----------
-    linear_correction_type : str, default="minimal_residual"
-        Line-search strategy: ``"minimal_residual"`` or
+    linear_correction_type : str
+        Line-search strategy: ``"minimal_residual"`` (default) or
         ``"steepest_descent"``.
     """
 
@@ -69,7 +69,7 @@ class MRLinearSolver(IterativeLinearSolverBase):
 
     Parameters
     ----------
-    precision : PrecisionDType
+    precision : ``PrecisionDType``
         Floating-point precision for device calculations.
     solver_width : int
         Length of the residual and search-direction vectors.
@@ -88,7 +88,7 @@ class MRLinearSolver(IterativeLinearSolverBase):
 
         Parameters
         ----------
-        precision : PrecisionDType
+        precision : ``PrecisionDType``
             Floating-point precision for device calculations.
         solver_width : int
             Length of the residual and search-direction vectors.

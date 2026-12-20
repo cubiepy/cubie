@@ -107,7 +107,7 @@ class SystemSpecialiser(CUDAFactory):
 
         Returns
         -------
-        SpecialisedSystem
+        ``SpecialisedSystem``
             Specialised layout, equations, user callables, source hash
             and mass matrix.
         """

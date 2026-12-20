@@ -200,7 +200,7 @@ class OptimizeResult:
 
     @property
     def ranking(self) -> List[LaunchResult]:
-        """Every timed launch: the top success tier by time, then the rest."""
+        """Every timed launch, top success tier first then the rest."""
         return rank_timings(self.launches)
 
     def summary(self) -> str:

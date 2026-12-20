@@ -144,9 +144,9 @@ class ERKStep(ODEExplicitStep):
         """Initialise the explicit Runge--Kutta step configuration.
 
         Select adaptive step-control defaults
-        (:data:`ERK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
-        embedded error estimate. Otherwise select fixed-step defaults
-        (:data:`ERK_FIXED_DEFAULTS`).
+        (``ERK_ADAPTIVE_DEFAULTS``) when ``tableau`` has an embedded
+        error estimate. Otherwise select fixed-step defaults
+        (``ERK_FIXED_DEFAULTS``).
 
         Parameters
         ----------
@@ -166,11 +166,12 @@ class ERKStep(ODEExplicitStep):
             ignored.
         tableau
             Explicit Runge--Kutta tableau. Defaults to
-            :data:`DEFAULT_ERK_TABLEAU` (Tsitouras 5(4)).
+            ``DEFAULT_ERK_TABLEAU`` (Tsitouras 5(4)).
         n_drivers
             Number of external driver signals.
         **kwargs
-            Optional parameters accepted by :class:`ERKStepConfig`.
+            Optional parameters accepted by
+            :class:`~cubie.integrators.algorithms.generic_erk.ERKStepConfig`.
             ``None`` values are ignored.
 
         Examples

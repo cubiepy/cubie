@@ -113,7 +113,7 @@ class SystemInterface:
 
         Returns
         -------
-        ndarray
+        numpy.ndarray
             Array of integer indices corresponding to the provided
             identifiers.
         """
@@ -141,7 +141,7 @@ class SystemInterface:
 
         Returns
         -------
-        ndarray
+        numpy.ndarray
             Array of integer indices corresponding to the provided
             identifiers.
         """
@@ -166,8 +166,9 @@ class SystemInterface:
 
         Returns
         -------
-        ndarray
-            Array of integer indices corresponding to the provided identifiers.
+        numpy.ndarray
+            Array of integer indices corresponding to the provided
+            identifiers.
         """
         return self.parameters.get_indices(keys_or_indices, silent=silent)
 
@@ -264,7 +265,7 @@ class SystemInterface:
 
         Returns
         -------
-        Tuple[Optional[np.ndarray], Optional[np.ndarray]]
+        tuple[numpy.ndarray or None, numpy.ndarray or None]
             Tuple of ``(state_indices, observable_indices)``. Returns
             ``(None, None)`` when ``labels`` is ``None``.
 
@@ -327,7 +328,7 @@ class SystemInterface:
 
         Returns
         -------
-        Tuple[np.ndarray, np.ndarray]
+        tuple[numpy.ndarray, numpy.ndarray]
             Final ``(state_indices, observable_indices)`` arrays.
 
         Notes

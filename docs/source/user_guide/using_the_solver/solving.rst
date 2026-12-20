@@ -4,7 +4,8 @@ Solving ODEs
 Quick Start with ``solve_ivp``
 ------------------------------
 
-The fastest way to get started is :func:`~cubie.batchsolving.solver.solve_ivp`. For a simple
+The fastest way to get started is
+:func:`~cubie.batchsolving.solver.solve_ivp`. For a simple
 system, you can just write the equations straight into this call as strings.
 Here we solve the Lotka--Volterra system for a batch of parameter values:
 

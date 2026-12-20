@@ -235,10 +235,10 @@ class SymbolicODE(BaseODE):
     ):
         """Specialise a parsed system for a set of swept parameters.
 
-        Keep the unspecialised :class:`ParsedSystem` alongside a
-        :class:`SystemSpecialiser` child factory so changing swept or
-        fixed parameters re-specialises the system without re-parsing
-        it.
+        Keep the unspecialised ``ParsedSystem`` alongside a
+        :class:`~cubie.odesystems.symbolic.specialiser.SystemSpecialiser`
+        child factory so changing swept or fixed parameters
+        re-specialises the system without re-parsing it.
 
         Parameters
         ----------
@@ -671,8 +671,9 @@ class SymbolicODE(BaseODE):
             ``"residual"`` or ``"lu_solve"``) or preconditioner type
             name (``"neumann"``, ``"jacobi"`` or ``"none"``).
         **request_kwargs
-            Additional :class:`SolverHelperRequest` fields:
-            ``jacobian_at``, ``prefactored``, ``stacked``,
+            Additional
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`
+            fields: ``jacobian_at``, ``prefactored``, ``stacked``,
             ``operator_beta``, ``operator_gamma``, ``a_ij``,
             ``preconditioner_order``, ``stage_coefficients``,
             ``stage_nodes``, ``unroll_solver_element`` and
@@ -680,18 +681,20 @@ class SymbolicODE(BaseODE):
 
         Returns
         -------
-        HelperResult
+        :class:`~cubie.odesystems.solver_helpers.HelperResult`
             Compiled device function and its metadata. For cached
             Jacobian-based helpers, ``prepare_jac`` and
             ``cached_auxiliary_count`` are also populated.
 
         Notes
         -----
-        For mass-consuming helpers, reads :attr:`mass` to choose
-        between plain and mass-matrix forms. Caches each helper per
-        build so repeated requests return the same
-        :class:`HelperResult`, and requests that share generated source
-        reuse one factory function on disk.
+        For mass-consuming helpers, reads
+        :attr:`~cubie.odesystems.BaseODE.mass` to choose between plain
+        and mass-matrix forms. Caches each helper per build so repeated
+        requests return the same
+        :class:`~cubie.odesystems.solver_helpers.HelperResult`, and
+        requests that share generated source reuse one factory function
+        on disk.
         """
         request = SolverHelperRequest(role=role, **request_kwargs)
         role = request.role

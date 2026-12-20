@@ -84,7 +84,7 @@ def get_jit_kwargs(
 
     Parameters
     ----------
-    jit_flags : JITFlags or bool or None, optional
+    jit_flags : :class:`~cubie.CUDAFactory.JITFlags` or bool or None
         A :class:`~cubie.CUDAFactory.JITFlags` instance (or any object
         exposing ``fastmath``, ``lineinfo``, and ``lto`` attributes), a
         ``bool`` to override ``lineinfo`` on top of the defaults, or

@@ -100,11 +100,11 @@ ALL_LOOP_SETTINGS = {
 """Compile-critical loop setting names accepted by :class:`IVPLoop`.
 
 Pass these setting names as keyword arguments to :class:`IVPLoop` or
-:meth:`IVPLoop.update`. Forwarded keyword arguments are filtered
-against this set. In addition to the loop-specific parameters below,
-this set includes all unroll settings from
-:data:`~cubie.CUDAFactory.ALL_UNROLL_PARAMETERS` and JIT compiler flags
-from :data:`~cubie.CUDAFactory.ALL_JIT_PARAMETERS`.
+:meth:`~cubie.CUDAFactory.CUDAFactory.update`. Forwarded keyword
+arguments are filtered against this set. In addition to the
+loop-specific parameters below, this set includes all unroll settings
+from ``ALL_UNROLL_PARAMETERS`` and JIT compiler flags from
+``ALL_JIT_PARAMETERS``.
 
 .. list-table:: Parameter Summary
    :header-rows: 1
@@ -1144,7 +1144,7 @@ class IVPLoop(CUDAFactory):
 
         Returns
         -------
-        callable
+        collections.abc.Callable
             Compiled CUDA device function.
         """
         return self.get_cached_output("loop_fn")
@@ -1202,7 +1202,8 @@ class IVPLoop(CUDAFactory):
         updates
             Setting names to new values.
         silent
-            Whether :meth:`update` ignores unrecognised names.
+            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`
+            ignores unrecognised names.
 
         Returns
         -------

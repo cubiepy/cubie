@@ -644,7 +644,7 @@ class ButcherTableau:
 class AlgorithmDefaults:
     """Default controller and solver settings for an integration step.
 
-    Keys in :data:`ALL_ALGORITHM_STEP_PARAMETERS` apply to the step and
+    Keys in ``ALL_ALGORITHM_STEP_PARAMETERS`` apply to the step and
     all other keys apply to the step controller.
     """
 
@@ -783,7 +783,7 @@ class BaseAlgorithmStep(CUDAFactory):
     :class:`~cubie.integrators.algorithms.ode_explicitstep.ODEExplicitStep`
     or
     :class:`~cubie.integrators.algorithms.ode_implicitstep.ODEImplicitStep`
-    and implement :meth:`build_step`, or override :meth:`compile_step`
+    and implement ``build_step``, or override :meth:`compile_step`
     directly. Set ``is_linear = True`` on a subclass that solves each
     stage with a linear solver without Newton iteration, and set
     ``default_tableau`` to the default tableau for a bare group name

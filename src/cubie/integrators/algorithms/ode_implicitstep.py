@@ -307,9 +307,10 @@ class ODEImplicitStep(BaseAlgorithmStep):
             ``krylov_max_iters``, ``newton_rtol``, ``error_atol``).
             ``None`` values are ignored in favour of solver config
             defaults. Pass ``newton_norm`` to supply a
-            :class:`CorrectionNorm` and ``krylov_norm`` to supply a
-            :class:`ScaledNorm`. Otherwise default norms are built for
-            each solver.
+            :class:`~cubie.integrators.norms.CorrectionNorm` and
+            ``krylov_norm`` to supply a
+            :class:`~cubie.integrators.norms.ScaledNorm`. Otherwise
+            default norms are built for each solver.
         """
         super().__init__(config, _defaults)
 

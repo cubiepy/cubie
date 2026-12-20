@@ -27,7 +27,8 @@ package succeeds without a CUDA device, and sizing calls raise
 from cubie.memory.mem_manager import MemoryManager, NoCudaDeviceError
 
 default_memmgr = MemoryManager()
-"""Default :class:`MemoryManager` instance shared across cubie."""
+"""Default :class:`~cubie.memory.mem_manager.MemoryManager` instance
+shared across cubie."""
 
 __all__ = [
     "default_memmgr",

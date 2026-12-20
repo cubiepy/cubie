@@ -197,8 +197,8 @@ class TimeLogger:
 
     Parameters
     ----------
-    verbosity : str or None, default=None
-        Output verbosity level:
+    verbosity : str or None
+        Output verbosity level (defaults to ``None``):
 
         - ``"silent"``: Record host and CUDA events without printing.
         - ``"default"``: Print aggregate category times.
@@ -210,7 +210,7 @@ class TimeLogger:
     ----------
     verbosity : str or None
         Current verbosity level.
-    events : list[TimingEvent]
+    events : ``list[TimingEvent]``
         Chronological list of recorded events.
     _active_starts : dict[str, tuple[float, bool]]
         Active event names mapped to ``(start_timestamp, skipped)``.
@@ -248,8 +248,9 @@ class TimeLogger:
         ----------
         event_name : str
             Unique identifier for this event
-        skipped : bool, default=False
-            If True, the event was found in cache and skipped
+        skipped : bool
+            If True, the event was found in cache and skipped. Defaults
+            to ``False``.
         **metadata : Any
             Optional metadata to store with event
 
@@ -492,7 +493,7 @@ class TimeLogger:
 
         Parameters
         ----------
-        category : str, optional
+        category : str or None
             Registered category to filter by (``"codegen"``,
             ``"runtime"``, or ``"compile"``). When ``None``, all
             categories are included.
@@ -606,9 +607,10 @@ class TimeLogger:
 
         Parameters
         ----------
-        category : str, optional
+        category : str or None
             If provided, print summary only for events in this category
-            ('codegen', 'runtime', or 'compile'). If None, print all events.
+            (``'codegen'``, ``'runtime'``, or ``'compile'``). If
+            ``None``, print all events.
 
         Notes
         -----
@@ -755,11 +757,11 @@ class TimeLogger:
             ``"compile"``.
         description : str
             Human-readable description included in printouts.
-        start_message : str, optional
+        start_message : str or None
             Custom message to print when the event starts, using
             ``{label}`` as a placeholder. Defaults to the standard
             start format when ``None``.
-        stop_message : str, optional
+        stop_message : str or None
             Custom message to print when the event stops, using
             ``{label}`` and ``{duration}`` as placeholders. Defaults to
             the standard stop format when ``None``.
@@ -798,11 +800,12 @@ class TimeLogger:
         ----------
         message : str
             Message to print.
-        min_verbosity : str, default="verbose"
+        min_verbosity : str
             Minimum verbosity level required to print: ``"default"``,
-            ``"verbose"``, or ``"debug"``. Higher verbosity levels
-            include messages from lower ``min_verbosity`` thresholds.
-            ``"silent"`` and ``None`` print nothing.
+            ``"verbose"``, or ``"debug"`` (defaults to ``"verbose"``).
+            Higher verbosity levels include messages from lower
+            ``min_verbosity`` thresholds. ``"silent"`` and ``None``
+            print nothing.
 
         Notes
         -----
@@ -823,7 +826,7 @@ class TimeLogger:
 
         Parameters
         ----------
-        event : CUDAEvent
+        event : ``CUDAEvent``
             CUDA event instance to register
 
         Notes
@@ -844,9 +847,9 @@ class TimeLogger:
     def _retrieve_cuda_events(self) -> None:
         """Retrieve timing from all registered CUDA events.
 
-        Convert CUDA event timings to :class:`TimingEvent` entries by
-        calling :meth:`CUDAEvent.elapsed_time_ms` on each registered
-        :class:`CUDAEvent`, then clear ``_cuda_events`` to avoid memory
+        Convert CUDA event timings to ``TimingEvent`` entries by
+        calling ``CUDAEvent.elapsed_time_ms`` on each registered
+        ``CUDAEvent``, then clear ``_cuda_events`` to avoid memory
         growth. No-op when ``verbosity`` is ``None`` or no events are
         registered.
 

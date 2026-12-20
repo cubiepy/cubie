@@ -147,12 +147,14 @@ class RunParams:
         Initial integration time.
     runs : int
         Total number of runs in the batch.
-    num_chunks : int, default=1
-        Number of chunks the batch is divided into.
-    chunk_length : int, default=0
-        Number of runs per chunk (except possibly the last).
-    precision : type, default=numpy.float64
-        Run precision; :attr:`time_scalars` casts to this dtype.
+    num_chunks : int
+        Number of chunks the batch is divided into (default ``1``).
+    chunk_length : int
+        Number of runs per chunk (except possibly the last, default
+        ``0``).
+    precision : type
+        Run precision (default ``numpy.float64``).
+        :attr:`time_scalars` casts to this dtype.
 
     Notes
     -----
@@ -435,7 +437,7 @@ class BatchSolverKernel(CUDAFactory):
 
         Returns
         -------
-        MemoryManager
+        :class:`~cubie.memory.mem_manager.MemoryManager`
             Memory manager configured for solver allocations.
         """
 
@@ -1509,7 +1511,7 @@ class BatchSolverKernel(CUDAFactory):
 
         Returns
         -------
-        BatchSolverCache
+        ``BatchSolverCache``
             Compiled kernel and per-build cached metadata.
         """
         return BatchSolverCache(

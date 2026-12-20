@@ -327,24 +327,26 @@ class ControllerCache(CUDADispatcherCache):
 
     Parameters
     ----------
-    step_controller_fn : Callable or int, default=-1
-        Compiled CUDA device function, or ``-1`` before compilation.
-    is_adaptive : bool, default=False
-        ``True`` when the controller adapts its step size.
-    dt : float, default=0.0
+    step_controller_fn : collections.abc.Callable or int
+        Compiled CUDA device function, or ``-1`` before compilation
+        (default ``-1``).
+    is_adaptive : bool
+        ``True`` when the controller adapts its step size (default
+        ``False``).
+    dt : float
         Fixed step size, or initial step size (``None`` when
-        estimated).
-    dt_min : float, default=0.0
-        Minimum allowed step size.
-    dt_max : float, default=0.0
-        Maximum allowed step size.
-    atol : ndarray or None, default=None
-        Per-state absolute error tolerances.
-    rtol : ndarray or None, default=None
-        Per-state relative error tolerances.
-    norm_fn : Callable or None, default=None
+        estimated, default ``0.0``).
+    dt_min : float
+        Minimum allowed step size (default ``0.0``).
+    dt_max : float
+        Maximum allowed step size (default ``0.0``).
+    atol : numpy.ndarray or None
+        Per-state absolute error tolerances (default ``None``).
+    rtol : numpy.ndarray or None
+        Per-state relative error tolerances (default ``None``).
+    norm_fn : collections.abc.Callable or None
         Compiled error-norm device function, or ``None`` for fixed
-        steps.
+        steps (default ``None``).
     """
 
     step_controller_fn: Union[Callable, int] = field(default=-1)

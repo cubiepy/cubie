@@ -342,12 +342,12 @@ class ArrayInterpolatorConfig(CUDAFactoryConfig):
     wrap : bool
         Whether the vector should repeat or provide zero values
         outside of the sampled range.
-    boundary_condition : str, optional
+    boundary_condition : str or None
         Boundary condition for the spline fit: ``"natural"``,
         ``"periodic"``, ``"clamped"``, or ``"not-a-knot"``. When
         ``None``, selects ``"periodic"`` if ``wrap`` is ``True`` and
         ``"clamped"`` otherwise.
-    drivers : DriverSamples, optional
+    drivers : DriverSamples or None
         Sampled drivers, or ``None`` to interpolate nothing.
     n_drivers : int
         Length of the system's drivers buffer, which holds the drivers
@@ -504,11 +504,11 @@ class ArrayInterpolator(CUDAFactory):
 
     Parameters
     ----------
-    precision : PrecisionDType
+    precision : ``PrecisionDType``
         Numerical precision for coefficients and evaluation.
-    drivers : DriverSamples, optional
+    drivers : DriverSamples or None
         Sampled drivers, or ``None`` to interpolate nothing.
-    memory_manager : MemoryManager
+    memory_manager : :class:`~cubie.memory.mem_manager.MemoryManager`
         Memory manager used to allocate the pinned coefficients buffer.
     **settings
         ``order``, ``wrap``, ``boundary_condition``, the unroll and
@@ -565,7 +565,7 @@ class ArrayInterpolator(CUDAFactory):
 
         Returns
         -------
-        InterpolatorCache
+        ``InterpolatorCache``
             Coefficients and evaluators, with evaluators set to
             ``None`` when there are no inputs.
         """

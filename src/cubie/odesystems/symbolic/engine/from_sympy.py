@@ -291,7 +291,7 @@ def to_sympy(node: ir.Expr) -> sp.Basic:
 
     Returns
     -------
-    sympy.Basic
+    ``sympy.Basic``
         Equivalent SymPy expression.
 
     Raises

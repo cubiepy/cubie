@@ -114,6 +114,6 @@ Dependencies
 ------------
 
 * Cubie compiles CUDA device callbacks through
-  :class:`~cubie.CUDAFactory.CUDAFactory` and :mod:`numba_cuda_mlir.cuda`.
+  :class:`~cubie.CUDAFactory.CUDAFactory` and ``numba_cuda_mlir.cuda``.
 * Cubie aligns output buffer layouts and slices with the integration loops in
   :mod:`cubie.integrators.loops`.

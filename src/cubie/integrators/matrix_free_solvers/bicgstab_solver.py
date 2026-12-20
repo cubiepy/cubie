@@ -43,7 +43,8 @@ class BiCGSTABSolverConfig(IterativeLinearSolverConfig):
     """Configuration for :class:`BiCGSTABSolver` compilation.
 
     Uses the configuration fields of
-    :class:`IterativeLinearSolverConfig` without adding extra fields.
+    :class:`~cubie.integrators.matrix_free_solvers.linear_solver_base.IterativeLinearSolverConfig`
+    without adding extra fields.
     """
 
     def __attrs_post_init__(self):
@@ -61,7 +62,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
 
     Parameters
     ----------
-    precision : PrecisionDType
+    precision : ``PrecisionDType``
         Floating-point precision for device calculations.
     solver_width : int
         Length of the residual and search-direction vectors.
@@ -80,7 +81,7 @@ class BiCGSTABSolver(IterativeLinearSolverBase):
 
         Parameters
         ----------
-        precision : PrecisionDType
+        precision : ``PrecisionDType``
             Floating-point precision for device calculations.
         solver_width : int
             Length of the residual and search-direction vectors.

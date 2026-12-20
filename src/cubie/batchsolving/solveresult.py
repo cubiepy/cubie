@@ -842,7 +842,7 @@ class SolveResult:
 
         Returns
         -------
-        tuple[Optional[NDArray], NDArray]
+        tuple[numpy.ndarray or None, numpy.ndarray]
             Pair containing the time array (or ``None``) and the state array
             with time removed.
         """

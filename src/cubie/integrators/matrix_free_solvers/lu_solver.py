@@ -49,11 +49,11 @@ class LUSolverConfig(LinearSolverBaseConfig):
 
     Parameters
     ----------
-    lu_solve_fn : Callable, optional
+    lu_solve_fn : collections.abc.Callable or None
         Generated direct-solve device function injected by the step.
-    lu_nnz : int, default=0
-        Length of the per-call factor buffer. Set to ``0`` for
-        substitution-only prefactored variants.
+    lu_nnz : int
+        Length of the per-call factor buffer (default ``0``). Set to
+        ``0`` for substitution-only prefactored variants.
     """
 
     lu_solve_fn: Optional[Callable] = device_function_field()
@@ -71,7 +71,7 @@ class LUSolver(LinearSolverBase):
 
     Parameters
     ----------
-    precision : PrecisionDType
+    precision : ``PrecisionDType``
         Floating-point precision for device calculations.
     solver_width : int
         Length of the right-hand side and solution vectors.
@@ -90,7 +90,7 @@ class LUSolver(LinearSolverBase):
 
         Parameters
         ----------
-        precision : PrecisionDType
+        precision : ``PrecisionDType``
             Floating-point precision for device calculations.
         solver_width : int
             Length of the right-hand side and solution vectors.

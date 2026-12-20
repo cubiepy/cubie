@@ -52,11 +52,11 @@ class MatrixFreeSolverConfig(MultipleInstanceCUDAFactoryConfig):
 
     Parameters
     ----------
-    precision : PrecisionDType
+    precision : ``PrecisionDType``
         Floating-point precision for device calculations.
     solver_width : int
         Length of the solver vector (must be at least ``1``).
-    norm_fn : Callable, optional
+    norm_fn : collections.abc.Callable or None
         Compiled norm device function for convergence checks. Updated
         when the norm factory rebuilds to invalidate the solver cache.
     """
@@ -81,14 +81,14 @@ class MatrixFreeSolver(MultipleInstanceCUDAFactory):
 
     Parameters
     ----------
-    precision : PrecisionDType
+    precision : ``PrecisionDType``
         Floating-point precision for device calculations.
     solver_type : str
         Prefix for tolerance and configuration settings, such as
         ``"krylov"`` or ``"newton"``.
     solver_width : int
         Length of the solver vector.
-    norm : ScaledNorm, optional
+    norm : :class:`~cubie.integrators.norms.ScaledNorm` or None
         Norm factory owned by this solver. Defaults to a new
         :class:`~cubie.integrators.norms.ScaledNorm` when omitted.
     **kwargs
@@ -108,14 +108,14 @@ class MatrixFreeSolver(MultipleInstanceCUDAFactory):
 
         Parameters
         ----------
-        precision : PrecisionDType
+        precision : ``PrecisionDType``
             Floating-point precision for device calculations.
         solver_type : str
             Prefix for tolerance and configuration settings, such as
             ``"krylov"`` or ``"newton"``.
         solver_width : int
             Length of the solver vector.
-        norm : ScaledNorm, optional
+        norm : :class:`~cubie.integrators.norms.ScaledNorm` or None
             Norm factory owned by this solver.
         **kwargs
             Settings forwarded to the default norm factory. ``n_states``
@@ -143,10 +143,11 @@ class MatrixFreeSolver(MultipleInstanceCUDAFactory):
 
         Parameters
         ----------
-        updates : dict of str to Any
+        updates : dict
             Mapping of setting names to new values.
         silent : bool
-            Whether :meth:`update` ignores unrecognised setting names.
+            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`
+            ignores unrecognised setting names.
 
         Returns
         -------
