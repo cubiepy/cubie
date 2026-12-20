@@ -654,7 +654,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">compiled_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ParameterSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the build's parameter set.</span>
+<span class="w">        </span><span class="sd">"""Swept and fixed parameter set of the current build.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -707,7 +707,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SystemLayout</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the buffer layout for each solver buffer.</span>
+<span class="w">        </span><span class="sd">"""Variable ordering for each solver buffer.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -718,7 +718,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">observables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VariableSet</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the declared observables container.</span>
+<span class="w">        </span><span class="sd">"""Container of declared observables.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
