@@ -166,7 +166,7 @@ def unique_cartesian_product(arrays: List[ndarray]) -> ndarray:
 
     Returns
     -------
-    ndarray
+    numpy.ndarray
         Two-dimensional array in (variable, run) format where each column
         is a unique combination of the supplied values.
 
@@ -210,7 +210,7 @@ def combinatorial_grid(
 
     Returns
     -------
-    tuple of ndarray and ndarray
+    tuple[numpy.ndarray, numpy.ndarray]
         Pair of index and value arrays describing the combinatorial grid.
         Value array is in (variable, run) format.
 
@@ -261,7 +261,7 @@ def verbatim_grid(
 
     Returns
     -------
-    tuple of ndarray and ndarray
+    tuple[numpy.ndarray, numpy.ndarray]
         Pair of index and value arrays describing the row-wise grid.
         Value array is in (variable, run) format.
 
@@ -333,7 +333,7 @@ def generate_grid(
 
     Returns
     -------
-    tuple of ndarray and ndarray
+    tuple[numpy.ndarray, numpy.ndarray]
         Pair of index and value arrays describing the generated grid.
         Value array is in (variable, run) format.
 
@@ -372,7 +372,7 @@ def combine_grids(
 
     Returns
     -------
-    tuple of ndarray and ndarray
+    tuple[numpy.ndarray, numpy.ndarray]
         Extended versions of ``grid1`` and ``grid2`` in (variable, run)
         format aligned to the chosen strategy.
 
@@ -447,7 +447,7 @@ def extend_grid_to_array(
 
     Returns
     -------
-    ndarray
+    numpy.ndarray
         Two-dimensional array in (variable, run) format containing complete
         parameter values for each run.
 
@@ -1016,7 +1016,7 @@ class BatchInputHandler:
 
         Returns
         -------
-        Optional[ndarray]
+        numpy.ndarray or None
             Two-dimensional array in (variable, run) format sized to
             ``values_object`` or ``None`` when no data remain after
             sanitisation.
@@ -1189,7 +1189,7 @@ class BatchInputHandler:
 
         Returns
         -------
-        tuple[ndarray, ndarray]
+        tuple[numpy.ndarray, numpy.ndarray]
             Aligned (states, params) arrays with matching run counts.
 
         Raises
@@ -1274,7 +1274,7 @@ class BatchInputHandler:
 
         Returns
         -------
-        ndarray
+        numpy.ndarray
             Array in (variable, run) format at
             ``tiles * plan["n_runs"] * repeats`` runs.
         """
@@ -1341,7 +1341,7 @@ class BatchInputHandler:
 
         Returns
         -------
-        tuple of ndarray and ndarray
+        tuple[numpy.ndarray, numpy.ndarray]
             State and parameter arrays with ``dtype`` matching
             ``self.precision``.
         """
@@ -1474,7 +1474,7 @@ class BatchInputHandler:
 
         Returns
         -------
-        ndarray
+        numpy.ndarray
             2D array in (variable, run) format with defaults.
         """
         defaults = values_object.defaults_array(self.precision)

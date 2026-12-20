@@ -67,7 +67,7 @@ def stream_ordered_buffer(nbytes: int, stream: Any) -> Any:
 
     Returns
     -------
-    DeviceNDArray
+    ``DeviceNDArray``
         Flat 1-D ``uint8`` device buffer backed by stream-ordered
         memory.
 

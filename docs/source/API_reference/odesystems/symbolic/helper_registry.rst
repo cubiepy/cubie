@@ -1,7 +1,7 @@
 Solver-helper roles
 ===================
 
-.. currentmodule:: cubie.odesystems.symbolic.helper_registry
+.. module:: cubie.odesystems.symbolic.helper_registry
 
 In :mod:`cubie.odesystems.symbolic.helper_registry`, cubie registers the
 concrete solver-helper roles used by

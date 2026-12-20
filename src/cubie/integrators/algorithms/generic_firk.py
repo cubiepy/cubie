@@ -189,9 +189,9 @@ class FIRKStep(ODEImplicitStep):
         """Initialise the FIRK step configuration.
 
         Select Gustafsson controller defaults
-        (:data:`FIRK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an
-        embedded error estimate. Otherwise select fixed-step defaults
-        (:data:`FIRK_FIXED_DEFAULTS`). Enable ``use_smoothed_error`` by
+        (``FIRK_ADAPTIVE_DEFAULTS``) when ``tableau`` has an embedded
+        error estimate. Otherwise select fixed-step defaults
+        (``FIRK_FIXED_DEFAULTS``). Enable ``use_smoothed_error`` by
         default when the tableau supports error smoothing.
 
         Parameters
@@ -210,14 +210,15 @@ class FIRKStep(ODEImplicitStep):
             Callable returning device helpers for Jacobian operations.
         tableau
             FIRK tableau describing the coefficients. Defaults to
-            :data:`DEFAULT_FIRK_TABLEAU`.
+            ``DEFAULT_FIRK_TABLEAU``.
         n_drivers
             Number of external driver signals.
         attempt_dense_prediction
             Warm-start Newton solves from the previous accepted step.
             Ignored when the tableau does not support stage prediction.
         **kwargs
-            Optional parameters passed to :class:`FIRKStepConfig`,
+            Optional parameters passed to
+            :class:`~cubie.integrators.algorithms.generic_firk.FIRKStepConfig`,
             :class:`ImplicitStepConfig` and the owned solver configs.
             ``None`` values are ignored.
         """

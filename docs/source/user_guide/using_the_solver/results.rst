@@ -1,7 +1,7 @@
 Working with Results
 ====================
 
-When you call :func:`~cubie.solve_ivp` or
+When you call :func:`~cubie.batchsolving.solver.solve_ivp` or
 :meth:`~cubie.batchsolving.solver.Solver.solve`, cubie returns a
 :class:`~cubie.batchsolving.solveresult.SolveResult`.
 

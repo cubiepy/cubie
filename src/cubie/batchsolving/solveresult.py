@@ -269,7 +269,8 @@ class SolveResult:
     singlevar_summary_legend
         Mapping from summary offsets to legend labels.
     active_outputs
-        :class:`ActiveOutputs` flags describing enabled arrays.
+        :class:`~cubie.batchsolving.BatchSolverConfig.ActiveOutputs`
+        flags describing enabled arrays.
     stride_order
         Order of axes in the host arrays.
     save_time
@@ -842,7 +843,7 @@ class SolveResult:
 
         Returns
         -------
-        tuple[Optional[NDArray], NDArray]
+        tuple[numpy.ndarray or None, numpy.ndarray]
             Pair containing the time array (or ``None``) and the state array
             with time removed.
         """
@@ -880,18 +881,19 @@ class SolveResult:
 class DeviceSolveResult:
     """Device-array handles to one solve's output buffers.
 
-    Returned by :meth:`Solver.solve` when ``on_device=True``. Nothing
-    is copied to the host: the fields are the solver's device output
-    buffers plus the kernel's memory-manager stream — the stream
-    every launch and transfer for that solver runs on. The solve does
-    not synchronize before returning — buffer contents are valid once
-    :attr:`stream` has been synchronized, and work queued on that
-    stream executes in order after the solve.
+    Returned by :meth:`~cubie.batchsolving.solver.Solver.solve` when
+    ``on_device=True``. Nothing is copied to the host: the fields are
+    the solver's device output buffers plus the kernel's
+    memory-manager stream — the stream every launch and transfer for
+    that solver runs on. The solve does not synchronize before
+    returning — buffer contents are valid once ``stream`` has been
+    synchronized, and work queued on that stream executes in order
+    after the solve.
 
     This class holds handles only; it performs no stream or memory
-    operations. Callers queue follow-up device work on
-    :attr:`stream`, and read on the host by synchronizing that stream
-    first (or run a normal host solve instead).
+    operations. Callers queue follow-up device work on ``stream``, and
+    read on the host by synchronizing that stream first (or run a
+    normal host solve instead).
 
     The handles are views into the solver's working buffers: the next
     ``solve()`` on the same solver overwrites their contents, and a

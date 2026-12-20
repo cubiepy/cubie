@@ -1,7 +1,7 @@
 Variables
 =========
 
-.. currentmodule:: cubie.odesystems.variables
+.. module:: cubie.odesystems.variables
 
 When you create a system, cubie stores its states, parameters,
 observables and drivers in :class:`VariableSet` containers sorted

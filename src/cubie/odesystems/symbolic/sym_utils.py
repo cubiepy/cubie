@@ -85,7 +85,7 @@ def topological_sort(
 
     Returns
     -------
-    list[tuple[sympy.Symbol, sympy.Expr]]
+    ``list[tuple[sympy.Symbol, sympy.Expr]]``
         Assignments ordered with every dependency defined before use.
 
     Raises
@@ -163,7 +163,7 @@ def cse_and_stack(
 
     Returns
     -------
-    list[tuple[sympy.Symbol, sympy.Expr]]
+    ``list[tuple[sympy.Symbol, sympy.Expr]]``
         Topologically sorted assignments combining the generated
         common subexpressions and the rewritten equations.
     """
@@ -340,7 +340,7 @@ def prune_unused_assignments(
 
     Returns
     -------
-    list[tuple[sympy.Symbol, sympy.Expr]]
+    ``list[tuple[sympy.Symbol, sympy.Expr]]``
         Pruned assignments required to compute the output symbols, in
         their original relative order.
 

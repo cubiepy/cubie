@@ -441,7 +441,8 @@ class StartingStepEstimator(CUDAFactory):
         updates
             Setting names to new values.
         silent
-            Whether :meth:`update` ignores unrecognised names.
+            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`
+            ignores unrecognised names.
 
         Returns
         -------

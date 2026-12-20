@@ -196,7 +196,8 @@ class BaseODE(CUDAFactory):
         ODECache
             Cache holding the compiled ``dxdt_fn`` and
             ``observables_fn`` device functions, operation counts and
-            an empty :class:`SolverHelperCache`.
+            an empty
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperCache`.
         """
 
     def _update(self, updates: Dict[str, Any], silent: bool) -> Set[str]:
@@ -207,7 +208,8 @@ class BaseODE(CUDAFactory):
         updates
             Setting names to new values.
         silent
-            Whether :meth:`update` ignores unrecognised names.
+            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`
+            ignores unrecognised names.
 
         Returns
         -------
@@ -321,7 +323,13 @@ class BaseODE(CUDAFactory):
 
     @property
     def compiled_parameters(self) -> ParameterSet:
-        """Return the :class:`ParameterSet` of the current build."""
+        """Return the build's parameter set.
+
+        Returns
+        -------
+        :class:`~cubie.odesystems.variables.ParameterSet`
+            Swept and fixed parameter set for the current build.
+        """
         return self._specialiser.compiled_parameters
 
     @property
@@ -368,12 +376,24 @@ class BaseODE(CUDAFactory):
 
     @property
     def layout(self) -> SystemLayout:
-        """Return the :class:`SystemLayout` for each solver buffer."""
+        """Return the buffer layout for each solver buffer.
+
+        Returns
+        -------
+        :class:`~cubie.odesystems.layout.SystemLayout`
+            Variable ordering for each solver buffer.
+        """
         return self._specialiser.layout
 
     @property
     def observables(self) -> VariableSet:
-        """Return the :class:`VariableSet` of declared observables."""
+        """Return the declared observables container.
+
+        Returns
+        -------
+        :class:`~cubie.odesystems.variables.VariableSet`
+            Container of declared observables.
+        """
         return self.layout.observables
 
     @property
@@ -461,7 +481,9 @@ class BaseODE(CUDAFactory):
         role
             Registered role name or preconditioner type name.
         **request_kwargs
-            Additional :class:`SolverHelperRequest` keyword arguments.
+            Additional
+            :class:`~cubie.odesystems.solver_helpers.SolverHelperRequest`
+            keyword arguments.
 
         Returns
         -------

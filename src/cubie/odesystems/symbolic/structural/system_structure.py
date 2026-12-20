@@ -190,7 +190,7 @@ class StructuralState:
         Per-variable state-selection priority (higher values are
         preferred to stay differential states).
     canonical_ranks
-        Per-variable rank from :func:`variable_ranks` used to break
+        Per-variable rank from ``variable_ranks`` used to break
         ties between equal state priorities.
     """
 
@@ -416,7 +416,7 @@ class StructuralState:
 
         Returns
         -------
-        ir.Sym or None
+        ``ir.Sym`` or ``None``
             Next derivative added to ``known_symbols``, or ``None``
             when ``sym`` is not derived from a driver.
         """
@@ -516,7 +516,7 @@ class StructuralState:
 
         Returns
         -------
-        tuple[bool, ir.Expr]
+        ``tuple[bool, ir.Expr]``
             ``(all_int_vars, remainder)``, where ``all_int_vars`` is
             ``True`` when every unknown enters linearly with an
             integer coefficient of magnitude at most ``127``, and
@@ -590,10 +590,9 @@ class StructuralState:
     def linear_subsys_adjmat(self, **kwargs) -> SparseMatrixCLIL:
         """Build the integer-linear homogeneous equation matrix.
 
-        Populate ``solvable_graph`` and return a
-        :class:`SparseMatrixCLIL` for equations of the form
-        ``sum(c_i * v_i) == 0`` with small integer coefficients
-        ``c_i``.
+        Populate ``solvable_graph`` and return a ``SparseMatrixCLIL``
+        for equations of the form ``sum(c_i * v_i) == 0`` with small
+        integer coefficients ``c_i``.
         """
 
         graph = self.graph

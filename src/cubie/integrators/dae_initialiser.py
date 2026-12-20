@@ -85,7 +85,7 @@ class DAEInitialiserConfig(CUDAFactoryConfig):
         Number of state variables.
     mass_flags
         Per-state mass-diagonal flags as delivered by
-        :attr:`~cubie.odesystems.baseODE.BaseODE.mass_diagonal_flags`:
+        :attr:`~cubie.odesystems.BaseODE.mass_diagonal_flags`:
         ``True`` for a differential row, ``False`` for a torn
         algebraic row.
     dae_initialisation
@@ -604,7 +604,8 @@ class DAEInitialiser(CUDAFactory):
         updates
             Mapping of setting names to new values.
         silent
-            Whether :meth:`update` ignores unrecognised names.
+            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`
+            ignores unrecognised names.
 
         Returns
         -------

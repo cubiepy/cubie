@@ -121,11 +121,11 @@ class ScaledNormConfig(MultipleInstanceCUDAFactoryConfig):
 
     Notes
     -----
-    Updating this configuration re-runs
-    :func:`cubie._utils.tol_converter` to broadcast scalar or
-    uniform-array tolerances to shape ``(n_states,)``. Passing a
-    non-uniform array whose length differs from ``n_states`` raises
-    ``ValueError``, so update ``n_states`` and the tolerance arrays in
+    Updating this configuration re-runs ``cubie._utils.tol_converter``
+    to broadcast scalar or uniform-array tolerances to shape
+    ``(n_states,)``. Passing a non-uniform array whose length differs
+    from ``n_states`` raises ``ValueError``, so update ``n_states`` and
+    the tolerance arrays in
     the same call.
     """
 

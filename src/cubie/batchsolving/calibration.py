@@ -676,10 +676,10 @@ def run_calibration(
         candidate shares.
     initial_values
         Initial state values for each integration run, as accepted
-        by :meth:`Solver.solve`.
+        by :meth:`~cubie.batchsolving.solver.Solver.solve`.
     parameters
         Parameter values for each run, as accepted by
-        :meth:`Solver.solve`.
+        :meth:`~cubie.batchsolving.solver.Solver.solve`.
     drivers
         :class:`~cubie.array_interpolator.DriverSamples` replacing
         the solver's configured samples.
@@ -707,8 +707,8 @@ def run_calibration(
         Maximum compilations to run in parallel.
     fix_constant_parameters
         Compile in every dict entry and every row of a full-height
-        parameter array that holds one value, as :meth:`Solver.solve`
-        does.
+        parameter array that holds one value, as
+        :meth:`~cubie.batchsolving.solver.Solver.solve` does.
 
     Returns
     -------

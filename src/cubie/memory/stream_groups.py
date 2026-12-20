@@ -42,7 +42,7 @@ class StreamGroups:
     streams
         Dictionary mapping group names to CUDA streams. When omitted,
         each group receives a dedicated stream from
-        :func:`numba_cuda_mlir.cuda.stream` on first use. No group uses
+        ``numba_cuda_mlir.cuda.stream`` on first use. No group uses
         the device-wide default stream, so work in one process never
         orders against the CUDA null stream.
 
@@ -147,10 +147,10 @@ class StreamGroups:
 
         Returns
         -------
-        Stream or int
+        ``Stream`` or int
             Dedicated CUDA stream for the group. A missing group (or a
             group created without a stream) receives a fresh stream
-            from :func:`numba_cuda_mlir.cuda.stream`, never the
+            from ``numba_cuda_mlir.cuda.stream``, never the
             device-wide default stream.
         """
         if group not in self.groups:
@@ -169,7 +169,7 @@ class StreamGroups:
 
         Returns
         -------
-        Stream or int
+        ``Stream`` or int
             CUDA stream associated with the instance's group.
 
         Raises

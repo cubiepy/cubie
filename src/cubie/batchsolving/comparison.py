@@ -315,7 +315,7 @@ def rank_timings(timings: Sequence[CandidateTiming]) -> List[CandidateTiming]:
     """Order timed candidates by success tier, then fastest time.
 
     The top tier holds every candidate whose success rate is at least
-    :data:`SUCCESS_TIER_FRACTION` of the best success rate.
+    ``SUCCESS_TIER_FRACTION`` of the best success rate.
     """
     timed = [timing for timing in timings if timing.timed]
     if not timed:
@@ -837,8 +837,8 @@ class ComparisonRunner:
     def time(self, candidates: Sequence[Candidate]) -> List[CandidateTiming]:
         """Time every candidate on the staged batch, forward then back.
 
-        Solve each candidate :data:`SOLVES_PER_ROUND` times in each of
-        :data:`ROUNDS` rounds, reversing the order in the second round.
+        Solve each candidate ``SOLVES_PER_ROUND`` times in each of
+        ``ROUNDS`` rounds, reversing the order in the second round.
         Record the error and no times for any rejected or failing
         candidate.
         """

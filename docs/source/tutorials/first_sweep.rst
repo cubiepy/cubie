@@ -12,7 +12,7 @@ die off.
 Step 1: Define the system
 -------------------------
 
-:func:`~cubie.odesystems.symbolic.symbolicODE.create_ODE_system`
+:func:`~cubie.odesystems.create_ODE_system`
 accepts either a plain Python function or a string of equations.  The
 function form will feel familiar if you have used
 ``scipy.integrate.solve_ivp``: it takes time, a state object, and a

@@ -4,7 +4,7 @@ Step control
 ``cubie.integrators.step_control``
 ----------------------------------
 
-.. currentmodule:: cubie.integrators.step_control
+.. module:: cubie.integrators.step_control
 
 .. toctree::
    :hidden:
