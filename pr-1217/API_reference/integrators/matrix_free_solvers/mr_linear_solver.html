@@ -323,7 +323,7 @@ linear systems using only matrix–vector products.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the residual and search-direction vectors.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to <a class="reference internal" href="#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolverConfig" title="cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolverConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">MRLinearSolverConfig</span></code></a> and the
 norm factory.</p></li>
@@ -337,7 +337,7 @@ norm factory.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the residual and search-direction vectors.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to <a class="reference internal" href="#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolverConfig" title="cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolverConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">MRLinearSolverConfig</span></code></a> and the
 norm factory.</p></li>
@@ -382,7 +382,7 @@ function.</p>
 <p>Configuration for <a class="reference internal" href="#cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver" title="cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">MRLinearSolver</span></code></a> compilation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>linear_correction_type</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=&quot;minimal_residual&quot;</em>) – Line-search strategy: <code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> or
+<dd class="field-odd"><p><strong>linear_correction_type</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Line-search strategy: <code class="docutils literal notranslate"><span class="pre">&quot;minimal_residual&quot;</span></code> (default) or
 <code class="docutils literal notranslate"><span class="pre">&quot;steepest_descent&quot;</span></code>.</p>
 </dd>
 </dl>

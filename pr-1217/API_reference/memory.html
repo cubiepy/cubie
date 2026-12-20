@@ -311,11 +311,11 @@
              
   <section id="memory">
 <h1>Memory<a class="headerlink" href="#memory" title="Link to this heading"></a></h1>
-<section id="cubie-memory">
-<h2><code class="docutils literal notranslate"><span class="pre">cubie.memory</span></code><a class="headerlink" href="#cubie-memory" title="Link to this heading"></a></h2>
+<section id="module-cubie.memory">
+<span id="cubie-memory"></span><h2><code class="docutils literal notranslate"><span class="pre">cubie.memory</span></code><a class="headerlink" href="#module-cubie.memory" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 </div>
-<p>In <code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.memory</span></code>, cubie coordinates GPU memory allocation,
+<p>In <a class="reference internal" href="#module-cubie.memory" title="cubie.memory"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.memory</span></code></a>, cubie coordinates GPU memory allocation,
 automatic chunking, and CUDA stream groups. Cubie exposes a shared
 <a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code></a> as
 <a class="reference internal" href="memory/default_memmgr.html#cubie.memory.default_memmgr" title="cubie.memory.default_memmgr"><code class="xref py py-data docutils literal notranslate"><span class="pre">default_memmgr</span></code></a> so solvers and array managers can request buffers
@@ -347,12 +347,12 @@ registrations in its stream group.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="memory/default_memmgr.html"><span class="doc">default_memmgr</span></a></p></td>
-<td><p>Default <code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code> instance shared across the
+<td><p>Default <a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.MemoryManager" title="cubie.memory.mem_manager.MemoryManager"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryManager</span></code></a> instance shared across the
 package.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="memory/memory_manager.html"><span class="doc">MemoryManager</span></a></p></td>
 <td><p>Manager cubie uses for allocation requests, chunking, and stream
-registration, along with <code class="xref py py-exc docutils literal notranslate"><span class="pre">NoCudaDeviceError</span></code>.</p></td>
+registration, along with <a class="reference internal" href="memory/memory_manager.html#cubie.memory.mem_manager.NoCudaDeviceError" title="cubie.memory.mem_manager.NoCudaDeviceError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">NoCudaDeviceError</span></code></a>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -422,7 +422,7 @@ buffers, page-locked memory, and stream or pool queries.</p></td>
 </section>
 <section id="dependencies">
 <h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
-<p>Cubie uses <code class="xref py py-mod docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda</span></code> for stream management, context
+<p>Cubie uses <code class="docutils literal notranslate"><span class="pre">numba_cuda_mlir.cuda</span></code> for stream management, context
 access, and page-locked host allocations, and <code class="docutils literal notranslate"><span class="pre">cuda.bindings</span></code> for the
 stream-ordered device pool.</p>
 </section>

@@ -346,7 +346,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Path</span>
+<span class="sd">    pathlib.Path</span>
 <span class="sd">        The override set through :func:`set_cache_root` when one is</span>
 <span class="sd">        active, otherwise the ``CUBIE_CACHE_DIR`` environment variable</span>
 <span class="sd">        when set, otherwise ``&lt;current working directory&gt;/generated``.</span>
@@ -368,7 +368,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Optional[Path]</span>
+<span class="sd">    pathlib.Path or None</span>
 <span class="sd">        The override installed through :func:`set_cache_root`, or</span>
 <span class="sd">        ``None`` when no override is active. Save the returned value</span>
 <span class="sd">        before installing a temporary override and pass it back to</span>

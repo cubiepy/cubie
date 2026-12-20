@@ -322,7 +322,7 @@ the host and GPU. You can configure or inspect the shared
 <p>Callback-based timing system for compilation and solve runs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>verbosity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – <p>Output verbosity level:</p>
+<dd class="field-odd"><p><strong>verbosity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – <p>Output verbosity level (defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>):</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code>: Record host and CUDA events without printing.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>: Print aggregate category times.</p></li>
@@ -335,7 +335,7 @@ the host and GPU. You can configure or inspect the shared
 <dt class="field-even">Variables<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>verbosity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – Current verbosity level.</p></li>
-<li><p><strong>events</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><em>TimingEvent</em><em>]</em>) – Chronological list of recorded events.</p></li>
+<li><p><strong>events</strong> (<code class="docutils literal notranslate"><span class="pre">list[TimingEvent]</span></code>) – Chronological list of recorded events.</p></li>
 <li><p><strong>_active_starts</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>]</em><em>]</em>) – Active event names mapped to <code class="docutils literal notranslate"><span class="pre">(start_timestamp,</span> <span class="pre">skipped)</span></code>.</p></li>
 <li><p><strong>_event_registry</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>]</em>) – Registered event metadata keyed by event label.</p></li>
 </ul>
@@ -403,7 +403,7 @@ across multiple solve calls. Does not clear event registry.</p>
 <dd><p>Register a CUDA event for later timing retrieval (internal).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>event</strong> (<em>CUDAEvent</em>) – CUDA event instance to register</p>
+<dd class="field-odd"><p><strong>event</strong> (<code class="docutils literal notranslate"><span class="pre">CUDAEvent</span></code>) – CUDA event instance to register</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
@@ -416,9 +416,9 @@ No-op when verbosity is None.</p>
 <dt class="sig sig-object py" id="cubie.time_logger.TimeLogger._retrieve_cuda_events">
 <span class="sig-name descname"><span class="pre">_retrieve_cuda_events</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/cubie/time_logger.html#TimeLogger._retrieve_cuda_events"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.time_logger.TimeLogger._retrieve_cuda_events" title="Link to this definition"></a></dt>
 <dd><p>Retrieve timing from all registered CUDA events.</p>
-<p>Convert CUDA event timings to <code class="xref py py-class docutils literal notranslate"><span class="pre">TimingEvent</span></code> entries by
-calling <code class="xref py py-meth docutils literal notranslate"><span class="pre">CUDAEvent.elapsed_time_ms()</span></code> on each registered
-<code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAEvent</span></code>, then clear <code class="docutils literal notranslate"><span class="pre">_cuda_events</span></code> to avoid memory
+<p>Convert CUDA event timings to <code class="docutils literal notranslate"><span class="pre">TimingEvent</span></code> entries by
+calling <code class="docutils literal notranslate"><span class="pre">CUDAEvent.elapsed_time_ms</span></code> on each registered
+<code class="docutils literal notranslate"><span class="pre">CUDAEvent</span></code>, then clear <code class="docutils literal notranslate"><span class="pre">_cuda_events</span></code> to avoid memory
 growth. No-op when <code class="docutils literal notranslate"><span class="pre">verbosity</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code> or no events are
 registered.</p>
 <p class="rubric">Notes</p>
@@ -433,7 +433,7 @@ registered.</p>
 using the event registry to filter by category.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Registered category to filter by (<code class="docutils literal notranslate"><span class="pre">&quot;codegen&quot;</span></code>,
+<dd class="field-odd"><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – Registered category to filter by (<code class="docutils literal notranslate"><span class="pre">&quot;codegen&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;runtime&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;compile&quot;</span></code>). When <code class="docutils literal notranslate"><span class="pre">None</span></code>, all
 categories are included.</p>
 </dd>
@@ -473,10 +473,11 @@ pair exists.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Message to print.</p></li>
-<li><p><strong>min_verbosity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=&quot;verbose&quot;</em>) – Minimum verbosity level required to print: <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code>. Higher verbosity levels
-include messages from lower <code class="docutils literal notranslate"><span class="pre">min_verbosity</span></code> thresholds.
-<code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">None</span></code> print nothing.</p></li>
+<li><p><strong>min_verbosity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Minimum verbosity level required to print: <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;debug&quot;</span></code> (defaults to <code class="docutils literal notranslate"><span class="pre">&quot;verbose&quot;</span></code>).
+Higher verbosity levels include messages from lower
+<code class="docutils literal notranslate"><span class="pre">min_verbosity</span></code> thresholds. <code class="docutils literal notranslate"><span class="pre">&quot;silent&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">None</span></code>
+print nothing.</p></li>
 </ul>
 </dd>
 </dl>
@@ -490,8 +491,9 @@ include messages from lower <code class="docutils literal notranslate"><span cla
 <dd><p>Print timing summary for all events or specific category.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – If provided, print summary only for events in this category
-(‘codegen’, ‘runtime’, or ‘compile’). If None, print all events.</p>
+<dd class="field-odd"><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – If provided, print summary only for events in this category
+(<code class="docutils literal notranslate"><span class="pre">'codegen'</span></code>, <code class="docutils literal notranslate"><span class="pre">'runtime'</span></code>, or <code class="docutils literal notranslate"><span class="pre">'compile'</span></code>). If
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, print all events.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
@@ -543,10 +545,10 @@ calls, print only in <code class="docutils literal notranslate"><span class="pre
 <li><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Event category: <code class="docutils literal notranslate"><span class="pre">&quot;codegen&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;runtime&quot;</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">&quot;compile&quot;</span></code>.</p></li>
 <li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Human-readable description included in printouts.</p></li>
-<li><p><strong>start_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Custom message to print when the event starts, using
+<li><p><strong>start_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – Custom message to print when the event starts, using
 <code class="docutils literal notranslate"><span class="pre">{label}</span></code> as a placeholder. Defaults to the standard
 start format when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-<li><p><strong>stop_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Custom message to print when the event stops, using
+<li><p><strong>stop_message</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – Custom message to print when the event stops, using
 <code class="docutils literal notranslate"><span class="pre">{label}</span></code> and <code class="docutils literal notranslate"><span class="pre">{duration}</span></code> as placeholders. Defaults to
 the standard stop format when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
@@ -588,7 +590,8 @@ events without printing), <code class="docutils literal notranslate"><span class
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>event_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Unique identifier for this event</p></li>
-<li><p><strong>skipped</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – If True, the event was found in cache and skipped</p></li>
+<li><p><strong>skipped</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – If True, the event was found in cache and skipped. Defaults
+to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
 <li><p><strong>**metadata</strong> (<em>Any</em>) – Optional metadata to store with event</p></li>
 </ul>
 </dd>

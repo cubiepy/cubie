@@ -359,11 +359,11 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    lu_solve_fn : Callable, optional</span>
+<span class="sd">    lu_solve_fn : collections.abc.Callable or None</span>
 <span class="sd">        Generated direct-solve device function injected by the step.</span>
-<span class="sd">    lu_nnz : int, default=0</span>
-<span class="sd">        Length of the per-call factor buffer. Set to ``0`` for</span>
-<span class="sd">        substitution-only prefactored variants.</span>
+<span class="sd">    lu_nnz : int</span>
+<span class="sd">        Length of the per-call factor buffer (default ``0``). Set to</span>
+<span class="sd">        ``0`` for substitution-only prefactored variants.</span>
 <span class="sd">    """</span>
 
     <span class="n">lu_solve_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="n">device_function_field</span><span class="p">()</span>
@@ -384,7 +384,7 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    precision : PrecisionDType</span>
+<span class="sd">    precision : ``PrecisionDType``</span>
 <span class="sd">        Floating-point precision for device calculations.</span>
 <span class="sd">    solver_width : int</span>
 <span class="sd">        Length of the right-hand side and solution vectors.</span>
@@ -405,7 +405,7 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        precision : PrecisionDType</span>
+<span class="sd">        precision : ``PrecisionDType``</span>
 <span class="sd">            Floating-point precision for device calculations.</span>
 <span class="sd">        solver_width : int</span>
 <span class="sd">            Length of the right-hand side and solution vectors.</span>

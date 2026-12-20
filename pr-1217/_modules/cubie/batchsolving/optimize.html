@@ -516,7 +516,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">ranking</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">LaunchResult</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Every timed launch: the top success tier by time, then the rest."""</span>
+<span class="w">        </span><span class="sd">"""Every timed launch, top success tier first then the rest."""</span>
         <span class="k">return</span> <span class="n">rank_timings</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">launches</span><span class="p">)</span>
 
 <div class="viewcode-block" id="OptimizeResult.summary">

@@ -398,11 +398,11 @@ entry floored at <a class="reference internal" href="#cubie.integrators.norms.AT
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Updating this configuration re-runs
-<code class="xref py py-func docutils literal notranslate"><span class="pre">cubie._utils.tol_converter()</span></code> to broadcast scalar or
-uniform-array tolerances to shape <code class="docutils literal notranslate"><span class="pre">(n_states,)</span></code>. Passing a
-non-uniform array whose length differs from <code class="docutils literal notranslate"><span class="pre">n_states</span></code> raises
-<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, so update <code class="docutils literal notranslate"><span class="pre">n_states</span></code> and the tolerance arrays in
+<p>Updating this configuration re-runs <code class="docutils literal notranslate"><span class="pre">cubie._utils.tol_converter</span></code>
+to broadcast scalar or uniform-array tolerances to shape
+<code class="docutils literal notranslate"><span class="pre">(n_states,)</span></code>. Passing a non-uniform array whose length differs
+from <code class="docutils literal notranslate"><span class="pre">n_states</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, so update <code class="docutils literal notranslate"><span class="pre">n_states</span></code> and
+the tolerance arrays in
 the same call.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.integrators.norms.ScaledNormConfig._check_widths">

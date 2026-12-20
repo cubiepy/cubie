@@ -508,9 +508,9 @@
 <span class="w">        </span><span class="sd">"""Initialise the FIRK step configuration.</span>
 
 <span class="sd">        Select Gustafsson controller defaults</span>
-<span class="sd">        (:data:`FIRK_ADAPTIVE_DEFAULTS`) when ``tableau`` has an</span>
-<span class="sd">        embedded error estimate. Otherwise select fixed-step defaults</span>
-<span class="sd">        (:data:`FIRK_FIXED_DEFAULTS`). Enable ``use_smoothed_error`` by</span>
+<span class="sd">        (``FIRK_ADAPTIVE_DEFAULTS``) when ``tableau`` has an embedded</span>
+<span class="sd">        error estimate. Otherwise select fixed-step defaults</span>
+<span class="sd">        (``FIRK_FIXED_DEFAULTS``). Enable ``use_smoothed_error`` by</span>
 <span class="sd">        default when the tableau supports error smoothing.</span>
 
 <span class="sd">        Parameters</span>
@@ -529,14 +529,15 @@
 <span class="sd">            Callable returning device helpers for Jacobian operations.</span>
 <span class="sd">        tableau</span>
 <span class="sd">            FIRK tableau describing the coefficients. Defaults to</span>
-<span class="sd">            :data:`DEFAULT_FIRK_TABLEAU`.</span>
+<span class="sd">            ``DEFAULT_FIRK_TABLEAU``.</span>
 <span class="sd">        n_drivers</span>
 <span class="sd">            Number of external driver signals.</span>
 <span class="sd">        attempt_dense_prediction</span>
 <span class="sd">            Warm-start Newton solves from the previous accepted step.</span>
 <span class="sd">            Ignored when the tableau does not support stage prediction.</span>
 <span class="sd">        **kwargs</span>
-<span class="sd">            Optional parameters passed to :class:`FIRKStepConfig`,</span>
+<span class="sd">            Optional parameters passed to</span>
+<span class="sd">            :class:`~cubie.integrators.algorithms.generic_firk.FIRKStepConfig`,</span>
 <span class="sd">            :class:`ImplicitStepConfig` and the owned solver configs.</span>
 <span class="sd">            ``None`` values are ignored.</span>
 <span class="sd">        """</span>

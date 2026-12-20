@@ -556,7 +556,7 @@
 <span class="sd">        Device hardware record.</span>
 <span class="sd">    bytes_per_run : int</span>
 <span class="sd">        Dynamic shared memory used per thread (run) in bytes.</span>
-<span class="sd">    fraction : int, optional</span>
+<span class="sd">    fraction : int</span>
 <span class="sd">        Reciprocal occupancy target (default ``1`` requires full</span>
 <span class="sd">        register-limited occupancy).</span>
 
@@ -761,7 +761,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    dispatcher : Any</span>
 <span class="sd">        Compiled kernel dispatcher.</span>
-<span class="sd">    signature : tuple, optional</span>
+<span class="sd">    signature : tuple or None</span>
 <span class="sd">        Argument-type signature of the specialization. Defaults to the</span>
 <span class="sd">        single compiled overload on ``dispatcher`` when ``None``.</span>
 
@@ -796,7 +796,7 @@
 <span class="sd">        Number of threads per block.</span>
 <span class="sd">    dynamic_shared : int</span>
 <span class="sd">        Dynamic shared memory requested per block in bytes.</span>
-<span class="sd">    signature : tuple, optional</span>
+<span class="sd">    signature : tuple or None</span>
 <span class="sd">        Argument-type signature of the specialization. Defaults to the</span>
 <span class="sd">        single compiled overload on ``dispatcher`` when ``None``.</span>
 

@@ -587,7 +587,7 @@
 <span class="sd">    required : dict</span>
 <span class="sd">        Required parameters that must be provided. These are typically</span>
 <span class="sd">        function parameters like precision, n, dxdt_fn.</span>
-<span class="sd">    instance_label : str, optional</span>
+<span class="sd">    instance_label : str</span>
 <span class="sd">        Instance label for MultipleInstanceCUDAFactoryConfig classes.</span>
 <span class="sd">        When provided, prefixed keys (e.g., 'krylov_atol') are</span>
 <span class="sd">        transformed to unprefixed keys ('atol') before field matching.</span>
@@ -598,7 +598,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    config_class instance</span>
+<span class="sd">    object</span>
 <span class="sd">        Configured attrs object.</span>
 
 <span class="sd">    Raises</span>
@@ -1046,7 +1046,7 @@
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    Instances are immutable: direct attribute assignment raises</span>
-<span class="sd">    :class:`attrs.exceptions.FrozenInstanceError`. All changes flow</span>
+<span class="sd">    ``attrs.exceptions.FrozenInstanceError``. All changes flow</span>
 <span class="sd">    through :meth:`CUDAFactory.update_compile_settings`, which derives</span>
 <span class="sd">    a replacement snapshot and invalidates the factory when any field</span>
 <span class="sd">    changed. Fields with ``eq=False`` are excluded from hashing</span>
@@ -1187,11 +1187,11 @@
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    _compile_settings : attrs class or None</span>
-<span class="sd">        Current compile-settings snapshot.</span>
+<span class="sd">    _compile_settings : object or None</span>
+<span class="sd">        Current compile-settings snapshot (attrs class instance).</span>
 <span class="sd">    _cache_valid : bool</span>
 <span class="sd">        Whether cached outputs are valid.</span>
-<span class="sd">    _cache : attrs class or None</span>
+<span class="sd">    _cache : CUDADispatcherCache or None</span>
 <span class="sd">        Container for cached outputs (CUDADispatcherCache subclass).</span>
 
 <span class="sd">    Notes</span>
@@ -1290,8 +1290,9 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        compile_settings : attrs class</span>
-<span class="sd">            Settings snapshot used to configure the CUDA function.</span>
+<span class="sd">        compile_settings : object</span>
+<span class="sd">            Settings snapshot (attrs class instance) used to configure</span>
+<span class="sd">            the CUDA function.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -1339,10 +1340,11 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        updates_dict : dict, optional</span>
+<span class="sd">        updates_dict : dict or None</span>
 <span class="sd">            Mapping of setting names to new values.</span>
-<span class="sd">        silent : bool, default=False</span>
-<span class="sd">            Suppress errors for unrecognised parameters.</span>
+<span class="sd">        silent : bool</span>
+<span class="sd">            Suppress errors for unrecognised parameters. Defaults to</span>
+<span class="sd">            ``False``.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Additional settings to update.</span>
 
@@ -1564,7 +1566,7 @@
 <span class="sd">        Inspect only immediate attributes (no nested attrs, dicts, or</span>
 <span class="sd">        iterables). Yield each child once (uniqueness by id), sorted</span>
 <span class="sd">        alphabetically by attribute name for deterministic ordering.</span>
-<span class="sd">        Skip names listed in :attr:`_excluded_child_factories`.</span>
+<span class="sd">        Skip names listed in ``_excluded_child_factories``.</span>
 <span class="sd">        """</span>
         <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="n">excluded</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_excluded_child_factories</span>

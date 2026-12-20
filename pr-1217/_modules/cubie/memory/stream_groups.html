@@ -352,7 +352,7 @@
 <span class="sd">    streams</span>
 <span class="sd">        Dictionary mapping group names to CUDA streams. When omitted,</span>
 <span class="sd">        each group receives a dedicated stream from</span>
-<span class="sd">        :func:`numba_cuda_mlir.cuda.stream` on first use. No group uses</span>
+<span class="sd">        ``numba_cuda_mlir.cuda.stream`` on first use. No group uses</span>
 <span class="sd">        the device-wide default stream, so work in one process never</span>
 <span class="sd">        orders against the CUDA null stream.</span>
 
@@ -465,10 +465,10 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Stream or int</span>
+<span class="sd">        ``Stream`` or int</span>
 <span class="sd">            Dedicated CUDA stream for the group. A missing group (or a</span>
 <span class="sd">            group created without a stream) receives a fresh stream</span>
-<span class="sd">            from :func:`numba_cuda_mlir.cuda.stream`, never the</span>
+<span class="sd">            from ``numba_cuda_mlir.cuda.stream``, never the</span>
 <span class="sd">            device-wide default stream.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">group</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">groups</span><span class="p">:</span>
@@ -490,7 +490,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Stream or int</span>
+<span class="sd">        ``Stream`` or int</span>
 <span class="sd">            CUDA stream associated with the instance's group.</span>
 
 <span class="sd">        Raises</span>

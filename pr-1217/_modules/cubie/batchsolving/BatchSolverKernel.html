@@ -457,12 +457,14 @@
 <span class="sd">        Initial integration time.</span>
 <span class="sd">    runs : int</span>
 <span class="sd">        Total number of runs in the batch.</span>
-<span class="sd">    num_chunks : int, default=1</span>
-<span class="sd">        Number of chunks the batch is divided into.</span>
-<span class="sd">    chunk_length : int, default=0</span>
-<span class="sd">        Number of runs per chunk (except possibly the last).</span>
-<span class="sd">    precision : type, default=numpy.float64</span>
-<span class="sd">        Run precision; :attr:`time_scalars` casts to this dtype.</span>
+<span class="sd">    num_chunks : int</span>
+<span class="sd">        Number of chunks the batch is divided into (default ``1``).</span>
+<span class="sd">    chunk_length : int</span>
+<span class="sd">        Number of runs per chunk (except possibly the last, default</span>
+<span class="sd">        ``0``).</span>
+<span class="sd">    precision : type</span>
+<span class="sd">        Run precision (default ``numpy.float64``).</span>
+<span class="sd">        :attr:`time_scalars` casts to this dtype.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -753,7 +755,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        MemoryManager</span>
+<span class="sd">        :class:`~cubie.memory.mem_manager.MemoryManager`</span>
 <span class="sd">            Memory manager configured for solver allocations.</span>
 <span class="sd">        """</span>
 
@@ -1920,7 +1922,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        BatchSolverCache</span>
+<span class="sd">        ``BatchSolverCache``</span>
 <span class="sd">            Compiled kernel and per-build cached metadata.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">BatchSolverCache</span><span class="p">(</span>

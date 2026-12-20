@@ -310,13 +310,13 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="solver-helpers">
-<h1>Solver helpers<a class="headerlink" href="#solver-helpers" title="Link to this heading"></a></h1>
+  <section id="module-cubie.odesystems.solver_helpers">
+<span id="solver-helpers"></span><h1>Solver helpers<a class="headerlink" href="#module-cubie.odesystems.solver_helpers" title="Link to this heading"></a></h1>
 <p>For implicit methods, cubie requests compiled Jacobian–vector products,
 residuals, preconditioners, sparse LU solvers, mass-matrix operators and
 time derivatives from an ODE system through
 <a class="reference internal" href="base_ode.html#cubie.odesystems.BaseODE.get_solver_helper" title="cubie.odesystems.BaseODE.get_solver_helper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_solver_helper()</span></code></a>. In
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.odesystems.solver_helpers</span></code>, cubie defines the request, role,
+<a class="reference internal" href="#module-cubie.odesystems.solver_helpers" title="cubie.odesystems.solver_helpers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cubie.odesystems.solver_helpers</span></code></a>, cubie defines the request, role,
 variant, result and cache containers shared between integrators and code
 generation.</p>
 <section id="registries-and-binding-constants">
@@ -325,7 +325,7 @@ generation.</p>
 <dt class="sig sig-object py" id="cubie.odesystems.solver_helpers.ROLE_REGISTRY">
 <span class="sig-prename descclassname"><span class="pre">cubie.odesystems.solver_helpers.</span></span><span class="sig-name descname"><span class="pre">ROLE_REGISTRY</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#cubie.odesystems.solver_helpers.SolverHelperRole" title="cubie.odesystems.solver_helpers.SolverHelperRole"><span class="pre">SolverHelperRole</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.odesystems.solver_helpers.ROLE_REGISTRY" title="Link to this definition"></a></dt>
 <dd><p>Registered <a class="reference internal" href="#cubie.odesystems.solver_helpers.SolverHelperRole" title="cubie.odesystems.solver_helpers.SolverHelperRole"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverHelperRole</span></code></a> subclasses keyed by
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">SolverHelperRole.name</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">SolverHelperRole.name</span></code>.</p>
 </dd></dl>
 
 <dl class="py data">

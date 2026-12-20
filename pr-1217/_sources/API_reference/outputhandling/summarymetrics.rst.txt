@@ -4,7 +4,7 @@ Summary metrics
 ``cubie.outputhandling.summarymetrics``
 ---------------------------------------
 
-.. currentmodule:: cubie.outputhandling.summarymetrics
+.. module:: cubie.outputhandling.summarymetrics
 
 .. toctree::
    :hidden:

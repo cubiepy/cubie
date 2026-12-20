@@ -404,17 +404,19 @@
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    state : int, default 1</span>
-<span class="sd">        Row count of the state output array, including one extra slot</span>
-<span class="sd">        for timestamps when time saving is enabled.</span>
-<span class="sd">    observables : int, default 1</span>
-<span class="sd">        Row count of the observable output array.</span>
-<span class="sd">    state_summaries : int, default 1</span>
-<span class="sd">        Row count of the state summary output array.</span>
-<span class="sd">    observable_summaries : int, default 1</span>
-<span class="sd">        Row count of the observable summary output array.</span>
-<span class="sd">    per_variable : int, default 1</span>
-<span class="sd">        Summary output row count reserved per summarised variable.</span>
+<span class="sd">    state : int</span>
+<span class="sd">        Row count of the state output array (default ``1``), including</span>
+<span class="sd">        one extra slot for timestamps when time saving is enabled.</span>
+<span class="sd">    observables : int</span>
+<span class="sd">        Row count of the observable output array (default ``1``).</span>
+<span class="sd">    state_summaries : int</span>
+<span class="sd">        Row count of the state summary output array (default ``1``).</span>
+<span class="sd">    observable_summaries : int</span>
+<span class="sd">        Row count of the observable summary output array (default</span>
+<span class="sd">        ``1``).</span>
+<span class="sd">    per_variable : int</span>
+<span class="sd">        Summary output row count reserved per summarised variable</span>
+<span class="sd">        (default ``1``).</span>
 <span class="sd">    """</span>
 
     <span class="n">state</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -485,18 +487,18 @@
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    state : tuple[int, int], default (1, 1)</span>
+<span class="sd">    state : tuple[int, int]</span>
 <span class="sd">        Shape of the state output array as</span>
-<span class="sd">        ``(time_samples, n_variables)``.</span>
-<span class="sd">    observables : tuple[int, int], default (1, 1)</span>
+<span class="sd">        ``(time_samples, n_variables)`` (default ``(1, 1)``).</span>
+<span class="sd">    observables : tuple[int, int]</span>
 <span class="sd">        Shape of the observable output array as</span>
-<span class="sd">        ``(time_samples, n_variables)``.</span>
-<span class="sd">    state_summaries : tuple[int, int], default (1, 1)</span>
+<span class="sd">        ``(time_samples, n_variables)`` (default ``(1, 1)``).</span>
+<span class="sd">    state_summaries : tuple[int, int]</span>
 <span class="sd">        Shape of the state summary array as</span>
-<span class="sd">        ``(summary_windows, n_summaries)``.</span>
-<span class="sd">    observable_summaries : tuple[int, int], default (1, 1)</span>
+<span class="sd">        ``(summary_windows, n_summaries)`` (default ``(1, 1)``).</span>
+<span class="sd">    observable_summaries : tuple[int, int]</span>
 <span class="sd">        Shape of the observable summary array as</span>
-<span class="sd">        ``(summary_windows, n_summaries)``.</span>
+<span class="sd">        ``(summary_windows, n_summaries)`` (default ``(1, 1)``).</span>
 <span class="sd">    """</span>
 
     <span class="n">state</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -562,15 +564,16 @@
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    initial_values : tuple[int, int], default (1, 1)</span>
-<span class="sd">        Shape of the initial-values array as ``(n_states, n_runs)``.</span>
-<span class="sd">    parameters : tuple[int, int], default (1, 1)</span>
+<span class="sd">    initial_values : tuple[int, int]</span>
+<span class="sd">        Shape of the initial-values array as ``(n_states, n_runs)``</span>
+<span class="sd">        (default ``(1, 1)``).</span>
+<span class="sd">    parameters : tuple[int, int]</span>
 <span class="sd">        Shape of the swept-parameters array as</span>
-<span class="sd">        ``(n_parameters, n_runs)``.</span>
-<span class="sd">    driver_coefficients : tuple[int, int, int], default (1, 1, 1)</span>
+<span class="sd">        ``(n_parameters, n_runs)`` (default ``(1, 1)``).</span>
+<span class="sd">    driver_coefficients : tuple[int, int, int]</span>
 <span class="sd">        Shape of the driver coefficient array as</span>
 <span class="sd">        ``(num_segments, num_drivers, order + 1)``, matching the</span>
-<span class="sd">        compiled driver interpolator layout.</span>
+<span class="sd">        compiled driver interpolator layout (default ``(1, 1, 1)``).</span>
 <span class="sd">    """</span>
 
     <span class="n">initial_values</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">attrs</span><span class="o">.</span><span class="n">field</span><span class="p">(</span>
@@ -621,24 +624,28 @@
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    state : tuple[int, int, int], default (1, 1, 1)</span>
+<span class="sd">    state : tuple[int, int, int]</span>
 <span class="sd">        Shape of the state output array as</span>
-<span class="sd">        ``(time_samples, n_variables, n_runs)``.</span>
-<span class="sd">    observables : tuple[int, int, int], default (1, 1, 1)</span>
+<span class="sd">        ``(time_samples, n_variables, n_runs)`` (default ``(1, 1, 1)``).</span>
+<span class="sd">    observables : tuple[int, int, int]</span>
 <span class="sd">        Shape of the observable output array as</span>
-<span class="sd">        ``(time_samples, n_variables, n_runs)``.</span>
-<span class="sd">    state_summaries : tuple[int, int, int], default (1, 1, 1)</span>
+<span class="sd">        ``(time_samples, n_variables, n_runs)`` (default ``(1, 1, 1)``).</span>
+<span class="sd">    state_summaries : tuple[int, int, int]</span>
 <span class="sd">        Shape of the state summary array as</span>
-<span class="sd">        ``(summary_windows, n_summaries, n_runs)``.</span>
-<span class="sd">    observable_summaries : tuple[int, int, int], default (1, 1, 1)</span>
+<span class="sd">        ``(summary_windows, n_summaries, n_runs)`` (default</span>
+<span class="sd">        ``(1, 1, 1)``).</span>
+<span class="sd">    observable_summaries : tuple[int, int, int]</span>
 <span class="sd">        Shape of the observable summary array as</span>
-<span class="sd">        ``(summary_windows, n_summaries, n_runs)``.</span>
-<span class="sd">    status_codes : tuple[int], default (1,)</span>
-<span class="sd">        Shape of the per-run status code array as ``(n_runs,)``.</span>
-<span class="sd">    iteration_counters : tuple[int, int, int], default (1, 4, 1)</span>
+<span class="sd">        ``(summary_windows, n_summaries, n_runs)`` (default</span>
+<span class="sd">        ``(1, 1, 1)``).</span>
+<span class="sd">    status_codes : tuple[int]</span>
+<span class="sd">        Shape of the per-run status code array as ``(n_runs,)``</span>
+<span class="sd">        (default ``(1,)``).</span>
+<span class="sd">    iteration_counters : tuple[int, int, int]</span>
 <span class="sd">        Shape of the iteration counter array as</span>
-<span class="sd">        ``(time_samples, 4, n_runs)``, with four channels for Newton</span>
-<span class="sd">        iterations, Krylov iterations, accepted steps, and rejected</span>
+<span class="sd">        ``(time_samples, 4, n_runs)`` (default ``(1, 4, 1)``), with</span>
+<span class="sd">        four channels for Newton iterations, Krylov iterations,</span>
+<span class="sd">        accepted steps, and rejected</span>
 <span class="sd">        steps.</span>
 <span class="sd">    """</span>
 

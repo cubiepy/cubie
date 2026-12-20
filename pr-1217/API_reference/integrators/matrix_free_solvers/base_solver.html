@@ -325,11 +325,11 @@ instance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_type</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Prefix for tolerance and configuration settings, such as
 <code class="docutils literal notranslate"><span class="pre">&quot;krylov&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;newton&quot;</span></code>.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the solver vector.</p></li>
-<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.ScaledNorm" title="cubie.integrators.norms.ScaledNorm"><em>ScaledNorm</em></a><em>, </em><em>optional</em>) – Norm factory owned by this solver. Defaults to a new
+<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.ScaledNorm" title="cubie.integrators.norms.ScaledNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScaledNorm</span></code></a> or None) – Norm factory owned by this solver. Defaults to a new
 <a class="reference internal" href="../norms.html#cubie.integrators.norms.ScaledNorm" title="cubie.integrators.norms.ScaledNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScaledNorm</span></code></a> when omitted.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to the default norm factory. <code class="docutils literal notranslate"><span class="pre">n_states</span></code>
 defaults to <code class="docutils literal notranslate"><span class="pre">solver_width</span></code> when omitted.</p></li>
@@ -343,11 +343,11 @@ defaults to <code class="docutils literal notranslate"><span class="pre">solver_
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_type</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Prefix for tolerance and configuration settings, such as
 <code class="docutils literal notranslate"><span class="pre">&quot;krylov&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;newton&quot;</span></code>.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the solver vector.</p></li>
-<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.ScaledNorm" title="cubie.integrators.norms.ScaledNorm"><em>ScaledNorm</em></a><em>, </em><em>optional</em>) – Norm factory owned by this solver.</p></li>
+<li><p><strong>norm</strong> (<a class="reference internal" href="../norms.html#cubie.integrators.norms.ScaledNorm" title="cubie.integrators.norms.ScaledNorm"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScaledNorm</span></code></a> or None) – Norm factory owned by this solver.</p></li>
 <li><p><strong>**kwargs</strong> – Settings forwarded to the default norm factory. <code class="docutils literal notranslate"><span class="pre">n_states</span></code>
 defaults to <code class="docutils literal notranslate"><span class="pre">solver_width</span></code> when omitted.</p></li>
 </ul>
@@ -365,8 +365,9 @@ solver cache.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>updates</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em> of </em><em>str to Any</em>) – Mapping of setting names to new values.</p></li>
-<li><p><strong>silent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code> ignores unrecognised setting names.</p></li>
+<li><p><strong>updates</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – Mapping of setting names to new values.</p></li>
+<li><p><strong>silent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether <a class="reference internal" href="../../cuda_factory.html#cubie.CUDAFactory.CUDAFactory.update" title="cubie.CUDAFactory.CUDAFactory.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>
+ignores unrecognised setting names.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -412,9 +413,9 @@ solver cache.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>precision</strong> (<em>PrecisionDType</em>) – Floating-point precision for device calculations.</p></li>
+<li><p><strong>precision</strong> (<code class="docutils literal notranslate"><span class="pre">PrecisionDType</span></code>) – Floating-point precision for device calculations.</p></li>
 <li><p><strong>solver_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Length of the solver vector (must be at least <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
-<li><p><strong>norm_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Compiled norm device function for convergence checks. Updated
+<li><p><strong>norm_fn</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>collections.abc.Callable</em></a><em> or </em><em>None</em>) – Compiled norm device function for convergence checks. Updated
 when the norm factory rebuilds to invalidate the solver cache.</p></li>
 </ul>
 </dd>

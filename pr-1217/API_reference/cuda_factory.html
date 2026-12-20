@@ -328,9 +328,9 @@ rebuilt when needed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>_compile_settings</strong> (<em>attrs class</em><em> or </em><em>None</em>) – Current compile-settings snapshot.</p></li>
+<li><p><strong>_compile_settings</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a><em> or </em><em>None</em>) – Current compile-settings snapshot (attrs class instance).</p></li>
 <li><p><strong>_cache_valid</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether cached outputs are valid.</p></li>
-<li><p><strong>_cache</strong> (<em>attrs class</em><em> or </em><em>None</em>) – Container for cached outputs (CUDADispatcherCache subclass).</p></li>
+<li><p><strong>_cache</strong> (<a class="reference internal" href="#cubie.CUDAFactory.CUDADispatcherCache" title="cubie.CUDAFactory.CUDADispatcherCache"><em>CUDADispatcherCache</em></a><em> or </em><em>None</em>) – Container for cached outputs (CUDADispatcherCache subclass).</p></li>
 </ul>
 </dd>
 </dl>
@@ -387,7 +387,7 @@ to date.</p>
 <p>Inspect only immediate attributes (no nested attrs, dicts, or
 iterables). Yield each child once (uniqueness by id), sorted
 alphabetically by attribute name for deterministic ordering.
-Skip names listed in <code class="xref py py-attr docutils literal notranslate"><span class="pre">_excluded_child_factories</span></code>.</p>
+Skip names listed in <code class="docutils literal notranslate"><span class="pre">_excluded_child_factories</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -536,7 +536,8 @@ and return them in a <a class="reference internal" href="#cubie.CUDAFactory.CUDA
 <dd><p>Attach a container of compile-critical settings to the object.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>compile_settings</strong> (<em>attrs class</em>) – Settings snapshot used to configure the CUDA function.</p>
+<dd class="field-odd"><p><strong>compile_settings</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – Settings snapshot (attrs class instance) used to configure
+the CUDA function.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
@@ -584,8 +585,9 @@ build cache when any field changes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>updates_dict</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><em>optional</em>) – Mapping of setting names to new values.</p></li>
-<li><p><strong>silent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Suppress errors for unrecognised parameters.</p></li>
+<li><p><strong>updates_dict</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em> or </em><em>None</em>) – Mapping of setting names to new values.</p></li>
+<li><p><strong>silent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Suppress errors for unrecognised parameters. Defaults to
+<code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
 <li><p><strong>**kwargs</strong> – Additional settings to update.</p></li>
 </ul>
 </dd>
@@ -619,7 +621,7 @@ computing stable hashes for cache key generation. Subclasses are
 defined with the <code class="docutils literal notranslate"><span class="pre">&#64;attrs.frozen</span></code> decorator.</p>
 <p class="rubric">Notes</p>
 <p>Instances are immutable: direct attribute assignment raises
-<code class="xref py py-class docutils literal notranslate"><span class="pre">attrs.exceptions.FrozenInstanceError</span></code>. All changes flow
+<code class="docutils literal notranslate"><span class="pre">attrs.exceptions.FrozenInstanceError</span></code>. All changes flow
 through <a class="reference internal" href="#cubie.CUDAFactory.CUDAFactory.update_compile_settings" title="cubie.CUDAFactory.CUDAFactory.update_compile_settings"><code class="xref py py-meth docutils literal notranslate"><span class="pre">CUDAFactory.update_compile_settings()</span></code></a>, which derives
 a replacement snapshot and invalidates the factory when any field
 changed. Fields with <code class="docutils literal notranslate"><span class="pre">eq=False</span></code> are excluded from hashing
@@ -911,7 +913,7 @@ optional fields at their class defaults.</p>
 <li><p><strong>config_class</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a>) – Attrs class to instantiate (e.g., DIRKStepConfig).</p></li>
 <li><p><strong>required</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – Required parameters that must be provided. These are typically
 function parameters like precision, n, dxdt_fn.</p></li>
-<li><p><strong>instance_label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Instance label for MultipleInstanceCUDAFactoryConfig classes.
+<li><p><strong>instance_label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Instance label for MultipleInstanceCUDAFactoryConfig classes.
 When provided, prefixed keys (e.g., ‘krylov_atol’) are
 transformed to unprefixed keys (‘atol’) before field matching.
 Default is empty string (no prefix transformation).</p></li>
@@ -923,7 +925,7 @@ Extra keys not in the config class signature are ignored.</p></li>
 <dd class="field-even"><p>Configured attrs object.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>config_class instance</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)">object</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If config_class is not an attrs class.</p>
