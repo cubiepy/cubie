@@ -317,18 +317,18 @@ die off.</p>
 <section id="step-1-define-the-system">
 <h2>Step 1: Define the system<a class="headerlink" href="#step-1-define-the-system" title="Link to this heading"></a></h2>
 <p>You can pass either a plain Python function or a string of equations to
-<a class="reference internal" href="../API_reference/odesystems/create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a>. The
-function form will feel familiar if you have used
-<code class="docutils literal notranslate"><span class="pre">scipy.integrate.solve_ivp</span></code>: your function takes time, a state
-container, and a container of named parameters, and returns the
-derivatives in state order. You can access states and parameters by
-attribute (<code class="docutils literal notranslate"><span class="pre">y.x</span></code>), by name (<code class="docutils literal notranslate"><span class="pre">y[&quot;x&quot;]</span></code>), or by index (<code class="docutils literal notranslate"><span class="pre">y[0]</span></code>):</p>
+<a class="reference internal" href="../API_reference/odesystems/create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a>. If you have used
+<code class="docutils literal notranslate"><span class="pre">scipy.integrate.solve_ivp</span></code>, you can write the same signature here:
+your function takes time <code class="docutils literal notranslate"><span class="pre">t</span></code>, the state vector <code class="docutils literal notranslate"><span class="pre">y</span></code>, and parameter
+arguments, and returns the derivatives in state order (see
+<a class="reference internal" href="../user_guide/defining_systems/systems.html"><span class="doc">Creating a System of Differential Equations</span></a> if you prefer named state
+and parameter containers):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cubie</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_ODE_system</span><span class="p">,</span> <span class="n">solve_ivp</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">lotka_volterra</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
-    <span class="n">dx</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">a</span> <span class="o">*</span> <span class="n">y</span><span class="o">.</span><span class="n">x</span> <span class="o">-</span> <span class="n">p</span><span class="o">.</span><span class="n">b</span> <span class="o">*</span> <span class="n">y</span><span class="o">.</span><span class="n">x</span> <span class="o">*</span> <span class="n">y</span><span class="o">.</span><span class="n">y</span>
-    <span class="n">dy</span> <span class="o">=</span> <span class="o">-</span><span class="n">p</span><span class="o">.</span><span class="n">c</span> <span class="o">*</span> <span class="n">y</span><span class="o">.</span><span class="n">y</span> <span class="o">+</span> <span class="n">p</span><span class="o">.</span><span class="n">d</span> <span class="o">*</span> <span class="n">y</span><span class="o">.</span><span class="n">x</span> <span class="o">*</span> <span class="n">y</span><span class="o">.</span><span class="n">y</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">lotka_volterra</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">):</span>
+    <span class="n">dx</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">b</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">dy</span> <span class="o">=</span> <span class="o">-</span><span class="n">c</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">d</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">]</span>
 
 <span class="n">LV</span> <span class="o">=</span> <span class="n">create_ODE_system</span><span class="p">(</span>
@@ -355,19 +355,15 @@ the model already exists as equations on paper. Anything of the form
 </div>
 <p>Passing <code class="docutils literal notranslate"><span class="pre">parameters</span></code> and <code class="docutils literal notranslate"><span class="pre">states</span></code> to
 <a class="reference internal" href="../API_reference/odesystems/create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a> is optional. Cubie infers
-parameters and states from your equations or function, defaulting any
-omitted values to <code class="docutils literal notranslate"><span class="pre">0.0</span></code>. You can pass dictionaries here to store
-default parameter values and initial conditions on the system, and
-supply or override them in <a class="reference internal" href="../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>
-with <code class="docutils literal notranslate"><span class="pre">parameters</span></code> and <code class="docutils literal notranslate"><span class="pre">y0</span></code>.</p>
+both from your function or equations, naming positional states <code class="docutils literal notranslate"><span class="pre">y0</span></code>,
+<code class="docutils literal notranslate"><span class="pre">y1</span></code>, … when you omit <code class="docutils literal notranslate"><span class="pre">states</span></code> and defaulting any omitted values
+to <code class="docutils literal notranslate"><span class="pre">0.0</span></code>. When you pass dictionaries, you give the states readable
+names and store default initial conditions and parameter values on the
+system. You can supply or override any of those values in
+<a class="reference internal" href="../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">y0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">parameters</span></code>.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">states</span></code> are the variables cubie integrates. Cubie infers them from
-<code class="docutils literal notranslate"><span class="pre">dx</span> <span class="pre">=</span> <span class="pre">...</span></code> in equation strings. When you write a Python function,
-cubie also infers them automatically if you return a dictionary or
-index <code class="docutils literal notranslate"><span class="pre">y[0]</span></code>, <code class="docutils literal notranslate"><span class="pre">y[1]</span></code>. You only need to pass <code class="docutils literal notranslate"><span class="pre">states</span></code> when you
-read states by name (such as <code class="docutils literal notranslate"><span class="pre">y.x</span></code>) and return a list or tuple
-(<code class="docutils literal notranslate"><span class="pre">return</span> <span class="pre">[dx,</span> <span class="pre">dy]</span></code>), so cubie knows which state each returned
-derivative belongs to.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">states</span></code> are the variables cubie integrates.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code> are the non-state values in the model. Alongside
 initial values, you can batch over them so cubie runs one integration
 for each set of parameters and initial conditions.</p></li>
