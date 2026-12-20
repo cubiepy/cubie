@@ -733,7 +733,7 @@ class SolveResult:
 
     @property
     def as_numpy_per_summary(self) -> dict[str, Any]:
-        """In-RAM dictionary of time-domain and per-metric summary arrays.
+        """In-RAM dict of time-domain and per-metric summary arrays.
 
         Returns
         -------
@@ -888,7 +888,7 @@ class DeviceSolveResult:
     contents are valid once ``stream`` has been synchronized, and work
     queued on that stream executes in order after the solve.
 
-    This class holds handles only; it performs no stream or memory
+    This class holds handles only and performs no stream or memory
     operations. Callers queue follow-up device work on ``stream``, and
     read on the host by synchronizing that stream first (or run a
     normal host solve instead).

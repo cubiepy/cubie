@@ -99,7 +99,7 @@ class WritebackWatcher:
         Number of submitted tasks not yet completed, including tasks
         currently owned by a processing thread.
     _error : Exception or None
-        First error hit completing a task; re-raised by ``wait_all``.
+        First error hit completing a task, re-raised by ``wait_all``.
     """
 
     def __init__(self, poll_interval: float = 0.001) -> None:

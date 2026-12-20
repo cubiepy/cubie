@@ -4,7 +4,7 @@ Published Classes
 -----------------
 :class:`SolverSettings`
     Frozen record of the settings a user passed to a
-    :class:`~cubie.batchsolving.solver.Solver`; ``None`` marks an
+    :class:`~cubie.batchsolving.solver.Solver`. ``None`` marks an
     unset field.
 :class:`EffectiveSettings`
     Frozen record of every setting in effect for a

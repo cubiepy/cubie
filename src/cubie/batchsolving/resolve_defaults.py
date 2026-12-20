@@ -596,7 +596,7 @@ def resolve(given: Any, system: Any, interface: Any) -> EffectiveSettings:
         The given settings, a
         :class:`~cubie.batchsolving.solver_settings.SolverSettings`.
     system
-        The system to solve; its precision is the one in effect.
+        The system to solve. Its precision is the one in effect.
     interface
         The
         :class:`~cubie.batchsolving.SystemInterface.SystemInterface`

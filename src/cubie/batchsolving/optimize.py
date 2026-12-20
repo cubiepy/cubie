@@ -386,10 +386,11 @@ def launch_candidates(
     Parameters
     ----------
     kernel
-        A compiled
-        :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`.
+        Compiled
+        :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
+        instance.
     blocksizes
-        Block sizes to consider; ``None`` picks the measured set for
+        Block sizes to consider. ``None`` picks the measured set for
         shared-memory or local-only kernels.
     runs
         Runs in the timed launches; ``None`` sizes a full block.

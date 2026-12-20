@@ -334,12 +334,12 @@ class BatchSolverKernel(CUDAFactory):
 
     Notes
     -----
-    Delegate per-run integration logic to
+    Cubie delegates per-run integration to
     :class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`
-    and expect upstream APIs to perform batch construction. The
-    compiled kernel executes the loop function against kernel-managed
-    memory slices and distributes work across GPU threads for each
-    input batch.
+    and builds batch input grids upstream in
+    :class:`~cubie.batchsolving.solver.Solver`. The compiled kernel
+    executes the loop function against kernel-managed memory slices and
+    distributes work across GPU threads for each input batch.
     """
 
     settings_keys = frozenset(ALL_KERNEL_PARAMETERS)
@@ -523,14 +523,15 @@ class BatchSolverKernel(CUDAFactory):
     ) -> None:
         """Execute the solver kernel for batch integration.
 
-        Chunking is performed along the run axis when memory constraints
-        require splitting the batch.
+        Prepare array views, queue allocations, and execute the device
+        loop on each chunked workload. Chunking is performed along the
+        run axis when memory constraints require splitting the batch.
 
         Parameters
         ----------
         inits
             Initial conditions with shape ``(n_states, n_runs)``. Host
-            or device arrays are accepted; device arrays are used in
+            or device arrays are accepted. Device arrays are used in
             place with no host-to-device transfer.
         params
             Parameter table with shape ``(n_params, n_runs)``. Host or
@@ -538,7 +539,7 @@ class BatchSolverKernel(CUDAFactory):
         duration
             Duration of the simulation window.
         blocksize
-            CUDA block size for this launch; ``None`` uses the
+            CUDA block size for this launch. ``None`` uses the
             ``blocksize`` setting, or the automatic launch when that
             is unset.
         warmup
@@ -549,16 +550,15 @@ class BatchSolverKernel(CUDAFactory):
             When ``True`` (default), output arrays are copied
             device-to-host after each chunk. ``False`` leaves results
             in the device output buffers and touches no host output
-            buffer; the run must fit in a single chunk.
+            buffer. The run must fit in a single chunk.
 
         Notes
         -----
-        Prepare array views, queue allocations, and execute the device
-        loop on each chunked workload. When a kernel needs more shared
-        memory, the block size may be reduced automatically, with a
-        warning when the limit drops below a warp. Every launch and
-        transfer runs on this kernel's memory-manager stream
-        (:attr:`stream`). There is no per-run stream selection.
+        When a kernel needs more shared memory, the block size may be
+        reduced automatically, with a warning when the limit drops
+        below a warp. Every launch and transfer runs on this kernel's
+        memory-manager stream (:attr:`stream`). There is no per-run
+        stream selection.
 
         Raises
         ------
@@ -1307,7 +1307,7 @@ class BatchSolverKernel(CUDAFactory):
         Parameters
         ----------
         updates
-            Mapping of setting names to new values; updated with
+            Mapping of setting names to new values, updated with
             derived driver settings when the interpolator changes.
         silent
             Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`
@@ -1816,7 +1816,7 @@ class BatchSolverKernel(CUDAFactory):
 
     @property
     def summarised_variable_legend(self) -> Dict[int, str]:
-        """Labels with units for summarised variables, keyed by index."""
+        """Labels with units for summarised variables, by index."""
         return self.get_cached_output("summarised_variable_legend")
 
     @property
@@ -1980,7 +1980,8 @@ class BatchSolverKernel(CUDAFactory):
     def coefficients_shape(self) -> tuple[int, int, int]:
         """Expected driver-coefficient layout for input validation.
 
-        A :class:`~cubie.batchsolving.BatchSolverConfig.BatchSolverConfig`
+        A
+        :class:`~cubie.batchsolving.BatchSolverConfig.BatchSolverConfig`
         compile setting kept aligned with
         ``ArrayInterpolator.coefficients_shape`` — the exact
         ``(num_segments, num_drivers, order + 1)`` layout compiled into

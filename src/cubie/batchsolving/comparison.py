@@ -731,7 +731,7 @@ class ComparisonRunner:
         return int(blocks), actual // kernel.threads_per_loop
 
     def concurrent_runs(self, blocksize: Optional[int] = None) -> int:
-        """Return runs executed at once by the current candidate launch."""
+        """Return runs executed at once by the current launch."""
         blocks, runs_per_block = self._launch_blocks(blocksize, None)
         multiprocessors = device_hardware().multiprocessor_count
         return blocks * multiprocessors * runs_per_block

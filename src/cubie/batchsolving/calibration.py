@@ -1,13 +1,13 @@
 """Per-system selection of algorithm and linear-solver settings.
 
+Race candidate solver configurations on one representative batch via
 :func:`run_calibration` (exposed as
-:meth:`~cubie.batchsolving.solver.Solver.calibrate`) races candidate
-solver configurations on one representative batch and reports the
-fastest one in the top success tier. Each family runs in stages:
-preconditioners, linear solvers, error options, tableau order. Every
-candidate is timed on the solver itself; measurements are recorded per
-configuration and reused. The winner is applied to the calling solver
-by default.
+:meth:`~cubie.batchsolving.solver.Solver.calibrate`) and report the
+fastest configuration in the top success tier. Test each algorithm
+group in stages: preconditioners, linear solvers, error options, and
+tableau order. Time every candidate on the solver itself, recording
+and reusing measurements per configuration, and apply the winner to
+the calling solver by default.
 
 Published Objects
 -----------------
