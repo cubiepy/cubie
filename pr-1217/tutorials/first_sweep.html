@@ -339,10 +339,6 @@ attribute (<code class="docutils literal notranslate"><span class="pre">y.x</spa
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Cubie reads your function’s source code to build the GPU kernel, so the
-function needs to live somewhere Python can read it back: a script, a
-module, or a notebook cell all work, while a string passed to <code class="docutils literal notranslate"><span class="pre">exec</span></code>
-or <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-c</span></code> does not.</p>
 <p>You can write the same system as equation strings, which is handy when
 the model already exists as equations on paper. Anything of the form
 <code class="docutils literal notranslate"><span class="pre">dx</span> <span class="pre">=</span> <span class="pre">...</span></code> defines a state variable <code class="docutils literal notranslate"><span class="pre">x</span></code>:</p>
@@ -357,24 +353,24 @@ the model already exists as equations on paper. Anything of the form
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>You sort your symbols into roles with keyword arguments:</p>
+<p>Passing <code class="docutils literal notranslate"><span class="pre">parameters</span></code> and <code class="docutils literal notranslate"><span class="pre">states</span></code> to
+<a class="reference internal" href="../API_reference/odesystems/create_ode_system.html#cubie.odesystems.create_ODE_system" title="cubie.odesystems.create_ODE_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_ODE_system()</span></code></a> is optional. Cubie infers
+parameters and states from your equations or function, defaulting any
+omitted values to <code class="docutils literal notranslate"><span class="pre">0.0</span></code>. You can pass dictionaries here to store
+default parameter values and initial conditions on the system, and
+supply or override them in <a class="reference internal" href="../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>
+with <code class="docutils literal notranslate"><span class="pre">parameters</span></code> and <code class="docutils literal notranslate"><span class="pre">y0</span></code>.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">states</span></code> are the variables cubie integrates. The dict values are
-default initial conditions, which you can override per run with the
-<code class="docutils literal notranslate"><span class="pre">y0</span></code> argument of <a class="reference internal" href="../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>. For
-the string form, cubie can infer the state names from the
-<code class="docutils literal notranslate"><span class="pre">dx</span> <span class="pre">=</span> <span class="pre">...</span></code> left-hand sides. For the function form, you must pass
-<code class="docutils literal notranslate"><span class="pre">states</span></code> so cubie knows what the returned derivatives refer to.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code> are the non-state constants in the model. Alongside
-initial values, you can batch over them: cubie runs one integration
-per set of parameters and initial conditions. Cubie compiles every
-parameter that stays constant across a batch directly into the GPU
-code instead of loading it from memory, which speeds up large
-systems.</p></li>
-<li><p>If you leave a right-hand-side symbol undeclared, cubie treats it as
-a parameter with a default value of <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and emits a warning
-naming it. Declaring every symbol explicitly keeps the warning noise
-down and catches typos early.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">states</span></code> are the variables cubie integrates. Cubie infers them from
+<code class="docutils literal notranslate"><span class="pre">dx</span> <span class="pre">=</span> <span class="pre">...</span></code> in equation strings. When you write a Python function,
+cubie also infers them automatically if you return a dictionary or
+index <code class="docutils literal notranslate"><span class="pre">y[0]</span></code>, <code class="docutils literal notranslate"><span class="pre">y[1]</span></code>. You only need to pass <code class="docutils literal notranslate"><span class="pre">states</span></code> when you
+read states by name (such as <code class="docutils literal notranslate"><span class="pre">y.x</span></code>) and return a list or tuple
+(<code class="docutils literal notranslate"><span class="pre">return</span> <span class="pre">[dx,</span> <span class="pre">dy]</span></code>), so cubie knows which state each returned
+derivative belongs to.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code> are the non-state values in the model. Alongside
+initial values, you can batch over them so cubie runs one integration
+for each set of parameters and initial conditions.</p></li>
 </ul>
 </section>
 <section id="step-2-sweep-two-parameters">
