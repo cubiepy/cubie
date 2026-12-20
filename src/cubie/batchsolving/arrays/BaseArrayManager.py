@@ -236,7 +236,7 @@ class ManagedArray:
 
         Returns
         -------
-        Union[ndarray, DeviceNDArrayBase]
+        :class:`numpy.ndarray` or ``DeviceNDArrayBase``
             View of the array for ``chunk_index``, or the full array
             when chunking is inactive.
 

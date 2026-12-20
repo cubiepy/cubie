@@ -104,7 +104,8 @@ def register_metric(registry: "SummaryMetrics") -> Callable:
     Returns
     -------
     Callable
-        Decorator that instantiates the wrapped :class:`SummaryMetric`
+        Decorator that instantiates the wrapped
+        :class:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetric`
         subclass with ``registry.precision`` and registers it.
 
     Notes
@@ -126,8 +127,8 @@ class SummaryMetric(CUDAFactory):
 
     Define a custom GPU summary metric by subclassing this class,
     implementing :meth:`build`, and decorating the subclass with
-    :func:`register_metric` so its ``name`` is recognised in
-    ``output_types``.
+    :func:`~cubie.outputhandling.summarymetrics.register_metric` so its
+    ``name`` is recognised in ``output_types``.
 
     Attributes
     ----------
@@ -274,7 +275,8 @@ class SummaryMetrics:
     ----------
     precision
         Floating-point dtype used when registering new metrics and
-        propagated via :meth:`update`.
+        propagated via
+        :meth:`~cubie.outputhandling.summarymetrics.metrics.SummaryMetrics.update`.
     """
 
     precision: PrecisionDType = field(

@@ -147,12 +147,14 @@ class RunParams:
         Initial integration time.
     runs : int
         Total number of runs in the batch.
-    num_chunks : int, default=1
-        Number of chunks the batch is divided into.
-    chunk_length : int, default=0
-        Number of runs per chunk (except possibly the last).
-    precision : type, default=numpy.float64
-        Run precision; :attr:`time_scalars` casts to this dtype.
+    num_chunks : int
+        Number of chunks the batch is divided into (default ``1``).
+    chunk_length : int
+        Number of runs per chunk (except possibly the last, default
+        ``0``).
+    precision : type
+        Run precision (default ``numpy.float64``).
+        :attr:`time_scalars` casts to this dtype.
 
     Notes
     -----
@@ -335,10 +337,11 @@ class BatchSolverKernel(CUDAFactory):
     Notes
     -----
     This factory delegates per-run integration logic to
-    :class:`SingleIntegratorRun` and expects upstream APIs to perform
-    batch construction. The compiled kernel executes the loop function
-    against kernel-managed memory slices and distributes work across
-    GPU threads for each input batch.
+    :class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`
+    and expects upstream APIs to perform batch construction. The
+    compiled kernel executes the loop function against kernel-managed
+    memory slices and distributes work across GPU threads for each
+    input batch.
     """
 
     settings_keys = frozenset(ALL_KERNEL_PARAMETERS)
@@ -434,7 +437,7 @@ class BatchSolverKernel(CUDAFactory):
 
         Returns
         -------
-        MemoryManager
+        :class:`~cubie.memory.mem_manager.MemoryManager`
             Memory manager configured for solver allocations.
         """
 
@@ -1308,7 +1311,8 @@ class BatchSolverKernel(CUDAFactory):
             Setting names to new values; gains the derived driver
             settings after an interpolator change.
         silent
-            Whether :meth:`update` ignores unrecognised names.
+            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`
+            ignores unrecognised names.
 
         Returns
         -------
@@ -1506,7 +1510,7 @@ class BatchSolverKernel(CUDAFactory):
 
         Returns
         -------
-        BatchSolverCache
+        ``BatchSolverCache``
             Compiled kernel and per-build cached metadata.
         """
         return BatchSolverCache(
@@ -1984,11 +1988,12 @@ class BatchSolverKernel(CUDAFactory):
     def coefficients_shape(self) -> tuple[int, int, int]:
         """Expected driver-coefficient layout for input validation.
 
-        A :class:`BatchSolverConfig` compile setting the owning
-        :class:`Solver` keeps aligned with
-        ``ArrayInterpolator.coefficients_shape`` — the exact
-        ``(num_segments, num_drivers, order + 1)`` layout baked into
-        the compiled driver evaluators — so supplied coefficient
+        Compile setting on
+        :class:`~cubie.batchsolving.BatchSolverConfig.BatchSolverConfig`
+        that the owning :class:`~cubie.batchsolving.solver.Solver` keeps
+        aligned with ``ArrayInterpolator.coefficients_shape`` — the
+        exact ``(num_segments, num_drivers, order + 1)`` layout baked
+        into the compiled driver evaluators — so supplied coefficient
         arrays are checked against the shape the kernel was compiled
         for. Update via ``update(coefficients_shape=...)``.
         """

@@ -36,7 +36,7 @@ def get_cache_root() -> Path:
 
     Returns
     -------
-    Path
+    pathlib.Path
         The override set through :func:`set_cache_root` when one is
         active, otherwise the ``CUBIE_CACHE_DIR`` environment variable
         when set, otherwise ``<current working directory>/generated``.
@@ -55,7 +55,7 @@ def get_cache_root_override() -> Optional[Path]:
 
     Returns
     -------
-    Optional[Path]
+    pathlib.Path or None
         The override installed through :func:`set_cache_root`, or
         ``None`` when no override is active. Save the returned value
         before installing a temporary override and pass it back to

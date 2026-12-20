@@ -91,17 +91,19 @@ class OutputArrayHeights(ArraySizingClass):
 
     Attributes
     ----------
-    state : int, default 1
-        Row count of the state output array, including one extra slot
-        for timestamps when time saving is enabled.
-    observables : int, default 1
-        Row count of the observable output array.
-    state_summaries : int, default 1
-        Row count of the state summary output array.
-    observable_summaries : int, default 1
-        Row count of the observable summary output array.
-    per_variable : int, default 1
-        Summary output row count reserved per summarised variable.
+    state : int
+        Row count of the state output array (default ``1``), including
+        one extra slot for timestamps when time saving is enabled.
+    observables : int
+        Row count of the observable output array (default ``1``).
+    state_summaries : int
+        Row count of the state summary output array (default ``1``).
+    observable_summaries : int
+        Row count of the observable summary output array (default
+        ``1``).
+    per_variable : int
+        Summary output row count reserved per summarised variable
+        (default ``1``).
     """
 
     state: int = attrs.field(
@@ -166,18 +168,18 @@ class SingleRunOutputSizes(ArraySizingClass):
 
     Attributes
     ----------
-    state : tuple[int, int], default (1, 1)
+    state : tuple[int, int]
         Shape of the state output array as
-        ``(time_samples, n_variables)``.
-    observables : tuple[int, int], default (1, 1)
+        ``(time_samples, n_variables)`` (default ``(1, 1)``).
+    observables : tuple[int, int]
         Shape of the observable output array as
-        ``(time_samples, n_variables)``.
-    state_summaries : tuple[int, int], default (1, 1)
+        ``(time_samples, n_variables)`` (default ``(1, 1)``).
+    state_summaries : tuple[int, int]
         Shape of the state summary array as
-        ``(summary_windows, n_summaries)``.
-    observable_summaries : tuple[int, int], default (1, 1)
+        ``(summary_windows, n_summaries)`` (default ``(1, 1)``).
+    observable_summaries : tuple[int, int]
         Shape of the observable summary array as
-        ``(summary_windows, n_summaries)``.
+        ``(summary_windows, n_summaries)`` (default ``(1, 1)``).
     """
 
     state: Tuple[int, int] = attrs.field(
@@ -237,15 +239,16 @@ class BatchInputSizes(ArraySizingClass):
 
     Attributes
     ----------
-    initial_values : tuple[int, int], default (1, 1)
-        Shape of the initial-values array as ``(n_states, n_runs)``.
-    parameters : tuple[int, int], default (1, 1)
+    initial_values : tuple[int, int]
+        Shape of the initial-values array as ``(n_states, n_runs)``
+        (default ``(1, 1)``).
+    parameters : tuple[int, int]
         Shape of the swept-parameters array as
-        ``(n_parameters, n_runs)``.
-    driver_coefficients : tuple[int, int, int], default (1, 1, 1)
+        ``(n_parameters, n_runs)`` (default ``(1, 1)``).
+    driver_coefficients : tuple[int, int, int]
         Shape of the driver coefficient array as
         ``(num_segments, num_drivers, order + 1)``, matching the
-        compiled driver interpolator layout.
+        compiled driver interpolator layout (default ``(1, 1, 1)``).
     """
 
     initial_values: Tuple[int, int] = attrs.field(
@@ -290,24 +293,28 @@ class BatchOutputSizes(ArraySizingClass):
 
     Attributes
     ----------
-    state : tuple[int, int, int], default (1, 1, 1)
+    state : tuple[int, int, int]
         Shape of the state output array as
-        ``(time_samples, n_variables, n_runs)``.
-    observables : tuple[int, int, int], default (1, 1, 1)
+        ``(time_samples, n_variables, n_runs)`` (default ``(1, 1, 1)``).
+    observables : tuple[int, int, int]
         Shape of the observable output array as
-        ``(time_samples, n_variables, n_runs)``.
-    state_summaries : tuple[int, int, int], default (1, 1, 1)
+        ``(time_samples, n_variables, n_runs)`` (default ``(1, 1, 1)``).
+    state_summaries : tuple[int, int, int]
         Shape of the state summary array as
-        ``(summary_windows, n_summaries, n_runs)``.
-    observable_summaries : tuple[int, int, int], default (1, 1, 1)
+        ``(summary_windows, n_summaries, n_runs)`` (default
+        ``(1, 1, 1)``).
+    observable_summaries : tuple[int, int, int]
         Shape of the observable summary array as
-        ``(summary_windows, n_summaries, n_runs)``.
-    status_codes : tuple[int], default (1,)
-        Shape of the per-run status code array as ``(n_runs,)``.
-    iteration_counters : tuple[int, int, int], default (1, 4, 1)
+        ``(summary_windows, n_summaries, n_runs)`` (default
+        ``(1, 1, 1)``).
+    status_codes : tuple[int]
+        Shape of the per-run status code array as ``(n_runs,)``
+        (default ``(1,)``).
+    iteration_counters : tuple[int, int, int]
         Shape of the iteration counter array as
-        ``(time_samples, 4, n_runs)``, with four channels for Newton
-        iterations, Krylov iterations, accepted steps, and rejected
+        ``(time_samples, 4, n_runs)`` (default ``(1, 4, 1)``), with
+        four channels for Newton iterations, Krylov iterations,
+        accepted steps, and rejected
         steps.
     """
 

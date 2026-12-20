@@ -170,7 +170,7 @@ def compute_embedded_weights(c, order=None, f0_weight=0.0):
 
     Returns
     -------
-    ndarray
+    numpy.ndarray
         One-dimensional array of length ``s`` containing the embedded
         weights.
 

@@ -756,7 +756,7 @@ class BufferRegistry:
 
     Attributes
     ----------
-    _groups : WeakKeyDictionary
+    _groups : weakref.WeakKeyDictionary
         Mapping of parent instances to their buffer groups. Parents are
         held weakly: a group disappears with its parent, so dead
         components do not accumulate in the registry across a

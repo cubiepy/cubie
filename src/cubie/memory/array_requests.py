@@ -47,8 +47,7 @@ class ArrayRequest:
     ----------
     dtype
         NumPy scalar constructor for the array elements. Must be
-        :class:`numpy.float64`, :class:`numpy.float32`, or
-        :class:`numpy.int32`.
+        ``numpy.float64``, ``numpy.float32``, or ``numpy.int32``.
     shape
         Tuple describing the requested array shape. Defaults to
         ``(1, 1, 1)``.

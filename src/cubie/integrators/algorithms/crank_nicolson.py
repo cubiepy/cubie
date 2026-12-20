@@ -103,7 +103,7 @@ class CrankNicolsonStep(ODEImplicitStep):
             solver.
         **kwargs
             Optional parameters passed to
-            :class:`CrankNicolsonStepConfig`,
+            :class:`~cubie.integrators.algorithms.crank_nicolson.CrankNicolsonStepConfig`,
             :class:`ImplicitStepConfig` and the owned solver configs.
             ``None`` values are ignored.
         """

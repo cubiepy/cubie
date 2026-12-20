@@ -95,41 +95,49 @@ class LinearSolverBaseConfig(MatrixFreeSolverConfig):
 
     Parameters
     ----------
-    precision : PrecisionDType
+    precision : ``PrecisionDType``
         Floating-point precision for device calculations.
     solver_width : int
         Length of the linear system vectors (must be at least ``1``).
-    norm_fn : Callable, optional
+    norm_fn : collections.abc.Callable or None
         Compiled norm device function for convergence checks.
-    zero_initial_guess : bool, default=False
+    zero_initial_guess : bool
         Whether the caller is guaranteed to zero ``x`` before every
-        solve. When ``True``, skip evaluating ``A @ x`` for the initial
-        residual. Set at construction only. ``update()`` ignores this
-        field while ``settings_dict`` preserves it across linear-solver
-        swaps.
-    norm_reference : {"state", "base_state"}, default="state"
+        solve (default ``False``). When ``True``, skip evaluating
+        ``A @ x`` for the initial residual. Set at construction only.
+        ``update()`` ignores this field while ``settings_dict``
+        preserves it across linear-solver swaps.
+    norm_reference : str
         Device-function argument passed as the scaling reference to the
-        weighted norm. Use ``"state"`` for direct linear solves where
+        weighted norm (``"state"`` or ``"base_state"``, default
+        ``"state"``). Use ``"state"`` for direct linear solves where
         the first argument is the model state, or ``"base_state"`` for
         Newton-owned solves where the first argument is the stage
         increment.
-    lu_factor_location : {"local", "shared"}, default="local"
-        Memory location for the direct LU factor buffer.
-    preconditioned_vec_location : {"local", "shared"}, default="local"
-        Memory location for the MR/SD preconditioned vector buffer.
-    temp_location : {"local", "shared"}, default="local"
-        Memory location for the MR/SD temporary buffer.
-    r0_hat_location : {"local", "shared"}, default="local"
-        Memory location for the BiCGSTAB shadow residual buffer.
-    p_location : {"local", "shared"}, default="local"
-        Memory location for the BiCGSTAB search direction buffer.
-    v_location : {"local", "shared"}, default="local"
-        Memory location for the BiCGSTAB operator-product buffer.
-    tmp_location : {"local", "shared"}, default="local"
-        Memory location for the BiCGSTAB temporary buffer.
-    s_hat_location : {"local", "shared"}, default="local"
+    lu_factor_location : str
+        Memory location for the direct LU factor buffer (``"local"`` or
+        ``"shared"``, default ``"local"``).
+    preconditioned_vec_location : str
+        Memory location for the MR/SD preconditioned vector buffer
+        (``"local"`` or ``"shared"``, default ``"local"``).
+    temp_location : str
+        Memory location for the MR/SD temporary buffer (``"local"`` or
+        ``"shared"``, default ``"local"``).
+    r0_hat_location : str
+        Memory location for the BiCGSTAB shadow residual buffer
+        (``"local"`` or ``"shared"``, default ``"local"``).
+    p_location : str
+        Memory location for the BiCGSTAB search direction buffer
+        (``"local"`` or ``"shared"``, default ``"local"``).
+    v_location : str
+        Memory location for the BiCGSTAB operator-product buffer
+        (``"local"`` or ``"shared"``, default ``"local"``).
+    tmp_location : str
+        Memory location for the BiCGSTAB temporary buffer (``"local"``
+        or ``"shared"``, default ``"local"``).
+    s_hat_location : str
         Memory location for the BiCGSTAB preconditioned residual
-        buffer.
+        buffer (``"local"`` or ``"shared"``, default ``"local"``).
 
     Notes
     -----
@@ -178,20 +186,20 @@ class IterativeLinearSolverConfig(LinearSolverBaseConfig):
 
     Parameters
     ----------
-    max_iters : int, optional
+    max_iters : int or None
         Maximum linear iterations per solve. Defaults to
         ``ceil(1.5 * solver_width)`` when ``None``.
-    operator_apply_fn : Callable, optional
+    operator_apply_fn : collections.abc.Callable or None
         Device function applying the linear operator ``F @ v``.
-    preconditioner_fn : Callable, optional
+    preconditioner_fn : collections.abc.Callable or None
         Device function applying an approximate inverse preconditioner.
-    residual_reduction : float, optional
+    residual_reduction : float or None
         Factor by which the weighted residual must be reduced relative
         to the initial weighted right-hand side. Defaults to machine
         epsilon for the configured precision when ``None``. Adaptive
         runs supply the controller's minimum ``rtol``, divided by 100
         for linearly implicit steps.
-    residual_floor : float, optional
+    residual_floor : float or None
         Absolute term in the stopping test, in weighted-norm units
         where ``1.0`` matches the ``krylov_atol`` and ``krylov_rtol``
         envelope. Defaults to the square root of machine epsilon for
@@ -269,26 +277,27 @@ class LinearSolverBase(MatrixFreeSolver):
     ----------
     config_class : type
         Attrs config class for the concrete linear solver.
-    precision : PrecisionDType
+    precision : ``PrecisionDType``
         Floating-point precision for device calculations.
     solver_width : int
         Length of the right-hand side and solution vectors.
-    instance_label : str, default="krylov"
-        Prefix for tolerance and configuration settings.
-    norm : ScaledNorm, optional
+    instance_label : str
+        Prefix for tolerance and configuration settings (default
+        ``"krylov"``).
+    norm : :class:`~cubie.integrators.norms.ScaledNorm` or None
         Weighted norm factory used for convergence checks.
     **kwargs
         Settings forwarded to ``config_class`` and the norm factory.
 
     See Also
     --------
-    :class:`LinearSolverBaseConfig`
+    LinearSolverBaseConfig
         Base configuration for linear solvers.
-    :class:`~cubie.integrators.matrix_free_solvers.MRLinearSolver`
+    ~cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver
         Preconditioned steepest-descent and minimal-residual solver.
-    :class:`~cubie.integrators.matrix_free_solvers.BiCGSTABSolver`
+    ~cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver
         Preconditioned BiCGSTAB solver.
-    :class:`~cubie.integrators.matrix_free_solvers.LUSolver`
+    ~cubie.integrators.matrix_free_solvers.lu_solver.LUSolver
         Direct sparse LU solver.
     """
 
@@ -307,13 +316,14 @@ class LinearSolverBase(MatrixFreeSolver):
         ----------
         config_class : type
             Attrs config class for the concrete linear solver.
-        precision : PrecisionDType
+        precision : ``PrecisionDType``
             Floating-point precision for device calculations.
         solver_width : int
             Length of the right-hand side and solution vectors.
-        instance_label : str, default="krylov"
-            Prefix for tolerance and configuration settings.
-        norm : ScaledNorm, optional
+        instance_label : str
+            Prefix for tolerance and configuration settings (default
+            ``"krylov"``).
+        norm : :class:`~cubie.integrators.norms.ScaledNorm` or None
             Weighted norm factory used for convergence checks.
         **kwargs
             Settings forwarded to ``config_class`` and the norm
@@ -368,10 +378,11 @@ class LinearSolverBase(MatrixFreeSolver):
 
         Parameters
         ----------
-        updates : dict of str to Any
+        updates : dict
             Mapping of setting names to new values.
         silent : bool
-            Whether :meth:`update` ignores unrecognised setting names.
+            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`
+            ignores unrecognised setting names.
 
         Returns
         -------

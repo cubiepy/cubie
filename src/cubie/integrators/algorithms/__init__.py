@@ -205,14 +205,15 @@ def resolve_algorithm(
     Parameters
     ----------
     algorithm
-        Algorithm name, tableau alias or :class:`ButcherTableau`
+        Algorithm name, tableau alias or
+        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
         instance.
     tableau
         Optional tableau to use with a bare group name.
 
     Returns
     -------
-    tuple[type[BaseAlgorithmStep], ButcherTableau or None]
+    tuple
         Matching step class and tableau, or ``None`` for a tableau-free
         algorithm.
 
@@ -223,7 +224,7 @@ def resolve_algorithm(
         requested group.
     TypeError
         If ``algorithm`` is neither a string nor a
-        :class:`ButcherTableau`.
+        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`.
     """
     if isinstance(algorithm, ButcherTableau):
         return resolve_supplied_tableau(algorithm)
@@ -258,7 +259,8 @@ def algorithm_facts(
     Parameters
     ----------
     algorithm
-        Algorithm name, tableau alias or :class:`ButcherTableau`
+        Algorithm name, tableau alias or
+        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`
         instance.
     tableau
         Optional tableau to use with a bare group name.
@@ -276,7 +278,7 @@ def algorithm_facts(
         requested group.
     TypeError
         If ``algorithm`` is neither a string nor a
-        :class:`ButcherTableau`.
+        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`.
     """
     step_class, tableau = resolve_algorithm(algorithm, tableau)
     defaults = step_class.family_defaults(tableau)
@@ -362,7 +364,7 @@ def get_algorithm_step(
         incompatible ``tableau``.
     TypeError
         If ``"algorithm"`` is neither a string nor a
-        :class:`ButcherTableau`.
+        :class:`~cubie.integrators.algorithms.base_algorithm_step.ButcherTableau`.
     """
 
     algorithm_settings = {}

@@ -199,7 +199,7 @@ class OptimizeResult:
 
     @property
     def ranking(self) -> List[LaunchResult]:
-        """Every timed launch: the top success tier by time, then the rest."""
+        """Every timed launch, top success tier first then the rest."""
         return rank_timings(self.launches)
 
     def summary(self) -> str:
@@ -383,7 +383,8 @@ def launch_candidates(
     Parameters
     ----------
     kernel
-        A compiled :class:`~cubie.batchsolving.BatchSolverKernel`.
+        A compiled
+        :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`.
     blocksizes
         Block sizes to consider; ``None`` picks the measured set for
         shared-memory or local-only kernels.
@@ -571,10 +572,10 @@ def run_optimization(
         The configured :class:`~cubie.batchsolving.solver.Solver`.
     initial_values
         Initial state values for each run, as accepted by
-        :meth:`Solver.solve`.
+        :meth:`~cubie.batchsolving.solver.Solver.solve`.
     parameters
         Parameter values for each run, as accepted by
-        :meth:`Solver.solve`.
+        :meth:`~cubie.batchsolving.solver.Solver.solve`.
     drivers
         :class:`~cubie.array_interpolator.DriverSamples` replacing
         the solver's configured samples.
@@ -609,8 +610,8 @@ def run_optimization(
         Compile the kernels but do not run them.
     fix_constant_parameters
         Compile in every dict entry and every row of a full-height
-        parameter array that holds one value, as :meth:`Solver.solve`
-        does.
+        parameter array that holds one value, as
+        :meth:`~cubie.batchsolving.solver.Solver.solve` does.
 
     Returns
     -------

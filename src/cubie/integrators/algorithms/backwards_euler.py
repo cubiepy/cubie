@@ -103,7 +103,7 @@ class BackwardsEulerStep(ODEImplicitStep):
             solver.
         **kwargs
             Optional parameters passed to
-            :class:`BackwardsEulerStepConfig`,
+            :class:`~cubie.integrators.algorithms.backwards_euler.BackwardsEulerStepConfig`,
             :class:`ImplicitStepConfig` and the owned solver configs.
             ``None`` values are ignored.
         """

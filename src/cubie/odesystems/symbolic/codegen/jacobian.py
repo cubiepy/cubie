@@ -293,7 +293,7 @@ def generate_analytical_jvp(
 
     Returns
     -------
-    JVPEquations
+    ``JVPEquations``
         Structured assignments, Jacobian entry symbols, and dependency
         metadata for the Jacobian-vector product.
 

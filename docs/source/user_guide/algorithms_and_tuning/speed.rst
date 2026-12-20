@@ -9,7 +9,7 @@ To get the best performance from cubie:
 
 - Solve many problems at once (thousands if possible).
 - Reduce the number of variables and samples you save or summarise.
-- Reuse existing :class:`~cubie.Solver` instances.
+- Reuse existing :class:`~cubie.batchsolving.solver.Solver` instances.
 
 Parallelism
 -----------
@@ -50,7 +50,8 @@ Profiling with TimeLogger
 
 Cubie includes a built-in profiler that logs the time spent in each
 phase of a solve. You can enable it with ``time_logging_level`` on
-:func:`~cubie.solve_ivp` or :class:`~cubie.Solver`:
+:func:`~cubie.batchsolving.solver.solve_ivp` or
+:class:`~cubie.batchsolving.solver.Solver`:
 
 .. code-block:: python
 
@@ -107,7 +108,7 @@ hold them, slower once they spill) or in shared memory (a limited
 resource per block). With ``auto_performance=True`` (the default), cubie
 picks buffer locations, loop unrolling and launch size from your system
 and GPU. You can measure the fastest combination directly with
-:meth:`~cubie.Solver.optimize`, or set any buffer's location yourself
+:meth:`~cubie.batchsolving.solver.Solver.optimize`, or set any buffer's location yourself
 with its ``*_location`` option (see
 :doc:`/user_guide/using_the_solver/configuration`).
 
@@ -118,6 +119,7 @@ into GPU code. Cubie caches compiled kernels on disk so later solves
 with the same settings skip compilation (see
 :doc:`/user_guide/advanced/caching`). Even with the disk cache, if you
 plan to run multiple batches with the same system, create one
-:class:`~cubie.Solver` and call :meth:`~cubie.Solver.solve` repeatedly
-instead of calling :func:`~cubie.solve_ivp`. Reusing the solver keeps
+:class:`~cubie.batchsolving.solver.Solver` and call
+:meth:`~cubie.batchsolving.solver.Solver.solve` repeatedly
+instead of calling :func:`~cubie.batchsolving.solver.solve_ivp`. Reusing the solver keeps
 the compiled kernel and GPU buffers ready between batches.
