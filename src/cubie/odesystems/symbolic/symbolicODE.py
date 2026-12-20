@@ -217,7 +217,7 @@ class SymbolicODE(BaseODE):
     Subclasses :class:`~cubie.odesystems.baseODE.BaseODE`. Normally
     constructed with :func:`create_ODE_system`,
     :meth:`SymbolicODE.create` or
-    :func:`~cubie.odesystems.symbolic.load_cellml_model`, and passed to
+    :func:`~cubie.odesystems.load_cellml_model`, and passed to
     :func:`~cubie.batchsolving.solver.solve_ivp` or
     :class:`~cubie.batchsolving.solver.Solver`. States, parameters,
     observables, drivers and units can be inspected directly. Edit

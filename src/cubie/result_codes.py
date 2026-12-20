@@ -5,16 +5,15 @@ Published Classes
 :class:`CUBIE_RESULT_CODES`
     Bit-flag status codes OR-combined into the per-run status word that
     propagates from the device solver up to
-    :class:`~cubie.batchsolving.Solver`.
+    :class:`~cubie.batchsolving.solver.Solver`.
 
 Notes
 -----
-The codes are a bit-field: device functions OR their contributions into a
-single ``int32`` status word (``SUCCESS`` is the empty ``0``), and the host
-side decodes the word back into named flags via
-:class:`CUBIE_RESULT_CODES`. This is the single source of truth — device code
-captures the integer values as compile-time closure constants rather than
-repeating magic literals.
+The codes form a bit-field: device functions OR their contributions into
+a single ``int32`` status word (``SUCCESS`` is ``0``), and the host
+decodes the word back into named flags through
+:class:`CUBIE_RESULT_CODES`. Device code captures the integer values as
+compile-time closure constants rather than repeating magic literals.
 """
 
 from enum import IntFlag
@@ -32,8 +31,8 @@ class CUBIE_RESULT_CODES(IntFlag):
     MAX_LINEAR_ITERATIONS_EXCEEDED
         Inner linear (Krylov) solve did not converge within its budget.
     STEP_TOO_SMALL
-        Adaptive controller rejected a step whose proposed ``dt`` would fall
-        at or below ``dt_min``.
+        Adaptive controller rejected a step whose proposed ``dt`` would
+        fall at or below ``dt_min``.
     DT_EFF_EFFECTIVELY_ZERO
         Effective step size collapsed to zero (reserved).
     MAX_LOOP_ITERS_EXCEEDED
@@ -41,8 +40,8 @@ class CUBIE_RESULT_CODES(IntFlag):
     STAGNATION
         Integration made no progress in ``t`` over consecutive steps.
     BICGSTAB_BREAKDOWN
-        BiCGSTAB linear solve broke down (a recurrence scalar collapsed to
-        zero) before converging.
+        BiCGSTAB linear solve broke down (a recurrence scalar collapsed
+        to zero) before converging.
     NEWTON_DIVERGENCE
         Newton iteration diverged: an update above tolerance grew more
         than twofold or the update norm was not finite.
@@ -74,10 +73,10 @@ def decode_status_codes(status_codes):
     Returns
     -------
     dict[int, list[str]]
-        Mapping from run index to the list of :class:`CUBIE_RESULT_CODES`
-        member names set in that run's status word. Successful runs
-        (status ``0``) are omitted, so an empty mapping means every run
-        succeeded.
+        Mapping from run index to the list of
+        :class:`CUBIE_RESULT_CODES` member names set in that run's
+        status word. Successful runs (status ``0``) are omitted, so an
+        empty mapping means every run succeeded.
     """
     messages = {}
     if status_codes is None:

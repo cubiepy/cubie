@@ -4,7 +4,7 @@ GUI editors
 ``cubie.gui``
 -------------
 
-.. currentmodule:: cubie.gui
+.. module:: cubie.gui
 
 .. toctree::
    :hidden:

@@ -1947,21 +1947,20 @@ apply_inlined_callee_ast_transforms()
 # ------------------------------------------------------------------ #
 
 
-# We keep a pending upstream pull request in this section. We built it
-# on the callee IR cache of numba-cuda-mlir 197 and the inlinee
-# transforms of numba-cuda-mlir 292, so we open it upstream as a
-# follow-up once either of those merges.
+# Pending upstream pull request built on the callee IR cache of
+# numba-cuda-mlir 197 and the inlinee transforms of numba-cuda-mlir
+# 292; open upstream as a follow-up once either merges.
 
 
 def _cached_transform_inlinee(self, function, arg_typs=None):
-    """Transform an inlinee once per compilation, options and argument types.
+    """Transform an inlinee once per compilation and argument types.
 
-    Without a configured transform, return ``function`` unchanged.
-    Otherwise run the transform once for each key, store its result in
-    the compilation's callee cache, and return the stored result. Return
-    the same function object for every call site of an inlinee,
-    because we key the callee IR cache in ``inline_function`` on the
-    function object.
+    Return ``function`` unchanged when no transform is configured.
+    Otherwise run the transform once for each
+    ``(function, targetoptions, arg_typs)`` key, store the result in
+    the compilation's callee cache, and return the cached function
+    object so every call site matches the callee IR cache key in
+    ``inline_function``.
     """
     if self.inlinee_transform is None:
         return function

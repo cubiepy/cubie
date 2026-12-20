@@ -24,11 +24,11 @@ Default Behaviour
 -----------------
 
 Between calls to :meth:`~cubie.batchsolving.solver.Solver.solve`, cubie
-keeps a :class:`~cubie.Solver`'s GPU buffers allocated and reuses them
-for batches of the same size or smaller. When VRAM is tight and you run
-another solver while an earlier one is idle, cubie frees the idle
-solver's completed device buffers and reallocates them the next time you
-run that solver. When you finish with a solver, call
+keeps a :class:`~cubie.batchsolving.solver.Solver`'s GPU buffers allocated
+and reuses them for batches of the same size or smaller. When VRAM is tight
+and you run another solver while an earlier one is idle, cubie frees the
+idle solver's completed device buffers and reallocates them the next time
+you run that solver. When you finish with a solver, call
 :meth:`~cubie.batchsolving.solver.Solver.close` (or use the solver in a
 ``with`` block) to free its GPU and host memory immediately.
 

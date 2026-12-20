@@ -222,8 +222,9 @@ def load_cellml_model(
     Returns
     -------
     SymbolicODE
-        Parsed ODE system ready to pass to :func:`~cubie.solve_ivp` or
-        :class:`~cubie.Solver`.
+        Parsed ODE system ready to pass to
+        :func:`~cubie.batchsolving.solver.solve_ivp` or
+        :class:`~cubie.batchsolving.solver.Solver`.
 
     Raises
     ------
