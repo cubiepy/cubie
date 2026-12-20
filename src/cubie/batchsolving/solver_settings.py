@@ -3,11 +3,13 @@
 Published Classes
 -----------------
 :class:`SolverSettings`
-    Frozen record of the settings a user passed to a :class:`Solver`;
-    ``None`` marks an unset field.
+    Frozen record of the settings a user passed to a
+    :class:`~cubie.batchsolving.solver.Solver`; ``None`` marks an
+    unset field.
 :class:`EffectiveSettings`
-    Frozen record of every setting in effect for a :class:`Solver`,
-    combining user-given values with resolved defaults.
+    Frozen record of every setting in effect for a
+    :class:`~cubie.batchsolving.solver.Solver`, combining user-given
+    values with resolved defaults.
 """
 
 from typing import Any, Dict, List, Optional
@@ -45,7 +47,8 @@ def _owned_fields(cls: type, attributes: List[Attribute]) -> List[Attribute]:
 
 @frozen(field_transformer=_owned_fields)
 class SolverSettings(_CubieConfigBase):
-    """Hold every setting accepted by :class:`~cubie.Solver`.
+    """Hold every setting accepted by
+    :class:`~cubie.batchsolving.solver.Solver`.
 
     Fields left unset hold ``None``. Array values are stored as
     read-only copies and list values are stored as tuples.
@@ -223,7 +226,8 @@ class SolverSettings(_CubieConfigBase):
 
 @frozen(field_transformer=_owned_fields)
 class EffectiveSettings(SolverSettings):
-    """Hold every setting in effect for a :class:`~cubie.Solver`.
+    """Hold every setting in effect for a
+    :class:`~cubie.batchsolving.solver.Solver`.
 
     This record includes every value from :class:`SolverSettings`
     together with the resolved defaults and loop flags.

@@ -12,43 +12,43 @@ die off.
 Step 1: Define the system
 -------------------------
 
-:func:`~cubie.odesystems.symbolic.symbolicODE.create_ODE_system`
-accepts either a plain Python function or a string of equations.  The
+You can pass either a plain Python function or a string of equations to
+:func:`~cubie.odesystems.create_ODE_system`. The
 function form will feel familiar if you have used
-``scipy.integrate.solve_ivp``: it takes time, a state object, and a
-container of named values, and returns the derivatives in state
-order.  States and named values can be accessed by attribute
-(``y.x``), by name (``y["x"]``), or by index (``y[0]``):
+``scipy.integrate.solve_ivp``: your function takes time, a state
+container, and a container of named parameters, and returns the
+derivatives in state order. You can access states and parameters by
+attribute (``y.x``), by name (``y["x"]``), or by index (``y[0]``):
 
 .. code-block:: python
 
    import numpy as np
-   import cubie as qb
+   from cubie import create_ODE_system, solve_ivp
 
    def lotka_volterra(t, y, p):
        dx = p.a * y.x - p.b * y.x * y.y
        dy = -p.c * y.y + p.d * y.x * y.y
        return [dx, dy]
 
-   LV = qb.create_ODE_system(
+   LV = create_ODE_system(
        lotka_volterra,
        parameters={"a": 0.1, "b": 0.02, "c": 0.3, "d": 0.01},  # default values
        states={"x": 0.5, "y": 0.3},  # initial values
        name="LotkaVolterra",
    )
 
-CuBIE reads the function's source code to build the GPU kernel, so
-the function form needs to live somewhere Python can read it back: a
-script, a module, or a notebook cell all work, but a string passed
-to ``exec`` or ``python -c`` does not.
+Cubie reads your function's source code to build the GPU kernel, so the
+function needs to live somewhere Python can read it back: a script, a
+module, or a notebook cell all work, while a string passed to ``exec``
+or ``python -c`` does not.
 
-The same system can be written as equation strings, which is handy
-when the model already exists as equations on paper.  Anything of the
-form ``dx = ...`` defines a state variable ``x``:
+You can write the same system as equation strings, which is handy when
+the model already exists as equations on paper. Anything of the form
+``dx = ...`` defines a state variable ``x``:
 
 .. code-block:: python
 
-   LV = qb.create_ODE_system(
+   LV = create_ODE_system(
        """
        dx = a*x - b*x*y
        dy = -c*y + d*x*y
@@ -58,31 +58,30 @@ form ``dx = ...`` defines a state variable ``x``:
        name="LotkaVolterra",
    )
 
-The keyword arguments sort your symbols into roles:
+You sort your symbols into roles with keyword arguments:
 
-- ``states`` are the variables the solver integrates.  The dict
-  values are default initial conditions; the ``y0`` argument of
-  :func:`~cubie.batchsolving.solver.solve_ivp` overrides them per
-  run.  For the string form the state names can also be inferred
-  from the ``dx = ...`` left-hand sides; the function form requires
-  ``states`` so CuBIE knows what the returned derivatives refer to.
-- ``parameters`` are the non-state constants in the model.
-  Alongside initial values, they form the inputs you can batch
-  over: each batch runs one integration per set of parameters and
-  initial conditions.  Every parameter that doesn't vary over a
-  given batch is compiled into the code as a number instead of
-  loaded from memory, which can provide a large speedup in big
+- ``states`` are the variables cubie integrates. The dict values are
+  default initial conditions, which you can override per run with the
+  ``y0`` argument of :func:`~cubie.batchsolving.solver.solve_ivp`. For
+  the string form, cubie can infer the state names from the
+  ``dx = ...`` left-hand sides; for the function form, you must pass
+  ``states`` so cubie knows what the returned derivatives refer to.
+- ``parameters`` are the non-state constants in the model. Alongside
+  initial values, you can batch over them: cubie runs one integration
+  per set of parameters and initial conditions. Cubie compiles every
+  parameter that stays constant across a batch directly into the GPU
+  code instead of loading it from memory, which speeds up large
   systems.
-- Any right-hand-side symbol you never declared is inferred as a
-  parameter with a default value of 0.0, and CuBIE emits a warning
-  naming it.  Declaring everything explicitly keeps the warning
-  noise down and catches typos early.
+- If you leave a right-hand-side symbol undeclared, cubie treats it as
+  a parameter with a default value of ``0.0`` and emits a warning
+  naming it. Declaring every symbol explicitly keeps the warning noise
+  down and catches typos early.
 
 Step 2: Sweep two parameters
 ----------------------------
 
-You pass an array for each parameter you want to sweep.  With the default
-``grid_type="combinatorial"``, CuBIE solves every combination.  Here
+You pass an array for each parameter you want to sweep. With the default
+``grid_type="combinatorial"``, cubie solves every combination. Here
 that is 1000 x 1000 = 1,000,000 initial value problems, a batch size
 that a GPU handles comfortably:
 
@@ -91,7 +90,7 @@ that a GPU handles comfortably:
    b_values = np.linspace(0.01, 0.05, 1000)
    d_values = np.linspace(0.005, 0.02, 1000)
 
-   result = qb.solve_ivp(
+   result = solve_ivp(
        LV,
        y0={"x": 0.5, "y": 0.3},
        parameters={"b": b_values, "d": d_values},
@@ -101,19 +100,19 @@ that a GPU handles comfortably:
    )
 
 You can pass plain floats for initial values, and pass an array only
-when you want to sweep an initial state as well. ``method`` selects the
-integration algorithm, and ``"ode45"`` selects the adaptive 5th-order
-Dormand--Prince pair, the same method behind MATLAB's ``ode45`` and a
-good default for non-stiff problems. ``save_every=0.5`` records a
-snapshot every half time-unit. If your batch is too large to fit on the
-GPU at once, cubie splits it into smaller chunks automatically and
-combines the outputs into a single result.
+when you want to sweep an initial state as well. With ``method="ode45"``
+you select the adaptive 5th-order Dormand--Prince pair, the same method
+behind MATLAB's ``ode45`` and a good default for non-stiff problems.
+With ``save_every=0.5``, cubie records a snapshot every half time-unit.
+If your batch is too large to fit on the GPU at once, cubie splits it
+into smaller chunks automatically and combines the outputs into a single
+result.
 
 Step 3: Look at the results
 ---------------------------
 
-The returned :class:`~cubie.batchsolving.solveresult.SolveResult`
-holds a 3-D array indexed ``[time, variable, run]``:
+Cubie returns a :class:`~cubie.batchsolving.solveresult.SolveResult`
+with a 3-D array indexed ``[time, variable, run]``:
 
 .. code-block:: python
 

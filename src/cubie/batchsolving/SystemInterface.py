@@ -83,7 +83,7 @@ class SystemInterface:
 
     @property
     def parameter_legend(self) -> Dict[int, str]:
-        """Return the label of each row of the parameters array.
+        """Mapping from swept parameter row indices to formatted labels.
 
         Each label is the swept parameter's name, with its unit in
         brackets unless it is dimensionless.
@@ -265,14 +265,14 @@ class SystemInterface:
         Returns
         -------
         Tuple[Optional[np.ndarray], Optional[np.ndarray]]
-            Tuple of (state_indices, observable_indices). Returns
-            ``(None, None)`` when labels is None.
+            Tuple of ``(state_indices, observable_indices)``. Returns
+            ``(None, None)`` when ``labels`` is ``None``.
 
         Raises
         ------
         ValueError
             If any label is not found in states or observables and
-            silent is False.
+            ``silent`` is ``False``.
         """
         if labels is None:
             return (None, None)
@@ -318,23 +318,25 @@ class SystemInterface:
         Parameters
         ----------
         var_labels
-            Variable names to resolve. None means "not provided".
+            Variable names to resolve. ``None`` means not provided.
         state_indices
-            Direct state index selection. None means "not provided".
+            Direct state index selection. ``None`` means not provided.
         observable_indices
-            Direct observable index selection. None means "not provided".
+            Direct observable index selection. ``None`` means not
+            provided.
 
         Returns
         -------
         Tuple[np.ndarray, np.ndarray]
-            Final (state_indices, observable_indices) arrays.
+            Final ``(state_indices, observable_indices)`` arrays.
 
         Notes
         -----
-        When all three inputs are None, returns full range arrays
+        When all three inputs are ``None``, returns full range arrays
         (all states, all observables). When any input is explicitly
-        empty ([] or empty array), that emptiness is preserved.
-        Union of resolved labels and provided indices is returned.
+        empty (``[]`` or an empty array), that emptiness is preserved.
+        Otherwise returns the union of resolved labels and provided
+        indices.
         """
         # Resolve var_labels using resolve_variable_labels()
         resolved_state, resolved_obs = self.resolve_variable_labels(var_labels)
@@ -441,10 +443,10 @@ class SystemInterface:
 
     @property
     def all_input_labels(self) -> List[str]:
-        """List all input labels (states followed by parameters)."""
+        """All input variable labels (states followed by parameters)."""
         return self.state_labels() + self.parameter_labels()
 
     @property
     def all_output_labels(self) -> List[str]:
-        """List all output labels (states followed by observables)."""
+        """All output labels (states followed by observables)."""
         return self.state_labels() + self.observable_labels()

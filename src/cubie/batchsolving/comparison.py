@@ -100,7 +100,7 @@ def busy_launch(stream: Any) -> None:
     """Queue one full-occupancy busy launch on ``stream``.
 
     Launch every SM at its block and thread limits with
-    :data:`BUSY_CHAIN` FMAs per thread.
+    ``BUSY_CHAIN`` FMAs per thread.
     """
     hardware = device_hardware()
     blocks_per_sm = hardware.max_blocks_per_multiprocessor
@@ -113,7 +113,7 @@ def busy_launch(stream: Any) -> None:
 def warm_clocks(stream: Any) -> float:
     """Warm GPU clocks on ``stream`` and return the busy time.
 
-    Queue busy launches until :data:`WARM_MS` of kernel time has
+    Queue busy launches until ``WARM_MS`` of kernel time has
     passed.
     """
     total = 0.0
@@ -295,7 +295,7 @@ class CandidateTiming:
 
     @property
     def timed(self) -> bool:
-        """Whether the candidate has a time."""
+        """Whether the candidate produced at least one timing."""
         return bool(self.times_ms)
 
     @property
@@ -315,7 +315,7 @@ def rank_timings(timings: Sequence[CandidateTiming]) -> List[CandidateTiming]:
     """Order timed candidates by success tier, then fastest time.
 
     The top tier holds every candidate whose success rate is at least
-    :data:`SUCCESS_TIER_FRACTION` of the best success rate.
+    ``SUCCESS_TIER_FRACTION`` of the best success rate.
     """
     timed = [timing for timing in timings if timing.timed]
     if not timed:
@@ -349,7 +349,7 @@ def worth_parallelising(
         Maximum number of worker processes to run at once.
     startup_seconds
         Seconds a worker spends importing cubie, defaulting to
-        :data:`WORKER_STARTUP_SECONDS`.
+        ``WORKER_STARTUP_SECONDS``.
     """
     if compile_seconds is None or misses < 2 or max_parallel < 2:
         return False
@@ -731,7 +731,7 @@ class ComparisonRunner:
         return int(blocks), actual // kernel.threads_per_loop
 
     def concurrent_runs(self, blocksize: Optional[int] = None) -> int:
-        """Runs the current candidate's launch executes at once."""
+        """Return runs executed at once by the current candidate launch."""
         blocks, runs_per_block = self._launch_blocks(blocksize, None)
         multiprocessors = device_hardware().multiprocessor_count
         return blocks * multiprocessors * runs_per_block
@@ -765,7 +765,7 @@ class ComparisonRunner:
         self.emit(f"batch: {self.runs} runs")
 
     def batch_cap(self) -> int:
-        """Runs that fit in one chunk and in host memory."""
+        """Return maximum runs that fit in one chunk and host memory."""
         kernel = self._solver.kernel
         manager = kernel.memory_manager
         allocated = sum(
@@ -837,8 +837,8 @@ class ComparisonRunner:
     def time(self, candidates: Sequence[Candidate]) -> List[CandidateTiming]:
         """Time every candidate on the staged batch, forward then back.
 
-        Solve each candidate :data:`SOLVES_PER_ROUND` times in each of
-        :data:`ROUNDS` rounds, reversing the order in the second round.
+        Solve each candidate ``SOLVES_PER_ROUND`` times in each of
+        ``ROUNDS`` rounds, reversing the order in the second round.
         Record the error and no times for any rejected or failing
         candidate.
         """

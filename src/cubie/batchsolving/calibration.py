@@ -1,12 +1,13 @@
 """Per-system selection of algorithm and linear-solver settings.
 
-:func:`run_calibration` (exposed as :meth:`cubie.Solver.calibrate`)
-races candidate solver configurations on one representative batch
-and reports the fastest one in the top success tier. Each family runs
-in stages: preconditioners, linear solvers, error options, tableau
-order. Every candidate is timed on the solver itself; measurements
-are recorded per configuration and reused. The winner is applied to
-the calling solver by default.
+:func:`run_calibration` (exposed as
+:meth:`~cubie.batchsolving.solver.Solver.calibrate`) races candidate
+solver configurations on one representative batch and reports the
+fastest one in the top success tier. Each family runs in stages:
+preconditioners, linear solvers, error options, tableau order. Every
+candidate is timed on the solver itself; measurements are recorded per
+configuration and reused. The winner is applied to the calling solver
+by default.
 
 Published Objects
 -----------------
@@ -149,7 +150,7 @@ class CandidateResult:
 
     @property
     def timed(self) -> bool:
-        """Whether the candidate has a time."""
+        """Whether the candidate produced at least one timing."""
         return bool(self.times_ms) and not self.dropped
 
     @property
@@ -676,10 +677,10 @@ def run_calibration(
         candidate shares.
     initial_values
         Initial state values for each integration run, as accepted
-        by :meth:`Solver.solve`.
+        by :meth:`~cubie.batchsolving.solver.Solver.solve`.
     parameters
         Parameter values for each run, as accepted by
-        :meth:`Solver.solve`.
+        :meth:`~cubie.batchsolving.solver.Solver.solve`.
     drivers
         :class:`~cubie.array_interpolator.DriverSamples` replacing
         the solver's configured samples.
@@ -707,8 +708,8 @@ def run_calibration(
         Maximum compilations to run in parallel.
     fix_constant_parameters
         Compile in every dict entry and every row of a full-height
-        parameter array that holds one value, as :meth:`Solver.solve`
-        does.
+        parameter array that holds one value, as
+        :meth:`~cubie.batchsolving.solver.Solver.solve` does.
 
     Returns
     -------
@@ -720,8 +721,8 @@ def run_calibration(
     Raises
     ------
     ValueError
-        No driver samples for a driven system; ``waves`` under 1;
-        ``target_ms`` under 10 or not finite.
+        If a driven system has no driver samples, ``waves`` is less
+        than 1, or ``target_ms`` is less than 10 or not finite.
     """
     validate_sizing(waves, target_ms)
     if (

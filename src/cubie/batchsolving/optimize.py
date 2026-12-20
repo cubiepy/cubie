@@ -1,4 +1,5 @@
-"""Backend of :meth:`cubie.Solver.optimize`: time launches, apply the best.
+"""Backend of :meth:`~cubie.batchsolving.solver.Solver.optimize`: time
+launches and apply the best.
 
 Published Objects
 -----------------
@@ -135,7 +136,7 @@ class LaunchResult:
 
     @property
     def timed(self) -> bool:
-        """Whether the launch has a time."""
+        """Whether the launch produced at least one timing."""
         return bool(self.times_ms)
 
     @property
@@ -250,7 +251,9 @@ def resident_blocks_within_l2(
     Returns
     -------
     int
-        The cut count; ``natural`` for a small frame or when none fits.
+        Maximum blocks per SM whose local memory fits in L2, or
+        ``natural`` when the frame is small or no smaller block count
+        fits.
     """
     if frame < RESIDENCY_CUT_MIN_FRAME_BYTES:
         return natural
@@ -383,7 +386,8 @@ def launch_candidates(
     Parameters
     ----------
     kernel
-        A compiled :class:`~cubie.batchsolving.BatchSolverKernel`.
+        A compiled
+        :class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`.
     blocksizes
         Block sizes to consider; ``None`` picks the measured set for
         shared-memory or local-only kernels.
@@ -571,10 +575,10 @@ def run_optimization(
         The configured :class:`~cubie.batchsolving.solver.Solver`.
     initial_values
         Initial state values for each run, as accepted by
-        :meth:`Solver.solve`.
+        :meth:`~cubie.batchsolving.solver.Solver.solve`.
     parameters
         Parameter values for each run, as accepted by
-        :meth:`Solver.solve`.
+        :meth:`~cubie.batchsolving.solver.Solver.solve`.
     drivers
         :class:`~cubie.array_interpolator.DriverSamples` replacing
         the solver's configured samples.
@@ -609,8 +613,8 @@ def run_optimization(
         Compile the kernels but do not run them.
     fix_constant_parameters
         Compile in every dict entry and every row of a full-height
-        parameter array that holds one value, as :meth:`Solver.solve`
-        does.
+        parameter array that holds one value, as
+        :meth:`~cubie.batchsolving.solver.Solver.solve` does.
 
     Returns
     -------
@@ -620,7 +624,8 @@ def run_optimization(
     Raises
     ------
     ValueError
-        ``waves`` under 1, or ``target_ms`` under 10 or not finite.
+        If ``waves`` is less than 1, or ``target_ms`` is less than 10
+        or not finite.
     """
     validate_sizing(waves, target_ms)
     if drivers is not None:

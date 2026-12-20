@@ -203,8 +203,7 @@ def combinatorial_grid(
         scalars or iterables describing sweep values. Value arrays may differ
         in length.
     values_instance
-        variable set used to resolve indices for the
-        provided keys.
+        Variable set used to resolve indices for the provided keys.
     silent
         When ``True`` suppresses warnings about unrecognised keys.
 
@@ -254,8 +253,7 @@ def verbatim_grid(
         Dictionary keyed by parameter names or indices whose values are
         scalars or iterables describing sweep values.
     values_instance
-        variable set used to resolve indices for the
-        provided keys.
+        Variable set used to resolve indices for the provided keys.
     silent
         When ``True`` suppresses warnings about unrecognised keys.
 
@@ -323,8 +321,7 @@ def generate_grid(
         Dictionary keyed by parameter names or indices whose values are
         scalars or iterables describing sweep values.
     values_instance
-        variable set used to resolve indices for the
-        provided keys.
+        Variable set used to resolve indices for the provided keys.
     kind
         Strategy used to assemble the grid. ``"combinatorial"`` expands all
         combinations while ``"verbatim"`` preserves row groupings.
@@ -600,8 +597,8 @@ class BatchInputHandler:
         Raises
         ------
         ValueError
-            If neither input is a dict and the two inputs have
-            different numbers of runs with more than one run each.
+            If both inputs are arrays with different run counts greater
+            than one.
 
         Notes
         -----
@@ -1064,12 +1061,12 @@ class BatchInputHandler:
         Parameters
         ----------
         input_data
-            Input as None (use defaults), dict (expand to grid),
-            or array-like (sanitize).
+            Input as ``None`` (use defaults), dict (expand to grid), or
+            array-like (sanitise).
         values_object
             Variable set for this input (states or swept parameters).
         kind
-            Grid type: "combinatorial" or "verbatim".
+            Grid type: ``"combinatorial"`` or ``"verbatim"``.
 
         Returns
         -------

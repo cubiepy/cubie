@@ -46,7 +46,7 @@ class WritebackTask:
     Attributes
     ----------
     event
-        CUDA event to query for completion, or None.
+        CUDA event to query for completion, or ``None``.
     buffer
         Pinned buffer containing data to copy.
     target_array
@@ -99,7 +99,7 @@ class WritebackWatcher:
         Number of submitted tasks not yet completed, including tasks
         currently owned by a processing thread.
     _error : Exception or None
-        First error hit completing a task; re-raised by `wait_all`.
+        First error hit completing a task; re-raised by ``wait_all``.
     """
 
     def __init__(self, poll_interval: float = 0.001) -> None:
@@ -353,7 +353,7 @@ class WritebackWatcher:
     def _complete_task(self, task: WritebackTask) -> None:
         """Copy staged data to its target and release the buffer.
 
-        A failing copy is stored for `wait_all`, never raised here.
+        A failing copy is stored for ``wait_all``, never raised here.
         """
         try:
             # Copy buffer data to target array at specified slice.

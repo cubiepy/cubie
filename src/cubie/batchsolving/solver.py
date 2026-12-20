@@ -96,7 +96,7 @@ def _finalize_solver(kernel: BatchSolverKernel) -> None:
     GC can fire inside any allocation — including while the memory
     registry is being iterated — so the kernel is closed at the memory
     manager's next entry point rather than here. See
-    :meth:`MemoryManager.defer_teardown`.
+    :meth:`~cubie.memory.mem_manager.MemoryManager.defer_teardown`.
     """
     kernel.memory_manager.defer_teardown(
         partial(_close_abandoned_kernel, kernel)
@@ -215,7 +215,7 @@ def solve_ivp(
         prebuilt :class:`~cubie.odesystems.baseODE.BaseODE`, or raw
         equations as a Python callable, an equation string, or an
         iterable of equation strings. Raw equations are built with
-        :func:`~cubie.odesystems.symbolic.symbolicODE.create_ODE_system`,
+        :func:`~cubie.odesystems.create_ODE_system`,
         taking state and parameter names from ``y0`` and ``parameters``
         dicts (or inferring ``d``-prefixed derivatives from the
         equations when ``y0`` is omitted or an array). For repeated
@@ -1051,7 +1051,8 @@ class Solver(DerivedValues):
         Raises
         ------
         ValueError
-            ``waves`` under 1, or ``target_ms`` under 10 or not finite.
+            If ``waves`` is less than 1, or ``target_ms`` is less than
+            10 or not finite.
         """
         return run_optimization(
             self,
@@ -1102,7 +1103,8 @@ class Solver(DerivedValues):
         Raises
         ------
         KeyError
-            Unknown names when not ``silent``.
+            If an unknown setting name is passed and ``silent`` is
+            ``False``.
         """
         updates = {**(updates_dict or {}), **kwargs}
         if not updates and not self.kernel.system_config_stale:
@@ -1179,7 +1181,8 @@ class Solver(DerivedValues):
         Raises
         ------
         KeyError
-            Unknown names when not ``silent``.
+            If an unknown setting name is passed and ``silent`` is
+            ``False``.
         """
         return self.update(updates_dict, silent=silent, **kwargs)
 
@@ -1221,168 +1224,169 @@ class Solver(DerivedValues):
 
     @property
     def precision(self) -> PrecisionDType:
-        """Expose the kernel precision."""
+        """Floating-point data type of the solver."""
         return self.kernel.precision
 
     @property
     def compile_flags(self) -> OutputCompileFlags:
-        """Expose output compile flags from the kernel."""
+        """Compile-time flags controlling which outputs are built."""
         return self.kernel.compile_flags
 
     @property
     def active_outputs(self) -> ActiveOutputs:
-        """Expose active outputs from the kernel."""
+        """Active output array flags for the current configuration."""
         return self.kernel.active_outputs
 
     @property
     def system_sizes(self):
-        """Expose cached system size metadata."""
+        """Cached system size metadata."""
         return self.kernel.system_sizes
 
     @property
     def output_array_heights(self):
-        """Expose output array heights from the kernel."""
+        """Per-variable heights of the batched output arrays."""
         return self.kernel.output_array_heights
 
     @property
     def num_runs(self):
-        """Expose the number of runs in the last solve."""
+        """Number of runs in the last solve."""
         return self.kernel.num_runs
 
     @property
     def output_length(self):
-        """Expose the flattened output length."""
+        """Number of saved trajectory points in the last solve."""
         return self.kernel.output_length
 
     @property
     def summaries_length(self):
-        """Expose the flattened summary length."""
+        """Number of summary windows in the last solve."""
         return self.kernel.summaries_length
 
     @property
     def summary_legend_per_variable(self) -> dict[int, str]:
-        """Expose summary legends keyed by variable index."""
+        """Summary metric labels keyed by per-variable offset."""
         return self.kernel.summary_legend_per_variable
 
     @property
     def summary_unit_modifications(self) -> dict[int, str]:
-        """Expose summary unit modifications keyed by variable index."""
+        """Summary unit modifications keyed by per-variable offset."""
         return self.kernel.summary_unit_modifications
 
     @property
     def saved_state_indices(self):
-        """Expose saved state indices."""
+        """Indices of saved state variables."""
         return self.kernel.saved_state_indices
 
     @property
     def saved_states(self):
-        """List saved state labels."""
+        """Labels of saved state variables."""
         return self.system_interface.state_labels(self.saved_state_indices)
 
     @property
     def saved_observable_indices(self):
-        """Expose saved observable indices."""
+        """Indices of saved observable variables."""
         return self.kernel.saved_observable_indices
 
     @property
     def saved_observables(self):
-        """List saved observable labels."""
+        """Labels of saved observable variables."""
         return self.system_interface.observable_labels(
             self.saved_observable_indices
         )
 
     @property
     def summarised_state_indices(self):
-        """Expose summarised state indices."""
+        """Indices of summarised state variables."""
         return self.kernel.summarised_state_indices
 
     @property
     def summarised_states(self):
-        """List summarised state labels."""
+        """Labels of summarised state variables."""
         return self.system_interface.state_labels(
             self.summarised_state_indices
         )
 
     @property
     def summarised_observable_indices(self):
-        """Expose summarised observable indices."""
+        """Indices of summarised observable variables."""
         return self.kernel.summarised_observable_indices
 
     @property
     def summarised_observables(self):
-        """List summarised observable labels."""
+        """Labels of summarised observable variables."""
         return self.system_interface.observable_labels(
             self.summarised_observable_indices
         )
 
     @property
     def state(self):
-        """Expose latest state outputs."""
+        """Host view of saved state trajectories from the last solve."""
         return self.kernel.state
 
     @property
     def observables(self):
-        """Expose latest observable outputs."""
+        """Host view of saved observable trajectories."""
         return self.kernel.observables
 
     @property
     def state_summaries(self):
-        """Expose state summary outputs."""
+        """Host view of state summary reductions from the last solve."""
         return self.kernel.state_summaries
 
     @property
     def observable_summaries(self):
-        """Expose observable summary outputs."""
+        """Host view of observable summary reductions."""
         return self.kernel.observable_summaries
 
     @property
     def iteration_counters(self):
-        """Expose iteration counters at each save point."""
+        """Host view of iteration counters at each save point."""
         return self.kernel.iteration_counters
 
     @property
     def status_codes(self):
-        """Expose integration status codes."""
+        """Host view of per-run integration status codes."""
         return self.kernel.status_codes
 
     @property
     def device_state(self):
-        """Expose the device buffer of state outputs."""
+        """Device buffer of saved state trajectories."""
         return self.kernel.device_state
 
     @property
     def device_observables(self):
-        """Expose the device buffer of observable outputs."""
+        """Device buffer of saved observable trajectories."""
         return self.kernel.device_observables
 
     @property
     def device_state_summaries(self):
-        """Expose the device buffer of state summaries."""
+        """Device buffer of state summary reductions."""
         return self.kernel.device_state_summaries
 
     @property
     def device_observable_summaries(self):
-        """Expose the device buffer of observable summaries."""
+        """Device buffer of observable summary reductions."""
         return self.kernel.device_observable_summaries
 
     @property
     def device_status_codes(self):
-        """Expose the device buffer of status codes."""
+        """Device buffer of per-run integration status codes."""
         return self.kernel.device_status_codes
 
     @property
     def device_iteration_counters(self):
-        """Expose the device buffer of iteration counters."""
+        """Device buffer of iteration counters at each save point."""
         return self.kernel.device_iteration_counters
 
     @property
     def status_messages(self):
-        """Decode nonzero run status codes into named result flags.
+        """Mapping from failed run indices to decoded status flag names.
 
         Returns
         -------
         dict[int, list[str]]
-            Mapping from run index to the ``CUBIE_RESULT_CODES`` member
+            Mapping from run index to the
+            :class:`~cubie.result_codes.CUBIE_RESULT_CODES` member
             names set in that run's status word. Successful runs are
             omitted.
         """
@@ -1390,7 +1394,7 @@ class Solver(DerivedValues):
 
     @property
     def parameters(self):
-        """Expose parameter array used in the last run."""
+        """Parameter array used in the last run."""
         return self.kernel.parameters
 
     @property
@@ -1413,7 +1417,7 @@ class Solver(DerivedValues):
 
     @property
     def initial_values(self):
-        """Expose initial values array used in the last run."""
+        """Initial values array used in the last run."""
         return self.kernel.initial_values
 
     @property
@@ -1434,140 +1438,133 @@ class Solver(DerivedValues):
 
     @property
     def driver_coefficients(self):
-        """Expose driver interpolation coefficients."""
+        """Horner-ordered driver coefficients on the host."""
         return self.kernel.driver_coefficients
 
     @property
     def save_time(self) -> bool:
-        """Return whether time points are saved."""
+        """Whether timestamps are saved alongside states."""
         return self.kernel.save_time
 
     @property
     def save_counters(self) -> bool:
-        """Return whether iteration counters are saved."""
+        """Whether iteration counters are saved at each save point."""
         return self.kernel.save_counters
 
     @property
     def output_types(self) -> List[str]:
-        """List active output types."""
+        """Active output type names."""
         return self.kernel.output_types
 
     @property
     def input_variables(self) -> List[str]:
-        """List all input variable labels."""
+        """All input variable labels (states followed by parameters)."""
         return self.system_interface.all_input_labels
 
     @property
     def output_variables(self) -> List[str]:
-        """List all output variable labels."""
+        """All output labels (states followed by observables)."""
         return self.system_interface.all_output_labels
 
     @property
     def chunks(self):
-        """Return the number of chunks used in the last run."""
+        """Number of chunks used in the last run."""
         return self.kernel.chunks
 
     @property
     def memory_manager(self):
-        """Return the associated memory manager instance."""
+        """Associated GPU memory manager instance."""
         return self.kernel.memory_manager
 
     @property
     def stream_group(self):
-        """Return the CUDA stream group assigned to this solver."""
+        """CUDA stream group name assigned to this solver."""
         return self.kernel.stream_group
 
     @property
     def stream(self):
-        """Return the CUDA stream used by this solver."""
+        """CUDA stream used for this solver's launches and transfers."""
         return self.kernel.stream
 
     @property
     def mem_proportion(self):
-        """Return the proportion of global memory allocated."""
+        """Share of managed VRAM reserved for this solver."""
         return self.kernel.mem_proportion
 
     @property
     def system(self) -> "BaseODE":
-        """Return the underlying ODE system instance."""
+        """Underlying ODE or DAE system instance."""
         return self.kernel.system
 
     # Pass-through properties for solve_info components
     @property
     def dt(self) -> Optional[float]:
-        """Return the initial step size.
-
-        ``None`` when the initial step size is estimated per run.
-        """
+        """Initial step size, or ``None`` when estimated per run."""
         return self.kernel.dt
 
     @property
     def dt_min(self) -> Optional[float]:
-        """Return the minimum step size for adaptive controllers."""
+        """Minimum step size for adaptive controllers."""
         return self.kernel.dt_min
 
     @property
     def dt_max(self) -> Optional[float]:
-        """Return the maximum step size for adaptive controllers."""
+        """Maximum step size for adaptive controllers."""
         return self.kernel.dt_max
 
     @property
     def save_every(self) -> Optional[float]:
-        """Return the interval between saved time-domain outputs."""
+        """Interval between saved time-domain points, or ``None``."""
         return self.effective.save_every
 
     @property
     def summarise_every(self) -> Optional[float]:
-        """Return the summary interval.
-
-        ``None`` when summaries are computed once across the full run.
-        """
+        """Summary window length, or ``None`` for a single summary."""
         return self.effective.summarise_every
 
     @property
     def sample_summaries_every(self) -> Optional[float]:
-        """Return the interval between summary metric samples."""
+        """Interval between summary metric samples."""
         return self.effective.sample_summaries_every
 
     @property
     def duration(self):
-        """Return the requested integration duration."""
+        """Integration duration of the last solve."""
         return self.kernel.duration
 
     @property
     def warmup(self):
-        """Return the warm-up period length."""
+        """Warm-up period length of the last solve."""
         return self.kernel.warmup
 
     @property
     def t0(self) -> float:
-        """Return the starting integration time."""
-
+        """Starting integration time of the last solve."""
         return self.kernel.t0
 
     @property
     def atol(self) -> Optional[float]:
-        """Return the absolute tolerance for adaptive controllers."""
+        """Absolute error tolerance for adaptive controllers."""
         return self.kernel.atol
 
     @property
     def rtol(self) -> Optional[float]:
-        """Return the relative tolerance for adaptive controllers."""
+        """Relative error tolerance for adaptive controllers."""
         return self.kernel.rtol
 
     @property
     def algorithm(self):
-        """Return the configured algorithm name."""
+        """Configured integration algorithm name."""
         return self.kernel.algorithm
 
     @property
     def cache_enabled(self) -> bool:
-        """Whether file-based caching is enabled."""
+        """Whether disk caching of compiled kernels is enabled."""
         return self.kernel.compile_settings.cache.cache_enabled
 
     @property
     def cache_dir(self) -> Optional[Path]:
-        """Custom cache directory, or None for default location."""
+        """Custom kernel cache directory, or ``None`` for default."""
         return self.kernel.compile_settings.cache.cache_dir
 
     def set_cache_dir(self, path: Union[str, Path]) -> None:

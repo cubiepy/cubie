@@ -24,12 +24,13 @@ Batch solving
    batch_solver_kernel
    system_interface
 
-In :mod:`cubie.batchsolving`, cubie provides :class:`Solver` for running
-batches of ODE and DAE solves on the GPU, and :func:`solve_ivp` for
-running a single batch solve in one call without keeping a solver
-around. Cubie uses the supporting modules here to build input grids,
-compile and launch the GPU kernel, race solver configurations, and hold
-host or device results.
+In ``cubie.batchsolving``, cubie provides
+:class:`~cubie.batchsolving.solver.Solver` for running batches of ODE
+and DAE solves on the GPU, and
+:func:`~cubie.batchsolving.solver.solve_ivp` for running a single batch
+solve in one call without keeping a solver around. Cubie uses the
+supporting modules here to build input grids, compile and launch the GPU
+kernel, race solver configurations, and hold host or device results.
 
 .. toctree::
    :maxdepth: 2
@@ -60,10 +61,10 @@ Core API
      - Snapshot of the settings used for a solve.
    * - :doc:`Calibration <calibration>`
      - Algorithm and solver-setting timing across a representative batch
-       (:meth:`Solver.calibrate`).
+       (:meth:`~cubie.batchsolving.solver.Solver.calibrate`).
    * - :doc:`Optimisation <optimize>`
      - Buffer-placement, loop-unrolling and launch-size tuning for one
-       algorithm (:meth:`Solver.optimize`).
+       algorithm (:meth:`~cubie.batchsolving.solver.Solver.optimize`).
    * - :doc:`Candidate comparison <comparison>`
      - Shared timing runner used by calibration and optimisation.
 
@@ -101,12 +102,13 @@ Type aliases
 Dependencies
 ------------
 
-- Cubie builds the batch kernel on :class:`cubie.CUDAFactory`, using
-  :mod:`cubie.integrators.algorithms` and
-  :mod:`cubie.integrators.step_control` for loop callables and
-  :mod:`cubie.array_interpolator` for driver interpolation.
+- Cubie builds the batch kernel on
+  :class:`~cubie.CUDAFactory.CUDAFactory`, using
+  :doc:`/API_reference/integrators/algorithms` and
+  :doc:`/API_reference/integrators/step_control` for loop callables and
+  :doc:`/API_reference/array_interpolator` for driver interpolation.
 - Cubie sizes output buffers with
-  :mod:`cubie.outputhandling.output_sizes` and allocates memory through
-  :mod:`cubie.memory` managers.
+  :doc:`/API_reference/outputhandling/index` and allocates memory
+  through :doc:`/API_reference/memory` managers.
 - Cubie exposes summary metrics registered in
-  :mod:`cubie.outputhandling.summarymetrics` on solver results.
+  :doc:`/API_reference/outputhandling/summarymetrics` on solver results.

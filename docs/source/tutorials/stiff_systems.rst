@@ -20,9 +20,9 @@ branch and then switches almost instantaneously:
 .. code-block:: python
 
    import numpy as np
-   import cubie as qb
+   from cubie import DriverSamples, create_ODE_system, solve_ivp
 
-   vdp = qb.create_ODE_system(
+   vdp = create_ODE_system(
        """
        dx = v
        dv = mu * (1 - x*x) * v - x
@@ -42,7 +42,7 @@ you are likely to meet:
 
 .. code-block:: python
 
-   result = qb.solve_ivp(
+   result = solve_ivp(
        vdp,
        y0={"x": 2.0, "v": 0.0},
        parameters={"mu": np.linspace(20.0, 80.0, 16)},
@@ -71,22 +71,23 @@ With an adaptive controller, cubie shrinks the step size until the local
 error estimate meets your tolerances. If cubie cannot meet your
 tolerances at any allowed step size, it hits the ``dt_min`` floor and
 stops the run early with the ``STEP_TOO_SMALL`` status. You can provoke
-this in single precision by asking for tighter accuracy than
-single-precision arithmetic can represent:
+this by setting a ``dt_min`` floor too large to resolve the sharp
+switching spikes:
 
 .. code-block:: python
 
-   result = qb.solve_ivp(
+   result = solve_ivp(
        vdp,
        y0={"x": 2.0, "v": 0.0},
        parameters={"mu": np.linspace(20.0, 80.0, 16)},
        method="radau",
        duration=20.0,
        save_every=0.05,
-       rtol=1e-10,
-       atol=1e-12,
+       rtol=1e-5,
+       atol=1e-8,
+       dt_min=5e-2,
    )
-   print(result.status_codes.max())  # nonzero: some runs bailed out
+   print(result.status_codes.max())  # nonzero: runs bailed out
    print(result.status_messages[0])  # decoded flags for run 0
 
 Because cubie stores status codes as bit flags, it can report several
@@ -120,7 +121,7 @@ name, together with the matching sample timestamps in ``time``:
 
 .. code-block:: python
 
-   forced = qb.create_ODE_system(
+   forced = create_ODE_system(
        """
        dx = v
        dv = mu * (1 - x*x) * v - x + forcing
@@ -133,9 +134,9 @@ name, together with the matching sample timestamps in ``time``:
 
    t_samples = np.linspace(0.0, 20.0, 400)
    signal = 5.0 * np.sin(2.0 * np.pi * 0.25 * t_samples)
-   forcing = qb.DriverSamples({"forcing": signal}, time=t_samples)
+   forcing = DriverSamples({"forcing": signal}, time=t_samples)
 
-   result = qb.solve_ivp(
+   result = solve_ivp(
        forced,
        y0={"x": 2.0, "v": 0.0},
        parameters={"mu": np.linspace(20.0, 80.0, 16)},
@@ -166,7 +167,7 @@ interpolation error:
 
 .. code-block:: python
 
-   driven = qb.create_ODE_system(
+   driven = create_ODE_system(
        """
        dx = v
        dv = mu * (1 - x*x) * v - x + amp * sin(omega * t)
