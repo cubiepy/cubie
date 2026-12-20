@@ -323,7 +323,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def compiled_parameters(self) -> ParameterSet:
-        """Return the build's parameter set.
+        """Swept and fixed parameter set of the current build.
 
         Returns
         -------
@@ -376,7 +376,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def layout(self) -> SystemLayout:
-        """Return the buffer layout for each solver buffer.
+        """Variable ordering for each solver buffer.
 
         Returns
         -------
@@ -387,7 +387,7 @@ class BaseODE(CUDAFactory):
 
     @property
     def observables(self) -> VariableSet:
-        """Return the declared observables container.
+        """Container of declared observables.
 
         Returns
         -------

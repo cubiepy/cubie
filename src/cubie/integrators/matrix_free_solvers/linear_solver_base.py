@@ -291,13 +291,13 @@ class LinearSolverBase(MatrixFreeSolver):
 
     See Also
     --------
-    :class:`LinearSolverBaseConfig`
+    LinearSolverBaseConfig
         Base configuration for linear solvers.
-    :class:`~cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver`
+    ~cubie.integrators.matrix_free_solvers.linear_solver.MRLinearSolver
         Preconditioned steepest-descent and minimal-residual solver.
-    :class:`~cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver`
+    ~cubie.integrators.matrix_free_solvers.bicgstab_solver.BiCGSTABSolver
         Preconditioned BiCGSTAB solver.
-    :class:`~cubie.integrators.matrix_free_solvers.lu_solver.LUSolver`
+    ~cubie.integrators.matrix_free_solvers.lu_solver.LUSolver
         Direct sparse LU solver.
     """
 
