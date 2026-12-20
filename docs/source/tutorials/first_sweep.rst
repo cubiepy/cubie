@@ -37,11 +37,6 @@ attribute (``y.x``), by name (``y["x"]``), or by index (``y[0]``):
        name="LotkaVolterra",
    )
 
-Cubie reads your function's source code to build the GPU kernel, so the
-function needs to live somewhere Python can read it back: a script, a
-module, or a notebook cell all work, while a string passed to ``exec``
-or ``python -c`` does not.
-
 You can write the same system as equation strings, which is handy when
 the model already exists as equations on paper. Anything of the form
 ``dx = ...`` defines a state variable ``x``:
@@ -58,24 +53,24 @@ the model already exists as equations on paper. Anything of the form
        name="LotkaVolterra",
    )
 
-You sort your symbols into roles with keyword arguments:
+Passing ``parameters`` and ``states`` to
+:func:`~cubie.odesystems.create_ODE_system` is optional. Cubie infers
+parameters and states from your equations or function, defaulting any
+omitted values to ``0.0``. You can pass dictionaries here to store
+default parameter values and initial conditions on the system, and
+supply or override them in :func:`~cubie.batchsolving.solver.solve_ivp`
+with ``parameters`` and ``y0``.
 
-- ``states`` are the variables cubie integrates. The dict values are
-  default initial conditions, which you can override per run with the
-  ``y0`` argument of :func:`~cubie.batchsolving.solver.solve_ivp`. For
-  the string form, cubie can infer the state names from the
-  ``dx = ...`` left-hand sides. For the function form, you must pass
-  ``states`` so cubie knows what the returned derivatives refer to.
-- ``parameters`` are the non-state constants in the model. Alongside
-  initial values, you can batch over them: cubie runs one integration
-  per set of parameters and initial conditions. Cubie compiles every
-  parameter that stays constant across a batch directly into the GPU
-  code instead of loading it from memory, which speeds up large
-  systems.
-- If you leave a right-hand-side symbol undeclared, cubie treats it as
-  a parameter with a default value of ``0.0`` and emits a warning
-  naming it. Declaring every symbol explicitly keeps the warning noise
-  down and catches typos early.
+- ``states`` are the variables cubie integrates. Cubie infers them from
+  ``dx = ...`` in equation strings. When you write a Python function,
+  cubie also infers them automatically if you return a dictionary or
+  index ``y[0]``, ``y[1]``. You only need to pass ``states`` when you
+  read states by name (such as ``y.x``) and return a list or tuple
+  (``return [dx, dy]``), so cubie knows which state each returned
+  derivative belongs to.
+- ``parameters`` are the non-state values in the model. Alongside
+  initial values, you can batch over them so cubie runs one integration
+  for each set of parameters and initial conditions.
 
 Step 2: Sweep two parameters
 ----------------------------

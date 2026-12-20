@@ -19,11 +19,11 @@ Published Classes
 
 See Also
 --------
-:class:`~cubie.batchsolving.solver.Solver`
+~cubie.batchsolving.solver.Solver
     User-facing solver whose
     :meth:`~cubie.batchsolving.solver.Solver.solve` returns a
     :class:`SolveResult`.
-:func:`~cubie.batchsolving.solver.solve_ivp`
+~cubie.batchsolving.solver.solve_ivp
     Convenience wrapper returning a :class:`SolveResult`.
 """
 

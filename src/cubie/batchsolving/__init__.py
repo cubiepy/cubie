@@ -9,13 +9,13 @@ containers. Host and device buffer managers live in the
 
 See Also
 --------
-:class:`~cubie.batchsolving.solver.Solver`
+~cubie.batchsolving.solver.Solver
     User-facing entry point for batch integrations.
-:func:`~cubie.batchsolving.solver.solve_ivp`
+~cubie.batchsolving.solver.solve_ivp
     Convenience wrapper combining solver creation and execution.
-:class:`~cubie.batchsolving.solveresult.SolveResult`
+~cubie.batchsolving.solveresult.SolveResult
     Result container returned by solver runs.
-:class:`~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel`
+~cubie.batchsolving.BatchSolverKernel.BatchSolverKernel
     Kernel factory compiling and launching the integration kernel.
 """
 
