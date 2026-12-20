@@ -1064,7 +1064,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">as_numpy_per_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""In-RAM dictionary of time-domain and per-metric summary arrays.</span>
+<span class="w">        </span><span class="sd">"""In-RAM dict of time-domain and per-metric summary arrays.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1231,7 +1231,7 @@
 <span class="sd">    contents are valid once ``stream`` has been synchronized, and work</span>
 <span class="sd">    queued on that stream executes in order after the solve.</span>
 
-<span class="sd">    This class holds handles only; it performs no stream or memory</span>
+<span class="sd">    This class holds handles only and performs no stream or memory</span>
 <span class="sd">    operations. Callers queue follow-up device work on ``stream``, and</span>
 <span class="sd">    read on the host by synchronizing that stream first (or run a</span>
 <span class="sd">    normal host solve instead).</span>

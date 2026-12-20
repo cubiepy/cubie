@@ -400,7 +400,7 @@ flags describing enabled arrays.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.solveresult.SolveResult.as_numpy_per_summary">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">as_numpy_per_summary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.solveresult.SolveResult.as_numpy_per_summary" title="Link to this definition"></a></dt>
-<dd><p>In-RAM dictionary of time-domain and per-metric summary arrays.</p>
+<dd><p>In-RAM dict of time-domain and per-metric summary arrays.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Dictionary containing <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">time_domain_array</span></code>,
@@ -613,7 +613,7 @@ stream — the stream every launch and transfer for that solver runs
 on. The solve does not synchronize before returning — buffer
 contents are valid once <code class="docutils literal notranslate"><span class="pre">stream</span></code> has been synchronized, and work
 queued on that stream executes in order after the solve.</p>
-<p>This class holds handles only; it performs no stream or memory
+<p>This class holds handles only and performs no stream or memory
 operations. Callers queue follow-up device work on <code class="docutils literal notranslate"><span class="pre">stream</span></code>, and
 read on the host by synchronizing that stream first (or run a
 normal host solve instead).</p>

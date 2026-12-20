@@ -1094,7 +1094,7 @@
 <div class="viewcode-block" id="ComparisonRunner.concurrent_runs">
 <a class="viewcode-back" href="../../../API_reference/batchsolving/comparison.html#cubie.batchsolving.comparison.ComparisonRunner.concurrent_runs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">concurrent_runs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocksize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return runs executed at once by the current candidate launch."""</span>
+<span class="w">        </span><span class="sd">"""Return runs executed at once by the current launch."""</span>
         <span class="n">blocks</span><span class="p">,</span> <span class="n">runs_per_block</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_launch_blocks</span><span class="p">(</span><span class="n">blocksize</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">multiprocessors</span> <span class="o">=</span> <span class="n">device_hardware</span><span class="p">()</span><span class="o">.</span><span class="n">multiprocessor_count</span>
         <span class="k">return</span> <span class="n">blocks</span> <span class="o">*</span> <span class="n">multiprocessors</span> <span class="o">*</span> <span class="n">runs_per_block</span></div>

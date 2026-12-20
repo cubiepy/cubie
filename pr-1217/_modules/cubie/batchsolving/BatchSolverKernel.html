@@ -650,12 +650,12 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Delegate per-run integration logic to</span>
+<span class="sd">    Cubie delegates per-run integration to</span>
 <span class="sd">    :class:`~cubie.integrators.SingleIntegratorRun.SingleIntegratorRun`</span>
-<span class="sd">    and expect upstream APIs to perform batch construction. The</span>
-<span class="sd">    compiled kernel executes the loop function against kernel-managed</span>
-<span class="sd">    memory slices and distributes work across GPU threads for each</span>
-<span class="sd">    input batch.</span>
+<span class="sd">    and builds batch input grids upstream in</span>
+<span class="sd">    :class:`~cubie.batchsolving.solver.Solver`. The compiled kernel</span>
+<span class="sd">    executes the loop function against kernel-managed memory slices and</span>
+<span class="sd">    distributes work across GPU threads for each input batch.</span>
 <span class="sd">    """</span>
 
     <span class="n">settings_keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">ALL_KERNEL_PARAMETERS</span><span class="p">)</span>
@@ -850,14 +850,15 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Execute the solver kernel for batch integration.</span>
 
-<span class="sd">        Chunking is performed along the run axis when memory constraints</span>
-<span class="sd">        require splitting the batch.</span>
+<span class="sd">        Prepare array views, queue allocations, and execute the device</span>
+<span class="sd">        loop on each chunked workload. Chunking is performed along the</span>
+<span class="sd">        run axis when memory constraints require splitting the batch.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        inits</span>
 <span class="sd">            Initial conditions with shape ``(n_states, n_runs)``. Host</span>
-<span class="sd">            or device arrays are accepted; device arrays are used in</span>
+<span class="sd">            or device arrays are accepted. Device arrays are used in</span>
 <span class="sd">            place with no host-to-device transfer.</span>
 <span class="sd">        params</span>
 <span class="sd">            Parameter table with shape ``(n_params, n_runs)``. Host or</span>
@@ -865,7 +866,7 @@
 <span class="sd">        duration</span>
 <span class="sd">            Duration of the simulation window.</span>
 <span class="sd">        blocksize</span>
-<span class="sd">            CUDA block size for this launch; ``None`` uses the</span>
+<span class="sd">            CUDA block size for this launch. ``None`` uses the</span>
 <span class="sd">            ``blocksize`` setting, or the automatic launch when that</span>
 <span class="sd">            is unset.</span>
 <span class="sd">        warmup</span>
@@ -876,16 +877,15 @@
 <span class="sd">            When ``True`` (default), output arrays are copied</span>
 <span class="sd">            device-to-host after each chunk. ``False`` leaves results</span>
 <span class="sd">            in the device output buffers and touches no host output</span>
-<span class="sd">            buffer; the run must fit in a single chunk.</span>
+<span class="sd">            buffer. The run must fit in a single chunk.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        Prepare array views, queue allocations, and execute the device</span>
-<span class="sd">        loop on each chunked workload. When a kernel needs more shared</span>
-<span class="sd">        memory, the block size may be reduced automatically, with a</span>
-<span class="sd">        warning when the limit drops below a warp. Every launch and</span>
-<span class="sd">        transfer runs on this kernel's memory-manager stream</span>
-<span class="sd">        (:attr:`stream`). There is no per-run stream selection.</span>
+<span class="sd">        When a kernel needs more shared memory, the block size may be</span>
+<span class="sd">        reduced automatically, with a warning when the limit drops</span>
+<span class="sd">        below a warp. Every launch and transfer runs on this kernel's</span>
+<span class="sd">        memory-manager stream (:attr:`stream`). There is no per-run</span>
+<span class="sd">        stream selection.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1691,7 +1691,7 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        updates</span>
-<span class="sd">            Mapping of setting names to new values; updated with</span>
+<span class="sd">            Mapping of setting names to new values, updated with</span>
 <span class="sd">            derived driver settings when the interpolator changes.</span>
 <span class="sd">        silent</span>
 <span class="sd">            Whether :meth:`~cubie.CUDAFactory.CUDAFactory.update`</span>
@@ -2237,7 +2237,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">summarised_variable_legend</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Labels with units for summarised variables, keyed by index."""</span>
+<span class="w">        </span><span class="sd">"""Labels with units for summarised variables, by index."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_cached_output</span><span class="p">(</span><span class="s2">"summarised_variable_legend"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -2404,7 +2404,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">coefficients_shape</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Expected driver-coefficient layout for input validation.</span>
 
-<span class="sd">        A :class:`~cubie.batchsolving.BatchSolverConfig.BatchSolverConfig`</span>
+<span class="sd">        A</span>
+<span class="sd">        :class:`~cubie.batchsolving.BatchSolverConfig.BatchSolverConfig`</span>
 <span class="sd">        compile setting kept aligned with</span>
 <span class="sd">        ``ArrayInterpolator.coefficients_shape`` — the exact</span>
 <span class="sd">        ``(num_segments, num_drivers, order + 1)`` layout compiled into</span>

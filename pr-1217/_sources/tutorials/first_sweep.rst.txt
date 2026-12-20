@@ -64,7 +64,7 @@ You sort your symbols into roles with keyword arguments:
   default initial conditions, which you can override per run with the
   ``y0`` argument of :func:`~cubie.batchsolving.solver.solve_ivp`. For
   the string form, cubie can infer the state names from the
-  ``dx = ...`` left-hand sides; for the function form, you must pass
+  ``dx = ...`` left-hand sides. For the function form, you must pass
   ``states`` so cubie knows what the returned derivatives refer to.
 - ``parameters`` are the non-state constants in the model. Alongside
   initial values, you can batch over them: cubie runs one integration

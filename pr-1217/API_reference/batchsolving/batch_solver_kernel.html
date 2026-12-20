@@ -331,12 +331,12 @@ kernel settings as one flat dict.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Delegate per-run integration logic to
+<p>Cubie delegates per-run integration to
 <a class="reference internal" href="../integrators/single_integrator_run.html#cubie.integrators.SingleIntegratorRun.SingleIntegratorRun" title="cubie.integrators.SingleIntegratorRun.SingleIntegratorRun"><code class="xref py py-class docutils literal notranslate"><span class="pre">SingleIntegratorRun</span></code></a>
-and expect upstream APIs to perform batch construction. The
-compiled kernel executes the loop function against kernel-managed
-memory slices and distributes work across GPU threads for each
-input batch.</p>
+and builds batch input grids upstream in
+<a class="reference internal" href="solver.html#cubie.batchsolving.solver.Solver" title="cubie.batchsolving.solver.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a>. The compiled kernel
+executes the loop function against kernel-managed memory slices and
+distributes work across GPU threads for each input batch.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._auto_defaults">
 <span class="sig-name descname"><span class="pre">_auto_defaults</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">settings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/BatchSolverKernel.html#BatchSolverKernel._auto_defaults"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel._auto_defaults" title="Link to this definition"></a></dt>
@@ -529,7 +529,7 @@ manager.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>updates</strong> – Mapping of setting names to new values; updated with
+<li><p><strong>updates</strong> – Mapping of setting names to new values, updated with
 derived driver settings when the interpolator changes.</p></li>
 <li><p><strong>silent</strong> – Whether <a class="reference internal" href="../cuda_factory.html#cubie.CUDAFactory.CUDAFactory.update" title="cubie.CUDAFactory.CUDAFactory.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code></a>
 ignores unrecognised names.</p></li>
@@ -634,7 +634,8 @@ units.</p>
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.coefficients_shape">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">coefficients_shape</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.coefficients_shape" title="Link to this definition"></a></dt>
 <dd><p>Expected driver-coefficient layout for input validation.</p>
-<p>A <a class="reference internal" href="batch_solver_config.html#cubie.batchsolving.BatchSolverConfig.BatchSolverConfig" title="cubie.batchsolving.BatchSolverConfig.BatchSolverConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">BatchSolverConfig</span></code></a>
+<p>A
+<a class="reference internal" href="batch_solver_config.html#cubie.batchsolving.BatchSolverConfig.BatchSolverConfig" title="cubie.batchsolving.BatchSolverConfig.BatchSolverConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">BatchSolverConfig</span></code></a>
 compile setting kept aligned with
 <code class="docutils literal notranslate"><span class="pre">ArrayInterpolator.coefficients_shape</span></code> — the exact
 <code class="docutils literal notranslate"><span class="pre">(num_segments,</span> <span class="pre">num_drivers,</span> <span class="pre">order</span> <span class="pre">+</span> <span class="pre">1)</span></code> layout compiled into
@@ -935,18 +936,19 @@ were supplied on device.</p>
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.run">
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">blocksize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warmup</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transfer_outputs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/cubie/batchsolving/BatchSolverKernel.html#BatchSolverKernel.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.run" title="Link to this definition"></a></dt>
 <dd><p>Execute the solver kernel for batch integration.</p>
-<p>Chunking is performed along the run axis when memory constraints
-require splitting the batch.</p>
+<p>Prepare array views, queue allocations, and execute the device
+loop on each chunked workload. Chunking is performed along the
+run axis when memory constraints require splitting the batch.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>inits</strong> – Initial conditions with shape <code class="docutils literal notranslate"><span class="pre">(n_states,</span> <span class="pre">n_runs)</span></code>. Host
-or device arrays are accepted; device arrays are used in
+or device arrays are accepted. Device arrays are used in
 place with no host-to-device transfer.</p></li>
 <li><p><strong>params</strong> – Parameter table with shape <code class="docutils literal notranslate"><span class="pre">(n_params,</span> <span class="pre">n_runs)</span></code>. Host or
 device arrays are accepted, as for <code class="docutils literal notranslate"><span class="pre">inits</span></code>.</p></li>
 <li><p><strong>duration</strong> – Duration of the simulation window.</p></li>
-<li><p><strong>blocksize</strong> – CUDA block size for this launch; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the
+<li><p><strong>blocksize</strong> – CUDA block size for this launch. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the
 <code class="docutils literal notranslate"><span class="pre">blocksize</span></code> setting, or the automatic launch when that
 is unset.</p></li>
 <li><p><strong>warmup</strong> – Warmup time before the main simulation.</p></li>
@@ -954,17 +956,16 @@ is unset.</p></li>
 <li><p><strong>transfer_outputs</strong> – When <code class="docutils literal notranslate"><span class="pre">True</span></code> (default), output arrays are copied
 device-to-host after each chunk. <code class="docutils literal notranslate"><span class="pre">False</span></code> leaves results
 in the device output buffers and touches no host output
-buffer; the run must fit in a single chunk.</p></li>
+buffer. The run must fit in a single chunk.</p></li>
 </ul>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Prepare array views, queue allocations, and execute the device
-loop on each chunked workload. When a kernel needs more shared
-memory, the block size may be reduced automatically, with a
-warning when the limit drops below a warp. Every launch and
-transfer runs on this kernel’s memory-manager stream
-(<a class="reference internal" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stream</span></code></a>). There is no per-run stream selection.</p>
+<p>When a kernel needs more shared memory, the block size may be
+reduced automatically, with a warning when the limit drops
+below a warp. Every launch and transfer runs on this kernel’s
+memory-manager stream (<a class="reference internal" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream" title="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.stream"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stream</span></code></a>). There is no per-run
+stream selection.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1138,7 +1139,7 @@ precision workloads where the skew preserves alignment.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.summarised_variable_legend">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summarised_variable_legend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cubie.batchsolving.BatchSolverKernel.BatchSolverKernel.summarised_variable_legend" title="Link to this definition"></a></dt>
-<dd><p>Labels with units for summarised variables, keyed by index.</p>
+<dd><p>Labels with units for summarised variables, by index.</p>
 </dd></dl>
 
 <dl class="py property">

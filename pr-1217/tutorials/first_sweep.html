@@ -363,7 +363,7 @@ the model already exists as equations on paper. Anything of the form
 default initial conditions, which you can override per run with the
 <code class="docutils literal notranslate"><span class="pre">y0</span></code> argument of <a class="reference internal" href="../API_reference/batchsolving/solve_ivp.html#cubie.batchsolving.solver.solve_ivp" title="cubie.batchsolving.solver.solve_ivp"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_ivp()</span></code></a>. For
 the string form, cubie can infer the state names from the
-<code class="docutils literal notranslate"><span class="pre">dx</span> <span class="pre">=</span> <span class="pre">...</span></code> left-hand sides; for the function form, you must pass
+<code class="docutils literal notranslate"><span class="pre">dx</span> <span class="pre">=</span> <span class="pre">...</span></code> left-hand sides. For the function form, you must pass
 <code class="docutils literal notranslate"><span class="pre">states</span></code> so cubie knows what the returned derivatives refer to.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code> are the non-state constants in the model. Alongside
 initial values, you can batch over them: cubie runs one integration

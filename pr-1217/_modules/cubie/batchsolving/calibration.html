@@ -308,14 +308,14 @@
   <h1>Source code for cubie.batchsolving.calibration</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Per-system selection of algorithm and linear-solver settings.</span>
 
+<span class="sd">Race candidate solver configurations on one representative batch via</span>
 <span class="sd">:func:`run_calibration` (exposed as</span>
-<span class="sd">:meth:`~cubie.batchsolving.solver.Solver.calibrate`) races candidate</span>
-<span class="sd">solver configurations on one representative batch and reports the</span>
-<span class="sd">fastest one in the top success tier. Each family runs in stages:</span>
-<span class="sd">preconditioners, linear solvers, error options, tableau order. Every</span>
-<span class="sd">candidate is timed on the solver itself; measurements are recorded per</span>
-<span class="sd">configuration and reused. The winner is applied to the calling solver</span>
-<span class="sd">by default.</span>
+<span class="sd">:meth:`~cubie.batchsolving.solver.Solver.calibrate`) and report the</span>
+<span class="sd">fastest configuration in the top success tier. Test each algorithm</span>
+<span class="sd">group in stages: preconditioners, linear solvers, error options, and</span>
+<span class="sd">tableau order. Time every candidate on the solver itself, recording</span>
+<span class="sd">and reusing measurements per configuration, and apply the winner to</span>
+<span class="sd">the calling solver by default.</span>
 
 <span class="sd">Published Objects</span>
 <span class="sd">-----------------</span>
